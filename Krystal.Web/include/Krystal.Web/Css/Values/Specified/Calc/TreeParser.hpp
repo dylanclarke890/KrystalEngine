@@ -25,9 +25,9 @@
 #pragma once
 
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Generic/Range.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserOptions.hpp"
-#include "Krystal.Web/Css/Values/Range.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/AllowedSymbols.hpp"
 
 namespace krys::web::css
@@ -37,7 +37,7 @@ namespace krys::web::css
   struct ParserContext;
   struct PropertyParserState;
 
-  enum class Category : uint8;
+  enum class NumericKind : uint8;
 }
 
 namespace krys::web::css::specified::calc
@@ -48,7 +48,7 @@ namespace krys::web::css::specified::calc
   struct ParserOptions
   {
     /// @brief The context in which the parse is taking place.
-    css::Category Category;
+    css::NumericKind Kind;
 
     /// @brief The allowed numeric range for the calculated result.
     css::Range Range;

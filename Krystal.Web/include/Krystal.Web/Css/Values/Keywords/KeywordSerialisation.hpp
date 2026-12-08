@@ -24,19 +24,19 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Internals/Conversions.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedKeyword.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueIdMappings.hpp"
+#include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Values/Internals/Types.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueIdMappings.hpp"
 
 namespace krys::web::css
 {
   template <IsEnum T>
-  struct ToComputed<T>
+  struct Serialiser<T>
   {
-    template <typename TValue>
-    KRYS_NODISCARD T operator()(const TValue &value) noexcept
+    void operator()(StringBuilder &builder, T value) noexcept
     {
-      return FromValueId<T>(SpecifiedKeyword(value));
+      using web::ToValueId;
+      builder.Append(ToLower(ToValueId(value)));
     }
   };
 }

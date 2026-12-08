@@ -32,7 +32,7 @@
 #include "Krystal.Web/Css/CSSOM/ParserIdioms.hpp"
 #include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Values/GlobalKeyword.hpp"
+#include "Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"

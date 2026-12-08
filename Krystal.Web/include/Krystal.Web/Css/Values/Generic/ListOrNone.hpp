@@ -30,7 +30,7 @@
 #include "Krystal.Core/TypeTraits.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Values/Internals/Concepts.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include <cstddef>
 #include <utility>
 

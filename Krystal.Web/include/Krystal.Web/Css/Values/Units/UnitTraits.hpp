@@ -31,7 +31,7 @@
 #include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Web/Css/Values/NumericCategory.hpp"
+#include "Krystal.Web/Css/Values/Units/NumericKind.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitConcepts.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitConversion.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitInfo.hpp"
@@ -112,20 +112,20 @@ namespace krys::web::css
 
   namespace detail
   {
-    // Whether a unit enum's traits agree with the units it lists: they all measure its category, and its
-    // canonical unit is its category's (but for integers, whose canonical unit is a number).
+    // Whether a unit enum's traits agree with the units it lists: they all measure its kind, and its
+    // canonical unit is its kind's (but for integers, whose canonical unit is a number).
     template <UnitEnum E>
     KRYS_NODISCARD consteval bool TraitsAgreeWithUnits() noexcept
     {
       for (auto unit : UnitTraits<E>::UnitTypes)
       {
-        if (CategoryForUnitType(unit) != UnitTraits<E>::Category)
+        if (NumericKindForUnitType(unit) != UnitTraits<E>::Kind)
         {
           return false;
         }
       }
-      return UnitTraits<E>::Category == Category::Integer
-             || ToUnitType(UnitTraits<E>::Canonical) == CanonicalUnitTypeForCategory(UnitTraits<E>::Category);
+      return UnitTraits<E>::Kind == NumericKind::Integer
+             || ToUnitType(UnitTraits<E>::Canonical) == CanonicalUnitTypeForKind(UnitTraits<E>::Kind);
     }
 
     // Whether composite enum `C` starts with the units of `E` in the same order, so casting between them by

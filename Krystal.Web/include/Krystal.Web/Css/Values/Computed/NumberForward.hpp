@@ -27,7 +27,7 @@
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/TypeTraits.hpp"
-#include "Krystal.Web/Css/Values/Range.hpp"
+#include "Krystal.Web/Css/Values/Generic/Range.hpp"
 
 namespace krys::web::css
 {

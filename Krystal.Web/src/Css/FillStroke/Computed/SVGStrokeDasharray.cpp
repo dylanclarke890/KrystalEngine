@@ -30,7 +30,7 @@
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include <ranges>
 

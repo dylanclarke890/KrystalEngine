@@ -42,7 +42,7 @@
 #include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
 #include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
 #include "Krystal.Web/Css/Scoping/ResolvedScopedName.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutPoint.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"

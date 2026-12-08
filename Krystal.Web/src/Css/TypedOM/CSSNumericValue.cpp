@@ -614,7 +614,7 @@ namespace krys::web
             || functionId == css::ValueId::Max || functionId == css::ValueId::Clamp)
         {
           // FIXME: The spec is unclear on what context to use when parsing in CSSNumericValue so for the
-          // time-being, we use `Category::LengthPercentage`, as it is the most permissive.
+          // time-being, we use `NumericKind::LengthPercentage`, as it is the most permissive.
           // See https://github.com/w3c/csswg-drafts/issues/10753
 
           auto parserContext = css::ParserContext {document};
@@ -622,13 +622,13 @@ namespace krys::web
             .Context = parserContext,
           };
           auto parserOptions = css::specified::calc::ParserOptions {
-            .Category = css::Category::LengthPercentage,
+            .Kind = css::NumericKind::LengthPercentage,
             .Range = css::All,
             .AllowedSymbols = {},
             .PropertyOptions = {},
           };
           auto simplificationOptions = css::specified::calc::SimplificationOptions {
-            .Category = css::Category::LengthPercentage,
+            .Kind = css::NumericKind::LengthPercentage,
             .Range = css::All,
             .ConversionData = null,
             .SymbolTable = {},

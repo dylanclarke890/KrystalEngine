@@ -4,9 +4,9 @@
 #include "Krystal.Web/Css/Contain/Computed/ContainerName.hpp"
 #include "Krystal.Web/Css/Contain/Computed/ContainerType.hpp"
 #include "Krystal.Web/Css/Contain/Computed/ContentVisibility.hpp"
-#include "Krystal.Web/Css/Values/Internals/KeywordConversion.hpp"
-#include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordSerialisation.hpp"
 #include <algorithm>
 
 namespace krys::web::style::tests

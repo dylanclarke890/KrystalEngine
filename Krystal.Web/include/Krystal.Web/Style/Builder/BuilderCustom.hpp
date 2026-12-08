@@ -39,11 +39,11 @@
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 #include "Krystal.Web/Css/Values/Internals/ComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/Internals/KeywordConversion.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedKeyword.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueIdMappings.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Keywords/SpecifiedKeyword.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueIdMappings.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitInfo.hpp"
 #include "Krystal.Web/Css/Viewport/Specified/Zoom.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
@@ -644,7 +644,7 @@ namespace krys::web::style
                  && !css::IsRootFontRelativeLength(css::ToUnitType(unit));
         });
     }
-    return size.GetCalc()->Calc().GetCategory() != css::Category::Length
+    return size.GetCalc()->Calc().GetKind() != css::NumericKind::Length
            || !css::CollectComputedStyleDependencies(size).Properties.empty();
   }
 

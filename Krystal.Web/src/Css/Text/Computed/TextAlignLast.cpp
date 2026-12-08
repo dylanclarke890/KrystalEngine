@@ -28,8 +28,8 @@
 
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Properties/KeywordValues.hpp"
-#include "Krystal.Web/Css/Values/Internals/KeywordConversion.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedKeyword.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Keywords/SpecifiedKeyword.hpp"
 
 namespace krys::web::css
 {

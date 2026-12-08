@@ -31,8 +31,8 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Syntax/ParserMode.hpp"
-#include "Krystal.Web/Css/Values/Internals/KeywordConversion.hpp"
-#include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordSerialisation.hpp"
 
 namespace krys::web::css::computed
 {

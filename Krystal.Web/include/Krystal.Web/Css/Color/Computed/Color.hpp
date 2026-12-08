@@ -43,7 +43,7 @@
 #include "Krystal.Web/Css/Color/Computed/CurrentColor.hpp"
 #include "Krystal.Web/Css/Color/Computed/ResolvedColor.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web

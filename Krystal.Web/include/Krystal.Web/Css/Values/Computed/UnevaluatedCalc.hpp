@@ -54,7 +54,7 @@ namespace krys::web::css::computed
 
     explicit UnevaluatedCalcBase(Ref<css::computed::calc::Value> &&) noexcept;
 
-    explicit UnevaluatedCalcBase(css::computed::calc::Child &&, css::Category, css::Range) noexcept;
+    explicit UnevaluatedCalcBase(css::computed::calc::Child &&, css::NumericKind, css::Range) noexcept;
 
     UnevaluatedCalcBase(const UnevaluatedCalcBase &) noexcept;
 
@@ -77,7 +77,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool Equal(const UnevaluatedCalcBase &) const noexcept;
   };
 
-  // Wrapper for `Ref<calc::Value>` that includes range and category as part of the type.
+  // Wrapper for `Ref<calc::Value>` that includes range and kind as part of the type.
   template <css::specified::Numeric CSSType>
   struct UnevaluatedCalc : UnevaluatedCalcBase
   {
@@ -86,7 +86,7 @@ namespace krys::web::css::computed
 
     using CSS = CSSType;
     constexpr static auto Range = CSS::Range;
-    constexpr static auto Category = CSS::Category;
+    constexpr static auto Kind = CSS::Kind;
 
     explicit UnevaluatedCalc(css::computed::calc::Value &calculationValue) noexcept
         : UnevaluatedCalcBase(calculationValue)
@@ -94,7 +94,7 @@ namespace krys::web::css::computed
     }
 
     explicit UnevaluatedCalc(css::computed::calc::Child &&child) noexcept
-        : UnevaluatedCalcBase(krys::move(child), Category, Range)
+        : UnevaluatedCalcBase(krys::move(child), Kind, Range)
     {
     }
 

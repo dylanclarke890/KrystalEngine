@@ -27,7 +27,6 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
-#include "Krystal.Web/Css/Values/NumericCategory.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Executor.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/RandomCachingKey.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
@@ -35,6 +34,7 @@
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeMappings.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeSimplification.hpp"
 #include "Krystal.Web/Css/Values/Specified/UnevaluatedCalc.hpp"
+#include "Krystal.Web/Css/Values/Units/NumericKind.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::css::computed::calc
@@ -134,22 +134,22 @@ namespace krys::web::css::computed::calc
   static auto ToComputed(const css::specified::calc::IndirectNode<Op> &,
                          const ToComputedConversionOptions &) noexcept -> Child;
 
-  static css::specified::calc::Dimension DetermineCanonicalDimension(css::Category category) noexcept
+  static css::specified::calc::Dimension DetermineCanonicalDimension(css::NumericKind kind) noexcept
   {
-    switch (category)
+    switch (kind)
     {
-      case css::Category::LengthPercentage: return css::specified::calc::Dimension::Length;
-      case css::Category::AnglePercentage:  return css::specified::calc::Dimension::Angle;
+      case css::NumericKind::LengthPercentage: return css::specified::calc::Dimension::Length;
+      case css::NumericKind::AnglePercentage:  return css::specified::calc::Dimension::Angle;
 
-      case css::Category::Integer:
-      case css::Category::Number:
-      case css::Category::Percentage:
-      case css::Category::Length:
-      case css::Category::Angle:
-      case css::Category::Time:
-      case css::Category::Frequency:
-      case css::Category::Resolution:
-      case css::Category::Flex:
+      case css::NumericKind::Integer:
+      case css::NumericKind::Number:
+      case css::NumericKind::Percentage:
+      case css::NumericKind::Length:
+      case css::NumericKind::Angle:
+      case css::NumericKind::Time:
+      case css::NumericKind::Frequency:
+      case css::NumericKind::Resolution:
+      case css::NumericKind::Flex:
       {
         break;
       }
@@ -220,7 +220,7 @@ namespace krys::web::css::computed::calc
   {
     return css::specified::calc::CreateChild(css::specified::calc::Percentage {
       .Value = percentage.Value,
-      .Hint = css::specified::calc::Type::DeterminePercentHint(options.Simplification.Category)});
+      .Hint = css::specified::calc::Type::DeterminePercentHint(options.Simplification.Kind)});
   }
 
   css::specified::calc::Child ToSpecified(const Dimension &root,
@@ -328,8 +328,8 @@ namespace krys::web::css::computed::calc
           { return Random::Fixed {literal.Value}; },
           [&](const css::specified::Number<css::ClosedUnitRange>::Calc &calc) -> Random::Fixed
           {
-            return Random::Fixed {
-              calc.Evaluate(css::Category::Number, *options.Evaluation.ConversionData->StyleBuilderState())};
+            return Random::Fixed {calc.Evaluate(css::NumericKind::Number,
+                                                *options.Evaluation.ConversionData->StyleBuilderState())};
           });
       });
   }
@@ -468,10 +468,10 @@ namespace krys::web::css::computed::calc
                                          const ToSpecifiedOptions &toSpecifiedOptions) noexcept
   {
     auto conversionOptions = ToSpecifiedConversionOptions {
-      .CanonicalDimension = DetermineCanonicalDimension(toSpecifiedOptions.Category),
+      .CanonicalDimension = DetermineCanonicalDimension(toSpecifiedOptions.Kind),
       .Simplification =
         css::specified::calc::SimplificationOptions {
-          .Category = toSpecifiedOptions.Category,
+          .Kind = toSpecifiedOptions.Kind,
           .Range = toSpecifiedOptions.Range,
           .ConversionData = null,
           .SymbolTable = {},
@@ -492,11 +492,11 @@ namespace krys::web::css::computed::calc
 
   Tree ToComputed(const css::specified::calc::Tree &tree, const ToComputedOptions &toComputedOptions) noexcept
   {
-    krys_debug_assert(toComputedOptions.Category == css::Category::LengthPercentage
-                      || toComputedOptions.Category == css::Category::AnglePercentage);
+    krys_debug_assert(toComputedOptions.Kind == css::NumericKind::LengthPercentage
+                      || toComputedOptions.Kind == css::NumericKind::AnglePercentage);
 
     auto simplificationOptions = css::specified::calc::SimplificationOptions {
-      .Category = toComputedOptions.Category,
+      .Kind = toComputedOptions.Kind,
       .Range = toComputedOptions.Range,
       .ConversionData = toComputedOptions.ConversionData,
       .SymbolTable = toComputedOptions.SymbolTable,
@@ -506,7 +506,7 @@ namespace krys::web::css::computed::calc
 
     auto conversionOptions =
       ToComputedConversionOptions {.Evaluation = css::specified::calc::EvaluationOptions {
-                                     .Category = toComputedOptions.Category,
+                                     .Kind = toComputedOptions.Kind,
                                      .Range = toComputedOptions.Range,
                                      .ConversionData = toComputedOptions.ConversionData,
                                      .SymbolTable = toComputedOptions.SymbolTable,

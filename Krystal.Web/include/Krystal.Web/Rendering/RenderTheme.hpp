@@ -35,7 +35,7 @@
 #include "Krystal.Web/Css/Sizing/Computed/MinimumSize.hpp"
 #include "Krystal.Web/Css/Sizing/Computed/PreferredSize.hpp"
 #include "Krystal.Web/Css/UI/Computed/Appearance.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Graphics/Controls/ControlStyle.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Platform/Choosers/PopupMenuStyle.hpp"

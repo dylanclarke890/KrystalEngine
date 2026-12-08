@@ -34,10 +34,10 @@
 #include "Krystal.Web/Css/Syntax/ParserMode.hpp"
 #include "Krystal.Web/Css/Syntax/Token.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Generic/Range.hpp"
 #include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserOptions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Range.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/AllowedSymbols.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Value.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
@@ -100,7 +100,7 @@ namespace krys::web::css
   namespace detail_number_definitions
   {
     template <typename T>
-    constexpr bool IsLength = T::Category == Category::Length || T::Category == Category::LengthPercentage;
+    constexpr bool IsLength = T::Kind == NumericKind::Length || T::Kind == NumericKind::LengthPercentage;
 
     /// @brief The units of @p T's dimensions, without its percentages.
     template <typename U>
@@ -197,7 +197,7 @@ namespace krys::web::css
     {
       krys_debug_assert(tokens.Peek().Type() == TokenType::Number);
 
-      if constexpr (T::Category == Category::Integer)
+      if constexpr (T::Kind == NumericKind::Integer)
       {
         if (tokens.Peek().NumericValueType() != NumericValueType::Integer)
         {
@@ -260,7 +260,7 @@ namespace krys::web::css
       krys_debug_assert(tokens.Peek().Type() == TokenType::Function);
 
       auto rangeCopy = tokens;
-      if (auto value = specified::calc::Value::Parse(rangeCopy, state, T::Category, T::Range,
+      if (auto value = specified::calc::Value::Parse(rangeCopy, state, T::Kind, T::Range,
                                                      krys::move(symbolsAllowed), options))
       {
         tokens = rangeCopy;

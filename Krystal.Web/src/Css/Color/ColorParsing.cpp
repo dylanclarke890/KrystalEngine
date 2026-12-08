@@ -55,7 +55,7 @@
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Internals/NoConversionDataRequiredTag.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueIdMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueIdMappings.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/KeywordDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
@@ -209,7 +209,7 @@ namespace krys::web::css::parse_property
         if (const auto calc = channel.GetCalc(); calc && !RequiresConversionData(*calc))
         {
           return typename T::Literal {T::UnitTraits::Canonical,
-                                      calc->Evaluate(T::Category, NoConversionDataRequiredTag {})};
+                                      calc->Evaluate(T::Kind, NoConversionDataRequiredTag {})};
         }
       }
       return channel;

@@ -27,7 +27,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Css/Values/Range.hpp"
+#include "Krystal.Web/Css/Values/Generic/Range.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include <cmath>
 

@@ -35,7 +35,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/GeometryForward.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Values/Range.hpp"
+#include "Krystal.Web/Css/Values/Generic/Range.hpp"
 
 namespace krys::web
 {

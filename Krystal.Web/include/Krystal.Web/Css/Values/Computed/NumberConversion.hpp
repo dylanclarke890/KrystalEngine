@@ -165,16 +165,16 @@ namespace krys::web::css
       // to explicitly specify a CSSMath* value for a specified value.
       Ref<specified::calc::Value> calc = value.Calc().CopySimplified(context...);
 
-      // FIXME: This assertion and the checks for the dimension's and percentages' categories should go away
-      // once the typed CSSOM learns to set the correct category when creating internal representations of
+      // FIXME: This assertion and the checks for the dimension's and percentages' kinds should go away
+      // once the typed CSSOM learns to set the correct kind when creating internal representations of
       // CSSMath* types.
-      const auto category = calc->GetCategory();
-      krys_debug_assert(category == T::CSS::Category || category == T::Dimension::CSS::Category
-                        || category == Category::Percentage);
+      const auto kind = calc->GetKind();
+      krys_debug_assert(kind == T::CSS::Kind || kind == T::Dimension::CSS::Kind
+                        || kind == NumericKind::Percentage);
 
       const bool isPercentage = krys::HoldsAlternative<specified::calc::Percentage>(calc->GetTree().Root);
-      if (category == T::Dimension::CSS::Category
-          || (category != Category::Percentage && !calc->GetTree().Type.PercentHint))
+      if (kind == T::Dimension::CSS::Kind
+          || (kind != NumericKind::Percentage && !calc->GetTree().Type.PercentHint))
       {
         return ToComputed<Dimension> {}(
           typename Dimension::Literal {Dimension::Unit, calc->DoubleValue(context...)}, context...);
@@ -197,7 +197,7 @@ namespace krys::web::css
 
     /// @brief Whether the property takes any number, and clamps what it computes to.
     constexpr static bool IsClampedNumber =
-      Specified::Category == Category::Number && T::Range.ClampOptions == RangeClampOptions::ClampBoth;
+      Specified::Kind == NumericKind::Number && T::Range.ClampOptions == RangeClampOptions::ClampBoth;
 
     template <typename... TContext>
     KRYS_NODISCARD T operator()(const Literal &value, const TContext &...context) noexcept
@@ -213,11 +213,11 @@ namespace krys::web::css
           [&](typename Dimension::UnitType unit) -> T
           { return ToComputed<Dimension> {}(typename Dimension::Literal {unit, value.Value}, context...); });
       }
-      else if constexpr (Specified::Category == Category::Length)
+      else if constexpr (Specified::Kind == NumericKind::Length)
       {
         return {static_cast<V>(css::detail::ComputeLength(value, context...))};
       }
-      else if constexpr (Specified::Category == Category::Integer)
+      else if constexpr (Specified::Kind == NumericKind::Integer)
       {
         return {style::RoundForImpreciseConversion<V>(value.Value)};
       }
@@ -240,7 +240,7 @@ namespace krys::web::css
       }
       else
       {
-        return (*this)(Literal {T::Unit, value.Evaluate(Calc::Category, context...)}, context...);
+        return (*this)(Literal {T::Unit, value.Evaluate(Calc::Kind, context...)}, context...);
       }
     }
 
@@ -321,7 +321,7 @@ namespace krys::web::css
     KRYS_NODISCARD static typename T::Literal ToLiteral(const TValue &value,
                                                         const RenderStyle &style) noexcept
     {
-      if constexpr (TValue::CSS::Category == Category::Length)
+      if constexpr (TValue::CSS::Kind == NumericKind::Length)
       {
         return {value.Unit, style::UnzoomedLength(value, style)};
       }

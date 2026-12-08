@@ -3,7 +3,7 @@
 #include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Web.Tests/Css/StylePropertiesTestUtils.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 
 namespace krys::web::css::tests
 {

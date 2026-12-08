@@ -5503,7 +5503,7 @@ class GenerateInitialValues:
                 headers=[
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
                     "Krystal.Web/Css/Values/Units/UnitType.hpp",
-                    "Krystal.Web/Css/Values/Internals/ValueId.hpp",
+                    "Krystal.Web/Css/Values/Keywords/ValueId.hpp",
                     "Krystal.Core/Types/Variant.hpp",
                 ],
             )
@@ -5601,7 +5601,7 @@ class GeneratePropertyId:
                 generator_name=GENERATOR_NAME,
                 headers=[
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
-                    "Krystal.Web/Css/Values/Internals/ValueId.hpp",
+                    "Krystal.Web/Css/Values/Keywords/ValueId.hpp",
                     "Krystal.Web/Css/Values/Internals/ValueSeparator.hpp",
                     "Krystal.Core/Containers/Span.hpp",
                     "Krystal.Core/Types/Maybe.hpp",
@@ -6153,7 +6153,7 @@ class GeneratePropertyId:
                 generator_name=GENERATOR_NAME,
                 headers=[
                     "Krystal.Web/Css/Syntax/ParserContext.hpp",
-                    "Krystal.Web/Css/Values/Internals/ValueId.hpp",
+                    "Krystal.Web/Css/Values/Keywords/ValueId.hpp",
                     "Krystal.Web/Page/Settings.hpp",
                     "Krystal.Core/Strings/ASCII.hpp",
                     "Krystal.Core/Containers/SmallList.hpp",
@@ -6706,7 +6706,7 @@ class GeneratePropertyParsing:
                     "Krystal.Core/Types/Variant.hpp",
                     "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp",
                     "Krystal.Web/Css/Values/Internals/Types.hpp",
-                    "Krystal.Web/Css/Values/Internals/ValueId.hpp",
+                    "Krystal.Web/Css/Values/Keywords/ValueId.hpp",
                 ],
             )
 
@@ -6873,7 +6873,7 @@ class GeneratePropertyParsing:
                 headers=[
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
                     "Krystal.Web/Css/CSSOM/Property.hpp",
-                    "Krystal.Web/Css/Values/Internals/ValueId.hpp",
+                    "Krystal.Web/Css/Values/Keywords/ValueId.hpp",
                     "Krystal.Core/Types/Maybe.hpp",
                 ],
             )

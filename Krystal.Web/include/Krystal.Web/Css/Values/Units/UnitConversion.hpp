@@ -3,29 +3,29 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Values/NumericCategory.hpp"
+#include "Krystal.Web/Css/Values/Units/NumericKind.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitInfo.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 
 namespace krys::web::css
 {
-  /// @brief The unit that the units of @p category convert to: `UnitType::Number` for integers and numbers,
-  /// and `UnitType::Unknown` for the mixed categories.
-  KRYS_NODISCARD constexpr UnitType CanonicalUnitTypeForCategory(Category category) noexcept
+  /// @brief The unit that the units of @p kind convert to: `UnitType::Number` for integers and numbers,
+  /// and `UnitType::Unknown` for the mixed kinds.
+  KRYS_NODISCARD constexpr UnitType CanonicalUnitTypeForKind(NumericKind kind) noexcept
   {
-    switch (category)
+    switch (kind)
     {
-      case Category::Integer:
-      case Category::Number:           return UnitType::Number;
-      case Category::Percentage:       return UnitType::Percentage;
-      case Category::Length:           return UnitType::px;
-      case Category::Angle:            return UnitType::deg;
-      case Category::Time:             return UnitType::s;
-      case Category::Frequency:        return UnitType::hz;
-      case Category::Resolution:       return UnitType::dppx;
-      case Category::Flex:             return UnitType::fr;
-      case Category::LengthPercentage:
-      case Category::AnglePercentage:  return UnitType::Unknown;
+      case NumericKind::Integer:
+      case NumericKind::Number:           return UnitType::Number;
+      case NumericKind::Percentage:       return UnitType::Percentage;
+      case NumericKind::Length:           return UnitType::px;
+      case NumericKind::Angle:            return UnitType::deg;
+      case NumericKind::Time:             return UnitType::s;
+      case NumericKind::Frequency:        return UnitType::hz;
+      case NumericKind::Resolution:       return UnitType::dppx;
+      case NumericKind::Flex:             return UnitType::fr;
+      case NumericKind::LengthPercentage:
+      case NumericKind::AnglePercentage:  return UnitType::Unknown;
     }
     krys_unreachable();
   }
@@ -35,11 +35,11 @@ namespace krys::web::css
   KRYS_NODISCARD constexpr UnitType CanonicalUnitTypeForUnitType(UnitType unit) noexcept
   {
     auto info = UnitInfoFor(unit);
-    if (!info.Quantity || (info.Quantity == Category::Length && info.Basis != LengthBasis::Absolute))
+    if (!info.Quantity || (info.Quantity == NumericKind::Length && info.Basis != LengthBasis::Absolute))
     {
       return UnitType::Unknown;
     }
-    return CanonicalUnitTypeForCategory(*info.Quantity);
+    return CanonicalUnitTypeForKind(*info.Quantity);
   }
 
   /// @brief The fixed factor from @p unit to its canonical unit, if it has one.

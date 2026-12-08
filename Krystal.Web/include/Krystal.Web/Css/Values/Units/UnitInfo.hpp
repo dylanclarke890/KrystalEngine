@@ -7,7 +7,7 @@
 #include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Css/Values/NumericCategory.hpp"
+#include "Krystal.Web/Css/Values/Units/NumericKind.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitRatios.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 
@@ -36,7 +36,7 @@ namespace krys::web::css
     /// integers. `QuirkyEm` serialises as `em`, but is written `__qem`.
     utf8_stringview Name;
     /// @brief The quantity the unit measures; null for `Unknown`.
-    Maybe<Category> Quantity;
+    Maybe<NumericKind> Quantity;
     /// @brief For a length, what it's relative to.
     LengthBasis Basis {LengthBasis::Absolute};
     /// @brief The fixed factor from the unit to its quantity's canonical unit; null when there isn't one,
@@ -48,12 +48,12 @@ namespace krys::web::css
   KRYS_NODISCARD constexpr UnitInfo UnitInfoFor(UnitType unit) noexcept
   {
     using enum UnitType;
-    constexpr auto Length = Category::Length;
+    constexpr auto Length = NumericKind::Length;
     switch (unit)
     {
-      case Number:     return {u8"", Category::Number};
-      case Integer:    return {u8"", Category::Integer};
-      case Percentage: return {u8"%", Category::Percentage};
+      case Number:     return {u8"", NumericKind::Number};
+      case Integer:    return {u8"", NumericKind::Integer};
+      case Percentage: return {u8"%", NumericKind::Percentage};
 
       case px:         return {u8"px", Length, LengthBasis::Absolute, 1.0};
       case cm:         return {u8"cm", Length, LengthBasis::Absolute, pxPerCm};
@@ -111,24 +111,24 @@ namespace krys::web::css
       case cqmax:      return {u8"cqmax", Length, LengthBasis::Container};
 
       // https://drafts.csswg.org/css-values-4/#angles
-      case deg:        return {u8"deg", Category::Angle, {}, 1.0};
-      case rad:        return {u8"rad", Category::Angle, {}, degreesPerRadianDouble};
-      case grad:       return {u8"grad", Category::Angle, {}, degreesPerGradientDouble};
-      case turn:       return {u8"turn", Category::Angle, {}, degreesPerTurnDouble};
+      case deg:        return {u8"deg", NumericKind::Angle, {}, 1.0};
+      case rad:        return {u8"rad", NumericKind::Angle, {}, degreesPerRadianDouble};
+      case grad:       return {u8"grad", NumericKind::Angle, {}, degreesPerGradientDouble};
+      case turn:       return {u8"turn", NumericKind::Angle, {}, degreesPerTurnDouble};
 
-      case s:          return {u8"s", Category::Time, {}, 1.0};
-      case ms:         return {u8"ms", Category::Time, {}, secsPerMs};
+      case s:          return {u8"s", NumericKind::Time, {}, 1.0};
+      case ms:         return {u8"ms", NumericKind::Time, {}, secsPerMs};
 
-      case hz:         return {u8"hz", Category::Frequency, {}, 1.0};
-      case khz:        return {u8"khz", Category::Frequency, {}, hertzPerKilohertz};
+      case hz:         return {u8"hz", NumericKind::Frequency, {}, 1.0};
+      case khz:        return {u8"khz", NumericKind::Frequency, {}, hertzPerKilohertz};
 
-      case dppx:       return {u8"dppx", Category::Resolution, {}, 1.0};
-      case x:          return {u8"x", Category::Resolution, {}, dppxPerX};
-      case dpi:        return {u8"dpi", Category::Resolution, {}, dppxPerDpi};
-      case dpcm:       return {u8"dpcm", Category::Resolution, {}, dppxPerDpcm};
+      case dppx:       return {u8"dppx", NumericKind::Resolution, {}, 1.0};
+      case x:          return {u8"x", NumericKind::Resolution, {}, dppxPerX};
+      case dpi:        return {u8"dpi", NumericKind::Resolution, {}, dppxPerDpi};
+      case dpcm:       return {u8"dpcm", NumericKind::Resolution, {}, dppxPerDpcm};
 
       // https://drafts.csswg.org/css-grid/#fr-unit
-      case fr:         return {u8"fr", Category::Flex};
+      case fr:         return {u8"fr", NumericKind::Flex};
 
       case Unknown:    return {};
     }
@@ -181,7 +181,7 @@ namespace krys::web::css
 
   KRYS_NODISCARD constexpr bool IsLength(UnitType unit) noexcept
   {
-    return UnitInfoFor(unit).Quantity == Category::Length;
+    return UnitInfoFor(unit).Quantity == NumericKind::Length;
   }
 
   /// @brief Whether @p unit is a length relative to a font, the root's included.
@@ -205,7 +205,7 @@ namespace krys::web::css
   }
 
   /// @brief The quantity @p unit measures; null for `UnitType::Unknown`.
-  KRYS_NODISCARD constexpr Maybe<Category> CategoryForUnitType(UnitType unit) noexcept
+  KRYS_NODISCARD constexpr Maybe<NumericKind> NumericKindForUnitType(UnitType unit) noexcept
   {
     return UnitInfoFor(unit).Quantity;
   }

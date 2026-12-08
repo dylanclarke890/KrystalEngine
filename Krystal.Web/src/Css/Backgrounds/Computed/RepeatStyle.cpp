@@ -27,7 +27,7 @@
 
 #include "Krystal.Web/Css/Backgrounds/Specified/RepeatStyle.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/Internals/KeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordConversion.hpp"
 
 namespace krys::web::css
 {

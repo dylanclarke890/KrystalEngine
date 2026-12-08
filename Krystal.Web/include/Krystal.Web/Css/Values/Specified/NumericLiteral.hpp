@@ -26,7 +26,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Concepts.hpp"
-#include "Krystal.Web/Css/Values/Range.hpp"
+#include "Krystal.Web/Css/Values/Generic/Range.hpp"
 #include "Krystal.Web/Css/Values/Units/AnglePercentageUnit.hpp"
 #include "Krystal.Web/Css/Values/Units/AngleUnit.hpp"
 #include "Krystal.Web/Css/Values/Units/FlexUnit.hpp"
@@ -54,9 +54,9 @@ namespace krys::web::css
     using UnitTraits = css::UnitTraits<UnitType>;
 
     constexpr static auto Range = R;
-    constexpr static auto Category = UnitTraits::Category;
+    constexpr static auto Kind = UnitTraits::Kind;
 
-    static_assert(UnitTraits::IsValidRangeForCategory(Range));
+    static_assert(UnitTraits::IsValidRangeForKind(Range));
 
     UnitType Unit;
     double Value;
@@ -138,9 +138,9 @@ namespace krys::web::css
     using UnitTraits = css::UnitTraits<UnitType>;
 
     constexpr static auto Range = R;
-    constexpr static auto Category = UnitTraits::Category;
+    constexpr static auto Kind = UnitTraits::Kind;
 
-    static_assert(UnitTraits::IsValidRangeForCategory(Range));
+    static_assert(UnitTraits::IsValidRangeForKind(Range));
 
     constexpr static auto Unit = UnitTraits::Canonical;
     double Value;

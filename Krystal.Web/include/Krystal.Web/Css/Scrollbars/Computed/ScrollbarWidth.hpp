@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Internals/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 

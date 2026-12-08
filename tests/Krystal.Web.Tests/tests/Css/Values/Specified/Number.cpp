@@ -24,7 +24,7 @@ namespace krys::web::css::tests
     Ref<css::specified::calc::Value> CreateEmLengthCalc()
     {
       return css::specified::calc::Value::Create(
-        Category::Length, All,
+        NumericKind::Length, All,
         css::specified::calc::Tree {.Root = css::specified::calc::CreateNumeric(5.0, UnitType::em),
                                     .Type = css::specified::calc::Type::CreateLength(),
                                     .Stage = css::specified::calc::Stage::Specified,
@@ -88,7 +88,7 @@ namespace krys::web::css::tests
 
     {
       css::specified::Length<> length {css::specified::Length<>::Calc {css::specified::calc::Value::Create(
-        value->GetCategory(), value->GetRange(),
+        value->GetKind(), value->GetRange(),
         css::specified::calc::Tree {.Root = css::specified::calc::CreateNumeric(5.0, UnitType::em),
                                     .Type = css::specified::calc::Type::CreateLength(),
                                     .Stage = css::specified::calc::Stage::Specified,
@@ -179,7 +179,7 @@ namespace krys::web::css::tests
   {
     // calc(1in + 4px) doesn't need conversion data, and evaluates to the canonical unit.
     auto absolute = css::specified::Length<>::Calc {css::specified::calc::Value::Create(
-      Category::Length, All,
+      NumericKind::Length, All,
       css::specified::calc::Tree {
         .Root = css::specified::calc::CreateChild(
           css::specified::calc::Add(css::specified::calc::CreateNumeric(1.0, UnitType::in),
@@ -187,17 +187,17 @@ namespace krys::web::css::tests
           css::specified::calc::Type::CreateLength()),
         .Type = css::specified::calc::Type::CreateLength(),
         .Stage = css::specified::calc::Stage::Specified})};
-    CHECK(absolute.Evaluate(Category::Length, NoConversionDataRequiredTag {}) == 100.0);
+    CHECK(absolute.Evaluate(NumericKind::Length, NoConversionDataRequiredTag {}) == 100.0);
 
     // Symbols are resolved from the table.
     SymbolTable symbols {{ValueId::R, UnitType::Number, 128.0}};
     auto symbol = css::specified::Number<>::Calc {css::specified::calc::Value::Create(
-      Category::Number, All,
+      NumericKind::Number, All,
       css::specified::calc::Tree {.Root = css::specified::calc::CreateChild(css::specified::calc::Symbol {
                                     .Id = ValueId::R, .Unit = UnitType::Number}),
                                   .Type = css::specified::calc::Type::CreateNumber(),
                                   .Stage = css::specified::calc::Stage::Specified})};
-    CHECK(symbol.Evaluate(Category::Number, NoConversionDataRequiredTag {}, symbols) == 128.0);
+    CHECK(symbol.Evaluate(NumericKind::Number, NoConversionDataRequiredTag {}, symbols) == 128.0);
   }
 
   TEST_CASE("NumericVariant: a number or a keyword", "[CSS][Primitives][PrimitiveNumeric]")

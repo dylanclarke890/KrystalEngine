@@ -30,8 +30,9 @@
 
 namespace krys::web::css
 {
-  /// @see https://www.w3.org/TR/css-values-4/#numeric-types
-  enum class Category : uint8
+  /// @brief Which numeric CSS type a value is, such as `<length>` or `<length-percentage>`.
+  /// @see https://drafts.csswg.org/css-values-4/#numeric-types
+  enum class NumericKind : uint8
   {
     Integer,
     Number,
@@ -46,8 +47,8 @@ namespace krys::web::css
     AnglePercentage,
   };
 
-  consteval Category MaxEnumValue(Category) noexcept
+  consteval NumericKind MaxEnumValue(NumericKind) noexcept
   {
-    return Category::AnglePercentage;
+    return NumericKind::AnglePercentage;
   }
 }

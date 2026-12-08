@@ -7,8 +7,8 @@
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Computed/Ratio.hpp"
-#include "Krystal.Web/Css/Values/Internals/KeywordConversion.hpp"
-#include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
 
 namespace krys::web::style::tests

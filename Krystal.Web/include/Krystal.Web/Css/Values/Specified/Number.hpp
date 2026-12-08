@@ -33,10 +33,10 @@
 #include "Krystal.Core/TypeTraits.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Maths/Extras.hpp"
+#include "Krystal.Web/Css/Values/Generic/Range.hpp"
 #include "Krystal.Web/Css/Values/Internals/Types.hpp"
-#include "Krystal.Web/Css/Values/NumericLiteral.hpp"
-#include "Krystal.Web/Css/Values/Range.hpp"
 #include "Krystal.Web/Css/Values/Specified/Concepts.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericLiteral.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericStorage.hpp"
 
 namespace krys::web::css
@@ -57,7 +57,7 @@ namespace krys::web::css::specified
     using UnitTraits = css::UnitTraits<U>;
 
     constexpr static auto Range = R;
-    constexpr static auto Category = UnitTraits::Category;
+    constexpr static auto Kind = UnitTraits::Kind;
 
   private:
     // The tag is the unit, and 0 for a calculation.

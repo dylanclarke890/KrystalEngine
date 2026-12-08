@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Values/Generic/SpaceSeparatedEnumSet.hpp"
-#include "Krystal.Web/Css/Values/Internals/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
 #include "Krystal.Web/Style/TouchAction.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 

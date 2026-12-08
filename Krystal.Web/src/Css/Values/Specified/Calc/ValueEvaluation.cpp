@@ -35,26 +35,25 @@
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
 #include "Krystal.Web/Css/Values/Internals/NoConversionDataRequiredTag.hpp"
 #include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
-#include "Krystal.Web/Css/Values/NumericCategory.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeEvaluation.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeSimplification.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Value.hpp"
+#include "Krystal.Web/Css/Values/Units/NumericKind.hpp"
 
 namespace krys::web::css::specified::calc
 {
   Ref<Value> Value::Create(const css::computed::calc::Value &value, const RenderStyle &style) noexcept
   {
-    auto category = value.GetCategory();
+    auto kind = value.GetKind();
     auto range = value.GetRange();
 
     auto toSpecifiedOptions = css::computed::calc::ToSpecifiedOptions {
-      .Category = category,
+      .Kind = kind,
       .Range = range,
       .Style = style,
     };
-    return Value::Create(category, range,
-                         css::computed::calc::ToSpecified(value.GetTree(), toSpecifiedOptions));
+    return Value::Create(kind, range, css::computed::calc::ToSpecified(value.GetTree(), toSpecifiedOptions));
   }
 
   Ref<Value> Value::CopySimplified(const ToLengthConversionData &conversionData) const noexcept
@@ -66,7 +65,7 @@ namespace krys::web::css::specified::calc
                                    const SymbolTable &symbolTable) const noexcept
   {
     auto simplificationOptions = SimplificationOptions {
-      .Category = _category,
+      .Kind = _kind,
       .Range = _range,
       .ConversionData = conversionData,
       .SymbolTable = symbolTable,
@@ -78,7 +77,7 @@ namespace krys::web::css::specified::calc
       return ShareRef(const_cast<Value &>(*this));
     }
 
-    return Create(_category, _range, CopyAndSimplify(_tree, simplificationOptions));
+    return Create(_kind, _range, CopyAndSimplify(_tree, simplificationOptions));
   }
 
   Ref<Value> Value::CopySimplified(NoConversionDataRequiredTag tag) const noexcept
@@ -89,7 +88,7 @@ namespace krys::web::css::specified::calc
   Ref<Value> Value::CopySimplified(NoConversionDataRequiredTag, const SymbolTable &symbolTable) const noexcept
   {
     auto simplificationOptions = SimplificationOptions {
-      .Category = _category,
+      .Kind = _kind,
       .Range = _range,
       .ConversionData = null,
       .SymbolTable = symbolTable,
@@ -101,7 +100,7 @@ namespace krys::web::css::specified::calc
       return ShareRef(const_cast<Value &>(*this));
     }
 
-    return Create(_category, _range, CopyAndSimplify(_tree, simplificationOptions));
+    return Create(_kind, _range, CopyAndSimplify(_tree, simplificationOptions));
   }
 
   double Value::DoubleValue(const ToLengthConversionData &conversionData) const noexcept
@@ -113,7 +112,7 @@ namespace krys::web::css::specified::calc
                             const SymbolTable &symbolTable) const noexcept
   {
     auto options = EvaluationOptions {
-      .Category = _category,
+      .Kind = _kind,
       .Range = _range,
       .ConversionData = conversionData,
       .SymbolTable = symbolTable,
@@ -129,7 +128,7 @@ namespace krys::web::css::specified::calc
   double Value::DoubleValue(NoConversionDataRequiredTag, const SymbolTable &symbolTable) const noexcept
   {
     auto options = EvaluationOptions {
-      .Category = _category,
+      .Kind = _kind,
       .Range = _range,
       .ConversionData = null,
       .SymbolTable = symbolTable,
@@ -146,7 +145,7 @@ namespace krys::web::css::specified::calc
                                 const SymbolTable &symbolTable) const noexcept
   {
     auto options = EvaluationOptions {
-      .Category = _category,
+      .Kind = _kind,
       .Range = _range,
       .ConversionData = conversionData,
       .SymbolTable = symbolTable,
@@ -165,12 +164,12 @@ namespace krys::web::css::specified::calc
                                                                 const SymbolTable &symbolTable) const noexcept
   {
     auto toComputedOptions = css::computed::calc::ToComputedOptions {
-      .Category = _category,
+      .Kind = _kind,
       .Range = _range,
       .ConversionData = conversionData,
       .SymbolTable = symbolTable,
     };
-    return css::computed::calc::Value::Create(_category, _range,
+    return css::computed::calc::Value::Create(_kind, _range,
                                               css::computed::calc::ToComputed(_tree, toComputedOptions));
   }
 
@@ -186,12 +185,12 @@ namespace krys::web::css::specified::calc
     krys_debug_assert(!_tree.RequiresConversionData);
 
     auto toComputedOptions = css::computed::calc::ToComputedOptions {
-      .Category = _category,
+      .Kind = _kind,
       .Range = _range,
       .ConversionData = null,
       .SymbolTable = symbolTable,
     };
-    return css::computed::calc::Value::Create(_category, _range,
+    return css::computed::calc::Value::Create(_kind, _range,
                                               css::computed::calc::ToComputed(_tree, toComputedOptions));
   }
 }

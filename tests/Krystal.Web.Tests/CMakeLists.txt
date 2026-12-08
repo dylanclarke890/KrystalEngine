@@ -394,9 +394,8 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Internals/SideValues.cpp
   tests/Css/Values/Internals/SpecifiedType.cpp
   tests/Css/Values/Internals/Types.cpp
-  tests/Css/Values/Internals/ValueIdMappings.cpp
   tests/Css/Values/Interpolation/Interpolation.cpp
-  tests/Css/Values/NumericLiteral.cpp
+  tests/Css/Values/Keywords/ValueIdMappings.cpp
   tests/Css/Values/Parsing/Attr.cpp
   tests/Css/Values/Parsing/Definitions.cpp
   tests/Css/Values/Parsing/Ident.cpp
@@ -421,6 +420,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Specified/Calc/Value.cpp
   tests/Css/Values/Specified/Number.cpp
   tests/Css/Values/Specified/NumberSerialisation.cpp
+  tests/Css/Values/Specified/NumericLiteral.cpp
   tests/Css/Values/Specified/NumericVariant.cpp
   tests/Css/Values/Specified/Position.cpp
   tests/Css/Values/Specified/Ratio.cpp

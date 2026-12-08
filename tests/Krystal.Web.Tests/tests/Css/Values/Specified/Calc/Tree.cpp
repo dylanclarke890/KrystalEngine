@@ -3,13 +3,13 @@
 #include "Krystal.Web/Css/AnchorPosition/Specified/AnchorSizeDimension.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Values/Internals/ComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/NumericCategory.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/RandomCachingKeyMap.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeCopy.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeNumericIdentity.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeTraversal.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Value.hpp"
+#include "Krystal.Web/Css/Values/Units/NumericKind.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitInfo.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 
@@ -249,15 +249,15 @@ namespace krys::web::css::specified::calc::tests
       return CreateTree(CreateChild(Add(Px(1.0), Em(2.0)), Type::CreateLength()), Type::CreateLength());
     };
 
-    auto value = calc::Value::Create(Category::Length, NonNegative, lengthTree());
-    CHECK(value->GetCategory() == Category::Length);
+    auto value = calc::Value::Create(NumericKind::Length, NonNegative, lengthTree());
+    CHECK(value->GetKind() == NumericKind::Length);
     CHECK(value->GetRange() == NonNegative);
     CHECK(value->PrimitiveType() == UnitType::px);
     CHECK_FALSE(value->RequiresConversionData());
     CHECK(value->GetTree() == lengthTree());
-    CHECK(value->Equals(*calc::Value::Create(Category::Length, All, lengthTree())));
-    CHECK_FALSE(
-      value->Equals(*calc::Value::Create(Category::Length, All, CreateTree(Px(1.0), Type::CreateLength()))));
+    CHECK(value->Equals(*calc::Value::Create(NumericKind::Length, All, lengthTree())));
+    CHECK_FALSE(value->Equals(
+      *calc::Value::Create(NumericKind::Length, All, CreateTree(Px(1.0), Type::CreateLength()))));
     // Sum children are sorted by unit name.
     CHECK(value->CssText() == u8"calc(2em + 1px)");
 
@@ -267,19 +267,19 @@ namespace krys::web::css::specified::calc::tests
 
     Type hinted = Type::CreateLength();
     hinted.ApplyPercentHint(PercentHint::Length);
-    CHECK(
-      calc::Value::Create(Category::LengthPercentage, All, CreateTree(Percent(5.0), hinted))->PrimitiveType()
-      == UnitType::Percentage);
-    auto mixed = calc::Value::Create(Category::LengthPercentage, All,
+    CHECK(calc::Value::Create(NumericKind::LengthPercentage, All, CreateTree(Percent(5.0), hinted))
+            ->PrimitiveType()
+          == UnitType::Percentage);
+    auto mixed = calc::Value::Create(NumericKind::LengthPercentage, All,
                                      CreateTree(CreateChild(Add(Px(1.0), Percent(5.0)), hinted), hinted));
     CHECK(mixed->PrimitiveType() == UnitType::Unknown);
     CHECK(mixed->IsPercentageWithLength());
-    CHECK(calc::Value::Create(Category::LengthPercentage, All, CreateTree(Px(1.0), Type::CreateLength()))
+    CHECK(calc::Value::Create(NumericKind::LengthPercentage, All, CreateTree(Px(1.0), Type::CreateLength()))
             ->PrimitiveType()
           == UnitType::px);
-    CHECK(
-      calc::Value::Create(Category::Integer, All, CreateTree(CreateNumeric(1.0, UnitType::Number), Type {}))
-        ->PrimitiveType()
-      == UnitType::Integer);
+    CHECK(calc::Value::Create(NumericKind::Integer, All,
+                              CreateTree(CreateNumeric(1.0, UnitType::Number), Type {}))
+            ->PrimitiveType()
+          == UnitType::Integer);
   }
 }

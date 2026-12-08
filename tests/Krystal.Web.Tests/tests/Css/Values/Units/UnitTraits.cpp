@@ -40,10 +40,10 @@ namespace krys::web::css::tests
 
   TEST_CASE("PrimitiveUnits(traits)", "[CSS][Primitives][Units]")
   {
-    STATIC_CHECK(UnitTraits<IntegerUnit>::Category == Category::Integer);
-    STATIC_CHECK(UnitTraits<LengthUnit>::Category == Category::Length);
-    STATIC_CHECK(UnitTraits<LengthPercentageUnit>::Category == Category::LengthPercentage);
-    STATIC_CHECK(UnitTraits<AnglePercentageUnit>::Category == Category::AnglePercentage);
+    STATIC_CHECK(UnitTraits<IntegerUnit>::Kind == NumericKind::Integer);
+    STATIC_CHECK(UnitTraits<LengthUnit>::Kind == NumericKind::Length);
+    STATIC_CHECK(UnitTraits<LengthPercentageUnit>::Kind == NumericKind::LengthPercentage);
+    STATIC_CHECK(UnitTraits<AnglePercentageUnit>::Kind == NumericKind::AnglePercentage);
 
     STATIC_CHECK(UnitTraits<LengthUnit>::Count == 50);
     STATIC_CHECK(UnitTraits<LengthPercentageUnit>::Count == 51);
@@ -53,8 +53,8 @@ namespace krys::web::css::tests
     STATIC_CHECK(UnitTraits<AngleUnit>::Canonical == AngleUnit::Deg);
     STATIC_CHECK(UnitTraits<ResolutionUnit>::Canonical == ResolutionUnit::Dppx);
 
-    STATIC_CHECK(UnitTraits<ResolutionUnit>::IsValidRangeForCategory(NonNegative));
-    STATIC_CHECK_FALSE(UnitTraits<ResolutionUnit>::IsValidRangeForCategory(All));
+    STATIC_CHECK(UnitTraits<ResolutionUnit>::IsValidRangeForKind(NonNegative));
+    STATIC_CHECK_FALSE(UnitTraits<ResolutionUnit>::IsValidRangeForKind(All));
   }
 
   TEST_CASE("PrimitiveUnits(UnitType round trips)", "[CSS][Primitives][Units]")

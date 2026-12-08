@@ -26,7 +26,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Internals/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordMappings.hpp"
 
 namespace krys::web::css::computed
 {

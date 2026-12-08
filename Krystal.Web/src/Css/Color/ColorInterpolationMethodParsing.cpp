@@ -26,7 +26,7 @@
 #include "Krystal.Colour/ColourInterpolationMethod.hpp"
 #include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 
 namespace krys::web::css::parse_property

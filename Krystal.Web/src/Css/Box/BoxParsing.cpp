@@ -27,7 +27,7 @@
 #include "Krystal.Web/Css/Box/Specified/MarginEdge.hpp"
 #include "Krystal.Web/Css/Box/Specified/MarginTrim.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/KeywordDefinitions.hpp"

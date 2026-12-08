@@ -1,10 +1,10 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/Values/Internals/SpecifiedKeyword.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedStorage.hpp"
 #include "Krystal.Web/Css/Values/Internals/Types.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueNumber.hpp"
+#include "Krystal.Web/Css/Values/Keywords/SpecifiedKeyword.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Concepts.hpp"
 #include <memory>
 

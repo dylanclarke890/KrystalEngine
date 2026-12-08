@@ -27,8 +27,8 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/NumericCategory.hpp"
-#include "Krystal.Web/Css/Values/Range.hpp"
+#include "Krystal.Web/Css/Values/Generic/Range.hpp"
+#include "Krystal.Web/Css/Values/Units/NumericKind.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitConstant.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitTraits.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitType.hpp"
@@ -52,9 +52,9 @@ namespace krys::web::css
     constexpr static UnitType UnitTypes[] = {UnitType::dppx, UnitType::x, UnitType::dpi, UnitType::dpcm};
     constexpr static auto Count = std::size(UnitTypes);
     constexpr static auto Canonical = ResolutionUnit::Dppx;
-    constexpr static auto Category = css::Category::Resolution;
+    constexpr static auto Kind = css::NumericKind::Resolution;
 
-    KRYS_NODISCARD consteval static bool IsValidRangeForCategory(Range range) noexcept
+    KRYS_NODISCARD consteval static bool IsValidRangeForKind(Range range) noexcept
     {
       return range.Min >= 0;
     }

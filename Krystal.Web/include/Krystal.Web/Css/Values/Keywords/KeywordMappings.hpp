@@ -32,7 +32,7 @@
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 
 /// @file
 /// @brief Maps a keyword enum to and from its CSS keywords. A computed type's header defines its own mapping:

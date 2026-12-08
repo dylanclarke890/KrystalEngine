@@ -5,7 +5,7 @@
 #include "Krystal.Web/Css/Values/Computed/Calc/TreeEvaluation.hpp"
 #include "Krystal.Web/Css/Values/Computed/Calc/TreeTraversal.hpp"
 #include "Krystal.Web/Css/Values/Computed/Calc/Value.hpp"
-#include "Krystal.Web/Css/Values/NumericCategory.hpp"
+#include "Krystal.Web/Css/Values/Units/NumericKind.hpp"
 #include "Krystal.Web/Css/Viewport/ZoomPrimitives.hpp"
 
 namespace krys::web::css::computed::calc::tests
@@ -112,9 +112,9 @@ namespace krys::web::css::computed::calc::tests
 
   TEST_CASE("Style calc Value", "[Style][Calc][Value]")
   {
-    auto value = Value::Create(css::Category::LengthPercentage, css::NonNegative,
+    auto value = Value::Create(css::NumericKind::LengthPercentage, css::NonNegative,
                                Tree {.Root = Subtract(CreatePercentage(100.0), CreateDimension(20.0))});
-    CHECK(value->GetCategory() == css::Category::LengthPercentage);
+    CHECK(value->GetKind() == css::NumericKind::LengthPercentage);
     CHECK(value->GetRange() == css::NonNegative);
     CHECK(value->Evaluate(50.0, style::ZoomNeeded {}) == 30.0);
 
@@ -122,11 +122,11 @@ namespace krys::web::css::computed::calc::tests
     CHECK(value->Evaluate(10.0, style::ZoomNeeded {}) == 0.0);
 
     // NaN evaluates to 0.
-    auto nan = Value::Create(css::Category::LengthPercentage, css::All,
+    auto nan = Value::Create(css::NumericKind::LengthPercentage, css::All,
                              Tree {.Root = CreateDimension(Limits<double>::quiet_NaN())});
     CHECK(nan->Evaluate(0.0, style::ZoomFactor {1.0f, 1.0f}) == 0.0);
 
-    auto copy = Value::Create(value->GetCategory(), value->GetRange(), value->CopyTree());
+    auto copy = Value::Create(value->GetKind(), value->GetRange(), value->CopyTree());
     CHECK(*copy == *value);
     CHECK(value->CopyRoot() == value->GetTree().Root);
   }

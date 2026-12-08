@@ -55,15 +55,15 @@ namespace krys::web::style
     {
       return krys::SwitchOn(value, [](const auto &alternative) { return CopyCalculation(alternative); });
     }
-    else if constexpr (T::Category == css::Category::Number)
+    else if constexpr (T::Kind == css::NumericKind::Number)
     {
       return css::computed::calc::CreateNumber(value.Value);
     }
-    else if constexpr (T::Category == css::Category::Percentage)
+    else if constexpr (T::Kind == css::NumericKind::Percentage)
     {
       return css::computed::calc::CreatePercentage(value.Value);
     }
-    else if constexpr (T::Category == css::Category::Length)
+    else if constexpr (T::Kind == css::NumericKind::Length)
     {
       return css::computed::calc::CreateDimension(value.UnresolvedValue());
     }

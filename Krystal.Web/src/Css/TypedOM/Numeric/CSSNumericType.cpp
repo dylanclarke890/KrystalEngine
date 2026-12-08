@@ -36,56 +36,56 @@ namespace krys::web
   {
     // https://drafts.css-houdini.org/css-typed-om/#cssnumericvalue-create-a-type
     CSSNumericType type;
-    auto category = css::CategoryForUnitType(unit);
-    if (!category)
+    auto kind = css::NumericKindForUnitType(unit);
+    if (!kind)
     {
       return null;
     }
 
-    switch (*category)
+    switch (*kind)
     {
-      case css::Category::Integer:
-      case css::Category::Number:
+      case css::NumericKind::Integer:
+      case css::NumericKind::Number:
       {
         return type;
       }
-      case css::Category::Percentage:
+      case css::NumericKind::Percentage:
       {
         type.Percent = exponent;
         return type;
       }
-      case css::Category::Length:
+      case css::NumericKind::Length:
       {
         type.Length = exponent;
         return type;
       }
-      case css::Category::Angle:
+      case css::NumericKind::Angle:
       {
         type.Angle = exponent;
         return type;
       }
-      case css::Category::Time:
+      case css::NumericKind::Time:
       {
         type.Time = exponent;
         return type;
       }
-      case css::Category::Frequency:
+      case css::NumericKind::Frequency:
       {
         type.Frequency = exponent;
         return type;
       }
-      case css::Category::Resolution:
+      case css::NumericKind::Resolution:
       {
         type.Resolution = exponent;
         return type;
       }
-      case css::Category::Flex:
+      case css::NumericKind::Flex:
       {
         type.Flex = exponent;
         return type;
       }
-      case css::Category::LengthPercentage:
-      case css::Category::AnglePercentage:
+      case css::NumericKind::LengthPercentage:
+      case css::NumericKind::AnglePercentage:
       {
         break;
       }

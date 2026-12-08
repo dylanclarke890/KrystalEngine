@@ -50,7 +50,7 @@ namespace krys::web::css
   class SymbolTable;
   class ToLengthConversionData;
 
-  enum class Category : uint8;
+  enum class NumericKind : uint8;
 }
 
 namespace krys::web::css::specified
@@ -100,18 +100,20 @@ namespace krys::web::css::specified
     KRYS_NODISCARD UnevaluatedCalcBase SimplifyBase(const ToLengthConversionData &,
                                                     const SymbolTable &) const noexcept;
 
-    KRYS_NODISCARD double Evaluate(Category, const style::BuilderState &) const noexcept;
+    KRYS_NODISCARD double Evaluate(NumericKind, const style::BuilderState &) const noexcept;
 
-    KRYS_NODISCARD double Evaluate(Category, const style::BuilderState &, const SymbolTable &) const noexcept;
-
-    KRYS_NODISCARD double Evaluate(Category, const ToLengthConversionData &) const noexcept;
-
-    KRYS_NODISCARD double Evaluate(Category, const ToLengthConversionData &,
+    KRYS_NODISCARD double Evaluate(NumericKind, const style::BuilderState &,
                                    const SymbolTable &) const noexcept;
 
-    KRYS_NODISCARD double Evaluate(Category, NoConversionDataRequiredTag) const noexcept;
+    KRYS_NODISCARD double Evaluate(NumericKind, const ToLengthConversionData &) const noexcept;
 
-    KRYS_NODISCARD double Evaluate(Category, NoConversionDataRequiredTag, const SymbolTable &) const noexcept;
+    KRYS_NODISCARD double Evaluate(NumericKind, const ToLengthConversionData &,
+                                   const SymbolTable &) const noexcept;
+
+    KRYS_NODISCARD double Evaluate(NumericKind, NoConversionDataRequiredTag) const noexcept;
+
+    KRYS_NODISCARD double Evaluate(NumericKind, NoConversionDataRequiredTag,
+                                   const SymbolTable &) const noexcept;
 
     KRYS_NODISCARD bool Equal(const UnevaluatedCalcBase &) const noexcept;
   };
@@ -126,7 +128,7 @@ namespace krys::web::css::specified
     using UnitType = typename Literal::UnitType;
     using UnitTraits = typename Literal::UnitTraits;
     constexpr static auto Range = Literal::Range;
-    constexpr static auto Category = Literal::Category;
+    constexpr static auto Kind = Literal::Kind;
 
     KRYS_NODISCARD bool operator==(const UnevaluatedCalc &other) const noexcept
     {

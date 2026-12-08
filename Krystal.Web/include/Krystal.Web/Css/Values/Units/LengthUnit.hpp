@@ -27,8 +27,8 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/NumericCategory.hpp"
-#include "Krystal.Web/Css/Values/Range.hpp"
+#include "Krystal.Web/Css/Values/Generic/Range.hpp"
+#include "Krystal.Web/Css/Values/Units/NumericKind.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitConstant.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitTraits.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitType.hpp"
@@ -115,9 +115,9 @@ namespace krys::web::css
       UnitType::cqmin, UnitType::cqmax};
     constexpr static auto Count = std::size(UnitTypes);
     constexpr static auto Canonical = LengthUnit::Px;
-    constexpr static auto Category = css::Category::Length;
+    constexpr static auto Kind = css::NumericKind::Length;
 
-    KRYS_NODISCARD consteval static bool IsValidRangeForCategory(Range) noexcept
+    KRYS_NODISCARD consteval static bool IsValidRangeForKind(Range) noexcept
     {
       return true;
     }

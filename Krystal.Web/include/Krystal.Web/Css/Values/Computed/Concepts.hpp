@@ -50,7 +50,7 @@ namespace krys::web::css::computed
   /// @brief `LengthPercentage` and the types derived from it.
   template <typename T>
   concept LengthPercentageNumeric =
-    DimensionPercentageNumeric<T> && T::Category == css::Category::LengthPercentage;
+    DimensionPercentageNumeric<T> && T::Kind == css::NumericKind::LengthPercentage;
 
   // Forward declaration of UnevaluatedCalc to needed to create a hard constraint for the Calc
   // concept below.

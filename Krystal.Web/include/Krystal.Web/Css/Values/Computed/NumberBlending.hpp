@@ -28,7 +28,7 @@
 #include "Krystal.Web/Css/Values/Computed/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberCalc.hpp"
-#include "Krystal.Web/Css/Values/Range.hpp"
+#include "Krystal.Web/Css/Values/Generic/Range.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -54,7 +54,7 @@ namespace krys::web::css
 
       auto value = [](const StyleType &number)
       {
-        if constexpr (StyleType::CSS::Category == Category::Length)
+        if constexpr (StyleType::CSS::Kind == NumericKind::Length)
         {
           return number.UnresolvedValue();
         }

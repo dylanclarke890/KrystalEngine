@@ -69,7 +69,7 @@ namespace krys::web::css::computed
     using UnitTraits = typename CSS::UnitTraits;
     using ResolvedValueType = V;
     constexpr static auto Range = R;
-    constexpr static auto Category = CSS::Category;
+    constexpr static auto Kind = CSS::Kind;
 
     constexpr static auto Unit = UnitTraits::Canonical;
     ResolvedValueType Value {0};
@@ -222,7 +222,7 @@ namespace krys::web::css::computed
     using UnitTraits = typename CSS::UnitTraits;
     using ResolvedValueType = V;
     constexpr static auto Range = R;
-    constexpr static auto Category = CSS::Category;
+    constexpr static auto Kind = CSS::Kind;
 
     // Only `float` fits in a `CompactVariant`.
     static_assert(SameType<ResolvedValueType, float>);

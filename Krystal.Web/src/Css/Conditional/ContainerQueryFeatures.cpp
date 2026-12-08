@@ -307,7 +307,7 @@ namespace krys::web::css::cq
                        specified::Time<>, specified::Frequency<>, specified::Resolution<>>;
 
         // Each value's type, and its number in that type's canonical unit.
-        List<Pair<Category, double>> values;
+        List<Pair<NumericKind, double>> values;
         for (auto &rangeValue : range.Values)
         {
           // A custom property name is substituted as if it were var(), and other values have their
@@ -338,29 +338,29 @@ namespace krys::web::css::cq
             return mq::EvaluationResult::False;
           }
           values.push_back(krys::SwitchOn(*value,
-                                          [&]<typename T>(const T &numeric) -> Pair<Category, double>
+                                          [&]<typename T>(const T &numeric) -> Pair<NumericKind, double>
                                           {
                                             auto computed =
                                               ConvertToComputed(numeric, context.ConversionData);
                                             if constexpr (SameType<T, specified::Length<>>)
                                             {
-                                              return {T::Category, computed.UnresolvedValue()};
+                                              return {T::Kind, computed.UnresolvedValue()};
                                             }
                                             else
                                             {
-                                              return {T::Category, computed.Value};
+                                              return {T::Kind, computed.Value};
                                             }
                                           }));
         }
 
         // A unitless zero is a zero length when compared against lengths.
-        if (std::ranges::contains(values, Category::Length, &Pair<Category, double>::first))
+        if (std::ranges::contains(values, NumericKind::Length, &Pair<NumericKind, double>::first))
         {
-          for (auto &[category, number] : values)
+          for (auto &[kind, number] : values)
           {
-            if (category == Category::Number && !number)
+            if (kind == NumericKind::Number && !number)
             {
-              category = Category::Length;
+              kind = NumericKind::Length;
             }
           }
         }

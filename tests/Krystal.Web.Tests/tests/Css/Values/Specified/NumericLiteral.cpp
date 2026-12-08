@@ -1,6 +1,6 @@
-﻿#include "Krystal.Web/Css/Values/NumericLiteral.hpp"
+﻿#include "Krystal.Web/Css/Values/Specified/NumericLiteral.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web/Css/Values/Range.hpp"
+#include "Krystal.Web/Css/Values/Generic/Range.hpp"
 #include "Krystal.Web/Css/Values/Specified/Concepts.hpp"
 #include <cmath>
 #include <limits>
@@ -41,7 +41,7 @@ namespace krys::web::css::tests
     constexpr LengthLiteral<> length {LengthUnit::Em, 2};
     STATIC_CHECK(length.Unit == LengthUnit::Em);
     STATIC_CHECK(length.Value == 2.0);
-    STATIC_CHECK(LengthLiteral<>::Category == Category::Length);
+    STATIC_CHECK(LengthLiteral<>::Kind == NumericKind::Length);
     STATIC_CHECK(LengthLiteral<>::Range == All);
     STATIC_CHECK(ResolutionLiteral<>::Range == NonNegative);
 
@@ -72,7 +72,7 @@ namespace krys::web::css::tests
     STATIC_CHECK(fromNestedConstant == 90_css_deg);
     STATIC_CHECK(AnglePercentageLiteral<> {25_css_percentage} == 25_css_percentage);
 
-    STATIC_CHECK(LengthPercentageLiteral<>::Category == Category::LengthPercentage);
+    STATIC_CHECK(LengthPercentageLiteral<>::Kind == NumericKind::LengthPercentage);
   }
 
   TEST_CASE("NumericLiteral(single unit)", "[CSS][Primitives][NumericLiteral]")

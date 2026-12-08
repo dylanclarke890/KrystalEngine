@@ -93,7 +93,7 @@ namespace krys::web::style::tests
   TEST_CASE("Style LengthPercentageOrKeyword copies and moves", "[Style][LengthPercentage]")
   {
     auto value = css::computed::calc::Value::Create(
-      css::Category::LengthPercentage, css::All,
+      css::NumericKind::LengthPercentage, css::All,
       css::computed::calc::Tree {.Root =
                                    css::computed::calc::Add(css::computed::calc::CreateDimension(10),
                                                             css::computed::calc::CreatePercentage(50))});

@@ -25,14 +25,14 @@
 #include "Krystal.Web/Css/ScrollAnimations/Computed/ViewFunction.hpp"
 
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueIdMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueIdMappings.hpp"
 
-#include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordSerialisation.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Internals/KeywordVariant.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordVariant.hpp"
 
 namespace krys::web::style
 {

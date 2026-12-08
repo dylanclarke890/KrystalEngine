@@ -20,9 +20,9 @@ namespace krys::web::style::tests
   {
     constexpr css::NoConversionDataRequiredTag Token {};
 
-    /// @brief Parses `text` as a calc value of `category`.
+    /// @brief Parses `text` as a calc value of `kind`.
     template <typename CalcType>
-    CalcType ParseCalc(utf8_stringview text, css::Category category)
+    CalcType ParseCalc(utf8_stringview text, css::NumericKind kind)
     {
       css::InputStream input {text};
       css::Tokenizer tokenizer {input};
@@ -31,8 +31,8 @@ namespace krys::web::style::tests
       css::ParserContext context {css::ParserMode::HTMLStandard};
       css::PropertyParserState state {.Context = context};
       auto tokens = tokenizer.Tokens();
-      auto value = css::specified::calc::Value::Parse(tokens, state, category, css::All,
-                                                      css::AllowedSymbols {}, css::PropertyParserOptions {});
+      auto value = css::specified::calc::Value::Parse(tokens, state, kind, css::All, css::AllowedSymbols {},
+                                                      css::PropertyParserOptions {});
       REQUIRE(value);
       return CalcType {*value};
     }
@@ -117,26 +117,26 @@ namespace krys::web::style::tests
 
     // Calc that simplifies to a length becomes a length.
     auto length = css::ConvertToComputed<css::computed::LengthPercentage<>>(
-      ParseCalc<CSSCalc>(u8"calc(10px + 5px)", css::Category::LengthPercentage), Token);
+      ParseCalc<CSSCalc>(u8"calc(10px + 5px)", css::NumericKind::LengthPercentage), Token);
     REQUIRE(length.HoldsAlternative<css::computed::Length<>>());
     CHECK(get<css::computed::Length<>>(length).UnresolvedValue() == 15.0f);
 
     // A lone percentage becomes a percentage.
     auto percentage = css::ConvertToComputed<css::computed::LengthPercentage<>>(
-      ParseCalc<CSSCalc>(u8"calc(25% * 2)", css::Category::LengthPercentage), Token);
+      ParseCalc<CSSCalc>(u8"calc(25% * 2)", css::NumericKind::LengthPercentage), Token);
     REQUIRE(percentage.HoldsAlternative<css::computed::Percentage<css::All, float>>());
     CHECK(get<css::computed::Percentage<css::All, float>>(percentage).Value == 50.0f);
 
     // Mixed lengths and percentages stay calc. Building the Style calc for a length needs conversion data.
     auto mixed = css::ConvertToComputed<css::computed::LengthPercentage<>>(
-      ParseCalc<CSSCalc>(u8"calc(10px + 50%)", css::Category::LengthPercentage),
+      ParseCalc<CSSCalc>(u8"calc(10px + 50%)", css::NumericKind::LengthPercentage),
       css::ToLengthConversionData {});
     REQUIRE(mixed.HoldsAlternative<css::computed::LengthPercentage<>::Calc>());
     CHECK(EvaluateChild(CopyCalculation(mixed), 100) == 60.0);
 
     // Non-composite calc evaluates directly.
     auto number = css::ConvertToComputed(css::specified::Number<> {ParseCalc<css::specified::Number<>::Calc>(
-                                           u8"calc(1 + 2)", css::Category::Number)},
+                                           u8"calc(1 + 2)", css::NumericKind::Number)},
                                          Token);
     CHECK(number == css::computed::Number<> {3});
   }

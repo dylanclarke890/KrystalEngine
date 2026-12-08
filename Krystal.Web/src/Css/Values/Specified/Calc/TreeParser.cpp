@@ -153,7 +153,7 @@ namespace krys::web::css::specified::calc
 
     // -- Type Checking --
 
-    if (!root->Type.Matches(parserOptions.Category))
+    if (!root->Type.Matches(parserOptions.Kind))
     {
       return null;
     }
@@ -1021,7 +1021,7 @@ namespace krys::web::css::specified::calc
       }
 
       auto percentageOptions = ParserOptions {
-        .Category = Category::Percentage,
+        .Kind = NumericKind::Percentage,
         .Range = All,
         .AllowedSymbols = {},
         .PropertyOptions = {},
@@ -1038,8 +1038,8 @@ namespace krys::web::css::specified::calc
         return null;
       }
 
-      auto category = percentage->Type.CalculationCategory();
-      if (!category || category != Category::Percentage)
+      auto kind = percentage->Type.CalculationKind();
+      if (!kind || kind != NumericKind::Percentage)
       {
         return null;
       }
@@ -1068,19 +1068,19 @@ namespace krys::web::css::specified::calc
         return null;
       }
 
-      auto category = typedFallback->Type.CalculationCategory();
-      if (!category)
+      auto kind = typedFallback->Type.CalculationKind();
+      if (!kind)
       {
         return null;
       }
 
-      if (*category != Category::Length && *category != Category::LengthPercentage)
+      if (*kind != NumericKind::Length && *kind != NumericKind::LengthPercentage)
       {
         return null;
       }
 
       fallback = krys::move(typedFallback->Child);
-      type.PercentHint = Type::DeterminePercentHint(*category);
+      type.PercentHint = Type::DeterminePercentHint(*kind);
     }
 
     state.RequiresConversionData = true;
@@ -1172,18 +1172,18 @@ namespace krys::web::css::specified::calc
     // fallback value.
     if (fallback)
     {
-      auto category = fallback->Type.CalculationCategory();
-      if (!category)
+      auto kind = fallback->Type.CalculationKind();
+      if (!kind)
       {
         return null;
       }
 
-      if (*category != Category::Length && *category != Category::LengthPercentage)
+      if (*kind != NumericKind::Length && *kind != NumericKind::LengthPercentage)
       {
         return null;
       }
 
-      type.PercentHint = Type::DeterminePercentHint(*category);
+      type.PercentHint = Type::DeterminePercentHint(*kind);
     }
 
     state.RequiresConversionData = true;
@@ -1702,7 +1702,7 @@ namespace krys::web::css::specified::calc
   {
     auto child = Percentage {
       .Value = token.NumericValue(),
-      .Hint = Type::DeterminePercentHint(state.ParserOptions.Category),
+      .Hint = Type::DeterminePercentHint(state.ParserOptions.Kind),
     };
     auto type = GetType(child);
 

@@ -7,19 +7,19 @@
 
 namespace krys::web::css::tests
 {
-  TEST_CASE("CanonicalUnitTypeForCategory", "[CSS][Units]")
+  TEST_CASE("CanonicalUnitTypeForKind", "[CSS][Units]")
   {
-    CHECK(CanonicalUnitTypeForCategory(Category::Integer) == UnitType::Number);
-    CHECK(CanonicalUnitTypeForCategory(Category::Number) == UnitType::Number);
-    CHECK(CanonicalUnitTypeForCategory(Category::Percentage) == UnitType::Percentage);
-    CHECK(CanonicalUnitTypeForCategory(Category::Length) == UnitType::px);
-    CHECK(CanonicalUnitTypeForCategory(Category::Angle) == UnitType::deg);
-    CHECK(CanonicalUnitTypeForCategory(Category::Time) == UnitType::s);
-    CHECK(CanonicalUnitTypeForCategory(Category::Frequency) == UnitType::hz);
-    CHECK(CanonicalUnitTypeForCategory(Category::Resolution) == UnitType::dppx);
-    CHECK(CanonicalUnitTypeForCategory(Category::Flex) == UnitType::fr);
-    CHECK(CanonicalUnitTypeForCategory(Category::LengthPercentage) == UnitType::Unknown);
-    CHECK(CanonicalUnitTypeForCategory(Category::AnglePercentage) == UnitType::Unknown);
+    CHECK(CanonicalUnitTypeForKind(NumericKind::Integer) == UnitType::Number);
+    CHECK(CanonicalUnitTypeForKind(NumericKind::Number) == UnitType::Number);
+    CHECK(CanonicalUnitTypeForKind(NumericKind::Percentage) == UnitType::Percentage);
+    CHECK(CanonicalUnitTypeForKind(NumericKind::Length) == UnitType::px);
+    CHECK(CanonicalUnitTypeForKind(NumericKind::Angle) == UnitType::deg);
+    CHECK(CanonicalUnitTypeForKind(NumericKind::Time) == UnitType::s);
+    CHECK(CanonicalUnitTypeForKind(NumericKind::Frequency) == UnitType::hz);
+    CHECK(CanonicalUnitTypeForKind(NumericKind::Resolution) == UnitType::dppx);
+    CHECK(CanonicalUnitTypeForKind(NumericKind::Flex) == UnitType::fr);
+    CHECK(CanonicalUnitTypeForKind(NumericKind::LengthPercentage) == UnitType::Unknown);
+    CHECK(CanonicalUnitTypeForKind(NumericKind::AnglePercentage) == UnitType::Unknown);
   }
 
   TEST_CASE("CanonicalUnitTypeForUnitType", "[CSS][Units]")

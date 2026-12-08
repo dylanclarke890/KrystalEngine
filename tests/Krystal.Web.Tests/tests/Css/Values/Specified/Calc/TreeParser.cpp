@@ -6,13 +6,13 @@
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Values/Internals/NoConversionDataRequiredTag.hpp"
-#include "Krystal.Web/Css/Values/NumericCategory.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserOptions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/AllowedSymbols.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Value.hpp"
+#include "Krystal.Web/Css/Values/Units/NumericKind.hpp"
 #include <cmath>
 #include <string>
 
@@ -22,7 +22,7 @@ namespace krys::web::css::specified::calc::tests
   {
     struct ParseOptions
     {
-      css::Category Category {css::Category::Length};
+      css::NumericKind Kind {css::NumericKind::Length};
       css::Range Range {All};
       ParserContext Context {ParserMode::HTMLStandard};
       css::AllowedSymbols Symbols {};
@@ -54,8 +54,8 @@ namespace krys::web::css::specified::calc::tests
         .CurrentProperty = options.Property,
       };
 
-      parsed.Result = Value::Parse(tokens, state, options.Category, options.Range, options.Symbols,
-                                   options.PropertyOptions);
+      parsed.Result =
+        Value::Parse(tokens, state, options.Kind, options.Range, options.Symbols, options.PropertyOptions);
       parsed.AtEnd = tokens.IsAtEnd();
       parsed.RandomFunctionCount = state.CSSRandomFunctionCount;
       return parsed;
@@ -86,9 +86,9 @@ namespace krys::web::css::specified::calc::tests
       return value->DoubleValue(NoConversionDataRequiredTag {});
     }
 
-    ParseOptions WithCategory(css::Category category)
+    ParseOptions WithKind(css::NumericKind kind)
     {
-      return ParseOptions {.Category = category};
+      return ParseOptions {.Kind = kind};
     }
   }
 
@@ -108,9 +108,9 @@ namespace krys::web::css::specified::calc::tests
     CHECK(SerialisedCalc(u8"calc(10px / 4)") == "calc(2.5px)");
     CHECK(SerialisedCalc(u8"calc((1px + 2px) * 2)") == "calc(6px)");
     CHECK(SerialisedCalc(u8"calc(1in + 4px)") == "calc(100px)");
-    CHECK(SerialisedCalc(u8"calc(2 * 3)", WithCategory(css::Category::Number)) == "calc(6)");
+    CHECK(SerialisedCalc(u8"calc(2 * 3)", WithKind(css::NumericKind::Number)) == "calc(6)");
     CHECK(SerialisedCalc(u8"calc(1px + 2em)") == "calc(2em + 1px)");
-    CHECK(SerialisedCalc(u8"calc(50% + 10px)", WithCategory(css::Category::LengthPercentage))
+    CHECK(SerialisedCalc(u8"calc(50% + 10px)", WithKind(css::NumericKind::LengthPercentage))
           == "calc(50% + 10px)");
     CHECK(SerialisedCalc(u8"CALC(1PX + 2Px)") == "calc(3px)");
   }
@@ -127,15 +127,15 @@ namespace krys::web::css::specified::calc::tests
 
   TEST_CASE("TreeParser(TypeChecking)", "[CSS][Calc][TreeParser]")
   {
-    CHECK_FALSE(ParseValue(u8"calc(1px)", WithCategory(css::Category::Number)));
+    CHECK_FALSE(ParseValue(u8"calc(1px)", WithKind(css::NumericKind::Number)));
     CHECK_FALSE(ParseValue(u8"calc(5)"));
     CHECK_FALSE(ParseValue(u8"calc(1px * 2px)"));
     CHECK_FALSE(ParseValue(u8"calc(1px + 1s)"));
     CHECK_FALSE(ParseValue(u8"calc(1px + 1)"));
-    CHECK_FALSE(ParseValue(u8"calc(50%)", WithCategory(css::Category::Length)));
+    CHECK_FALSE(ParseValue(u8"calc(50%)", WithKind(css::NumericKind::Length)));
     CHECK(ParseValue(u8"calc(1px / 2)"));
-    CHECK(ParseValue(u8"calc(10deg)", WithCategory(css::Category::Angle)));
-    CHECK(ParseValue(u8"calc(1s)", WithCategory(css::Category::Time)));
+    CHECK(ParseValue(u8"calc(10deg)", WithKind(css::NumericKind::Angle)));
+    CHECK(ParseValue(u8"calc(1s)", WithKind(css::NumericKind::Time)));
   }
 
   TEST_CASE("TreeParser(Failures)", "[CSS][Calc][TreeParser]")
@@ -176,7 +176,7 @@ namespace krys::web::css::specified::calc::tests
 
   TEST_CASE("TreeParser(Constants)", "[CSS][Calc][TreeParser]")
   {
-    auto number = WithCategory(css::Category::Number);
+    auto number = WithKind(css::NumericKind::Number);
     CHECK(Evaluate(u8"calc(pi)", number) == Catch::Approx(3.14159265358979));
     CHECK(Evaluate(u8"calc(e)", number) == Catch::Approx(2.71828182845905));
     CHECK(SerialisedCalc(u8"calc(infinity)", number) == "calc(infinity)");
@@ -205,14 +205,14 @@ namespace krys::web::css::specified::calc::tests
     REQUIRE(px);
     CHECK_FALSE(px->RequiresConversionData());
 
-    auto angle = ParseValue(u8"calc(1turn + 1deg)", WithCategory(css::Category::Angle));
+    auto angle = ParseValue(u8"calc(1turn + 1deg)", WithKind(css::NumericKind::Angle));
     REQUIRE(angle);
     CHECK_FALSE(angle->RequiresConversionData());
   }
 
   TEST_CASE("TreeParser(Symbols)", "[CSS][Calc][TreeParser]")
   {
-    auto options = WithCategory(css::Category::Number);
+    auto options = WithKind(css::NumericKind::Number);
     CHECK_FALSE(ParseValue(u8"calc(alpha * 2)", options));
 
     options.Symbols = css::AllowedSymbols {{{ValueId::Alpha, UnitType::Number}}};
@@ -248,7 +248,7 @@ namespace krys::web::css::specified::calc::tests
 
   TEST_CASE("TreeParser(Round)", "[CSS][Calc][TreeParser]")
   {
-    auto number = WithCategory(css::Category::Number);
+    auto number = WithKind(css::NumericKind::Number);
     CHECK(Evaluate(u8"round(2.5)", number) == 3.0);
     CHECK(SerialisedCalc(u8"round(down, 7px, 2px)") == "calc(6px)");
     CHECK(SerialisedCalc(u8"round(up, 7px, 2px)") == "calc(8px)");
@@ -265,7 +265,7 @@ namespace krys::web::css::specified::calc::tests
 
   TEST_CASE("TreeParser(SteppedValueFunctions)", "[CSS][Calc][TreeParser]")
   {
-    auto number = WithCategory(css::Category::Number);
+    auto number = WithKind(css::NumericKind::Number);
     CHECK(Evaluate(u8"mod(7, 3)", number) == 1.0);
     CHECK(Evaluate(u8"rem(-7, 3)", number) == -1.0);
     CHECK(Evaluate(u8"mod(-7, 3)", number) == 2.0);
@@ -278,8 +278,8 @@ namespace krys::web::css::specified::calc::tests
 
   TEST_CASE("TreeParser(TrigonometricFunctions)", "[CSS][Calc][TreeParser]")
   {
-    auto number = WithCategory(css::Category::Number);
-    auto angle = WithCategory(css::Category::Angle);
+    auto number = WithKind(css::NumericKind::Number);
+    auto angle = WithKind(css::NumericKind::Angle);
     CHECK(Evaluate(u8"sin(90deg)", number) == Catch::Approx(1.0));
     CHECK(Evaluate(u8"cos(0)", number) == Catch::Approx(1.0));
     CHECK(Evaluate(u8"tan(45deg)", number) == Catch::Approx(1.0));
@@ -297,7 +297,7 @@ namespace krys::web::css::specified::calc::tests
 
   TEST_CASE("TreeParser(ExponentialFunctions)", "[CSS][Calc][TreeParser]")
   {
-    auto number = WithCategory(css::Category::Number);
+    auto number = WithKind(css::NumericKind::Number);
     CHECK(Evaluate(u8"pow(2, 3)", number) == 8.0);
     CHECK(Evaluate(u8"sqrt(16)", number) == 4.0);
     CHECK(Evaluate(u8"log(8, 2)", number) == Catch::Approx(3.0));
@@ -315,7 +315,7 @@ namespace krys::web::css::specified::calc::tests
   TEST_CASE("TreeParser(SignRelatedFunctions)", "[CSS][Calc][TreeParser]")
   {
     CHECK(SerialisedCalc(u8"abs(-2px)") == "calc(2px)");
-    CHECK(Evaluate(u8"sign(-3px)", WithCategory(css::Category::Number)) == -1.0);
+    CHECK(Evaluate(u8"sign(-3px)", WithKind(css::NumericKind::Number)) == -1.0);
     CHECK(SerialisedCalc(u8"abs(1em)") == "calc(1em)");
     CHECK(SerialisedCalc(u8"abs(1em + 1px)") == "abs(1em + 1px)");
     CHECK_FALSE(ParseValue(u8"sign(-3px)"));
@@ -323,7 +323,7 @@ namespace krys::web::css::specified::calc::tests
 
   TEST_CASE("TreeParser(Progress)", "[CSS][Calc][TreeParser]")
   {
-    auto options = WithCategory(css::Category::Number);
+    auto options = WithKind(css::NumericKind::Number);
 
     CHECK(Evaluate(u8"progress(5px, 0px, 10px)", options) == 0.5);
     CHECK_FALSE(ParseValue(u8"progress(5px, 0px)", options));
@@ -332,7 +332,7 @@ namespace krys::web::css::specified::calc::tests
 
   TEST_CASE("TreeParser(TreeCountingFunctions)", "[CSS][Calc][TreeParser]")
   {
-    auto options = WithCategory(css::Category::Integer);
+    auto options = WithKind(css::NumericKind::Integer);
 
     CHECK(ParseValue(u8"calc(sibling-index())", options));
     CHECK(ParseValue(u8"calc(sibling-count() + 1)", options));
@@ -418,7 +418,7 @@ namespace krys::web::css::specified::calc::tests
 
   TEST_CASE("TreeParser(Anchor)", "[CSS][Calc][TreeParser]")
   {
-    auto options = WithCategory(css::Category::LengthPercentage);
+    auto options = WithKind(css::NumericKind::LengthPercentage);
     CHECK_FALSE(ParseValue(u8"anchor(--a top)", options));
 
     options.PropertyOptions.AnchorPolicy = AllowAnchor::Yes;
@@ -459,7 +459,7 @@ namespace krys::web::css::specified::calc::tests
 
   TEST_CASE("TreeParser(AnchorSize)", "[CSS][Calc][TreeParser]")
   {
-    auto options = WithCategory(css::Category::LengthPercentage);
+    auto options = WithKind(css::NumericKind::LengthPercentage);
     CHECK_FALSE(ParseValue(u8"anchor-size(width)", options));
 
     options.PropertyOptions.AnchorSizePolicy = AllowAnchorSize::Yes;

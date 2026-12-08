@@ -26,7 +26,7 @@
 #include "Krystal.Web/Css/Display/DisplayParsing.hpp"
 #include "Krystal.Web/Css/Display/Specified/Display.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Internals/KeywordVariant.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordVariant.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 

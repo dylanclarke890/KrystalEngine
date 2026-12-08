@@ -37,40 +37,40 @@ namespace krys::web::css::specified
     return UnevaluatedCalcBase {_calc->CopySimplified(conversionData, symbolTable)};
   }
 
-  double UnevaluatedCalcBase::Evaluate(Category category, const style::BuilderState &state) const noexcept
+  double UnevaluatedCalcBase::Evaluate(NumericKind kind, const style::BuilderState &state) const noexcept
   {
-    return Evaluate(category, state.CssToLengthConversionData(), {});
+    return Evaluate(kind, state.CssToLengthConversionData(), {});
   }
 
-  double UnevaluatedCalcBase::Evaluate(Category category, const style::BuilderState &state,
+  double UnevaluatedCalcBase::Evaluate(NumericKind kind, const style::BuilderState &state,
                                        const SymbolTable &symbolTable) const noexcept
   {
-    return Evaluate(category, state.CssToLengthConversionData(), symbolTable);
+    return Evaluate(kind, state.CssToLengthConversionData(), symbolTable);
   }
 
-  double UnevaluatedCalcBase::Evaluate(Category category,
+  double UnevaluatedCalcBase::Evaluate(NumericKind kind,
                                        const ToLengthConversionData &conversionData) const noexcept
   {
-    return Evaluate(category, conversionData, {});
+    return Evaluate(kind, conversionData, {});
   }
 
-  double UnevaluatedCalcBase::Evaluate(KRYS_MAYBE_UNUSED Category category,
+  double UnevaluatedCalcBase::Evaluate(KRYS_MAYBE_UNUSED NumericKind kind,
                                        const ToLengthConversionData &conversionData,
                                        const SymbolTable &symbolTable) const noexcept
   {
-    krys_debug_assert(_calc->GetCategory() == category);
+    krys_debug_assert(_calc->GetKind() == kind);
     return _calc->DoubleValue(conversionData, symbolTable);
   }
 
-  double UnevaluatedCalcBase::Evaluate(Category category, NoConversionDataRequiredTag tag) const noexcept
+  double UnevaluatedCalcBase::Evaluate(NumericKind kind, NoConversionDataRequiredTag tag) const noexcept
   {
-    return Evaluate(category, tag, {});
+    return Evaluate(kind, tag, {});
   }
 
-  double UnevaluatedCalcBase::Evaluate(KRYS_MAYBE_UNUSED Category category, NoConversionDataRequiredTag tag,
+  double UnevaluatedCalcBase::Evaluate(KRYS_MAYBE_UNUSED NumericKind kind, NoConversionDataRequiredTag tag,
                                        const SymbolTable &symbolTable) const noexcept
   {
-    krys_debug_assert(_calc->GetCategory() == category);
+    krys_debug_assert(_calc->GetKind() == kind);
     return _calc->DoubleValue(tag, symbolTable);
   }
 }

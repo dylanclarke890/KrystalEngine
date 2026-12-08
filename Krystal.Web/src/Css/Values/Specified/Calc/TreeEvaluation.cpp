@@ -288,7 +288,7 @@ namespace krys::web::css::specified::calc
           [&](const css::specified::Number<css::ClosedUnitRange>::Literal &literal) -> Maybe<double>
           { return literal.Value; },
           [&](const css::specified::Number<css::ClosedUnitRange>::Calc &calc) -> Maybe<double>
-          { return calc.Evaluate(css::Category::Number, *options.ConversionData->StyleBuilderState()); });
+          { return calc.Evaluate(css::NumericKind::Number, *options.ConversionData->StyleBuilderState()); });
       });
     if (!randomBaseValue)
     {

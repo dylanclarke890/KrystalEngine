@@ -39,13 +39,13 @@
 
 namespace krys::web::css::computed::calc
 {
-  Ref<Value> Value::Create(css::Category category, css::Range range, calc::Tree &&tree) noexcept
+  Ref<Value> Value::Create(css::NumericKind kind, css::Range range, calc::Tree &&tree) noexcept
   {
-    return AdoptRef(*new Value(category, range, krys::move(tree)));
+    return AdoptRef(*new Value(kind, range, krys::move(tree)));
   }
 
-  Value::Value(css::Category category, css::Range range, calc::Tree &&tree) noexcept
-      : _category(category), _range(range), _tree(krys::move(tree))
+  Value::Value(css::NumericKind kind, css::Range range, calc::Tree &&tree) noexcept
+      : _kind(kind), _range(range), _tree(krys::move(tree))
   {
   }
 

@@ -26,8 +26,8 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Values/Generic/Range.hpp"
 #include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
-#include "Krystal.Web/Css/Values/Range.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
 
 namespace krys::web
@@ -37,7 +37,7 @@ namespace krys::web
 
 namespace krys::web::css
 {
-  enum class Category : uint8;
+  enum class NumericKind : uint8;
 }
 
 namespace krys::web::css::specified::calc
@@ -52,7 +52,7 @@ namespace krys::web::css::computed::calc
   struct ToSpecifiedOptions
   {
     /// @brief The context in which the conversion is taking place.
-    css::Category Category;
+    css::NumericKind Kind;
 
     /// @brief The allowed numeric range for the calculated result.
     css::Range Range;
@@ -64,7 +64,7 @@ namespace krys::web::css::computed::calc
   struct ToComputedOptions
   {
     /// @brief The context in which the conversion is taking place.
-    css::Category Category;
+    css::NumericKind Kind;
 
     /// @brief The allowed numeric range for the calculated result.
     css::Range Range;

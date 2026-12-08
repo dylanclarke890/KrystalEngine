@@ -28,9 +28,9 @@
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/NumericCategory.hpp"
-#include "Krystal.Web/Css/Values/Range.hpp"
+#include "Krystal.Web/Css/Values/Generic/Range.hpp"
 #include "Krystal.Web/Css/Values/Units/AngleUnit.hpp"
+#include "Krystal.Web/Css/Values/Units/NumericKind.hpp"
 #include "Krystal.Web/Css/Values/Units/PercentageUnit.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitConcepts.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitTraits.hpp"
@@ -72,9 +72,9 @@ namespace krys::web::css
                                              UnitType::Percentage};
     constexpr static auto Count = std::size(UnitTypes);
     constexpr static auto Canonical = AnglePercentageUnit::Deg;
-    constexpr static auto Category = css::Category::AnglePercentage;
+    constexpr static auto Kind = css::NumericKind::AnglePercentage;
 
-    KRYS_NODISCARD consteval static bool IsValidRangeForCategory(Range) noexcept
+    KRYS_NODISCARD consteval static bool IsValidRangeForKind(Range) noexcept
     {
       return true;
     }

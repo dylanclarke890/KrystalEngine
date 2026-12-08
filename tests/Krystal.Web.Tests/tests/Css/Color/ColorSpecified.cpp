@@ -37,7 +37,7 @@ namespace krys::web::css::tests
     Ref<css::specified::calc::Value> CreateEmNumberCalc()
     {
       return css::specified::calc::Value::Create(
-        Category::Number, All,
+        NumericKind::Number, All,
         css::specified::calc::Tree {.Root = css::specified::calc::CreateNumeric(1.0, UnitType::em),
                                     .Type = css::specified::calc::Type {},
                                     .Stage = css::specified::calc::Stage::Specified,

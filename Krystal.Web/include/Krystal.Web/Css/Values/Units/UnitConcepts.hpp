@@ -32,7 +32,7 @@
 
 namespace krys::web::css
 {
-  enum class Category : uint8;
+  enum class NumericKind : uint8;
   enum class UnitType : uint8;
 
   template <typename>
@@ -43,7 +43,7 @@ namespace krys::web::css
   concept UnitEnum = IsEnum<T> && requires {
     requires Integral<decltype(UnitTraits<T>::Count)>;
     requires SameType<decltype(UnitTraits<T>::Canonical), const T>;
-    requires SameType<decltype(UnitTraits<T>::Category), const css::Category>;
+    requires SameType<decltype(UnitTraits<T>::Kind), const css::NumericKind>;
     { UnitTraits<T>::UnitTypes[0] } -> ConvertibleTo<UnitType>;
   };
 

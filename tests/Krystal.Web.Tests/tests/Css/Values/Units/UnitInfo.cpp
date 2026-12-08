@@ -30,23 +30,23 @@ namespace krys::web::css::tests
     static_assert(ParseUnitType(u8"rem") == UnitType::rem);
   }
 
-  TEST_CASE("CategoryForUnitType", "[CSS][Units]")
+  TEST_CASE("NumericKindForUnitType", "[CSS][Units]")
   {
-    CHECK(CategoryForUnitType(UnitType::Number) == Category::Number);
-    CHECK(CategoryForUnitType(UnitType::Integer) == Category::Integer);
-    CHECK(CategoryForUnitType(UnitType::Percentage) == Category::Percentage);
+    CHECK(NumericKindForUnitType(UnitType::Number) == NumericKind::Number);
+    CHECK(NumericKindForUnitType(UnitType::Integer) == NumericKind::Integer);
+    CHECK(NumericKindForUnitType(UnitType::Percentage) == NumericKind::Percentage);
     for (auto unit : {UnitType::px, UnitType::Q, UnitType::em, UnitType::QuirkyEm, UnitType::rem,
                       UnitType::vw, UnitType::dvi, UnitType::cqw})
     {
       INFO(static_cast<int>(unit));
-      CHECK(CategoryForUnitType(unit) == Category::Length);
+      CHECK(NumericKindForUnitType(unit) == NumericKind::Length);
     }
-    CHECK(CategoryForUnitType(UnitType::turn) == Category::Angle);
-    CHECK(CategoryForUnitType(UnitType::ms) == Category::Time);
-    CHECK(CategoryForUnitType(UnitType::khz) == Category::Frequency);
-    CHECK(CategoryForUnitType(UnitType::x) == Category::Resolution);
-    CHECK(CategoryForUnitType(UnitType::fr) == Category::Flex);
-    CHECK_FALSE(CategoryForUnitType(UnitType::Unknown));
+    CHECK(NumericKindForUnitType(UnitType::turn) == NumericKind::Angle);
+    CHECK(NumericKindForUnitType(UnitType::ms) == NumericKind::Time);
+    CHECK(NumericKindForUnitType(UnitType::khz) == NumericKind::Frequency);
+    CHECK(NumericKindForUnitType(UnitType::x) == NumericKind::Resolution);
+    CHECK(NumericKindForUnitType(UnitType::fr) == NumericKind::Flex);
+    CHECK_FALSE(NumericKindForUnitType(UnitType::Unknown));
   }
 
   TEST_CASE("UnitTypeString", "[CSS][Units]")
@@ -76,9 +76,8 @@ namespace krys::web::css::tests
       auto name = UnitTypeString(unit);
       INFO(i);
       // Every length, angle, time, frequency, resolution and flex unit has a name, but QuirkyEm.
-      auto category = CategoryForUnitType(unit);
-      if (unit != UnitType::QuirkyEm && category && category != Category::Number
-          && category != Category::Integer)
+      auto kind = NumericKindForUnitType(unit);
+      if (unit != UnitType::QuirkyEm && kind && kind != NumericKind::Number && kind != NumericKind::Integer)
       {
         CHECK_FALSE(name.empty());
       }

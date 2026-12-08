@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Css/Values/Specified/Calc/CalcType.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web/Css/Values/NumericCategory.hpp"
+#include "Krystal.Web/Css/Values/Units/NumericKind.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 
 namespace krys::web::css::specified::calc::tests
@@ -18,9 +18,9 @@ namespace krys::web::css::specified::calc::tests
     CHECK(Type::DetermineType(UnitType::fr) == Type::CreateFlex());
     CHECK(Type::DetermineType(UnitType::Percentage) == Type::CreatePercent());
 
-    CHECK_FALSE(Type::DeterminePercentHint(Category::Length));
-    CHECK(*Type::DeterminePercentHint(Category::LengthPercentage) == PercentHint::Length);
-    CHECK(*Type::DeterminePercentHint(Category::AnglePercentage) == PercentHint::Angle);
+    CHECK_FALSE(Type::DeterminePercentHint(NumericKind::Length));
+    CHECK(*Type::DeterminePercentHint(NumericKind::LengthPercentage) == PercentHint::Length);
+    CHECK(*Type::DeterminePercentHint(NumericKind::AnglePercentage) == PercentHint::Angle);
   }
 
   TEST_CASE("CalcType(adding types)", "[CSS][Calc][CalcType]")
@@ -94,20 +94,20 @@ namespace krys::web::css::specified::calc::tests
     CHECK(type[BaseType::Angle] == 1);
   }
 
-  TEST_CASE("CalcType(matching categories)", "[CSS][Calc][CalcType]")
+  TEST_CASE("CalcType(matching kinds)", "[CSS][Calc][CalcType]")
   {
-    CHECK(Type::CreateNumber().Matches(Category::Number));
-    CHECK(Type::CreateNumber().Matches(Category::Integer));
-    CHECK(Type::CreateLength().Matches(Category::Length));
-    CHECK_FALSE(Type::CreateLength().Matches(Category::Angle));
-    CHECK(Type::CreateLength().Matches(Category::LengthPercentage));
-    CHECK(Type::CreatePercent().Matches(Category::LengthPercentage));
-    CHECK_FALSE(Type::CreateAngle().Matches(Category::LengthPercentage));
+    CHECK(Type::CreateNumber().Matches(NumericKind::Number));
+    CHECK(Type::CreateNumber().Matches(NumericKind::Integer));
+    CHECK(Type::CreateLength().Matches(NumericKind::Length));
+    CHECK_FALSE(Type::CreateLength().Matches(NumericKind::Angle));
+    CHECK(Type::CreateLength().Matches(NumericKind::LengthPercentage));
+    CHECK(Type::CreatePercent().Matches(NumericKind::LengthPercentage));
+    CHECK_FALSE(Type::CreateAngle().Matches(NumericKind::LengthPercentage));
 
     Type hinted = Type::CreateLength();
     hinted.ApplyPercentHint(PercentHint::Length);
-    CHECK_FALSE(hinted.Matches(Category::Length));
-    CHECK(hinted.Matches(Category::LengthPercentage));
+    CHECK_FALSE(hinted.Matches(NumericKind::Length));
+    CHECK(hinted.Matches(NumericKind::LengthPercentage));
 
     CHECK(ValidateType<AllowedTypes::Any>(Type::CreateLength()));
     CHECK(ValidateType<AllowedTypes::Number>(Type::CreateNumber()));
@@ -115,18 +115,18 @@ namespace krys::web::css::specified::calc::tests
     CHECK(ValidateType<AllowedTypes::NumberOrAngle>(Type::CreateAngle()));
   }
 
-  TEST_CASE("CalcType(calculation category)", "[CSS][Calc][CalcType]")
+  TEST_CASE("CalcType(calculation kind)", "[CSS][Calc][CalcType]")
   {
-    CHECK(Type::CreateNumber().CalculationCategory() == Category::Number);
-    CHECK(Type::CreateLength().CalculationCategory() == Category::Length);
-    CHECK(Type::CreatePercent().CalculationCategory() == Category::Percentage);
-    CHECK(Type::CreateResolution().CalculationCategory() == Category::Resolution);
+    CHECK(Type::CreateNumber().CalculationKind() == NumericKind::Number);
+    CHECK(Type::CreateLength().CalculationKind() == NumericKind::Length);
+    CHECK(Type::CreatePercent().CalculationKind() == NumericKind::Percentage);
+    CHECK(Type::CreateResolution().CalculationKind() == NumericKind::Resolution);
 
     Type hinted = Type::CreateAngle();
     hinted.ApplyPercentHint(PercentHint::Angle);
-    CHECK(hinted.CalculationCategory() == Category::AnglePercentage);
+    CHECK(hinted.CalculationKind() == NumericKind::AnglePercentage);
 
-    CHECK_FALSE(Type {.Length = 2}.CalculationCategory());
-    CHECK_FALSE(Type {.Length = 1, .Time = 1}.CalculationCategory());
+    CHECK_FALSE(Type {.Length = 2}.CalculationKind());
+    CHECK_FALSE(Type {.Length = 1, .Time = 1}.CalculationKind());
   }
 }

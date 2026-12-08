@@ -30,7 +30,7 @@
 #include "Krystal.Web/Css/Color/ColorOptions.hpp"
 #include "Krystal.Web/Css/Color/ColorType.hpp"
 #include "Krystal.Web/Css/Values/Internals/Types.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 
 namespace krys::web::css
 {

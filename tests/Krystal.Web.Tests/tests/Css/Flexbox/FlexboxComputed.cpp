@@ -6,7 +6,7 @@
 #include "Krystal.Web/Css/Sizing/Computed/PreferredSize.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
-#include "Krystal.Web/Css/Values/Internals/KeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordConversion.hpp"
 
 namespace krys::web::style::tests
 {

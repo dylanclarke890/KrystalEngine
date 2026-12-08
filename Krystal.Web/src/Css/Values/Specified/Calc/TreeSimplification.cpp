@@ -29,7 +29,6 @@
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
-#include "Krystal.Web/Css/Values/NumericCategory.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Executor.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/RandomCachingKey.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
@@ -40,6 +39,7 @@
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeNumericIdentity.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeTraversal.hpp"
 #include "Krystal.Web/Css/Values/Units/LengthUnit.hpp"
+#include "Krystal.Web/Css/Values/Units/NumericKind.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitInfo.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitRatios.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitTraits.hpp"
@@ -87,29 +87,29 @@ namespace krys::web::css::specified::calc
 
   static bool PercentageResolveToDimension(const SimplificationOptions &options) noexcept
   {
-    switch (options.Category)
+    switch (options.Kind)
     {
-      case css::Category::Integer:
-      case css::Category::Number:
-      case css::Category::Length:
-      case css::Category::Percentage:
-      case css::Category::Angle:
-      case css::Category::Time:
-      case css::Category::Frequency:
-      case css::Category::Resolution:
-      case css::Category::Flex:
+      case css::NumericKind::Integer:
+      case css::NumericKind::Number:
+      case css::NumericKind::Length:
+      case css::NumericKind::Percentage:
+      case css::NumericKind::Angle:
+      case css::NumericKind::Time:
+      case css::NumericKind::Frequency:
+      case css::NumericKind::Resolution:
+      case css::NumericKind::Flex:
       {
         return false;
       }
 
-      case css::Category::AnglePercentage:
-      case css::Category::LengthPercentage:
+      case css::NumericKind::AnglePercentage:
+      case css::NumericKind::LengthPercentage:
       {
         return true;
       }
     }
 
-    krys_debug_assert_msg(false, "Unknown category.");
+    krys_debug_assert_msg(false, "Unknown kind.");
     return false;
   }
 
@@ -1035,54 +1035,54 @@ namespace krys::web::css::specified::calc
     }
     if (success)
     {
-      if (auto category = productResult.Type.CalculationCategory())
+      if (auto kind = productResult.Type.CalculationKind())
       {
-        switch (*category)
+        switch (*kind)
         {
-          case css::Category::Integer:
-          case css::Category::Number:
+          case css::NumericKind::Integer:
+          case css::NumericKind::Number:
           {
             return CreateChild(Number {.Value = productResult.Value});
           }
-          case css::Category::Percentage:
+          case css::NumericKind::Percentage:
           {
             return CreateChild(Percentage {.Value = productResult.Value,
-                                           .Hint = calc::Type::DeterminePercentHint(options.Category)});
+                                           .Hint = calc::Type::DeterminePercentHint(options.Kind)});
           }
-          case css::Category::LengthPercentage:
+          case css::NumericKind::LengthPercentage:
           {
             return CreateChild(Percentage {.Value = productResult.Value, .Hint = PercentHint::Length});
           }
-          case css::Category::Length:
+          case css::NumericKind::Length:
           {
             return CreateChild(
               CanonicalDimension {.Value = productResult.Value, .Dimension = calc::Dimension::Length});
           }
-          case css::Category::Angle:
+          case css::NumericKind::Angle:
           {
             return CreateChild(
               CanonicalDimension {.Value = productResult.Value, .Dimension = calc::Dimension::Angle});
           }
-          case css::Category::AnglePercentage:
+          case css::NumericKind::AnglePercentage:
           {
             return CreateChild(Percentage {.Value = productResult.Value, .Hint = PercentHint::Angle});
           }
-          case css::Category::Time:
+          case css::NumericKind::Time:
           {
             return CreateChild(
               CanonicalDimension {.Value = productResult.Value, .Dimension = calc::Dimension::Time});
           }
-          case css::Category::Frequency:
+          case css::NumericKind::Frequency:
           {
             return CreateChild(
               CanonicalDimension {.Value = productResult.Value, .Dimension = calc::Dimension::Frequency});
           }
-          case css::Category::Resolution:
+          case css::NumericKind::Resolution:
           {
             return CreateChild(
               CanonicalDimension {.Value = productResult.Value, .Dimension = calc::Dimension::Resolution});
           }
-          case css::Category::Flex:
+          case css::NumericKind::Flex:
           {
             return CreateChild(
               CanonicalDimension {.Value = productResult.Value, .Dimension = calc::Dimension::Flex});
@@ -1467,7 +1467,7 @@ namespace krys::web::css::specified::calc
       [&](const PercentageTag &) -> Maybe<Child>
       {
         return CreateChild(
-          Percentage {.Value = value, .Hint = calc::Type::DeterminePercentHint(options.Category)});
+          Percentage {.Value = value, .Hint = calc::Type::DeterminePercentHint(options.Kind)});
       },
       [&](const DimensionTag &tag) -> Maybe<Child>
       { return CreateChild(CanonicalDimension {.Value = value, .Dimension = tag.Dimension}); },
@@ -1635,7 +1635,7 @@ namespace krys::web::css::specified::calc
       return null;
     }
 
-    auto evaluationOptions = EvaluationOptions {.Category = options.Category,
+    auto evaluationOptions = EvaluationOptions {.Kind = options.Kind,
                                                 .Range = css::All,
                                                 .ConversionData = options.ConversionData,
                                                 .SymbolTable = options.SymbolTable};

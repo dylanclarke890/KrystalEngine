@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionVisibility.hpp"
 #include "Krystal.Core/Utils/Apply.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueIdMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueIdMappings.hpp"
 
 namespace krys::web::css
 {
