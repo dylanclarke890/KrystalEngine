@@ -144,13 +144,12 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::MarginTrim>
+  struct ToComputed<computed::MarginTrim>
   {
-    KRYS_NODISCARD css::computed::MarginTrim operator()(BuilderState &,
-                                                        const css::specified::MarginTrim &) noexcept;
+    KRYS_NODISCARD computed::MarginTrim operator()(const specified::MarginTrim &) noexcept;
   };
 }
 

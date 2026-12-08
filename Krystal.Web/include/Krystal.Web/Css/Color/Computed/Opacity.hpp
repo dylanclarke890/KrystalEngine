@@ -74,13 +74,13 @@ namespace krys::web::css::computed
   KRYS_DEFINE_TYPE_WRAPPER_GET(Opacity, Value);
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::Opacity>
+  struct ToComputed<computed::Opacity>
   {
-    KRYS_NODISCARD css::computed::Opacity operator()(BuilderState &,
-                                                     const css::specified::OpacityValue &) noexcept;
+    KRYS_NODISCARD computed::Opacity operator()(const specified::OpacityValue &,
+                                                const style::BuilderState &) noexcept;
   };
 }
 

@@ -1146,14 +1146,13 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Computed/LengthResolution.hpp
   include/Krystal.Web/Css/Values/Computed/LengthWrapper.hpp
   include/Krystal.Web/Css/Values/Computed/LengthWrapperBlending.hpp
+  include/Krystal.Web/Css/Values/Computed/LengthWrapperConversion.hpp
   include/Krystal.Web/Css/Values/Computed/LengthWrapperConversionWithoutElement.hpp
-  include/Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp
   include/Krystal.Web/Css/Values/Computed/LengthWrapperData.hpp
   include/Krystal.Web/Css/Values/Computed/NumericTypes.hpp
   include/Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp
   include/Krystal.Web/Css/Values/Computed/NumericTypesCalc.hpp
   include/Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp
-  include/Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp
   include/Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp
   include/Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp
   include/Krystal.Web/Css/Values/Computed/Position.hpp
@@ -1166,7 +1165,9 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Internals/Aggregates.hpp
   include/Krystal.Web/Css/Values/Internals/ComputedStyleDependencies.hpp
   include/Krystal.Web/Css/Values/Internals/Concepts.hpp
+  include/Krystal.Web/Css/Values/Internals/Conversions.hpp
   include/Krystal.Web/Css/Values/Internals/Indirect.hpp
+  include/Krystal.Web/Css/Values/Internals/KeywordConversion.hpp
   include/Krystal.Web/Css/Values/Internals/KeywordMappings.hpp
   include/Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp
   include/Krystal.Web/Css/Values/Internals/KeywordVariant.hpp
@@ -1179,6 +1180,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Internals/Types.hpp
   include/Krystal.Web/Css/Values/Internals/ValueIdMappings.hpp
   include/Krystal.Web/Css/Values/Internals/ValueNumber.hpp
+  include/Krystal.Web/Css/Values/Internals/ValueOrKeywordConversion.hpp
   include/Krystal.Web/Css/Values/Internals/ValueSeparator.hpp
   include/Krystal.Web/Css/Values/Interpolation/Interpolation.hpp
   include/Krystal.Web/Css/Values/Interpolation/InterpolationClient.hpp
@@ -3898,8 +3900,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/TouchAction.hpp
   include/Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp
   include/Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRangeName.hpp
-  include/Krystal.Web/Style/Values/SpecifiedConversion.hpp
-  include/Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp
   include/Krystal.Web/Style/Values/Types.hpp
 )
 

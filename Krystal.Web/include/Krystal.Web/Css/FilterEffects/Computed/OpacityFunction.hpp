@@ -46,8 +46,8 @@ namespace krys::web::style
   class BuilderState;
   struct FilterValue;
 
-  KRYS_NODISCARD css::specified::Opacity ToCSSOpacity(const krys::FilterFunction &,
-                                                      const RenderStyle &) noexcept;
+  KRYS_NODISCARD css::specified::Opacity ToSpecifiedOpacity(const krys::FilterFunction &,
+                                                            const RenderStyle &) noexcept;
 
   KRYS_NODISCARD css::computed::FilterValue CreateFilterValue(const css::specified::Opacity &,
                                                               const BuilderState &) noexcept;

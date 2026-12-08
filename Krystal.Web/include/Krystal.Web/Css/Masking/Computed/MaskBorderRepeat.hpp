@@ -90,13 +90,12 @@ namespace krys::web::css::computed
   KRYS_DEFINE_TYPE_WRAPPER_GET(MaskBorderRepeat, Values);
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::MaskBorderRepeat>
+  struct ToComputed<computed::MaskBorderRepeat>
   {
-    KRYS_NODISCARD css::computed::MaskBorderRepeat
-      operator()(BuilderState &, const css::specified::BorderImageRepeat &) noexcept;
+    KRYS_NODISCARD computed::MaskBorderRepeat operator()(const specified::BorderImageRepeat &) noexcept;
   };
 }
 

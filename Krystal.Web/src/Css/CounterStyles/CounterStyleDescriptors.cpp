@@ -44,7 +44,7 @@ namespace krys::web::css
     template <auto R>
     KRYS_NODISCARD int64 CounterStyleDescriptorInteger(const specified::Integer<R> &integer) noexcept
     {
-      return style::ConvertToStyle(integer, ToLengthConversionData::WithoutElement()).Value;
+      return ConvertToComputed(integer, ToLengthConversionData::WithoutElement()).Value;
     }
 
     KRYS_NODISCARD CSSOMString NameText(const CounterStyleName &name) noexcept

@@ -599,7 +599,7 @@ namespace krys::web::css
         [&](const css::specified::Integer<> &integer) -> Maybe<style::CustomProperty::Value>
         {
           return css::computed::Number<> {
-            static_cast<double>(style::ConvertToStyle(integer, builderState).Value)};
+            static_cast<double>(ConvertToComputed(integer, builderState).Value)};
         },
         [&](const css::specified::Image &image) -> Maybe<style::CustomProperty::Value>
         {
@@ -612,8 +612,14 @@ namespace krys::web::css
           return css::computed::ImageWrapper {krys::move(created)};
         },
         [](const css::specified::TransformList &) -> Maybe<style::CustomProperty::Value> { return null; },
+        [&](const css::specified::Color &color) -> Maybe<style::CustomProperty::Value>
+        { return ConvertToComputed<css::computed::Color>(color, builderState); },
+        [&](const css::specified::Url &url) -> Maybe<style::CustomProperty::Value>
+        { return ConvertToComputed<css::computed::Url>(url, builderState); },
+        [&](const css::specified::TransformFunction &function) -> Maybe<style::CustomProperty::Value>
+        { return ConvertToComputed<css::computed::TransformFunction>(function, builderState); },
         [&](const auto &typed) -> Maybe<style::CustomProperty::Value>
-        { return style::ConvertToStyle(typed, builderState); });
+        { return ConvertToComputed(typed, builderState); });
     };
 
     if (const auto *transformList = std::get_if<css::specified::TransformList>(&components->Values[0]))
@@ -621,7 +627,8 @@ namespace krys::web::css
       auto syntaxValueList = style::CustomProperty::ValueList {{}, ValueSeparator::Space};
       for (const auto &function : *transformList)
       {
-        syntaxValueList.Values.push_back(style::ConvertToStyle(function, builderState));
+        syntaxValueList.Values.push_back(
+          ConvertToComputed<css::computed::TransformFunction>(function, builderState));
       }
       return style::CustomProperty::CreateForValueList(name, krys::move(syntaxValueList));
     }

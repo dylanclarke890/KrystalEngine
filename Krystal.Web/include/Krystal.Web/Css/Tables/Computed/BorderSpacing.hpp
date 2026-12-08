@@ -40,12 +40,12 @@ namespace krys::web::css::computed
   using BorderSpacing = MinimallySerialisingSpaceSeparatedSize<BorderSpacingLength>;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::BorderSpacing>
+  struct ToComputed<computed::BorderSpacing>
   {
-    KRYS_NODISCARD css::computed::BorderSpacing operator()(BuilderState &,
-                                                           const css::specified::BorderSpacing &) noexcept;
+    KRYS_NODISCARD computed::BorderSpacing operator()(const specified::BorderSpacing &,
+                                                      const style::BuilderState &) noexcept;
   };
 }

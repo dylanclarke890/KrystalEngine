@@ -32,16 +32,6 @@
 
 namespace krys::web::style
 {
-  css::computed::BasicShape ToStyle<css::specified::BasicShape>::operator()(
-    const css::specified::BasicShape &value, const BuilderState &builderState, Maybe<float> zoom) noexcept
-  {
-    return krys::SwitchOn(
-      value,
-      [&](const auto &shape) { return css::computed::BasicShape {ConvertToStyle(shape, builderState)}; },
-      [&](const css::specified::PathFunction &path)
-      { return css::computed::BasicShape {ConvertToStyle(path, builderState, zoom)}; });
-  }
-
   bool Blending<css::computed::BasicShape>::CanBlend(const css::computed::BasicShape &a,
                                                      const css::computed::BasicShape &b) noexcept
   {
@@ -98,6 +88,30 @@ namespace krys::web::style
 
 namespace krys::web::css
 {
+  computed::BasicShape ToComputed<computed::BasicShape>::operator()(const specified::BasicShape &value,
+                                                                    const style::BuilderState &state,
+                                                                    Maybe<float> zoom) noexcept
+  {
+    using computed::BasicShape;
+    return krys::SwitchOn(
+      value, [&](const specified::PathFunction &path) -> BasicShape
+      { return ConvertToComputed<computed::PathFunction>(path, state, zoom); },
+      [&](const specified::RectFunction &rect) -> BasicShape
+      { return computed::InsetFunction {ToComputedInset(rect.Parameters, state)}; },
+      [&](const specified::XywhFunction &xywh) -> BasicShape
+      { return computed::InsetFunction {ToComputedInset(xywh.Parameters, state)}; },
+      [&](const specified::CircleFunction &circle) -> BasicShape
+      { return ConvertToComputed<computed::CircleFunction>(circle, state); },
+      [&](const specified::EllipseFunction &ellipse) -> BasicShape
+      { return ConvertToComputed<computed::EllipseFunction>(ellipse, state); },
+      [&](const specified::InsetFunction &inset) -> BasicShape
+      { return ConvertToComputed<computed::InsetFunction>(inset, state); },
+      [&](const specified::PolygonFunction &polygon) -> BasicShape
+      { return ConvertToComputed<computed::PolygonFunction>(polygon, state); },
+      [&](const specified::ShapeFunction &shape) -> BasicShape
+      { return ConvertToComputed<computed::ShapeFunction>(shape, state); });
+  }
+
   void Serialiser<computed::BasicShape>::operator()(StringBuilder &builder, const computed::BasicShape &value,
                                                     const RenderStyle &style,
                                                     computed::PathConversion conversion) noexcept

@@ -49,15 +49,6 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
-{
-  css::computed::ColorScheme SpecifiedConversion<css::computed::ColorScheme>::operator()(
-    BuilderState &state, const css::specified::ColorScheme &value) noexcept
-  {
-    return ConvertToStyle(value, state);
-  }
-}
-
 namespace krys::web::css
 {
   void Serialiser<computed::ColorScheme>::operator()(StringBuilder &builder,

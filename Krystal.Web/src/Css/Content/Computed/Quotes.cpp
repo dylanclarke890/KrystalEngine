@@ -71,15 +71,13 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::Quotes
-    SpecifiedConversion<css::computed::Quotes>::operator()(BuilderState &,
-                                                           const css::specified::Quotes &value) noexcept
+  computed::Quotes ToComputed<computed::Quotes>::operator()(const specified::Quotes &value) noexcept
   {
     return krys::SwitchOn(
       value.Value,
-      [](const css::SpaceSeparatedList<css::specified::QuotePair> &pairs) -> css::computed::Quotes
+      [](const SpaceSeparatedList<specified::QuotePair> &pairs) -> computed::Quotes
       {
         List<CSSOMString> strings;
         for (const auto &pair : pairs)
@@ -87,8 +85,8 @@ namespace krys::web::style
           strings.push_back(pair.Open);
           strings.push_back(pair.Close);
         }
-        return css::computed::Quotes::Data(std::from_range, strings);
+        return computed::Quotes::Data(std::from_range, strings);
       },
-      [](auto keyword) -> css::computed::Quotes { return keyword; });
+      [](auto keyword) -> computed::Quotes { return keyword; });
   }
 }

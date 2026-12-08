@@ -28,33 +28,11 @@
 #include "Krystal.Web/Css/Masking/Specified/Clip.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Internals/ValueOrKeywordConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 
 namespace krys::web::style
 {
-  css::computed::Clip
-    SpecifiedConversion<css::computed::Clip>::operator()(BuilderState &state,
-                                                         const css::specified::Clip &value) noexcept
-  {
-    auto convertEdge = [&](const css::specified::ClipEdge &edge) -> css::computed::ClipEdge
-    {
-      return krys::SwitchOn(
-        edge, [](const css::keywords::Auto &keyword) -> css::computed::ClipEdge { return keyword; },
-        [&](const css::specified::Length<> &length) -> css::computed::ClipEdge
-        { return ConvertToStyle(length, state); });
-    };
-
-    return krys::SwitchOn(
-      value.Value, [](const css::keywords::Auto &keyword) -> css::computed::Clip { return keyword; },
-      [&](const css::specified::ClipRect &rect) -> css::computed::Clip
-      {
-        return css::computed::ClipRect {convertEdge(rect->Top()), convertEdge(rect->Right()),
-                                        convertEdge(rect->Bottom()), convertEdge(rect->Left())};
-      });
-  }
-
   template <>
   struct Blending<css::computed::ClipEdge>
   {
@@ -160,5 +138,28 @@ namespace krys::web::style
   {
     return style::Blend(a._value.value_or(css::computed::ClipRect {css::keywords::Auto {}}),
                         b._value.value_or(css::computed::ClipRect {css::keywords::Auto {}}), context);
+  }
+}
+
+namespace krys::web::css
+{
+  computed::Clip ToComputed<computed::Clip>::operator()(const specified::Clip &value,
+                                                        const style::BuilderState &state) noexcept
+  {
+    auto convertEdge = [&](const specified::ClipEdge &edge) -> computed::ClipEdge
+    {
+      return krys::SwitchOn(
+        edge, [](const keywords::Auto &keyword) -> computed::ClipEdge { return keyword; },
+        [&](const specified::Length<> &length) -> computed::ClipEdge
+        { return ConvertToComputed(length, state); });
+    };
+
+    return krys::SwitchOn(
+      value.Value, [](const keywords::Auto &keyword) -> computed::Clip { return keyword; },
+      [&](const specified::ClipRect &rect) -> computed::Clip
+      {
+        return computed::ClipRect {convertEdge(rect->Top()), convertEdge(rect->Right()),
+                                   convertEdge(rect->Bottom()), convertEdge(rect->Left())};
+      });
   }
 }

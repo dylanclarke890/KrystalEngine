@@ -3,30 +3,30 @@
 #include "Krystal.Web/Css/Inline/Computed/LineFitEdge.hpp"
 #include "Krystal.Web/Css/Inline/Computed/TextBoxEdge.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   namespace
   {
-    KRYS_NODISCARD TextEdgeOver ComputedTextEdgeOver(const css::specified::TextEdgeOver &over) noexcept
+    KRYS_NODISCARD TextEdgeOver ComputedTextEdgeOver(const specified::TextEdgeOver &over) noexcept
     {
       return krys::SwitchOn(
-        over, [](css::keywords::Text) { return TextEdgeOver::Text; }, [](css::keywords::Cap)
-        { return TextEdgeOver::Cap; }, [](css::keywords::Ex) { return TextEdgeOver::Ex; },
-        [](css::keywords::Ideographic) { return TextEdgeOver::Ideographic; },
-        [](css::keywords::IdeographicInk) { return TextEdgeOver::IdeographicInk; });
+        over, [](keywords::Text) { return TextEdgeOver::Text; },
+        [](keywords::Cap) { return TextEdgeOver::Cap; }, [](keywords::Ex) { return TextEdgeOver::Ex; },
+        [](keywords::Ideographic) { return TextEdgeOver::Ideographic; },
+        [](keywords::IdeographicInk) { return TextEdgeOver::IdeographicInk; });
     }
 
-    KRYS_NODISCARD TextEdgeUnder ComputedTextEdgeUnder(const css::specified::TextEdgeUnder &under) noexcept
+    KRYS_NODISCARD TextEdgeUnder ComputedTextEdgeUnder(const specified::TextEdgeUnder &under) noexcept
     {
       return krys::SwitchOn(
-        under, [](css::keywords::Text) { return TextEdgeUnder::Text; },
-        [](css::keywords::Alphabetic) { return TextEdgeUnder::Alphabetic; },
-        [](css::keywords::Ideographic) { return TextEdgeUnder::Ideographic; },
-        [](css::keywords::IdeographicInk) { return TextEdgeUnder::IdeographicInk; });
+        under, [](keywords::Text) { return TextEdgeUnder::Text; },
+        [](keywords::Alphabetic) { return TextEdgeUnder::Alphabetic; },
+        [](keywords::Ideographic) { return TextEdgeUnder::Ideographic; },
+        [](keywords::IdeographicInk) { return TextEdgeUnder::IdeographicInk; });
     }
 
     /// @brief The edges @p edge names, its under edge filled in when it's left out.
-    KRYS_NODISCARD css::computed::TextEdgePair ComputedTextEdge(const css::specified::TextEdge &edge) noexcept
+    KRYS_NODISCARD computed::TextEdgePair ComputedTextEdge(const specified::TextEdge &edge) noexcept
     {
       auto over = ComputedTextEdgeOver(edge.Over);
       if (edge.Under)
@@ -47,7 +47,7 @@ namespace krys::web::style
       using Keyword = typename Computed::Keyword;
       return krys::SwitchOn(
         value.Value, [](Keyword) -> Computed { return Keyword {}; },
-        [](const css::specified::TextEdge &specified) -> Computed
+        [](const specified::TextEdge &specified) -> Computed
         {
           auto pair = ComputedTextEdge(specified);
           return {pair.Over, pair.Under};
@@ -55,15 +55,15 @@ namespace krys::web::style
     }
   }
 
-  css::computed::TextBoxEdge SpecifiedConversion<css::computed::TextBoxEdge>::operator()(
-    BuilderState &, const css::specified::TextBoxEdge &value) noexcept
+  computed::TextBoxEdge
+    ToComputed<computed::TextBoxEdge>::operator()(const specified::TextBoxEdge &value) noexcept
   {
-    return ConvertTextEdge<css::computed::TextBoxEdge>(value);
+    return ConvertTextEdge<computed::TextBoxEdge>(value);
   }
 
-  css::computed::LineFitEdge SpecifiedConversion<css::computed::LineFitEdge>::operator()(
-    BuilderState &, const css::specified::LineFitEdge &value) noexcept
+  computed::LineFitEdge
+    ToComputed<computed::LineFitEdge>::operator()(const specified::LineFitEdge &value) noexcept
   {
-    return ConvertTextEdge<css::computed::LineFitEdge>(value);
+    return ConvertTextEdge<computed::LineFitEdge>(value);
   }
 }

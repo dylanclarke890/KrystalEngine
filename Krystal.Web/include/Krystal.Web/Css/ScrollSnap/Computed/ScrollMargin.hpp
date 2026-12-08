@@ -88,6 +88,16 @@ namespace krys::web::css::computed
   using ScrollMarginBox = css::MinimallySerialisingSpaceSeparatedRectEdges<ScrollMarginEdge>;
 }
 
+namespace krys::web::css
+{
+  template <>
+  struct ToComputed<computed::ScrollMarginEdge>
+  {
+    KRYS_NODISCARD computed::ScrollMarginEdge operator()(const specified::PrimitiveLength<> &,
+                                                         const style::BuilderState &) noexcept;
+  };
+}
+
 namespace krys::web::style
 {
   template <>
@@ -112,13 +122,6 @@ namespace krys::web::style
 
   KRYS_NODISCARD LayoutBoxExtent ExtentForRect(const css::computed::ScrollMarginBox &,
                                                const LayoutRect &) noexcept;
-
-  template <>
-  struct SpecifiedConversion<css::computed::ScrollMarginEdge>
-  {
-    KRYS_NODISCARD css::computed::ScrollMarginEdge
-      operator()(BuilderState &, const css::specified::PrimitiveLength<> &) noexcept;
-  };
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ScrollMarginEdge)

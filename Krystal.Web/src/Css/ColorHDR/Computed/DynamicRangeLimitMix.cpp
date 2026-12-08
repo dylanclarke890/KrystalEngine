@@ -70,28 +70,25 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::DynamicRangeLimitMixFunction
-    ToStyle<css::specified::DynamicRangeLimitMixFunction>::operator()(
-      const css::specified::DynamicRangeLimitMixFunction &mix, const BuilderState &state) noexcept
+  computed::DynamicRangeLimitMixFunction ToComputed<computed::DynamicRangeLimitMixFunction>::operator()(
+    const specified::DynamicRangeLimitMixFunction &mix, const style::BuilderState &state) noexcept
   {
     return this->operator()(mix, state.CssToLengthConversionData());
   }
 
-  css::computed::DynamicRangeLimitMixFunction
-    ToStyle<css::specified::DynamicRangeLimitMixFunction>::operator()(
-      const css::specified::DynamicRangeLimitMixFunction &mix,
-      const css::ToLengthConversionData &conversionData) noexcept
+  computed::DynamicRangeLimitMixFunction ToComputed<computed::DynamicRangeLimitMixFunction>::operator()(
+    const specified::DynamicRangeLimitMixFunction &mix, const ToLengthConversionData &conversionData) noexcept
   {
     // https://drafts.csswg.org/css-color-hdr/#computing-dynamic-range-limit
     // This function implements steps 1 - 4 of the algorithm for computing the dynamic
-    // range limit value. The final 2 steps are by `ToStyle<css::specified::DynamicRangeLimit>`.
+    // range limit value. The final 2 steps are by `ToComputed<computed::DynamicRangeLimit>`.
 
     struct ComputedMixComponent
     {
-      css::computed::DynamicRangeLimit Limit;
-      css::computed::DynamicRangeLimitMixPercentage MixPercentage;
+      computed::DynamicRangeLimit Limit;
+      computed::DynamicRangeLimitMixPercentage MixPercentage;
     };
 
     // 1. Let v1, ..., vN be the computed values for the parameters to be mixed
@@ -101,13 +98,14 @@ namespace krys::web::style
     computedMixComponents.reserve(mix->Parameters.size());
     for (const auto &componentCSS : mix->Parameters)
     {
-      computedMixComponents.push_back({ConvertToStyle(get<0>(componentCSS), conversionData),
-                                       ConvertToStyle(get<1>(componentCSS), conversionData)});
+      computedMixComponents.push_back(
+        {ConvertToComputed<computed::DynamicRangeLimit>(get<0>(componentCSS), conversionData),
+         ConvertToComputed(get<1>(componentCSS), conversionData)});
     }
 
     // If the percentages do not sum to 100%, scale all the mix percentages so they do, normalizing the
     // values.
-    css::computed::DynamicRangeLimitMixPercentage mixPercentageSum = 0;
+    computed::DynamicRangeLimitMixPercentage mixPercentageSum = 0;
     for (const auto &[limit, mixPercentage] : computedMixComponents)
     {
       mixPercentageSum.Value += mixPercentage.Value;
@@ -130,14 +128,14 @@ namespace krys::web::style
     //   - p_constrained=(p1_constrained*p1+...+pN_constrained*pN)/100.
     //   - p_no_limit=(p1_no_limit*p1+...+pN_no_limit*pN)/100.
 
-    css::computed::DynamicRangeLimitMixFunction function {
+    computed::DynamicRangeLimitMixFunction function {
       .Parameters = {0_css_percentage, 0_css_percentage, 0_css_percentage}};
     for (const auto &[limit, mixPercentage] : computedMixComponents)
     {
       AddWeightedLimitTo(function, limit, mixPercentage);
     }
 
-    // NOTE: These last two steps are performed by `ToStyle<css::specified::DynamicRangeLimit>`.
+    // NOTE: These last two steps are performed by `ToComputed<computed::DynamicRangeLimit>`.
     // 5. If p_standard, p_constrained, or p_no_limit equals 100%, then the computed value is standard,
     //    constrained, or no-limit, respectively.
     // 6. Otherwise, the computed value is dynamic-range-limit-mix(), with parameters standard, constrained,
@@ -146,10 +144,7 @@ namespace krys::web::style
 
     return function;
   }
-}
 
-namespace krys::web::css
-{
   void Serialiser<computed::DynamicRangeLimitMixParameters>::operator()(
     StringBuilder &builder, const computed::DynamicRangeLimitMixParameters &value) noexcept
   {

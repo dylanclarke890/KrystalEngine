@@ -75,13 +75,6 @@ namespace krys::web::style
       [&](const auto &parameters) -> css::computed::EasingFunction { return {resolve(parameters)}; });
   }
 
-  KRYS_NODISCARD static css::computed::EasingFunction
-    CreateEasingFunction(BuilderState &state, const css::specified::EasingFunction &function) noexcept
-  {
-    return EasingFunctionFor(function,
-                             [&](const auto &parameters) { return CreateTimingFunction(state, parameters); });
-  }
-
   TimingFunction CreateTimingFunctionDeprecated(const css::specified::EasingFunction &function) noexcept
   {
     return EasingFunctionFor(function, [](const auto &parameters)
@@ -203,16 +196,24 @@ namespace krys::web::style
     }
     return krys::move(text).ToString();
   }
-
-  css::computed::EasingFunction SpecifiedConversion<css::computed::EasingFunction>::operator()(
-    BuilderState &state, const css::specified::EasingFunction &value) noexcept
-  {
-    return CreateEasingFunction(state, value);
-  }
 }
 
 namespace krys::web::css
 {
+  KRYS_NODISCARD static computed::EasingFunction
+    CreateEasingFunction(const style::BuilderState &state, const specified::EasingFunction &function) noexcept
+  {
+    return style::EasingFunctionFor(function, [&](const auto &parameters)
+                                    { return CreateTimingFunction(state, parameters); });
+  }
+
+  computed::EasingFunction
+    ToComputed<computed::EasingFunction>::operator()(const specified::EasingFunction &value,
+                                                     const style::BuilderState &state) noexcept
+  {
+    return CreateEasingFunction(state, value);
+  }
+
   void Serialiser<computed::EasingFunction>::operator()(StringBuilder &builder,
                                                         const computed::EasingFunction &value) noexcept
   {

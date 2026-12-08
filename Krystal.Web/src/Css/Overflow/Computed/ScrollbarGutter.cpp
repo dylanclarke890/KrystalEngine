@@ -29,15 +29,15 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Overflow/Specified/ScrollbarGutter.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::ScrollbarGutter SpecifiedConversion<css::computed::ScrollbarGutter>::operator()(
-    BuilderState &, const css::specified::ScrollbarGutter &value) noexcept
+  computed::ScrollbarGutter
+    ToComputed<computed::ScrollbarGutter>::operator()(const specified::ScrollbarGutter &value) noexcept
   {
     return krys::SwitchOn(
-      value.Value, [](css::keywords::Auto) -> css::computed::ScrollbarGutter
-      { return css::keywords::Auto {}; }, [](css::keywords::Stable) -> css::computed::ScrollbarGutter
-      { return css::keywords::Stable {}; }, [](const auto &) -> css::computed::ScrollbarGutter
-      { return {css::keywords::Stable {}, css::keywords::BothEdges {}}; });
+      value.Value, [](keywords::Auto) -> computed::ScrollbarGutter { return keywords::Auto {}; },
+      [](keywords::Stable) -> computed::ScrollbarGutter { return keywords::Stable {}; },
+      [](const auto &) -> computed::ScrollbarGutter
+      { return {keywords::Stable {}, keywords::BothEdges {}}; });
   }
 }

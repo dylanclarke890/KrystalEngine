@@ -153,13 +153,12 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::GridAutoFlow>
+  struct ToComputed<computed::GridAutoFlow>
   {
-    KRYS_NODISCARD css::computed::GridAutoFlow operator()(BuilderState &,
-                                                          const css::specified::GridAutoFlow &) noexcept;
+    KRYS_NODISCARD computed::GridAutoFlow operator()(const specified::GridAutoFlow &) noexcept;
   };
 }
 

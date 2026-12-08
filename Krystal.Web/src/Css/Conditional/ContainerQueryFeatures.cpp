@@ -347,7 +347,7 @@ namespace krys::web::css::cq
                                           [&]<typename T>(const T &numeric) -> Pair<Category, double>
                                           {
                                             auto computed =
-                                              style::ConvertToStyle(numeric, context.ConversionData);
+                                              ConvertToComputed(numeric, context.ConversionData);
                                             if constexpr (SameType<T, specified::Length<>>)
                                             {
                                               return {T::Category, computed.UnresolvedValue()};

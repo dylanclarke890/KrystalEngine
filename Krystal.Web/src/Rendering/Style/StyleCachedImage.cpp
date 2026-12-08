@@ -185,8 +185,9 @@ namespace krys::web
 
   css::specified::Image StyleCachedImage::ToSpecified(const RenderStyle &style) const noexcept
   {
-    return css::specified::Image {css::specified::ImageUrl {.Location = style::ConvertToCSS(_url, style),
-                                                            .InitiatorType = _initiatorType}};
+    return css::specified::Image {
+      css::specified::ImageUrl {.Location = css::ConvertToSpecified<css::specified::Url>(_url, style),
+                                .InitiatorType = _initiatorType}};
   }
 
   bool StyleCachedImage::CanRender(const RenderElement *renderer, float multiplier) const noexcept

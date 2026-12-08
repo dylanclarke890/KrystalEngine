@@ -31,29 +31,6 @@
 
 namespace krys::web::style
 {
-  css::computed::CornerShapeValue SpecifiedConversion<css::computed::CornerShapeValue>::operator()(
-    BuilderState &state, const css::specified::CornerShapeValue &value) noexcept
-  {
-    using Computed = css::computed::CornerShapeValue;
-
-    return krys::SwitchOn(
-      value,
-      [&](const css::specified::SuperellipseFunction &superellipse) -> Computed
-      {
-        using Number = css::computed::Number<css::NonNegative>;
-        return css::computed::SuperellipseFunction {krys::SwitchOn(
-          superellipse.Parameters, [](css::keywords::Infinity)
-          { return Number {std::numeric_limits<double>::infinity()}; }, [&](const auto &number) -> Number
-          { return ConvertToStyle(css::specified::Number<css::NonNegative> {number}, state); })};
-      },
-      [](css::keywords::Round keyword) -> Computed { return keyword; },
-      [](css::keywords::Scoop keyword) -> Computed { return keyword; },
-      [](css::keywords::Bevel keyword) -> Computed { return keyword; },
-      [](css::keywords::Notch keyword) -> Computed { return keyword; },
-      [](css::keywords::Straight keyword) -> Computed { return keyword; },
-      [](css::keywords::Squircle keyword) -> Computed { return keyword; });
-  }
-
   // https://drafts.csswg.org/css-borders-4/#corner-shape-interpolation
   KRYS_NODISCARD static css::computed::Number<css::NonNegative>
     ConvertExponentToInterpolationValue(const css::computed::CornerShapeValue &cornerShape) noexcept
@@ -106,5 +83,30 @@ namespace krys::web::style
     auto interpolatedValue = style::Blend(aInterpolationValue, bInterpolationValue, context);
 
     return ConvertInterpolationValueToExponent(interpolatedValue);
+  }
+}
+
+namespace krys::web::css
+{
+  computed::CornerShapeValue
+    ToComputed<computed::CornerShapeValue>::operator()(const specified::CornerShapeValue &value,
+                                                       const style::BuilderState &state) noexcept
+  {
+    using Computed = computed::CornerShapeValue;
+
+    return krys::SwitchOn(
+      value,
+      [&](const specified::SuperellipseFunction &superellipse) -> Computed
+      {
+        using Number = computed::Number<NonNegative>;
+        return computed::SuperellipseFunction {krys::SwitchOn(
+          superellipse.Parameters, [](keywords::Infinity)
+          { return Number {std::numeric_limits<double>::infinity()}; }, [&](const auto &number) -> Number
+          { return ConvertToComputed(specified::Number<NonNegative> {number}, state); })};
+      },
+      [](keywords::Round keyword) -> Computed { return keyword; }, [](keywords::Scoop keyword) -> Computed
+      { return keyword; }, [](keywords::Bevel keyword) -> Computed { return keyword; },
+      [](keywords::Notch keyword) -> Computed { return keyword; }, [](keywords::Straight keyword) -> Computed
+      { return keyword; }, [](keywords::Squircle keyword) -> Computed { return keyword; });
   }
 }

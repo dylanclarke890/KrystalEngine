@@ -172,13 +172,12 @@ namespace krys::web
 #undef KRYS_MAPPING_FOR_EACH
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::Contain>
+  struct ToComputed<computed::Contain>
   {
-    KRYS_NODISCARD css::computed::Contain operator()(BuilderState &,
-                                                     const css::specified::Contain &) noexcept;
+    KRYS_NODISCARD computed::Contain operator()(const specified::Contain &) noexcept;
   };
 }
 

@@ -370,7 +370,7 @@ namespace std
   class tuple_element<I, krys::web::css::specified::GradientColorStop<C, P>>
   {
   public:
-    using type =
-      decltype(krys::web::css::get<I>(std::declval<krys::web::css::specified::GradientColorStop<C, P>>()));
+    using type = decltype(krys::web::css::specified::get<I>(
+      std::declval<krys::web::css::specified::GradientColorStop<C, P>>()));
   };
 }

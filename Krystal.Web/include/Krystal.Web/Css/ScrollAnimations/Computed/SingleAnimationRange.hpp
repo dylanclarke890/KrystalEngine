@@ -199,6 +199,23 @@ namespace krys::web::css::computed
   };
 }
 
+namespace krys::web::css
+{
+  template <>
+  struct ToComputed<computed::SingleAnimationRangeStart>
+  {
+    KRYS_NODISCARD computed::SingleAnimationRangeStart operator()(const specified::SingleAnimationRange &,
+                                                                  const style::BuilderState &) noexcept;
+  };
+
+  template <>
+  struct ToComputed<computed::SingleAnimationRangeEnd>
+  {
+    KRYS_NODISCARD computed::SingleAnimationRangeEnd operator()(const specified::SingleAnimationRange &,
+                                                                const style::BuilderState &) noexcept;
+  };
+}
+
 namespace krys::web::style
 {
   /// @brief Converts the range edge @p value where there's no element to resolve it against; null if it needs
@@ -214,20 +231,6 @@ namespace krys::web::style
   extern template Maybe<css::computed::SingleAnimationRangeEnd>
     ConvertRangeEdgeWithoutElement<css::computed::SingleAnimationRangeEnd>(
       const css::specified::SingleAnimationRange &) noexcept;
-
-  template <>
-  struct SpecifiedConversion<css::computed::SingleAnimationRangeStart>
-  {
-    KRYS_NODISCARD css::computed::SingleAnimationRangeStart
-      operator()(BuilderState &, const css::specified::SingleAnimationRange &) noexcept;
-  };
-
-  template <>
-  struct SpecifiedConversion<css::computed::SingleAnimationRangeEnd>
-  {
-    KRYS_NODISCARD css::computed::SingleAnimationRangeEnd
-      operator()(BuilderState &, const css::specified::SingleAnimationRange &) noexcept;
-  };
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SingleAnimationRangeLength)

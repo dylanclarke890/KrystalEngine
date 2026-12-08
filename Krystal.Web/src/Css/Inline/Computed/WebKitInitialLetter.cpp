@@ -28,16 +28,19 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Inline/Specified/InitialLetter.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::WebkitInitialLetter SpecifiedConversion<css::computed::WebkitInitialLetter>::operator()(
-    BuilderState &state, const css::specified::InitialLetter &value) noexcept
+  computed::WebkitInitialLetter
+    ToComputed<computed::WebkitInitialLetter>::operator()(const specified::InitialLetter &value,
+                                                          const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value.Value, [](css::keywords::Normal) -> css::computed::WebkitInitialLetter
-      { return css::keywords::Normal {}; }, [&](const auto &sizeAndSink) -> css::computed::WebkitInitialLetter
-      { return {ConvertToStyle(sizeAndSink.first(), state), ConvertToStyle(sizeAndSink.second(), state)}; });
+      value.Value, [](keywords::Normal) -> computed::WebkitInitialLetter { return keywords::Normal {}; },
+      [&](const auto &sizeAndSink) -> computed::WebkitInitialLetter
+      {
+        return {ConvertToComputed(sizeAndSink.first(), state),
+                ConvertToComputed(sizeAndSink.second(), state)};
+      });
   }
 }

@@ -116,12 +116,12 @@ namespace krys::web::css::computed
 namespace krys::web::style
 {
   template <typename D>
-  KRYS_NODISCARD css::computed::Color ToStyleColor(const css::specified::RelativeColor<D> &unresolved,
-                                                   ColorResolutionState &state) noexcept
+  KRYS_NODISCARD css::computed::Color ToComputedColor(const css::specified::RelativeColor<D> &unresolved,
+                                                      ColorResolutionState &state) noexcept
   {
     ColorResolutionStateNester nester {state};
 
-    auto origin = ToStyleColor(unresolved.Origin, state);
+    auto origin = ToComputedColor(unresolved.Origin, state);
     if (!origin.IsResolvedColor())
     {
       // If the origin is not absolute, we cannot fully resolve the color yet.

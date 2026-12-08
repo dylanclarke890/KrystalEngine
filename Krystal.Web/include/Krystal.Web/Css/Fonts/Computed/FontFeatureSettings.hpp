@@ -72,18 +72,15 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
+  struct ToComputed<computed::FontFeatureSettings>
+  {
+    KRYS_NODISCARD computed::FontFeatureSettings operator()(const specified::FontFeatureSettings &,
+                                                            const style::BuilderState &) noexcept;
+  };
+
+  template <>
   struct Serialiser<computed::FontFeatureSettings>
   {
     void operator()(StringBuilder &, const computed::FontFeatureSettings &) noexcept;
-  };
-}
-
-namespace krys::web::style
-{
-  template <>
-  struct SpecifiedConversion<css::computed::FontFeatureSettings>
-  {
-    KRYS_NODISCARD css::computed::FontFeatureSettings
-      operator()(BuilderState &, const css::specified::FontFeatureSettings &) noexcept;
   };
 }

@@ -33,10 +33,10 @@ namespace krys::web::style
   TimingFunction CreateTimingFunction(const BuilderState &state,
                                       const css::specified::CubicBezierEasingFunction &function) noexcept
   {
-    return CubicBezierTimingFunction {ConvertToStyle(get<0>(get<0>(function->Value)), state).Value,
-                                      ConvertToStyle(get<1>(get<0>(function->Value)), state).Value,
-                                      ConvertToStyle(get<0>(get<1>(function->Value)), state).Value,
-                                      ConvertToStyle(get<1>(get<1>(function->Value)), state).Value};
+    return CubicBezierTimingFunction {css::ConvertToComputed(get<0>(get<0>(function->Value)), state).Value,
+                                      css::ConvertToComputed(get<1>(get<0>(function->Value)), state).Value,
+                                      css::ConvertToComputed(get<0>(get<1>(function->Value)), state).Value,
+                                      css::ConvertToComputed(get<1>(get<1>(function->Value)), state).Value};
   }
 
   TimingFunction
@@ -48,9 +48,9 @@ namespace krys::web::style
     }
 
     return CubicBezierTimingFunction {
-      ConvertToStyleNoConversionDataRequired(get<0>(get<0>(function->Value))).Value,
-      ConvertToStyleNoConversionDataRequired(get<1>(get<0>(function->Value))).Value,
-      ConvertToStyleNoConversionDataRequired(get<0>(get<1>(function->Value))).Value,
-      ConvertToStyleNoConversionDataRequired(get<1>(get<1>(function->Value))).Value};
+      css::ConvertToComputed(get<0>(get<0>(function->Value)), css::NoConversionDataRequiredTag {}).Value,
+      css::ConvertToComputed(get<1>(get<0>(function->Value)), css::NoConversionDataRequiredTag {}).Value,
+      css::ConvertToComputed(get<0>(get<1>(function->Value)), css::NoConversionDataRequiredTag {}).Value,
+      css::ConvertToComputed(get<1>(get<1>(function->Value)), css::NoConversionDataRequiredTag {}).Value};
   }
 }

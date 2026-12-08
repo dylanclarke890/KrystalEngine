@@ -29,11 +29,11 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
+#include "Krystal.Web/Css/Values/Internals/KeywordConversion.hpp"
 #include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Internals/ValueOrKeywordConversion.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
-#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/SVGURIReference.hpp"
 
@@ -65,9 +65,10 @@ namespace krys::web::style
     krys_unreachable();
   }
 
-  Ref<PathOperation> ReferencePathOperationFor(BuilderState &state, const css::specified::Url &url) noexcept
+  Ref<PathOperation> ReferencePathOperationFor(const BuilderState &state,
+                                               const css::specified::Url &url) noexcept
   {
-    auto styleUrl = ToStyleWithScriptExecutionContext(url, state.GetDocument());
+    auto styleUrl = ToComputedUrl(url, state.GetDocument());
     auto fragment = SVGURIReference::FragmentIdentifierFromIRIString(styleUrl, state.GetDocument());
 
     const auto &treeScope = [&]() -> const DocumentOrShadowRoot &

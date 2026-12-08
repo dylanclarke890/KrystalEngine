@@ -165,15 +165,18 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::VerticalAlign>
+  struct ToComputed<computed::VerticalAlign>
   {
-    KRYS_NODISCARD css::computed::VerticalAlign operator()(BuilderState &,
-                                                           const css::specified::VerticalAlign &) noexcept;
+    KRYS_NODISCARD computed::VerticalAlign operator()(const specified::VerticalAlign &,
+                                                      const style::BuilderState &) noexcept;
   };
+}
 
+namespace krys::web::style
+{
   template <>
   struct Blending<css::computed::VerticalAlign>
   {

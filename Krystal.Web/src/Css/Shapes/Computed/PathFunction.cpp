@@ -89,22 +89,6 @@ namespace krys::web::style
     return cache->Get(SVGPathTransformedByteStream {stream, zoom, offset});
   }
 
-  css::computed::Path::PathData
-    ToStyle<css::specified::Path::PathData>::operator()(const css::specified::Path::PathData &value,
-                                                        const BuilderState &) noexcept
-  {
-    return {value.ByteStream};
-  }
-
-  css::computed::Path ToStyle<css::specified::Path>::operator()(const css::specified::Path &value,
-                                                                const BuilderState &state,
-                                                                Maybe<float> zoom) noexcept
-  {
-    return {.FillRule = ConvertToStyle(value.FillRule, state),
-            .Data = ConvertToStyle(value.Data, state),
-            .Zoom = zoom.value_or(state.Style().UsedZoom())};
-  }
-
   web::Path PathComputation<css::computed::Path>::operator()(const css::computed::Path &value,
                                                              const RectF &boundingBox) noexcept
   {
@@ -139,6 +123,21 @@ namespace krys::web::style
 
 namespace krys::web::css
 {
+  computed::Path::PathData
+    ToComputed<computed::Path::PathData>::operator()(const specified::Path::PathData &value) noexcept
+  {
+    return {value.ByteStream};
+  }
+
+  computed::Path ToComputed<computed::Path>::operator()(const specified::Path &value,
+                                                        const style::BuilderState &state,
+                                                        Maybe<float> zoom) noexcept
+  {
+    return {.FillRule = ConvertToComputed<Maybe<computed::FillRule>>(value.FillRule, state),
+            .Data = ConvertToComputed<computed::Path::PathData>(value.Data, state),
+            .Zoom = zoom.value_or(state.Style().UsedZoom())};
+  }
+
   void Serialiser<computed::Path>::operator()(StringBuilder &builder, const computed::Path &value,
                                               const RenderStyle &,
                                               computed::PathConversion conversion) noexcept

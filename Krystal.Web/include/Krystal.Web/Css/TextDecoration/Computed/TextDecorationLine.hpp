@@ -342,19 +342,15 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
+  struct ToComputed<computed::TextDecorationLine>
+  {
+    KRYS_NODISCARD computed::TextDecorationLine operator()(const specified::TextDecorationLine &) noexcept;
+  };
+
+  template <>
   struct Serialiser<EnumSet<computed::TextDecorationLine::Flag>>
   {
     void operator()(StringBuilder &, const EnumSet<computed::TextDecorationLine::Flag> &) noexcept;
-  };
-}
-
-namespace krys::web::style
-{
-  template <>
-  struct SpecifiedConversion<css::computed::TextDecorationLine>
-  {
-    KRYS_NODISCARD css::computed::TextDecorationLine
-      operator()(BuilderState &, const css::specified::TextDecorationLine &) noexcept;
   };
 }
 

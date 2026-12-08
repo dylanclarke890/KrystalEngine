@@ -89,15 +89,18 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::ImageOrNone>
+  struct ToComputed<computed::ImageOrNone>
   {
-    KRYS_NODISCARD css::computed::ImageOrNone operator()(BuilderState &,
-                                                         const css::specified::ImageOrNone &) noexcept;
+    KRYS_NODISCARD computed::ImageOrNone operator()(const specified::ImageOrNone &,
+                                                    const style::BuilderState &) noexcept;
   };
+}
 
+namespace krys::web::style
+{
   template <>
   struct Blending<css::computed::ImageOrNone>
   {

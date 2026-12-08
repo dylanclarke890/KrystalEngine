@@ -86,16 +86,4 @@ namespace krys::web::css
   };
 }
 
-namespace krys::web::style
-{
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::ColorScheme, css::computed::ColorScheme)
-
-  template <>
-  struct SpecifiedConversion<css::computed::ColorScheme>
-  {
-    KRYS_NODISCARD css::computed::ColorScheme operator()(BuilderState &,
-                                                         const css::specified::ColorScheme &) noexcept;
-  };
-}
-
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::ColorScheme, 2)

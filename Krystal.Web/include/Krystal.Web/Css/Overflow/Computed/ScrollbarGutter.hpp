@@ -96,13 +96,12 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::ScrollbarGutter>
+  struct ToComputed<computed::ScrollbarGutter>
   {
-    KRYS_NODISCARD css::computed::ScrollbarGutter
-      operator()(BuilderState &, const css::specified::ScrollbarGutter &) noexcept;
+    KRYS_NODISCARD computed::ScrollbarGutter operator()(const specified::ScrollbarGutter &) noexcept;
   };
 }
 

@@ -3,21 +3,21 @@
 #include "Krystal.Web/Css/Contain/Specified/ContainerNames.hpp"
 #include <ranges>
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::ContainerNames SpecifiedConversion<css::computed::ContainerNames>::operator()(
-    BuilderState &state, const css::specified::ContainerNames &value) noexcept
+  computed::ContainerNames
+    ToComputed<computed::ContainerNames>::operator()(const specified::ContainerNames &value,
+                                                     const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value.Value,
-      [](css::keywords::None) -> css::computed::ContainerNames { return css::keywords::None {}; },
-      [&](const css::SpaceSeparatedList<css::CustomIdentifier> &names) -> css::computed::ContainerNames
+      value.Value, [](keywords::None) -> computed::ContainerNames { return keywords::None {}; },
+      [&](const SpaceSeparatedList<CustomIdentifier> &names) -> computed::ContainerNames
       {
-        return css::computed::ContainerNameList(
+        return computed::ContainerNameList(
           std::from_range,
           names
-            | std::views::transform([&](const css::CustomIdentifier &name)
-                                    { return ScopedName {name.Value, state.StyleScopeOrdinal()}; }));
+            | std::views::transform([&](const CustomIdentifier &name)
+                                    { return style::ScopedName {name.Value, state.StyleScopeOrdinal()}; }));
       });
   }
 }

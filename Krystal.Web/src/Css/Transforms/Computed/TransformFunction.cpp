@@ -38,64 +38,79 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/Calc/Value.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthWrapperBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthWrapperConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
 
 namespace krys::web::style
 {
+  css::computed::TransformFunction
+    Blending<css::computed::TransformFunction>::Blend(const css::computed::TransformFunction &from,
+                                                      const css::computed::TransformFunction &to,
+                                                      const BlendingContext &context) noexcept
+  {
+    return BlendTransformFunctions(&from, to, context);
+  }
+
+  TransformOperation
+    ToPlatform<css::computed::TransformFunction>::operator()(const css::computed::TransformFunction &value,
+                                                             const SizeF &size) noexcept
+  {
+    return value.ToPlatform(size);
+  }
+}
+
+namespace krys::web::css
+{
   namespace
   {
     /// @brief @p value in pixels or as a percentage.
-    // FIXME: This should use `ConvertToStyle`, but that clamps lengths between `MinValueForCssLength` and
+    // FIXME: This should use `ConvertToComputed`, but that clamps lengths between `MinValueForCssLength` and
     // `MaxValueForCssLength`, which breaks translating content off to infinity and back.
-    KRYS_NODISCARD css::computed::TranslateLengthPercentage
-      ToTranslateLengthPercentage(const css::specified::LengthPercentage<> &value,
-                                  const BuilderState &state) noexcept
+    KRYS_NODISCARD computed::TranslateLengthPercentage
+      ToTranslateLengthPercentage(const specified::LengthPercentage<> &value,
+                                  const style::BuilderState &state) noexcept
     {
-      using Result = css::computed::TranslateLengthPercentage;
+      using Result = computed::TranslateLengthPercentage;
       if (auto raw = value.GetRaw())
       {
-        return css::SwitchOnUnitType(
-          raw->Unit, [&](css::PercentageUnit) -> Result
+        return SwitchOnUnitType(
+          raw->Unit, [&](PercentageUnit) -> Result
           { return typename Result::Percentage {static_cast<float>(raw->Value)}; },
-          [&](css::LengthUnit unit) -> Result
+          [&](LengthUnit unit) -> Result
           {
-            return typename Result::Fixed {
-              static_cast<float>(CanonicalizeLength(raw->Value, unit, state.CssToLengthConversionData()))};
+            return typename Result::Fixed {static_cast<float>(
+              style::CanonicalizeLength(raw->Value, unit, state.CssToLengthConversionData()))};
           });
       }
-      return Result {ConvertToStyle(value, state)};
+      return Result {ConvertToComputed(value, state)};
     }
 
-    KRYS_NODISCARD css::computed::Length<> ToTranslateLength(const css::specified::Length<> &value,
-                                                             const BuilderState &state) noexcept
+    KRYS_NODISCARD computed::Length<> ToTranslateLength(const specified::Length<> &value,
+                                                        const style::BuilderState &state) noexcept
     {
       if (auto raw = value.GetRaw())
       {
-        return css::computed::Length<> {
-          static_cast<float>(CanonicalizeLength(raw->Value, raw->Unit, state.CssToLengthConversionData()))};
+        return computed::Length<> {static_cast<float>(
+          style::CanonicalizeLength(raw->Value, raw->Unit, state.CssToLengthConversionData()))};
       }
-      return ConvertToStyle(value, state);
+      return ConvertToComputed(value, state);
     }
   }
 
-  css::computed::TransformFunction
-    ToStyle<css::specified::TransformFunction>::operator()(const css::specified::TransformFunction &value,
-                                                           const BuilderState &state) noexcept
+  computed::TransformFunction
+    ToComputed<computed::TransformFunction>::operator()(const specified::TransformFunction &value,
+                                                        const style::BuilderState &state) noexcept
   {
-    namespace specified = css::specified;
-    namespace computed = css::computed;
     using Type = computed::TransformFunctionType;
     using Function = computed::TransformFunction;
 
-    auto toStyle = [&](const auto &argument)
+    auto toComputed = [&](const auto &argument)
     {
-      return ConvertToStyle(argument, state);
+      return ConvertToComputed(argument, state);
     };
     auto translation = [](computed::TranslateLengthPercentage x, computed::TranslateLengthPercentage y,
                           computed::Length<> z, Type type)
@@ -111,13 +126,13 @@ namespace krys::web::style
     auto rotation = [&](computed::Number<> x, computed::Number<> y, computed::Number<> z,
                         const specified::Angle<> &angle, Type type)
     {
-      return Function(computed::RotateFunction {x, y, z, toStyle(angle)}, type);
+      return Function(computed::RotateFunction {x, y, z, toComputed(angle)}, type);
     };
     auto numbers = [&](const auto &arguments)
     {
       std::array<double, std::tuple_size_v<remove_cvref_t<decltype(arguments.Value)>>> result;
       std::ranges::transform(arguments.Value, result.begin(),
-                             [&](const auto &argument) { return toStyle(argument).Value; });
+                             [&](const auto &argument) { return toComputed(argument).Value; });
       return result;
     };
 
@@ -168,27 +183,27 @@ namespace krys::web::style
       },
       [&](const specified::ScaleFunction &scale)
       {
-        auto x = toStyle(get<0>(scale.Parameters));
+        auto x = toComputed(get<0>(scale.Parameters));
         const auto &y = get<1>(scale.Parameters);
-        return scaling(x, y ? toStyle(*y) : x, 1_css_number, Type::Scale);
+        return scaling(x, y ? toComputed(*y) : x, 1_css_number, Type::Scale);
       },
       [&](const specified::Scale3DFunction &scale)
       {
-        return scaling(toStyle(get<0>(scale.Parameters)), toStyle(get<1>(scale.Parameters)),
-                       toStyle(get<2>(scale.Parameters)), Type::Scale3D);
+        return scaling(toComputed(get<0>(scale.Parameters)), toComputed(get<1>(scale.Parameters)),
+                       toComputed(get<2>(scale.Parameters)), Type::Scale3D);
       },
       [&](const specified::ScaleXFunction &scale)
-      { return scaling(toStyle(scale.Parameters), 1_css_number, 1_css_number, Type::ScaleX); },
+      { return scaling(toComputed(scale.Parameters), 1_css_number, 1_css_number, Type::ScaleX); },
       [&](const specified::ScaleYFunction &scale)
-      { return scaling(1_css_number, toStyle(scale.Parameters), 1_css_number, Type::ScaleY); },
+      { return scaling(1_css_number, toComputed(scale.Parameters), 1_css_number, Type::ScaleY); },
       [&](const specified::ScaleZFunction &scale)
-      { return scaling(1_css_number, 1_css_number, toStyle(scale.Parameters), Type::ScaleZ); },
+      { return scaling(1_css_number, 1_css_number, toComputed(scale.Parameters), Type::ScaleZ); },
       [&](const specified::RotateFunction &rotate)
       { return rotation(0_css_number, 0_css_number, 1_css_number, rotate.Parameters, Type::Rotate); },
       [&](const specified::Rotate3DFunction &rotate)
       {
-        return rotation(toStyle(get<0>(rotate.Parameters)), toStyle(get<1>(rotate.Parameters)),
-                        toStyle(get<2>(rotate.Parameters)), get<3>(rotate.Parameters), Type::Rotate3D);
+        return rotation(toComputed(get<0>(rotate.Parameters)), toComputed(get<1>(rotate.Parameters)),
+                        toComputed(get<2>(rotate.Parameters)), get<3>(rotate.Parameters), Type::Rotate3D);
       },
       [&](const specified::RotateXFunction &rotate)
       { return rotation(1_css_number, 0_css_number, 0_css_number, rotate.Parameters, Type::RotateX); },
@@ -199,42 +214,24 @@ namespace krys::web::style
       [&](const specified::SkewFunction &skew)
       {
         const auto &y = get<1>(skew.Parameters);
-        return Function(computed::SkewFunction {toStyle(get<0>(skew.Parameters)),
-                                                y ? toStyle(*y) : computed::Angle<> {0_css_deg}},
+        return Function(computed::SkewFunction {toComputed(get<0>(skew.Parameters)),
+                                                y ? toComputed(*y) : computed::Angle<> {0_css_deg}},
                         Type::Skew);
       },
       [&](const specified::SkewXFunction &skew)
-      { return Function(computed::SkewFunction {toStyle(skew.Parameters), 0_css_deg}, Type::SkewX); },
+      { return Function(computed::SkewFunction {toComputed(skew.Parameters), 0_css_deg}, Type::SkewX); },
       [&](const specified::SkewYFunction &skew)
-      { return Function(computed::SkewFunction {0_css_deg, toStyle(skew.Parameters)}, Type::SkewY); },
+      { return Function(computed::SkewFunction {0_css_deg, toComputed(skew.Parameters)}, Type::SkewY); },
       [&](const specified::PerspectiveFunction &perspective)
       {
         return krys::SwitchOn(
           perspective.Parameters,
-          [](css::keywords::None none) { return Function(computed::PerspectiveFunction {none}); },
-          [&](const specified::Length<css::NonNegative> &length)
-          { return Function(computed::PerspectiveFunction {toStyle(length)}); });
+          [](keywords::None none) { return Function(computed::PerspectiveFunction {none}); },
+          [&](const specified::Length<NonNegative> &length)
+          { return Function(computed::PerspectiveFunction {toComputed(length)}); });
       });
   }
 
-  css::computed::TransformFunction
-    Blending<css::computed::TransformFunction>::Blend(const css::computed::TransformFunction &from,
-                                                      const css::computed::TransformFunction &to,
-                                                      const BlendingContext &context) noexcept
-  {
-    return BlendTransformFunctions(&from, to, context);
-  }
-
-  TransformOperation
-    ToPlatform<css::computed::TransformFunction>::operator()(const css::computed::TransformFunction &value,
-                                                             const SizeF &size) noexcept
-  {
-    return value.ToPlatform(size);
-  }
-}
-
-namespace krys::web::css
-{
   namespace
   {
     /// @brief Appends `name(arguments)`.

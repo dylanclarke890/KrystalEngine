@@ -99,15 +99,18 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::OffsetPosition>
+  struct ToComputed<computed::OffsetPosition>
   {
-    KRYS_NODISCARD css::computed::OffsetPosition operator()(BuilderState &,
-                                                            const css::specified::OffsetPosition &) noexcept;
+    KRYS_NODISCARD computed::OffsetPosition operator()(const specified::OffsetPosition &,
+                                                       const style::BuilderState &) noexcept;
   };
+}
 
+namespace krys::web::style
+{
   template <>
   struct Blending<css::computed::OffsetPosition>
   {

@@ -35,12 +35,12 @@ namespace krys::web::css::mq
   {
     if (const auto *length = std::get_if<specified::Length<>>(&value))
     {
-      return LayoutUnit {style::ConvertToStyle(*length, conversionData).UnresolvedValue()};
+      return LayoutUnit {ConvertToComputed(*length, conversionData).UnresolvedValue()};
     }
 
     // A unitless zero is a zero length.
     const auto *integer = std::get_if<specified::Integer<>>(&value);
-    if (integer && !style::ConvertToStyle(*integer, conversionData).Value)
+    if (integer && !ConvertToComputed(*integer, conversionData).Value)
     {
       return 0_lu;
     }
@@ -51,8 +51,7 @@ namespace krys::web::css::mq
   KRYS_NODISCARD static int32 ComputeInteger(const FeatureValue &value,
                                              const ToLengthConversionData &conversionData) noexcept
   {
-    return static_cast<int32>(
-      style::ConvertToStyle(std::get<specified::Integer<>>(value), conversionData).Value);
+    return static_cast<int32>(ConvertToComputed(std::get<specified::Integer<>>(value), conversionData).Value);
   }
 
   template <typename T>
@@ -106,7 +105,7 @@ namespace krys::web::css::mq
     }
 
     const auto *numberValue = std::get_if<specified::Number<>>(&comparison->Value);
-    double expressionNumber = numberValue ? style::ConvertToStyle(*numberValue, conversionData).Value
+    double expressionNumber = numberValue ? ConvertToComputed(*numberValue, conversionData).Value
                                           : ComputeInteger(comparison->Value, conversionData);
 
     auto left = side == Side::Left ? expressionNumber : number;
@@ -142,7 +141,7 @@ namespace krys::web::css::mq
     }
 
     auto expressionResolution = static_cast<float>(
-      style::ConvertToStyle(std::get<specified::Resolution<>>(comparison->Value), conversionData).Value);
+      ConvertToComputed(std::get<specified::Resolution<>>(comparison->Value), conversionData).Value);
 
     auto left = side == Side::Left ? expressionResolution : resolution;
     auto right = side == Side::Left ? resolution : expressionResolution;
@@ -179,7 +178,7 @@ namespace krys::web::css::mq
       return EvaluationResult::Unknown;
     }
 
-    auto resolvedRatio = style::ConvertToStyle(*ratio, conversionData);
+    auto resolvedRatio = ConvertToComputed<computed::Ratio>(*ratio, conversionData);
 
     // Ratio with zero denominator is infinite and compares greater to any value.
 

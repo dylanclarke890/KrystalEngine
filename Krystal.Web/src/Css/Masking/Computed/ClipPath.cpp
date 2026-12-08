@@ -32,30 +32,6 @@
 
 namespace krys::web::style
 {
-  css::computed::ClipPath SpecifiedConversion<css::computed::ClipPath>::operator()(
-    BuilderState &state, const css::specified::ClipPath &clipPath) noexcept
-  {
-    auto clipPathOf = [](RefPtr<PathOperation> operation)
-    {
-      return css::computed::ClipPath {krys::move(operation)};
-    };
-
-    return krys::SwitchOn(
-      clipPath.Value, [](css::keywords::None) -> css::computed::ClipPath { return css::keywords::None {}; },
-      [&](const css::specified::Url &url) -> css::computed::ClipPath
-      { return clipPathOf(ReferencePathOperationFor(state, url)); },
-      [&](const css::specified::ClipPath::ShapeAndBox &shapeAndBox) -> css::computed::ClipPath
-      {
-        auto box = shapeAndBox.Box ? ToCSSBoxType(*shapeAndBox.Box) : CSSBoxType::BoxMissing;
-        if (shapeAndBox.Shape)
-        {
-          return clipPathOf(
-            ShapePathOperation::Create(ConvertToStyle(*shapeAndBox.Shape, state, std::nullopt), box));
-        }
-        return clipPathOf(BoxPathOperation::Create(box));
-      });
-  }
-
   bool Blending<css::computed::ClipPath>::CanBlend(const css::computed::ClipPath &a,
                                                    const css::computed::ClipPath &b) noexcept
   {
@@ -79,5 +55,32 @@ namespace krys::web::style
 
     krys_debug_assert(CanBlend(a, b));
     return css::computed::ClipPath {a._operation->Blend(b._operation.get(), context)};
+  }
+}
+
+namespace krys::web::css
+{
+  computed::ClipPath ToComputed<computed::ClipPath>::operator()(const specified::ClipPath &clipPath,
+                                                                const style::BuilderState &state) noexcept
+  {
+    auto clipPathOf = [](RefPtr<PathOperation> operation)
+    {
+      return computed::ClipPath {krys::move(operation)};
+    };
+
+    return krys::SwitchOn(
+      clipPath.Value, [](keywords::None) -> computed::ClipPath { return keywords::None {}; },
+      [&](const specified::Url &url) -> computed::ClipPath
+      { return clipPathOf(style::ReferencePathOperationFor(state, url)); },
+      [&](const specified::ClipPath::ShapeAndBox &shapeAndBox) -> computed::ClipPath
+      {
+        auto box = shapeAndBox.Box ? style::ToCSSBoxType(*shapeAndBox.Box) : CSSBoxType::BoxMissing;
+        if (shapeAndBox.Shape)
+        {
+          return clipPathOf(ShapePathOperation::Create(
+            ConvertToComputed<computed::BasicShape>(*shapeAndBox.Shape, state, std::nullopt), box));
+        }
+        return clipPathOf(BoxPathOperation::Create(box));
+      });
   }
 }

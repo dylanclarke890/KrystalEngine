@@ -48,12 +48,13 @@ namespace krys::web::css::specified::calc
     auto category = value.GetCategory();
     auto range = value.GetRange();
 
-    auto toCSSOptions = css::computed::calc::ToCSSOptions {
+    auto toSpecifiedOptions = css::computed::calc::ToSpecifiedOptions {
       .Category = category,
       .Range = range,
       .Style = style,
     };
-    return Value::Create(category, range, css::computed::calc::ToCSS(value.GetTree(), toCSSOptions));
+    return Value::Create(category, range,
+                         css::computed::calc::ToSpecified(value.GetTree(), toSpecifiedOptions));
   }
 
   Ref<Value> Value::CopySimplified(const ToLengthConversionData &conversionData) const noexcept
@@ -163,14 +164,14 @@ namespace krys::web::css::specified::calc
   Ref<css::computed::calc::Value> Value::CreateCalculationValue(const ToLengthConversionData &conversionData,
                                                                 const SymbolTable &symbolTable) const noexcept
   {
-    auto toStyleOptions = css::computed::calc::ToStyleOptions {
+    auto toComputedOptions = css::computed::calc::ToComputedOptions {
       .Category = _category,
       .Range = _range,
       .ConversionData = conversionData,
       .SymbolTable = symbolTable,
     };
     return css::computed::calc::Value::Create(_category, _range,
-                                              css::computed::calc::ToStyle(_tree, toStyleOptions));
+                                              css::computed::calc::ToComputed(_tree, toComputedOptions));
   }
 
   Ref<css::computed::calc::Value>
@@ -184,13 +185,13 @@ namespace krys::web::css::specified::calc
   {
     krys_debug_assert(!_tree.RequiresConversionData);
 
-    auto toStyleOptions = css::computed::calc::ToStyleOptions {
+    auto toComputedOptions = css::computed::calc::ToComputedOptions {
       .Category = _category,
       .Range = _range,
       .ConversionData = null,
       .SymbolTable = symbolTable,
     };
     return css::computed::calc::Value::Create(_category, _range,
-                                              css::computed::calc::ToStyle(_tree, toStyleOptions));
+                                              css::computed::calc::ToComputed(_tree, toComputedOptions));
   }
 }

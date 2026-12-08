@@ -74,13 +74,13 @@ namespace krys::web::css::computed
   KRYS_DEFINE_TYPE_WRAPPER_GET(SVGStrokeDashoffset, Value);
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::SVGStrokeDashoffset>
+  struct ToComputed<computed::SVGStrokeDashoffset>
   {
-    KRYS_NODISCARD css::computed::SVGStrokeDashoffset
-      operator()(BuilderState &, const css::specified::StrokeDashoffset &) noexcept;
+    KRYS_NODISCARD computed::SVGStrokeDashoffset operator()(const specified::StrokeDashoffset &,
+                                                            const style::BuilderState &) noexcept;
   };
 }
 

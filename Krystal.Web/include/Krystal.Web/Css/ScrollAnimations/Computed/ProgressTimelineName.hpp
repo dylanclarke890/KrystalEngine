@@ -58,13 +58,13 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::ProgressTimelineName>
+  struct ToComputed<computed::ProgressTimelineName>
   {
-    KRYS_NODISCARD css::computed::ProgressTimelineName
-      operator()(BuilderState &, const css::specified::SingleScrollTimelineName &) noexcept;
+    KRYS_NODISCARD computed::ProgressTimelineName
+      operator()(const specified::SingleScrollTimelineName &) noexcept;
   };
 }
 

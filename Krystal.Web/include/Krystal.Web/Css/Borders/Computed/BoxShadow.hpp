@@ -100,6 +100,20 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
+  struct ToComputed<computed::BoxShadow>
+  {
+    KRYS_NODISCARD computed::BoxShadow operator()(const specified::BoxShadow &,
+                                                  const style::BuilderState &) noexcept;
+  };
+
+  template <>
+  struct ToComputed<computed::BoxShadows>
+  {
+    KRYS_NODISCARD computed::BoxShadows operator()(const specified::BoxShadowProperty &,
+                                                   const style::BuilderState &) noexcept;
+  };
+
+  template <>
   struct Serialiser<computed::BoxShadowList>
   {
     void operator()(StringBuilder &, const computed::BoxShadowList &, const RenderStyle &) noexcept;
@@ -108,20 +122,6 @@ namespace krys::web::css
 
 namespace krys::web::style
 {
-  template <>
-  struct ToStyle<css::specified::BoxShadow>
-  {
-    KRYS_NODISCARD css::computed::BoxShadow operator()(const css::specified::BoxShadow &,
-                                                       const BuilderState &) noexcept;
-  };
-
-  template <>
-  struct SpecifiedConversion<css::computed::BoxShadows>
-  {
-    KRYS_NODISCARD css::computed::BoxShadows operator()(BuilderState &,
-                                                        const css::specified::BoxShadowProperty &) noexcept;
-  };
-
   template <>
   struct Blending<css::computed::BoxShadow>
   {

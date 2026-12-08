@@ -57,13 +57,13 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::PositionAnchor>
+  struct ToComputed<computed::PositionAnchor>
   {
-    KRYS_NODISCARD css::computed::PositionAnchor operator()(BuilderState &,
-                                                            const css::specified::PositionAnchor &) noexcept;
+    KRYS_NODISCARD computed::PositionAnchor operator()(const specified::PositionAnchor &,
+                                                       const style::BuilderState &) noexcept;
   };
 }
 

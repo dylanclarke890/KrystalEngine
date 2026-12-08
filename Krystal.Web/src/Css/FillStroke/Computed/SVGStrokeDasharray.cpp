@@ -27,45 +27,16 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/FillStroke/Specified/StrokeLength.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthWrapperBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthWrapperConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Values/Internals/ValueOrKeywordConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 #include <ranges>
 
 namespace krys::web::style
 {
   using namespace css::literals;
-
-  KRYS_NODISCARD static css::computed::SVGStrokeDasharrayValue
-    ConvertDash(BuilderState &state, const css::specified::StrokeLength<css::NonNegative> &dash) noexcept
-  {
-    using Length = css::computed::SVGStrokeDasharrayValueLength;
-    return krys::SwitchOn(
-      dash, [&](const css::specified::LengthPercentage<css::NonNegative> &length)
-      { return css::computed::SVGStrokeDasharrayValue {Length {ConvertToStyle(length, state)}}; },
-      // A number is in pixels.
-      [&](const css::specified::Number<css::NonNegative> &number)
-      {
-        return css::computed::SVGStrokeDasharrayValue {
-          Length {Length::Fixed {static_cast<float>(ConvertToStyle(number, state).Value)}}};
-      });
-  }
-
-  css::computed::SVGStrokeDasharray SpecifiedConversion<css::computed::SVGStrokeDasharray>::operator()(
-    BuilderState &state, const css::specified::StrokeDasharray &value) noexcept
-  {
-    using Dashes = css::CommaSeparatedList<css::specified::StrokeLength<css::NonNegative>>;
-    const auto *dashes = std::get_if<Dashes>(&value);
-    if (!dashes)
-    {
-      return css::keywords::None {};
-    }
-    return css::computed::SVGStrokeDasharrayList {
-      std::from_range,
-      dashes->Value | std::views::transform([&](const auto &dash) { return ConvertDash(state, dash); })};
-  }
 
   css::computed::SVGStrokeDasharray
     Blending<css::computed::SVGStrokeDasharray>::Blend(const css::computed::SVGStrokeDasharray &a,
@@ -96,5 +67,38 @@ namespace krys::web::style
       std::from_range, std::views::iota(0uz, resultLength)
                          | std::views::transform(
                            [&](auto i) { return style::Blend(a[i % aLength], b[i % bLength], context); }));
+  }
+}
+
+namespace krys::web::css
+{
+  KRYS_NODISCARD static computed::SVGStrokeDasharrayValue
+    ConvertDash(const style::BuilderState &state, const specified::StrokeLength<NonNegative> &dash) noexcept
+  {
+    using Length = computed::SVGStrokeDasharrayValueLength;
+    return krys::SwitchOn(
+      dash, [&](const specified::LengthPercentage<NonNegative> &length)
+      { return computed::SVGStrokeDasharrayValue {Length {ConvertToComputed(length, state)}}; },
+      // A number is in pixels.
+      [&](const specified::Number<NonNegative> &number)
+      {
+        return computed::SVGStrokeDasharrayValue {
+          Length {Length::Fixed {static_cast<float>(ConvertToComputed(number, state).Value)}}};
+      });
+  }
+
+  computed::SVGStrokeDasharray
+    ToComputed<computed::SVGStrokeDasharray>::operator()(const specified::StrokeDasharray &value,
+                                                         const style::BuilderState &state) noexcept
+  {
+    using Dashes = CommaSeparatedList<specified::StrokeLength<NonNegative>>;
+    const auto *dashes = std::get_if<Dashes>(&value);
+    if (!dashes)
+    {
+      return keywords::None {};
+    }
+    return computed::SVGStrokeDasharrayList {
+      std::from_range,
+      dashes->Value | std::views::transform([&](const auto &dash) { return ConvertDash(state, dash); })};
   }
 }

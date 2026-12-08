@@ -29,15 +29,15 @@
 #include "Krystal.Web/Css/Box/Specified/MarginEdge.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthWrapperConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   /// @brief Margins in font-relative units grow with the text zoom, and those in absolute ones don't.
-  KRYS_NODISCARD static css::ToLengthConversionData
-    MarginConversionData(BuilderState &state, bool isFontIndependentLength) noexcept
+  KRYS_NODISCARD static ToLengthConversionData MarginConversionData(const style::BuilderState &state,
+                                                                    bool isFontIndependentLength) noexcept
   {
     if (state.UseSVGZoomRulesForLength())
     {
@@ -49,28 +49,27 @@ namespace krys::web::style
     {
       usedZoom = state.ZoomWithTextZoomFactor();
     }
-    else if (!EvaluationTimeZoomEnabled(state))
+    else if (!style::EvaluationTimeZoomEnabled(state))
     {
       usedZoom = state.Style().UsedZoom();
     }
     return state.CssToLengthConversionData().CopyWithAdjustedZoom(
-      usedZoom, css::computed::MarginEdge::Fixed::Range.ZoomOptions);
+      usedZoom, computed::MarginEdge::Fixed::Range.ZoomOptions);
   }
 
-  css::computed::MarginEdge SpecifiedConversion<css::computed::MarginEdge>::operator()(
-    BuilderState &state, const css::specified::MarginEdge &value) noexcept
+  computed::MarginEdge ToComputed<computed::MarginEdge>::operator()(const specified::MarginEdge &value,
+                                                                    const style::BuilderState &state) noexcept
   {
-    using css::computed::MarginEdge;
-    using Specified = css::specified::MarginEdge;
+    using computed::MarginEdge;
+    using Specified = specified::MarginEdge;
     using SpecifiedNumeric = MarginEdge::Specified::CSS;
     return krys::SwitchOn(
       value,
       [&](const Specified::Raw &raw) -> MarginEdge
       {
-        auto conversionData =
-          MarginConversionData(state, css::IsFontIndependentLength(css::ToUnitType(raw.Unit)));
-        auto computed = ConvertToStyle(SpecifiedNumeric {raw}, conversionData);
-        if (raw.Unit == css::LengthUnit::QuirkyEm)
+        auto conversionData = MarginConversionData(state, IsFontIndependentLength(ToUnitType(raw.Unit)));
+        auto computed = ConvertToComputed(SpecifiedNumeric {raw}, conversionData);
+        if (raw.Unit == LengthUnit::QuirkyEm)
         {
           return krys::SwitchOn(
             computed, [](const MarginEdge::Fixed &fixed) { return MarginEdge {fixed, true}; },
@@ -80,14 +79,14 @@ namespace krys::web::style
       },
       [&](const Specified::Calc &calc) -> MarginEdge
       {
-        css::ComputedStyleDependencies dependencies;
+        ComputedStyleDependencies dependencies;
         calc.Calc().CollectComputedStyleDependencies(dependencies);
-        bool isFontIndependent = css::IsLength(calc.Calc().PrimitiveType()) && dependencies.Properties.empty()
+        bool isFontIndependent = IsLength(calc.Calc().PrimitiveType()) && dependencies.Properties.empty()
                                  && dependencies.RootProperties.empty() && !dependencies.ViewportDimensions
                                  && !dependencies.ContainerDimensions && !dependencies.Anchors;
         return MarginEdge {
-          ConvertToStyle(SpecifiedNumeric {calc}, MarginConversionData(state, isFontIndependent))};
+          ConvertToComputed(SpecifiedNumeric {calc}, MarginConversionData(state, isFontIndependent))};
       },
-      [](css::keywords::Auto keyword) -> MarginEdge { return keyword; });
+      [](keywords::Auto keyword) -> MarginEdge { return keyword; });
   }
 }

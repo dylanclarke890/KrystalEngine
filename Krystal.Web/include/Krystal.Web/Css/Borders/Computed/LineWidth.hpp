@@ -79,15 +79,18 @@ namespace krys::web::css::computed
   using LineWidthBox = css::MinimallySerialisingSpaceSeparatedRectEdges<css::computed::LineWidth>;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::LineWidth>
+  struct ToComputed<computed::LineWidth>
   {
-    KRYS_NODISCARD css::computed::LineWidth operator()(BuilderState &,
-                                                       const css::specified::LineWidth &) noexcept;
+    KRYS_NODISCARD computed::LineWidth operator()(const specified::LineWidth &,
+                                                  const style::BuilderState &) noexcept;
   };
+}
 
+namespace krys::web::style
+{
   template <typename Result>
   struct Evaluation<css::computed::LineWidth, Result>
   {

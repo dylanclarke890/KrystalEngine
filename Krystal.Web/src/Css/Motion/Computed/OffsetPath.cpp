@@ -35,36 +35,6 @@
 
 namespace krys::web::style
 {
-  css::computed::OffsetPath SpecifiedConversion<css::computed::OffsetPath>::operator()(
-    BuilderState &state, const css::specified::OffsetPath &offsetPath) noexcept
-  {
-    auto offsetPathOf = [](RefPtr<PathOperation> operation)
-    {
-      return css::computed::OffsetPath {krys::move(operation)};
-    };
-
-    return krys::SwitchOn(
-      offsetPath.Value,
-      [](css::keywords::None) -> css::computed::OffsetPath { return css::keywords::None {}; },
-      [&](const css::specified::OffsetPath::PathAndBox &pathAndBox) -> css::computed::OffsetPath
-      {
-        auto box = pathAndBox.Box ? ToCSSBoxType(*pathAndBox.Box) : CSSBoxType::BoxMissing;
-        if (!pathAndBox.Path)
-        {
-          return offsetPathOf(BoxPathOperation::Create(box));
-        }
-        return krys::SwitchOn(
-          *pathAndBox.Path, [&](const css::specified::RayFunction &ray) -> css::computed::OffsetPath
-          { return offsetPathOf(RayPathOperation::Create(ConvertToStyle(ray, state), box)); },
-          [&](const css::specified::Url &url) -> css::computed::OffsetPath
-          { return offsetPathOf(ReferencePathOperationFor(state, url)); },
-          [&](const css::specified::BasicShape &shape) -> css::computed::OffsetPath
-          {
-            return offsetPathOf(ShapePathOperation::Create(ConvertToStyle(shape, state, std::nullopt), box));
-          });
-      });
-  }
-
   bool Blending<css::computed::OffsetPath>::CanBlend(const css::computed::OffsetPath &a,
                                                      const css::computed::OffsetPath &b) noexcept
   {
@@ -100,6 +70,40 @@ namespace krys::web::style
 
 namespace krys::web::css
 {
+  computed::OffsetPath ToComputed<computed::OffsetPath>::operator()(const specified::OffsetPath &offsetPath,
+                                                                    const style::BuilderState &state) noexcept
+  {
+    auto offsetPathOf = [](RefPtr<PathOperation> operation)
+    {
+      return computed::OffsetPath {krys::move(operation)};
+    };
+
+    return krys::SwitchOn(
+      offsetPath.Value, [](keywords::None) -> computed::OffsetPath { return keywords::None {}; },
+      [&](const specified::OffsetPath::PathAndBox &pathAndBox) -> computed::OffsetPath
+      {
+        auto box = pathAndBox.Box ? style::ToCSSBoxType(*pathAndBox.Box) : CSSBoxType::BoxMissing;
+        if (!pathAndBox.Path)
+        {
+          return offsetPathOf(BoxPathOperation::Create(box));
+        }
+        return krys::SwitchOn(
+          *pathAndBox.Path,
+          [&](const specified::RayFunction &ray) -> computed::OffsetPath
+          {
+            return offsetPathOf(
+              RayPathOperation::Create(ConvertToComputed<computed::RayFunction>(ray, state), box));
+          },
+          [&](const specified::Url &url) -> computed::OffsetPath
+          { return offsetPathOf(style::ReferencePathOperationFor(state, url)); },
+          [&](const specified::BasicShape &shape) -> computed::OffsetPath
+          {
+            return offsetPathOf(ShapePathOperation::Create(
+              ConvertToComputed<computed::BasicShape>(shape, state, std::nullopt), box));
+          });
+      });
+  }
+
   void Serialiser<computed::OffsetPath>::operator()(StringBuilder &builder, const computed::OffsetPath &value,
                                                     const RenderStyle &style) noexcept
   {

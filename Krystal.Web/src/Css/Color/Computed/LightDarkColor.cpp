@@ -31,16 +31,16 @@
 
 namespace krys::web::style
 {
-  css::computed::Color ToStyleColor(const css::specified::LightDarkColor &unresolved,
-                                    ColorResolutionState &state) noexcept
+  css::computed::Color ToComputedColor(const css::specified::LightDarkColor &unresolved,
+                                       ColorResolutionState &state) noexcept
   {
     ColorResolutionStateNester nester {state};
 
     Ref<const web::Document> document = state.Document;
     if (document->UseDarkAppearance(&state.Style))
     {
-      return ToStyleColor(unresolved.DarkColor, state);
+      return ToComputedColor(unresolved.DarkColor, state);
     }
-    return ToStyleColor(unresolved.LightColor, state);
+    return ToComputedColor(unresolved.LightColor, state);
   }
 }

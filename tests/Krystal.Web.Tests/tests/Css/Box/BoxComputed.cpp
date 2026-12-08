@@ -5,7 +5,7 @@
 #include "Krystal.Web/Css/Box/Computed/MarginTrim.hpp"
 #include "Krystal.Web/Css/Box/Computed/Padding.hpp"
 #include "Krystal.Web/Css/Position/Computed/Inset.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthWrapperConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueIdMappings.hpp"
@@ -53,8 +53,8 @@ namespace krys::web::style::tests
         auto value = declarations->GetProperty(property);
         REQUIRE(value);
         CHECK(value->HasSpecified());
-        return ConvertSpecified<css::computed::MarginEdge>(
-          *State, css::SpecifiedValue<PropertyId::MarginTop>(*value));
+        return css::ConvertToComputed<css::computed::MarginEdge>(
+          css::SpecifiedValue<PropertyId::MarginTop>(*value), *State);
       };
       auto quirky = convert(PropertyId::MarginTop);
       CHECK(quirky.HasQuirk());

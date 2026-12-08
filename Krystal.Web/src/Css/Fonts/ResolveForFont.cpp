@@ -77,7 +77,7 @@ namespace krys::web::style
           return NormalWeightValue();
         }
         return FontSelectionValue::ClampFloat(
-          static_cast<float>(ConvertToStyleNoConversionDataRequired(weight).Value));
+          static_cast<float>(css::ConvertToComputed(weight, css::NoConversionDataRequiredTag {}).Value));
       });
   }
 
@@ -102,7 +102,7 @@ namespace krys::web::style
           return NormalWidthValue();
         }
         return FontSelectionValue::ClampFloat(
-          static_cast<float>(ConvertToStyleNoConversionDataRequired(percentage).Value));
+          static_cast<float>(css::ConvertToComputed(percentage, css::NoConversionDataRequiredTag {}).Value));
       });
   }
 
@@ -142,8 +142,8 @@ namespace krys::web::style
           return {.Slope = null, .Axis = FontStyleAxis::slnt};
         }
 
-        return {.Slope = FontSelectionValue::ClampFloat(
-                  static_cast<float>(ConvertToStyleNoConversionDataRequired(angle).Value)),
+        return {.Slope = FontSelectionValue::ClampFloat(static_cast<float>(
+                  css::ConvertToComputed(angle, css::NoConversionDataRequiredTag {}).Value)),
                 .Axis = FontStyleAxis::slnt};
       });
   }
@@ -222,8 +222,9 @@ namespace krys::web::style
                       .Keyword = css::ValueId::Invalid};
             });
         }
-        return {.Size = Evaluate<float>(ConvertToStyleNoConversionDataRequired(lengthPercentage), parentSize,
-                                        ZoomNeeded {}),
+        return {.Size = Evaluate<float>(
+                  css::ConvertToComputed(lengthPercentage, css::NoConversionDataRequiredTag {}), parentSize,
+                  ZoomNeeded {}),
                 .Keyword = css::ValueId::Invalid};
       });
   }

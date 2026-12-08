@@ -210,15 +210,18 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::ShapeOutside>
+  struct ToComputed<computed::ShapeOutside>
   {
-    KRYS_NODISCARD css::computed::ShapeOutside operator()(BuilderState &,
-                                                          const css::specified::ShapeOutside &) noexcept;
+    KRYS_NODISCARD computed::ShapeOutside operator()(const specified::ShapeOutside &,
+                                                     const style::BuilderState &) noexcept;
   };
+}
 
+namespace krys::web::style
+{
   template <>
   struct Blending<css::computed::ShapeOutside>
   {

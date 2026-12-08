@@ -471,27 +471,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::ToPosition, css::computed::ToPosition)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::ByCoordinatePair, css::computed::ByCoordinatePair)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::RelativeControlPoint, css::computed::RelativeControlPoint)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::AbsoluteControlPoint, css::computed::AbsoluteControlPoint)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::MoveCommand, css::computed::MoveCommand)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::LineCommand, css::computed::LineCommand)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::HLineCommand::To, css::computed::HLineCommand::To)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::HLineCommand::By, css::computed::HLineCommand::By)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::HLineCommand, css::computed::HLineCommand)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::VLineCommand::To, css::computed::VLineCommand::To)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::VLineCommand::By, css::computed::VLineCommand::By)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::VLineCommand, css::computed::VLineCommand)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::CurveCommand, css::computed::CurveCommand)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::CurveCommand::To, css::computed::CurveCommand::To)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::CurveCommand::By, css::computed::CurveCommand::By)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::SmoothCommand, css::computed::SmoothCommand)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::SmoothCommand::To, css::computed::SmoothCommand::To)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::SmoothCommand::By, css::computed::SmoothCommand::By)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::ArcCommand, css::computed::ArcCommand)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::Shape, css::computed::Shape)
-
   template <>
   struct PathComputation<css::computed::Shape>
   {

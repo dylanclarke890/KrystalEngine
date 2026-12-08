@@ -32,16 +32,15 @@
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::Content
-    SpecifiedConversion<css::computed::Content>::operator()(BuilderState &state,
-                                                            const css::specified::Content &value) noexcept
+  computed::Content ToComputed<computed::Content>::operator()(const specified::Content &value,
+                                                              style::BuilderState &state) noexcept
   {
-    using Computed = css::computed::Content;
+    using Computed = computed::Content;
 
     // FIXME: Replace with support for CSS Values 5 attr() substitution function.
-    auto attributeText = [&](const css::specified::AttrFunction &attr) -> CSSOMString
+    auto attributeText = [&](const specified::AttrFunction &attr) -> CSSOMString
     {
       if (!state.Style().GetPseudoElementType())
       {
@@ -66,50 +65,48 @@ namespace krys::web::style
       return *attributeValue;
     };
 
-    auto computedStyle = [](const Maybe<css::CustomIdentifier> &style)
+    auto computedStyle = [](const Maybe<CustomIdentifier> &style)
     {
-      return css::computed::CounterStyle {
-        style ? *style : css::CustomIdentifier {CSSOMStringAtom {css::ToString(css::ValueId::Decimal)}}};
+      return computed::CounterStyle {style ? *style
+                                           : CustomIdentifier {CSSOMStringAtom {ToString(ValueId::Decimal)}}};
     };
 
-    auto computedItem = [&](const css::specified::ContentItem &item) -> Computed::ListItem
+    auto computedItem = [&](const specified::ContentItem &item) -> Computed::ListItem
     {
       return krys::SwitchOn(
         item, [](const CSSOMString &string) -> Computed::ListItem { return Computed::Text {string}; },
-        [&](const css::specified::AttrFunction &attr) -> Computed::ListItem
+        [&](const specified::AttrFunction &attr) -> Computed::ListItem
         { return Computed::Text {attributeText(attr)}; },
-        [&](const css::specified::Image &specifiedImage) -> Computed::ListItem
+        [&](const specified::Image &specifiedImage) -> Computed::ListItem
         {
           if (auto image = state.CreateStyleImage(specifiedImage))
           {
-            return Computed::Image {css::computed::ImageWrapper {Ref<StyleImage> {krys::move(image)}}};
+            return Computed::Image {computed::ImageWrapper {Ref<StyleImage> {krys::move(image)}}};
           }
           state.SetCurrentPropertyInvalidAtComputedValueTime();
           return Computed::Text {CSSOMString {}};
         },
-        [&](const css::specified::CounterFunction &counter) -> Computed::ListItem
+        [&](const specified::CounterFunction &counter) -> Computed::ListItem
         {
           return Computed::Counter {get<0>(counter.Parameters).Value, null,
                                     computedStyle(get<1>(counter.Parameters))};
         },
-        [&](const css::specified::CountersFunction &counters) -> Computed::ListItem
+        [&](const specified::CountersFunction &counters) -> Computed::ListItem
         {
           return Computed::Counter {get<0>(counters.Parameters).Value, get<1>(counters.Parameters),
                                     computedStyle(get<2>(counters.Parameters))};
         },
-        [](css::keywords::OpenQuote) -> Computed::ListItem { return Computed::Quote {QuoteType::OpenQuote}; },
-        [](css::keywords::CloseQuote) -> Computed::ListItem
-        { return Computed::Quote {QuoteType::CloseQuote}; },
-        [](css::keywords::NoOpenQuote) -> Computed::ListItem
-        { return Computed::Quote {QuoteType::NoOpenQuote}; },
-        [](css::keywords::NoCloseQuote) -> Computed::ListItem
+        [](keywords::OpenQuote) -> Computed::ListItem { return Computed::Quote {QuoteType::OpenQuote}; },
+        [](keywords::CloseQuote) -> Computed::ListItem { return Computed::Quote {QuoteType::CloseQuote}; },
+        [](keywords::NoOpenQuote) -> Computed::ListItem { return Computed::Quote {QuoteType::NoOpenQuote}; },
+        [](keywords::NoCloseQuote) -> Computed::ListItem
         { return Computed::Quote {QuoteType::NoCloseQuote}; });
     };
 
     return krys::SwitchOn(
-      value.Value, [](css::keywords::Normal keyword) -> Computed { return keyword; },
-      [](css::keywords::None keyword) -> Computed { return keyword; },
-      [&](const css::specified::ContentList &content) -> Computed
+      value.Value, [](keywords::Normal keyword) -> Computed { return keyword; },
+      [](keywords::None keyword) -> Computed { return keyword; },
+      [&](const specified::ContentList &content) -> Computed
       {
         Computed::ListType items(std::from_range, content.Items | std::views::transform(computedItem));
         Maybe<CSSOMString> altText;
@@ -120,7 +117,7 @@ namespace krys::web::style
           {
             krys::SwitchOn(
               item, [&](const CSSOMString &string) { *altText += string; },
-              [&](const css::specified::AttrFunction &attr) { *altText += attributeText(attr); });
+              [&](const specified::AttrFunction &attr) { *altText += attributeText(attr); });
           }
         }
         return Computed::Data {krys::move(items), krys::move(altText)};

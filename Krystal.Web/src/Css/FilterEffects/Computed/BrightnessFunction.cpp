@@ -34,11 +34,11 @@
 
 namespace krys::web::style
 {
-  KRYS_NODISCARD css::specified::Brightness ToCSSBrightness(const krys::FilterFunction &function,
-                                                            const RenderStyle &style) noexcept
+  KRYS_NODISCARD css::specified::Brightness ToSpecifiedBrightness(const krys::FilterFunction &function,
+                                                                  const RenderStyle &style) noexcept
   {
     return {css::specified::Brightness::Parameter {
-      ConvertToCSS(css::computed::Number<css::NonNegative> {function.Amount}, style)}};
+      css::ConvertToSpecified(css::computed::Number<css::NonNegative> {function.Amount}, style)}};
   }
 
   KRYS_NODISCARD css::computed::FilterValue CreateFilterValue(const css::specified::Brightness &filter,
@@ -47,7 +47,7 @@ namespace krys::web::style
     double value;
     if (auto parameter = filter.Value)
     {
-      value = Evaluate<double>(ConvertToStyle(*parameter, state));
+      value = Evaluate<double>(css::ConvertToComputed(*parameter, state));
     }
     else
     {

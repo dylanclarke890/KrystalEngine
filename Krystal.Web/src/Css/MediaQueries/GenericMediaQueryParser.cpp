@@ -347,7 +347,7 @@ namespace krys::web::css::mq
       const auto *number = std::get_if<specified::Number<>>(&value);
       auto resolve = [](const auto &numeric)
       {
-        return style::ConvertToStyle(numeric, ToLengthConversionData::WithoutElement()).Value;
+        return ConvertToComputed(numeric, ToLengthConversionData::WithoutElement()).Value;
       };
 
       switch (schema.FeatureValueType)

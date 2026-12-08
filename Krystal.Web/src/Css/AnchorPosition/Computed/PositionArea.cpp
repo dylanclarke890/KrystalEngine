@@ -66,351 +66,6 @@ namespace krys::web::style
     return ItemPosition::Start == alignment ? ItemPosition::End : ItemPosition::Start;
   }
 
-  KRYS_NODISCARD static Maybe<css::computed::PositionAreaAxis>
-    PositionAreaKeywordToAxis(css::ValueId keyword) noexcept
-  {
-    switch (keyword)
-    {
-      case css::ValueId::Left:
-      case css::ValueId::SpanLeft:
-      case css::ValueId::Right:
-      case css::ValueId::SpanRight:           return css::computed::PositionAreaAxis::Horizontal;
-
-      case css::ValueId::Top:
-      case css::ValueId::SpanTop:
-      case css::ValueId::Bottom:
-      case css::ValueId::SpanBottom:          return css::computed::PositionAreaAxis::Vertical;
-
-      case css::ValueId::XStart:
-      case css::ValueId::SpanXStart:
-      case css::ValueId::SelfXStart:
-      case css::ValueId::SpanSelfXStart:
-      case css::ValueId::XEnd:
-      case css::ValueId::SpanXEnd:
-      case css::ValueId::SelfXEnd:
-      case css::ValueId::SpanSelfXEnd:        return css::computed::PositionAreaAxis::X;
-
-      case css::ValueId::YStart:
-      case css::ValueId::SpanYStart:
-      case css::ValueId::SelfYStart:
-      case css::ValueId::SpanSelfYStart:
-      case css::ValueId::YEnd:
-      case css::ValueId::SpanYEnd:
-      case css::ValueId::SelfYEnd:
-      case css::ValueId::SpanSelfYEnd:        return css::computed::PositionAreaAxis::Y;
-
-      case css::ValueId::BlockStart:
-      case css::ValueId::SpanBlockStart:
-      case css::ValueId::SelfBlockStart:
-      case css::ValueId::SpanSelfBlockStart:
-      case css::ValueId::BlockEnd:
-      case css::ValueId::SpanBlockEnd:
-      case css::ValueId::SelfBlockEnd:
-      case css::ValueId::SpanSelfBlockEnd:    return css::computed::PositionAreaAxis::Block;
-
-      case css::ValueId::InlineStart:
-      case css::ValueId::SpanInlineStart:
-      case css::ValueId::SelfInlineStart:
-      case css::ValueId::SpanSelfInlineStart:
-      case css::ValueId::InlineEnd:
-      case css::ValueId::SpanInlineEnd:
-      case css::ValueId::SelfInlineEnd:
-      case css::ValueId::SpanSelfInlineEnd:   return css::computed::PositionAreaAxis::Inline;
-
-      case css::ValueId::Start:
-      case css::ValueId::SpanStart:
-      case css::ValueId::SelfStart:
-      case css::ValueId::SpanSelfStart:
-      case css::ValueId::End:
-      case css::ValueId::SpanEnd:
-      case css::ValueId::SelfEnd:
-      case css::ValueId::SpanSelfEnd:
-      case css::ValueId::Center:
-      case css::ValueId::SpanAll:             return {};
-
-      default:                                krys_debug_assert_msg(false, "Unreachable"); return {};
-    }
-  }
-
-  KRYS_NODISCARD static css::computed::PositionAreaTrack
-    PositionAreaKeywordToTrack(css::ValueId keyword) noexcept
-  {
-    switch (keyword)
-    {
-      case css::ValueId::Left:
-      case css::ValueId::Top:
-      case css::ValueId::XStart:
-      case css::ValueId::SelfXStart:
-      case css::ValueId::YStart:
-      case css::ValueId::SelfYStart:
-      case css::ValueId::BlockStart:
-      case css::ValueId::SelfBlockStart:
-      case css::ValueId::InlineStart:
-      case css::ValueId::SelfInlineStart:
-      case css::ValueId::Start:
-      case css::ValueId::SelfStart:           return css::computed::PositionAreaTrack::Start;
-
-      case css::ValueId::SpanLeft:
-      case css::ValueId::SpanTop:
-      case css::ValueId::SpanXStart:
-      case css::ValueId::SpanSelfXStart:
-      case css::ValueId::SpanYStart:
-      case css::ValueId::SpanSelfYStart:
-      case css::ValueId::SpanBlockStart:
-      case css::ValueId::SpanSelfBlockStart:
-      case css::ValueId::SpanInlineStart:
-      case css::ValueId::SpanSelfInlineStart:
-      case css::ValueId::SpanStart:
-      case css::ValueId::SpanSelfStart:       return css::computed::PositionAreaTrack::SpanStart;
-
-      case css::ValueId::Right:
-      case css::ValueId::Bottom:
-      case css::ValueId::XEnd:
-      case css::ValueId::SelfXEnd:
-      case css::ValueId::YEnd:
-      case css::ValueId::SelfYEnd:
-      case css::ValueId::BlockEnd:
-      case css::ValueId::SelfBlockEnd:
-      case css::ValueId::InlineEnd:
-      case css::ValueId::SelfInlineEnd:
-      case css::ValueId::End:
-      case css::ValueId::SelfEnd:             return css::computed::PositionAreaTrack::End;
-
-      case css::ValueId::SpanRight:
-      case css::ValueId::SpanBottom:
-      case css::ValueId::SpanXEnd:
-      case css::ValueId::SpanSelfXEnd:
-      case css::ValueId::SpanYEnd:
-      case css::ValueId::SpanSelfYEnd:
-      case css::ValueId::SpanBlockEnd:
-      case css::ValueId::SpanSelfBlockEnd:
-      case css::ValueId::SpanInlineEnd:
-      case css::ValueId::SpanSelfInlineEnd:
-      case css::ValueId::SpanEnd:
-      case css::ValueId::SpanSelfEnd:         return css::computed::PositionAreaTrack::SpanEnd;
-
-      case css::ValueId::Center:              return css::computed::PositionAreaTrack::Center;
-      case css::ValueId::SpanAll:             return css::computed::PositionAreaTrack::SpanAll;
-
-      default:                                krys_debug_assert_msg(false, "Unreachable"); return css::computed::PositionAreaTrack::Start;
-    }
-  }
-
-  KRYS_NODISCARD static css::computed::PositionAreaSelf
-    PositionAreaKeywordToSelf(css::ValueId keyword) noexcept
-  {
-    switch (keyword)
-    {
-      case css::ValueId::Left:
-      case css::ValueId::SpanLeft:
-      case css::ValueId::Right:
-      case css::ValueId::SpanRight:
-      case css::ValueId::Top:
-      case css::ValueId::SpanTop:
-      case css::ValueId::Bottom:
-      case css::ValueId::SpanBottom:
-      case css::ValueId::XStart:
-      case css::ValueId::SpanXStart:
-      case css::ValueId::XEnd:
-      case css::ValueId::SpanXEnd:
-      case css::ValueId::YStart:
-      case css::ValueId::SpanYStart:
-      case css::ValueId::YEnd:
-      case css::ValueId::SpanYEnd:
-      case css::ValueId::BlockStart:
-      case css::ValueId::SpanBlockStart:
-      case css::ValueId::BlockEnd:
-      case css::ValueId::SpanBlockEnd:
-      case css::ValueId::InlineStart:
-      case css::ValueId::SpanInlineStart:
-      case css::ValueId::InlineEnd:
-      case css::ValueId::SpanInlineEnd:
-      case css::ValueId::Start:
-      case css::ValueId::SpanStart:
-      case css::ValueId::End:
-      case css::ValueId::SpanEnd:
-      case css::ValueId::Center:
-      case css::ValueId::SpanAll:             return css::computed::PositionAreaSelf::No;
-
-      case css::ValueId::SelfXStart:
-      case css::ValueId::SpanSelfXStart:
-      case css::ValueId::SelfXEnd:
-      case css::ValueId::SpanSelfXEnd:
-      case css::ValueId::SelfYStart:
-      case css::ValueId::SpanSelfYStart:
-      case css::ValueId::SelfYEnd:
-      case css::ValueId::SpanSelfYEnd:
-      case css::ValueId::SelfBlockStart:
-      case css::ValueId::SpanSelfBlockStart:
-      case css::ValueId::SelfBlockEnd:
-      case css::ValueId::SpanSelfBlockEnd:
-      case css::ValueId::SelfInlineStart:
-      case css::ValueId::SpanSelfInlineStart:
-      case css::ValueId::SelfInlineEnd:
-      case css::ValueId::SpanSelfInlineEnd:
-      case css::ValueId::SelfStart:
-      case css::ValueId::SpanSelfStart:
-      case css::ValueId::SelfEnd:
-      case css::ValueId::SpanSelfEnd:         return css::computed::PositionAreaSelf::Yes;
-
-      default:                                krys_debug_assert_msg(false, "Unreachable"); return css::computed::PositionAreaSelf::No;
-    }
-  }
-
-  // Expand a one keyword position-area to the equivalent keyword pair value.
-  KRYS_NODISCARD static std::pair<css::ValueId, css::ValueId>
-    PositionAreaExpandKeyword(css::ValueId dim) noexcept
-  {
-    auto maybeAxis = PositionAreaKeywordToAxis(dim);
-    if (maybeAxis)
-    {
-      // Keyword is axis unambiguous, second keyword is span-all.
-
-      // Y/inline axis keyword goes after in the pair.
-      auto axis = *maybeAxis;
-      if (axis == css::computed::PositionAreaAxis::Vertical || axis == css::computed::PositionAreaAxis::Y
-          || axis == css::computed::PositionAreaAxis::Inline)
-      {
-        return {css::ValueId::SpanAll, dim};
-      }
-
-      return {dim, css::ValueId::SpanAll};
-    }
-
-    // Keyword is axis ambiguous, it's repeated.
-    return {dim, dim};
-  }
-
-  // Flip a PositionAreaValue across a logical axis (block or inline), given the current writing mode.
-  KRYS_NODISCARD static css::computed::PositionAreaValue
-    FlipPositionAreaByLogicalAxis(LogicalBoxAxis flipAxis, css::computed::PositionAreaValue area,
-                                  WritingMode writingMode) noexcept
-  {
-    auto blockOrXSpan = area.BlockOrXAxis();
-    auto inlineOrYSpan = area.InlineOrYAxis();
-
-    // blockOrXSpan is on the flip axis, so flip its track and keep inlineOrYSpan intact.
-    if (MapPositionAreaAxisToLogicalAxis(blockOrXSpan.Axis(), writingMode) == flipAxis)
-    {
-      return {{blockOrXSpan.Axis(), FlipPositionAreaTrack(blockOrXSpan.Track()), blockOrXSpan.Self()},
-              inlineOrYSpan};
-    }
-
-    // The two spans are orthogonal in axis, so if blockOrXSpan isn't on the flip axis,
-    // inlineOrYSpan must be. In this case, flip the track of inlineOrYSpan, and
-    // keep blockOrXSpan intact.
-    return {blockOrXSpan,
-            {inlineOrYSpan.Axis(), FlipPositionAreaTrack(inlineOrYSpan.Track()), inlineOrYSpan.Self()}};
-  }
-
-  // Flip a PositionAreaValue across a physical axis (x or y), given the current writing mode.
-  KRYS_NODISCARD static css::computed::PositionAreaValue
-    FlipPositionAreaByPhysicalAxis(BoxAxis flipAxis, css::computed::PositionAreaValue area,
-                                   WritingMode writingMode) noexcept
-  {
-    auto blockOrXSpan = area.BlockOrXAxis();
-    auto inlineOrYSpan = area.InlineOrYAxis();
-
-    // blockOrXSpan is on the flip axis, so flip its track and keep inlineOrYSpan intact.
-    if (MapPositionAreaAxisToPhysicalAxis(blockOrXSpan.Axis(), writingMode) == flipAxis)
-    {
-      return {{blockOrXSpan.Axis(), FlipPositionAreaTrack(blockOrXSpan.Track()), blockOrXSpan.Self()},
-              inlineOrYSpan};
-    }
-
-    // The two spans are orthogonal in axis, so if blockOrXSpan isn't on the flip axis,
-    // inlineOrYSpan must be. In this case, flip the track of inlineOrYSpan, and
-    // keep blockOrXSpan intact.
-    return {blockOrXSpan,
-            {inlineOrYSpan.Axis(), FlipPositionAreaTrack(inlineOrYSpan.Track()), inlineOrYSpan.Self()}};
-  }
-
-  // Flip a PositionAreaValue as specified by flip-start tactic.
-  // Intuitively, this mirrors the PositionAreaValue across a diagonal line drawn from the
-  // block-start/inline-start corner to the block-end/inline-end corner. This is done
-  // by flipping the axes of the spans in the PositionAreaValue, while keeping their track
-  // and self properties intact. Because this turns a block/X span into an inline/Y
-  // span and vice versa, this function also swaps the order of the spans, so
-  // that the block/X span goes before the inline/Y span.
-  KRYS_NODISCARD static css::computed::PositionAreaValue
-    MirrorPositionAreaAcrossDiagonal(css::computed::PositionAreaValue area) noexcept
-  {
-    auto blockOrXSpan = area.BlockOrXAxis();
-    auto inlineOrYSpan = area.InlineOrYAxis();
-
-    return {{OppositePositionAreaAxis(inlineOrYSpan.Axis()), inlineOrYSpan.Track(), inlineOrYSpan.Self()},
-            {OppositePositionAreaAxis(blockOrXSpan.Axis()), blockOrXSpan.Track(), blockOrXSpan.Self()}};
-  }
-
-  css::computed::PositionArea SpecifiedConversion<css::computed::PositionArea>::operator()(
-    BuilderState &state, const css::specified::PositionArea &value) noexcept
-  {
-    const auto *keywords = std::get_if<css::specified::PositionAreaKeywords>(&value.Value);
-    if (!keywords)
-    {
-      return css::keywords::None {};
-    }
-
-    // The parsing logic guarantees the keyword pair is in the correct order
-    // (horizontal/x/block axis before vertical/Y/inline axis)
-    auto dimPair = keywords->Second
-                     ? Pair<css::ValueId, css::ValueId> {keywords->First.Value, keywords->Second->Value}
-                     : PositionAreaExpandKeyword(keywords->First.Value);
-
-    auto dim1Axis = PositionAreaKeywordToAxis(dimPair.first);
-    auto dim2Axis = PositionAreaKeywordToAxis(dimPair.second);
-
-    // If both keyword axes are ambiguous, the first one is block axis and second one
-    // is inline axis. If only one keyword axis is ambiguous, its axis is the opposite
-    // of the other keyword's axis.
-    if (!dim1Axis && !dim2Axis)
-    {
-      dim1Axis = css::computed::PositionAreaAxis::Block;
-      dim2Axis = css::computed::PositionAreaAxis::Inline;
-    }
-    else if (!dim1Axis)
-    {
-      dim1Axis = OppositePositionAreaAxis(*dim2Axis);
-    }
-    else if (!dim2Axis)
-    {
-      dim2Axis = OppositePositionAreaAxis(*dim1Axis);
-    }
-
-    css::computed::PositionAreaValue area {
-      {*dim1Axis, PositionAreaKeywordToTrack(dimPair.first), PositionAreaKeywordToSelf(dimPair.first)},
-      {*dim2Axis, PositionAreaKeywordToTrack(dimPair.second), PositionAreaKeywordToSelf(dimPair.second)}};
-
-    // Flip according to `position-try-fallbacks`, if specified.
-    if (const auto &positionTryFallback = state.GetPositionTryFallback())
-    {
-      auto writingMode = state.Style().GetWritingMode();
-      for (auto tactic : positionTryFallback->Tactics)
-      {
-        switch (tactic)
-        {
-          case css::computed::PositionTryFallbackTactic::FlipBlock:
-            area = FlipPositionAreaByLogicalAxis(LogicalBoxAxis::Block, area, writingMode);
-            break;
-          case css::computed::PositionTryFallbackTactic::FlipInline:
-            area = FlipPositionAreaByLogicalAxis(LogicalBoxAxis::Inline, area, writingMode);
-            break;
-          case css::computed::PositionTryFallbackTactic::FlipX:
-            area = FlipPositionAreaByPhysicalAxis(BoxAxis::Horizontal, area, writingMode);
-            break;
-          case css::computed::PositionTryFallbackTactic::FlipY:
-            area = FlipPositionAreaByPhysicalAxis(BoxAxis::Vertical, area, writingMode);
-            break;
-          case css::computed::PositionTryFallbackTactic::FlipStart:
-            area = MirrorPositionAreaAcrossDiagonal(area);
-            break;
-        }
-      }
-    }
-
-    return area;
-  }
-
   KRYS_NODISCARD static css::ValueId KeywordForPositionAreaSpan(css::computed::PositionAreaSpan span) noexcept
   {
     auto axis = span.Axis();
@@ -654,6 +309,347 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
+  KRYS_NODISCARD static Maybe<computed::PositionAreaAxis> PositionAreaKeywordToAxis(ValueId keyword) noexcept
+  {
+    switch (keyword)
+    {
+      case ValueId::Left:
+      case ValueId::SpanLeft:
+      case ValueId::Right:
+      case ValueId::SpanRight:           return computed::PositionAreaAxis::Horizontal;
+
+      case ValueId::Top:
+      case ValueId::SpanTop:
+      case ValueId::Bottom:
+      case ValueId::SpanBottom:          return computed::PositionAreaAxis::Vertical;
+
+      case ValueId::XStart:
+      case ValueId::SpanXStart:
+      case ValueId::SelfXStart:
+      case ValueId::SpanSelfXStart:
+      case ValueId::XEnd:
+      case ValueId::SpanXEnd:
+      case ValueId::SelfXEnd:
+      case ValueId::SpanSelfXEnd:        return computed::PositionAreaAxis::X;
+
+      case ValueId::YStart:
+      case ValueId::SpanYStart:
+      case ValueId::SelfYStart:
+      case ValueId::SpanSelfYStart:
+      case ValueId::YEnd:
+      case ValueId::SpanYEnd:
+      case ValueId::SelfYEnd:
+      case ValueId::SpanSelfYEnd:        return computed::PositionAreaAxis::Y;
+
+      case ValueId::BlockStart:
+      case ValueId::SpanBlockStart:
+      case ValueId::SelfBlockStart:
+      case ValueId::SpanSelfBlockStart:
+      case ValueId::BlockEnd:
+      case ValueId::SpanBlockEnd:
+      case ValueId::SelfBlockEnd:
+      case ValueId::SpanSelfBlockEnd:    return computed::PositionAreaAxis::Block;
+
+      case ValueId::InlineStart:
+      case ValueId::SpanInlineStart:
+      case ValueId::SelfInlineStart:
+      case ValueId::SpanSelfInlineStart:
+      case ValueId::InlineEnd:
+      case ValueId::SpanInlineEnd:
+      case ValueId::SelfInlineEnd:
+      case ValueId::SpanSelfInlineEnd:   return computed::PositionAreaAxis::Inline;
+
+      case ValueId::Start:
+      case ValueId::SpanStart:
+      case ValueId::SelfStart:
+      case ValueId::SpanSelfStart:
+      case ValueId::End:
+      case ValueId::SpanEnd:
+      case ValueId::SelfEnd:
+      case ValueId::SpanSelfEnd:
+      case ValueId::Center:
+      case ValueId::SpanAll:             return {};
+
+      default:                           krys_debug_assert_msg(false, "Unreachable"); return {};
+    }
+  }
+
+  KRYS_NODISCARD static computed::PositionAreaTrack PositionAreaKeywordToTrack(ValueId keyword) noexcept
+  {
+    switch (keyword)
+    {
+      case ValueId::Left:
+      case ValueId::Top:
+      case ValueId::XStart:
+      case ValueId::SelfXStart:
+      case ValueId::YStart:
+      case ValueId::SelfYStart:
+      case ValueId::BlockStart:
+      case ValueId::SelfBlockStart:
+      case ValueId::InlineStart:
+      case ValueId::SelfInlineStart:
+      case ValueId::Start:
+      case ValueId::SelfStart:           return computed::PositionAreaTrack::Start;
+
+      case ValueId::SpanLeft:
+      case ValueId::SpanTop:
+      case ValueId::SpanXStart:
+      case ValueId::SpanSelfXStart:
+      case ValueId::SpanYStart:
+      case ValueId::SpanSelfYStart:
+      case ValueId::SpanBlockStart:
+      case ValueId::SpanSelfBlockStart:
+      case ValueId::SpanInlineStart:
+      case ValueId::SpanSelfInlineStart:
+      case ValueId::SpanStart:
+      case ValueId::SpanSelfStart:       return computed::PositionAreaTrack::SpanStart;
+
+      case ValueId::Right:
+      case ValueId::Bottom:
+      case ValueId::XEnd:
+      case ValueId::SelfXEnd:
+      case ValueId::YEnd:
+      case ValueId::SelfYEnd:
+      case ValueId::BlockEnd:
+      case ValueId::SelfBlockEnd:
+      case ValueId::InlineEnd:
+      case ValueId::SelfInlineEnd:
+      case ValueId::End:
+      case ValueId::SelfEnd:             return computed::PositionAreaTrack::End;
+
+      case ValueId::SpanRight:
+      case ValueId::SpanBottom:
+      case ValueId::SpanXEnd:
+      case ValueId::SpanSelfXEnd:
+      case ValueId::SpanYEnd:
+      case ValueId::SpanSelfYEnd:
+      case ValueId::SpanBlockEnd:
+      case ValueId::SpanSelfBlockEnd:
+      case ValueId::SpanInlineEnd:
+      case ValueId::SpanSelfInlineEnd:
+      case ValueId::SpanEnd:
+      case ValueId::SpanSelfEnd:         return computed::PositionAreaTrack::SpanEnd;
+
+      case ValueId::Center:              return computed::PositionAreaTrack::Center;
+      case ValueId::SpanAll:             return computed::PositionAreaTrack::SpanAll;
+
+      default:                           krys_debug_assert_msg(false, "Unreachable"); return computed::PositionAreaTrack::Start;
+    }
+  }
+
+  KRYS_NODISCARD static computed::PositionAreaSelf PositionAreaKeywordToSelf(ValueId keyword) noexcept
+  {
+    switch (keyword)
+    {
+      case ValueId::Left:
+      case ValueId::SpanLeft:
+      case ValueId::Right:
+      case ValueId::SpanRight:
+      case ValueId::Top:
+      case ValueId::SpanTop:
+      case ValueId::Bottom:
+      case ValueId::SpanBottom:
+      case ValueId::XStart:
+      case ValueId::SpanXStart:
+      case ValueId::XEnd:
+      case ValueId::SpanXEnd:
+      case ValueId::YStart:
+      case ValueId::SpanYStart:
+      case ValueId::YEnd:
+      case ValueId::SpanYEnd:
+      case ValueId::BlockStart:
+      case ValueId::SpanBlockStart:
+      case ValueId::BlockEnd:
+      case ValueId::SpanBlockEnd:
+      case ValueId::InlineStart:
+      case ValueId::SpanInlineStart:
+      case ValueId::InlineEnd:
+      case ValueId::SpanInlineEnd:
+      case ValueId::Start:
+      case ValueId::SpanStart:
+      case ValueId::End:
+      case ValueId::SpanEnd:
+      case ValueId::Center:
+      case ValueId::SpanAll:             return computed::PositionAreaSelf::No;
+
+      case ValueId::SelfXStart:
+      case ValueId::SpanSelfXStart:
+      case ValueId::SelfXEnd:
+      case ValueId::SpanSelfXEnd:
+      case ValueId::SelfYStart:
+      case ValueId::SpanSelfYStart:
+      case ValueId::SelfYEnd:
+      case ValueId::SpanSelfYEnd:
+      case ValueId::SelfBlockStart:
+      case ValueId::SpanSelfBlockStart:
+      case ValueId::SelfBlockEnd:
+      case ValueId::SpanSelfBlockEnd:
+      case ValueId::SelfInlineStart:
+      case ValueId::SpanSelfInlineStart:
+      case ValueId::SelfInlineEnd:
+      case ValueId::SpanSelfInlineEnd:
+      case ValueId::SelfStart:
+      case ValueId::SpanSelfStart:
+      case ValueId::SelfEnd:
+      case ValueId::SpanSelfEnd:         return computed::PositionAreaSelf::Yes;
+
+      default:                           krys_debug_assert_msg(false, "Unreachable"); return computed::PositionAreaSelf::No;
+    }
+  }
+
+  // Expand a one keyword position-area to the equivalent keyword pair value.
+  KRYS_NODISCARD static std::pair<ValueId, ValueId> PositionAreaExpandKeyword(ValueId dim) noexcept
+  {
+    auto maybeAxis = PositionAreaKeywordToAxis(dim);
+    if (maybeAxis)
+    {
+      // Keyword is axis unambiguous, second keyword is span-all.
+
+      // Y/inline axis keyword goes after in the pair.
+      auto axis = *maybeAxis;
+      if (axis == computed::PositionAreaAxis::Vertical || axis == computed::PositionAreaAxis::Y
+          || axis == computed::PositionAreaAxis::Inline)
+      {
+        return {ValueId::SpanAll, dim};
+      }
+
+      return {dim, ValueId::SpanAll};
+    }
+
+    // Keyword is axis ambiguous, it's repeated.
+    return {dim, dim};
+  }
+
+  // Flip a PositionAreaValue across a logical axis (block or inline), given the current writing mode.
+  KRYS_NODISCARD static computed::PositionAreaValue
+    FlipPositionAreaByLogicalAxis(LogicalBoxAxis flipAxis, computed::PositionAreaValue area,
+                                  WritingMode writingMode) noexcept
+  {
+    auto blockOrXSpan = area.BlockOrXAxis();
+    auto inlineOrYSpan = area.InlineOrYAxis();
+
+    // blockOrXSpan is on the flip axis, so flip its track and keep inlineOrYSpan intact.
+    if (MapPositionAreaAxisToLogicalAxis(blockOrXSpan.Axis(), writingMode) == flipAxis)
+    {
+      return {{blockOrXSpan.Axis(), FlipPositionAreaTrack(blockOrXSpan.Track()), blockOrXSpan.Self()},
+              inlineOrYSpan};
+    }
+
+    // The two spans are orthogonal in axis, so if blockOrXSpan isn't on the flip axis,
+    // inlineOrYSpan must be. In this case, flip the track of inlineOrYSpan, and
+    // keep blockOrXSpan intact.
+    return {blockOrXSpan,
+            {inlineOrYSpan.Axis(), FlipPositionAreaTrack(inlineOrYSpan.Track()), inlineOrYSpan.Self()}};
+  }
+
+  // Flip a PositionAreaValue across a physical axis (x or y), given the current writing mode.
+  KRYS_NODISCARD static computed::PositionAreaValue
+    FlipPositionAreaByPhysicalAxis(BoxAxis flipAxis, computed::PositionAreaValue area,
+                                   WritingMode writingMode) noexcept
+  {
+    auto blockOrXSpan = area.BlockOrXAxis();
+    auto inlineOrYSpan = area.InlineOrYAxis();
+
+    // blockOrXSpan is on the flip axis, so flip its track and keep inlineOrYSpan intact.
+    if (MapPositionAreaAxisToPhysicalAxis(blockOrXSpan.Axis(), writingMode) == flipAxis)
+    {
+      return {{blockOrXSpan.Axis(), FlipPositionAreaTrack(blockOrXSpan.Track()), blockOrXSpan.Self()},
+              inlineOrYSpan};
+    }
+
+    // The two spans are orthogonal in axis, so if blockOrXSpan isn't on the flip axis,
+    // inlineOrYSpan must be. In this case, flip the track of inlineOrYSpan, and
+    // keep blockOrXSpan intact.
+    return {blockOrXSpan,
+            {inlineOrYSpan.Axis(), FlipPositionAreaTrack(inlineOrYSpan.Track()), inlineOrYSpan.Self()}};
+  }
+
+  // Flip a PositionAreaValue as specified by flip-start tactic.
+  // Intuitively, this mirrors the PositionAreaValue across a diagonal line drawn from the
+  // block-start/inline-start corner to the block-end/inline-end corner. This is done
+  // by flipping the axes of the spans in the PositionAreaValue, while keeping their track
+  // and self properties intact. Because this turns a block/X span into an inline/Y
+  // span and vice versa, this function also swaps the order of the spans, so
+  // that the block/X span goes before the inline/Y span.
+  KRYS_NODISCARD static computed::PositionAreaValue
+    MirrorPositionAreaAcrossDiagonal(computed::PositionAreaValue area) noexcept
+  {
+    auto blockOrXSpan = area.BlockOrXAxis();
+    auto inlineOrYSpan = area.InlineOrYAxis();
+
+    return {{OppositePositionAreaAxis(inlineOrYSpan.Axis()), inlineOrYSpan.Track(), inlineOrYSpan.Self()},
+            {OppositePositionAreaAxis(blockOrXSpan.Axis()), blockOrXSpan.Track(), blockOrXSpan.Self()}};
+  }
+
+  computed::PositionArea
+    ToComputed<computed::PositionArea>::operator()(const specified::PositionArea &value,
+                                                   const style::BuilderState &state) noexcept
+  {
+    const auto *keywords = std::get_if<specified::PositionAreaKeywords>(&value.Value);
+    if (!keywords)
+    {
+      return keywords::None {};
+    }
+
+    // The parsing logic guarantees the keyword pair is in the correct order
+    // (horizontal/x/block axis before vertical/Y/inline axis)
+    auto dimPair = keywords->Second ? Pair<ValueId, ValueId> {keywords->First.Value, keywords->Second->Value}
+                                    : PositionAreaExpandKeyword(keywords->First.Value);
+
+    auto dim1Axis = PositionAreaKeywordToAxis(dimPair.first);
+    auto dim2Axis = PositionAreaKeywordToAxis(dimPair.second);
+
+    // If both keyword axes are ambiguous, the first one is block axis and second one
+    // is inline axis. If only one keyword axis is ambiguous, its axis is the opposite
+    // of the other keyword's axis.
+    if (!dim1Axis && !dim2Axis)
+    {
+      dim1Axis = computed::PositionAreaAxis::Block;
+      dim2Axis = computed::PositionAreaAxis::Inline;
+    }
+    else if (!dim1Axis)
+    {
+      dim1Axis = OppositePositionAreaAxis(*dim2Axis);
+    }
+    else if (!dim2Axis)
+    {
+      dim2Axis = OppositePositionAreaAxis(*dim1Axis);
+    }
+
+    computed::PositionAreaValue area {
+      {*dim1Axis, PositionAreaKeywordToTrack(dimPair.first), PositionAreaKeywordToSelf(dimPair.first)},
+      {*dim2Axis, PositionAreaKeywordToTrack(dimPair.second), PositionAreaKeywordToSelf(dimPair.second)}};
+
+    // Flip according to `position-try-fallbacks`, if specified.
+    if (const auto &positionTryFallback = state.GetPositionTryFallback())
+    {
+      auto writingMode = state.Style().GetWritingMode();
+      for (auto tactic : positionTryFallback->Tactics)
+      {
+        switch (tactic)
+        {
+          case computed::PositionTryFallbackTactic::FlipBlock:
+            area = FlipPositionAreaByLogicalAxis(LogicalBoxAxis::Block, area, writingMode);
+            break;
+          case computed::PositionTryFallbackTactic::FlipInline:
+            area = FlipPositionAreaByLogicalAxis(LogicalBoxAxis::Inline, area, writingMode);
+            break;
+          case computed::PositionTryFallbackTactic::FlipX:
+            area = FlipPositionAreaByPhysicalAxis(BoxAxis::Horizontal, area, writingMode);
+            break;
+          case computed::PositionTryFallbackTactic::FlipY:
+            area = FlipPositionAreaByPhysicalAxis(BoxAxis::Vertical, area, writingMode);
+            break;
+          case computed::PositionTryFallbackTactic::FlipStart:
+            area = MirrorPositionAreaAcrossDiagonal(area);
+            break;
+        }
+      }
+    }
+
+    return area;
+  }
+
   void Serialiser<computed::PositionAreaValue>::operator()(StringBuilder &builder,
                                                            const computed::PositionAreaValue &value) noexcept
   {

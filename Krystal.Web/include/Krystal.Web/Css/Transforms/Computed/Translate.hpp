@@ -145,15 +145,18 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::Translate>
+  struct ToComputed<computed::Translate>
   {
-    KRYS_NODISCARD css::computed::Translate operator()(BuilderState &,
-                                                       const css::specified::Translate &) noexcept;
+    KRYS_NODISCARD computed::Translate operator()(const specified::Translate &,
+                                                  const style::BuilderState &) noexcept;
   };
+}
 
+namespace krys::web::style
+{
   template <>
   struct Blending<css::computed::Translate>
   {

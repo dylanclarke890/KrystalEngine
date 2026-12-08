@@ -147,13 +147,12 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::FontVariantNumeric>
+  struct ToComputed<computed::FontVariantNumeric>
   {
-    KRYS_NODISCARD css::computed::FontVariantNumeric
-      operator()(BuilderState &, const css::specified::FontVariantNumeric &) noexcept;
+    KRYS_NODISCARD computed::FontVariantNumeric operator()(const specified::FontVariantNumeric &) noexcept;
   };
 }
 

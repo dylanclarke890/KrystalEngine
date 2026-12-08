@@ -40,33 +40,6 @@
 
 namespace krys::web::style
 {
-  css::computed::TextShadow
-    ToStyle<css::specified::TextShadow>::operator()(const css::specified::TextShadow &value,
-                                                    const BuilderState &state) noexcept
-  {
-    return {
-      .Color = value.Color ? ConvertToStyle(*value.Color, state) : css::computed::Color::GetCurrentColor(),
-      .Location = ConvertToStyle(value.Location, state),
-      .Blur =
-        value.Blur ? ConvertToStyle(*value.Blur, state) : css::computed::Length<css::NonNegativeUnzoomed> {0},
-    };
-  }
-
-  css::computed::TextShadows SpecifiedConversion<css::computed::TextShadows>::operator()(
-    BuilderState &state, const css::specified::TextShadowProperty &value) noexcept
-  {
-    return krys::SwitchOn(
-      value,
-      [&](const css::keywords::None &) -> css::computed::TextShadows { return css::keywords::None {}; },
-      [&](const typename css::specified::TextShadowProperty::List &list) -> css::computed::TextShadows
-      {
-        return css::computed::TextShadows::List(
-          std::from_range, (list | std::views::reverse)
-                             | std::views::transform([&](const css::specified::TextShadow &element)
-                                                     { return ConvertToStyle(element, state); }));
-      });
-  }
-
   css::computed::TextShadow Blending<css::computed::TextShadow>::Blend(
     const css::computed::TextShadow &a, const css::computed::TextShadow &b, const RenderStyle &aStyle,
     const RenderStyle &bStyle, const BlendingContext &context) noexcept
@@ -111,6 +84,34 @@ namespace krys::web::style
 
 namespace krys::web::css
 {
+  computed::TextShadow ToComputed<computed::TextShadow>::operator()(const specified::TextShadow &value,
+                                                                    const style::BuilderState &state) noexcept
+  {
+    return {
+      .Color = value.Color ? ConvertToComputed<computed::Color>(*value.Color, state)
+                           : computed::Color::GetCurrentColor(),
+      .Location =
+        ConvertToComputed<SpaceSeparatedPoint<computed::Length<AllUnzoomed>>>(value.Location, state),
+      .Blur = value.Blur ? ConvertToComputed(*value.Blur, state) : computed::Length<NonNegativeUnzoomed> {0},
+    };
+  }
+
+  computed::TextShadows
+    ToComputed<computed::TextShadows>::operator()(const specified::TextShadowProperty &value,
+                                                  const style::BuilderState &state) noexcept
+  {
+    return krys::SwitchOn(
+      value, [&](const keywords::None &) -> computed::TextShadows { return keywords::None {}; },
+      [&](const typename specified::TextShadowProperty::List &list) -> computed::TextShadows
+      {
+        return computed::TextShadows::List(
+          std::from_range,
+          (list | std::views::reverse)
+            | std::views::transform([&](const specified::TextShadow &element)
+                                    { return ConvertToComputed<computed::TextShadow>(element, state); }));
+      });
+  }
+
   void Serialiser<computed::TextShadowList>::operator()(StringBuilder &builder,
                                                         const computed::TextShadowList &value,
                                                         const RenderStyle &style) noexcept

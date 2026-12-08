@@ -71,6 +71,13 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
+  struct ToComputed<computed::FontVariationSettings>
+  {
+    KRYS_NODISCARD computed::FontVariationSettings operator()(const specified::FontVariationSettings &,
+                                                              const style::BuilderState &) noexcept;
+  };
+
+  template <>
   struct Serialiser<computed::FontVariationSettings>
   {
     void operator()(StringBuilder &, const computed::FontVariationSettings &) noexcept;
@@ -79,13 +86,6 @@ namespace krys::web::css
 
 namespace krys::web::style
 {
-  template <>
-  struct SpecifiedConversion<css::computed::FontVariationSettings>
-  {
-    KRYS_NODISCARD css::computed::FontVariationSettings
-      operator()(BuilderState &, const css::specified::FontVariationSettings &) noexcept;
-  };
-
   template <>
   struct Blending<css::computed::FontVariationSettings>
   {

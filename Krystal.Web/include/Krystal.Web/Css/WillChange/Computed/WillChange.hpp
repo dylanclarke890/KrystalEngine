@@ -351,13 +351,13 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::WillChange>
+  struct ToComputed<computed::WillChange>
   {
-    KRYS_NODISCARD css::computed::WillChange operator()(BuilderState &,
-                                                        const css::specified::WillChange &) noexcept;
+    KRYS_NODISCARD computed::WillChange operator()(const specified::WillChange &,
+                                                   const style::BuilderState &) noexcept;
   };
 }
 

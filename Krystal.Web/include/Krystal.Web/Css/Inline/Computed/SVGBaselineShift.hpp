@@ -92,15 +92,18 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::SVGBaselineShift>
+  struct ToComputed<computed::SVGBaselineShift>
   {
-    KRYS_NODISCARD css::computed::SVGBaselineShift operator()(BuilderState &,
-                                                              const css::specified::BaselineShift &) noexcept;
+    KRYS_NODISCARD computed::SVGBaselineShift operator()(const specified::BaselineShift &,
+                                                         const style::BuilderState &) noexcept;
   };
+}
 
+namespace krys::web::style
+{
   template <>
   struct Blending<css::computed::SVGBaselineShift>
   {

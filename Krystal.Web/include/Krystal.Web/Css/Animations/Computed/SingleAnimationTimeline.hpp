@@ -119,13 +119,13 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::SingleAnimationTimeline>
+  struct ToComputed<computed::SingleAnimationTimeline>
   {
-    KRYS_NODISCARD css::computed::SingleAnimationTimeline
-      operator()(BuilderState &, const css::specified::SingleAnimationTimeline &) noexcept;
+    KRYS_NODISCARD computed::SingleAnimationTimeline operator()(const specified::SingleAnimationTimeline &,
+                                                                const style::BuilderState &) noexcept;
   };
 }
 

@@ -29,26 +29,11 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::style
 {
   using namespace css::literals;
-
-  css::computed::MaskBorderSlice SpecifiedConversion<css::computed::MaskBorderSlice>::operator()(
-    BuilderState &state, const css::specified::BorderImageSlice &slice) noexcept
-  {
-    auto convert =
-      [&](const css::specified::BorderImageSliceValue &edge) -> css::computed::MaskBorderSliceValue
-    {
-      return krys::SwitchOn(edge, [&](const auto &numeric) -> css::computed::MaskBorderSliceValue
-                            { return ConvertToStyle(numeric, state); });
-    };
-    return css::computed::MaskBorderSlice {convert(slice.Values.Top()), convert(slice.Values.Right()),
-                                           convert(slice.Values.Bottom()), convert(slice.Values.Left()),
-                                           slice.Fill};
-  }
 
   inline bool Blending<css::computed::MaskBorderSliceValue>::CanBlend(
     const css::computed::MaskBorderSliceValue &a, const css::computed::MaskBorderSliceValue &b) noexcept
@@ -122,5 +107,22 @@ namespace krys::web::style
       style::Blend(a.Values.Left(), b.Values.Left(), context),
       (!context.Progress || !context.IsDiscrete ? a : b).Fill,
     };
+  }
+}
+
+namespace krys::web::css
+{
+  computed::MaskBorderSlice
+    ToComputed<computed::MaskBorderSlice>::operator()(const specified::BorderImageSlice &slice,
+                                                      const style::BuilderState &state) noexcept
+  {
+    auto convert = [&](const specified::BorderImageSliceValue &edge) -> computed::MaskBorderSliceValue
+    {
+      return krys::SwitchOn(edge, [&](const auto &numeric) -> computed::MaskBorderSliceValue
+                            { return ConvertToComputed(numeric, state); });
+    };
+    return computed::MaskBorderSlice {convert(slice.Values.Top()), convert(slice.Values.Right()),
+                                      convert(slice.Values.Bottom()), convert(slice.Values.Left()),
+                                      slice.Fill};
   }
 }

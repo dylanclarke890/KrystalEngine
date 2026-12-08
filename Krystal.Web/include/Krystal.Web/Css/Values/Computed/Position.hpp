@@ -116,97 +116,73 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct ToCSS<css::computed::TwoComponentPositionHorizontal>
+  struct ToSpecified<specified::TwoComponentPositionHorizontal>
   {
-    KRYS_NODISCARD css::specified::TwoComponentPositionHorizontal
-      operator()(const css::computed::TwoComponentPositionHorizontal &, const RenderStyle &) noexcept;
+    KRYS_NODISCARD specified::TwoComponentPositionHorizontal
+      operator()(const computed::TwoComponentPositionHorizontal &, const RenderStyle &) noexcept;
   };
 
   template <>
-  struct ToStyle<css::specified::TwoComponentPositionHorizontal>
+  struct ToComputed<computed::TwoComponentPositionHorizontal>
   {
-    KRYS_NODISCARD css::computed::TwoComponentPositionHorizontal
-      operator()(const css::specified::TwoComponentPositionHorizontal &, const BuilderState &) noexcept;
+    KRYS_NODISCARD computed::TwoComponentPositionHorizontal
+      operator()(const specified::TwoComponentPositionHorizontal &, const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct ToCSS<css::computed::TwoComponentPositionVertical>
+  struct ToSpecified<specified::TwoComponentPositionVertical>
   {
-    KRYS_NODISCARD css::specified::TwoComponentPositionVertical
-      operator()(const css::computed::TwoComponentPositionVertical &, const RenderStyle &) noexcept;
+    KRYS_NODISCARD specified::TwoComponentPositionVertical
+      operator()(const computed::TwoComponentPositionVertical &, const RenderStyle &) noexcept;
   };
 
   template <>
-  struct ToStyle<css::specified::TwoComponentPositionVertical>
+  struct ToComputed<computed::TwoComponentPositionVertical>
   {
-    KRYS_NODISCARD css::computed::TwoComponentPositionVertical
-      operator()(const css::specified::TwoComponentPositionVertical &, const BuilderState &) noexcept;
+    KRYS_NODISCARD computed::TwoComponentPositionVertical
+      operator()(const specified::TwoComponentPositionVertical &, const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct ToCSS<css::computed::Position>
+  struct ToSpecified<specified::Position>
   {
-    KRYS_NODISCARD css::specified::Position operator()(const css::computed::Position &,
-                                                       const RenderStyle &) noexcept;
+    KRYS_NODISCARD specified::Position operator()(const computed::Position &, const RenderStyle &) noexcept;
   };
 
   template <>
-  struct ToStyle<css::specified::Position>
+  struct ToComputed<computed::Position>
   {
-    KRYS_NODISCARD css::computed::Position operator()(const css::specified::Position &,
-                                                      const BuilderState &) noexcept;
+    KRYS_NODISCARD computed::Position operator()(const specified::Position &,
+                                                 const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct ToCSS<css::computed::PositionX>
+  struct ToSpecified<specified::PositionX>
   {
-    KRYS_NODISCARD css::specified::PositionX operator()(const css::computed::PositionX &,
-                                                        const RenderStyle &) noexcept;
+    KRYS_NODISCARD specified::PositionX operator()(const computed::PositionX &, const RenderStyle &) noexcept;
   };
 
   template <>
-  struct ToStyle<css::specified::PositionX>
+  struct ToComputed<computed::PositionX>
   {
-    KRYS_NODISCARD css::computed::PositionX operator()(const css::specified::PositionX &,
-                                                       const BuilderState &) noexcept;
+    KRYS_NODISCARD computed::PositionX operator()(const specified::PositionX &,
+                                                  const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct ToCSS<css::computed::PositionY>
+  struct ToSpecified<specified::PositionY>
   {
-    KRYS_NODISCARD css::specified::PositionY operator()(const css::computed::PositionY &,
-                                                        const RenderStyle &) noexcept;
+    KRYS_NODISCARD specified::PositionY operator()(const computed::PositionY &, const RenderStyle &) noexcept;
   };
 
   template <>
-  struct ToStyle<css::specified::PositionY>
+  struct ToComputed<computed::PositionY>
   {
-    KRYS_NODISCARD css::computed::PositionY operator()(const css::specified::PositionY &,
-                                                       const BuilderState &) noexcept;
-  };
-
-  template <>
-  struct SpecifiedConversion<css::computed::Position>
-  {
-    KRYS_NODISCARD css::computed::Position operator()(BuilderState &,
-                                                      const css::specified::Position &) noexcept;
-  };
-
-  template <>
-  struct SpecifiedConversion<css::computed::PositionX>
-  {
-    KRYS_NODISCARD css::computed::PositionX operator()(BuilderState &,
-                                                       const css::specified::PositionX &) noexcept;
-  };
-
-  template <>
-  struct SpecifiedConversion<css::computed::PositionY>
-  {
-    KRYS_NODISCARD css::computed::PositionY operator()(BuilderState &,
-                                                       const css::specified::PositionY &) noexcept;
+    KRYS_NODISCARD computed::PositionY operator()(const specified::PositionY &,
+                                                  const style::BuilderState &) noexcept;
   };
 }
 

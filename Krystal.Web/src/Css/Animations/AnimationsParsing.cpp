@@ -76,7 +76,7 @@ namespace krys::web::css::parse_property
       if (auto percentage = MetaConsumer<css::specified::Percentage<>>::Consume(tokens, state))
       {
         auto resolvedPercentage =
-          style::ConvertToStyle(*percentage, css::ToLengthConversionData::WithoutElement()).Value;
+          ConvertToComputed(*percentage, css::ToLengthConversionData::WithoutElement()).Value;
         if (restricted == RestrictedToZeroToHundredRange::No)
         {
           return resolvedPercentage / 100;

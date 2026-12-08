@@ -31,16 +31,6 @@
 
 namespace krys::web::style
 {
-  css::computed::OffsetAnchor SpecifiedConversion<css::computed::OffsetAnchor>::operator()(
-    BuilderState &state, const css::specified::OffsetAnchor &value) noexcept
-  {
-    return krys::SwitchOn(
-      value.Value, [&](const css::specified::Position &position) -> css::computed::OffsetAnchor
-      { return css::computed::OffsetAnchor {ConvertToStyle(position, state)}; },
-      [](const auto &keyword) -> css::computed::OffsetAnchor
-      { return css::computed::OffsetAnchor {keyword}; });
-  }
-
   bool Blending<css::computed::OffsetAnchor>::CanBlend(const css::computed::OffsetAnchor &a,
                                                        const css::computed::OffsetAnchor &b) noexcept
   {
@@ -67,5 +57,18 @@ namespace krys::web::style
 
     krys_debug_assert(CanBlend(a, b));
     return css::computed::OffsetAnchor {style::Blend(*a.TryPosition(), *b.TryPosition(), context)};
+  }
+}
+
+namespace krys::web::css
+{
+  computed::OffsetAnchor
+    ToComputed<computed::OffsetAnchor>::operator()(const specified::OffsetAnchor &value,
+                                                   const style::BuilderState &state) noexcept
+  {
+    return krys::SwitchOn(
+      value.Value, [&](const specified::Position &position) -> computed::OffsetAnchor
+      { return computed::OffsetAnchor {ConvertToComputed<computed::Position>(position, state)}; },
+      [](const auto &keyword) -> computed::OffsetAnchor { return computed::OffsetAnchor {keyword}; });
   }
 }

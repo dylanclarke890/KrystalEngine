@@ -6,10 +6,10 @@
 #include "Krystal.Web/Css/Tables/Computed/EmptyCells.hpp"
 #include "Krystal.Web/Css/Tables/Computed/TableLayout.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Internals/KeywordConversion.hpp"
 #include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Internals/ValueOrKeywordConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
-#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 #include <algorithm>
 
 namespace krys::web::style::tests

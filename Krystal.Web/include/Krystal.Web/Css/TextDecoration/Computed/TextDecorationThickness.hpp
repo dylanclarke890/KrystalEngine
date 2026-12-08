@@ -88,15 +88,18 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::TextDecorationThickness>
+  struct ToComputed<computed::TextDecorationThickness>
   {
-    KRYS_NODISCARD css::computed::TextDecorationThickness
-      operator()(BuilderState &, const css::specified::TextDecorationThickness &) noexcept;
+    KRYS_NODISCARD computed::TextDecorationThickness operator()(const specified::TextDecorationThickness &,
+                                                                const style::BuilderState &) noexcept;
   };
+}
 
+namespace krys::web::style
+{
   template <>
   struct Blending<css::computed::TextDecorationThickness>
   {

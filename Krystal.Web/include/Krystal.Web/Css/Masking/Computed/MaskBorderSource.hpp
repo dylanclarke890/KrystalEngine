@@ -89,15 +89,18 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::MaskBorderSource>
+  struct ToComputed<computed::MaskBorderSource>
   {
-    KRYS_NODISCARD css::computed::MaskBorderSource operator()(BuilderState &,
-                                                              const css::specified::ImageOrNone &) noexcept;
+    KRYS_NODISCARD computed::MaskBorderSource operator()(const specified::ImageOrNone &,
+                                                         const style::BuilderState &) noexcept;
   };
+}
 
+namespace krys::web::style
+{
   template <>
   struct Blending<css::computed::MaskBorderSource>
   {

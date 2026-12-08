@@ -134,14 +134,17 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::Clip>
+  struct ToComputed<computed::Clip>
   {
-    KRYS_NODISCARD css::computed::Clip operator()(BuilderState &, const css::specified::Clip &) noexcept;
+    KRYS_NODISCARD computed::Clip operator()(const specified::Clip &, const style::BuilderState &) noexcept;
   };
+}
 
+namespace krys::web::style
+{
   template <>
   struct Blending<css::computed::Clip>
   {

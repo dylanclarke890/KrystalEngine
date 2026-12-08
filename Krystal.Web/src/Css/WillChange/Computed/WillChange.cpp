@@ -178,37 +178,36 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::WillChange SpecifiedConversion<css::computed::WillChange>::operator()(
-    BuilderState &state, const css::specified::WillChange &value) noexcept
+  computed::WillChange ToComputed<computed::WillChange>::operator()(const specified::WillChange &value,
+                                                                    const style::BuilderState &state) noexcept
   {
-    // FIXME: This should also be storing <custom-ident> values that aren't valid css::PropertyIds for
+    // FIXME: This should also be storing <custom-ident> values that aren't valid PropertyIds for
     // computed value serialization.
-    using Feature = css::computed::WillChangeAnimatableFeature::Feature;
-    const auto *features =
-      std::get_if<css::CommaSeparatedList<css::specified::AnimateableFeature>>(&value.Value);
+    using Feature = computed::WillChangeAnimatableFeature::Feature;
+    const auto *features = std::get_if<CommaSeparatedList<specified::AnimateableFeature>>(&value.Value);
     if (!features)
     {
-      return css::keywords::Auto {};
+      return keywords::Auto {};
     }
 
     // The document's property settings stand in for its settings.
     const auto &settings = state.GetDocument().CssParserContext().PropertySettings;
-    auto result = css::computed::WillChangeAnimatableFeatures {};
+    auto result = computed::WillChangeAnimatableFeatures {};
     for (const auto &feature : *features)
     {
       krys::SwitchOn(
-        feature, [&](css::keywords::ScrollPosition) { result.AddFeature(Feature::ScrollPosition); },
-        [&](css::keywords::Contents) { result.AddFeature(Feature::Contents); },
-        [&](const css::PropertyIdentifier &property)
+        feature, [&](keywords::ScrollPosition) { result.AddFeature(Feature::ScrollPosition); },
+        [&](keywords::Contents) { result.AddFeature(Feature::Contents); },
+        [&](const PropertyIdentifier &property)
         {
-          if (css::IsExposed(property.Value, &settings))
+          if (IsExposed(property.Value, &settings))
           {
             result.AddFeature(Feature::Property, property.Value);
           }
         },
-        [](const css::CustomIdentifier &) {});
+        [](const CustomIdentifier &) {});
     }
     return result;
   }

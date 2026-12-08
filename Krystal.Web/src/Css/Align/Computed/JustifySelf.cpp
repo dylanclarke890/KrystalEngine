@@ -30,7 +30,7 @@
 
 #include "Krystal.Web/Css/Align/Computed/AlignmentConversion.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 
 namespace krys::web::css::computed
 {
@@ -78,11 +78,11 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::JustifySelf SpecifiedConversion<css::computed::JustifySelf>::operator()(
-    BuilderState &, const css::specified::JustifySelf &value) noexcept
+  computed::JustifySelf
+    ToComputed<computed::JustifySelf>::operator()(const specified::JustifySelf &value) noexcept
   {
-    return ComputedAlignment<css::computed::JustifySelf>(value);
+    return style::ComputedAlignment<computed::JustifySelf>(value);
   }
 }

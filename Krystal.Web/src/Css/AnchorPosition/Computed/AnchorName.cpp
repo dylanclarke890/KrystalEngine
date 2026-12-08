@@ -2,20 +2,21 @@
 #include "Krystal.Web/Css/AnchorPosition/Specified/AnchorNames.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::AnchorNames SpecifiedConversion<css::computed::AnchorNames>::operator()(
-    BuilderState &state, const css::specified::AnchorNames &value) noexcept
+  computed::AnchorNames
+    ToComputed<computed::AnchorNames>::operator()(const specified::AnchorNames &value,
+                                                  const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value.Value, [](css::keywords::None) -> css::computed::AnchorNames { return css::keywords::None {}; },
-      [&](const css::CommaSeparatedList<css::CustomIdentifier> &names) -> css::computed::AnchorNames
+      value.Value, [](keywords::None) -> computed::AnchorNames { return keywords::None {}; },
+      [&](const CommaSeparatedList<CustomIdentifier> &names) -> computed::AnchorNames
       {
-        return css::computed::AnchorNameList(
+        return computed::AnchorNameList(
           std::from_range,
           names
-            | std::views::transform([&](const css::CustomIdentifier &name)
-                                    { return ScopedName {name.Value, state.StyleScopeOrdinal()}; }));
+            | std::views::transform([&](const CustomIdentifier &name)
+                                    { return style::ScopedName {name.Value, state.StyleScopeOrdinal()}; }));
       });
   }
 }

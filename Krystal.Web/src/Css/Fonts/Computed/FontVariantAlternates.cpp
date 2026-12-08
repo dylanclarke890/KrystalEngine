@@ -32,44 +32,6 @@
 
 namespace krys::web::style
 {
-  css::computed::FontVariantAlternates SpecifiedConversion<css::computed::FontVariantAlternates>::operator()(
-    BuilderState &, const css::specified::FontVariantAlternates &value) noexcept
-  {
-    const auto *features = std::get_if<css::specified::FontVariantAlternatesFeatures>(&value);
-    if (!features)
-    {
-      return css::keywords::Normal {};
-    }
-
-    auto result = css::computed::FontVariantAlternates::Platform::Normal();
-    auto &values = result.ValuesRef();
-    auto setName = [](Maybe<CSSOMString> &name, const auto &function)
-    {
-      if (function)
-      {
-        name = function->Parameters.Value.ToString();
-      }
-    };
-    auto setNames = [](List<CSSOMString> &names, const auto &function)
-    {
-      if (function)
-      {
-        for (const auto &name : function->Parameters)
-        {
-          names.push_back(name.Value.ToString());
-        }
-      }
-    };
-    setName(values.Stylistic, features->Stylistic);
-    values.HistoricalForms = features->HistoricalForms.has_value();
-    setNames(values.Styleset, features->Styleset);
-    setNames(values.CharacterVariant, features->CharacterVariant);
-    setName(values.Swash, features->Swash);
-    setName(values.Ornaments, features->Ornaments);
-    setName(values.Annotation, features->Annotation);
-    return result;
-  }
-
   namespace
   {
     KRYS_NODISCARD css::specified::FontVariantAlternates
@@ -118,6 +80,44 @@ namespace krys::web::style
 
 namespace krys::web::css
 {
+  computed::FontVariantAlternates ToComputed<computed::FontVariantAlternates>::operator()(
+    const specified::FontVariantAlternates &value) noexcept
+  {
+    const auto *features = std::get_if<specified::FontVariantAlternatesFeatures>(&value);
+    if (!features)
+    {
+      return keywords::Normal {};
+    }
+
+    auto result = computed::FontVariantAlternates::Platform::Normal();
+    auto &values = result.ValuesRef();
+    auto setName = [](Maybe<CSSOMString> &name, const auto &function)
+    {
+      if (function)
+      {
+        name = function->Parameters.Value.ToString();
+      }
+    };
+    auto setNames = [](List<CSSOMString> &names, const auto &function)
+    {
+      if (function)
+      {
+        for (const auto &name : function->Parameters)
+        {
+          names.push_back(name.Value.ToString());
+        }
+      }
+    };
+    setName(values.Stylistic, features->Stylistic);
+    values.HistoricalForms = features->HistoricalForms.has_value();
+    setNames(values.Styleset, features->Styleset);
+    setNames(values.CharacterVariant, features->CharacterVariant);
+    setName(values.Swash, features->Swash);
+    setName(values.Ornaments, features->Ornaments);
+    setName(values.Annotation, features->Annotation);
+    return result;
+  }
+
   void Serialiser<computed::FontVariantAlternates>::operator()(
     StringBuilder &builder, const computed::FontVariantAlternates &alternates) noexcept
   {

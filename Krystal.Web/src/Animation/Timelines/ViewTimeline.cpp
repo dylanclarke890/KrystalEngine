@@ -451,7 +451,7 @@ namespace krys::web
             inset, [](css::keywords::Auto) { return Length {css::keywords::Auto {}}; },
             [](const css::specified::LengthPercentage<> &offset)
             {
-              return style::ConvertToStyleWithoutElement<Length>(offset).value_or(
+              return style::ConvertToComputedWithoutElement<Length>(offset).value_or(
                 Length {css::keywords::Auto {}});
             });
         };

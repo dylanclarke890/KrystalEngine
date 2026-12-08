@@ -32,16 +32,6 @@
 
 namespace krys::web::style
 {
-  css::computed::OffsetPosition SpecifiedConversion<css::computed::OffsetPosition>::operator()(
-    BuilderState &state, const css::specified::OffsetPosition &value) noexcept
-  {
-    return krys::SwitchOn(
-      value.Value, [&](const css::specified::Position &position) -> css::computed::OffsetPosition
-      { return css::computed::OffsetPosition {ConvertToStyle(position, state)}; },
-      [](const auto &keyword) -> css::computed::OffsetPosition
-      { return css::computed::OffsetPosition {keyword}; });
-  }
-
   bool Blending<css::computed::OffsetPosition>::CanBlend(const css::computed::OffsetPosition &a,
                                                          const css::computed::OffsetPosition &b) noexcept
   {
@@ -68,5 +58,18 @@ namespace krys::web::style
 
     krys_debug_assert(CanBlend(a, b));
     return css::computed::OffsetPosition {style::Blend(*a.TryPosition(), *b.TryPosition(), context)};
+  }
+}
+
+namespace krys::web::css
+{
+  computed::OffsetPosition
+    ToComputed<computed::OffsetPosition>::operator()(const specified::OffsetPosition &value,
+                                                     const style::BuilderState &state) noexcept
+  {
+    return krys::SwitchOn(
+      value.Value, [&](const specified::Position &position) -> computed::OffsetPosition
+      { return computed::OffsetPosition {ConvertToComputed<computed::Position>(position, state)}; },
+      [](const auto &keyword) -> computed::OffsetPosition { return computed::OffsetPosition {keyword}; });
   }
 }

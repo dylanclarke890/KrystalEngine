@@ -46,8 +46,8 @@ namespace krys::web::style
   class BuilderState;
   struct FilterValue;
 
-  KRYS_NODISCARD css::specified::Grayscale ToCSSGrayscale(const krys::FilterFunction &,
-                                                          const RenderStyle &) noexcept;
+  KRYS_NODISCARD css::specified::Grayscale ToSpecifiedGrayscale(const krys::FilterFunction &,
+                                                                const RenderStyle &) noexcept;
 
   KRYS_NODISCARD css::computed::FilterValue CreateFilterValue(const css::specified::Grayscale &,
                                                               const BuilderState &) noexcept;

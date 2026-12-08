@@ -27,23 +27,21 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Contain/Specified/Contain.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::Contain
-    SpecifiedConversion<css::computed::Contain>::operator()(BuilderState &,
-                                                            const css::specified::Contain &value) noexcept
+  computed::Contain ToComputed<computed::Contain>::operator()(const specified::Contain &value) noexcept
   {
-    using css::computed::ContainValue;
+    using computed::ContainValue;
     return krys::SwitchOn(
       value.Value,
-      [](const css::specified::ContainKeywords &combination) -> css::computed::Contain
+      [](const specified::ContainKeywords &combination) -> computed::Contain
       {
-        css::computed::ContainValueEnumSet result;
+        computed::ContainValueEnumSet result;
         if (combination.Size)
         {
           result.Value.Add(krys::SwitchOn(
-            *combination.Size, [](css::keywords::Size) { return ContainValue::Size; },
-            [](css::keywords::InlineSize) { return ContainValue::InlineSize; }));
+            *combination.Size, [](keywords::Size) { return ContainValue::Size; },
+            [](keywords::InlineSize) { return ContainValue::InlineSize; }));
         }
         if (combination.Layout)
         {
@@ -59,6 +57,6 @@ namespace krys::web::style
         }
         return krys::move(result);
       },
-      [](auto keyword) -> css::computed::Contain { return keyword; });
+      [](auto keyword) -> computed::Contain { return keyword; });
   }
 }

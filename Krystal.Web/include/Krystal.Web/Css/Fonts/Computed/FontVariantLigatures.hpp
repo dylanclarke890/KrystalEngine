@@ -120,13 +120,13 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::FontVariantLigatures>
+  struct ToComputed<computed::FontVariantLigatures>
   {
-    KRYS_NODISCARD css::computed::FontVariantLigatures
-      operator()(BuilderState &, const css::specified::FontVariantLigatures &) noexcept;
+    KRYS_NODISCARD computed::FontVariantLigatures
+      operator()(const specified::FontVariantLigatures &) noexcept;
   };
 }
 

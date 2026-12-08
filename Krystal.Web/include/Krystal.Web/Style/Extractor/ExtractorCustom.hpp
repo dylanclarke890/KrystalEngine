@@ -742,7 +742,7 @@ namespace krys::web::style
         [&](const css::computed::LineHeight::Fixed &fixed) { return functor(fixed); },
         [&](const css::computed::LineHeight::Percentage &percentage)
         {
-          // SpecifiedConversion<LineHeight> will convert a percentage value to a fixed value,
+          // ToComputed<computed::LineHeight> will convert a percentage value to a fixed value,
           // and a number value to a percentage value. To be able to roundtrip a number value, we thus
           // look for a percent value and convert it back to a number.
           if (state.ValueType == ExtractorState::PropertyValueType::Computed)

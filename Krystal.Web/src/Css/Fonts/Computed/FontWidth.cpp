@@ -29,24 +29,26 @@
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontWidth.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 
 namespace krys::web::style
 {
-  css::computed::FontWidth
-    SpecifiedConversion<css::computed::FontWidth>::operator()(BuilderState &state,
-                                                              const css::specified::FontWidth &value) noexcept
-  {
-    return krys::SwitchOn(
-      value, [&](const css::specified::Percentage<css::NonNegative> &percentage) -> css::computed::FontWidth
-      { return ConvertToStyle(percentage, state); },
-      [](css::specified::PrimitiveKeyword auto keyword) -> css::computed::FontWidth { return keyword; });
-  }
-
   css::computed::FontWidth Blending<css::computed::FontWidth>::Blend(const css::computed::FontWidth &a,
                                                                      const css::computed::FontWidth &b,
                                                                      const BlendingContext &context) noexcept
   {
     return style::Blend(a.GetPercentage(), b.GetPercentage(), context);
+  }
+}
+
+namespace krys::web::css
+{
+  computed::FontWidth ToComputed<computed::FontWidth>::operator()(const specified::FontWidth &value,
+                                                                  const style::BuilderState &state) noexcept
+  {
+    return krys::SwitchOn(
+      value, [&](const specified::Percentage<NonNegative> &percentage) -> computed::FontWidth
+      { return ConvertToComputed(percentage, state); },
+      [](specified::PrimitiveKeyword auto keyword) -> computed::FontWidth { return keyword; });
   }
 }

@@ -109,7 +109,7 @@ namespace krys::web::css
   // TypeList<style::Percentage, style::Number, keywords::None>
   template <typename Descriptor, size_t Index>
   using GetStyleColorParseTypeComponentTypeList =
-    TransformTypeList<typename GetComponent<Descriptor, Index>::ResultTypeList, style::ToStyleMapping>;
+    TransformTypeList<typename GetComponent<Descriptor, Index>::ResultTypeList, ComputedNumericMapping>;
 
   /// @brief e.g. for GetStyleColorParseTypeComponentResult<ColorRGBFunction<SRGB<float>>, 2>
   /// -> Variant<style::Percentage, style::Number, keywords::None>

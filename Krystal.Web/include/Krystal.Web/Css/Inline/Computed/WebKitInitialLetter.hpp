@@ -87,13 +87,13 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::WebkitInitialLetter>
+  struct ToComputed<computed::WebkitInitialLetter>
   {
-    KRYS_NODISCARD css::computed::WebkitInitialLetter
-      operator()(BuilderState &, const css::specified::InitialLetter &) noexcept;
+    KRYS_NODISCARD computed::WebkitInitialLetter operator()(const specified::InitialLetter &,
+                                                            const style::BuilderState &) noexcept;
   };
 }
 

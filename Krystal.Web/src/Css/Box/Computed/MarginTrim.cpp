@@ -27,17 +27,17 @@
 #include "Krystal.Web/Css/Box/Specified/MarginTrim.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::MarginTrim SpecifiedConversion<css::computed::MarginTrim>::operator()(
-    BuilderState &, const css::specified::MarginTrim &value) noexcept
+  computed::MarginTrim
+    ToComputed<computed::MarginTrim>::operator()(const specified::MarginTrim &value) noexcept
   {
-    using css::computed::MarginTrimSide;
+    using computed::MarginTrimSide;
     return krys::SwitchOn(
-      value.Value, [](css::keywords::None) -> css::computed::MarginTrim { return css::keywords::None {}; },
-      [](const css::specified::MarginTrimAxes &axes) -> css::computed::MarginTrim
+      value.Value, [](keywords::None) -> computed::MarginTrim { return keywords::None {}; },
+      [](const specified::MarginTrimAxes &axes) -> computed::MarginTrim
       {
-        css::computed::MarginTrimSideEnumSet result;
+        computed::MarginTrimSideEnumSet result;
         if (axes.Block)
         {
           result.Value.Add({MarginTrimSide::BlockStart, MarginTrimSide::BlockEnd});
@@ -48,9 +48,9 @@ namespace krys::web::style
         }
         return krys::move(result);
       },
-      [](const css::specified::MarginTrimSides &sides) -> css::computed::MarginTrim
+      [](const specified::MarginTrimSides &sides) -> computed::MarginTrim
       {
-        css::computed::MarginTrimSideEnumSet result;
+        computed::MarginTrimSideEnumSet result;
         if (sides.BlockStart)
         {
           result.Value.Add(MarginTrimSide::BlockStart);

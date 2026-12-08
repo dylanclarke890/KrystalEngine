@@ -64,6 +64,13 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
+  struct ToComputed<computed::EasingFunction>
+  {
+    KRYS_NODISCARD computed::EasingFunction operator()(const specified::EasingFunction &,
+                                                       const style::BuilderState &) noexcept;
+  };
+
+  template <>
   struct Serialiser<computed::EasingFunction>
   {
     void operator()(StringBuilder &, const computed::EasingFunction &) noexcept;
@@ -83,11 +90,4 @@ namespace krys::web::style
   /// @brief @p function as an `<easing-function>`, for the Web Animations API: a cubic Bézier curve with a
   /// keyword's control points as the keyword, and `steps()` jumping at the end without its position.
   KRYS_NODISCARD utf8_string CssText(const TimingFunction &function) noexcept;
-
-  template <>
-  struct SpecifiedConversion<css::computed::EasingFunction>
-  {
-    KRYS_NODISCARD css::computed::EasingFunction operator()(BuilderState &,
-                                                            const css::specified::EasingFunction &) noexcept;
-  };
 }

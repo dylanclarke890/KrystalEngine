@@ -101,6 +101,13 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
+  struct ToComputed<computed::FontSizeAdjust>
+  {
+    KRYS_NODISCARD computed::FontSizeAdjust operator()(const specified::FontSizeAdjust &,
+                                                       const style::BuilderState &) noexcept;
+  };
+
+  template <>
   struct Serialiser<computed::FontSizeAdjust>
   {
     void operator()(StringBuilder &, const computed::FontSizeAdjust &, const RenderStyle &) noexcept;
@@ -109,13 +116,6 @@ namespace krys::web::css
 
 namespace krys::web::style
 {
-  template <>
-  struct SpecifiedConversion<css::computed::FontSizeAdjust>
-  {
-    KRYS_NODISCARD css::computed::FontSizeAdjust operator()(BuilderState &,
-                                                            const css::specified::FontSizeAdjust &) noexcept;
-  };
-
   // NOTE: `FontSizeAdjust` is special-cased to allow resolution of `from-font`.
 
   template <>

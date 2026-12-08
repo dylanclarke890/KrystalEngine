@@ -65,8 +65,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::Inset, css::computed::Inset)
-
   template <>
   struct PathComputation<css::computed::Inset>
   {

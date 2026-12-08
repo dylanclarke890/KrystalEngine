@@ -34,7 +34,7 @@ namespace krys::web::css
 
   // MARK: - Evaluation
 
-  // FIXME: Remove "EvaluateCalc" family of functions once color code has moved to the "ToStyle" family of
+  // FIXME: Remove "EvaluateCalc" family of functions once color code has moved to the "ToComputed" family of
   // functions.
 
   template <css::specified::Calc T>

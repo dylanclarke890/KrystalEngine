@@ -46,13 +46,12 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::TextBoxEdge>
+  struct ToComputed<computed::TextBoxEdge>
   {
-    KRYS_NODISCARD css::computed::TextBoxEdge operator()(BuilderState &,
-                                                         const css::specified::TextBoxEdge &) noexcept;
+    KRYS_NODISCARD computed::TextBoxEdge operator()(const specified::TextBoxEdge &) noexcept;
   };
 }
 

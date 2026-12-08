@@ -62,8 +62,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::Ellipse, css::computed::Ellipse)
-
   KRYS_NODISCARD PointF ResolvePosition(const css::computed::Ellipse &value, SizeF boxSize) noexcept;
   KRYS_NODISCARD SizeF ResolveRadii(const css::computed::Ellipse &, SizeF boxSize, PointF center) noexcept;
 

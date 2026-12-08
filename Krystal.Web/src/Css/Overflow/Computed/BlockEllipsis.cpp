@@ -28,15 +28,15 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Overflow/Specified/BlockEllipsis.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::BlockEllipsis SpecifiedConversion<css::computed::BlockEllipsis>::operator()(
-    BuilderState &, const css::specified::BlockEllipsis &value) noexcept
+  computed::BlockEllipsis
+    ToComputed<computed::BlockEllipsis>::operator()(const specified::BlockEllipsis &value) noexcept
   {
-    using Computed = css::computed::BlockEllipsis;
+    using Computed = computed::BlockEllipsis;
     return krys::SwitchOn(
-      value, [](css::keywords::None keyword) -> Computed { return keyword; },
-      [](css::keywords::Auto keyword) -> Computed { return keyword; },
+      value, [](keywords::None keyword) -> Computed { return keyword; },
+      [](keywords::Auto keyword) -> Computed { return keyword; },
       [](const CSSOMStringAtom &string) -> Computed { return CSSOMStringAtom {string}; });
   }
 }

@@ -54,13 +54,13 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::GridTrackSizes>
+  struct ToComputed<computed::GridTrackSizes>
   {
-    KRYS_NODISCARD css::computed::GridTrackSizes operator()(BuilderState &,
-                                                            const css::specified::GridTrackSizes &) noexcept;
+    KRYS_NODISCARD computed::GridTrackSizes operator()(const specified::GridTrackSizes &,
+                                                       const style::BuilderState &) noexcept;
   };
 }
 

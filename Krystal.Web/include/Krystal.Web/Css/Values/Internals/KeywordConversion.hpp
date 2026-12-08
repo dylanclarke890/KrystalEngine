@@ -24,20 +24,19 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Values/Internals/Conversions.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedKeyword.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueIdMappings.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  template <typename T>
-  requires IsEnum<T>
-  struct SpecifiedConversion<T>
+  template <IsEnum T>
+  struct ToComputed<T>
   {
-    template <typename Specified>
-    KRYS_NODISCARD T operator()(BuilderState &, const Specified &value) noexcept
+    template <typename TValue>
+    KRYS_NODISCARD T operator()(const TValue &value) noexcept
     {
-      return FromValueId<T>(css::SpecifiedKeyword(value));
+      return FromValueId<T>(SpecifiedKeyword(value));
     }
   };
 }

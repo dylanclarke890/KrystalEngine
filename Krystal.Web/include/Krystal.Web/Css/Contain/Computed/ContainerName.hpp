@@ -49,13 +49,13 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::ContainerNames>
+  struct ToComputed<computed::ContainerNames>
   {
-    KRYS_NODISCARD css::computed::ContainerNames operator()(BuilderState &,
-                                                            const css::specified::ContainerNames &) noexcept;
+    KRYS_NODISCARD computed::ContainerNames operator()(const specified::ContainerNames &,
+                                                       const style::BuilderState &) noexcept;
   };
 }
 

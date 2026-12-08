@@ -147,13 +147,17 @@ namespace krys::web::css::specified
         return {};
       }
 
-      percentage1 = style::ConvertToStyle(unresolved.MixComponents1.Percentage, *state.ConversionData);
-      percentage2 = style::ConvertToStyle(unresolved.MixComponents2.Percentage, *state.ConversionData);
+      percentage1 = ConvertToComputed<Maybe<computed::Percentage<Range {0, 100}>>>(
+        unresolved.MixComponents1.Percentage, *state.ConversionData);
+      percentage2 = ConvertToComputed<Maybe<computed::Percentage<Range {0, 100}>>>(
+        unresolved.MixComponents2.Percentage, *state.ConversionData);
     }
     else
     {
-      percentage1 = style::ConvertToStyleNoConversionDataRequired(unresolved.MixComponents1.Percentage);
-      percentage2 = style::ConvertToStyleNoConversionDataRequired(unresolved.MixComponents2.Percentage);
+      percentage1 = ConvertToComputed<Maybe<computed::Percentage<Range {0, 100}>>>(
+        unresolved.MixComponents1.Percentage, NoConversionDataRequiredTag {});
+      percentage2 = ConvertToComputed<Maybe<computed::Percentage<Range {0, 100}>>>(
+        unresolved.MixComponents2.Percentage, NoConversionDataRequiredTag {});
     }
 
     return Mix(ColorMixResolver {

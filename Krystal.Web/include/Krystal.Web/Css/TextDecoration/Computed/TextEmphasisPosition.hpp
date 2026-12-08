@@ -123,13 +123,13 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::TextEmphasisPosition>
+  struct ToComputed<computed::TextEmphasisPosition>
   {
-    KRYS_NODISCARD css::computed::TextEmphasisPosition
-      operator()(BuilderState &, const css::specified::TextEmphasisPosition &) noexcept;
+    KRYS_NODISCARD computed::TextEmphasisPosition
+      operator()(const specified::TextEmphasisPosition &) noexcept;
   };
 }
 

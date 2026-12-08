@@ -29,32 +29,30 @@
 #include "Krystal.Web/Css/Fonts/Computed/FontOpentypeTag.hpp"
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontFeatureSettings.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::FontFeatureSettings SpecifiedConversion<css::computed::FontFeatureSettings>::operator()(
-    BuilderState &state, const css::specified::FontFeatureSettings &value) noexcept
+  computed::FontFeatureSettings
+    ToComputed<computed::FontFeatureSettings>::operator()(const specified::FontFeatureSettings &value,
+                                                          const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value, [](css::keywords::Normal keyword) -> css::computed::FontFeatureSettings { return keyword; },
-      [&](const auto &features) -> css::computed::FontFeatureSettings
+      value, [](keywords::Normal keyword) -> computed::FontFeatureSettings { return keyword; },
+      [&](const auto &features) -> computed::FontFeatureSettings
       {
         web::FontFeatureSettings platformSettings;
         for (const auto &feature : features)
         {
           platformSettings.insert(
-            {feature.Tag.Value, feature.Value ? ConvertToStyle(*feature.Value, state).Value : 1});
+            {feature.Tag.Value, feature.Value ? ConvertToComputed(*feature.Value, state).Value : 1});
         }
         return {krys::move(platformSettings)};
       });
   }
-}
 
-namespace krys::web::css
-{
   void
     Serialiser<computed::FontFeatureSettings>::operator()(StringBuilder &builder,
                                                           const computed::FontFeatureSettings &value) noexcept

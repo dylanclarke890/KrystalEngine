@@ -31,32 +31,13 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/TextDecoration/Specified/TextDecorationThickness.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthWrapperBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthWrapperConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
 
 namespace krys::web::style
 {
   constexpr static float textDecorationBaseFontSize = 16;
-
-  css::computed::TextDecorationThickness
-    SpecifiedConversion<css::computed::TextDecorationThickness>::operator()(
-      BuilderState &state, const css::specified::TextDecorationThickness &value) noexcept
-  {
-    return krys::SwitchOn(value,
-                          [&](const auto &value) -> css::computed::TextDecorationThickness
-                          {
-                            if constexpr (css::specified::PrimitiveKeyword<remove_cvref_t<decltype(value)>>)
-                            {
-                              return value;
-                            }
-                            else
-                            {
-                              return css::computed::TextDecorationThicknessLength {ConvertToStyle(
-                                css::specified::LengthPercentage<css::AllUnzoomed> {value}, state)};
-                            }
-                          });
-  }
 
   bool Blending<css::computed::TextDecorationThickness>::CanBlend(
     const css::computed::TextDecorationThickness &a, const css::computed::TextDecorationThickness &b,
@@ -95,5 +76,27 @@ namespace krys::web::css::computed
       { return style.MetricsOfPrimaryFont().UnderlineThickness.value_or(0); },
       [&](const TextDecorationThicknessLength &length)
       { return style::Evaluate<float>(length, style.ComputedFontSize(), style.UsedZoomForLength()); });
+  }
+}
+
+namespace krys::web::css
+{
+  computed::TextDecorationThickness
+    ToComputed<computed::TextDecorationThickness>::operator()(const specified::TextDecorationThickness &value,
+                                                              const style::BuilderState &state) noexcept
+  {
+    return krys::SwitchOn(value,
+                          [&](const auto &value) -> computed::TextDecorationThickness
+                          {
+                            if constexpr (specified::PrimitiveKeyword<remove_cvref_t<decltype(value)>>)
+                            {
+                              return value;
+                            }
+                            else
+                            {
+                              return computed::TextDecorationThicknessLength {
+                                ConvertToComputed(specified::LengthPercentage<AllUnzoomed> {value}, state)};
+                            }
+                          });
   }
 }

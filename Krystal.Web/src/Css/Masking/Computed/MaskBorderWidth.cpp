@@ -28,34 +28,14 @@
 #include "Krystal.Web/Css/Borders/Specified/BorderImageWidth.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthWrapperBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthWrapperConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::style
 {
   using namespace css::literals;
-
-  css::computed::MaskBorderWidth SpecifiedConversion<css::computed::MaskBorderWidth>::operator()(
-    BuilderState &state, const css::specified::BorderImageWidth &width) noexcept
-  {
-    auto convert =
-      [&](const css::specified::BorderImageWidthValue &edge) -> css::computed::MaskBorderWidthValue
-    {
-      return krys::SwitchOn(
-        edge,
-        [](const css::keywords::Auto &keyword) -> css::computed::MaskBorderWidthValue { return keyword; },
-        [&](const css::specified::LengthPercentage<css::NonNegative, float> &length)
-          -> css::computed::MaskBorderWidthValue
-        { return css::computed::MaskBorderWidthValue::LengthPercentage {ConvertToStyle(length, state)}; },
-        [&](const css::specified::Number<css::NonNegative, float> &number)
-          -> css::computed::MaskBorderWidthValue { return ConvertToStyle(number, state); });
-    };
-    return css::computed::MaskBorderWidth {convert(width.Values.Top()), convert(width.Values.Right()),
-                                           convert(width.Values.Bottom()), convert(width.Values.Left())};
-  }
 
   inline bool Blending<css::computed::MaskBorderWidthValue>::CanBlend(
     const css::computed::MaskBorderWidthValue &a, const css::computed::MaskBorderWidthValue &b) noexcept
@@ -129,5 +109,25 @@ namespace krys::web::style
       style::Blend(a.Values.Bottom(), b.Values.Bottom(), context),
       style::Blend(a.Values.Left(), b.Values.Left(), context),
     };
+  }
+}
+
+namespace krys::web::css
+{
+  computed::MaskBorderWidth
+    ToComputed<computed::MaskBorderWidth>::operator()(const specified::BorderImageWidth &width,
+                                                      const style::BuilderState &state) noexcept
+  {
+    auto convert = [&](const specified::BorderImageWidthValue &edge) -> computed::MaskBorderWidthValue
+    {
+      return krys::SwitchOn(
+        edge, [](const keywords::Auto &keyword) -> computed::MaskBorderWidthValue { return keyword; },
+        [&](const specified::LengthPercentage<NonNegative, float> &length) -> computed::MaskBorderWidthValue
+        { return computed::MaskBorderWidthValue::LengthPercentage {ConvertToComputed(length, state)}; },
+        [&](const specified::Number<NonNegative, float> &number) -> computed::MaskBorderWidthValue
+        { return ConvertToComputed(number, state); });
+    };
+    return computed::MaskBorderWidth {convert(width.Values.Top()), convert(width.Values.Right()),
+                                      convert(width.Values.Bottom()), convert(width.Values.Left())};
   }
 }

@@ -57,102 +57,6 @@ namespace krys::web::style
     }
   }
 
-  // MARK: (FilterValue)
-  css::specified::FilterData
-    ToCSS<css::computed::FilterValue>::operator()(const css::computed::FilterValue &value,
-                                                  const RenderStyle &style) noexcept
-  {
-    using Kind = krys::FilterFunction::Kind;
-    return krys::SwitchOn(
-      value.Value,
-      [&](const krys::FilterFunction &function) -> css::specified::FilterData
-      {
-        switch (function.Type)
-        {
-          case Kind::Grayscale:
-            return css::specified::FilterData {
-              css::specified::GrayscaleFunction {ToCSSGrayscale(function, style)}};
-          case Kind::Sepia:
-            return css::specified::FilterData {css::specified::SepiaFunction {ToCSSSepia(function, style)}};
-          case Kind::Saturate:
-            return css::specified::FilterData {
-              css::specified::SaturateFunction {ToCSSSaturate(function, style)}};
-          case Kind::HueRotate:
-            return css::specified::FilterData {
-              css::specified::HueRotateFunction {ToCSSHueRotate(function, style)}};
-          case Kind::Invert:
-            return css::specified::FilterData {css::specified::InvertFunction {ToCSSInvert(function, style)}};
-          case Kind::Opacity:
-            return css::specified::FilterData {
-              css::specified::OpacityFunction {ToCSSOpacity(function, style)}};
-          case Kind::Brightness:
-            return css::specified::FilterData {
-              css::specified::BrightnessFunction {ToCSSBrightness(function, style)}};
-          case Kind::Contrast:
-            return css::specified::FilterData {
-              css::specified::ContrastFunction {ToCSSContrast(function, style)}};
-          case Kind::Blur:
-            return css::specified::FilterData {css::specified::BlurFunction {ToCSSBlur(function, style)}};
-          case Kind::DropShadow: break;
-        }
-        krys_unreachable();
-      },
-      [&](const css::computed::DropShadowFilter &shadow) -> css::specified::FilterData
-      {
-        return css::specified::FilterData {
-          css::specified::DropShadowFunction {ToCSSDropShadow(shadow, style)}};
-      },
-      [&](const css::computed::FilterReference &reference) -> css::specified::FilterData
-      {
-        return css::specified::FilterData {
-          css::specified::FilterReference {ToCSSFilterReference(reference, style)}};
-      });
-  }
-
-  css::computed::FilterValue
-    ToStyle<css::specified::FilterData>::operator()(const css::specified::FilterData &value,
-                                                    const BuilderState &state) noexcept
-  {
-    return krys::SwitchOn(value, [&](const auto &function) -> css::computed::FilterValue
-                          { return CreateFilterValue(function, state); });
-  }
-
-  // MARK: (Filter)
-  css::specified::Filter ToCSS<css::computed::Filter>::operator()(const css::computed::Filter &value,
-                                                                  const RenderStyle &style) noexcept
-  {
-    return krys::SwitchOn(
-      value, [&](css::keywords::None keyword) -> css::specified::Filter { return keyword; },
-      [&](const css::computed::FilterValueList &list) -> css::specified::Filter
-      {
-        return css::specified::FilterValueList(
-          std::from_range, list
-                             | std::views::transform([&](const css::computed::FilterValue &value)
-                                                     { return ConvertToCSS(value, style); }));
-      });
-  }
-
-  css::computed::Filter ToStyle<css::specified::Filter>::operator()(const css::specified::Filter &value,
-                                                                    const BuilderState &state) noexcept
-  {
-    return krys::SwitchOn(
-      value, [&](css::keywords::None keyword) -> css::computed::Filter { return keyword; },
-      [&](const css::specified::FilterValueList &list) -> css::computed::Filter
-      {
-        return css::computed::FilterValueList(
-          std::from_range, list
-                             | std::views::transform([&](const css::specified::FilterData &value)
-                                                     { return ConvertToStyle(value, state); }));
-      });
-  }
-
-  css::computed::Filter
-    SpecifiedConversion<css::computed::Filter>::operator()(BuilderState &state,
-                                                           const css::specified::Filter &value) noexcept
-  {
-    return ConvertToStyle(value, state);
-  }
-
   namespace
   {
     /// @brief @p from blended into @p to, either of which is missing (not both), which is the identity.
@@ -393,9 +297,99 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
+  specified::FilterData ToSpecified<specified::FilterData>::operator()(const computed::FilterValue &value,
+                                                                       const RenderStyle &style) noexcept
+  {
+    using Kind = krys::FilterFunction::Kind;
+    return krys::SwitchOn(
+      value.Value,
+      [&](const krys::FilterFunction &function) -> specified::FilterData
+      {
+        switch (function.Type)
+        {
+          case Kind::Grayscale:
+            return specified::FilterData {
+              specified::GrayscaleFunction {style::ToSpecifiedGrayscale(function, style)}};
+          case Kind::Sepia:
+            return specified::FilterData {
+              specified::SepiaFunction {style::ToSpecifiedSepia(function, style)}};
+          case Kind::Saturate:
+            return specified::FilterData {
+              specified::SaturateFunction {style::ToSpecifiedSaturate(function, style)}};
+          case Kind::HueRotate:
+            return specified::FilterData {
+              specified::HueRotateFunction {style::ToSpecifiedHueRotate(function, style)}};
+          case Kind::Invert:
+            return specified::FilterData {
+              specified::InvertFunction {style::ToSpecifiedInvert(function, style)}};
+          case Kind::Opacity:
+            return specified::FilterData {
+              specified::OpacityFunction {style::ToSpecifiedOpacity(function, style)}};
+          case Kind::Brightness:
+            return specified::FilterData {
+              specified::BrightnessFunction {style::ToSpecifiedBrightness(function, style)}};
+          case Kind::Contrast:
+            return specified::FilterData {
+              specified::ContrastFunction {style::ToSpecifiedContrast(function, style)}};
+          case Kind::Blur:
+            return specified::FilterData {specified::BlurFunction {style::ToSpecifiedBlur(function, style)}};
+          case Kind::DropShadow: break;
+        }
+        krys_unreachable();
+      },
+      [&](const computed::DropShadowFilter &shadow) -> specified::FilterData
+      {
+        return specified::FilterData {
+          specified::DropShadowFunction {style::ToSpecifiedDropShadow(shadow, style)}};
+      },
+      [&](const computed::FilterReference &reference) -> specified::FilterData
+      {
+        return specified::FilterData {
+          specified::FilterReference {style::ToSpecifiedFilterReference(reference, style)}};
+      });
+  }
+
+  computed::FilterValue
+    ToComputed<computed::FilterValue>::operator()(const specified::FilterData &value,
+                                                  const style::BuilderState &state) noexcept
+  {
+    return krys::SwitchOn(value, [&](const auto &function) -> computed::FilterValue
+                          { return style::CreateFilterValue(function, state); });
+  }
+
+  specified::Filter ToSpecified<specified::Filter>::operator()(const computed::Filter &value,
+                                                               const RenderStyle &style) noexcept
+  {
+    return krys::SwitchOn(
+      value, [&](keywords::None keyword) -> specified::Filter { return keyword; },
+      [&](const computed::FilterValueList &list) -> specified::Filter
+      {
+        return specified::FilterValueList(
+          std::from_range,
+          list
+            | std::views::transform([&](const computed::FilterValue &value)
+                                    { return ConvertToSpecified<specified::FilterData>(value, style); }));
+      });
+  }
+
+  computed::Filter ToComputed<computed::Filter>::operator()(const specified::Filter &value,
+                                                            const style::BuilderState &state) noexcept
+  {
+    return krys::SwitchOn(
+      value, [&](keywords::None keyword) -> computed::Filter { return keyword; },
+      [&](const specified::FilterValueList &list) -> computed::Filter
+      {
+        return computed::FilterValueList(
+          std::from_range,
+          list
+            | std::views::transform([&](const specified::FilterData &value)
+                                    { return ConvertToComputed<computed::FilterValue>(value, state); }));
+      });
+  }
+
   void Serialiser<computed::Filter>::operator()(StringBuilder &builder, const computed::Filter &value,
                                                 const RenderStyle &style) noexcept
   {
-    Serialise(builder, style::ConvertToCSS(value, style));
+    Serialise(builder, ConvertToSpecified<specified::Filter>(value, style));
   }
 }

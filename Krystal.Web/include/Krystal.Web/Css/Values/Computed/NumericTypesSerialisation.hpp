@@ -67,7 +67,7 @@ namespace krys::web::css
     void operator()(StringBuilder &builder, const T &value, const RenderStyle &style) noexcept
     {
       // FIXME: Serialise the computed calculation without making a specified one of it.
-      Serialise(builder, style::ConvertToCSS(value, style));
+      Serialise(builder, ConvertToSpecified<typename T::CSS::Calc>(value, style));
     }
   };
 

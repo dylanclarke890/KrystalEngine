@@ -148,14 +148,17 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::Scale>
+  struct ToComputed<computed::Scale>
   {
-    KRYS_NODISCARD css::computed::Scale operator()(BuilderState &, const css::specified::Scale &) noexcept;
+    KRYS_NODISCARD computed::Scale operator()(const specified::Scale &, const style::BuilderState &) noexcept;
   };
+}
 
+namespace krys::web::style
+{
   template <>
   struct Blending<css::computed::Scale>
   {

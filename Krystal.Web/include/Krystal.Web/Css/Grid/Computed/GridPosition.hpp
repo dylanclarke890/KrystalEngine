@@ -188,13 +188,13 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::GridPosition>
+  struct ToComputed<computed::GridPosition>
   {
-    KRYS_NODISCARD css::computed::GridPosition operator()(BuilderState &,
-                                                          const css::specified::GridLine &) noexcept;
+    KRYS_NODISCARD computed::GridPosition operator()(const specified::GridLine &,
+                                                     const style::BuilderState &) noexcept;
   };
 }
 

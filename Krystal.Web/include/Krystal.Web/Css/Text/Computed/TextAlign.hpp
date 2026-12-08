@@ -54,13 +54,13 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   // NOTE: Custom conversion is required to resolve `match-parent` and `-internal-th-center`.
   template <>
-  struct SpecifiedConversion<css::computed::TextAlign>
+  struct ToComputed<computed::TextAlign>
   {
-    KRYS_NODISCARD css::computed::TextAlign operator()(BuilderState &,
-                                                       const css::specified::TextAlignKeyword &) noexcept;
+    KRYS_NODISCARD computed::TextAlign operator()(const specified::TextAlignKeyword &,
+                                                  const style::BuilderState &) noexcept;
   };
 }

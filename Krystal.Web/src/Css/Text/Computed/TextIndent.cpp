@@ -27,22 +27,11 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Text/Specified/TextIndent.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthWrapperBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthWrapperConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
 
 namespace krys::web::style
 {
-  css::computed::TextIndent SpecifiedConversion<css::computed::TextIndent>::operator()(
-    BuilderState &state, const css::specified::TextIndent &value) noexcept
-  {
-    using css::computed::TextIndentLength;
-    return krys::SwitchOn(
-      value, [&](const css::specified::TextIndentLength &length) -> css::computed::TextIndent
-      { return TextIndentLength {ConvertToStyle(length, state)}; },
-      [&](const auto &indent) -> css::computed::TextIndent
-      { return {TextIndentLength {ConvertToStyle(get<0>(indent), state)}, get<1>(indent), get<2>(indent)}; });
-  }
-
   bool Blending<css::computed::TextIndent>::CanBlend(const css::computed::TextIndent &a,
                                                      const css::computed::TextIndent &b) noexcept
   {
@@ -63,5 +52,21 @@ namespace krys::web::style
     krys_debug_assert(a.Hanging == b.Hanging);
     krys_debug_assert(a.EachLine == b.EachLine);
     return css::computed::TextIndent {style::Blend(a.Length, b.Length, context), a.Hanging, a.EachLine};
+  }
+}
+
+namespace krys::web::css
+{
+  computed::TextIndent ToComputed<computed::TextIndent>::operator()(const specified::TextIndent &value,
+                                                                    const style::BuilderState &state) noexcept
+  {
+    using computed::TextIndentLength;
+    return krys::SwitchOn(
+      value, [&](const specified::TextIndentLength &length) -> computed::TextIndent
+      { return TextIndentLength {ConvertToComputed(length, state)}; },
+      [&](const auto &indent) -> computed::TextIndent
+      {
+        return {TextIndentLength {ConvertToComputed(get<0>(indent), state)}, get<1>(indent), get<2>(indent)};
+      });
   }
 }

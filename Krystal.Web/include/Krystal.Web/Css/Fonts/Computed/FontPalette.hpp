@@ -88,13 +88,12 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::FontPalette>
+  struct ToComputed<computed::FontPalette>
   {
-    KRYS_NODISCARD css::computed::FontPalette operator()(BuilderState &,
-                                                         const css::specified::FontPalette &) noexcept;
+    KRYS_NODISCARD computed::FontPalette operator()(const specified::FontPalette &) noexcept;
   };
 }
 

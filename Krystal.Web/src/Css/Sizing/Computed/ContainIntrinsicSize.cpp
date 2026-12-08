@@ -31,35 +31,6 @@
 
 namespace krys::web::style
 {
-  css::computed::ContainIntrinsicSize SpecifiedConversion<css::computed::ContainIntrinsicSize>::operator()(
-    BuilderState &state, const css::specified::ContainIntrinsicSize &value) noexcept
-  {
-    using Computed = css::computed::ContainIntrinsicSize;
-
-    const auto &specified = value;
-    return krys::SwitchOn(
-      specified.Size,
-      [&](css::keywords::None) -> Computed
-      {
-        if (specified.Auto)
-        {
-          return {css::keywords::Auto {}, css::keywords::None {}};
-        }
-        return css::keywords::None {};
-      },
-      [&](const css::specified::Length<css::NonNegative, float> &length) -> Computed
-      {
-        // The length isn't zoomed.
-        auto computed = Computed::Length {
-          ConvertToStyle(length, state.CssToLengthConversionData().CopyWithAdjustedZoom(1.0f))};
-        if (specified.Auto)
-        {
-          return {css::keywords::Auto {}, computed};
-        }
-        return computed;
-      });
-  }
-
   bool Blending<css::computed::ContainIntrinsicSize>::CanBlend(
     const css::computed::ContainIntrinsicSize &a, const css::computed::ContainIntrinsicSize &b) noexcept
   {
@@ -81,5 +52,38 @@ namespace krys::web::style
     krys_debug_assert(a.HasLength());
 
     return css::computed::ContainIntrinsicSize {a._type, style::Blend(a._length, b._length, context)};
+  }
+}
+
+namespace krys::web::css
+{
+  computed::ContainIntrinsicSize
+    ToComputed<computed::ContainIntrinsicSize>::operator()(const specified::ContainIntrinsicSize &value,
+                                                           const style::BuilderState &state) noexcept
+  {
+    using Computed = computed::ContainIntrinsicSize;
+
+    const auto &specified = value;
+    return krys::SwitchOn(
+      specified.Size,
+      [&](keywords::None) -> Computed
+      {
+        if (specified.Auto)
+        {
+          return {keywords::Auto {}, keywords::None {}};
+        }
+        return keywords::None {};
+      },
+      [&](const specified::Length<NonNegative, float> &length) -> Computed
+      {
+        // The length isn't zoomed.
+        auto computed = Computed::Length {
+          ConvertToComputed(length, state.CssToLengthConversionData().CopyWithAdjustedZoom(1.0f))};
+        if (specified.Auto)
+        {
+          return {keywords::Auto {}, computed};
+        }
+        return computed;
+      });
   }
 }

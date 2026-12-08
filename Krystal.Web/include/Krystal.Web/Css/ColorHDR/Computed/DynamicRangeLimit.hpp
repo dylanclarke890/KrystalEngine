@@ -141,26 +141,21 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct ToStyle<css::specified::DynamicRangeLimit>
+  struct ToComputed<computed::DynamicRangeLimit>
   {
-    KRYS_NODISCARD css::computed::DynamicRangeLimit operator()(const css::specified::DynamicRangeLimit &limit,
-                                                               const BuilderState &state) noexcept;
+    KRYS_NODISCARD computed::DynamicRangeLimit operator()(const specified::DynamicRangeLimit &,
+                                                          const style::BuilderState &) noexcept;
 
-    KRYS_NODISCARD css::computed::DynamicRangeLimit
-      operator()(const css::specified::DynamicRangeLimit &limit,
-                 const css::ToLengthConversionData &conversionData) noexcept;
+    KRYS_NODISCARD computed::DynamicRangeLimit operator()(const specified::DynamicRangeLimit &,
+                                                          const ToLengthConversionData &) noexcept;
   };
+}
 
-  template <>
-  struct SpecifiedConversion<css::computed::DynamicRangeLimit>
-  {
-    KRYS_NODISCARD css::computed::DynamicRangeLimit
-      operator()(BuilderState &, const css::specified::DynamicRangeLimit &) noexcept;
-  };
-
+namespace krys::web::style
+{
   template <>
   struct Blending<css::computed::DynamicRangeLimit>
   {

@@ -32,24 +32,6 @@
 
 namespace krys::web::style
 {
-  css::computed::BorderImageSource SpecifiedConversion<css::computed::BorderImageSource>::operator()(
-    BuilderState &state, const css::specified::ImageOrNone &value) noexcept
-  {
-    const auto *specified = std::get_if<css::specified::Image>(&value.Value);
-    if (!specified)
-    {
-      return css::keywords::None {};
-    }
-
-    auto image = state.CreateStyleImage(*specified);
-    if (!image)
-    {
-      return css::keywords::None {};
-    }
-
-    return css::computed::ImageWrapper {Ref<StyleImage> {krys::move(image)}};
-  }
-
   bool
     Blending<css::computed::BorderImageSource>::CanBlend(const css::computed::BorderImageSource &a,
                                                          const css::computed::BorderImageSource &b) noexcept
@@ -70,5 +52,27 @@ namespace krys::web::style
 
     krys_debug_assert(CanBlend(a, b));
     return style::Blend(*a.TryImage(), *b.TryImage(), context);
+  }
+}
+
+namespace krys::web::css
+{
+  computed::BorderImageSource
+    ToComputed<computed::BorderImageSource>::operator()(const specified::ImageOrNone &value,
+                                                        const style::BuilderState &state) noexcept
+  {
+    const auto *specified = std::get_if<specified::Image>(&value.Value);
+    if (!specified)
+    {
+      return keywords::None {};
+    }
+
+    auto image = state.CreateStyleImage(*specified);
+    if (!image)
+    {
+      return keywords::None {};
+    }
+
+    return computed::ImageWrapper {Ref<StyleImage> {krys::move(image)}};
   }
 }

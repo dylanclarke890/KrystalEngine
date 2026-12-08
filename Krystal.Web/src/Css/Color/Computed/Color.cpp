@@ -302,47 +302,29 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  css::computed::Color ToStyleColor(const css::specified::Color &value, ColorResolutionState &state) noexcept
+  css::computed::Color ToComputedColor(const css::specified::Color &value,
+                                       ColorResolutionState &state) noexcept
   {
-    return krys::SwitchOn(value, [&](const auto &color) { return ToStyleColor(color, state); });
+    return krys::SwitchOn(value, [&](const auto &color) { return ToComputedColor(color, state); });
   }
 
-  css::computed::Color ToStyleColor(const css::specified::Color &value, Ref<const Document> document,
-                                    const RenderStyle &style,
-                                    const css::ToLengthConversionData &conversionData) noexcept
+  css::computed::Color ToComputedColor(const css::specified::Color &value, Ref<const Document> document,
+                                       const RenderStyle &style,
+                                       const css::ToLengthConversionData &conversionData) noexcept
   {
     auto resolutionState = ColorResolutionState {
       .Document = krys::move(document),
       .Style = style,
       .ConversionData = conversionData,
     };
-    return ToStyleColor(value, resolutionState);
+    return ToComputedColor(value, resolutionState);
   }
 
-  css::computed::Color ToStyleColor(const css::specified::Color &value,
-                                    const BuilderState &builderState) noexcept
+  css::computed::Color ToComputedColor(const css::specified::Color &value,
+                                       const BuilderState &builderState) noexcept
   {
-    return ToStyleColor(value, ShareRef(builderState.GetDocument()), builderState.Style(),
-                        builderState.CssToLengthConversionData());
-  }
-
-  css::specified::Color ToCSS<css::computed::Color>::operator()(const css::computed::Color &value,
-                                                                const RenderStyle &style) noexcept
-  {
-    return css::specified::Color {css::specified::ResolvedColor {style.ColorResolvingCurrentColor(value)}};
-  }
-
-  css::computed::Color ToStyle<css::specified::Color>::operator()(const css::specified::Color &value,
-                                                                  const BuilderState &builderState) noexcept
-  {
-    return ToStyleColor(value, builderState);
-  }
-
-  css::computed::Color
-    SpecifiedConversion<css::computed::Color>::operator()(BuilderState &builderState,
-                                                          const css::specified::Color &value) noexcept
-  {
-    return ConvertToStyle(value, builderState);
+    return ToComputedColor(value, ShareRef(builderState.GetDocument()), builderState.Style(),
+                           builderState.CssToLengthConversionData());
   }
 
   bool Blending<css::computed::Color>::Equals(const css::computed::Color &a, const css::computed::Color &b,
@@ -379,6 +361,18 @@ namespace krys::web::style
 
 namespace krys::web::css
 {
+  specified::Color ToSpecified<specified::Color>::operator()(const computed::Color &value,
+                                                             const RenderStyle &style) noexcept
+  {
+    return specified::Color {specified::ResolvedColor {style.ColorResolvingCurrentColor(value)}};
+  }
+
+  computed::Color ToComputed<computed::Color>::operator()(const specified::Color &value,
+                                                          const style::BuilderState &builderState) noexcept
+  {
+    return style::ToComputedColor(value, builderState);
+  }
+
   void Serialiser<computed::Color>::operator()(StringBuilder &builder, const computed::Color &value,
                                                const RenderStyle &style) noexcept
   {

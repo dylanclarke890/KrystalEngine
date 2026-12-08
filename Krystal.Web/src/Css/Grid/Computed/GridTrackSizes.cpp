@@ -38,14 +38,16 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::GridTrackSizes SpecifiedConversion<css::computed::GridTrackSizes>::operator()(
-    BuilderState &state, const css::specified::GridTrackSizes &value) noexcept
+  computed::GridTrackSizes
+    ToComputed<computed::GridTrackSizes>::operator()(const specified::GridTrackSizes &value,
+                                                     const style::BuilderState &state) noexcept
   {
-    return css::computed::GridTrackSizeList(
-      std::from_range, value
-                         | std::views::transform([&](const css::specified::GridTrackSize &size)
-                                                 { return ConvertToStyle(size, state); }));
+    return computed::GridTrackSizeList(
+      std::from_range,
+      value
+        | std::views::transform([&](const specified::GridTrackSize &size)
+                                { return ConvertToComputed<computed::GridTrackSize>(size, state); }));
   }
 }

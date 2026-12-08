@@ -87,11 +87,8 @@ namespace krys::web::css::specified
       detail_relative_color::ReplaceSymbols<Descriptor>(relative.Components, symbolTable);
 
     // Evaluated any calc values to their corresponding channel value.
-    auto components = StyleColorParseType<Descriptor> {
-      style::ConvertToStyle(std::get<0>(componentsWithUnevaluatedCalc), conversionData, symbolTable),
-      style::ConvertToStyle(std::get<1>(componentsWithUnevaluatedCalc), conversionData, symbolTable),
-      style::ConvertToStyle(std::get<2>(componentsWithUnevaluatedCalc), conversionData, symbolTable),
-      style::ConvertToStyle(std::get<3>(componentsWithUnevaluatedCalc), conversionData, symbolTable)};
+    auto components = ConvertToComputed<StyleColorParseType<Descriptor>>(componentsWithUnevaluatedCalc,
+                                                                         conversionData, symbolTable);
 
     // Normalize values into their numeric form, forming a validated typed color.
     auto typedColor = ConvertToTypedColor<Descriptor>(components, originColorAsColorType.Unresolved().Alpha);
@@ -117,11 +114,8 @@ namespace krys::web::css::specified
       detail_relative_color::ReplaceSymbols<Descriptor>(relative.Components, symbolTable);
 
     // Evaluated any calc values to their corresponding channel value.
-    auto components = StyleColorParseType<Descriptor> {
-      style::ConvertToStyleNoConversionDataRequired(std::get<0>(componentsWithUnevaluatedCalc), symbolTable),
-      style::ConvertToStyleNoConversionDataRequired(std::get<1>(componentsWithUnevaluatedCalc), symbolTable),
-      style::ConvertToStyleNoConversionDataRequired(std::get<2>(componentsWithUnevaluatedCalc), symbolTable),
-      style::ConvertToStyleNoConversionDataRequired(std::get<3>(componentsWithUnevaluatedCalc), symbolTable)};
+    auto components = ConvertToComputed<StyleColorParseType<Descriptor>>(
+      componentsWithUnevaluatedCalc, NoConversionDataRequiredTag {}, symbolTable);
 
     // Normalize values into their numeric form, forming a validated typed color.
     auto typedColor = ConvertToTypedColor<Descriptor>(components, originColorAsColorType.Unresolved().Alpha);

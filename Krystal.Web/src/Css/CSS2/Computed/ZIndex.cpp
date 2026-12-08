@@ -27,21 +27,11 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/CSS2/Specified/ZIndex.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::style
 {
-  css::computed::ZIndex
-    SpecifiedConversion<css::computed::ZIndex>::operator()(BuilderState &state,
-                                                           const css::specified::ZIndex &value) noexcept
-  {
-    return krys::SwitchOn(
-      value, [](css::keywords::Auto keyword) -> css::computed::ZIndex { return keyword; },
-      [&](const auto &integer) -> css::computed::ZIndex
-      { return ConvertToStyle(css::specified::Integer<> {integer}, state); });
-  }
-
   bool Blending<css::computed::ZIndex>::CanBlend(const css::computed::ZIndex &a,
                                                  const css::computed::ZIndex &b) noexcept
   {
@@ -61,5 +51,17 @@ namespace krys::web::style
     krys_debug_assert(!a.IsAuto());
     krys_debug_assert(!b.IsAuto());
     return {krys::web::style::Blend(*a.TryValue(), *b.TryValue(), context)};
+  }
+}
+
+namespace krys::web::css
+{
+  computed::ZIndex ToComputed<computed::ZIndex>::operator()(const specified::ZIndex &value,
+                                                            const style::BuilderState &state) noexcept
+  {
+    return krys::SwitchOn(
+      value, [](keywords::Auto keyword) -> computed::ZIndex { return keyword; },
+      [&](const auto &integer) -> computed::ZIndex
+      { return ConvertToComputed(specified::Integer<> {integer}, state); });
   }
 }

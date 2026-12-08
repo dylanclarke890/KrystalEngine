@@ -122,13 +122,12 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::HangingPunctuation>
+  struct ToComputed<computed::HangingPunctuation>
   {
-    KRYS_NODISCARD css::computed::HangingPunctuation
-      operator()(BuilderState &, const css::specified::HangingPunctuation &) noexcept;
+    KRYS_NODISCARD computed::HangingPunctuation operator()(const specified::HangingPunctuation &) noexcept;
   };
 }
 

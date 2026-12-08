@@ -27,10 +27,9 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/Translate.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthWrapperBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthWrapperConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueIdMappings.hpp"
 
 namespace krys::web::css::computed
@@ -57,37 +56,6 @@ namespace krys::web::css::computed
 namespace krys::web::style
 {
   using namespace css::literals;
-
-  css::computed::Translate
-    SpecifiedConversion<css::computed::Translate>::operator()(BuilderState &state,
-                                                              const css::specified::Translate &value) noexcept
-  {
-    using css::computed::Translate;
-    using css::computed::TranslateLengthPercentage;
-    using LengthPercentage = css::specified::LengthPercentage<>;
-    using Type = css::computed::TransformFunctionType;
-    auto translation = [](TranslateLengthPercentage x, TranslateLengthPercentage y, css::computed::Length<> z,
-                          Type type) -> Translate
-    {
-      return css::computed::TransformFunction(
-        css::computed::TranslateFunction {krys::move(x), krys::move(y), krys::move(z)}, type);
-    };
-    auto toStyle = [&](const LengthPercentage &length)
-    {
-      return TranslateLengthPercentage {ConvertToStyle(length, state)};
-    };
-    return krys::SwitchOn(
-      value, [](css::keywords::None keyword) -> Translate { return keyword; },
-      [&](const LengthPercentage &x) { return translation(toStyle(x), 0_css_px, 0_css_px, Type::Translate); },
-      [&](const css::SpaceSeparatedTuple<LengthPercentage, LengthPercentage> &lengths)
-      { return translation(toStyle(get<0>(lengths)), toStyle(get<1>(lengths)), 0_css_px, Type::Translate); },
-      [&](
-        const css::SpaceSeparatedTuple<LengthPercentage, LengthPercentage, css::specified::Length<>> &lengths)
-      {
-        return translation(toStyle(get<0>(lengths)), toStyle(get<1>(lengths)),
-                           ConvertToStyle(get<2>(lengths), state), Type::Translate3D);
-      });
-  }
 
   css::computed::Translate Blending<css::computed::Translate>::Blend(const css::computed::Translate &from,
                                                                      const css::computed::Translate &to,
@@ -136,5 +104,40 @@ namespace krys::web::style
       return function->ToPlatform(size);
     }
     return null;
+  }
+}
+
+namespace krys::web::css
+{
+  computed::Translate ToComputed<computed::Translate>::operator()(const specified::Translate &value,
+                                                                  const style::BuilderState &state) noexcept
+  {
+    using computed::Translate;
+    using computed::TranslateLengthPercentage;
+    using LengthPercentage = specified::LengthPercentage<>;
+    using Type = computed::TransformFunctionType;
+    auto translation = [](TranslateLengthPercentage x, TranslateLengthPercentage y, computed::Length<> z,
+                          Type type) -> Translate
+    {
+      return computed::TransformFunction(
+        computed::TranslateFunction {krys::move(x), krys::move(y), krys::move(z)}, type);
+    };
+    auto toComputed = [&](const LengthPercentage &length)
+    {
+      return TranslateLengthPercentage {ConvertToComputed(length, state)};
+    };
+    return krys::SwitchOn(
+      value, [](keywords::None keyword) -> Translate { return keyword; }, [&](const LengthPercentage &x)
+      { return translation(toComputed(x), 0_css_px, 0_css_px, Type::Translate); },
+      [&](const SpaceSeparatedTuple<LengthPercentage, LengthPercentage> &lengths)
+      {
+        return translation(toComputed(get<0>(lengths)), toComputed(get<1>(lengths)), 0_css_px,
+                           Type::Translate);
+      },
+      [&](const SpaceSeparatedTuple<LengthPercentage, LengthPercentage, specified::Length<>> &lengths)
+      {
+        return translation(toComputed(get<0>(lengths)), toComputed(get<1>(lengths)),
+                           ConvertToComputed(get<2>(lengths), state), Type::Translate3D);
+      });
   }
 }

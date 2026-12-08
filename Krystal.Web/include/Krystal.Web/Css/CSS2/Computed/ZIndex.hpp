@@ -114,14 +114,18 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::ZIndex>
+  struct ToComputed<computed::ZIndex>
   {
-    KRYS_NODISCARD css::computed::ZIndex operator()(BuilderState &, const css::specified::ZIndex &) noexcept;
+    KRYS_NODISCARD computed::ZIndex operator()(const specified::ZIndex &,
+                                               const style::BuilderState &) noexcept;
   };
+}
 
+namespace krys::web::style
+{
   template <>
   struct Blending<css::computed::ZIndex>
   {

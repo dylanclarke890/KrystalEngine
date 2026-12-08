@@ -26,26 +26,25 @@
 
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/ScrollSnap/Specified/ScrollSnapType.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Internals/KeywordConversion.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::ScrollSnapType SpecifiedConversion<css::computed::ScrollSnapType>::operator()(
-    BuilderState &, const css::specified::ScrollSnapType &value) noexcept
+  computed::ScrollSnapType
+    ToComputed<computed::ScrollSnapType>::operator()(const specified::ScrollSnapType &value) noexcept
   {
-    using css::computed::ScrollSnapAxis;
+    using computed::ScrollSnapAxis;
     return krys::SwitchOn(
-      value.Value,
-      [](css::keywords::None) -> css::computed::ScrollSnapType { return css::keywords::None {}; },
-      [](const css::specified::ScrollSnapTypeAxis &type) -> css::computed::ScrollSnapType
+      value.Value, [](keywords::None) -> computed::ScrollSnapType { return keywords::None {}; },
+      [](const specified::ScrollSnapTypeAxis &type) -> computed::ScrollSnapType
       {
         auto axis = krys::SwitchOn(
-          type.Axis, [](css::keywords::X) { return ScrollSnapAxis::XAxis; }, [](css::keywords::Y)
-          { return ScrollSnapAxis::YAxis; }, [](css::keywords::Block) { return ScrollSnapAxis::Block; },
-          [](css::keywords::Inline) { return ScrollSnapAxis::Inline; },
-          [](css::keywords::Both) { return ScrollSnapAxis::Both; });
-        return {axis, type.Strictness ? css::computed::ScrollSnapStrictness::Mandatory
-                                      : css::computed::ScrollSnapStrictness::Proximity};
+          type.Axis, [](keywords::X) { return ScrollSnapAxis::XAxis; }, [](keywords::Y)
+          { return ScrollSnapAxis::YAxis; }, [](keywords::Block) { return ScrollSnapAxis::Block; },
+          [](keywords::Inline) { return ScrollSnapAxis::Inline; },
+          [](keywords::Both) { return ScrollSnapAxis::Both; });
+        return {axis, type.Strictness ? computed::ScrollSnapStrictness::Mandatory
+                                      : computed::ScrollSnapStrictness::Proximity};
       });
   }
 }

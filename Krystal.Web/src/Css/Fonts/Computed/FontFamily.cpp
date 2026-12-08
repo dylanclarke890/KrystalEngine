@@ -32,28 +32,28 @@
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::FontFamilies SpecifiedConversion<css::computed::FontFamilies>::operator()(
-    BuilderState &, const css::specified::FontFamilies &value) noexcept
+  computed::FontFamilies
+    ToComputed<computed::FontFamilies>::operator()(const specified::FontFamilies &value) noexcept
   {
-    using Kind = css::computed::FontFamilyKind;
+    using Kind = computed::FontFamilyKind;
     Maybe<Kind> firstFontKind;
     List<CSSOMStringAtom> families;
     for (const auto &item : value)
     {
       auto kind = krys::SwitchOn(
         item,
-        [&](const css::specified::FontFamilyName &name)
+        [&](const specified::FontFamilyName &name)
         {
           families.push_back(name.Value);
           return Kind::Specified;
         },
-        [&]<css::ValueId Id>(css::KeywordValueConstant<Id>)
+        [&]<ValueId Id>(KeywordValueConstant<Id>)
         {
-          families.push_back(css::parse_property::GenericFontFamily(Id));
+          families.push_back(parse_property::GenericFontFamily(Id));
           // FIXME: Treat system-ui like the other generic families.
-          return Id == css::ValueId::SystemUi ? Kind::Specified : Kind::Generic;
+          return Id == ValueId::SystemUi ? Kind::Specified : Kind::Generic;
         });
       if (!firstFontKind)
       {

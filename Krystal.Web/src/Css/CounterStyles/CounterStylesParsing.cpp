@@ -45,7 +45,7 @@ namespace krys::web::css::parse_property
   template <auto R>
   KRYS_NODISCARD static int64 ParsedCounterStyleInteger(const css::specified::Integer<R> &integer) noexcept
   {
-    return style::ConvertToStyle(integer, ToLengthConversionData::WithoutElement()).Value;
+    return ConvertToComputed(integer, ToLengthConversionData::WithoutElement()).Value;
   }
 
   KRYS_NODISCARD static bool IsPredefinedCounterStyle(ValueId valueId) noexcept

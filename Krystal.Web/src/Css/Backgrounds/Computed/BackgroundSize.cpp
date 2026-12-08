@@ -29,7 +29,7 @@
 #include "Krystal.Web/Css/Backgrounds/Specified/BackgroundSize.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthWrapperBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthWrapperConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
@@ -38,47 +38,6 @@
 
 namespace krys::web::style
 {
-  namespace
-  {
-    KRYS_NODISCARD css::computed::BackgroundSizeLength
-      ComputedBackgroundSizeLength(const css::specified::BackgroundSizeLength &length,
-                                   const BuilderState &state) noexcept
-    {
-      return krys::SwitchOn(
-        length,
-        [](css::keywords::Auto) -> css::computed::BackgroundSizeLength { return css::keywords::Auto {}; },
-        [&](const css::specified::LengthPercentage<css::NonNegative> &lengthPercentage)
-          -> css::computed::BackgroundSizeLength { return {ConvertToStyle(lengthPercentage, state)}; });
-    }
-
-    KRYS_NODISCARD css::specified::BackgroundSizeLength
-      SpecifiedBackgroundSizeLength(const css::computed::BackgroundSizeLength &length,
-                                    const RenderStyle &style) noexcept
-    {
-      if (auto lengthPercentage = length.TrySpecified())
-      {
-        return ConvertToCSS(*lengthPercentage, style);
-      }
-      return css::keywords::Auto {};
-    }
-  }
-
-  css::computed::BackgroundSize SpecifiedConversion<css::computed::BackgroundSize>::operator()(
-    BuilderState &state, const css::specified::BackgroundSize &value) noexcept
-  {
-    return krys::SwitchOn(
-      value.Value,
-      [](css::keywords::Cover) -> css::computed::BackgroundSize { return css::keywords::Cover {}; },
-      [](css::keywords::Contain) -> css::computed::BackgroundSize { return css::keywords::Contain {}; },
-      [&](const css::specified::BackgroundSizeLengths &lengths) -> css::computed::BackgroundSize
-      {
-        auto height = lengths.Height ? ComputedBackgroundSizeLength(*lengths.Height, state)
-                                     : css::computed::BackgroundSizeLength {css::keywords::Auto {}};
-        return css::computed::BackgroundSize::LengthSize {ComputedBackgroundSizeLength(lengths.Width, state),
-                                                          krys::move(height)};
-      });
-  }
-
   bool Blending<css::computed::BackgroundSize>::CanBlend(const css::computed::BackgroundSize &a,
                                                          const css::computed::BackgroundSize &b) noexcept
   {
@@ -123,6 +82,47 @@ namespace krys::web::style
 
 namespace krys::web::css
 {
+  namespace
+  {
+    KRYS_NODISCARD computed::BackgroundSizeLength
+      ComputedBackgroundSizeLength(const specified::BackgroundSizeLength &length,
+                                   const style::BuilderState &state) noexcept
+    {
+      return krys::SwitchOn(
+        length, [](keywords::Auto) -> computed::BackgroundSizeLength { return keywords::Auto {}; },
+        [&](
+          const specified::LengthPercentage<NonNegative> &lengthPercentage) -> computed::BackgroundSizeLength
+        { return {ConvertToComputed(lengthPercentage, state)}; });
+    }
+
+    KRYS_NODISCARD specified::BackgroundSizeLength
+      SpecifiedBackgroundSizeLength(const computed::BackgroundSizeLength &length,
+                                    const RenderStyle &style) noexcept
+    {
+      if (auto lengthPercentage = length.TrySpecified())
+      {
+        return ConvertToSpecified(*lengthPercentage, style);
+      }
+      return keywords::Auto {};
+    }
+  }
+
+  computed::BackgroundSize
+    ToComputed<computed::BackgroundSize>::operator()(const specified::BackgroundSize &value,
+                                                     const style::BuilderState &state) noexcept
+  {
+    return krys::SwitchOn(
+      value.Value, [](keywords::Cover) -> computed::BackgroundSize { return keywords::Cover {}; },
+      [](keywords::Contain) -> computed::BackgroundSize { return keywords::Contain {}; },
+      [&](const specified::BackgroundSizeLengths &lengths) -> computed::BackgroundSize
+      {
+        auto height = lengths.Height ? ComputedBackgroundSizeLength(*lengths.Height, state)
+                                     : computed::BackgroundSizeLength {keywords::Auto {}};
+        return computed::BackgroundSize::LengthSize {ComputedBackgroundSizeLength(lengths.Width, state),
+                                                     krys::move(height)};
+      });
+  }
+
   void Serialiser<computed::BackgroundSize>::operator()(StringBuilder &builder,
                                                         const computed::BackgroundSize &value,
                                                         const RenderStyle &style) noexcept

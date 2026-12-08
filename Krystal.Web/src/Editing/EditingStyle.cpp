@@ -193,7 +193,7 @@ namespace krys::web
         return NormalItalicValue();
       }
       return FontSelectionValue {
-        static_cast<float>(style::ConvertToStyleNoConversionDataRequired(angle).Value)};
+        static_cast<float>(css::ConvertToComputed(angle, css::NoConversionDataRequiredTag {}).Value)};
     }
 
     /// @brief The number @p value, a `font-weight`, is, or null if it isn't one.
@@ -206,7 +206,7 @@ namespace krys::web
         return null;
       }
       return FontSelectionValue {
-        static_cast<float>(style::ConvertToStyleNoConversionDataRequired(*number).Value)};
+        static_cast<float>(css::ConvertToComputed(*number, css::NoConversionDataRequiredTag {}).Value)};
     }
 
     // This synthesizes ValueId::Bold and ValueId::Italic when appropriate, and never returns
@@ -2584,7 +2584,7 @@ namespace krys::web
           return 0;
         }
         auto pixels = krys::SwitchOn(
-          style::ConvertToStyle(*length, css::ToLengthConversionData::WithoutElement()),
+          css::ConvertToComputed(*length, css::ToLengthConversionData::WithoutElement()),
           [](const css::computed::LengthPercentage<css::NonNegative>::Dimension &dimension) -> Maybe<int32>
           { return style::RoundForImpreciseConversion<int32>(dimension.UnresolvedValue()); },
           [](const auto &) -> Maybe<int32> { return null; });

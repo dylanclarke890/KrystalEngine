@@ -111,6 +111,13 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
+  struct ToComputed<computed::PositionTryFallback>
+  {
+    KRYS_NODISCARD computed::PositionTryFallback operator()(const specified::PositionTryFallback &,
+                                                            const style::BuilderState &) noexcept;
+  };
+
+  template <>
   struct Serialiser<computed::PositionTryFallback::PositionArea>
   {
     void operator()(StringBuilder &, const computed::PositionTryFallback::PositionArea &) noexcept;
@@ -119,13 +126,6 @@ namespace krys::web::css
 
 namespace krys::web::style
 {
-  template <>
-  struct SpecifiedConversion<css::computed::PositionTryFallback>
-  {
-    KRYS_NODISCARD css::computed::PositionTryFallback
-      operator()(BuilderState &, const css::specified::PositionTryFallback &) noexcept;
-  };
-
   // `PositionTryFallback::PositionArea` is special-cased to handle `ImmutableStyleProperties`.
 }
 

@@ -49,13 +49,13 @@ namespace krys::web::css::computed
   using MarginBox = MinimallySerialisingSpaceSeparatedRectEdges<MarginEdge>;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::MarginEdge>
+  struct ToComputed<computed::MarginEdge>
   {
-    KRYS_NODISCARD css::computed::MarginEdge operator()(BuilderState &,
-                                                        const css::specified::MarginEdge &) noexcept;
+    KRYS_NODISCARD computed::MarginEdge operator()(const specified::MarginEdge &,
+                                                   const style::BuilderState &) noexcept;
   };
 }
 

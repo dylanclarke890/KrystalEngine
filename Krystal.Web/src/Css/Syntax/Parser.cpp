@@ -909,7 +909,7 @@ namespace krys::web::css
           return null;
         }
         values.push_back(static_cast<uint32>(
-          style::ConvertToStyle(*value, css::ToLengthConversionData::WithoutElement()).Value));
+          ConvertToComputed(*value, css::ToLengthConversionData::WithoutElement()).Value));
         if (maxValues && values.size() > *maxValues)
         {
           return null;
@@ -1017,7 +1017,7 @@ namespace krys::web::css
         [](const css::specified::Integer<NonNegative> &index)
         {
           return FontPaletteIndex(static_cast<uint32>(
-            style::ConvertToStyle(index, css::ToLengthConversionData::WithoutElement()).Value));
+            ConvertToComputed(index, css::ToLengthConversionData::WithoutElement()).Value));
         });
     }
 
@@ -1027,7 +1027,7 @@ namespace krys::web::css
       for (const auto &item : descriptors.OverrideColors->Value)
       {
         auto key = static_cast<uint32>(
-          style::ConvertToStyle(item.Index, css::ToLengthConversionData::WithoutElement()).Value);
+          ConvertToComputed(item.Index, css::ToLengthConversionData::WithoutElement()).Value);
         auto color = item.Color.GetAbsoluteColor();
         if (!color.IsValid())
         {

@@ -33,11 +33,10 @@
 
 namespace krys::web::style
 {
-  // NOTE: There is no style::AbsoluteColor<D> type. Style conversion of css::specified::AbsoluteColor<D>
-  // yields a css::computed::ResolvedColor.
+  // NOTE: There is no computed::AbsoluteColor. It computes to a computed::Color.
   template <typename D>
-  KRYS_NODISCARD css::computed::Color ToStyleColor(const css::specified::AbsoluteColor<D> &unresolved,
-                                                   ColorResolutionState &state) noexcept
+  KRYS_NODISCARD css::computed::Color ToComputedColor(const css::specified::AbsoluteColor<D> &unresolved,
+                                                      ColorResolutionState &state) noexcept
   {
     ColorResolutionStateNester nester {state};
 

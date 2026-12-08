@@ -81,12 +81,12 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::Quotes>
+  struct ToComputed<computed::Quotes>
   {
-    KRYS_NODISCARD css::computed::Quotes operator()(BuilderState &, const css::specified::Quotes &) noexcept;
+    KRYS_NODISCARD computed::Quotes operator()(const specified::Quotes &) noexcept;
   };
 }
 

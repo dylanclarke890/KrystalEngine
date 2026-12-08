@@ -92,13 +92,12 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::BlockEllipsis>
+  struct ToComputed<computed::BlockEllipsis>
   {
-    KRYS_NODISCARD css::computed::BlockEllipsis operator()(BuilderState &,
-                                                           const css::specified::BlockEllipsis &) noexcept;
+    KRYS_NODISCARD computed::BlockEllipsis operator()(const specified::BlockEllipsis &) noexcept;
   };
 }
 

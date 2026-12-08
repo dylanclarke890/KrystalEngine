@@ -102,15 +102,18 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::GridTemplateList>
+  struct ToComputed<computed::GridTemplateList>
   {
-    KRYS_NODISCARD css::computed::GridTemplateList
-      operator()(BuilderState &, const css::specified::GridTemplateList &) noexcept;
+    KRYS_NODISCARD computed::GridTemplateList operator()(const specified::GridTemplateList &,
+                                                         const style::BuilderState &) noexcept;
   };
+}
 
+namespace krys::web::style
+{
   template <>
   struct Blending<css::computed::GridTemplateList>
   {

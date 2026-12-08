@@ -30,8 +30,8 @@
 
 namespace krys::web::style
 {
-  css::computed::Color ToStyleColor(const css::specified::HexColor &unresolved,
-                                    ColorResolutionState &) noexcept
+  css::computed::Color ToComputedColor(const css::specified::HexColor &unresolved,
+                                       ColorResolutionState &) noexcept
   {
     return {css::computed::ResolvedColor {Colour {unresolved.Value}}};
   }

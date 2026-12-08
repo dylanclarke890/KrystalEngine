@@ -28,28 +28,22 @@
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::Inset ToStyle<css::specified::Xywh>::operator()(const css::specified::Xywh &value,
-                                                                 const BuilderState &state) noexcept
+  computed::Inset ToComputedInset(const specified::Xywh &value, const style::BuilderState &state) noexcept
   {
-    auto location = ConvertToStyle(value.Location, state);
-    auto size = ConvertToStyle(value.Size, state);
+    auto location =
+      ConvertToComputed<SpaceSeparatedPoint<computed::LengthPercentage<>>>(value.Location, state);
+    auto size =
+      ConvertToComputed<SpaceSeparatedSize<computed::LengthPercentage<NonNegative>>>(value.Size, state);
 
     return {.Insets =
               {
                 location.y(),
-                ReflectSum(location.x(), size.Width()),
-                ReflectSum(location.y(), size.Height()),
+                style::ReflectSum(location.x(), size.Width()),
+                style::ReflectSum(location.y(), size.Height()),
                 location.x(),
               },
-            .Radii = ConvertToStyle(value.Radii, state)};
-  }
-
-  css::computed::InsetFunction
-    ToStyle<css::specified::XywhFunction>::operator()(const css::specified::XywhFunction &value,
-                                                      const BuilderState &state) noexcept
-  {
-    return {ConvertToStyle(value.Parameters, state)};
+            .Radii = ConvertToComputed<computed::BorderRadius>(value.Radii, state)};
   }
 }

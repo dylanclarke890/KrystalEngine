@@ -93,15 +93,18 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::TextIndent>
+  struct ToComputed<computed::TextIndent>
   {
-    KRYS_NODISCARD css::computed::TextIndent operator()(BuilderState &,
-                                                        const css::specified::TextIndent &) noexcept;
+    KRYS_NODISCARD computed::TextIndent operator()(const specified::TextIndent &,
+                                                   const style::BuilderState &) noexcept;
   };
+}
 
+namespace krys::web::style
+{
   template <>
   struct Blending<css::computed::TextIndent>
   {

@@ -27,7 +27,7 @@
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthWrapperConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 
 namespace krys::web::css::computed
@@ -52,7 +52,7 @@ namespace krys::web::style
         { return css::keywords::Auto {}; },
         [&](const css::specified::LengthPercentage<> &lengthPercentage)
           -> css::computed::ViewTimelineInsetItem::Length
-        { return {ConvertToStyle(lengthPercentage, state)}; });
+        { return {css::ConvertToComputed(lengthPercentage, state)}; });
     }
 
     KRYS_NODISCARD css::specified::ViewTimelineInset
@@ -61,7 +61,7 @@ namespace krys::web::style
     {
       if (auto lengthPercentage = inset.TrySpecified())
       {
-        return ConvertToCSS(*lengthPercentage, style);
+        return css::ConvertToSpecified(*lengthPercentage, style);
       }
       return css::keywords::Auto {};
     }
@@ -89,18 +89,24 @@ namespace krys::web::style
     }
     return specified;
   }
+}
 
-  css::computed::ViewTimelineInsetItem SpecifiedConversion<css::computed::ViewTimelineInsetItem>::operator()(
-    BuilderState &state, const css::specified::ViewTimelineInsetItem &value) noexcept
+namespace krys::web::css
+{
+  computed::ViewTimelineInsetItem
+    ToComputed<computed::ViewTimelineInsetItem>::operator()(const specified::ViewTimelineInsetItem &value,
+                                                            const style::BuilderState &state) noexcept
   {
-    return ToComputedInsetItem(value, state);
+    return style::ToComputedInsetItem(value, state);
   }
 
-  css::computed::ViewTimelineInsets SpecifiedConversion<css::computed::ViewTimelineInsets>::operator()(
-    BuilderState &state, const css::CommaSeparatedList<css::specified::ViewTimelineInsetItem> &value) noexcept
+  computed::ViewTimelineInsets ToComputed<computed::ViewTimelineInsets>::operator()(
+    const CommaSeparatedList<specified::ViewTimelineInsetItem> &value,
+    const style::BuilderState &state) noexcept
   {
-    return css::computed::ViewTimelineInsetList(
+    return computed::ViewTimelineInsetList(
       std::from_range,
-      value | std::views::transform([&](const auto &item) { return ToComputedInsetItem(item, state); }));
+      value
+        | std::views::transform([&](const auto &item) { return style::ToComputedInsetItem(item, state); }));
   }
 }

@@ -345,15 +345,18 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct ToStyle<css::specified::GridTrackSize>
+  struct ToComputed<computed::GridTrackSize>
   {
-    KRYS_NODISCARD css::computed::GridTrackSize operator()(const css::specified::GridTrackSize &,
-                                                           const BuilderState &) noexcept;
+    KRYS_NODISCARD computed::GridTrackSize operator()(const specified::GridTrackSize &,
+                                                      const style::BuilderState &) noexcept;
   };
+}
 
+namespace krys::web::style
+{
   template <>
   struct Blending<css::computed::GridTrackSize>
   {

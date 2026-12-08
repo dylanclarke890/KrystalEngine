@@ -64,8 +64,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::Polygon, css::computed::Polygon)
-
   template <>
   struct PathComputation<css::computed::Polygon>
   {

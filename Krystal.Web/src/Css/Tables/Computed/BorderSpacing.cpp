@@ -3,13 +3,13 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Tables/Specified/BorderSpacing.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::BorderSpacing SpecifiedConversion<css::computed::BorderSpacing>::operator()(
-    BuilderState &state, const css::specified::BorderSpacing &value) noexcept
+  computed::BorderSpacing
+    ToComputed<computed::BorderSpacing>::operator()(const specified::BorderSpacing &value,
+                                                    const style::BuilderState &state) noexcept
   {
-    return {ConvertToStyle(value.Width(), state), ConvertToStyle(value.Height(), state)};
+    return {ConvertToComputed(value.Width(), state), ConvertToComputed(value.Height(), state)};
   }
 }

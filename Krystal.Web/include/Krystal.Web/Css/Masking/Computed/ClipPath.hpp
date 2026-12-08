@@ -221,15 +221,18 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::ClipPath>
+  struct ToComputed<computed::ClipPath>
   {
-    KRYS_NODISCARD css::computed::ClipPath operator()(BuilderState &,
-                                                      const css::specified::ClipPath &) noexcept;
+    KRYS_NODISCARD computed::ClipPath operator()(const specified::ClipPath &,
+                                                 const style::BuilderState &) noexcept;
   };
+}
 
+namespace krys::web::style
+{
   template <>
   struct Blending<css::computed::ClipPath>
   {

@@ -105,6 +105,24 @@ namespace krys::web::css::computed
   };
 }
 
+namespace krys::web::css
+{
+  template <>
+  struct ToComputed<computed::ViewTimelineInsetItem>
+  {
+    KRYS_NODISCARD computed::ViewTimelineInsetItem operator()(const specified::ViewTimelineInsetItem &,
+                                                              const style::BuilderState &) noexcept;
+  };
+
+  template <>
+  struct ToComputed<computed::ViewTimelineInsets>
+  {
+    KRYS_NODISCARD computed::ViewTimelineInsets
+      operator()(const CommaSeparatedList<specified::ViewTimelineInsetItem> &,
+                 const style::BuilderState &) noexcept;
+  };
+}
+
 namespace krys::web::style
 {
   KRYS_NODISCARD css::computed::ViewTimelineInsetItem
@@ -113,21 +131,6 @@ namespace krys::web::style
 
   KRYS_NODISCARD css::specified::ViewTimelineInsetItem
     ToSpecifiedInsetItem(const css::computed::ViewTimelineInsetItem &item, const RenderStyle &style) noexcept;
-
-  template <>
-  struct SpecifiedConversion<css::computed::ViewTimelineInsetItem>
-  {
-    KRYS_NODISCARD css::computed::ViewTimelineInsetItem
-      operator()(BuilderState &, const css::specified::ViewTimelineInsetItem &) noexcept;
-  };
-
-  template <>
-  struct SpecifiedConversion<css::computed::ViewTimelineInsets>
-  {
-    KRYS_NODISCARD css::computed::ViewTimelineInsets
-      operator()(BuilderState &,
-                 const css::CommaSeparatedList<css::specified::ViewTimelineInsetItem> &) noexcept;
-  };
 }
 
 KRYS_DEFINE_RANGE_LIKE_CONFORMANCE_FOR_LIST_OR_DEFAULT_DERIVED_TYPE(

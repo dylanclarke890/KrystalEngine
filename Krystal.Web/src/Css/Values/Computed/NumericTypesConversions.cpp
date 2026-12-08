@@ -62,8 +62,6 @@ namespace krys::web::style
     return ClampLengthToAllowedLimits(CanonicalizeLength(value, unit, conversionData));
   }
 
-  // MARK: ToCSS utilities
-
   float AdjustForZoom(float value, const RenderStyle &style) noexcept
   {
     return AdjustFloatForAbsoluteZoom(value, style);

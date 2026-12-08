@@ -70,6 +70,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  KRYS_NODISCARD css::computed::Color ToStyleColor(const css::specified::ResolvedColor &unresolved,
-                                                   ColorResolutionState &state) noexcept;
+  KRYS_NODISCARD css::computed::Color ToComputedColor(const css::specified::ResolvedColor &unresolved,
+                                                      ColorResolutionState &state) noexcept;
 }

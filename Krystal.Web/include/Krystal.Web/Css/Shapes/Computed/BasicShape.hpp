@@ -39,8 +39,8 @@
 
 namespace krys::web::css::computed
 {
-  // NOTE: This differs from css::BasicShape due to lack of RectFunction and XywhFunction, both of
-  // which convert to InsetFunction during style conversion.
+  // NOTE: This differs from specified::BasicShape in not having RectFunction and XywhFunction, which both
+  // compute to InsetFunction.
   using BasicShape =
     Variant<css::computed::CircleFunction, css::computed::EllipseFunction, css::computed::InsetFunction,
             css::computed::PathFunction, css::computed::PolygonFunction, css::computed::ShapeFunction>;
@@ -52,6 +52,13 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
+  template <>
+  struct ToComputed<computed::BasicShape>
+  {
+    KRYS_NODISCARD computed::BasicShape operator()(const specified::BasicShape &, const style::BuilderState &,
+                                                   Maybe<float> zoom = 1.0f) noexcept;
+  };
+
   template <>
   struct Serialiser<computed::BasicShape>
   {
@@ -72,13 +79,6 @@ namespace krys::web::style
   struct WindRuleComputation<css::computed::BasicShape>
   {
     KRYS_NODISCARD WindRule operator()(const css::computed::BasicShape &) noexcept;
-  };
-
-  template <>
-  struct ToStyle<css::specified::BasicShape>
-  {
-    KRYS_NODISCARD css::computed::BasicShape
-      operator()(const css::specified::BasicShape &, const BuilderState &, Maybe<float> zoom = 1.0f) noexcept;
   };
 
   template <>

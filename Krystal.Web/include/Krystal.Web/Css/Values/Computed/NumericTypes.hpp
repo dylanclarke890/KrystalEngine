@@ -154,35 +154,18 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <auto nR, auto pR, typename V>
-  struct ToStyleMapping<css::specified::NumberOrPercentage<nR, pR, V>>
+  struct ComputedNumericMapping<specified::NumberOrPercentage<nR, pR, V>>
   {
-    using type = css::computed::NumberOrPercentage<nR, pR, V>;
+    using type = computed::NumberOrPercentage<nR, pR, V>;
   };
 
   template <auto nR, auto pR, typename V>
-  struct ToStyleMapping<css::specified::NumberOrPercentageResolvedToNumber<nR, pR, V>>
+  struct ComputedNumericMapping<specified::NumberOrPercentageResolvedToNumber<nR, pR, V>>
   {
-    using type = css::computed::NumberOrPercentageResolvedToNumber<nR, pR, V>;
-  };
-}
-
-namespace krys::web::style
-{
-  // MARK: Style -> CSS
-
-  template <auto nR, auto pR, typename V>
-  struct ToCSSMapping<css::computed::NumberOrPercentage<nR, pR, V>>
-  {
-    using type = css::specified::NumberOrPercentage<nR, pR, V>;
-  };
-
-  template <auto nR, auto pR, typename V>
-  struct ToCSSMapping<css::computed::NumberOrPercentageResolvedToNumber<nR, pR, V>>
-  {
-    using type = css::specified::NumberOrPercentageResolvedToNumber<nR, pR, V>;
+    using type = computed::NumberOrPercentageResolvedToNumber<nR, pR, V>;
   };
 }
 

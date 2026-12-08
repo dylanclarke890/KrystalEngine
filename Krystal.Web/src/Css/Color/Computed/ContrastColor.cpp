@@ -62,12 +62,12 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  css::computed::Color ToStyleColor(const css::specified::ContrastColor &unresolved,
-                                    ColorResolutionState &state) noexcept
+  css::computed::Color ToComputedColor(const css::specified::ContrastColor &unresolved,
+                                       ColorResolutionState &state) noexcept
   {
     ColorResolutionStateNester nester {state};
 
-    auto color = ToStyleColor(unresolved.Color, state);
+    auto color = ToComputedColor(unresolved.Color, state);
     if (!color.IsResolvedColor())
     {
       return css::computed::Color {css::computed::ContrastColor {krys::move(color)}};

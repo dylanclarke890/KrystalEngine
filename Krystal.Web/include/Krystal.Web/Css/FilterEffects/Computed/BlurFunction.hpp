@@ -46,7 +46,8 @@ namespace krys::web::style
   class BuilderState;
   struct FilterValue;
 
-  KRYS_NODISCARD css::specified::Blur ToCSSBlur(const krys::FilterFunction &, const RenderStyle &) noexcept;
+  KRYS_NODISCARD css::specified::Blur ToSpecifiedBlur(const krys::FilterFunction &,
+                                                      const RenderStyle &) noexcept;
 
   KRYS_NODISCARD css::computed::FilterValue CreateFilterValue(const css::specified::Blur &,
                                                               const BuilderState &) noexcept;

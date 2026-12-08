@@ -28,31 +28,13 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Inline/Specified/VerticalAlign.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthWrapperBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthWrapperConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::style
 {
-  css::computed::VerticalAlign SpecifiedConversion<css::computed::VerticalAlign>::operator()(
-    BuilderState &state, const css::specified::VerticalAlign &value) noexcept
-  {
-    return krys::SwitchOn(value,
-                          [&](const auto &value) -> css::computed::VerticalAlign
-                          {
-                            if constexpr (css::specified::PrimitiveKeyword<remove_cvref_t<decltype(value)>>)
-                            {
-                              return value;
-                            }
-                            else
-                            {
-                              return css::computed::VerticalAlignLength {
-                                ConvertToStyle(css::specified::LengthPercentage<> {value}, state)};
-                            }
-                          });
-  }
-
   bool Blending<css::computed::VerticalAlign>::CanBlend(const css::computed::VerticalAlign &a,
                                                         const css::computed::VerticalAlign &b) noexcept
   {
@@ -85,5 +67,27 @@ namespace krys::web::style
 
     krys_debug_assert(CanBlend(a, b));
     return style::Blend(*a.TryLength(), *b.TryLength(), context);
+  }
+}
+
+namespace krys::web::css
+{
+  computed::VerticalAlign
+    ToComputed<computed::VerticalAlign>::operator()(const specified::VerticalAlign &value,
+                                                    const style::BuilderState &state) noexcept
+  {
+    return krys::SwitchOn(value,
+                          [&](const auto &value) -> computed::VerticalAlign
+                          {
+                            if constexpr (specified::PrimitiveKeyword<remove_cvref_t<decltype(value)>>)
+                            {
+                              return value;
+                            }
+                            else
+                            {
+                              return computed::VerticalAlignLength {
+                                ConvertToComputed(specified::LengthPercentage<> {value}, state)};
+                            }
+                          });
   }
 }

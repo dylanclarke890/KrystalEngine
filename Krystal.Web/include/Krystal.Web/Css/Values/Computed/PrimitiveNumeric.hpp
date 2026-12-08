@@ -530,87 +530,110 @@ namespace krys::web::css::computed
 #pragma endregion
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-#pragma region CSS -> Style
+  // Defined in NumericTypesConversions.hpp.
+  template <computed::Numeric T>
+  struct ToComputed<T>;
 
-  template <auto R, typename V>
-  struct ToStyleMapping<css::specified::Integer<R, V>>
+  template <specified::Numeric T>
+  struct ToSpecified<T>;
+
+  /// @brief The computed type of a specified number, and any other type itself.
+  template <typename T>
+  struct ComputedNumericMapping
   {
-    using type = css::computed::Integer<R, V>;
+    using type = T;
   };
 
   template <auto R, typename V>
-  struct ToStyleMapping<css::specified::Number<R, V>>
+  struct ComputedNumericMapping<specified::Integer<R, V>>
   {
-    using type = css::computed::Number<R, V>;
+    using type = computed::Integer<R, V>;
   };
 
   template <auto R, typename V>
-  struct ToStyleMapping<css::specified::Percentage<R, V>>
+  struct ComputedNumericMapping<specified::Number<R, V>>
   {
-    using type = css::computed::Percentage<R, V>;
+    using type = computed::Number<R, V>;
   };
 
   template <auto R, typename V>
-  struct ToStyleMapping<css::specified::Angle<R, V>>
+  struct ComputedNumericMapping<specified::Percentage<R, V>>
   {
-    using type = css::computed::Angle<R, V>;
+    using type = computed::Percentage<R, V>;
   };
 
   template <auto R, typename V>
-  struct ToStyleMapping<css::specified::Length<R, V>>
+  struct ComputedNumericMapping<specified::Angle<R, V>>
   {
-    using type = css::computed::Length<R, V>;
+    using type = computed::Angle<R, V>;
   };
 
   template <auto R, typename V>
-  struct ToStyleMapping<css::specified::Time<R, V>>
+  struct ComputedNumericMapping<specified::Length<R, V>>
   {
-    using type = css::computed::Time<R, V>;
+    using type = computed::Length<R, V>;
   };
 
   template <auto R, typename V>
-  struct ToStyleMapping<css::specified::Frequency<R, V>>
+  struct ComputedNumericMapping<specified::Time<R, V>>
   {
-    using type = css::computed::Frequency<R, V>;
+    using type = computed::Time<R, V>;
   };
 
   template <auto R, typename V>
-  struct ToStyleMapping<css::specified::Resolution<R, V>>
+  struct ComputedNumericMapping<specified::Frequency<R, V>>
   {
-    using type = css::computed::Resolution<R, V>;
+    using type = computed::Frequency<R, V>;
   };
 
   template <auto R, typename V>
-  struct ToStyleMapping<css::specified::Flex<R, V>>
+  struct ComputedNumericMapping<specified::Resolution<R, V>>
   {
-    using type = css::computed::Flex<R, V>;
+    using type = computed::Resolution<R, V>;
   };
 
   template <auto R, typename V>
-  struct ToStyleMapping<css::specified::AnglePercentage<R, V>>
+  struct ComputedNumericMapping<specified::Flex<R, V>>
   {
-    using type = css::computed::AnglePercentage<R, V>;
+    using type = computed::Flex<R, V>;
   };
 
   template <auto R, typename V>
-  struct ToStyleMapping<css::specified::LengthPercentage<R, V>>
+  struct ComputedNumericMapping<specified::AnglePercentage<R, V>>
   {
-    using type = css::computed::LengthPercentage<R, V>;
+    using type = computed::AnglePercentage<R, V>;
   };
 
-#pragma endregion
-
-#pragma region Style -> CSS
-
-  template <css::computed::Numeric T>
-  struct ToCSSMapping<T>
+  template <auto R, typename V>
+  struct ComputedNumericMapping<specified::LengthPercentage<R, V>>
   {
-    using type = typename T::CSS;
+    using type = computed::LengthPercentage<R, V>;
   };
 
-#pragma endregion
+  /// @brief Specified numbers, which have a computed type of their own.
+  template <typename T>
+  concept HasComputedNumeric = !SameType<typename ComputedNumericMapping<T>::type, T>;
+
+  // The context is for every member, so it's never forwarded.
+  // NOLINTBEGIN(cppcoreguidelines-missing-std-forward)
+
+  /// @brief What the specified number @p value computes to. Other values need their type given.
+  template <HasComputedNumeric TValue, typename... TContext>
+  KRYS_NODISCARD auto ConvertToComputed(const TValue &value, TContext &&...context) noexcept
+  {
+    return ConvertToComputed<typename ComputedNumericMapping<TValue>::type>(value, context...);
+  }
+
+  /// @brief The specified number for the computed @p value.
+  template <computed::Numeric TValue>
+  KRYS_NODISCARD auto ConvertToSpecified(const TValue &value, const RenderStyle &style) noexcept
+  {
+    return ConvertToSpecified<typename TValue::CSS>(value, style);
+  }
+
+  // NOLINTEND(cppcoreguidelines-missing-std-forward)
 }
 
 namespace krys

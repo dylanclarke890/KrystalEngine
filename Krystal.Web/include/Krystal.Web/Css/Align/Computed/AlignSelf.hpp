@@ -336,13 +336,12 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::AlignSelf>
+  struct ToComputed<computed::AlignSelf>
   {
-    KRYS_NODISCARD css::computed::AlignSelf operator()(BuilderState &,
-                                                       const css::specified::AlignSelf &) noexcept;
+    KRYS_NODISCARD computed::AlignSelf operator()(const specified::AlignSelf &) noexcept;
   };
 }
 

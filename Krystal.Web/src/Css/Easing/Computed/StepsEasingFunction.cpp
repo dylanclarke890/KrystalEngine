@@ -66,7 +66,7 @@ namespace krys::web::style
     return krys::SwitchOn(function->Value,
                           [&](const auto &value) -> TimingFunction
                           {
-                            return StepsTimingFunction {ConvertToStyle(value.Steps, state).Value,
+                            return StepsTimingFunction {css::ConvertToComputed(value.Steps, state).Value,
                                                         ToStepPosition(value.Keyword)};
                           });
   }
@@ -82,7 +82,7 @@ namespace krys::web::style
                           [&](const auto &value) -> TimingFunction
                           {
                             return StepsTimingFunction {
-                              ConvertToStyleNoConversionDataRequired(value.Steps).Value,
+                              css::ConvertToComputed(value.Steps, css::NoConversionDataRequiredTag {}).Value,
                               ToStepPosition(value.Keyword)};
                           });
   }

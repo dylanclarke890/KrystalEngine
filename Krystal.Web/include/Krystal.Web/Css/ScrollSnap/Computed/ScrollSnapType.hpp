@@ -98,13 +98,12 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::ScrollSnapType>
+  struct ToComputed<computed::ScrollSnapType>
   {
-    KRYS_NODISCARD css::computed::ScrollSnapType operator()(BuilderState &,
-                                                            const css::specified::ScrollSnapType &) noexcept;
+    KRYS_NODISCARD computed::ScrollSnapType operator()(const specified::ScrollSnapType &) noexcept;
   };
 }
 

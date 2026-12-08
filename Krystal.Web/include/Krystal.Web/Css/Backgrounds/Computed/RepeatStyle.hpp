@@ -80,13 +80,12 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::RepeatStyle>
+  struct ToComputed<computed::RepeatStyle>
   {
-    KRYS_NODISCARD css::computed::RepeatStyle operator()(BuilderState &,
-                                                         const css::specified::RepeatStyle &) noexcept;
+    KRYS_NODISCARD computed::RepeatStyle operator()(const specified::RepeatStyle &) noexcept;
   };
 }
 

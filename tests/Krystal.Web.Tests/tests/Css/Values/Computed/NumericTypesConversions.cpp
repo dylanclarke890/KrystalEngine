@@ -76,54 +76,50 @@ namespace krys::web::style::tests
     CHECK(angle.HoldsAlternative<css::computed::Angle<css::All, float>>());
   }
 
-  TEST_CASE("Style conversions: CSS to Style", "[Style][NumericTypesConversions]")
+  TEST_CASE("Style conversions: specified to computed", "[Style][NumericTypesConversions]")
   {
-    STATIC_CHECK((SameType<StyleType<css::specified::Number<>>, css::computed::Number<>>));
-    STATIC_CHECK(
-      (SameType<StyleType<css::specified::LengthPercentage<>>, css::computed::LengthPercentage<>>));
-    STATIC_CHECK((SameType<StyleType<css::specified::NumberOrPercentageResolvedToNumber<>>,
-                           css::computed::NumberOrPercentageResolvedToNumber<>>));
-
-    CHECK(ConvertToStyle(css::specified::Number<> {2.5}, Token) == css::computed::Number<> {2.5});
-    CHECK(ConvertToStyle(css::specified::Length<> {1_css_in}, Token) == css::computed::Length<> {96.0f});
-    CHECK(ConvertToStyleNoConversionDataRequired(css::specified::Angle<> {0.5_css_turn})
+    CHECK(css::ConvertToComputed(css::specified::Number<> {2.5}, Token) == css::computed::Number<> {2.5});
+    CHECK(css::ConvertToComputed(css::specified::Length<> {1_css_in}, Token)
+          == css::computed::Length<> {96.0f});
+    CHECK(css::ConvertToComputed(css::specified::Angle<> {0.5_css_turn}, css::NoConversionDataRequiredTag {})
           == css::computed::Angle<> {180});
 
     auto length =
-      ConvertToStyle(css::specified::LengthPercentage<> {4_css_px}, css::ToLengthConversionData {});
+      css::ConvertToComputed(css::specified::LengthPercentage<> {4_css_px}, css::ToLengthConversionData {});
     CHECK(length == css::computed::LengthPercentage<> {css::computed::Length<> {4.0f}});
 
-    auto resolved = ConvertToStyle(
+    auto resolved = css::ConvertToComputed(
       css::specified::NumberOrPercentageResolvedToNumber<> {css::specified::Percentage<> {50}}, Token);
     CHECK(resolved == 0.5);
   }
 
-  TEST_CASE("Style conversions: calc to Style", "[Style][NumericTypesConversions]")
+  TEST_CASE("Style conversions: calc to computed", "[Style][NumericTypesConversions]")
   {
     using CSSCalc = css::specified::LengthPercentage<>::Calc;
 
     // Calc that simplifies to a length becomes a length.
-    auto length =
-      ConvertToStyle(ParseCalc<CSSCalc>(u8"calc(10px + 5px)", css::Category::LengthPercentage), Token);
+    auto length = css::ConvertToComputed<css::computed::LengthPercentage<>>(
+      ParseCalc<CSSCalc>(u8"calc(10px + 5px)", css::Category::LengthPercentage), Token);
     REQUIRE(length.HoldsAlternative<css::computed::Length<>>());
     CHECK(get<css::computed::Length<>>(length).UnresolvedValue() == 15.0f);
 
     // A lone percentage becomes a percentage.
-    auto percentage =
-      ConvertToStyle(ParseCalc<CSSCalc>(u8"calc(25% * 2)", css::Category::LengthPercentage), Token);
+    auto percentage = css::ConvertToComputed<css::computed::LengthPercentage<>>(
+      ParseCalc<CSSCalc>(u8"calc(25% * 2)", css::Category::LengthPercentage), Token);
     REQUIRE(percentage.HoldsAlternative<css::computed::Percentage<css::All, float>>());
     CHECK(get<css::computed::Percentage<css::All, float>>(percentage).Value == 50.0f);
 
     // Mixed lengths and percentages stay calc. Building the Style calc for a length needs conversion data.
-    auto mixed = ConvertToStyle(ParseCalc<CSSCalc>(u8"calc(10px + 50%)", css::Category::LengthPercentage),
-                                css::ToLengthConversionData {});
+    auto mixed = css::ConvertToComputed<css::computed::LengthPercentage<>>(
+      ParseCalc<CSSCalc>(u8"calc(10px + 50%)", css::Category::LengthPercentage),
+      css::ToLengthConversionData {});
     REQUIRE(mixed.HoldsAlternative<css::computed::LengthPercentage<>::Calc>());
     CHECK(EvaluateChild(CopyCalculation(mixed), 100) == 60.0);
 
     // Non-composite calc evaluates directly.
-    auto number = ConvertToStyle(css::specified::Number<> {ParseCalc<css::specified::Number<>::Calc>(
-                                   u8"calc(1 + 2)", css::Category::Number)},
-                                 Token);
+    auto number = css::ConvertToComputed(css::specified::Number<> {ParseCalc<css::specified::Number<>::Calc>(
+                                           u8"calc(1 + 2)", css::Category::Number)},
+                                         Token);
     CHECK(number == css::computed::Number<> {3});
   }
 

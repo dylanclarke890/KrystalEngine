@@ -198,7 +198,7 @@ namespace krys::web::style
 
     KRYS_NODISCARD inline const FontCascadeDescription &ParentFontDescription() const noexcept;
 
-    KRYS_NODISCARD float ZoomWithTextZoomFactor() noexcept;
+    KRYS_NODISCARD float ZoomWithTextZoomFactor() const noexcept;
 
     KRYS_NODISCARD bool UseSVGZoomRules() const noexcept;
 

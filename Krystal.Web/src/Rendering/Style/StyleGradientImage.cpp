@@ -53,7 +53,7 @@ namespace krys::web
 
   css::specified::Image StyleGradientImage::ToSpecified(const RenderStyle &style) const noexcept
   {
-    return css::specified::Image {style::ConvertToCSS(_gradient, style)};
+    return css::specified::Image {css::ConvertToSpecified<css::specified::Gradient>(_gradient, style)};
   }
 
   bool StyleGradientImage::IsPending() const noexcept

@@ -26,23 +26,23 @@
 
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Properties/KeywordValues.hpp"
+#include "Krystal.Web/Css/Values/Internals/KeywordConversion.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedKeyword.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::Resize SpecifiedConversion<css::computed::Resize>::operator()(
-    BuilderState &state, const css::specified::ResizeKeyword &value) noexcept
+  computed::Resize ToComputed<computed::Resize>::operator()(const specified::ResizeKeyword &value,
+                                                            const style::BuilderState &state) noexcept
   {
-    auto keyword = css::SpecifiedKeyword(value);
-    if (keyword == css::ValueId::InternalTextareaAuto)
+    auto keyword = SpecifiedKeyword(value);
+    if (keyword == ValueId::InternalTextareaAuto)
     {
-      return state.GetDocument().GetSettings().TextAreasAreResizable ? css::computed::Resize::Both
-                                                                     : css::computed::Resize::None;
+      return state.GetDocument().GetSettings().TextAreasAreResizable ? computed::Resize::Both
+                                                                     : computed::Resize::None;
     }
 
-    return FromValueId<css::computed::Resize>(keyword);
+    return FromValueId<computed::Resize>(keyword);
   }
 }

@@ -28,54 +28,54 @@
 
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Properties/KeywordValues.hpp"
+#include "Krystal.Web/Css/Values/Internals/KeywordConversion.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedKeyword.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::TextAlign SpecifiedConversion<css::computed::TextAlign>::operator()(
-    BuilderState &state, const css::specified::TextAlignKeyword &value) noexcept
+  computed::TextAlign ToComputed<computed::TextAlign>::operator()(const specified::TextAlignKeyword &value,
+                                                                  const style::BuilderState &state) noexcept
   {
-    auto keyword = css::SpecifiedKeyword(value);
+    auto keyword = SpecifiedKeyword(value);
     auto &parentStyle = state.ParentStyle();
 
     // User agents are expected to have a rule in their user agent stylesheet that matches 'th' elements that
     // have a parent node whose computed value for the 'text-align' property is its initial value, whose
     // declaration block consists of just a single declaration that sets the 'text-align' property to the
     // value 'center'. https://html.spec.whatwg.org/multipage/rendering.html#rendering
-    if (keyword == css::ValueId::InternalThCenter)
+    if (keyword == ValueId::InternalThCenter)
     {
-      if (parentStyle.TextAlign() == css::computed::TextAlign::Start)
+      if (parentStyle.TextAlign() == computed::TextAlign::Start)
       {
-        return css::computed::TextAlign::Center;
+        return computed::TextAlign::Center;
       }
       return parentStyle.TextAlign();
     }
 
-    if (keyword == css::ValueId::MatchParent)
+    if (keyword == ValueId::MatchParent)
     {
       const auto *element = state.GetElement();
 
       if (element && element == state.GetDocument().DocumentElement().get())
       {
-        return css::computed::TextAlign::Start;
+        return computed::TextAlign::Start;
       }
-      if (parentStyle.TextAlign() == css::computed::TextAlign::Start)
+      if (parentStyle.TextAlign() == computed::TextAlign::Start)
       {
-        return parentStyle.GetWritingMode().IsBidiLTR() ? css::computed::TextAlign::Left
-                                                        : css::computed::TextAlign::Right;
+        return parentStyle.GetWritingMode().IsBidiLTR() ? computed::TextAlign::Left
+                                                        : computed::TextAlign::Right;
       }
-      if (parentStyle.TextAlign() == css::computed::TextAlign::End)
+      if (parentStyle.TextAlign() == computed::TextAlign::End)
       {
-        return parentStyle.GetWritingMode().IsBidiLTR() ? css::computed::TextAlign::Right
-                                                        : css::computed::TextAlign::Left;
+        return parentStyle.GetWritingMode().IsBidiLTR() ? computed::TextAlign::Right
+                                                        : computed::TextAlign::Left;
       }
 
       return parentStyle.TextAlign();
     }
 
-    return FromValueId<css::computed::TextAlign>(keyword);
+    return FromValueId<computed::TextAlign>(keyword);
   }
 }

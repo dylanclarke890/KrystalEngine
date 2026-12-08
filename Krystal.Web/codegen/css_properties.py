@@ -7510,8 +7510,8 @@ class GenerateStyleBuilderGenerated:
     # MARK: - Helper generator functions for BuilderGenerated.cpp
 
     def _converted_value(self, property, additional_parameters=[]):
-        parameters = ["builderState", "value"] + additional_parameters
-        return f"ConvertSpecified<{property.codegen_properties.render_style_type}>({', '.join(parameters)})"
+        parameters = ["value", "builderState"] + additional_parameters
+        return f"css::ConvertToComputed<{property.codegen_properties.render_style_type}>({', '.join(parameters)})"
 
     def _inherited_value(self, property):
         return f"ForwardInheritedValue(builderState.ParentStyle().{property.codegen_properties.render_style_getter}())"

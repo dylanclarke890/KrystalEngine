@@ -110,15 +110,18 @@ namespace krys::web::css::computed
   using CornerShape = css::MinimallySerialisingSpaceSeparatedRectCorners<CornerShapeValue>;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::CornerShapeValue>
+  struct ToComputed<computed::CornerShapeValue>
   {
-    KRYS_NODISCARD css::computed::CornerShapeValue
-      operator()(BuilderState &, const css::specified::CornerShapeValue &) noexcept;
+    KRYS_NODISCARD computed::CornerShapeValue operator()(const specified::CornerShapeValue &,
+                                                         const style::BuilderState &) noexcept;
   };
+}
 
+namespace krys::web::style
+{
   template <>
   struct Blending<css::computed::CornerShapeValue>
   {

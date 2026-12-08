@@ -26,25 +26,23 @@
 
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/FillStroke/Specified/StrokeLength.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthWrapperConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  using namespace css::literals;
-
-  css::computed::SVGStrokeDashoffset SpecifiedConversion<css::computed::SVGStrokeDashoffset>::operator()(
-    BuilderState &state, const css::specified::StrokeDashoffset &value) noexcept
+  computed::SVGStrokeDashoffset
+    ToComputed<computed::SVGStrokeDashoffset>::operator()(const specified::StrokeDashoffset &value,
+                                                          const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value,
-      [&](const css::specified::LengthPercentage<css::All> &length) -> css::computed::SVGStrokeDashoffset
-      { return css::computed::SVGStrokeDashoffsetLength {ConvertToStyle(length, state)}; },
+      value, [&](const specified::LengthPercentage<All> &length) -> computed::SVGStrokeDashoffset
+      { return computed::SVGStrokeDashoffsetLength {ConvertToComputed(length, state)}; },
       // A number is in pixels.
-      [&](const css::specified::Number<css::All> &number) -> css::computed::SVGStrokeDashoffset
+      [&](const specified::Number<All> &number) -> computed::SVGStrokeDashoffset
       {
-        return css::computed::SVGStrokeDashoffsetLength {css::computed::SVGStrokeDashoffsetLength::Fixed {
-          static_cast<float>(ConvertToStyle(number, state).Value)}};
+        return computed::SVGStrokeDashoffsetLength {computed::SVGStrokeDashoffsetLength::Fixed {
+          static_cast<float>(ConvertToComputed(number, state).Value)}};
       });
   }
 }

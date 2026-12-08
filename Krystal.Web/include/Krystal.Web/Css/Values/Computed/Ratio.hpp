@@ -55,9 +55,4 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
-{
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::Ratio, css::computed::Ratio)
-}
-
 KRYS_DEFINE_SLASH_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::Ratio, 2)

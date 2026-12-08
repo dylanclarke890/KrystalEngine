@@ -62,30 +62,23 @@ namespace krys::web::css::computed
 namespace krys::web::style
 {
   /// @brief Special conversion function for use by filters and font-face code.
-  KRYS_NODISCARD css::computed::Url ToStyleWithScriptExecutionContext(const css::specified::Url &,
-                                                                      const Document &) noexcept;
-
-  template <>
-  struct ToCSS<css::computed::Url>
-  {
-    KRYS_NODISCARD css::specified::Url operator()(const css::computed::Url &, const RenderStyle &) noexcept;
-  };
-
-  template <>
-  struct ToStyle<css::specified::Url>
-  {
-    KRYS_NODISCARD css::computed::Url operator()(const css::specified::Url &, const BuilderState &) noexcept;
-  };
-
-  template <>
-  struct SpecifiedConversion<css::computed::Url>
-  {
-    KRYS_NODISCARD css::computed::Url operator()(BuilderState &, const css::specified::Url &) noexcept;
-  };
+  KRYS_NODISCARD css::computed::Url ToComputedUrl(const css::specified::Url &, const Document &) noexcept;
 }
 
 namespace krys::web::css
 {
+  template <>
+  struct ToSpecified<specified::Url>
+  {
+    KRYS_NODISCARD specified::Url operator()(const computed::Url &) noexcept;
+  };
+
+  template <>
+  struct ToComputed<computed::Url>
+  {
+    KRYS_NODISCARD computed::Url operator()(const specified::Url &, const style::BuilderState &) noexcept;
+  };
+
   template <>
   struct Serialiser<computed::Url>
   {

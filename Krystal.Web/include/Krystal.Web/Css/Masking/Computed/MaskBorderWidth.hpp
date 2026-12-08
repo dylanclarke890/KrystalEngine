@@ -187,15 +187,18 @@ namespace krys::web::css::computed
   KRYS_DEFINE_TYPE_WRAPPER_GET(MaskBorderWidth, Values);
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::MaskBorderWidth>
+  struct ToComputed<computed::MaskBorderWidth>
   {
-    KRYS_NODISCARD css::computed::MaskBorderWidth
-      operator()(BuilderState &, const css::specified::BorderImageWidth &) noexcept;
+    KRYS_NODISCARD computed::MaskBorderWidth operator()(const specified::BorderImageWidth &,
+                                                        const style::BuilderState &) noexcept;
   };
+}
 
+namespace krys::web::style
+{
   template <>
   struct Blending<css::computed::MaskBorderWidthValue>
   {

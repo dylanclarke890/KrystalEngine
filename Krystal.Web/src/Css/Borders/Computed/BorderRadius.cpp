@@ -27,30 +27,11 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Css/Values/Units.hpp"
 
 namespace krys::web::style
 {
   using namespace css::literals;
-
-  css::computed::BorderRadius
-    ToStyle<css::specified::BorderRadius>::operator()(const css::specified::BorderRadius &value,
-                                                      const BuilderState &state) noexcept
-  {
-    return {
-      ConvertToStyle(value.TopLeft(), state),
-      ConvertToStyle(value.TopRight(), state),
-      ConvertToStyle(value.BottomLeft(), state),
-      ConvertToStyle(value.BottomRight(), state),
-    };
-  }
-
-  css::computed::BorderRadiusValue SpecifiedConversion<css::computed::BorderRadiusValue>::operator()(
-    BuilderState &state, const css::specified::BorderRadius::Corner &value) noexcept
-  {
-    return {ConvertToStyle(value.Width(), state), ConvertToStyle(value.Height(), state)};
-  }
 
   RoundedRect::Radii Evaluation<css::computed::BorderRadius, RoundedRect::Radii>::operator()(
     const css::computed::BorderRadius &value, SizeF referenceSize, ZoomNeeded token) noexcept
@@ -71,6 +52,21 @@ namespace krys::web::style
       Evaluate<LayoutSize>(value.TopRight(), referenceSize, token),
       Evaluate<LayoutSize>(value.BottomLeft(), referenceSize, token),
       Evaluate<LayoutSize>(value.BottomRight(), referenceSize, token),
+    };
+  }
+}
+
+namespace krys::web::css
+{
+  computed::BorderRadius
+    ToComputed<computed::BorderRadius>::operator()(const specified::BorderRadius &value,
+                                                   const style::BuilderState &state) noexcept
+  {
+    return {
+      ConvertToComputed<computed::BorderRadiusValue>(value.TopLeft(), state),
+      ConvertToComputed<computed::BorderRadiusValue>(value.TopRight(), state),
+      ConvertToComputed<computed::BorderRadiusValue>(value.BottomLeft(), state),
+      ConvertToComputed<computed::BorderRadiusValue>(value.BottomRight(), state),
     };
   }
 }

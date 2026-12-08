@@ -143,15 +143,18 @@ namespace krys::web::css::computed
   KRYS_DEFINE_TYPE_WRAPPER_GET(BorderImageOutset, Values);
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::BorderImageOutset>
+  struct ToComputed<computed::BorderImageOutset>
   {
-    KRYS_NODISCARD css::computed::BorderImageOutset
-      operator()(BuilderState &, const css::specified::BorderImageOutset &) noexcept;
+    KRYS_NODISCARD computed::BorderImageOutset operator()(const specified::BorderImageOutset &,
+                                                          const style::BuilderState &) noexcept;
   };
+}
 
+namespace krys::web::style
+{
   template <>
   struct Blending<css::computed::BorderImageOutsetValue>
   {

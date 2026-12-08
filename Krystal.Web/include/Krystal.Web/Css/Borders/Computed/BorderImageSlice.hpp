@@ -151,15 +151,18 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::BorderImageSlice>
+  struct ToComputed<computed::BorderImageSlice>
   {
-    KRYS_NODISCARD css::computed::BorderImageSlice
-      operator()(BuilderState &, const css::specified::BorderImageSlice &) noexcept;
+    KRYS_NODISCARD computed::BorderImageSlice operator()(const specified::BorderImageSlice &,
+                                                         const style::BuilderState &) noexcept;
   };
+}
 
+namespace krys::web::style
+{
   template <>
   struct Blending<css::computed::BorderImageSliceValue>
   {

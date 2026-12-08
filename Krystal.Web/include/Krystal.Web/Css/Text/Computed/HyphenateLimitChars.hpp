@@ -48,13 +48,13 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::HyphenateLimitChars>
+  struct ToComputed<computed::HyphenateLimitChars>
   {
-    KRYS_NODISCARD css::computed::HyphenateLimitChars
-      operator()(BuilderState &, const css::specified::HyphenateLimitChars &) noexcept;
+    KRYS_NODISCARD computed::HyphenateLimitChars operator()(const specified::HyphenateLimitChars &,
+                                                            const style::BuilderState &) noexcept;
   };
 }
 

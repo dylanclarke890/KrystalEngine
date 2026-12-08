@@ -28,20 +28,17 @@
 #include "Krystal.Web/Css/Masking/Specified/MaskLayerKeywords.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedKeyword.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::MaskMode
-    SpecifiedConversion<css::computed::MaskMode>::operator()(BuilderState &state,
-                                                             const css::specified::MaskMode &value) noexcept
+  computed::MaskMode ToComputed<computed::MaskMode>::operator()(const specified::MaskMode &value,
+                                                                style::BuilderState &state) noexcept
   {
-    switch (css::SpecifiedKeyword(value))
+    switch (SpecifiedKeyword(value))
     {
-      case css::ValueId::Alpha:       return css::computed::MaskMode::Alpha;
-      case css::ValueId::Luminance:   return css::computed::MaskMode::Luminance;
-      case css::ValueId::MatchSource: return css::computed::MaskMode::MatchSource;
-      default:
-        state.SetCurrentPropertyInvalidAtComputedValueTime();
-        return css::computed::MaskMode::MatchSource;
+      case ValueId::Alpha:       return computed::MaskMode::Alpha;
+      case ValueId::Luminance:   return computed::MaskMode::Luminance;
+      case ValueId::MatchSource: return computed::MaskMode::MatchSource;
+      default:                   state.SetCurrentPropertyInvalidAtComputedValueTime(); return computed::MaskMode::MatchSource;
     }
   }
 }

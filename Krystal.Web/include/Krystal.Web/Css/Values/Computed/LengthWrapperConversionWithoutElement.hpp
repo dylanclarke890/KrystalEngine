@@ -35,7 +35,7 @@ namespace krys::web::style
   // document element's, the parent's and the render view.
   template <css::computed::LengthWrapperBaseDerived T>
   KRYS_NODISCARD Maybe<T>
-    ConvertToStyleWithoutElement(const css::specified::LengthPercentage<> &value) noexcept
+    ConvertToComputedWithoutElement(const css::specified::LengthPercentage<> &value) noexcept
   {
     const auto raw = value.GetRaw();
     if (!raw)

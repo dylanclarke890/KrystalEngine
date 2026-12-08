@@ -48,41 +48,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  css::computed::ShapeOutside SpecifiedConversion<css::computed::ShapeOutside>::operator()(
-    BuilderState &state, const css::specified::ShapeOutside &shapeOutside) noexcept
-  {
-    return krys::SwitchOn(
-      shapeOutside.Value,
-      [](css::keywords::None) -> css::computed::ShapeOutside { return css::keywords::None {}; },
-      [&](const css::specified::ShapeOutside::ShapeAndBox &shapeAndBox) -> css::computed::ShapeOutside
-      {
-        auto box = CSSBoxType::BoxMissing;
-        if (shapeAndBox.Box)
-        {
-          box = krys::SwitchOn(
-            *shapeAndBox.Box, [](css::keywords::ContentBox) { return CSSBoxType::ContentBox; },
-            [](css::keywords::PaddingBox) { return CSSBoxType::PaddingBox; },
-            [](css::keywords::BorderBox) { return CSSBoxType::BorderBox; },
-            [](css::keywords::MarginBox) { return CSSBoxType::MarginBox; });
-        }
-        if (!shapeAndBox.Shape)
-        {
-          return css::computed::ShapeOutside::ShapeBox {box};
-        }
-        auto shape = ConvertToStyle(*shapeAndBox.Shape, state, 1.0f);
-        if (box == CSSBoxType::BoxMissing)
-        {
-          return css::computed::ShapeOutside::Shape {krys::move(shape)};
-        }
-        return css::computed::ShapeOutside::ShapeAndShapeBox {.Shape = krys::move(shape), .Box = box};
-      },
-      [&](const css::specified::Image &image) -> css::computed::ShapeOutside
-      {
-        return css::computed::ShapeOutside::Image {
-          css::computed::ImageWrapper {Ref<StyleImage> {state.CreateStyleImage(image)}}};
-      });
-  }
-
   bool Blending<css::computed::ShapeOutside>::CanBlend(const css::computed::ShapeOutside &a,
                                                        const css::computed::ShapeOutside &b) noexcept
   {
@@ -133,5 +98,42 @@ namespace krys::web::style
         { return style::Blend(a, b, context); },
         [](const auto &, const auto &) -> css::computed::ShapeOutside { krys_unreachable(); }),
       aValue->Contents, bValue->Contents);
+  }
+}
+
+namespace krys::web::css
+{
+  computed::ShapeOutside
+    ToComputed<computed::ShapeOutside>::operator()(const specified::ShapeOutside &shapeOutside,
+                                                   const style::BuilderState &state) noexcept
+  {
+    return krys::SwitchOn(
+      shapeOutside.Value, [](keywords::None) -> computed::ShapeOutside { return keywords::None {}; },
+      [&](const specified::ShapeOutside::ShapeAndBox &shapeAndBox) -> computed::ShapeOutside
+      {
+        auto box = CSSBoxType::BoxMissing;
+        if (shapeAndBox.Box)
+        {
+          box = krys::SwitchOn(
+            *shapeAndBox.Box, [](keywords::ContentBox) { return CSSBoxType::ContentBox; },
+            [](keywords::PaddingBox) { return CSSBoxType::PaddingBox; }, [](keywords::BorderBox)
+            { return CSSBoxType::BorderBox; }, [](keywords::MarginBox) { return CSSBoxType::MarginBox; });
+        }
+        if (!shapeAndBox.Shape)
+        {
+          return computed::ShapeOutside::ShapeBox {box};
+        }
+        auto shape = ConvertToComputed<computed::BasicShape>(*shapeAndBox.Shape, state, 1.0f);
+        if (box == CSSBoxType::BoxMissing)
+        {
+          return computed::ShapeOutside::Shape {krys::move(shape)};
+        }
+        return computed::ShapeOutside::ShapeAndShapeBox {.Shape = krys::move(shape), .Box = box};
+      },
+      [&](const specified::Image &image) -> computed::ShapeOutside
+      {
+        return computed::ShapeOutside::Image {
+          computed::ImageWrapper {Ref<StyleImage> {state.CreateStyleImage(image)}}};
+      });
   }
 }

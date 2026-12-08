@@ -275,7 +275,7 @@ namespace krys::web::style
 
   /// @brief The path of a `<url>` referencing an SVG element in the tree scope of @p state's element.
   // FIXME: References aren't hooked up to support remote URLs yet, so only document-local ones work.
-  KRYS_NODISCARD Ref<PathOperation> ReferencePathOperationFor(BuilderState &state,
+  KRYS_NODISCARD Ref<PathOperation> ReferencePathOperationFor(const BuilderState &state,
                                                               const css::specified::Url &url) noexcept;
 
   // `BasicShapePath` is special-cased to handle non-standard `PathConversion` argument.

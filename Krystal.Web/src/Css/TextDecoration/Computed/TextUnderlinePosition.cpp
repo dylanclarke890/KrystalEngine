@@ -27,30 +27,28 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/TextDecoration/Specified/TextUnderlinePosition.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::TextUnderlinePosition SpecifiedConversion<css::computed::TextUnderlinePosition>::operator()(
-    BuilderState &, const css::specified::TextUnderlinePosition &value) noexcept
+  computed::TextUnderlinePosition ToComputed<computed::TextUnderlinePosition>::operator()(
+    const specified::TextUnderlinePosition &value) noexcept
   {
-    using css::computed::TextUnderlinePositionValue;
+    using computed::TextUnderlinePositionValue;
     return krys::SwitchOn(
-      value.Value,
-      [](css::keywords::Auto) -> css::computed::TextUnderlinePosition { return css::keywords::Auto {}; },
-      [](const css::specified::TextUnderlinePositionKeywords &combination)
-        -> css::computed::TextUnderlinePosition
+      value.Value, [](keywords::Auto) -> computed::TextUnderlinePosition { return keywords::Auto {}; },
+      [](const specified::TextUnderlinePositionKeywords &combination) -> computed::TextUnderlinePosition
       {
-        css::computed::TextUnderlinePositionValueEnumSet result;
+        computed::TextUnderlinePositionValueEnumSet result;
         if (combination.Vertical)
         {
           result.Value.Add(krys::SwitchOn(
-            *combination.Vertical, [](css::keywords::Under) { return TextUnderlinePositionValue::Under; },
-            [](css::keywords::FromFont) { return TextUnderlinePositionValue::FromFont; }));
+            *combination.Vertical, [](keywords::Under) { return TextUnderlinePositionValue::Under; },
+            [](keywords::FromFont) { return TextUnderlinePositionValue::FromFont; }));
         }
         if (combination.Side)
         {
           result.Value.Add(krys::SwitchOn(
-            *combination.Side, [](css::keywords::Left) { return TextUnderlinePositionValue::Left; },
-            [](css::keywords::Right) { return TextUnderlinePositionValue::Right; }));
+            *combination.Side, [](keywords::Left) { return TextUnderlinePositionValue::Left; },
+            [](keywords::Right) { return TextUnderlinePositionValue::Right; }));
         }
         return krys::move(result);
       });

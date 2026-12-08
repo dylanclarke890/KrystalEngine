@@ -369,6 +369,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Computed/PrimitiveNumeric.cpp
   tests/Css/Values/Computed/Url.cpp
   tests/Css/Values/Internals/Aggregates.cpp
+  tests/Css/Values/Internals/Conversions.cpp
   tests/Css/Values/Internals/Indirect.cpp
   tests/Css/Values/Internals/SideValues.cpp
   tests/Css/Values/Internals/SpecifiedType.cpp
@@ -875,7 +876,6 @@ set(KRYSTAL_WEB_TESTS_SELECTIONAPI_SOURCES
 
 set(KRYSTAL_WEB_TESTS_STYLE_SOURCES
   tests/Style/Builder/BuilderCustom.cpp
-  tests/Style/Values/SpecifiedConversion.cpp
   tests/Style/Values/Types.cpp
   tests/Style/Adjuster.cpp
 )

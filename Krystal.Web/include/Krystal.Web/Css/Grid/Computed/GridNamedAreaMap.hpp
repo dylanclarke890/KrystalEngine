@@ -31,9 +31,3 @@ namespace krys::web::css::computed
 {
   using GridNamedAreaMap = css::specified::GridNamedAreaMap;
 }
-
-namespace krys::web::style
-{
-  template <>
-  constexpr inline bool TreatAsNonConverting<css::computed::GridNamedAreaMap> = true;
-}

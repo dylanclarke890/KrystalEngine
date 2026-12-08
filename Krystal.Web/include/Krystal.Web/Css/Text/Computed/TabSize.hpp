@@ -105,15 +105,18 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::TabSize>
+  struct ToComputed<computed::TabSize>
   {
-    KRYS_NODISCARD css::computed::TabSize operator()(BuilderState &,
-                                                     const css::specified::TabSize &) noexcept;
+    KRYS_NODISCARD computed::TabSize operator()(const specified::TabSize &,
+                                                const style::BuilderState &) noexcept;
   };
+}
 
+namespace krys::web::style
+{
   template <>
   struct Blending<css::computed::TabSize>
   {

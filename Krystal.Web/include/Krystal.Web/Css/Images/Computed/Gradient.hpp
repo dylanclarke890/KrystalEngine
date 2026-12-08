@@ -270,9 +270,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  template <>
-  constexpr inline bool TreatAsNonConverting<css::computed::GradientColorInterpolationMethod> = true;
-
   // Creates a platform gradient from the style representation.
   KRYS_NODISCARD Ref<web::Gradient> CreatePlatformGradient(const css::computed::Gradient &, const SizeF &,
                                                            const RenderStyle &) noexcept;
@@ -282,42 +279,6 @@ namespace krys::web::style
 
   // Returns whether the gradient is opaque.
   KRYS_NODISCARD bool IsOpaque(const css::computed::Gradient &, const RenderStyle &) noexcept;
-
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::LinearGradient, css::computed::LinearGradient)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::RadialGradient::Ellipse, css::computed::RadialGradient::Ellipse)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::RadialGradient::Circle, css::computed::RadialGradient::Circle)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::RadialGradient, css::computed::RadialGradient)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::ConicGradient::GradientBoxType,
-                           css::computed::ConicGradient::GradientBoxType)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::ConicGradient, css::computed::ConicGradient)
-
-  template <>
-  struct ToCSS<css::computed::GradientAngularColorStop>
-  {
-    KRYS_NODISCARD css::specified::GradientAngularColorStop
-      operator()(const css::computed::GradientAngularColorStop &, const RenderStyle &) noexcept;
-  };
-
-  template <>
-  struct ToCSS<css::computed::GradientLinearColorStop>
-  {
-    KRYS_NODISCARD css::specified::GradientLinearColorStop
-      operator()(const css::computed::GradientLinearColorStop &, const RenderStyle &) noexcept;
-  };
-
-  template <>
-  struct ToStyle<css::specified::GradientAngularColorStop>
-  {
-    KRYS_NODISCARD css::computed::GradientAngularColorStop
-      operator()(const css::specified::GradientAngularColorStop &, const BuilderState &) noexcept;
-  };
-
-  template <>
-  struct ToStyle<css::specified::GradientLinearColorStop>
-  {
-    KRYS_NODISCARD css::computed::GradientLinearColorStop
-      operator()(const css::specified::GradientLinearColorStop &, const BuilderState &) noexcept;
-  };
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::LinearGradient, 3)

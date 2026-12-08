@@ -56,16 +56,6 @@ namespace krys::web::style
 
     return namedGridLines;
   }
-
-  css::computed::GridTemplateAreas SpecifiedConversion<css::computed::GridTemplateAreas>::operator()(
-    BuilderState &, const css::specified::GridTemplateAreas &areas) noexcept
-  {
-    if (areas.IsNone())
-    {
-      return css::keywords::None {};
-    }
-    return css::computed::GridTemplateAreas {areas.Map};
-  }
 }
 
 namespace krys::web::css::computed
@@ -89,6 +79,16 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
+  computed::GridTemplateAreas
+    ToComputed<computed::GridTemplateAreas>::operator()(const specified::GridTemplateAreas &areas) noexcept
+  {
+    if (areas.IsNone())
+    {
+      return keywords::None {};
+    }
+    return computed::GridTemplateAreas {areas.Map};
+  }
+
   void Serialiser<computed::GridTemplateAreas>::operator()(StringBuilder &builder,
                                                            const computed::GridTemplateAreas &value) noexcept
   {

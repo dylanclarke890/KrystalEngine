@@ -34,16 +34,6 @@
 
 namespace krys::web::style
 {
-  css::computed::FontStyle
-    SpecifiedConversion<css::computed::FontStyle>::operator()(BuilderState &state,
-                                                              const css::specified::FontStyle &value) noexcept
-  {
-    return krys::SwitchOn(
-      value, [&](const css::specified::FontObliqueWithAngle &oblique) -> css::computed::FontStyle
-      { return ConvertToStyle(get<1>(oblique), state); },
-      [](css::specified::PrimitiveKeyword auto keyword) -> css::computed::FontStyle { return keyword; });
-  }
-
   bool Blending<css::computed::FontStyle>::CanBlend(const css::computed::FontStyle &a,
                                                     const css::computed::FontStyle &b) noexcept
   {
@@ -66,5 +56,17 @@ namespace krys::web::style
 
     return style::Blend(a.GetAngle().value_or(css::computed::FontStyle::Angle {0}),
                         b.GetAngle().value_or(css::computed::FontStyle::Angle {0}), context);
+  }
+}
+
+namespace krys::web::css
+{
+  computed::FontStyle ToComputed<computed::FontStyle>::operator()(const specified::FontStyle &value,
+                                                                  const style::BuilderState &state) noexcept
+  {
+    return krys::SwitchOn(
+      value, [&](const specified::FontObliqueWithAngle &oblique) -> computed::FontStyle
+      { return ConvertToComputed(get<1>(oblique), state); },
+      [](specified::PrimitiveKeyword auto keyword) -> computed::FontStyle { return keyword; });
   }
 }

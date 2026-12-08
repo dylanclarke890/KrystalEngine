@@ -80,15 +80,18 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::SVGStrokeDasharray>
+  struct ToComputed<computed::SVGStrokeDasharray>
   {
-    KRYS_NODISCARD css::computed::SVGStrokeDasharray
-      operator()(BuilderState &, const css::specified::StrokeDasharray &) noexcept;
+    KRYS_NODISCARD computed::SVGStrokeDasharray operator()(const specified::StrokeDasharray &,
+                                                           const style::BuilderState &) noexcept;
   };
+}
 
+namespace krys::web::style
+{
   template <>
   struct Blending<css::computed::SVGStrokeDasharray>
   {

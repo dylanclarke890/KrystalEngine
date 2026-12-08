@@ -2,14 +2,15 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/SVG/Specified/SVGMarkerResource.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::SVGMarkerResource SpecifiedConversion<css::computed::SVGMarkerResource>::operator()(
-    BuilderState &state, const css::specified::SVGMarkerResource &value) noexcept
+  computed::SVGMarkerResource
+    ToComputed<computed::SVGMarkerResource>::operator()(const specified::SVGMarkerResource &value,
+                                                        const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value.Value, [](const css::keywords::None &keyword) -> css::computed::SVGMarkerResource
-      { return keyword; }, [&](const css::specified::Url &url) -> css::computed::SVGMarkerResource
-      { return ConvertToStyle(url, state); });
+      value.Value, [](const keywords::None &keyword) -> computed::SVGMarkerResource { return keyword; },
+      [&](const specified::Url &url) -> computed::SVGMarkerResource
+      { return ConvertToComputed<computed::Url>(url, state); });
   }
 }

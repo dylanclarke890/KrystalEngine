@@ -27,7 +27,7 @@
 
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthWrapperBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthWrapperConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
@@ -36,38 +36,6 @@
 namespace krys::web::style
 {
   using namespace css::literals;
-
-  css::computed::GridTrackSize
-    ToStyle<css::specified::GridTrackSize>::operator()(const css::specified::GridTrackSize &value,
-                                                       const BuilderState &state) noexcept
-  {
-    using css::computed::GridTrackBreadth;
-    using css::computed::GridTrackSize;
-    auto toBreadth = [&](const auto &breadth)
-    {
-      return krys::SwitchOn(
-        breadth, [&](const css::specified::LengthPercentage<css::NonNegative> &length) -> GridTrackBreadth
-        { return css::computed::GridTrackBreadthLength {ConvertToStyle(length, state)}; },
-        [&](const css::specified::Flex<css::NonNegative> &flex) -> GridTrackBreadth
-        { return ConvertToStyle(flex, state); },
-        [](css::specified::PrimitiveKeyword auto keyword) -> GridTrackBreadth { return keyword; });
-    };
-    return krys::SwitchOn(
-      value,
-      [&](const css::specified::GridTrackBreadth &breadth) -> GridTrackSize { return toBreadth(breadth); },
-      [&](const css::specified::GridTrackMinMax &minMax) -> GridTrackSize
-      {
-        return GridTrackSize::MinMax {.Parameters = {
-                                        .Min = toBreadth(get<0>(minMax.Parameters)),
-                                        .Max = toBreadth(get<1>(minMax.Parameters)),
-                                      }};
-      },
-      [&](const css::specified::GridTrackFitContent &fitContent) -> GridTrackSize
-      {
-        return GridTrackSize::FitContent {.Parameters = css::computed::GridTrackFitContentLength {
-                                            ConvertToStyle(fitContent.Parameters, state)}};
-      });
-  }
 
   css::computed::GridTrackSize
     Blending<css::computed::GridTrackSize>::Blend(const css::computed::GridTrackSize &from,
@@ -98,5 +66,39 @@ namespace krys::web::style
     }
 
     krys_unreachable();
+  }
+}
+
+namespace krys::web::css
+{
+  computed::GridTrackSize
+    ToComputed<computed::GridTrackSize>::operator()(const specified::GridTrackSize &value,
+                                                    const style::BuilderState &state) noexcept
+  {
+    using computed::GridTrackBreadth;
+    using computed::GridTrackSize;
+    auto toBreadth = [&](const auto &breadth)
+    {
+      return krys::SwitchOn(
+        breadth, [&](const specified::LengthPercentage<NonNegative> &length) -> GridTrackBreadth
+        { return computed::GridTrackBreadthLength {ConvertToComputed(length, state)}; },
+        [&](const specified::Flex<NonNegative> &flex) -> GridTrackBreadth
+        { return ConvertToComputed(flex, state); },
+        [](specified::PrimitiveKeyword auto keyword) -> GridTrackBreadth { return keyword; });
+    };
+    return krys::SwitchOn(
+      value, [&](const specified::GridTrackBreadth &breadth) -> GridTrackSize { return toBreadth(breadth); },
+      [&](const specified::GridTrackMinMax &minMax) -> GridTrackSize
+      {
+        return GridTrackSize::MinMax {.Parameters = {
+                                        .Min = toBreadth(get<0>(minMax.Parameters)),
+                                        .Max = toBreadth(get<1>(minMax.Parameters)),
+                                      }};
+      },
+      [&](const specified::GridTrackFitContent &fitContent) -> GridTrackSize
+      {
+        return GridTrackSize::FitContent {.Parameters = computed::GridTrackFitContentLength {
+                                            ConvertToComputed(fitContent.Parameters, state)}};
+      });
   }
 }

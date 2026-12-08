@@ -49,7 +49,7 @@ namespace krys::web::css::computed::calc
 {
   struct Tree;
 
-  struct ToCSSOptions
+  struct ToSpecifiedOptions
   {
     /// @brief The context in which the conversion is taking place.
     css::Category Category;
@@ -61,7 +61,7 @@ namespace krys::web::css::computed::calc
     const RenderStyle &Style;
   };
 
-  struct ToStyleOptions
+  struct ToComputedOptions
   {
     /// @brief The context in which the conversion is taking place.
     css::Category Category;
@@ -77,8 +77,8 @@ namespace krys::web::css::computed::calc
   };
 
   /// @brief Converts from `css::computed::calc::Tree` to `css::specified::calc::Tree`.
-  KRYS_NODISCARD css::specified::calc::Tree ToCSS(const Tree &, const ToCSSOptions &) noexcept;
+  KRYS_NODISCARD css::specified::calc::Tree ToSpecified(const Tree &, const ToSpecifiedOptions &) noexcept;
 
   /// @brief Converts from `css::specified::calc::Tree` to `css::computed::calc::Tree`.
-  KRYS_NODISCARD Tree ToStyle(const css::specified::calc::Tree &, const ToStyleOptions &) noexcept;
+  KRYS_NODISCARD Tree ToComputed(const css::specified::calc::Tree &, const ToComputedOptions &) noexcept;
 }

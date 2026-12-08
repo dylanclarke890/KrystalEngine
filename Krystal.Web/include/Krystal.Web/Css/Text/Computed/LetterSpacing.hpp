@@ -43,13 +43,13 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::LetterSpacing>
+  struct ToComputed<computed::LetterSpacing>
   {
-    KRYS_NODISCARD css::computed::LetterSpacing operator()(BuilderState &,
-                                                           const css::specified::TextSpacing &) noexcept;
+    KRYS_NODISCARD computed::LetterSpacing operator()(const specified::TextSpacing &,
+                                                      const style::BuilderState &) noexcept;
   };
 }
 

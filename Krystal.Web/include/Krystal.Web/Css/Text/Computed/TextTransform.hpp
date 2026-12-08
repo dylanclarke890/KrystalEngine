@@ -129,13 +129,12 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::TextTransform>
+  struct ToComputed<computed::TextTransform>
   {
-    KRYS_NODISCARD css::computed::TextTransform operator()(BuilderState &,
-                                                           const css::specified::TextTransform &) noexcept;
+    KRYS_NODISCARD computed::TextTransform operator()(const specified::TextTransform &) noexcept;
   };
 }
 

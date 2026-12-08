@@ -32,21 +32,6 @@
 
 namespace krys::web::style
 {
-  css::computed::AspectRatio SpecifiedConversion<css::computed::AspectRatio>::operator()(
-    BuilderState &state, const css::specified::AspectRatio &aspectRatio) noexcept
-  {
-    if (!aspectRatio.Ratio)
-    {
-      return css::keywords::Auto {};
-    }
-    auto ratio = ConvertToStyle(*aspectRatio.Ratio, state);
-    if (aspectRatio.Auto)
-    {
-      return {css::keywords::Auto {}, ratio};
-    }
-    return ratio;
-  }
-
   bool Blending<css::computed::AspectRatio>::CanBlend(const css::computed::AspectRatio &a,
                                                       const css::computed::AspectRatio &b) noexcept
   {
@@ -68,5 +53,24 @@ namespace krys::web::style
       web::Blend(std::log(aStyle.LogicalAspectRatio()), std::log(bStyle.LogicalAspectRatio()), context);
     return css::computed::AspectRatio {
       a._type, css::computed::Ratio {.Numerator = {std::exp(blendedRatio)}, .Denominator = {1}}};
+  }
+}
+
+namespace krys::web::css
+{
+  computed::AspectRatio
+    ToComputed<computed::AspectRatio>::operator()(const specified::AspectRatio &aspectRatio,
+                                                  const style::BuilderState &state) noexcept
+  {
+    if (!aspectRatio.Ratio)
+    {
+      return keywords::Auto {};
+    }
+    auto ratio = ConvertToComputed<computed::Ratio>(*aspectRatio.Ratio, state);
+    if (aspectRatio.Auto)
+    {
+      return {keywords::Auto {}, ratio};
+    }
+    return ratio;
   }
 }

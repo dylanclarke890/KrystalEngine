@@ -416,13 +416,12 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::JustifyItems>
+  struct ToComputed<computed::JustifyItems>
   {
-    KRYS_NODISCARD css::computed::JustifyItems operator()(BuilderState &,
-                                                          const css::specified::JustifyItems &) noexcept;
+    KRYS_NODISCARD computed::JustifyItems operator()(const specified::JustifyItems &) noexcept;
   };
 }
 

@@ -28,17 +28,18 @@
 #include "Krystal.Web/Css/Animations/Specified/SingleAnimationName.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::SingleAnimationName SpecifiedConversion<css::computed::SingleAnimationName>::operator()(
-    BuilderState &state, const css::specified::SingleAnimationName &value) noexcept
+  computed::SingleAnimationName
+    ToComputed<computed::SingleAnimationName>::operator()(const specified::SingleAnimationName &value,
+                                                          const style::BuilderState &state) noexcept
   {
-    using css::computed::SingleAnimationName;
+    using computed::SingleAnimationName;
     return krys::SwitchOn(
-      value.Value, [](css::keywords::None) { return SingleAnimationName {css::keywords::None {}}; },
-      [&](const css::CustomIdentifier &name)
-      { return SingleAnimationName {ScopedName {name.Value, state.StyleScopeOrdinal(), true}}; },
+      value.Value, [](keywords::None) { return SingleAnimationName {keywords::None {}}; },
+      [&](const CustomIdentifier &name)
+      { return SingleAnimationName {style::ScopedName {name.Value, state.StyleScopeOrdinal(), true}}; },
       [&](const CSSOMStringAtom &name)
-      { return SingleAnimationName {ScopedName {name, state.StyleScopeOrdinal(), false}}; });
+      { return SingleAnimationName {style::ScopedName {name, state.StyleScopeOrdinal(), false}}; });
   }
 }

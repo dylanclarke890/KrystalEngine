@@ -30,29 +30,13 @@
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontVariationSettings.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::style
 {
-  css::computed::FontVariationSettings SpecifiedConversion<css::computed::FontVariationSettings>::operator()(
-    BuilderState &state, const css::specified::FontVariationSettings &value) noexcept
-  {
-    return krys::SwitchOn(
-      value, [](css::keywords::Normal keyword) -> css::computed::FontVariationSettings { return keyword; },
-      [&](const auto &variations) -> css::computed::FontVariationSettings
-      {
-        web::FontVariationSettings platformSettings;
-        for (const auto &variation : variations)
-        {
-          platformSettings.insert({variation.Tag.Value, ConvertToStyle(variation.Value, state).Value});
-        }
-        return {krys::move(platformSettings)};
-      });
-  }
-
   bool Blending<css::computed::FontVariationSettings>::CanBlend(
     const css::computed::FontVariationSettings &a, const css::computed::FontVariationSettings &b) noexcept
   {
@@ -105,6 +89,23 @@ namespace krys::web::style
 
 namespace krys::web::css
 {
+  computed::FontVariationSettings
+    ToComputed<computed::FontVariationSettings>::operator()(const specified::FontVariationSettings &value,
+                                                            const style::BuilderState &state) noexcept
+  {
+    return krys::SwitchOn(
+      value, [](keywords::Normal keyword) -> computed::FontVariationSettings { return keyword; },
+      [&](const auto &variations) -> computed::FontVariationSettings
+      {
+        web::FontVariationSettings platformSettings;
+        for (const auto &variation : variations)
+        {
+          platformSettings.insert({variation.Tag.Value, ConvertToComputed(variation.Value, state).Value});
+        }
+        return {krys::move(platformSettings)};
+      });
+  }
+
   void Serialiser<computed::FontVariationSettings>::operator()(
     StringBuilder &builder, const computed::FontVariationSettings &value) noexcept
   {

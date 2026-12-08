@@ -149,15 +149,17 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::TextAutospace>
+  struct ToComputed<computed::TextAutospace>
   {
-    KRYS_NODISCARD css::computed::TextAutospace operator()(BuilderState &,
-                                                           const css::specified::TextAutospace &) noexcept;
+    KRYS_NODISCARD computed::TextAutospace operator()(const specified::TextAutospace &) noexcept;
   };
+}
 
+namespace krys::web::style
+{
   template <>
   struct ToPlatform<css::computed::TextAutospace>
   {

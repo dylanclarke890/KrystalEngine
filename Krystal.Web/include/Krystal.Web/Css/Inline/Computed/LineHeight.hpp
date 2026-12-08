@@ -54,15 +54,18 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::LineHeight>
+  struct ToComputed<computed::LineHeight>
   {
-    KRYS_NODISCARD css::computed::LineHeight operator()(BuilderState &, const css::specified::LineHeight &,
-                                                        float multiplier = 1.0f) noexcept;
+    KRYS_NODISCARD computed::LineHeight operator()(const specified::LineHeight &,
+                                                   const style::BuilderState &) noexcept;
   };
+}
 
+namespace krys::web::style
+{
   template <>
   struct Blending<css::computed::LineHeight>
   {

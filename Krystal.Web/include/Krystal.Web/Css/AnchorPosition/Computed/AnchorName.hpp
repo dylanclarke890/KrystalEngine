@@ -49,13 +49,13 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::AnchorNames>
+  struct ToComputed<computed::AnchorNames>
   {
-    KRYS_NODISCARD css::computed::AnchorNames operator()(BuilderState &,
-                                                         const css::specified::AnchorNames &) noexcept;
+    KRYS_NODISCARD computed::AnchorNames operator()(const specified::AnchorNames &,
+                                                    const style::BuilderState &) noexcept;
   };
 }
 

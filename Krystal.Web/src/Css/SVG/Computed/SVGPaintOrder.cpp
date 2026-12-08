@@ -52,15 +52,15 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::SVGPaintOrder SpecifiedConversion<css::computed::SVGPaintOrder>::operator()(
-    BuilderState &, const css::specified::SVGPaintOrder &value) noexcept
+  computed::SVGPaintOrder
+    ToComputed<computed::SVGPaintOrder>::operator()(const specified::SVGPaintOrder &value) noexcept
   {
-    using Computed = css::computed::SVGPaintOrder;
+    using Computed = computed::SVGPaintOrder;
     return krys::SwitchOn(
-      value.Value, [](css::keywords::Normal) -> Computed { return css::keywords::Normal {}; },
-      [](const css::specified::SVGPaintOrderKeywords &order) -> Computed
+      value.Value, [](keywords::Normal) -> Computed { return keywords::Normal {}; },
+      [](const specified::SVGPaintOrderKeywords &order) -> Computed
       {
         if (!order.Second)
         {
@@ -69,9 +69,9 @@ namespace krys::web::style
         // The second is the one that doesn't follow the first by default: markers after fill or stroke, and
         // stroke after markers.
         return krys::SwitchOn(
-          order.First, [](css::keywords::Markers) -> Computed
-          { return {css::keywords::Markers {}, css::keywords::Stroke {}}; },
-          [](auto keyword) -> Computed { return {keyword, css::keywords::Markers {}}; });
+          order.First,
+          [](keywords::Markers) -> Computed { return {keywords::Markers {}, keywords::Stroke {}}; },
+          [](auto keyword) -> Computed { return {keyword, keywords::Markers {}}; });
       });
   }
 }

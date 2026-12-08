@@ -48,7 +48,7 @@ namespace krys::web::style::tests
 
       css::computed::Color Convert(const css::specified::Color &value)
       {
-        return ToStyleColor(value, Document, Style, css::ToLengthConversionData {});
+        return ToComputedColor(value, Document, Style, css::ToLengthConversionData {});
       }
 
       css::computed::Color Convert(utf8_stringview text)
@@ -177,7 +177,7 @@ namespace krys::web::style::tests
       auto state = ColorResolutionState {
         .Document = resolution.Document, .Style = resolution.Style, .ConversionData = {}};
       auto color =
-        ToStyleColor(ParseCSS(u8"color-mix(in srgb, rgb(from red r g b), contrast-color(red))"), state);
+        ToComputedColor(ParseCSS(u8"color-mix(in srgb, rgb(from red r g b), contrast-color(red))"), state);
       CHECK(color.IsResolvedColor());
       CHECK(state.NestingLevel == 0);
     }
@@ -349,7 +349,7 @@ namespace krys::web::style::tests
     CHECK(ToString(css::Serialise(css::computed::Color {}, style)) == "rgb(0, 128, 0)");
     CHECK(ToString(css::Serialise(css::computed::Color {SRGBRed}, style)) == "rgb(255, 0, 0)");
 
-    auto cssColor = ConvertToCSS(css::computed::Color {}, style);
+    auto cssColor = css::ConvertToSpecified<css::specified::Color>(css::computed::Color {}, style);
     REQUIRE(cssColor.Resolved());
     CHECK(cssColor.Resolved()->Value == Colour {Green});
   }

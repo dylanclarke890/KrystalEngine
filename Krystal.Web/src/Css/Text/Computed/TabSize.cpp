@@ -27,21 +27,13 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Text/Specified/TabSize.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TabSize.hpp"
 
 namespace krys::web::style
 {
   using namespace css::literals;
-
-  css::computed::TabSize
-    SpecifiedConversion<css::computed::TabSize>::operator()(BuilderState &state,
-                                                            const css::specified::TabSize &value) noexcept
-  {
-    return krys::SwitchOn(value, [&](const auto &size) -> css::computed::TabSize
-                          { return ConvertToStyle(size, state); });
-  }
 
   bool Blending<css::computed::TabSize>::CanBlend(const css::computed::TabSize &a,
                                                   const css::computed::TabSize &b) noexcept
@@ -88,5 +80,15 @@ namespace krys::web::style
       return null;
     }
     return ToPlatform<css::computed::TabSize> {}(tabSize);
+  }
+}
+
+namespace krys::web::css
+{
+  computed::TabSize ToComputed<computed::TabSize>::operator()(const specified::TabSize &value,
+                                                              const style::BuilderState &state) noexcept
+  {
+    return krys::SwitchOn(value, [&](const auto &size) -> computed::TabSize
+                          { return ConvertToComputed(size, state); });
   }
 }

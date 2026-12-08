@@ -88,81 +88,6 @@ namespace krys::web::style
 
 #pragma endregion
 
-#pragma region Type maps
-
-  // MARK: Raw -> CSS
-
-  template <typename>
-  struct RawToCSSMapping;
-
-  template <auto R, typename V>
-  struct RawToCSSMapping<css::IntegerRaw<R, V>>
-  {
-    using type = css::specified::Integer<R, V>;
-  };
-
-  template <auto R, typename V>
-  struct RawToCSSMapping<css::NumberRaw<R, V>>
-  {
-    using type = css::specified::Number<R, V>;
-  };
-
-  template <auto R, typename V>
-  struct RawToCSSMapping<css::PercentageRaw<R, V>>
-  {
-    using type = css::specified::Percentage<R, V>;
-  };
-
-  template <auto R, typename V>
-  struct RawToCSSMapping<css::AngleRaw<R, V>>
-  {
-    using type = css::specified::Angle<R, V>;
-  };
-
-  template <auto R, typename V>
-  struct RawToCSSMapping<css::LengthRaw<R, V>>
-  {
-    using type = css::specified::Length<R, V>;
-  };
-
-  template <auto R, typename V>
-  struct RawToCSSMapping<css::TimeRaw<R, V>>
-  {
-    using type = css::specified::Time<R, V>;
-  };
-
-  template <auto R, typename V>
-  struct RawToCSSMapping<css::FrequencyRaw<R, V>>
-  {
-    using type = css::specified::Frequency<R, V>;
-  };
-
-  template <auto R, typename V>
-  struct RawToCSSMapping<css::ResolutionRaw<R, V>>
-  {
-    using type = css::specified::Resolution<R, V>;
-  };
-
-  template <auto R, typename V>
-  struct RawToCSSMapping<css::FlexRaw<R, V>>
-  {
-    using type = css::specified::Flex<R, V>;
-  };
-
-  template <auto R, typename V>
-  struct RawToCSSMapping<css::AnglePercentageRaw<R, V>>
-  {
-    using type = css::specified::AnglePercentage<R, V>;
-  };
-
-  template <auto R, typename V>
-  struct RawToCSSMapping<css::LengthPercentageRaw<R, V>>
-  {
-    using type = css::specified::LengthPercentage<R, V>;
-  };
-
-#pragma endregion
-
 #pragma region Raw canonicalization
 
   // MARK: Length
@@ -380,8 +305,6 @@ namespace krys::web::style
 
 #pragma endregion
 
-#pragma region Conversion from Style to CSS
-
   /// @brief @p value without the zoom of the @p style it's from.
   template <auto R, typename V>
   KRYS_NODISCARD float UnzoomedLength(const css::computed::Length<R, V> &value,
@@ -396,262 +319,173 @@ namespace krys::web::style
     }
     return AdjustForZoom(value.UnresolvedValue(), style);
   }
+}
 
-  template <auto R, typename V>
-  struct ToCSS<css::computed::Length<R, V>>
+namespace krys::web::css
+{
+#pragma region Specified to computed
+
+  namespace detail
   {
-    KRYS_NODISCARD css::specified::Length<R, V> operator()(const css::computed::Length<R, V> &value,
-                                                           const RenderStyle &style) noexcept
+    /// @brief The computed `<angle-percentage>` or `<length-percentage>` of a calculation: its dimension or
+    /// its percentage if it's only one of them, or else a computed calculation.
+    template <computed::DimensionPercentageNumeric T, typename TCalc, typename... TContext>
+    KRYS_NODISCARD T ConvertDimensionPercentageCalc(const TCalc &value, const TContext &...context) noexcept
     {
-      return css::LengthRaw<R, V> {value.Unit, UnzoomedLength(value, style)};
+      using DimensionRaw = typename T::Dimension::CSS::Raw;
+      using PercentageRaw = typename T::Percentage::CSS::Raw;
+
+      // NOTE: Simplification is needed here for the case of the user using the Typed CSSOM
+      // to explicitly specify a CSSMath* value for a specified value.
+      Ref<specified::calc::Value> calc = value.Calc().CopySimplified(context...);
+
+      // FIXME: This assertion and the checks for the dimension's and percentages' categories should go away
+      // once the typed CSSOM learns to set the correct category when creating internal representations of
+      // CSSMath* types.
+      const auto category = calc->GetCategory();
+      krys_debug_assert(category == T::CSS::Category || category == T::Dimension::CSS::Category
+                        || category == Category::Percentage);
+
+      const bool isPercentage = krys::HoldsAlternative<specified::calc::Percentage>(calc->GetTree().Root);
+      if (category == T::Dimension::CSS::Category
+          || (category != Category::Percentage && !calc->GetTree().Type.PercentHint))
+      {
+        return style::Canonicalize(DimensionRaw {T::Dimension::Unit, calc->DoubleValue(context...)},
+                                   context...);
+      }
+      if (isPercentage)
+      {
+        return style::Canonicalize(PercentageRaw {calc->DoubleValue(context...)}, context...);
+      }
+      return typename T::Calc {calc->CreateCalculationValue(context...)};
+    }
+  }
+
+  template <computed::Numeric T>
+  struct ToComputed<T>
+  {
+    using Specified = typename T::CSS;
+    using Raw = typename Specified::Raw;
+    using Calc = typename Specified::Calc;
+
+    /// @brief Whether the property takes any number, and clamps what it computes to.
+    constexpr static bool IsClampedNumber =
+      Specified::Category == Category::Number && T::Range.ClampOptions == RangeClampOptions::ClampBoth;
+
+    template <typename... TContext>
+    KRYS_NODISCARD T operator()(const Raw &value, const TContext &...context) noexcept
+    {
+      return {style::Canonicalize(value, context...)};
+    }
+
+    template <typename... TContext>
+    KRYS_NODISCARD T operator()(const Calc &value, const TContext &...context) noexcept
+    {
+      if constexpr (computed::DimensionPercentageNumeric<T>)
+      {
+        return css::detail::ConvertDimensionPercentageCalc<T>(value, context...);
+      }
+      else
+      {
+        return (*this)(Raw {T::Unit, value.Evaluate(Calc::Category, context...)}, context...);
+      }
+    }
+
+    template <typename... TContext>
+    KRYS_NODISCARD T operator()(const Specified &value, const TContext &...context) noexcept
+    {
+      return krys::SwitchOn(value,
+                            [&](const auto &alternative) -> T { return (*this)(alternative, context...); });
+    }
+
+    KRYS_NODISCARD T operator()(const Specified &value, const style::BuilderState &state) noexcept
+    {
+      return (*this)(value, style::ConversionData<Raw>(state));
+    }
+
+    KRYS_NODISCARD T operator()(const specified::Number<> &value, const style::BuilderState &state) noexcept
+    requires IsClampedNumber
+    {
+      return {ClampToRange<T::Range, typename T::ResolvedValueType>(
+        ToComputed<computed::Number<>> {}(value, state).Value)};
     }
   };
 
-  template <auto R, typename V>
-  struct ToCSS<css::computed::UnevaluatedCalc<css::specified::AnglePercentage<R, V>>>
-  {
-    KRYS_NODISCARD typename css::specified::AnglePercentage<R, V>::Calc
-      operator()(const css::computed::UnevaluatedCalc<css::specified::AnglePercentage<R, V>> &value,
-                 const RenderStyle &style) noexcept
-    {
-      return typename css::specified::AnglePercentage<R, V>::Calc {
-        css::specified::calc::Value::Create(value.Calculation(), style)};
-    }
-  };
-
-  template <auto R, typename V>
-  struct ToCSS<css::computed::UnevaluatedCalc<css::specified::LengthPercentage<R, V>>>
-  {
-    KRYS_NODISCARD typename css::specified::LengthPercentage<R, V>::Calc
-      operator()(const css::computed::UnevaluatedCalc<css::specified::LengthPercentage<R, V>> &value,
-                 const RenderStyle &style) noexcept
-    {
-      return typename css::specified::LengthPercentage<R, V>::Calc {
-        css::specified::calc::Value::Create(value.Calculation(), style)};
-    }
-  };
-
-  // AnglePercentage / LengthPercentage require specialized implementations due to additional `calc` field.
-  template <auto R, typename V>
-  struct ToCSS<css::computed::AnglePercentage<R, V>>
-  {
-    KRYS_NODISCARD css::specified::AnglePercentage<R, V>
-      operator()(const css::computed::AnglePercentage<R, V> &value, const RenderStyle &style) noexcept
-    {
-      return krys::SwitchOn(
-        value, [&](const css::computed::Angle<R, V> &angle) -> css::specified::AnglePercentage<R, V>
-        { return typename css::specified::AnglePercentage<R, V>::Raw {angle.Unit, angle.Value}; },
-        [&](const css::computed::Percentage<R, V> &percentage) -> css::specified::AnglePercentage<R, V>
-        { return typename css::specified::AnglePercentage<R, V>::Raw {percentage.Unit, percentage.Value}; },
-        [&](const typename css::computed::AnglePercentage<R, V>::Calc &calculation)
-          -> css::specified::AnglePercentage<R, V>
-        {
-          return typename css::specified::AnglePercentage<R, V>::Calc {
-            css::specified::calc::Value::Create(calculation.Calculation(), style)};
-        });
-    }
-  };
-
-  template <auto R, typename V>
-  struct ToCSS<css::computed::LengthPercentage<R, V>>
-  {
-    KRYS_NODISCARD css::specified::LengthPercentage<R, V>
-      operator()(const css::computed::LengthPercentage<R, V> &value, const RenderStyle &style) noexcept
-    {
-      return krys::SwitchOn(
-        value,
-        [&](const typename css::computed::LengthPercentage<R, V>::Dimension &length)
-          -> css::specified::LengthPercentage<R, V>
-        {
-          return
-            typename css::specified::LengthPercentage<R, V>::Raw {length.Unit, UnzoomedLength(length, style)};
-        },
-        [&](const typename css::computed::LengthPercentage<R, V>::Percentage &percentage)
-          -> css::specified::LengthPercentage<R, V>
-        { return typename css::specified::LengthPercentage<R, V>::Raw {percentage.Unit, percentage.Value}; },
-        [&](const typename css::computed::LengthPercentage<R, V>::Calc &calculation)
-          -> css::specified::LengthPercentage<R, V>
-        {
-          return typename css::specified::LengthPercentage<R, V>::Calc {
-            css::specified::calc::Value::Create(calculation.Calculation(), style)};
-        });
-    }
-  };
-
-  // Partial specialization for remaining numeric types.
-  template <css::computed::Numeric StyleType>
-  struct ToCSS<StyleType>
-  {
-    KRYS_NODISCARD typename StyleType::CSS operator()(const StyleType &value, const RenderStyle &) noexcept
-    {
-      return {value.Unit, value.Value};
-    }
-  };
-
-  // NumberOrPercentageResolvedToNumber requires specialization due to asymmetric representations.
   template <auto nR, auto pR, typename V>
-  struct ToCSS<css::computed::NumberOrPercentageResolvedToNumber<nR, pR, V>>
+  struct ToComputed<computed::NumberOrPercentage<nR, pR, V>>
   {
-    KRYS_NODISCARD css::specified::NumberOrPercentageResolvedToNumber<nR, pR, V>
-      operator()(const css::computed::NumberOrPercentageResolvedToNumber<nR, pR, V> &value,
-                 const RenderStyle &style) noexcept
+    using T = computed::NumberOrPercentage<nR, pR, V>;
+
+    template <typename... TContext>
+    KRYS_NODISCARD T operator()(const specified::NumberOrPercentage<nR, pR, V> &value,
+                                const TContext &...context) noexcept
     {
-      return {ConvertToCSS(value.Value, style)};
+      return krys::SwitchOn(value,
+                            [&](const auto &numeric) -> T { return ConvertToComputed(numeric, context...); });
+    }
+  };
+
+  template <auto nR, auto pR, typename V>
+  struct ToComputed<computed::NumberOrPercentageResolvedToNumber<nR, pR, V>>
+  {
+    using T = computed::NumberOrPercentageResolvedToNumber<nR, pR, V>;
+
+    template <typename... TContext>
+    KRYS_NODISCARD T operator()(const specified::NumberOrPercentageResolvedToNumber<nR, pR, V> &value,
+                                const TContext &...context) noexcept
+    {
+      return krys::SwitchOn(value, [&](const auto &numeric) -> T
+                            { return {ConvertToComputed(numeric, context...)}; });
     }
   };
 
 #pragma endregion
 
-#pragma region Conversion from CSS to Style
+#pragma region Computed to specified
 
-  namespace detail_conversions
+  template <specified::Calc T>
+  struct ToSpecified<T>
   {
-    // AnglePercentage and LengthPercentage share their calc canonicalization; `TDimensionRaw` is the
-    // dimension half (`css::AngleRaw` or `css::LengthRaw`).
-    template <typename To, typename TDimensionRaw, typename TPercentageRaw, typename From, typename... Rest>
-    KRYS_NODISCARD
-    To DimensionPercentageCalcToStyle(css::Category dimensionCategory,
-                                      KRYS_MAYBE_UNUSED css::Category dimensionPercentageCategory,
-                                      const From &value, Rest &&...rest) noexcept
+    template <computed::Calc TValue>
+    requires SameType<typename TValue::CSS::Calc, T>
+    KRYS_NODISCARD T operator()(const TValue &value, const RenderStyle &style) noexcept
     {
-      // NOTE: Simplification is needed here for the case of the user using the Typed CSSOM
-      // to explicitly specify a CSSMath* value for a specified value.
+      return T {specified::calc::Value::Create(value.Calculation(), style)};
+    }
+  };
 
-      Ref<css::specified::calc::Value> simplifiedCalc = value.Calc().CopySimplified(rest...);
-
-      // FIXME: This ASSERT and the following extra cases for the dimension and Category::Percentage
-      // should go away once the typed CSSOM learns to set the correct category when creating internal
-      // representations of CSSMath* types.
-
-      krys_debug_assert(simplifiedCalc->GetCategory() == dimensionPercentageCategory
-                        || simplifiedCalc->GetCategory() == dimensionCategory
-                        || simplifiedCalc->GetCategory() == css::Category::Percentage);
-
-      if (simplifiedCalc->GetCategory() == dimensionCategory)
+  template <specified::Numeric T>
+  struct ToSpecified<T>
+  {
+    template <computed::Numeric TValue>
+    requires SameType<typename TValue::CSS, T>
+    KRYS_NODISCARD T operator()(const TValue &value, const RenderStyle &style) noexcept
+    {
+      if constexpr (computed::DimensionPercentageNumeric<TValue>)
       {
-        const double resolved = simplifiedCalc->DoubleValue(rest...);
-        return Canonicalize(TDimensionRaw {To::Dimension::Unit, resolved}, std::forward<Rest>(rest)...);
+        return krys::SwitchOn(
+          value, [&](const typename TValue::Calc &calc) -> T
+          { return ConvertToSpecified<typename T::Calc>(calc, style); },
+          [&](const auto &numeric) -> T { return ToRaw(numeric, style); });
       }
-
-      if (simplifiedCalc->GetCategory() == css::Category::Percentage)
+      else
       {
-        if (krys::HoldsAlternative<css::specified::calc::Percentage>(simplifiedCalc->GetTree().Root))
-        {
-          const double resolved = simplifiedCalc->DoubleValue(rest...);
-          return Canonicalize(TPercentageRaw {resolved}, std::forward<Rest>(rest)...);
-        }
-
-        return typename To::Calc {simplifiedCalc->CreateCalculationValue(rest...)};
+        return ToRaw(value, style);
       }
+    }
 
-      if (!simplifiedCalc->GetTree().Type.PercentHint)
+  private:
+    template <typename TValue>
+    KRYS_NODISCARD static typename T::Raw ToRaw(const TValue &value, const RenderStyle &style) noexcept
+    {
+      if constexpr (TValue::CSS::Category == Category::Length)
       {
-        const double resolved = simplifiedCalc->DoubleValue(rest...);
-        return Canonicalize(TDimensionRaw {To::Dimension::Unit, resolved}, std::forward<Rest>(rest)...);
+        return {value.Unit, style::UnzoomedLength(value, style)};
       }
-
-      if (krys::HoldsAlternative<css::specified::calc::Percentage>(simplifiedCalc->GetTree().Root))
+      else
       {
-        const double resolved = simplifiedCalc->DoubleValue(rest...);
-        return Canonicalize(TPercentageRaw {resolved}, std::forward<Rest>(rest)...);
+        return {value.Unit, value.Value};
       }
-
-      return typename To::Calc {simplifiedCalc->CreateCalculationValue(rest...)};
-    }
-  }
-
-  template <auto R, typename V>
-  struct ToStyle<css::specified::UnevaluatedCalc<css::AnglePercentageRaw<R, V>>>
-  {
-    using From = css::specified::UnevaluatedCalc<css::AnglePercentageRaw<R, V>>;
-    using To = css::computed::AnglePercentage<R, V>;
-
-    template <typename... Rest>
-    KRYS_NODISCARD To operator()(const From &value, Rest &&...rest) noexcept
-    {
-      return detail_conversions::DimensionPercentageCalcToStyle<To, css::AngleRaw<R, V>,
-                                                                css::PercentageRaw<R, V>>(
-        css::Category::Angle, css::Category::AnglePercentage, value, std::forward<Rest>(rest)...);
-    }
-  };
-
-  template <auto R, typename V>
-  struct ToStyle<css::specified::UnevaluatedCalc<css::LengthPercentageRaw<R, V>>>
-  {
-    using From = css::specified::UnevaluatedCalc<css::LengthPercentageRaw<R, V>>;
-    using To = css::computed::LengthPercentage<R, V>;
-
-    template <typename... Rest>
-    KRYS_NODISCARD To operator()(const From &value, Rest &&...rest) noexcept
-    {
-      return detail_conversions::DimensionPercentageCalcToStyle<To, css::LengthRaw<R, V>,
-                                                                css::PercentageRaw<R, V>>(
-        css::Category::Length, css::Category::LengthPercentage, value, std::forward<Rest>(rest)...);
-    }
-  };
-
-  // Partial specialization for remaining numeric types.
-
-  template <css::NumericRaw RawType>
-  struct ToStyle<RawType>
-  {
-    using From = RawType;
-    using To = typename ToStyleMapping<typename RawToCSSMapping<RawType>::type>::type;
-
-    template <typename... Rest>
-    KRYS_NODISCARD To operator()(const From &value, Rest &&...rest) noexcept
-    {
-      return {Canonicalize(value, std::forward<Rest>(rest)...)};
-    }
-  };
-
-  template <css::NumericRaw RawType>
-  struct ToStyle<css::specified::UnevaluatedCalc<RawType>>
-  {
-    using From = css::specified::UnevaluatedCalc<RawType>;
-    using To = typename ToStyleMapping<typename RawToCSSMapping<RawType>::type>::type;
-
-    template <typename... Rest>
-    // NOLINTNEXTLINE(cppcoreguidelines-missing-std-forward): context, passed to two calls.
-    KRYS_NODISCARD To operator()(const From &value, Rest &&...rest) noexcept
-    {
-      return {Canonicalize(RawType {To::Unit, value.Evaluate(From::Category, rest...)}, rest...)};
-    }
-  };
-
-  template <css::specified::Numeric NumericType>
-  struct ToStyle<NumericType>
-  {
-    using From = NumericType;
-    using To = typename ToStyleMapping<From>::type;
-
-    template <typename... Rest>
-    KRYS_NODISCARD To operator()(const From &value, Rest &&...rest) noexcept
-    {
-      return krys::SwitchOn(value, [&](const auto &alternative) -> To
-                            { return ConvertToStyle(alternative, std::forward<Rest>(rest)...); });
-    }
-
-    // Implement `BuilderState` overload to explicitly forward to the `ToLengthConversionData` overload.
-    template <typename... Rest>
-    KRYS_NODISCARD To operator()(const From &value, const BuilderState &state, Rest &&...rest) noexcept
-    {
-      return ConvertToStyle(value, ConversionData<typename From::Raw>(state), std::forward<Rest>(rest)...);
-    }
-  };
-
-  // NumberOrPercentageResolvedToNumber, as the name implies, resolves its percentage to a number.
-  template <auto nR, auto pR, typename V>
-  struct ToStyle<css::specified::NumberOrPercentageResolvedToNumber<nR, pR, V>>
-  {
-    using From = css::specified::NumberOrPercentageResolvedToNumber<nR, pR, V>;
-    using To = css::computed::NumberOrPercentageResolvedToNumber<nR, pR, V>;
-
-    template <typename... Rest>
-    KRYS_NODISCARD To operator()(const From &value, Rest &&...rest) noexcept
-    {
-      return krys::SwitchOn(value, [&](const auto &numberOrPercentage) -> To
-                            { return {ConvertToStyle(numberOrPercentage, std::forward<Rest>(rest)...)}; });
     }
   };
 

@@ -46,8 +46,8 @@ namespace krys::web::style
 {
   class BuilderState;
 
-  KRYS_NODISCARD css::specified::FilterReference ToCSSFilterReference(const css::computed::FilterReference &,
-                                                                      const RenderStyle &) noexcept;
+  KRYS_NODISCARD css::specified::FilterReference
+    ToSpecifiedFilterReference(const css::computed::FilterReference &, const RenderStyle &) noexcept;
 
   KRYS_NODISCARD css::computed::FilterValue CreateFilterValue(const css::specified::FilterReference &,
                                                               const BuilderState &) noexcept;

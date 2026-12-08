@@ -129,15 +129,18 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::FontStyle>
+  struct ToComputed<computed::FontStyle>
   {
-    KRYS_NODISCARD css::computed::FontStyle operator()(BuilderState &,
-                                                       const css::specified::FontStyle &) noexcept;
+    KRYS_NODISCARD computed::FontStyle operator()(const specified::FontStyle &,
+                                                  const style::BuilderState &) noexcept;
   };
+}
 
+namespace krys::web::style
+{
   template <>
   struct Blending<css::computed::FontStyle>
   {

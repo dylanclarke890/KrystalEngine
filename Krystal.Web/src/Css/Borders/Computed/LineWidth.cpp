@@ -29,49 +29,12 @@
 
 #include "Krystal.Web/Css/Borders/Specified/LineWidth.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 
 namespace krys::web::style
 {
-  css::computed::LineWidth
-    SpecifiedConversion<css::computed::LineWidth>::operator()(BuilderState &state,
-                                                              const css::specified::LineWidth &value) noexcept
-  {
-    auto zoom = state.Style().UsedZoom();
-    auto deviceScaleFactor = state.Style().DeviceScaleFactor();
-    auto fromKeyword = [&](float width) -> css::computed::LineWidth
-    {
-      return css::computed::LineWidth::Length {FloorToDevicePixel(width * zoom, deviceScaleFactor)};
-    };
-
-    return krys::SwitchOn(
-      value, [&](css::keywords::Thin) { return fromKeyword(1.0f); }, [&](css::keywords::Medium)
-      { return fromKeyword(3.0f); }, [&](css::keywords::Thick) { return fromKeyword(5.0f); },
-      [&](const auto &number) -> css::computed::LineWidth
-      {
-        css::specified::Length<css::NonNegative> length {number};
-        const auto &conversionData = state.CssToLengthConversionData();
-        auto result = ConvertToStyle(length, conversionData).UnresolvedValue();
-
-        // Any original result that was >= 1 should not be allowed to fall below 1. This keeps border lines
-        // from vanishing.
-        if (zoom < 1.0f && result < 1.0f
-            && ConvertToStyle(length, conversionData.CopyWithAdjustedZoom(1.0f)).UnresolvedValue() >= 1.0f)
-        {
-          return css::computed::LineWidth::Length {1.0f};
-        }
-
-        if (auto minimumLineWidth = 1.0f / deviceScaleFactor; result > 0.0f && result < minimumLineWidth)
-        {
-          return css::computed::LineWidth::Length {minimumLineWidth};
-        }
-
-        return css::computed::LineWidth::Length {FloorToDevicePixel(result, deviceScaleFactor)};
-      });
-  }
-
   FloatBoxExtent Evaluation<css::computed::LineWidthBox, FloatBoxExtent>::operator()(
     const css::computed::LineWidthBox &value, ZoomNeeded zoom) noexcept
   {
@@ -92,5 +55,44 @@ namespace krys::web::style
       Evaluate<LayoutUnit>(value.Bottom(), zoom),
       Evaluate<LayoutUnit>(value.Left(), zoom),
     };
+  }
+}
+
+namespace krys::web::css
+{
+  computed::LineWidth ToComputed<computed::LineWidth>::operator()(const specified::LineWidth &value,
+                                                                  const style::BuilderState &state) noexcept
+  {
+    auto zoom = state.Style().UsedZoom();
+    auto deviceScaleFactor = state.Style().DeviceScaleFactor();
+    auto fromKeyword = [&](float width) -> computed::LineWidth
+    {
+      return computed::LineWidth::Length {FloorToDevicePixel(width * zoom, deviceScaleFactor)};
+    };
+
+    return krys::SwitchOn(
+      value, [&](keywords::Thin) { return fromKeyword(1.0f); },
+      [&](keywords::Medium) { return fromKeyword(3.0f); }, [&](keywords::Thick) { return fromKeyword(5.0f); },
+      [&](const auto &number) -> computed::LineWidth
+      {
+        specified::Length<NonNegative> length {number};
+        const auto &conversionData = state.CssToLengthConversionData();
+        auto result = ConvertToComputed(length, conversionData).UnresolvedValue();
+
+        // Any original result that was >= 1 should not be allowed to fall below 1. This keeps border lines
+        // from vanishing.
+        if (zoom < 1.0f && result < 1.0f
+            && ConvertToComputed(length, conversionData.CopyWithAdjustedZoom(1.0f)).UnresolvedValue() >= 1.0f)
+        {
+          return computed::LineWidth::Length {1.0f};
+        }
+
+        if (auto minimumLineWidth = 1.0f / deviceScaleFactor; result > 0.0f && result < minimumLineWidth)
+        {
+          return computed::LineWidth::Length {minimumLineWidth};
+        }
+
+        return computed::LineWidth::Length {FloorToDevicePixel(result, deviceScaleFactor)};
+      });
   }
 }

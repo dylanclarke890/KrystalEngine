@@ -232,6 +232,18 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
+  struct ToSpecified<specified::Color>
+  {
+    KRYS_NODISCARD specified::Color operator()(const computed::Color &, const RenderStyle &) noexcept;
+  };
+
+  template <>
+  struct ToComputed<computed::Color>
+  {
+    KRYS_NODISCARD computed::Color operator()(const specified::Color &, const style::BuilderState &) noexcept;
+  };
+
+  template <>
   struct Serialiser<computed::Color>
   {
     void operator()(StringBuilder &builder, const computed::Color &value, const RenderStyle &style) noexcept;
@@ -240,36 +252,15 @@ namespace krys::web::css
 
 namespace krys::web::style
 {
-  KRYS_NODISCARD css::computed::Color ToStyleColor(const css::specified::Color &value,
-                                                   ColorResolutionState &state) noexcept;
+  KRYS_NODISCARD css::computed::Color ToComputedColor(const css::specified::Color &value,
+                                                      ColorResolutionState &state) noexcept;
 
   KRYS_NODISCARD css::computed::Color
-    ToStyleColor(const css::specified::Color &value, Ref<const Document> document, const RenderStyle &style,
-                 const css::ToLengthConversionData &conversionData) noexcept;
+    ToComputedColor(const css::specified::Color &value, Ref<const Document> document,
+                    const RenderStyle &style, const css::ToLengthConversionData &conversionData) noexcept;
 
-  KRYS_NODISCARD css::computed::Color ToStyleColor(const css::specified::Color &value,
-                                                   const BuilderState &builderState) noexcept;
-
-  template <>
-  struct ToCSS<css::computed::Color>
-  {
-    KRYS_NODISCARD css::specified::Color operator()(const css::computed::Color &value,
-                                                    const RenderStyle &style) noexcept;
-  };
-
-  template <>
-  struct ToStyle<css::specified::Color>
-  {
-    KRYS_NODISCARD css::computed::Color operator()(const css::specified::Color &value,
-                                                   const BuilderState &builderState) noexcept;
-  };
-
-  template <>
-  struct SpecifiedConversion<css::computed::Color>
-  {
-    KRYS_NODISCARD css::computed::Color operator()(BuilderState &builderState,
-                                                   const css::specified::Color &value) noexcept;
-  };
+  KRYS_NODISCARD css::computed::Color ToComputedColor(const css::specified::Color &value,
+                                                      const BuilderState &builderState) noexcept;
 
   template <>
   struct Blending<css::computed::Color>

@@ -4,9 +4,9 @@
 #include "Krystal.Web/Css/Flexbox/Computed/FlexGrow.hpp"
 #include "Krystal.Web/Css/Flexbox/Computed/FlexShrink.hpp"
 #include "Krystal.Web/Css/Sizing/Computed/PreferredSize.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthWrapperConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Values/Internals/KeywordConversion.hpp"
 
 namespace krys::web::style::tests
 {

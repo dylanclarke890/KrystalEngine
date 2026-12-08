@@ -26,28 +26,13 @@
 
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/Transform.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthWrapperConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
 
 namespace krys::web::style
 {
-  css::computed::Transform
-    SpecifiedConversion<css::computed::Transform>::operator()(BuilderState &state,
-                                                              const css::specified::Transform &value) noexcept
-  {
-    return krys::SwitchOn(
-      value, [](css::keywords::None keyword) -> css::computed::Transform { return keyword; },
-      [&](const css::specified::TransformList &list) -> css::computed::Transform
-      {
-        return css::computed::TransformList {css::computed::TransformList::Container(
-          std::from_range, list
-                             | std::views::transform([&](const css::specified::TransformFunction &function)
-                                                     { return ConvertToStyle(function, state); }))};
-      });
-  }
-
   bool Blending<css::computed::Transform>::CanBlend(const css::computed::Transform &from,
                                                     const css::computed::Transform &to,
                                                     CompositeOperation compositeOperation) noexcept
@@ -94,5 +79,23 @@ namespace krys::web::style
       operations.push_back(style::ConvertToPlatform(transformFunction, size));
     }
     return TransformOperations {krys::move(operations)};
+  }
+}
+
+namespace krys::web::css
+{
+  computed::Transform ToComputed<computed::Transform>::operator()(const specified::Transform &value,
+                                                                  const style::BuilderState &state) noexcept
+  {
+    return krys::SwitchOn(
+      value, [](keywords::None keyword) -> computed::Transform { return keyword; },
+      [&](const specified::TransformList &list) -> computed::Transform
+      {
+        return computed::TransformList {computed::TransformList::Container(
+          std::from_range, list
+                             | std::views::transform(
+                               [&](const specified::TransformFunction &function)
+                               { return ConvertToComputed<computed::TransformFunction>(function, state); }))};
+      });
   }
 }

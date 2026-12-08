@@ -33,21 +33,6 @@
 
 namespace krys::web::style
 {
-  css::computed::ScrollbarColor SpecifiedConversion<css::computed::ScrollbarColor>::operator()(
-    BuilderState &state, const css::specified::ScrollbarColor &value) noexcept
-  {
-    return krys::SwitchOn(
-      value.Value,
-      [](css::keywords::Auto) -> css::computed::ScrollbarColor { return css::keywords::Auto {}; },
-      [&](const css::specified::ScrollbarColorParts &parts) -> css::computed::ScrollbarColor
-      {
-        return css::computed::ScrollbarColor::Parts {
-          .Thumb = ConvertToStyle(parts.Thumb, state),
-          .Track = ConvertToStyle(parts.Track, state),
-        };
-      });
-  }
-
   bool Blending<css::computed::ScrollbarColor>::Equals(const css::computed::ScrollbarColor &a,
                                                        const css::computed::ScrollbarColor &b,
                                                        const RenderStyle &aStyle,
@@ -86,5 +71,23 @@ namespace krys::web::style
       .Thumb = style::Blend(a.TryValue()->Thumb, b.TryValue()->Thumb, aStyle, bStyle, context),
       .Track = style::Blend(a.TryValue()->Track, b.TryValue()->Track, aStyle, bStyle, context),
     };
+  }
+}
+
+namespace krys::web::css
+{
+  computed::ScrollbarColor
+    ToComputed<computed::ScrollbarColor>::operator()(const specified::ScrollbarColor &value,
+                                                     const style::BuilderState &state) noexcept
+  {
+    return krys::SwitchOn(
+      value.Value, [](keywords::Auto) -> computed::ScrollbarColor { return keywords::Auto {}; },
+      [&](const specified::ScrollbarColorParts &parts) -> computed::ScrollbarColor
+      {
+        return computed::ScrollbarColor::Parts {
+          .Thumb = ConvertToComputed<computed::Color>(parts.Thumb, state),
+          .Track = ConvertToComputed<computed::Color>(parts.Track, state),
+        };
+      });
   }
 }

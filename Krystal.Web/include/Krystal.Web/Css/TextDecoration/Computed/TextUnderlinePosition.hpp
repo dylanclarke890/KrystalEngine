@@ -152,13 +152,13 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::TextUnderlinePosition>
+  struct ToComputed<computed::TextUnderlinePosition>
   {
-    KRYS_NODISCARD css::computed::TextUnderlinePosition
-      operator()(BuilderState &, const css::specified::TextUnderlinePosition &) noexcept;
+    KRYS_NODISCARD computed::TextUnderlinePosition
+      operator()(const specified::TextUnderlinePosition &) noexcept;
   };
 }
 

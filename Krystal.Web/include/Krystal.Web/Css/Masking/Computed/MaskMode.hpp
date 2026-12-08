@@ -40,13 +40,12 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   // NOTE: Custom conversion is required to resolve `auto` value when aliased to `-webkit-mask-source-type`.
   template <>
-  struct SpecifiedConversion<css::computed::MaskMode>
+  struct ToComputed<computed::MaskMode>
   {
-    KRYS_NODISCARD css::computed::MaskMode operator()(BuilderState &,
-                                                      const css::specified::MaskMode &) noexcept;
+    KRYS_NODISCARD computed::MaskMode operator()(const specified::MaskMode &, style::BuilderState &) noexcept;
   };
 }

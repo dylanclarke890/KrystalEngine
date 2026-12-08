@@ -39,33 +39,6 @@
 
 namespace krys::web::style
 {
-  css::computed::BoxShadow
-    ToStyle<css::specified::BoxShadow>::operator()(const css::specified::BoxShadow &value,
-                                                   const BuilderState &state) noexcept
-  {
-    return {
-      .Color = value.Color ? ConvertToStyle(*value.Color, state) : css::computed::Color::GetCurrentColor(),
-      .Location = ConvertToStyle(value.Location, state),
-      .Blur = value.Blur ? ConvertToStyle(*value.Blur, state) : 0_css_px,
-      .Spread = value.Spread ? ConvertToStyle(*value.Spread, state) : 0_css_px,
-      .Inset = ConvertToStyle(value.Inset, state),
-    };
-  }
-
-  css::computed::BoxShadows SpecifiedConversion<css::computed::BoxShadows>::operator()(
-    BuilderState &state, const css::specified::BoxShadowProperty &value) noexcept
-  {
-    return krys::SwitchOn(
-      value, [&](const css::keywords::None &) -> css::computed::BoxShadows { return css::keywords::None {}; },
-      [&](const typename css::specified::BoxShadowProperty::List &list) -> css::computed::BoxShadows
-      {
-        return css::computed::BoxShadows::List(
-          std::from_range, (list | std::views::reverse)
-                             | std::views::transform([&](const css::specified::BoxShadow &element)
-                                                     { return ConvertToStyle(element, state); }));
-      });
-  }
-
   KRYS_NODISCARD static inline Maybe<css::keywords::Inset> BlendInset(Maybe<css::keywords::Inset> a,
                                                                       Maybe<css::keywords::Inset> b,
                                                                       const BlendingContext &context) noexcept
@@ -137,6 +110,35 @@ namespace krys::web::style
 
 namespace krys::web::css
 {
+  computed::BoxShadow ToComputed<computed::BoxShadow>::operator()(const specified::BoxShadow &value,
+                                                                  const style::BuilderState &state) noexcept
+  {
+    return {
+      .Color = value.Color ? ConvertToComputed<computed::Color>(*value.Color, state)
+                           : computed::Color::GetCurrentColor(),
+      .Location =
+        ConvertToComputed<SpaceSeparatedPoint<computed::Length<AllUnzoomed>>>(value.Location, state),
+      .Blur = value.Blur ? ConvertToComputed(*value.Blur, state) : 0_css_px,
+      .Spread = value.Spread ? ConvertToComputed(*value.Spread, state) : 0_css_px,
+      .Inset = value.Inset,
+    };
+  }
+
+  computed::BoxShadows ToComputed<computed::BoxShadows>::operator()(const specified::BoxShadowProperty &value,
+                                                                    const style::BuilderState &state) noexcept
+  {
+    return krys::SwitchOn(
+      value, [&](const keywords::None &) -> computed::BoxShadows { return keywords::None {}; },
+      [&](const typename specified::BoxShadowProperty::List &list) -> computed::BoxShadows
+      {
+        return computed::BoxShadows::List(
+          std::from_range,
+          (list | std::views::reverse)
+            | std::views::transform([&](const specified::BoxShadow &element)
+                                    { return ConvertToComputed<computed::BoxShadow>(element, state); }));
+      });
+  }
+
   void Serialiser<computed::BoxShadowList>::operator()(StringBuilder &builder,
                                                        const computed::BoxShadowList &value,
                                                        const RenderStyle &style) noexcept

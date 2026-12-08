@@ -90,6 +90,13 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
+  struct ToComputed<computed::SVGPathData>
+  {
+    KRYS_NODISCARD computed::SVGPathData operator()(const specified::SVGPathData &,
+                                                    const style::BuilderState &) noexcept;
+  };
+
+  template <>
   struct Serialiser<computed::SVGPathData>
   {
     void operator()(StringBuilder &, const computed::SVGPathData &, const RenderStyle &) noexcept;
@@ -98,13 +105,6 @@ namespace krys::web::css
 
 namespace krys::web::style
 {
-  template <>
-  struct SpecifiedConversion<css::computed::SVGPathData>
-  {
-    KRYS_NODISCARD css::computed::SVGPathData operator()(BuilderState &,
-                                                         const css::specified::SVGPathData &) noexcept;
-  };
-
   template <>
   struct Blending<css::computed::SVGPathData>
   {

@@ -29,32 +29,6 @@
 
 namespace krys::web::style
 {
-  css::computed::TouchAction SpecifiedConversion<css::computed::TouchAction>::operator()(
-    BuilderState &, const css::specified::TouchAction &value) noexcept
-  {
-    using css::computed::TouchActionValue;
-    return krys::SwitchOn(
-      value.Value,
-      [](const css::specified::TouchActionKeywords &combination) -> css::computed::TouchAction
-      {
-        css::computed::TouchActionValueEnumSet result;
-        if (combination.PanX)
-        {
-          result.Value.Add(TouchActionValue::PanX);
-        }
-        if (combination.PanY)
-        {
-          result.Value.Add(TouchActionValue::PanY);
-        }
-        if (combination.PinchZoom)
-        {
-          result.Value.Add(TouchActionValue::PinchZoom);
-        }
-        return krys::move(result);
-      },
-      [](auto keyword) -> css::computed::TouchAction { return keyword; });
-  }
-
   EnumSet<web::TouchAction>
     ToPlatform<css::computed::TouchAction>::operator()(const css::computed::TouchAction &value) noexcept
   {
@@ -77,5 +51,34 @@ namespace krys::web::style
         }
         return result;
       });
+  }
+}
+
+namespace krys::web::css
+{
+  computed::TouchAction
+    ToComputed<computed::TouchAction>::operator()(const specified::TouchAction &value) noexcept
+  {
+    using computed::TouchActionValue;
+    return krys::SwitchOn(
+      value.Value,
+      [](const specified::TouchActionKeywords &combination) -> computed::TouchAction
+      {
+        computed::TouchActionValueEnumSet result;
+        if (combination.PanX)
+        {
+          result.Value.Add(TouchActionValue::PanX);
+        }
+        if (combination.PanY)
+        {
+          result.Value.Add(TouchActionValue::PanY);
+        }
+        if (combination.PinchZoom)
+        {
+          result.Value.Add(TouchActionValue::PinchZoom);
+        }
+        return krys::move(result);
+      },
+      [](auto keyword) -> computed::TouchAction { return keyword; });
   }
 }

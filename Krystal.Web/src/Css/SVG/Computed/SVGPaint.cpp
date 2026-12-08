@@ -44,38 +44,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  css::computed::SVGPaint
-    SpecifiedConversion<css::computed::SVGPaint>::operator()(BuilderState &state,
-                                                             const css::specified::SVGPaint &value) noexcept
-  {
-    auto toColor = [&](const css::specified::Color &color) -> css::computed::Color
-    {
-      if (color.Keyword() == css::specified::KeywordColor {css::ValueId::Currentcolor})
-      {
-        state.Style().SetDisallowsFastPathInheritance();
-        return css::computed::Color::GetCurrentColor();
-      }
-      return ConvertToStyle(color, state);
-    };
-
-    return krys::SwitchOn(
-      value.Value, [](const css::keywords::None &keyword) -> css::computed::SVGPaint { return keyword; },
-      [&](const css::specified::Color &color) -> css::computed::SVGPaint { return toColor(color); },
-      [&](const css::specified::SVGPaint::UrlAndFallback &paint) -> css::computed::SVGPaint
-      {
-        auto url = ConvertToStyle(paint.Location, state);
-        if (!paint.Fallback)
-        {
-          return url;
-        }
-        return krys::SwitchOn(
-          *paint.Fallback, [&](const css::keywords::None &keyword) -> css::computed::SVGPaint
-          { return css::computed::SVGPaint::UrlNone {url, keyword}; },
-          [&](const css::specified::Color &color) -> css::computed::SVGPaint
-          { return css::computed::SVGPaint::UrlColor {url, toColor(color)}; });
-      });
-  }
-
   bool Blending<css::computed::SVGPaint>::Equals(const css::computed::SVGPaint &a,
                                                  const css::computed::SVGPaint &b, const RenderStyle &aStyle,
                                                  const RenderStyle &bStyle) noexcept
@@ -119,5 +87,39 @@ namespace krys::web::style
       return context.Progress ? b : a;
     }
     return style::Blend(a.ColorDisregardingType(), b.ColorDisregardingType(), aStyle, bStyle, context);
+  }
+}
+
+namespace krys::web::css
+{
+  computed::SVGPaint ToComputed<computed::SVGPaint>::operator()(const specified::SVGPaint &value,
+                                                                style::BuilderState &state) noexcept
+  {
+    auto toColor = [&](const specified::Color &color) -> computed::Color
+    {
+      if (color.Keyword() == specified::KeywordColor {ValueId::Currentcolor})
+      {
+        state.Style().SetDisallowsFastPathInheritance();
+        return computed::Color::GetCurrentColor();
+      }
+      return ConvertToComputed<computed::Color>(color, state);
+    };
+
+    return krys::SwitchOn(
+      value.Value, [](const keywords::None &keyword) -> computed::SVGPaint { return keyword; },
+      [&](const specified::Color &color) -> computed::SVGPaint { return toColor(color); },
+      [&](const specified::SVGPaint::UrlAndFallback &paint) -> computed::SVGPaint
+      {
+        auto url = ConvertToComputed<computed::Url>(paint.Location, state);
+        if (!paint.Fallback)
+        {
+          return url;
+        }
+        return krys::SwitchOn(
+          *paint.Fallback, [&](const keywords::None &keyword) -> computed::SVGPaint
+          { return computed::SVGPaint::UrlNone {url, keyword}; },
+          [&](const specified::Color &color) -> computed::SVGPaint
+          { return computed::SVGPaint::UrlColor {url, toColor(color)}; });
+      });
   }
 }

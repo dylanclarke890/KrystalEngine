@@ -170,6 +170,33 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
+  struct ToSpecified<specified::FilterData>
+  {
+    KRYS_NODISCARD specified::FilterData operator()(const computed::FilterValue &,
+                                                    const RenderStyle &) noexcept;
+  };
+
+  template <>
+  struct ToComputed<computed::FilterValue>
+  {
+    KRYS_NODISCARD computed::FilterValue operator()(const specified::FilterData &,
+                                                    const style::BuilderState &) noexcept;
+  };
+
+  template <>
+  struct ToSpecified<specified::Filter>
+  {
+    KRYS_NODISCARD specified::Filter operator()(const computed::Filter &, const RenderStyle &) noexcept;
+  };
+
+  template <>
+  struct ToComputed<computed::Filter>
+  {
+    KRYS_NODISCARD computed::Filter operator()(const specified::Filter &,
+                                               const style::BuilderState &) noexcept;
+  };
+
+  template <>
   struct Serialiser<computed::Filter>
   {
     void operator()(StringBuilder &, const computed::Filter &, const RenderStyle &) noexcept;
@@ -182,40 +209,6 @@ namespace krys::web::style
   /// refers to an SVG filter, which only painting applies.
   KRYS_NODISCARD Maybe<List<krys::FilterFunction>> ToFilterFunctions(const css::computed::Filter &filter,
                                                                      const RenderStyle &style) noexcept;
-
-  template <>
-  struct ToCSS<css::computed::FilterValue>
-  {
-    KRYS_NODISCARD css::specified::FilterData operator()(const css::computed::FilterValue &,
-                                                         const RenderStyle &) noexcept;
-  };
-
-  template <>
-  struct ToStyle<css::specified::FilterData>
-  {
-    KRYS_NODISCARD css::computed::FilterValue operator()(const css::specified::FilterData &,
-                                                         const BuilderState &) noexcept;
-  };
-
-  template <>
-  struct ToCSS<css::computed::Filter>
-  {
-    KRYS_NODISCARD css::specified::Filter operator()(const css::computed::Filter &,
-                                                     const RenderStyle &) noexcept;
-  };
-
-  template <>
-  struct ToStyle<css::specified::Filter>
-  {
-    KRYS_NODISCARD css::computed::Filter operator()(const css::specified::Filter &,
-                                                    const BuilderState &) noexcept;
-  };
-
-  template <>
-  struct SpecifiedConversion<css::computed::Filter>
-  {
-    KRYS_NODISCARD css::computed::Filter operator()(BuilderState &, const css::specified::Filter &) noexcept;
-  };
 
   template <>
   struct Blending<css::computed::Filter>

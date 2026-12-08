@@ -27,18 +27,16 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Speech/Specified/SpeakAs.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::SpeakAs
-    SpecifiedConversion<css::computed::SpeakAs>::operator()(BuilderState &,
-                                                            const css::specified::SpeakAs &value) noexcept
+  computed::SpeakAs ToComputed<computed::SpeakAs>::operator()(const specified::SpeakAs &value) noexcept
   {
-    using css::computed::SpeakAsValue;
+    using computed::SpeakAsValue;
     return krys::SwitchOn(
-      value.Value, [](css::keywords::Normal) -> css::computed::SpeakAs { return css::keywords::Normal {}; },
-      [](const css::specified::SpeakAsKeywords &combination) -> css::computed::SpeakAs
+      value.Value, [](keywords::Normal) -> computed::SpeakAs { return keywords::Normal {}; },
+      [](const specified::SpeakAsKeywords &combination) -> computed::SpeakAs
       {
-        css::computed::SpeakAsValueEnumSet result;
+        computed::SpeakAsValueEnumSet result;
         if (combination.SpellOut)
         {
           result.Value.Add(SpeakAsValue::SpellOut);
@@ -51,8 +49,8 @@ namespace krys::web::style
         {
           result.Value.Add(krys::SwitchOn(
             *combination.Punctuation,
-            [](css::keywords::LiteralPunctuation) { return SpeakAsValue::LiteralPunctuation; },
-            [](css::keywords::NoPunctuation) { return SpeakAsValue::NoPunctuation; }));
+            [](keywords::LiteralPunctuation) { return SpeakAsValue::LiteralPunctuation; },
+            [](keywords::NoPunctuation) { return SpeakAsValue::NoPunctuation; }));
         }
         return krys::move(result);
       });

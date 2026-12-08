@@ -27,25 +27,25 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Text/Specified/TextAutospace.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::TextAutospace SpecifiedConversion<css::computed::TextAutospace>::operator()(
-    BuilderState &, const css::specified::TextAutospace &value) noexcept
+  computed::TextAutospace
+    ToComputed<computed::TextAutospace>::operator()(const specified::TextAutospace &value) noexcept
   {
     return krys::SwitchOn(
       value.Value,
-      [](const css::specified::TextAutospaceKeywords &combination) -> css::computed::TextAutospace
+      [](const specified::TextAutospaceKeywords &combination) -> computed::TextAutospace
       {
         if (combination.IdeographAlpha && combination.IdeographNumeric)
         {
-          return {css::keywords::IdeographAlpha {}, css::keywords::IdeographNumeric {}};
+          return {keywords::IdeographAlpha {}, keywords::IdeographNumeric {}};
         }
         if (combination.IdeographAlpha)
         {
-          return css::keywords::IdeographAlpha {};
+          return keywords::IdeographAlpha {};
         }
-        return css::keywords::IdeographNumeric {};
+        return keywords::IdeographNumeric {};
       },
-      [](auto keyword) -> css::computed::TextAutospace { return keyword; });
+      [](auto keyword) -> computed::TextAutospace { return keyword; });
   }
 }

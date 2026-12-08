@@ -32,15 +32,16 @@
 namespace krys::web::style
 {
   KRYS_NODISCARD css::specified::FilterReference
-    ToCSSFilterReference(const css::computed::FilterReference &reference, const RenderStyle &style) noexcept
+    ToSpecifiedFilterReference(const css::computed::FilterReference &reference,
+                               const RenderStyle &style) noexcept
   {
-    return {.Url = ConvertToCSS(reference.Url, style)};
+    return {.Url = css::ConvertToSpecified<css::specified::Url>(reference.Url, style)};
   }
 
   css::computed::FilterValue CreateFilterValue(const css::specified::FilterReference &filter,
                                                const BuilderState &state) noexcept
   {
-    auto url = ToStyleWithScriptExecutionContext(filter.Url, state.GetDocument());
+    auto url = ToComputedUrl(filter.Url, state.GetDocument());
 
     // FIXME: Unify all the fragment accessing/construction.
     utf8_stringview resolved = url.Resolved.String();

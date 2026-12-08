@@ -29,15 +29,15 @@
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontVariantNumeric.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::FontVariantNumeric SpecifiedConversion<css::computed::FontVariantNumeric>::operator()(
-    BuilderState &, const css::specified::FontVariantNumeric &value) noexcept
+  computed::FontVariantNumeric
+    ToComputed<computed::FontVariantNumeric>::operator()(const specified::FontVariantNumeric &value) noexcept
   {
-    using Computed = css::computed::FontVariantNumeric;
+    using Computed = computed::FontVariantNumeric;
     return krys::SwitchOn(
-      value.Value, [](css::keywords::Normal) -> Computed { return css::keywords::Normal {}; },
-      [](const css::specified::FontVariantNumericKeywords &numeric) -> Computed
+      value.Value, [](keywords::Normal) -> Computed { return keywords::Normal {}; },
+      [](const specified::FontVariantNumericKeywords &numeric) -> Computed
       {
         auto figure = FontVariantNumericFigure::Normal;
         if (numeric.Figure)

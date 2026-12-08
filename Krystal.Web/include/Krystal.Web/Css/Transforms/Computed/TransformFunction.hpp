@@ -39,6 +39,13 @@
 namespace krys::web::css
 {
   template <>
+  struct ToComputed<computed::TransformFunction>
+  {
+    KRYS_NODISCARD computed::TransformFunction operator()(const specified::TransformFunction &,
+                                                          const style::BuilderState &) noexcept;
+  };
+
+  template <>
   struct Serialiser<computed::TransformFunction>
   {
     void operator()(StringBuilder &, const computed::TransformFunction &, const RenderStyle &) noexcept;
@@ -53,13 +60,6 @@ namespace krys::web::css
 
 namespace krys::web::style
 {
-  template <>
-  struct ToStyle<css::specified::TransformFunction>
-  {
-    KRYS_NODISCARD css::computed::TransformFunction operator()(const css::specified::TransformFunction &,
-                                                               const BuilderState &) noexcept;
-  };
-
   /// @brief A `matrix()`, or a `matrix3d()` if it isn't affine.
   template <>
   struct Blending<css::computed::TransformFunction>

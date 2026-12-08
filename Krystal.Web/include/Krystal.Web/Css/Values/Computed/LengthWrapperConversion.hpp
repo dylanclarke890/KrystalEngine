@@ -49,22 +49,22 @@ namespace krys::web::css::computed
   using LengthWrapperSpecified = decltype(detail_length_wrapper::SpecifiedOf(std::declval<const T *>()));
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  template <css::computed::LengthWrapperBaseDerived T>
-  struct SpecifiedConversion<T>
+  template <computed::LengthWrapperBaseDerived T>
+  struct ToComputed<T>
   {
-    KRYS_NODISCARD T operator()(BuilderState &state,
-                                const css::computed::LengthWrapperSpecified<T> &value) noexcept
+    KRYS_NODISCARD T operator()(const computed::LengthWrapperSpecified<T> &value,
+                                const style::BuilderState &state) noexcept
     {
-      using Specified = css::computed::LengthWrapperSpecified<T>;
+      using Specified = computed::LengthWrapperSpecified<T>;
       using SpecifiedNumeric = typename T::Specified::CSS;
       return krys::SwitchOn(
         value, [&](const typename Specified::Raw &raw) -> T
-        { return T {ConvertToStyle(SpecifiedNumeric {raw}, state)}; },
+        { return T {ConvertToComputed(SpecifiedNumeric {raw}, state)}; },
         [&](const typename Specified::Calc &calc) -> T
-        { return T {ConvertToStyle(SpecifiedNumeric {calc}, state)}; },
-        [](css::specified::PrimitiveKeyword auto keyword) -> T { return T {keyword}; });
+        { return T {ConvertToComputed(SpecifiedNumeric {calc}, state)}; },
+        [](specified::PrimitiveKeyword auto keyword) -> T { return T {keyword}; });
     }
   };
 }

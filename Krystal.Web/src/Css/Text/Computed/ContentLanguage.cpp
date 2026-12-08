@@ -28,13 +28,13 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/Specified/StringOrAuto.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::ContentLanguage SpecifiedConversion<css::computed::ContentLanguage>::operator()(
-    BuilderState &, const css::specified::StringOrAuto &value) noexcept
+  computed::ContentLanguage
+    ToComputed<computed::ContentLanguage>::operator()(const specified::StringOrAuto &value) noexcept
   {
     return krys::SwitchOn(
-      value, [](css::keywords::Auto keyword) -> css::computed::ContentLanguage { return keyword; },
-      [](const CSSOMStringAtom &string) -> css::computed::ContentLanguage { return string; });
+      value, [](keywords::Auto keyword) -> computed::ContentLanguage { return keyword; },
+      [](const CSSOMStringAtom &string) -> computed::ContentLanguage { return string; });
   }
 }

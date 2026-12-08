@@ -235,15 +235,17 @@ namespace krys::web::css::computed
   KRYS_NODISCARD bool ContainsCurrentColor(const css::computed::SVGPaint &) noexcept;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::SVGPaint>
+  struct ToComputed<computed::SVGPaint>
   {
-    KRYS_NODISCARD css::computed::SVGPaint operator()(BuilderState &,
-                                                      const css::specified::SVGPaint &) noexcept;
+    KRYS_NODISCARD computed::SVGPaint operator()(const specified::SVGPaint &, style::BuilderState &) noexcept;
   };
+}
 
+namespace krys::web::style
+{
   template <>
   struct Blending<css::computed::SVGPaint>
   {

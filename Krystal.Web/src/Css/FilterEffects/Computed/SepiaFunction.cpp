@@ -34,11 +34,11 @@
 
 namespace krys::web::style
 {
-  KRYS_NODISCARD css::specified::Sepia ToCSSSepia(const krys::FilterFunction &function,
-                                                  const RenderStyle &style) noexcept
+  KRYS_NODISCARD css::specified::Sepia ToSpecifiedSepia(const krys::FilterFunction &function,
+                                                        const RenderStyle &style) noexcept
   {
-    return {css::specified::Sepia::Parameter {
-      ConvertToCSS(css::computed::Number<css::ClosedUnitRangeClampUpper> {function.Amount}, style)}};
+    return {css::specified::Sepia::Parameter {css::ConvertToSpecified(
+      css::computed::Number<css::ClosedUnitRangeClampUpper> {function.Amount}, style)}};
   }
 
   KRYS_NODISCARD css::computed::FilterValue CreateFilterValue(const css::specified::Sepia &filter,
@@ -47,7 +47,7 @@ namespace krys::web::style
     double value;
     if (auto parameter = filter.Value)
     {
-      value = Evaluate<double>(ConvertToStyle(*parameter, state));
+      value = Evaluate<double>(css::ConvertToComputed(*parameter, state));
     }
     else
     {

@@ -29,26 +29,11 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::style
 {
   using namespace css::literals;
-
-  css::computed::BorderImageSlice SpecifiedConversion<css::computed::BorderImageSlice>::operator()(
-    BuilderState &state, const css::specified::BorderImageSlice &slice) noexcept
-  {
-    auto convert =
-      [&](const css::specified::BorderImageSliceValue &edge) -> css::computed::BorderImageSliceValue
-    {
-      return krys::SwitchOn(edge, [&](const auto &numeric) -> css::computed::BorderImageSliceValue
-                            { return ConvertToStyle(numeric, state); });
-    };
-    return css::computed::BorderImageSlice {convert(slice.Values.Top()), convert(slice.Values.Right()),
-                                            convert(slice.Values.Bottom()), convert(slice.Values.Left()),
-                                            slice.Fill};
-  }
 
   inline bool Blending<css::computed::BorderImageSliceValue>::CanBlend(
     const css::computed::BorderImageSliceValue &a, const css::computed::BorderImageSliceValue &b) noexcept
@@ -122,5 +107,22 @@ namespace krys::web::style
       style::Blend(a.Values.Left(), b.Values.Left(), context),
       (!context.Progress || !context.IsDiscrete ? a : b).Fill,
     };
+  }
+}
+
+namespace krys::web::css
+{
+  computed::BorderImageSlice
+    ToComputed<computed::BorderImageSlice>::operator()(const specified::BorderImageSlice &slice,
+                                                       const style::BuilderState &state) noexcept
+  {
+    auto convert = [&](const specified::BorderImageSliceValue &edge) -> computed::BorderImageSliceValue
+    {
+      return krys::SwitchOn(edge, [&](const auto &numeric) -> computed::BorderImageSliceValue
+                            { return ConvertToComputed(numeric, state); });
+    };
+    return computed::BorderImageSlice {convert(slice.Values.Top()), convert(slice.Values.Right()),
+                                       convert(slice.Values.Bottom()), convert(slice.Values.Left()),
+                                       slice.Fill};
   }
 }

@@ -46,13 +46,12 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::LineFitEdge>
+  struct ToComputed<computed::LineFitEdge>
   {
-    KRYS_NODISCARD css::computed::LineFitEdge operator()(BuilderState &,
-                                                         const css::specified::LineFitEdge &) noexcept;
+    KRYS_NODISCARD computed::LineFitEdge operator()(const specified::LineFitEdge &) noexcept;
   };
 }
 

@@ -28,7 +28,6 @@
 #include "Krystal.Web/Css/Transforms/Specified/Rotate.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 
 namespace krys::web::css::computed
 {
@@ -44,33 +43,6 @@ namespace krys::web::css::computed
 namespace krys::web::style
 {
   using namespace css::literals;
-
-  css::computed::Rotate
-    SpecifiedConversion<css::computed::Rotate>::operator()(BuilderState &state,
-                                                           const css::specified::Rotate &value) noexcept
-  {
-    using css::computed::Rotate;
-    using Type = css::computed::TransformFunctionType;
-    auto rotation = [&](css::computed::Number<> x, css::computed::Number<> y, css::computed::Number<> z,
-                        const css::specified::Angle<> &angle, Type type) -> Rotate
-    {
-      return css::computed::TransformFunction(
-        css::computed::RotateFunction {x, y, z, ConvertToStyle(angle, state)}, type);
-    };
-    return krys::SwitchOn(
-      value, [](css::keywords::None keyword) -> Rotate { return keyword; },
-      [&](const css::specified::Angle<> &angle) -> Rotate
-      { return rotation(0_css_number, 0_css_number, 1_css_number, angle, Type::Rotate); },
-      [&](const css::SpaceSeparatedTuple<css::keywords::X, css::specified::Angle<>> &x) -> Rotate
-      { return rotation(1_css_number, 0_css_number, 0_css_number, get<1>(x), Type::RotateX); },
-      [&](const css::SpaceSeparatedTuple<css::keywords::Y, css::specified::Angle<>> &y) -> Rotate
-      { return rotation(0_css_number, 1_css_number, 0_css_number, get<1>(y), Type::RotateY); },
-      [&](const auto &vector) -> Rotate
-      {
-        return rotation(ConvertToStyle(get<0>(vector), state), ConvertToStyle(get<1>(vector), state),
-                        ConvertToStyle(get<2>(vector), state), get<3>(vector), Type::Rotate3D);
-      });
-  }
 
   css::computed::Rotate Blending<css::computed::Rotate>::Blend(const css::computed::Rotate &from,
                                                                const css::computed::Rotate &to,
@@ -116,5 +88,34 @@ namespace krys::web::style
       return function->ToPlatform(size);
     }
     return null;
+  }
+}
+
+namespace krys::web::css
+{
+  computed::Rotate ToComputed<computed::Rotate>::operator()(const specified::Rotate &value,
+                                                            const style::BuilderState &state) noexcept
+  {
+    using computed::Rotate;
+    using Type = computed::TransformFunctionType;
+    auto rotation = [&](computed::Number<> x, computed::Number<> y, computed::Number<> z,
+                        const specified::Angle<> &angle, Type type) -> Rotate
+    {
+      return computed::TransformFunction(computed::RotateFunction {x, y, z, ConvertToComputed(angle, state)},
+                                         type);
+    };
+    return krys::SwitchOn(
+      value, [](keywords::None keyword) -> Rotate { return keyword; },
+      [&](const specified::Angle<> &angle) -> Rotate
+      { return rotation(0_css_number, 0_css_number, 1_css_number, angle, Type::Rotate); },
+      [&](const SpaceSeparatedTuple<keywords::X, specified::Angle<>> &x) -> Rotate
+      { return rotation(1_css_number, 0_css_number, 0_css_number, get<1>(x), Type::RotateX); },
+      [&](const SpaceSeparatedTuple<keywords::Y, specified::Angle<>> &y) -> Rotate
+      { return rotation(0_css_number, 1_css_number, 0_css_number, get<1>(y), Type::RotateY); },
+      [&](const auto &vector) -> Rotate
+      {
+        return rotation(ConvertToComputed(get<0>(vector), state), ConvertToComputed(get<1>(vector), state),
+                        ConvertToComputed(get<2>(vector), state), get<3>(vector), Type::Rotate3D);
+      });
   }
 }

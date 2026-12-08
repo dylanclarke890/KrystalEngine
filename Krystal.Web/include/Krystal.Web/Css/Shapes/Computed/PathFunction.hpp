@@ -79,6 +79,19 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
+  struct ToComputed<computed::Path>
+  {
+    KRYS_NODISCARD computed::Path operator()(const specified::Path &, const style::BuilderState &,
+                                             Maybe<float> zoom = 1.0f) noexcept;
+  };
+
+  template <>
+  struct ToComputed<computed::Path::PathData>
+  {
+    KRYS_NODISCARD computed::Path::PathData operator()(const specified::Path::PathData &) noexcept;
+  };
+
+  template <>
   struct Serialiser<computed::Path>
   {
     void operator()(StringBuilder &, const computed::Path &, const RenderStyle &,
@@ -98,20 +111,6 @@ namespace krys::web::style
   struct WindRuleComputation<css::computed::Path>
   {
     KRYS_NODISCARD WindRule operator()(const css::computed::Path &) noexcept;
-  };
-
-  template <>
-  struct ToStyle<css::specified::Path>
-  {
-    KRYS_NODISCARD css::computed::Path operator()(const css::specified::Path &, const BuilderState &,
-                                                  Maybe<float> zoom = 1.0f) noexcept;
-  };
-
-  template <>
-  struct ToStyle<css::specified::Path::PathData>
-  {
-    KRYS_NODISCARD css::computed::Path::PathData operator()(const css::specified::Path::PathData &,
-                                                            const BuilderState &) noexcept;
   };
 
   template <>

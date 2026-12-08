@@ -27,14 +27,15 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Text/Specified/TextSpacing.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthWrapperConversion.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::LetterSpacing SpecifiedConversion<css::computed::LetterSpacing>::operator()(
-    BuilderState &state, const css::specified::TextSpacing &value) noexcept
+  computed::LetterSpacing
+    ToComputed<computed::LetterSpacing>::operator()(const specified::TextSpacing &value,
+                                                    const style::BuilderState &state) noexcept
   {
-    auto conversionData = [&]() -> css::ToLengthConversionData
+    auto conversionData = [&]() -> ToLengthConversionData
     {
       const auto &data = state.CssToLengthConversionData();
       if (state.UseSVGZoomRulesForLength())
@@ -46,15 +47,15 @@ namespace krys::web::style
       {
         return data;
       }
-      return data.CopyWithAdjustedZoom(zoom, css::computed::LetterSpacing::Fixed::Range.ZoomOptions);
+      return data.CopyWithAdjustedZoom(zoom, computed::LetterSpacing::Fixed::Range.ZoomOptions);
     }();
 
     return krys::SwitchOn(
-      value, [](css::keywords::Normal keyword) -> css::computed::LetterSpacing { return keyword; },
-      [&](const auto &length) -> css::computed::LetterSpacing
+      value, [](keywords::Normal keyword) -> computed::LetterSpacing { return keyword; },
+      [&](const auto &length) -> computed::LetterSpacing
       {
-        return css::computed::LetterSpacing {
-          ConvertToStyle(css::specified::LengthPercentage<css::AllUnzoomed> {length}, conversionData)};
+        return computed::LetterSpacing {
+          ConvertToComputed(specified::LengthPercentage<AllUnzoomed> {length}, conversionData)};
       });
   }
 }

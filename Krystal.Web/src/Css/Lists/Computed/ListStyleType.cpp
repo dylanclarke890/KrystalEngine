@@ -55,15 +55,15 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::ListStyleType SpecifiedConversion<css::computed::ListStyleType>::operator()(
-    BuilderState &, const css::specified::ListStyleType &value) noexcept
+  computed::ListStyleType
+    ToComputed<computed::ListStyleType>::operator()(const specified::ListStyleType &value) noexcept
   {
-    using Computed = css::computed::ListStyleType;
+    using Computed = computed::ListStyleType;
     return krys::SwitchOn(
-      value.Value, [](css::keywords::None) -> Computed { return css::keywords::None {}; },
-      [](const css::CustomIdentifier &name) -> Computed { return css::computed::CounterStyle {name}; },
+      value.Value, [](keywords::None) -> Computed { return keywords::None {}; },
+      [](const CustomIdentifier &name) -> Computed { return computed::CounterStyle {name}; },
       [](const CSSOMStringAtom &string) -> Computed { return CSSOMStringAtom {string}; });
   }
 }

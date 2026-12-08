@@ -89,19 +89,15 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
+  struct ToComputed<computed::GridTemplateAreas>
+  {
+    KRYS_NODISCARD computed::GridTemplateAreas operator()(const specified::GridTemplateAreas &) noexcept;
+  };
+
+  template <>
   struct Serialiser<computed::GridTemplateAreas>
   {
     void operator()(StringBuilder &, const computed::GridTemplateAreas &) noexcept;
-  };
-}
-
-namespace krys::web::style
-{
-  template <>
-  struct SpecifiedConversion<css::computed::GridTemplateAreas>
-  {
-    KRYS_NODISCARD css::computed::GridTemplateAreas
-      operator()(BuilderState &, const css::specified::GridTemplateAreas &) noexcept;
   };
 }
 

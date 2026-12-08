@@ -44,8 +44,7 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  // NOTE: There is no style::HexColor type. Style conversion of css::specified::HexColor yields a
-  // css::computed::ResolvedColor.
-  KRYS_NODISCARD css::computed::Color ToStyleColor(const css::specified::HexColor &unresolved,
-                                                   ColorResolutionState &state) noexcept;
+  // NOTE: There is no computed::HexColor. It computes to a computed::Color.
+  KRYS_NODISCARD css::computed::Color ToComputedColor(const css::specified::HexColor &unresolved,
+                                                      ColorResolutionState &state) noexcept;
 }

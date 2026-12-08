@@ -538,6 +538,6 @@ namespace krys::web::css::parse_property
     // A builder state can't live on the stack.
     auto builderState =
       CreateUnique<style::BuilderState>(style, style::BuilderContext {.Document = ShareRefPtr(&document)});
-    return style::ConvertToStyle(*filter, *builderState);
+    return ConvertToComputed<css::computed::Filter>(*filter, *builderState);
   }
 }

@@ -28,13 +28,13 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontPalette.hpp"
-#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Internals/ValueOrKeywordConversion.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::FontPalette SpecifiedConversion<css::computed::FontPalette>::operator()(
-    BuilderState &, const css::specified::FontPalette &value) noexcept
+  computed::FontPalette
+    ToComputed<computed::FontPalette>::operator()(const specified::FontPalette &value) noexcept
   {
-    return krys::SwitchOn(value, [](auto alternative) -> css::computed::FontPalette { return alternative; });
+    return krys::SwitchOn(value, [](auto alternative) -> computed::FontPalette { return alternative; });
   }
 }

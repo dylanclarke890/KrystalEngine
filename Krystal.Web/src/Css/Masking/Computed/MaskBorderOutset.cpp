@@ -29,25 +29,11 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::style
 {
   using namespace css::literals;
-
-  css::computed::MaskBorderOutset SpecifiedConversion<css::computed::MaskBorderOutset>::operator()(
-    BuilderState &state, const css::specified::BorderImageOutset &outset) noexcept
-  {
-    auto convert =
-      [&](const css::specified::BorderImageOutsetValue &edge) -> css::computed::MaskBorderOutsetValue
-    {
-      return krys::SwitchOn(edge, [&](const auto &numeric) -> css::computed::MaskBorderOutsetValue
-                            { return ConvertToStyle(numeric, state); });
-    };
-    return css::computed::MaskBorderOutset {convert(outset.Values.Top()), convert(outset.Values.Right()),
-                                            convert(outset.Values.Bottom()), convert(outset.Values.Left())};
-  }
 
   inline bool Blending<css::computed::MaskBorderOutsetValue>::CanBlend(
     const css::computed::MaskBorderOutsetValue &a, const css::computed::MaskBorderOutsetValue &b) noexcept
@@ -123,5 +109,21 @@ namespace krys::web::style
       style::Blend(a.Values.Bottom(), b.Values.Bottom(), context),
       style::Blend(a.Values.Left(), b.Values.Left(), context),
     };
+  }
+}
+
+namespace krys::web::css
+{
+  computed::MaskBorderOutset
+    ToComputed<computed::MaskBorderOutset>::operator()(const specified::BorderImageOutset &outset,
+                                                       const style::BuilderState &state) noexcept
+  {
+    auto convert = [&](const specified::BorderImageOutsetValue &edge) -> computed::MaskBorderOutsetValue
+    {
+      return krys::SwitchOn(edge, [&](const auto &numeric) -> computed::MaskBorderOutsetValue
+                            { return ConvertToComputed(numeric, state); });
+    };
+    return computed::MaskBorderOutset {convert(outset.Values.Top()), convert(outset.Values.Right()),
+                                       convert(outset.Values.Bottom()), convert(outset.Values.Left())};
   }
 }

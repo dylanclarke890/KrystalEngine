@@ -62,8 +62,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::Circle, css::computed::Circle)
-
   KRYS_NODISCARD PointF ResolvePosition(const css::computed::Circle &value, SizeF boxSize) noexcept;
   KRYS_NODISCARD float ResolveRadius(const css::computed::Circle &value, SizeF boxSize,
                                      PointF center) noexcept;

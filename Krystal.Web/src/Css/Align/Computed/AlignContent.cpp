@@ -27,7 +27,7 @@
 
 #include "Krystal.Web/Css/Align/Computed/AlignmentConversion.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 
 namespace krys::web::css::computed
 {
@@ -70,11 +70,11 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::AlignContent SpecifiedConversion<css::computed::AlignContent>::operator()(
-    BuilderState &, const css::specified::AlignContent &value) noexcept
+  computed::AlignContent
+    ToComputed<computed::AlignContent>::operator()(const specified::AlignContent &value) noexcept
   {
-    return ComputedAlignment<css::computed::AlignContent>(value);
+    return style::ComputedAlignment<computed::AlignContent>(value);
   }
 }

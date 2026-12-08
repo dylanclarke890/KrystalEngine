@@ -161,16 +161,18 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  css::computed::Color ToStyleColor(const css::specified::ColorMix &unresolved,
-                                    ColorResolutionState &state) noexcept
+  css::computed::Color ToComputedColor(const css::specified::ColorMix &unresolved,
+                                       ColorResolutionState &state) noexcept
   {
     ColorResolutionStateNester nester {state};
 
-    auto component1Color = ToStyleColor(unresolved.MixComponents1.Color, state);
-    auto component2Color = ToStyleColor(unresolved.MixComponents2.Color, state);
+    auto component1Color = ToComputedColor(unresolved.MixComponents1.Color, state);
+    auto component2Color = ToComputedColor(unresolved.MixComponents2.Color, state);
 
-    auto percentage1 = ConvertToStyle(unresolved.MixComponents1.Percentage, state.ConversionData);
-    auto percentage2 = ConvertToStyle(unresolved.MixComponents2.Percentage, state.ConversionData);
+    auto percentage1 = css::ConvertToComputed<Maybe<css::computed::ColorMix::Component::PercentageType>>(
+      unresolved.MixComponents1.Percentage, state.ConversionData);
+    auto percentage2 = css::ConvertToComputed<Maybe<css::computed::ColorMix::Component::PercentageType>>(
+      unresolved.MixComponents2.Percentage, state.ConversionData);
 
     if (!component1Color.IsResolvedColor() || !component2Color.IsResolvedColor())
     {

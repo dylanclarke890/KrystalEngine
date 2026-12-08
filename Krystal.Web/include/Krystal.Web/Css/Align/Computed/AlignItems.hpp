@@ -324,13 +324,12 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::AlignItems>
+  struct ToComputed<computed::AlignItems>
   {
-    KRYS_NODISCARD css::computed::AlignItems operator()(BuilderState &,
-                                                        const css::specified::AlignItems &) noexcept;
+    KRYS_NODISCARD computed::AlignItems operator()(const specified::AlignItems &) noexcept;
   };
 }
 

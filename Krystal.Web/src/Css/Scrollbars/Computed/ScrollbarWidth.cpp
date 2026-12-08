@@ -29,19 +29,18 @@
 #include "Krystal.Web/Css/Properties/KeywordValues.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedKeyword.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::ScrollbarWidth SpecifiedConversion<css::computed::ScrollbarWidth>::operator()(
-    BuilderState &state, const css::specified::ScrollbarWidthKeyword &value) noexcept
+  computed::ScrollbarWidth
+    ToComputed<computed::ScrollbarWidth>::operator()(const specified::ScrollbarWidthKeyword &value,
+                                                     style::BuilderState &state) noexcept
   {
-    switch (css::SpecifiedKeyword(value))
+    switch (SpecifiedKeyword(value))
     {
-      case css::ValueId::Auto: return css::computed::ScrollbarWidth::Auto;
-      case css::ValueId::Thin: return css::computed::ScrollbarWidth::Thin;
-      case css::ValueId::None: return css::computed::ScrollbarWidth::None;
-      default:
-        state.SetCurrentPropertyInvalidAtComputedValueTime();
-        return css::computed::ScrollbarWidth::Auto;
+      case ValueId::Auto: return computed::ScrollbarWidth::Auto;
+      case ValueId::Thin: return computed::ScrollbarWidth::Thin;
+      case ValueId::None: return computed::ScrollbarWidth::None;
+      default:            state.SetCurrentPropertyInvalidAtComputedValueTime(); return computed::ScrollbarWidth::Auto;
     }
   }
 }

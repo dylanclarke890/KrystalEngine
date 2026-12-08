@@ -39,29 +39,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::style
 {
-  css::computed::OffsetRotate SpecifiedConversion<css::computed::OffsetRotate>::operator()(
-    BuilderState &state, const css::specified::OffsetRotate &rotate) noexcept
-  {
-    auto angleInDegrees = 0.0f;
-    if (rotate.Angle)
-    {
-      angleInDegrees = static_cast<float>(ConvertToStyle(*rotate.Angle, state).Value);
-    }
-
-    Maybe<css::keywords::Auto> autoKeyword;
-    if (rotate.Modifier)
-    {
-      autoKeyword = css::keywords::Auto {};
-      // `reverse` is `auto 180deg`.
-      if (HoldsAlternative<css::keywords::Reverse>(*rotate.Modifier))
-      {
-        angleInDegrees += 180.0f;
-      }
-    }
-
-    return css::computed::OffsetRotate {autoKeyword, css::computed::OffsetRotate::Angle {angleInDegrees}};
-  }
-
   bool Blending<css::computed::OffsetRotate>::CanBlend(const css::computed::OffsetRotate &from,
                                                        const css::computed::OffsetRotate &to) noexcept
   {
@@ -82,5 +59,32 @@ namespace krys::web::style
     krys_debug_assert(CanBlend(from, to));
     return css::computed::OffsetRotate {from.AutoKeyword(),
                                         krys::web::style::Blend(from.GetAngle(), to.GetAngle(), context)};
+  }
+}
+
+namespace krys::web::css
+{
+  computed::OffsetRotate
+    ToComputed<computed::OffsetRotate>::operator()(const specified::OffsetRotate &rotate,
+                                                   const style::BuilderState &state) noexcept
+  {
+    auto angleInDegrees = 0.0f;
+    if (rotate.Angle)
+    {
+      angleInDegrees = static_cast<float>(ConvertToComputed(*rotate.Angle, state).Value);
+    }
+
+    Maybe<keywords::Auto> autoKeyword;
+    if (rotate.Modifier)
+    {
+      autoKeyword = keywords::Auto {};
+      // `reverse` is `auto 180deg`.
+      if (HoldsAlternative<keywords::Reverse>(*rotate.Modifier))
+      {
+        angleInDegrees += 180.0f;
+      }
+    }
+
+    return computed::OffsetRotate {autoKeyword, computed::OffsetRotate::Angle {angleInDegrees}};
   }
 }

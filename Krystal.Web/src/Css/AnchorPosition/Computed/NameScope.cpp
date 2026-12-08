@@ -27,17 +27,17 @@
 #include "Krystal.Web/Css/AnchorPosition/Specified/NameScope.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  NameScope SpecifiedConversion<NameScope>::operator()(BuilderState &state,
-                                                       const css::specified::NameScope &value) noexcept
+  style::NameScope ToComputed<style::NameScope>::operator()(const specified::NameScope &value,
+                                                            const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value.Value, [](css::keywords::None) -> NameScope { return css::keywords::None {}; },
-      [&](css::keywords::All) -> NameScope { return {css::keywords::All {}, state.StyleScopeOrdinal()}; },
-      [&](const css::CommaSeparatedList<css::CustomIdentifier> &names) -> NameScope
+      value.Value, [](keywords::None) -> style::NameScope { return keywords::None {}; },
+      [&](keywords::All) -> style::NameScope { return {keywords::All {}, state.StyleScopeOrdinal()}; },
+      [&](const CommaSeparatedList<CustomIdentifier> &names) -> style::NameScope
       {
-        css::CommaSeparatedListHashSet<css::CustomIdentifier> set;
+        CommaSeparatedListHashSet<CustomIdentifier> set;
         for (const auto &name : names)
         {
           set.Value.insert(name);

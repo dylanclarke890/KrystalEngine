@@ -1,15 +1,15 @@
-﻿#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
+﻿#include "Krystal.Web/Css/Values/Internals/Conversions.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Sizing/Computed/PreferredSize.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthWrapperConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthWrapperConversionWithoutElement.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/Ratio.hpp"
+#include "Krystal.Web/Css/Values/Internals/KeywordConversion.hpp"
 #include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
 
 namespace krys::web::style::tests
 {
@@ -34,7 +34,46 @@ namespace krys::web::style::tests
   using css::ValueId;
   using namespace css::literals;
 
-  TEST_CASE_METHOD(BuilderFixture, "SpecifiedConversion: keywords", "[Style][SpecifiedConversion]")
+  TEST_CASE("Css conversions: member by member", "[Css][Conversions]")
+  {
+    using css::ConvertToComputed;
+    using SpecifiedNumber = css::specified::Number<>;
+    using ComputedNumber = css::computed::Number<>;
+    constexpr css::NoConversionDataRequiredTag context {};
+
+    auto size = ConvertToComputed<css::SpaceSeparatedSize<ComputedNumber>>(
+      css::SpaceSeparatedSize<SpecifiedNumber> {SpecifiedNumber {1}, SpecifiedNumber {2}}, context);
+    CHECK(size.Width() == ComputedNumber {1});
+    CHECK(size.Height() == ComputedNumber {2});
+
+    CHECK(ConvertToComputed<Maybe<ComputedNumber>>(Maybe<SpecifiedNumber> {SpecifiedNumber {3}}, context)
+          == ComputedNumber {3});
+    CHECK_FALSE(ConvertToComputed<Maybe<ComputedNumber>>(Maybe<SpecifiedNumber> {}, context));
+
+    // Alternatives convert to the ones in the same place.
+    using Specified = Variant<SpecifiedNumber, css::keywords::Auto>;
+    using Computed = Variant<ComputedNumber, css::keywords::Auto>;
+    CHECK(ConvertToComputed<Computed>(Specified {css::keywords::Auto {}}, context)
+          == Computed {css::keywords::Auto {}});
+    CHECK(ConvertToComputed<Computed>(Specified {SpecifiedNumber {4}}, context)
+          == Computed {ComputedNumber {4}});
+
+    css::CommaSeparatedList<SpecifiedNumber> specifiedList {SpecifiedNumber {1}, SpecifiedNumber {2}};
+    auto list = ConvertToComputed<css::CommaSeparatedList<ComputedNumber>>(specifiedList, context);
+    REQUIRE(list.size() == 2);
+    CHECK(list[1] == ComputedNumber {2});
+
+    // Types that are the same either way don't convert.
+    CHECK(ConvertToComputed<css::keywords::Auto>(css::keywords::Auto {}, context) == css::keywords::Auto {});
+
+    // And back.
+    auto style = RenderStyle::Create();
+    auto specified = css::ConvertToSpecified<css::SpaceSeparatedSize<SpecifiedNumber>>(size, style);
+    CHECK(specified.Width() == SpecifiedNumber {1});
+    CHECK(specified.Height() == SpecifiedNumber {2});
+  }
+
+  TEST_CASE_METHOD(BuilderFixture, "Css conversions: keywords", "[Css][Conversions]")
   {
     SECTION("Enums convert from their keyword")
     {
@@ -54,7 +93,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(BuilderFixture, "SpecifiedConversion: numbers", "[Style][SpecifiedConversion]")
+  TEST_CASE_METHOD(BuilderFixture, "Css conversions: numbers", "[Css][Conversions]")
   {
     SECTION("Integers")
     {
@@ -87,7 +126,8 @@ namespace krys::web::style::tests
 
     SECTION("Times")
     {
-      CHECK(ConvertSpecified<css::computed::Time<>>(*State, css::specified::Time<> {css::TimeUnit::Ms, 500.0})
+      CHECK(css::ConvertToComputed<css::computed::Time<>>(css::specified::Time<> {css::TimeUnit::Ms, 500.0},
+                                                          *State)
               .Value
             == 0.5);
     }
@@ -101,7 +141,7 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(BuilderFixture, "SpecifiedConversion: length wrappers", "[Style][SpecifiedConversion]")
+  TEST_CASE_METHOD(BuilderFixture, "Css conversions: length wrappers", "[Css][Conversions]")
   {
     using css::computed::PreferredSize;
 
@@ -132,7 +172,7 @@ namespace krys::web::style::tests
       using LengthPercentage = css::specified::LengthPercentage<>;
       auto convertRaw = [](css::LengthPercentageUnit unit, double value)
       {
-        return ConvertToStyleWithoutElement<ConversionTestSize>(
+        return ConvertToComputedWithoutElement<ConversionTestSize>(
           LengthPercentage {LengthPercentage::Raw {unit, value}});
       };
       auto px = convertRaw(css::LengthPercentageUnit::Px, 10);

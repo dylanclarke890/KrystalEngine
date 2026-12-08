@@ -513,7 +513,7 @@ namespace krys::web::css::parse_property
       return null;
     }
 
-    return style::ConvertSpecified<css::computed::Transform>(*dummyState, *parsedValue);
+    return ConvertToComputed<css::computed::Transform>(*parsedValue, *dummyState);
   }
 
   bool ConsumeTransformOriginShorthand(TokenRange &tokens, PropertyParserState &state,

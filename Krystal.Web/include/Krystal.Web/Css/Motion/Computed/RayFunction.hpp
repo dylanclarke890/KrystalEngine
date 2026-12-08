@@ -82,9 +82,4 @@ namespace krys::web::css
   };
 }
 
-namespace krys::web::style
-{
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::Ray, css::computed::Ray)
-}
-
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::Ray, 4)

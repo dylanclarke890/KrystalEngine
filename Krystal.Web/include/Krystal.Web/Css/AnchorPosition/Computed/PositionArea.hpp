@@ -128,19 +128,16 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
+  struct ToComputed<computed::PositionArea>
+  {
+    KRYS_NODISCARD computed::PositionArea operator()(const specified::PositionArea &,
+                                                     const style::BuilderState &) noexcept;
+  };
+
+  template <>
   struct Serialiser<computed::PositionAreaValue>
   {
     void operator()(StringBuilder &, const computed::PositionAreaValue &) noexcept;
-  };
-}
-
-namespace krys::web::style
-{
-  template <>
-  struct SpecifiedConversion<css::computed::PositionArea>
-  {
-    KRYS_NODISCARD css::computed::PositionArea operator()(BuilderState &,
-                                                          const css::specified::PositionArea &) noexcept;
   };
 }
 

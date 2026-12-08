@@ -39,6 +39,16 @@ namespace krys::web::css::specified
   struct NameScope;
 }
 
+namespace krys::web::css
+{
+  template <>
+  struct ToComputed<style::NameScope>
+  {
+    KRYS_NODISCARD style::NameScope operator()(const specified::NameScope &,
+                                               const style::BuilderState &) noexcept;
+  };
+}
+
 namespace krys::web::style
 {
   // <name-scope> = none | all | <dashed-ident>#
@@ -103,12 +113,6 @@ namespace krys::web::style
              // Names.isEmpty() is false.
              && (Names.empty() || std::ranges::equal(Names, other.Names));
     }
-  };
-
-  template <>
-  struct SpecifiedConversion<NameScope>
-  {
-    KRYS_NODISCARD NameScope operator()(BuilderState &, const css::specified::NameScope &) noexcept;
   };
 }
 

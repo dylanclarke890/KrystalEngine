@@ -25,18 +25,12 @@
 #include "Krystal.Web/Css/ScrollSnap/Computed/ScrollMargin.hpp"
 
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 
 namespace krys::web::style
 {
-  css::computed::ScrollMarginEdge SpecifiedConversion<css::computed::ScrollMarginEdge>::operator()(
-    BuilderState &state, const css::specified::PrimitiveLength<> &value) noexcept
-  {
-    return css::computed::ScrollMarginEdge {ConvertSpecified<css::computed::Length<>>(state, value)};
-  }
-
   LayoutUnit Evaluation<css::computed::ScrollMarginEdge, LayoutUnit>::operator()(
     const css::computed::ScrollMarginEdge &edge, LayoutUnit, ZoomNeeded token) noexcept
   {
@@ -71,5 +65,15 @@ namespace krys::web::style
       Evaluate<LayoutUnit>(margin.Bottom(), rect.Height(), ZoomNeeded {}),
       Evaluate<LayoutUnit>(margin.Left(), rect.Width(), ZoomNeeded {}),
     };
+  }
+}
+
+namespace krys::web::css
+{
+  computed::ScrollMarginEdge
+    ToComputed<computed::ScrollMarginEdge>::operator()(const specified::PrimitiveLength<> &value,
+                                                       const style::BuilderState &state) noexcept
+  {
+    return computed::ScrollMarginEdge {ConvertToComputed<computed::Length<>>(value, state)};
   }
 }

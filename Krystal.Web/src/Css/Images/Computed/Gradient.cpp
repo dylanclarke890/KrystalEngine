@@ -42,10 +42,13 @@ namespace krys::web::style
   // MARK: - IsRepeatingGradient
   template <css::ValueId>
   constexpr bool IsRepeatingGradient = false;
+
   template <>
   constexpr bool IsRepeatingGradient<css::ValueId::RepeatingLinearGradient> = true;
+
   template <>
   constexpr bool IsRepeatingGradient<css::ValueId::RepeatingRadialGradient> = true;
+
   template <>
   constexpr bool IsRepeatingGradient<css::ValueId::RepeatingConicGradient> = true;
 
@@ -55,45 +58,7 @@ namespace krys::web::style
     return IsRepeatingGradient<Name>;
   }
 
-  // MARK: - Conversion: Style -> CSS
-  template <typename CSSStop, typename StyleStop>
-  KRYS_NODISCARD static CSSStop ToCSSColorStop(const StyleStop &stop, const RenderStyle &style) noexcept
-  {
-    return CSSStop {ConvertToCSS(stop.Color, style), ConvertToCSS(stop.Position, style)};
-  }
-
-  css::specified::GradientAngularColorStop ToCSS<css::computed::GradientAngularColorStop>::operator()(
-    const css::computed::GradientAngularColorStop &stop, const RenderStyle &style) noexcept
-  {
-    return ToCSSColorStop<css::specified::GradientAngularColorStop>(stop, style);
-  }
-
-  css::specified::GradientLinearColorStop ToCSS<css::computed::GradientLinearColorStop>::operator()(
-    const css::computed::GradientLinearColorStop &stop, const RenderStyle &style) noexcept
-  {
-    return ToCSSColorStop<css::specified::GradientLinearColorStop>(stop, style);
-  }
-
   // MARK: - Conversion: CSS -> Style
-  template <typename T>
-  decltype(auto) ToStyleColorStop(const T &stop, const BuilderState &state) noexcept
-  {
-    return css::computed::GradientColorStop {ConvertToStyle(stop.Color, state),
-                                             ConvertToStyle(stop.Position, state)};
-  }
-
-  css::computed::GradientAngularColorStop ToStyle<css::specified::GradientAngularColorStop>::operator()(
-    const css::specified::GradientAngularColorStop &stop, const BuilderState &state) noexcept
-  {
-    return ToStyleColorStop(stop, state);
-  }
-
-  css::computed::GradientLinearColorStop ToStyle<css::specified::GradientLinearColorStop>::operator()(
-    const css::specified::GradientLinearColorStop &stop, const BuilderState &state) noexcept
-  {
-    return ToStyleColorStop(stop, state);
-  }
-
   // MARK: - Platform Gradient Resolution
   KRYS_NODISCARD static Colour ResolveColorStopColor(const css::computed::Color &styleColor,
                                                      const RenderStyle &style) noexcept

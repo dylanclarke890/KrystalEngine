@@ -33,8 +33,8 @@
 
 namespace krys::web::style
 {
-  css::computed::Color ToStyleColor(const css::specified::KeywordColor &unresolved,
-                                    ColorResolutionState &state) noexcept
+  css::computed::Color ToComputedColor(const css::specified::KeywordColor &unresolved,
+                                       ColorResolutionState &state) noexcept
   {
     Ref protectedDocument = state.Document;
     switch (unresolved.Value)

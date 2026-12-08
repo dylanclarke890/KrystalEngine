@@ -48,8 +48,7 @@ namespace krys::web::style
   //      CSS:    [.specified = "foo/bar.png", .resolved = null-url]
   //      Style:  [.resolved = "foo/bar.png"]
 
-  css::computed::Url ToStyleWithScriptExecutionContext(const css::specified::Url &url,
-                                                       const Document &context) noexcept
+  css::computed::Url ToComputedUrl(const css::specified::Url &url, const Document &context) noexcept
   {
     if (url.Resolved.IsNull())
     {
@@ -64,9 +63,11 @@ namespace krys::web::style
       .Modifiers = url.Modifiers,
     };
   }
+}
 
-  css::specified::Url ToCSS<css::computed::Url>::operator()(const css::computed::Url &url,
-                                                            const RenderStyle &) noexcept
+namespace krys::web::css
+{
+  specified::Url ToSpecified<specified::Url>::operator()(const computed::Url &url) noexcept
   {
     return {
       .Specified = url.Resolved.String(),
@@ -75,25 +76,15 @@ namespace krys::web::style
     };
   }
 
-  css::computed::Url ToStyle<css::specified::Url>::operator()(const css::specified::Url &url,
-                                                              const BuilderState &state) noexcept
+  computed::Url ToComputed<computed::Url>::operator()(const specified::Url &url,
+                                                      const style::BuilderState &state) noexcept
   {
-    return ToStyleWithScriptExecutionContext(url, state.GetDocument());
+    return style::ToComputedUrl(url, state.GetDocument());
   }
 
-  css::computed::Url
-    SpecifiedConversion<css::computed::Url>::operator()(BuilderState &state,
-                                                        const css::specified::Url &value) noexcept
-  {
-    return ConvertToStyle(value, state);
-  }
-}
-
-namespace krys::web::css
-{
   void Serialiser<computed::Url>::operator()(StringBuilder &builder, const computed::Url &value,
                                              const RenderStyle &style) noexcept
   {
-    Serialise(builder, style::ConvertToCSS(value, style));
+    Serialise(builder, ConvertToSpecified<specified::Url>(value, style));
   }
 }

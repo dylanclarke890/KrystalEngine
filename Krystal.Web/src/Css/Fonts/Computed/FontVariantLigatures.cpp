@@ -29,12 +29,12 @@
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontVariantLigatures.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::FontVariantLigatures SpecifiedConversion<css::computed::FontVariantLigatures>::operator()(
-    BuilderState &, const css::specified::FontVariantLigatures &value) noexcept
+  computed::FontVariantLigatures ToComputed<computed::FontVariantLigatures>::operator()(
+    const specified::FontVariantLigatures &value) noexcept
   {
-    using Computed = css::computed::FontVariantLigatures;
+    using Computed = computed::FontVariantLigatures;
     // Each component's first alternative is `yes`, its second `no`.
     auto platform = [](const auto &component)
     {
@@ -43,7 +43,7 @@ namespace krys::web::style
     };
     return krys::SwitchOn(
       value.Value,
-      [&](const css::specified::FontVariantLigaturesKeywords &ligatures) -> Computed
+      [&](const specified::FontVariantLigaturesKeywords &ligatures) -> Computed
       {
         return Computed::Platform {platform(ligatures.Common), platform(ligatures.Discretionary),
                                    platform(ligatures.Historical), platform(ligatures.Contextual)};

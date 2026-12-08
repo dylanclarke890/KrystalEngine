@@ -34,10 +34,9 @@
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Internals/KeywordConversion.hpp"
 #include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
 
 namespace krys::web::css::computed
 {
@@ -54,67 +53,6 @@ namespace krys::web::css::computed
 namespace krys::web::style
 {
   constexpr auto DefaultMetric = css::computed::FontSizeAdjust::Metric::ExHeight;
-
-  namespace
-  {
-    using FontSizeAdjustMetric = css::computed::FontSizeAdjust::Metric;
-
-    KRYS_NODISCARD FontSizeAdjustMetric
-      ComputedFontSizeAdjustMetric(const Maybe<css::specified::FontSizeAdjustMetric> &metric) noexcept
-    {
-      if (!metric)
-      {
-        return DefaultMetric;
-      }
-      return krys::SwitchOn(
-        *metric, [](css::keywords::ExHeight) { return FontSizeAdjustMetric::ExHeight; },
-        [](css::keywords::CapHeight) { return FontSizeAdjustMetric::CapHeight; },
-        [](css::keywords::ChWidth) { return FontSizeAdjustMetric::ChWidth; },
-        [](css::keywords::IcWidth) { return FontSizeAdjustMetric::IcWidth; },
-        [](css::keywords::IcHeight) { return FontSizeAdjustMetric::IcHeight; });
-    }
-
-    KRYS_NODISCARD Maybe<css::specified::FontSizeAdjustMetric>
-      SpecifiedFontSizeAdjustMetric(FontSizeAdjustMetric metric) noexcept
-    {
-      switch (metric)
-      {
-        case FontSizeAdjustMetric::ExHeight: return null;
-        case FontSizeAdjustMetric::CapHeight:
-          return css::specified::FontSizeAdjustMetric {css::keywords::CapHeight {}};
-        case FontSizeAdjustMetric::ChWidth:
-          return css::specified::FontSizeAdjustMetric {css::keywords::ChWidth {}};
-        case FontSizeAdjustMetric::IcWidth:
-          return css::specified::FontSizeAdjustMetric {css::keywords::IcWidth {}};
-        case FontSizeAdjustMetric::IcHeight:
-          return css::specified::FontSizeAdjustMetric {css::keywords::IcHeight {}};
-      }
-      std::unreachable();
-    }
-  }
-
-  css::computed::FontSizeAdjust SpecifiedConversion<css::computed::FontSizeAdjust>::operator()(
-    BuilderState &state, const css::specified::FontSizeAdjust &value) noexcept
-  {
-    return krys::SwitchOn(
-      value.Value,
-      [](css::keywords::None) -> css::computed::FontSizeAdjust { return css::keywords::None {}; },
-      [&](const css::specified::FontSizeAdjustValue &specified) -> css::computed::FontSizeAdjust
-      {
-        auto metric = ComputedFontSizeAdjustMetric(specified.Metric);
-        return krys::SwitchOn(
-          specified.Value,
-          [&](css::keywords::FromFont) -> css::computed::FontSizeAdjust
-          {
-            // We cannot determine the primary font here, so we defer resolving the
-            // aspect value for from-font to when the primary font is created.
-            // See FontCascade::PrimaryFont().
-            return {metric, css::keywords::FromFont {}};
-          },
-          [&](const css::specified::Number<css::NonNegative, float> &number) -> css::computed::FontSizeAdjust
-          { return {metric, ConvertToStyle(number, state)}; });
-      });
-  }
 
   bool Blending<css::computed::FontSizeAdjust>::CanBlend(const css::computed::FontSizeAdjust &a,
                                                          const css::computed::FontSizeAdjust &b) noexcept
@@ -140,6 +78,63 @@ namespace krys::web::style
 
 namespace krys::web::css
 {
+  namespace
+  {
+    using FontSizeAdjustMetric = computed::FontSizeAdjust::Metric;
+
+    KRYS_NODISCARD FontSizeAdjustMetric
+      ComputedFontSizeAdjustMetric(const Maybe<specified::FontSizeAdjustMetric> &metric) noexcept
+    {
+      if (!metric)
+      {
+        return style::DefaultMetric;
+      }
+      return krys::SwitchOn(
+        *metric, [](keywords::ExHeight) { return FontSizeAdjustMetric::ExHeight; },
+        [](keywords::CapHeight) { return FontSizeAdjustMetric::CapHeight; },
+        [](keywords::ChWidth) { return FontSizeAdjustMetric::ChWidth; },
+        [](keywords::IcWidth) { return FontSizeAdjustMetric::IcWidth; },
+        [](keywords::IcHeight) { return FontSizeAdjustMetric::IcHeight; });
+    }
+
+    KRYS_NODISCARD Maybe<specified::FontSizeAdjustMetric>
+      SpecifiedFontSizeAdjustMetric(FontSizeAdjustMetric metric) noexcept
+    {
+      switch (metric)
+      {
+        case FontSizeAdjustMetric::ExHeight:  return null;
+        case FontSizeAdjustMetric::CapHeight: return specified::FontSizeAdjustMetric {keywords::CapHeight {}};
+        case FontSizeAdjustMetric::ChWidth:   return specified::FontSizeAdjustMetric {keywords::ChWidth {}};
+        case FontSizeAdjustMetric::IcWidth:   return specified::FontSizeAdjustMetric {keywords::IcWidth {}};
+        case FontSizeAdjustMetric::IcHeight:  return specified::FontSizeAdjustMetric {keywords::IcHeight {}};
+      }
+      std::unreachable();
+    }
+  }
+
+  computed::FontSizeAdjust
+    ToComputed<computed::FontSizeAdjust>::operator()(const specified::FontSizeAdjust &value,
+                                                     const style::BuilderState &state) noexcept
+  {
+    return krys::SwitchOn(
+      value.Value, [](keywords::None) -> computed::FontSizeAdjust { return keywords::None {}; },
+      [&](const specified::FontSizeAdjustValue &specified) -> computed::FontSizeAdjust
+      {
+        auto metric = ComputedFontSizeAdjustMetric(specified.Metric);
+        return krys::SwitchOn(
+          specified.Value,
+          [&](keywords::FromFont) -> computed::FontSizeAdjust
+          {
+            // We cannot determine the primary font here, so we defer resolving the
+            // aspect value for from-font to when the primary font is created.
+            // See FontCascade::PrimaryFont().
+            return {metric, keywords::FromFont {}};
+          },
+          [&](const specified::Number<NonNegative, float> &number) -> computed::FontSizeAdjust
+          { return {metric, ConvertToComputed(number, state)}; });
+      });
+  }
+
   void Serialiser<computed::FontSizeAdjust>::operator()(StringBuilder &builder,
                                                         const computed::FontSizeAdjust &value,
                                                         const RenderStyle &style) noexcept

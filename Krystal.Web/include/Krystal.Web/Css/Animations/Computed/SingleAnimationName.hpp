@@ -80,13 +80,13 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::SingleAnimationName>
+  struct ToComputed<computed::SingleAnimationName>
   {
-    KRYS_NODISCARD css::computed::SingleAnimationName
-      operator()(BuilderState &, const css::specified::SingleAnimationName &) noexcept;
+    KRYS_NODISCARD computed::SingleAnimationName operator()(const specified::SingleAnimationName &,
+                                                            const style::BuilderState &) noexcept;
   };
 }
 

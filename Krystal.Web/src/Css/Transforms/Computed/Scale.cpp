@@ -28,7 +28,6 @@
 #include "Krystal.Web/Css/Transforms/Specified/Scale.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
 
 namespace krys::web::css::computed
 {
@@ -44,29 +43,6 @@ namespace krys::web::css::computed
 namespace krys::web::style
 {
   using namespace css::literals;
-
-  css::computed::Scale
-    SpecifiedConversion<css::computed::Scale>::operator()(BuilderState &state,
-                                                          const css::specified::Scale &value) noexcept
-  {
-    using css::computed::Scale;
-    using css::specified::ScaleFactor;
-    auto scaling = [&](const ScaleFactor &x, const ScaleFactor &y, const ScaleFactor *z) -> Scale
-    {
-      using Factor = css::computed::NumberOrPercentageResolvedToNumber<>;
-      return css::computed::TransformFunction(
-        css::computed::ScaleFunction {ConvertToStyle(x, state), ConvertToStyle(y, state),
-                                      z ? ConvertToStyle(*z, state) : Factor {1_css_number}},
-        css::computed::TransformFunctionType::Scale);
-    };
-    return krys::SwitchOn(
-      value, [](css::keywords::None keyword) -> Scale { return keyword; },
-      [&](const ScaleFactor &factor) { return scaling(factor, factor, nullptr); },
-      [&](const css::SpaceSeparatedTuple<ScaleFactor, ScaleFactor> &factors)
-      { return scaling(get<0>(factors), get<1>(factors), nullptr); },
-      [&](const css::SpaceSeparatedTuple<ScaleFactor, ScaleFactor, ScaleFactor> &factors)
-      { return scaling(get<0>(factors), get<1>(factors), &get<2>(factors)); });
-  }
 
   css::computed::Scale Blending<css::computed::Scale>::Blend(const css::computed::Scale &from,
                                                              const css::computed::Scale &to,
@@ -112,5 +88,30 @@ namespace krys::web::style
       return function->ToPlatform(size);
     }
     return null;
+  }
+}
+
+namespace krys::web::css
+{
+  computed::Scale ToComputed<computed::Scale>::operator()(const specified::Scale &value,
+                                                          const style::BuilderState &state) noexcept
+  {
+    using computed::Scale;
+    using specified::ScaleFactor;
+    auto scaling = [&](const ScaleFactor &x, const ScaleFactor &y, const ScaleFactor *z) -> Scale
+    {
+      using Factor = computed::NumberOrPercentageResolvedToNumber<>;
+      return computed::TransformFunction(
+        computed::ScaleFunction {ConvertToComputed(x, state), ConvertToComputed(y, state),
+                                 z ? ConvertToComputed(*z, state) : Factor {1_css_number}},
+        computed::TransformFunctionType::Scale);
+    };
+    return krys::SwitchOn(
+      value, [](keywords::None keyword) -> Scale { return keyword; },
+      [&](const ScaleFactor &factor) { return scaling(factor, factor, nullptr); },
+      [&](const SpaceSeparatedTuple<ScaleFactor, ScaleFactor> &factors)
+      { return scaling(get<0>(factors), get<1>(factors), nullptr); },
+      [&](const SpaceSeparatedTuple<ScaleFactor, ScaleFactor, ScaleFactor> &factors)
+      { return scaling(get<0>(factors), get<1>(factors), &get<2>(factors)); });
   }
 }

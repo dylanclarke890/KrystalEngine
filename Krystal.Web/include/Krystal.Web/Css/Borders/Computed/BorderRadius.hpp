@@ -82,22 +82,18 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct ToStyle<css::specified::BorderRadius>
+  struct ToComputed<computed::BorderRadius>
   {
-    KRYS_NODISCARD css::computed::BorderRadius operator()(const css::specified::BorderRadius &,
-                                                          const BuilderState &) noexcept;
+    KRYS_NODISCARD computed::BorderRadius operator()(const specified::BorderRadius &,
+                                                     const style::BuilderState &) noexcept;
   };
+}
 
-  template <>
-  struct SpecifiedConversion<css::computed::BorderRadiusValue>
-  {
-    KRYS_NODISCARD css::computed::BorderRadiusValue
-      operator()(BuilderState &, const css::specified::BorderRadius::Corner &) noexcept;
-  };
-
+namespace krys::web::style
+{
   template <>
   struct Evaluation<css::computed::BorderRadius, RoundedRect::Radii>
   {

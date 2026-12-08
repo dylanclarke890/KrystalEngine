@@ -124,13 +124,12 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::SpeakAs>
+  struct ToComputed<computed::SpeakAs>
   {
-    KRYS_NODISCARD css::computed::SpeakAs operator()(BuilderState &,
-                                                     const css::specified::SpeakAs &) noexcept;
+    KRYS_NODISCARD computed::SpeakAs operator()(const specified::SpeakAs &) noexcept;
   };
 }
 

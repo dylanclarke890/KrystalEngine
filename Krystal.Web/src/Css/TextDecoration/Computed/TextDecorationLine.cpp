@@ -44,15 +44,15 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::TextDecorationLine SpecifiedConversion<css::computed::TextDecorationLine>::operator()(
-    BuilderState &, const css::specified::TextDecorationLine &value) noexcept
+  computed::TextDecorationLine
+    ToComputed<computed::TextDecorationLine>::operator()(const specified::TextDecorationLine &value) noexcept
   {
-    using Flag = css::computed::TextDecorationLine::Flag;
+    using Flag = computed::TextDecorationLine::Flag;
     return krys::SwitchOn(
       value.Value,
-      [](const css::specified::TextDecorationLineKeywords &combination) -> css::computed::TextDecorationLine
+      [](const specified::TextDecorationLineKeywords &combination) -> computed::TextDecorationLine
       {
         EnumSet<Flag> flags;
         if (combination.Underline)
@@ -73,12 +73,9 @@ namespace krys::web::style
         }
         return flags;
       },
-      [](auto keyword) -> css::computed::TextDecorationLine { return keyword; });
+      [](auto keyword) -> computed::TextDecorationLine { return keyword; });
   }
-}
 
-namespace krys::web::css
-{
   void Serialiser<EnumSet<computed::TextDecorationLine::Flag>>::operator()(
     StringBuilder &builder, const EnumSet<computed::TextDecorationLine::Flag> &value) noexcept
   {

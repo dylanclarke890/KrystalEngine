@@ -28,8 +28,8 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSNumericFactory.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthWrapperConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthWrapperConversionWithoutElement.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 
 namespace krys::web::style
@@ -82,37 +82,11 @@ namespace krys::web::style
   }
 
   template <typename Edge>
-  KRYS_NODISCARD static Edge
-    ConvertSingleAnimationRangeEdge(BuilderState &state,
-                                    const css::specified::SingleAnimationRange &value) noexcept
-  {
-    return *ComputedSingleAnimationRangeEdge<Edge>(
-      value,
-      [&](
-        const css::specified::LengthPercentage<> &offset) -> Maybe<css::computed::SingleAnimationRangeLength>
-      { return css::computed::SingleAnimationRangeLength {ConvertToStyle(offset, state)}; });
-  }
-
-  css::computed::SingleAnimationRangeStart
-    SpecifiedConversion<css::computed::SingleAnimationRangeStart>::operator()(
-      BuilderState &state, const css::specified::SingleAnimationRange &value) noexcept
-  {
-    return ConvertSingleAnimationRangeEdge<css::computed::SingleAnimationRangeStart>(state, value);
-  }
-
-  css::computed::SingleAnimationRangeEnd
-    SpecifiedConversion<css::computed::SingleAnimationRangeEnd>::operator()(
-      BuilderState &state, const css::specified::SingleAnimationRange &value) noexcept
-  {
-    return ConvertSingleAnimationRangeEdge<css::computed::SingleAnimationRangeEnd>(state, value);
-  }
-
-  template <typename Edge>
   Maybe<Edge> ConvertRangeEdgeWithoutElement(const css::specified::SingleAnimationRange &value) noexcept
   {
     return ComputedSingleAnimationRangeEdge<Edge>(
       value, [](const css::specified::LengthPercentage<> &offset)
-      { return ConvertToStyleWithoutElement<css::computed::SingleAnimationRangeLength>(offset); });
+      { return ConvertToComputedWithoutElement<css::computed::SingleAnimationRangeLength>(offset); });
   }
 
   template Maybe<css::computed::SingleAnimationRangeStart>
@@ -176,5 +150,32 @@ namespace krys::web::css::computed
       .Start = {css::keywords::Cover {}, 0_css_percentage},
       .End = {css::keywords::Cover {}, 100_css_percentage},
     };
+  }
+}
+
+namespace krys::web::css
+{
+  template <typename Edge>
+  KRYS_NODISCARD static Edge
+    ConvertSingleAnimationRangeEdge(const style::BuilderState &state,
+                                    const specified::SingleAnimationRange &value) noexcept
+  {
+    return *style::ComputedSingleAnimationRangeEdge<Edge>(
+      value, [&](const specified::LengthPercentage<> &offset) -> Maybe<computed::SingleAnimationRangeLength>
+      { return computed::SingleAnimationRangeLength {ConvertToComputed(offset, state)}; });
+  }
+
+  computed::SingleAnimationRangeStart
+    ToComputed<computed::SingleAnimationRangeStart>::operator()(const specified::SingleAnimationRange &value,
+                                                                const style::BuilderState &state) noexcept
+  {
+    return ConvertSingleAnimationRangeEdge<computed::SingleAnimationRangeStart>(state, value);
+  }
+
+  computed::SingleAnimationRangeEnd
+    ToComputed<computed::SingleAnimationRangeEnd>::operator()(const specified::SingleAnimationRange &value,
+                                                              const style::BuilderState &state) noexcept
+  {
+    return ConvertSingleAnimationRangeEdge<computed::SingleAnimationRangeEnd>(state, value);
   }
 }

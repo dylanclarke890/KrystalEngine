@@ -48,11 +48,7 @@ namespace krys::web::css::specified
                                 const ToLengthConversionData &conversionData) noexcept
   {
     // Evaluated any calc values to their corresponding channel value.
-    auto components =
-      StyleColorParseType<D> {style::ConvertToStyle(std::get<0>(absolute.Components), conversionData),
-                              style::ConvertToStyle(std::get<1>(absolute.Components), conversionData),
-                              style::ConvertToStyle(std::get<2>(absolute.Components), conversionData),
-                              style::ConvertToStyle(std::get<3>(absolute.Components), conversionData)};
+    auto components = ConvertToComputed<StyleColorParseType<D>>(absolute.Components, conversionData);
 
     // Normalize values into their numeric form, forming a validated typed color.
     auto typedColor = ConvertToTypedColor<D>(components, 1.0);
@@ -69,11 +65,8 @@ namespace krys::web::css::specified
     krys_debug_assert(!ComponentsRequireConversionData<D>(absolute.Components));
 
     // Evaluated any calc values to their corresponding channel value.
-    auto components = StyleColorParseType<D> {
-      style::ConvertToStyleNoConversionDataRequired(std::get<0>(absolute.Components)),
-      style::ConvertToStyleNoConversionDataRequired(std::get<1>(absolute.Components)),
-      style::ConvertToStyleNoConversionDataRequired(std::get<2>(absolute.Components)),
-      style::ConvertToStyleNoConversionDataRequired(std::get<3>(absolute.Components))};
+    auto components =
+      ConvertToComputed<StyleColorParseType<D>>(absolute.Components, NoConversionDataRequiredTag {});
 
     // Normalize values into their numeric form, forming a validated typed color.
     auto typedColor = ConvertToTypedColor<D>(components, 1.0);

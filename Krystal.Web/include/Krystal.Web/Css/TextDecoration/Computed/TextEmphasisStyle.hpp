@@ -86,13 +86,13 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::TextEmphasisStyle>
+  struct ToComputed<computed::TextEmphasisStyle>
   {
-    KRYS_NODISCARD css::computed::TextEmphasisStyle
-      operator()(BuilderState &, const css::specified::TextEmphasisStyle &) noexcept;
+    KRYS_NODISCARD computed::TextEmphasisStyle operator()(const specified::TextEmphasisStyle &,
+                                                          const style::BuilderState &) noexcept;
   };
 }
 

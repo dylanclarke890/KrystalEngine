@@ -38,15 +38,6 @@
 
 namespace krys::web::style
 {
-  css::computed::SVGPathData SpecifiedConversion<css::computed::SVGPathData>::operator()(
-    BuilderState &state, const css::specified::SVGPathData &value) noexcept
-  {
-    return krys::SwitchOn(
-      value.Value, [](const css::keywords::None &keyword) -> css::computed::SVGPathData { return keyword; },
-      [&](const css::specified::PathFunction &path) -> css::computed::SVGPathData
-      { return ConvertToStyle(path, state); });
-  }
-
   bool Blending<css::computed::SVGPathData>::CanBlend(const css::computed::SVGPathData &a,
                                                       const css::computed::SVGPathData &b) noexcept
   {
@@ -72,6 +63,16 @@ namespace krys::web::style
 
 namespace krys::web::css
 {
+  computed::SVGPathData
+    ToComputed<computed::SVGPathData>::operator()(const specified::SVGPathData &value,
+                                                  const style::BuilderState &state) noexcept
+  {
+    return krys::SwitchOn(
+      value.Value, [](const keywords::None &keyword) -> computed::SVGPathData { return keyword; },
+      [&](const specified::PathFunction &path) -> computed::SVGPathData
+      { return ConvertToComputed<computed::PathFunction>(path, state); });
+  }
+
   void Serialiser<computed::SVGPathData>::operator()(StringBuilder &builder,
                                                      const computed::SVGPathData &value,
                                                      const RenderStyle &style) noexcept

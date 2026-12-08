@@ -84,15 +84,17 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct SpecifiedConversion<css::computed::ContentLanguage>
+  struct ToComputed<computed::ContentLanguage>
   {
-    KRYS_NODISCARD css::computed::ContentLanguage operator()(BuilderState &,
-                                                             const css::specified::StringOrAuto &) noexcept;
+    KRYS_NODISCARD computed::ContentLanguage operator()(const specified::StringOrAuto &) noexcept;
   };
+}
 
+namespace krys::web::style
+{
   template <>
   struct ToPlatform<css::computed::ContentLanguage>
   {
