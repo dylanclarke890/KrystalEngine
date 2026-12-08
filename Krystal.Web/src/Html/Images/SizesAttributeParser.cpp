@@ -35,43 +35,18 @@
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Internals/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SizesCalcParser.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Units/LengthUnit.hpp"
-#include "Krystal.Web/Css/Values/Units/UnitInfo.hpp"
-#include "Krystal.Web/Css/Values/Units/UnitTraits.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 
 namespace krys::web::html
 {
-  float SizesAttributeParser::ComputeLength(double value, css::LengthUnit unit,
-                                            const Document &document) noexcept
-  {
-    auto *renderer = document.GetRenderView();
-    if (!renderer)
-    {
-      return 0;
-    }
-    auto &style = renderer->Style();
-
-    css::ToLengthConversionData conversionData(style, &style, renderer->ParentStyle(), renderer);
-    // "sizes" is evaluated as it's parsed, before style is resolved, so the font selector may not be
-    // consistent yet. The font-relative units measure the view's fonts without it: its style's font is the
-    // standard family, which needs no font selector.
-    if (unit == css::LengthUnit::Ex || unit == css::LengthUnit::Cap || unit == css::LengthUnit::Ch
-        || unit == css::LengthUnit::Ic)
-    {
-      RefPtr<FontSelector> fontSelector = ShareRefPtr(style.GetFontCascade().GetFontSelector());
-      style.GetFontCascade().Update(nullptr);
-      auto result = ClampTo<float>(style::ComputeNonCalcLengthDouble(value, unit, conversionData));
-      style.GetFontCascade().Update(krys::move(fontSelector));
-      return result;
-    }
-    return ClampTo<float>(style::ComputeNonCalcLengthDouble(value, unit, conversionData));
-  }
-
   SizesAttributeParser::SizesAttributeParser(CSSOMStringView attribute, const Document &document) noexcept
       : _document(CreateWeakPtr(&document))
   {
@@ -90,38 +65,44 @@ namespace krys::web::html
     return EffectiveSizeDefaultValue();
   }
 
-  Maybe<float> SizesAttributeParser::CalculateLengthInPixels(css::TokenRange range) const noexcept
+  Maybe<float> SizesAttributeParser::CalculateLengthInPixels(css::TokenRange range,
+                                                             const css::ParserContext &context) const noexcept
   {
-    const css::Token &startToken = range.Peek();
-    css::TokenType type = startToken.Type();
-    if (type == css::TokenType::Dimension)
+    css::PropertyParserState state {.Context = context};
+    auto length =
+      css::parse_property::ConsumeSpecified<css::specified::Length<css::NonNegative>>(range, state);
+    if (!length || !range.IsAtEnd())
     {
-      auto lengthUnit = css::ToUnit<css::LengthUnit>(css::ParseUnitType(startToken.Unit()));
-      if (!lengthUnit)
-      {
-        return null;
-      }
-      float result = ComputeLength(startToken.NumericValue(), *lengthUnit, *_document);
-      if (result >= 0)
-      {
-        return result;
-      }
+      return null;
     }
-    else if (type == css::TokenType::Function)
-    {
-      css::SizesCalcParser calcParser(range, *_document);
-      if (!calcParser.IsValid())
-      {
-        return null;
-      }
-      return calcParser.Result();
-    }
-    else if (type == css::TokenType::Number && !startToken.NumericValue())
+
+    auto *renderer = _document->GetRenderView();
+    if (!renderer)
     {
       return 0.f;
     }
+    auto &style = renderer->Style();
 
-    return null;
+    css::ToLengthConversionData conversionData(style, &style, renderer->ParentStyle(), renderer);
+    auto compute = [&]
+    {
+      return ClampTo<float>(css::ConvertToComputed(*length, conversionData).UnresolvedValue());
+    };
+
+    auto dependencies = css::CollectComputedStyleDependencies(*length);
+    if (dependencies.Properties.empty() && dependencies.RootProperties.empty())
+    {
+      return compute();
+    }
+
+    // "sizes" is evaluated as it's parsed, before style is resolved, so the font selector may not be
+    // consistent yet. The font-relative units measure the view's fonts without it: its style's font is the
+    // standard family, which needs no font selector.
+    RefPtr<FontSelector> fontSelector = ShareRefPtr(style.GetFontCascade().GetFontSelector());
+    style.GetFontCascade().Update(nullptr);
+    auto result = compute();
+    style.GetFontCascade().Update(krys::move(fontSelector));
+    return result;
   }
 
   bool SizesAttributeParser::MediaConditionMatches(const css::mq::MediaQuery &mediaCondition) const noexcept
@@ -170,7 +151,7 @@ namespace krys::web::html
       // 5c. If the last component value in unparsed size is a valid non-negative <source-size-value>, then
       //     set size to its value and remove the component value from unparsed size. Any CSS function other
       //     than the math functions is invalid. Otherwise, there is a parse error; continue.
-      auto length = CalculateLengthInPixels(lengthTokenStart.RangeUntil(lengthTokenEnd));
+      auto length = CalculateLengthInPixels(lengthTokenStart.RangeUntil(lengthTokenEnd), context);
       if (!length)
       {
         continue;

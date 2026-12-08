@@ -1237,7 +1237,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp
   include/Krystal.Web/Css/Values/Parsing/Quads.hpp
   include/Krystal.Web/Css/Values/Parsing/Ratio.hpp
-  include/Krystal.Web/Css/Values/Parsing/SizesCalcParser.hpp
   include/Krystal.Web/Css/Values/Parsing/String.hpp
   include/Krystal.Web/Css/Values/Parsing/StringDefinitions.hpp
   include/Krystal.Web/Css/Values/Parsing/Specified.hpp
@@ -1917,7 +1916,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/Parsing/Properties/ShorthandParsing.cpp
   src/Css/Values/Parsing/Properties/ShorthandResult.cpp
   src/Css/Values/Parsing/Ratio.cpp
-  src/Css/Values/Parsing/SizesCalcParser.cpp
   src/Css/Values/Parsing/String.cpp
   src/Css/Values/Parsing/Url.cpp
   src/Css/Values/Specified/Calc/CalcType.cpp

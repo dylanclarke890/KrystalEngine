@@ -43,7 +43,6 @@ namespace krys::web
 
 namespace krys::web::css
 {
-  enum class LengthUnit : uint8;
   struct ParserContext;
 }
 
@@ -67,9 +66,6 @@ namespace krys::web::html
 
     KRYS_NODISCARD float Length() const noexcept;
 
-    KRYS_NODISCARD static float ComputeLength(double value, css::LengthUnit unit,
-                                              const Document &document) noexcept;
-
     /// @brief The media conditions whose result depends on the viewport or the user's preferences.
     KRYS_NODISCARD const List<css::mq::MediaQueryResult> &DynamicMediaQueryResults() const noexcept
     {
@@ -81,7 +77,8 @@ namespace krys::web::html
 
     KRYS_NODISCARD float EffectiveSize() const noexcept;
 
-    KRYS_NODISCARD Maybe<float> CalculateLengthInPixels(css::TokenRange range) const noexcept;
+    KRYS_NODISCARD Maybe<float> CalculateLengthInPixels(css::TokenRange range,
+                                                        const css::ParserContext &context) const noexcept;
 
     KRYS_NODISCARD bool MediaConditionMatches(const css::mq::MediaQuery &mediaCondition) const noexcept;
 

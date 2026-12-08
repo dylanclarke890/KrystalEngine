@@ -7067,8 +7067,8 @@ class GeneratePropertyParsing:
                         "TokenRange",
                     ],
                     structs=[
-                        "ShorthandResult",
                         "PropertyParserState",
+                        "ShorthandResult",
                     ],
                 )
 
