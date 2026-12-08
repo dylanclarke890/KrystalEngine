@@ -155,16 +155,12 @@ namespace krys::web::style
 
   inline void ComputedStyleProperties::SetTextSpacingTrim(css::computed::TextSpacingTrim value) noexcept
   {
-    auto description = GetFontDescription();
-    description.SpacingTrim = value.Platform();
-    SetFontDescription(krys::move(description));
+    UpdateFontDescription([&](FontCascadeDescription &font) { font.SpacingTrim = value.Platform(); });
   }
 
   inline void ComputedStyleProperties::SetTextAutospace(css::computed::TextAutospace value) noexcept
   {
-    auto description = GetFontDescription();
-    description.Autospace = ConvertToPlatform(value);
-    SetFontDescription(krys::move(description));
+    UpdateFontDescription([&](FontCascadeDescription &font) { font.Autospace = ConvertToPlatform(value); });
   }
 
   inline void ComputedStyleProperties::SetFontSize(float size) noexcept
@@ -182,10 +178,12 @@ namespace krys::web::style
       size = std::min(MaximumAllowedFontSize, size);
     }
 
-    auto description = GetFontDescription();
-    description.SpecifiedSize = size;
-    description.SetComputedSize(size);
-    SetFontDescription(krys::move(description));
+    UpdateFontDescription(
+      [&](FontCascadeDescription &font)
+      {
+        font.SpecifiedSize = size;
+        font.SetComputedSize(size);
+      });
 
     // Whenever the font size changes, letter-spacing and word-spacing, which are dependent on font-size, must
     // be re-synchronized.
@@ -195,162 +193,129 @@ namespace krys::web::style
 
   inline void ComputedStyleProperties::SetFontSizeAdjust(css::computed::FontSizeAdjust sizeAdjust) noexcept
   {
-    auto description = GetFontDescription();
-    description.SizeAdjust = sizeAdjust.Platform();
-    SetFontDescription(krys::move(description));
+    UpdateFontDescription([&](FontCascadeDescription &font) { font.SizeAdjust = sizeAdjust.Platform(); });
   }
 
   inline void ComputedStyleProperties::SetFontOpticalSizing(web::FontOpticalSizing opticalSizing) noexcept
   {
-    auto description = GetFontDescription();
-    description.OpticalSizing = opticalSizing;
-    SetFontDescription(krys::move(description));
+    UpdateFontDescription([&](FontCascadeDescription &font) { font.OpticalSizing = opticalSizing; });
   }
 
   inline void ComputedStyleProperties::SetFontFamily(css::computed::FontFamilies families) noexcept
   {
-    auto description = GetFontDescription();
-    description.Families = families.TakePlatform();
-    SetFontDescription(krys::move(description));
+    UpdateFontDescription([&](FontCascadeDescription &font) { font.Families = families.TakePlatform(); });
   }
 
   inline void
     ComputedStyleProperties::SetFontFeatureSettings(css::computed::FontFeatureSettings settings) noexcept
   {
-    auto description = GetFontDescription();
-    description.FeatureSettings = settings.TakePlatform();
-    SetFontDescription(krys::move(description));
+    UpdateFontDescription([&](FontCascadeDescription &font)
+                          { font.FeatureSettings = settings.TakePlatform(); });
   }
 
   inline void
     ComputedStyleProperties::SetFontVariationSettings(css::computed::FontVariationSettings settings) noexcept
   {
-    auto description = GetFontDescription();
-    description.VariationSettings = settings.TakePlatform();
-    SetFontDescription(krys::move(description));
+    UpdateFontDescription([&](FontCascadeDescription &font)
+                          { font.VariationSettings = settings.TakePlatform(); });
   }
 
   inline void ComputedStyleProperties::SetFontWeight(css::computed::FontWeight value) noexcept
   {
-    auto description = GetFontDescription();
-    description.Selection.Weight = value.Platform();
-    SetFontDescription(krys::move(description));
+    UpdateFontDescription([&](FontCascadeDescription &font) { font.Selection.Weight = value.Platform(); });
   }
 
   inline void ComputedStyleProperties::SetFontWidth(css::computed::FontWidth value) noexcept
   {
-    auto description = GetFontDescription();
-    description.Selection.Width = value.Platform();
-    SetFontDescription(krys::move(description));
+    UpdateFontDescription([&](FontCascadeDescription &font) { font.Selection.Width = value.Platform(); });
   }
 
   inline void ComputedStyleProperties::SetFontStyle(css::computed::FontStyle style) noexcept
   {
-    auto description = GetFontDescription();
-    description.Selection.Slope = style.PlatformSlope();
-    description.StyleAxis = style.PlatformAxis();
-    SetFontDescription(krys::move(description));
+    UpdateFontDescription(
+      [&](FontCascadeDescription &font)
+      {
+        font.Selection.Slope = style.PlatformSlope();
+        font.StyleAxis = style.PlatformAxis();
+      });
   }
 
   inline void ComputedStyleProperties::SetFontPalette(const css::computed::FontPalette &value) noexcept
   {
-    auto description = GetFontDescription();
-    description.Palette = value.Platform();
-    SetFontDescription(krys::move(description));
+    UpdateFontDescription([&](FontCascadeDescription &font) { font.Palette = value.Platform(); });
   }
 
   inline void ComputedStyleProperties::SetFontKerning(Kerning value) noexcept
   {
-    auto description = GetFontDescription();
-    description.FontKerning = value;
-    SetFontDescription(krys::move(description));
+    UpdateFontDescription([&](FontCascadeDescription &font) { font.FontKerning = value; });
   }
 
   inline void ComputedStyleProperties::SetFontSynthesisSmallCaps(FontSynthesisLonghandValue value) noexcept
   {
-    auto description = GetFontDescription();
-    description.Synthesis.SmallCaps = value;
-    SetFontDescription(krys::move(description));
+    UpdateFontDescription([&](FontCascadeDescription &font) { font.Synthesis.SmallCaps = value; });
   }
 
   inline void ComputedStyleProperties::SetFontSynthesisStyle(FontSynthesisLonghandValue value) noexcept
   {
-    auto description = GetFontDescription();
-    description.Synthesis.Style = value;
-    SetFontDescription(krys::move(description));
+    UpdateFontDescription([&](FontCascadeDescription &font) { font.Synthesis.Style = value; });
   }
 
   inline void ComputedStyleProperties::SetFontSynthesisWeight(FontSynthesisLonghandValue value) noexcept
   {
-    auto description = GetFontDescription();
-    description.Synthesis.Weight = value;
-    SetFontDescription(krys::move(description));
+    UpdateFontDescription([&](FontCascadeDescription &font) { font.Synthesis.Weight = value; });
   }
 
   inline void
     ComputedStyleProperties::SetFontVariantAlternates(css::computed::FontVariantAlternates value) noexcept
   {
-    auto description = GetFontDescription();
-    description.Variants.Alternates = value.TakePlatform();
-    SetFontDescription(krys::move(description));
+    UpdateFontDescription([&](FontCascadeDescription &font)
+                          { font.Variants.Alternates = value.TakePlatform(); });
   }
 
   inline void ComputedStyleProperties::SetFontVariantCaps(web::FontVariantCaps value) noexcept
   {
-    auto description = GetFontDescription();
-    description.Variants.Caps = value;
-    SetFontDescription(krys::move(description));
+    UpdateFontDescription([&](FontCascadeDescription &font) { font.Variants.Caps = value; });
   }
 
   inline void
     ComputedStyleProperties::SetFontVariantEastAsian(css::computed::FontVariantEastAsian value) noexcept
   {
-    auto description = GetFontDescription();
-    description.Variants.SetEastAsian(value.GetPlatform());
-    SetFontDescription(krys::move(description));
+    UpdateFontDescription([&](FontCascadeDescription &font)
+                          { font.Variants.SetEastAsian(value.GetPlatform()); });
   }
 
   inline void ComputedStyleProperties::SetFontVariantEmoji(web::FontVariantEmoji value) noexcept
   {
-    auto description = GetFontDescription();
-    description.Variants.Emoji = value;
-    SetFontDescription(krys::move(description));
+    UpdateFontDescription([&](FontCascadeDescription &font) { font.Variants.Emoji = value; });
   }
 
   inline void
     ComputedStyleProperties::SetFontVariantLigatures(css::computed::FontVariantLigatures value) noexcept
   {
-    auto description = GetFontDescription();
-    description.Variants.SetLigatures(value.GetPlatform());
-    SetFontDescription(krys::move(description));
+    UpdateFontDescription([&](FontCascadeDescription &font)
+                          { font.Variants.SetLigatures(value.GetPlatform()); });
   }
 
   inline void ComputedStyleProperties::SetFontVariantNumeric(css::computed::FontVariantNumeric value) noexcept
   {
-    auto description = GetFontDescription();
-    description.Variants.SetNumeric(value.GetPlatform());
-    SetFontDescription(krys::move(description));
+    UpdateFontDescription([&](FontCascadeDescription &font)
+                          { font.Variants.SetNumeric(value.GetPlatform()); });
   }
 
   inline void ComputedStyleProperties::SetFontVariantPosition(web::FontVariantPosition value) noexcept
   {
-    auto description = GetFontDescription();
-    description.Variants.Position = value;
-    SetFontDescription(krys::move(description));
+    UpdateFontDescription([&](FontCascadeDescription &font) { font.Variants.Position = value; });
   }
 
   inline void ComputedStyleProperties::SetLocale(css::computed::ContentLanguage value) noexcept
   {
-    auto description = GetFontDescription();
-    description.Locale = FontLocale {value.TakePlatform()};
-    SetFontDescription(krys::move(description));
+    UpdateFontDescription([&](FontCascadeDescription &font)
+                          { font.Locale = FontLocale {value.TakePlatform()}; });
   }
 
   inline void ComputedStyleProperties::SetTextRendering(TextRenderingMode value) noexcept
   {
-    auto description = GetFontDescription();
-    description.RenderingMode = value;
-    SetFontDescription(krys::move(description));
+    UpdateFontDescription([&](FontCascadeDescription &font) { font.RenderingMode = value; });
   }
 }
 

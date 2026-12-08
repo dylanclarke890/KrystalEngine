@@ -388,6 +388,14 @@ namespace krys::web::style
     KRYS_SET_NESTED(_nonInheritedData, SurroundData, Border.Edges.Left(), krys::move(value));
   }
 
+  template <typename TUpdate>
+  void ComputedStyleBase::UpdateFontDescription(TUpdate update) noexcept
+  {
+    auto description = GetFontDescription();
+    update(description);
+    SetFontDescription(krys::move(description));
+  }
+
   // MARK: - Properties/descriptors that are not yet generated
 
   // FIXME: Support descriptors

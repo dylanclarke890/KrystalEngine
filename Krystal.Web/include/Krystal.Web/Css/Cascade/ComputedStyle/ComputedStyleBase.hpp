@@ -640,6 +640,10 @@ namespace krys::web
 
       void SetFontDescription(FontCascadeDescription &&) noexcept;
 
+      /// @brief Sets the font description to a copy of it that @p update changed.
+      template <typename TUpdate>
+      void UpdateFontDescription(TUpdate update) noexcept;
+
       KRYS_NODISCARD bool SetFontDescriptionWithoutUpdate(FontCascadeDescription &&) noexcept;
 
       KRYS_NODISCARD const FontMetrics &MetricsOfPrimaryFont() const noexcept;
