@@ -581,6 +581,7 @@ class StylePropertyCodeGenProperties:
         Schema.Entry("render-style-storage-name", allowed_types=[str]),
         Schema.Entry("render-style-storage-path", allowed_types=[list]),
         Schema.Entry("render-style-type", allowed_types=[str]),
+        Schema.Entry("specified-type", allowed_types=[str]),
         Schema.Entry("style-builder-custom", allowed_types=[str]),
         Schema.Entry("style-builder-initial-zoomed", allowed_types=[bool], default_value=False),
         Schema.Entry("style-extractor-custom", allowed_types=[bool], default_value=False),
@@ -682,6 +683,8 @@ class StylePropertyCodeGenProperties:
     render_style_storage_name: str | None
     render_style_storage_path: list | None
     render_style_type: str | None
+    # The specified type of a property that only takes keywords. One is generated if there isn't one.
+    specified_type: str | None
 
     style_builder_custom: str | None
     style_builder_initial_zoomed: bool
@@ -819,6 +822,11 @@ class StylePropertyCodeGenProperties:
             for entry_name in ["skip-parser"]:
                 if entry_name in json_value:
                     raise Exception(f"{key_path} can't have both 'parser-function' and '{entry_name}'.")
+
+        if "specified-type" in json_value:
+            for entry_name in ["parser-function", "longhands", "skip-parser"]:
+                if entry_name in json_value:
+                    raise Exception(f"{key_path} can't have both 'specified-type' and '{entry_name}'.")
 
         if "shorthand-pattern" in json_value:
             if "shorthand-parser-pattern" in json_value:
@@ -6746,7 +6754,11 @@ PROPERTY_PARSER_HEADERS = [
     "Krystal.Web/Css/SVG/Specified/SVGPathData.hpp",
     "Krystal.Web/Css/SVG/SVGParsing.hpp",
     "Krystal.Web/Css/Syntax/TokenRange.hpp",
+    "Krystal.Web/Css/Tables/Specified/BorderCollapse.hpp",
     "Krystal.Web/Css/Tables/Specified/BorderSpacing.hpp",
+    "Krystal.Web/Css/Tables/Specified/CaptionSide.hpp",
+    "Krystal.Web/Css/Tables/Specified/EmptyCells.hpp",
+    "Krystal.Web/Css/Tables/Specified/TableLayout.hpp",
     "Krystal.Web/Css/Text/Specified/HangingPunctuation.hpp",
     "Krystal.Web/Css/Text/Specified/HyphenateLimits.hpp",
     "Krystal.Web/Css/Text/Specified/TabSize.hpp",
@@ -6877,6 +6889,8 @@ class GeneratePropertyParsing:
 
         consumers = {}
         for consumer in self.keyword_only_style_property_consumers:
+            if consumer.property.codegen_properties.specified_type:
+                continue
             name = self._keyword_value_type_name(consumer.property)
             widest = max(consumers.get(name, consumer), consumer, key=lambda consumer: len(keywords(consumer)))
             if not keywords(widest) >= keywords(consumer) | keywords(consumers.get(name, consumer)):
@@ -6933,6 +6947,8 @@ class GeneratePropertyParsing:
                 for_header="Krystal.Web/Css/Properties/KeywordValues.hpp",
                 headers=[
                     "Krystal.Web/Css/Properties/PropertyParsing.hpp",
+                    "Krystal.Web/Css/Properties/PropertySpecified.hpp",
+                    "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp",
                 ],
             )
 
@@ -6948,6 +6964,11 @@ class GeneratePropertyParsing:
                     writer.write("}")
                     with writer.switch_block(expr="id"):
                         for consumer in consumers:
+                            specified_type = consumer.property.codegen_properties.specified_type
+                            if specified_type:
+                                with writer.multi_case_block(cases=[consumer.property.id]):
+                                    writer.write(f"return Property::Create(id, FromValueId<{specified_type}>(*keyword));")
+                                continue
                             name = self._keyword_value_type_name(consumer.property)
                             with writer.multi_case_block(cases=[consumer.property.id]):
                                 with writer.switch_block(expr="*keyword"):
@@ -6989,7 +7010,7 @@ class GeneratePropertyParsing:
                     for consumer in self.all_property_consumers:
                         property = consumer.property
                         if isinstance(consumer, FastPathKeywordOnlyPropertyConsumer):
-                            type = f"specified::{self._keyword_value_type_name(property)}"
+                            type = property.codegen_properties.specified_type or f"specified::{self._keyword_value_type_name(property)}"
                         elif isinstance(consumer, CustomPropertyConsumer):
                             type = f"typename decltype({property.codegen_properties.parser_function}(std::declval<TokenRange &>(), std::declval<PropertyParserState &>()))::value_type"
                         else:

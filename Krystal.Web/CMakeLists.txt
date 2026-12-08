@@ -1025,7 +1025,15 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Tables/Computed/CaptionSide.hpp
   include/Krystal.Web/Css/Tables/Computed/EmptyCells.hpp
   include/Krystal.Web/Css/Tables/Computed/TableLayout.hpp
+  include/Krystal.Web/Css/Tables/Generic/BorderCollapse.hpp
+  include/Krystal.Web/Css/Tables/Generic/CaptionSide.hpp
+  include/Krystal.Web/Css/Tables/Generic/EmptyCells.hpp
+  include/Krystal.Web/Css/Tables/Generic/TableLayout.hpp
+  include/Krystal.Web/Css/Tables/Specified/BorderCollapse.hpp
   include/Krystal.Web/Css/Tables/Specified/BorderSpacing.hpp
+  include/Krystal.Web/Css/Tables/Specified/CaptionSide.hpp
+  include/Krystal.Web/Css/Tables/Specified/EmptyCells.hpp
+  include/Krystal.Web/Css/Tables/Specified/TableLayout.hpp
   include/Krystal.Web/Css/Text/Computed/ContentLanguage.hpp
   include/Krystal.Web/Css/Text/Computed/HangingPunctuation.hpp
   include/Krystal.Web/Css/Text/Computed/HyphenateCharacter.hpp

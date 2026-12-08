@@ -5,6 +5,7 @@
 #include "Krystal.Web/Css/CSSOM/TypedNumber.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Concepts.hpp"
 #include "Krystal.Web/Css/Values/Specified/ListItem.hpp"
@@ -45,6 +46,12 @@ namespace krys::web::css
       {
         auto keyword = value.Keyword();
         return keyword ? keyword->Value : ValueId::Invalid;
+      }
+      else if constexpr (KeywordEnum<T>)
+      {
+        static_assert(HasSingleKeywords<T>(),
+                      "A specified value has to keep the keyword it was written with");
+        return ToValueId(value);
       }
       else if constexpr (IsItemList<T>)
       {

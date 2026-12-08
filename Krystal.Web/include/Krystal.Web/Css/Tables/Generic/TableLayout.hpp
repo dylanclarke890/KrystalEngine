@@ -1,0 +1,28 @@
+﻿#pragma once
+
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
+
+namespace krys::web::css
+{
+  /// @brief Whether a table sizes its columns from all its cells (`auto`) or from its first row (`fixed`).
+  // <'table-layout'> = auto | fixed
+  // https://drafts.csswg.org/css-tables-3/#propdef-table-layout
+  enum class TableLayout : bool
+  {
+    Auto,
+    Fixed,
+  };
+
+  consteval TableLayout MaxEnumValue(TableLayout) noexcept
+  {
+    return TableLayout::Fixed;
+  }
+
+  consteval auto EnumKeywords(TableLayout) noexcept
+  {
+    return KeywordTable<TableLayout>({
+      {TableLayout::Auto, ValueId::Auto},
+      {TableLayout::Fixed, ValueId::Fixed},
+    });
+  }
+}

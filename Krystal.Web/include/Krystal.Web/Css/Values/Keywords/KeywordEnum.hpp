@@ -38,6 +38,8 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include <tuple>
@@ -56,8 +58,11 @@
 ///   });
 /// }
 ///
-/// Its conversion from a specified value and its serialisation follow from that. An enumerator with several
-/// keywords is written out as the first. One that only the engine sets has none.
+/// Its parsing, its conversion from a specified value and its serialisation follow from that. An enumerator
+/// with several keywords is written out as the first. One that only the engine sets has none.
+///
+/// A property whose specified and computed values are the same keywords uses one enum for both, if each
+/// enumerator has a single keyword.
 
 namespace krys::web::css
 {
@@ -69,6 +74,10 @@ namespace krys::web::css
     template <typename T>
     struct ToComputed;
   }
+
+  /// @brief An enum with an `EnumKeywords`.
+  template <typename T>
+  concept KeywordEnum = IsEnum<T> && requires { EnumKeywords(T {}); };
 
   template <IsEnum T>
   struct EnumKeyword
@@ -103,6 +112,24 @@ namespace krys::web::css
       table[i] = entries[i];
     }
     return table;
+  }
+
+  /// @brief Whether no two keywords stand for the same enumerator, so that a @p T gives the one it's from.
+  template <KeywordEnum T>
+  KRYS_NODISCARD consteval bool HasSingleKeywords() noexcept
+  {
+    const auto &table = detail::KeywordsOf<T>;
+    for (auto i = 0uz; i < table.size(); ++i)
+    {
+      for (auto j = 0uz; j < i; ++j)
+      {
+        if (table[j].Value == table[i].Value)
+        {
+          return false;
+        }
+      }
+    }
+    return true;
   }
 
   /// @brief The keyword @p value is written out as.
@@ -146,6 +173,31 @@ namespace krys::web::css
 
 namespace krys::web::css::traits
 {
+  template <KeywordEnum T>
+  struct Parse<T>
+  {
+    KRYS_NODISCARD Maybe<T> operator()(TokenRange &tokens, PropertyParserState &,
+                                       const NumberParsingOptions &) noexcept
+    {
+      for (const auto &entry : detail::KeywordsOf<T>)
+      {
+        if (detail::ConsumeKeyword(tokens, entry.Keyword))
+        {
+          return entry.Value;
+        }
+      }
+      return null;
+    }
+  };
+
+  template <KeywordEnum T>
+  struct CollectDependencies<T>
+  {
+    constexpr void operator()(ComputedStyleDependencies &, T) noexcept
+    {
+    }
+  };
+
   template <IsEnum T>
   struct Serialise<T>
   {

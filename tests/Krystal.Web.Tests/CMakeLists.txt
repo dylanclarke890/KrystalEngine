@@ -345,6 +345,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Syntax/Token.cpp
   tests/Css/Syntax/Tokenizer.cpp
   tests/Css/Tables/BorderSpacing.cpp
+  tests/Css/Tables/TableKeywords.cpp
   tests/Css/Tables/TablesComputed.cpp
   tests/Css/Text/TextComputed.cpp
   tests/Css/TextDecoration/TextDecorationComputed.cpp

@@ -2889,6 +2889,7 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
         "render-style-type": "css::computed::BorderCollapse",
+        "specified-type": "css::specified::BorderCollapse",
         "parser-grammar": "<<values>>"
       },
       "specification": {
@@ -4047,6 +4048,7 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
         "render-style-type": "css::computed::CaptionSide",
+        "specified-type": "css::specified::CaptionSide",
         "parser-grammar": "<<values>>"
       },
       "specification": {
@@ -4673,6 +4675,7 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
         "render-style-type": "css::computed::EmptyCells",
+        "specified-type": "css::specified::EmptyCells",
         "parser-grammar": "<<values>>"
       },
       "specification": {
@@ -7855,6 +7858,7 @@
         "render-style-storage-path": ["_nonInheritedData", "MiscData"],
         "render-style-storage-kind": "enum",
         "render-style-type": "css::computed::TableLayout",
+        "specified-type": "css::specified::TableLayout",
         "parser-grammar": "<<values>>"
       },
       "specification": {
