@@ -572,7 +572,6 @@
         }
       ],
       "codegen-properties": {
-        "style-extractor-custom": true,
         "style-builder-custom": "All",
         "high-priority": true,
         "skip-render-style-initial": true,
@@ -6286,7 +6285,6 @@
         "render-style-storage-path": ["_nonInheritedData", "BoxData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::MaximumSize",
-        "style-extractor-custom": true,
         "parser-function": "ConsumeMaximumSize",
         "parser-grammar": "none | <width-or-height-keyword> | <length-percentage [0,inf] anchor-size=allowed>",
         "parser-grammar-unused": true,
@@ -6371,7 +6369,6 @@
         "render-style-storage-path": ["_nonInheritedData", "BoxData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::MaximumSize",
-        "style-extractor-custom": true,
         "parser-function": "ConsumeMaximumSize",
         "parser-grammar": "none | <width-or-height-keyword> | <length-percentage [0,inf] anchor-size=allowed>",
         "parser-grammar-unused": true,

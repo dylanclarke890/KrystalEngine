@@ -79,7 +79,6 @@ namespace krys::web::style
     KRYS_DECLARE_EXTRACTOR_CUSTOM(LetterSpacing);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(WordSpacing);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(LineHeight);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM(FontFamily);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(FontSize);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(Top);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(Right);
@@ -95,8 +94,6 @@ namespace krys::web::style
     KRYS_DECLARE_EXTRACTOR_CUSTOM(PaddingLeft);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(Height);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(Width);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM(MaxHeight);
-    KRYS_DECLARE_EXTRACTOR_CUSTOM(MaxWidth);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(MinHeight);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(MinWidth);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(CounterIncrement);
@@ -158,1061 +155,904 @@ namespace krys::web::style
 #undef KRYS_DECLARE_EXTRACTOR_CUSTOM
   };
 
-  // MARK: - Shared Adaptor
+  // MARK: - Shared functions
 
-  // Shared adaptors are used by adaptors to further adapt a value that has been partially extracted from a
-  // RenderStyle. Like adaptors, they pass it to a functor, as the types they adapt it to differ.
-
-  template <css::PropertyId propertyID>
-  struct InsetEdgeSharedAdaptor
+  /// @brief Serialises an inset @p value: its used value if the element has a box, or else its computed
+  /// value.
+  inline void SerialiseInsetEdge(ExtractorState &state, StringBuilder &builder,
+                                 const css::computed::InsetEdge &value, BoxSide side) noexcept
   {
-    template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, const css::computed::InsetEdge &value,
-                                 F functor) const noexcept
+    auto serialise = [&](LayoutUnit length)
     {
-      // If the element is not displayed; return the "computed value".
-      const auto *box = DynamicDowncast<RenderBox>(state.Renderer);
-      if (!box)
-      {
-        return functor(value);
-      }
+      css::Serialise(builder, css::computed::Length<> {length}, state.Style);
+    };
 
-      const auto *containingBlock = DynamicDowncast<RenderBoxModelObject>(box->Container());
-
-      // Resolve a "computed value" percentage if the element is positioned.
-      if (containingBlock && value.IsPercentOrCalculated() && box->IsPositioned())
-      {
-        constexpr bool isVerticalProperty =
-          (propertyID == css::PropertyId::Top || propertyID == css::PropertyId::Bottom);
-
-        LayoutUnit containingBlockSize;
-        if (box->IsStickilyPositioned())
-        {
-          auto &enclosingClippingBox = box->EnclosingClippingBoxForStickyPosition().first;
-          if (isVerticalProperty == enclosingClippingBox.IsHorizontalWritingMode())
-          {
-            containingBlockSize = enclosingClippingBox.ContentBoxLogicalHeight();
-          }
-          else
-          {
-            containingBlockSize = enclosingClippingBox.ContentBoxLogicalWidth();
-          }
-        }
-        else
-        {
-          if (box->IsOutOfFlowPositioned())
-          {
-            if (isVerticalProperty)
-            {
-              containingBlockSize =
-                box->ContainingBlockRangeForPositioned(*containingBlock, BoxAxis::Vertical).Size();
-            }
-            else
-            {
-              containingBlockSize =
-                box->ContainingBlockRangeForPositioned(*containingBlock, BoxAxis::Horizontal).Size();
-            }
-          }
-          else
-          {
-            if (isVerticalProperty == containingBlock->IsHorizontalWritingMode())
-            {
-              containingBlockSize = box->ContainingBlockLogicalHeightForContent(
-                AvailableLogicalHeightType::ExcludeMarginBorderPadding);
-            }
-            else
-            {
-              containingBlockSize = box->ContainingBlockLogicalWidthForContent();
-            }
-          }
-        }
-        return functor(css::computed::Length<> {
-          Evaluate<LayoutUnit>(value, containingBlockSize, containingBlock->Style().UsedZoomForLength())});
-      }
-
-      // Return a "computed value" length.
-      if (!value.IsAuto())
-      {
-        return functor(value);
-      }
-
-      auto insetUsedStyleRelative = [&](const RenderBox &box) -> LayoutUnit
-      {
-        // For relatively positioned boxes, the inset is with respect to the top edges
-        // of the box itself. This ties together top/bottom and left/right to be
-        // opposites of each other.
-        //
-        // See http://www.w3.org/TR/CSS2/visuren.html#relative-positioning
-        //
-        // Specifically;
-        //   Since boxes are not split or stretched as a result of 'left' or
-        //   'right', the used values are always: left = -right.
-        // and
-        //   Since boxes are not split or stretched as a result of 'top' or
-        //   'bottom', the used values are always: top = -bottom.
-
-        if constexpr (propertyID == css::PropertyId::Top)
-        {
-          return box.RelativePositionOffset().Height();
-        }
-        else if constexpr (propertyID == css::PropertyId::Right)
-        {
-          return -(box.RelativePositionOffset().Width());
-        }
-        else if constexpr (propertyID == css::PropertyId::Bottom)
-        {
-          return -(box.RelativePositionOffset().Height());
-        }
-        else if constexpr (propertyID == css::PropertyId::Left)
-        {
-          return box.RelativePositionOffset().Width();
-        }
-      };
-
-      // The property won't be over-constrained if its computed value is "auto", so the "used value" can be
-      // returned.
-      if (box->IsRelativelyPositioned())
-      {
-        return functor(css::computed::Length<> {insetUsedStyleRelative(*box)});
-      }
-
-      auto insetUsedStyleOutOfFlowPositioned = [&](auto &container, auto &box) -> LayoutUnit
-      {
-        // For out-of-flow positioned boxes, the inset is how far an box's margin
-        // edge is inset below the edge of the box's containing block.
-        // See http://www.w3.org/TR/CSS2/visuren.html#position-props
-        //
-        // Margins are included in offsetTop/offsetLeft so we need to remove them here.
-        auto paddingBoxWidth = [&]() -> LayoutUnit
-        {
-          if (const auto *renderBlock = DynamicDowncast<RenderBlock>(&container))
-          {
-            return renderBlock->PaddingBoxWidth();
-          }
-          if (const auto *inlineBox = DynamicDowncast<RenderInline>(&container))
-          {
-            return inlineBox->InnerPaddingBoxWidth();
-          }
-          krys_debug_assert_msg(false, "an out-of-flow box's container is a block or an inline box");
-          return {};
-        };
-        auto paddingBoxHeight = [&]() -> LayoutUnit
-        {
-          if (const auto *renderBlock = DynamicDowncast<RenderBlock>(&container))
-          {
-            return renderBlock->PaddingBoxHeight();
-          }
-          if (const auto *inlineBox = DynamicDowncast<RenderInline>(&container))
-          {
-            return inlineBox->InnerPaddingBoxHeight();
-          }
-          krys_debug_assert_msg(false, "an out-of-flow box's container is a block or an inline box");
-          return {};
-        };
-        if constexpr (propertyID == css::PropertyId::Top)
-        {
-          return box.OffsetTop() - box.MarginTop();
-        }
-        else if constexpr (propertyID == css::PropertyId::Right)
-        {
-          return paddingBoxWidth() - (box.OffsetLeft() + box.OffsetWidth()) - box.MarginRight();
-        }
-        else if constexpr (propertyID == css::PropertyId::Bottom)
-        {
-          return paddingBoxHeight() - (box.OffsetTop() + box.OffsetHeight()) - box.MarginBottom();
-        }
-        else if constexpr (propertyID == css::PropertyId::Left)
-        {
-          return box.OffsetLeft() - box.MarginLeft();
-        }
-      };
-
-      if (containingBlock && box->IsOutOfFlowPositioned())
-      {
-        return functor(css::computed::Length<> {insetUsedStyleOutOfFlowPositioned(*containingBlock, *box)});
-      }
-
-      return functor(css::keywords::Auto {});
+    // If the element is not displayed; return the "computed value".
+    const auto *box = DynamicDowncast<RenderBox>(state.Renderer);
+    if (!box)
+    {
+      css::Serialise(builder, value, state.Style);
+      return;
     }
-  };
 
-  template <css::PropertyId propertyID>
-  struct MarginEdgeSharedAdaptor
-  {
-    template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, const css::computed::MarginEdge &value,
-                                 F functor) const noexcept
+    const auto *containingBlock = DynamicDowncast<RenderBoxModelObject>(box->Container());
+
+    // Resolve a "computed value" percentage if the element is positioned.
+    if (containingBlock && value.IsPercentOrCalculated() && box->IsPositioned())
     {
-      auto rendererCanHaveTrimmedMargin = [](const RenderBox &renderer)
+      const bool isVertical = side == BoxSide::Top || side == BoxSide::Bottom;
+
+      LayoutUnit containingBlockSize;
+      if (box->IsStickilyPositioned())
       {
-        // A renderer will have a specific margin marked as trimmed by setting its rare data bit if:
-        // 1.) The layout system the box is in has this logic (setting the rare data bit for this
-        // specific margin) implemented
-        // 2.) The block container/flexbox/grid has this margin specified in its margin-trim style
-        if (renderer.IsFlexItem() || renderer.IsGridItem())
-        {
-          return renderer.Parent()->Style().MarginTrim().contains(css::computed::MarginTrimSide::InlineEnd);
-        }
-
-        // Even though margin-trim is not inherited, it is possible for nested block level boxes
-        // to get placed at the block-start of an containing block ancestor which does have margin-trim.
-        // In this case it is not enough to simply check the immediate containing block of the child. It is
-        // also probably too expensive to perform an arbitrary walk up the tree to check for the existence
-        // of an ancestor containing block with the property, so we will just return true and let
-        // the rest of the logic in RenderBox::hasTrimmedMargin to determine if the rare data bit
-        // were set at some point during layout
-        if (renderer.IsBlockLevelBox())
-        {
-          const auto *containingBlock = renderer.ContainingBlock();
-          return containingBlock && containingBlock->IsHorizontalWritingMode();
-        }
-        return false;
-      };
-
-      auto toMarginTrimSide = [](const RenderBox &renderer) -> css::computed::MarginTrimSide
-      {
-        auto formattingContextRootStyle = [](const RenderBox &renderer) -> const RenderStyle &
-        {
-          const RenderElement *ancestorToUse =
-            (renderer.IsFlexItem() || renderer.IsGridItem()) ? renderer.Parent() : renderer.ContainingBlock();
-          if (ancestorToUse)
-          {
-            return ancestorToUse->Style();
-          }
-          krys_debug_assert_msg(false, "a box has a parent or a containing block");
-          return renderer.Style();
-        };
-
-        switch (
-          MapSidePhysicalToLogical(formattingContextRootStyle(renderer).GetWritingMode(), BoxSide::Right))
-        {
-          case LogicalBoxSide::BlockStart:  return css::computed::MarginTrimSide::BlockStart;
-          case LogicalBoxSide::BlockEnd:    return css::computed::MarginTrimSide::BlockEnd;
-          case LogicalBoxSide::InlineStart: return css::computed::MarginTrimSide::InlineStart;
-          case LogicalBoxSide::InlineEnd:   return css::computed::MarginTrimSide::InlineEnd;
-          default:
-            krys_debug_assert_msg(false, "a physical side maps to a flow-relative side");
-            return css::computed::MarginTrimSide::BlockStart;
-        }
-      };
-
-      auto usedValue = [](auto &box)
-      {
-        if constexpr (propertyID == css::PropertyId::MarginTop)
-        {
-          return css::computed::Length<> {box.MarginTop()};
-        }
-        else if constexpr (propertyID == css::PropertyId::MarginRight)
-        {
-          return css::computed::Length<> {box.MarginRight()};
-        }
-        else if constexpr (propertyID == css::PropertyId::MarginBottom)
-        {
-          return css::computed::Length<> {box.MarginBottom()};
-        }
-        else if constexpr (propertyID == css::PropertyId::MarginLeft)
-        {
-          return css::computed::Length<> {box.MarginLeft()};
-        }
-      };
-
-      const auto *box = DynamicDowncast<RenderBox>(state.Renderer);
-      if (!box)
-      {
-        return functor(value);
+        auto &enclosingClippingBox = box->EnclosingClippingBoxForStickyPosition().first;
+        containingBlockSize = isVertical == enclosingClippingBox.IsHorizontalWritingMode()
+                                ? enclosingClippingBox.ContentBoxLogicalHeight()
+                                : enclosingClippingBox.ContentBoxLogicalWidth();
       }
-
-      if constexpr (propertyID == css::PropertyId::MarginRight)
+      else if (box->IsOutOfFlowPositioned())
       {
-        if (rendererCanHaveTrimmedMargin(*box) && box->HasTrimmedMargin(toMarginTrimSide(*box)))
-        {
-          return functor(usedValue(*box));
-        }
-
-        if (value.IsFixed())
-        {
-          return functor(value);
-        }
-
-        if (value.IsPercentOrCalculated())
-        {
-          // RenderBox gives a marginRight() that is the distance between the right-edge of the child box
-          // and the right-edge of the containing box, when display == Display::Block. Let's calculate the
-          // absolute value of the specified margin-right % instead of relying on RenderBox's marginRight()
-          // value.
-          return functor(css::computed::Length<> {EvaluateMinimum<float>(
-            value, box->ContainingBlockLogicalWidthForContent(), state.Style.UsedZoomForLength())});
-        }
+        containingBlockSize = box
+                                ->ContainingBlockRangeForPositioned(
+                                  *containingBlock, isVertical ? BoxAxis::Vertical : BoxAxis::Horizontal)
+                                .Size();
       }
-
-      return functor(usedValue(*box));
+      else if (isVertical == containingBlock->IsHorizontalWritingMode())
+      {
+        containingBlockSize =
+          box->ContainingBlockLogicalHeightForContent(AvailableLogicalHeightType::ExcludeMarginBorderPadding);
+      }
+      else
+      {
+        containingBlockSize = box->ContainingBlockLogicalWidthForContent();
+      }
+      serialise(
+        Evaluate<LayoutUnit>(value, containingBlockSize, containingBlock->Style().UsedZoomForLength()));
+      return;
     }
-  };
 
-  template <css::PropertyId propertyID>
-  struct PaddingEdgeSharedAdaptor
-  {
-    template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, const css::computed::PaddingEdge &value,
-                                 F functor) const noexcept
+    // Return a "computed value" length.
+    if (!value.IsAuto())
     {
-      const auto *renderBox = DynamicDowncast<RenderBox>(state.Renderer);
-      if (!renderBox || value.IsFixed())
-      {
-        return functor(value);
-      }
+      css::Serialise(builder, value, state.Style);
+      return;
+    }
 
-      if constexpr (propertyID == css::PropertyId::PaddingTop)
+    // The property won't be over-constrained if its computed value is "auto", so the "used value" can be
+    // returned.
+    if (box->IsRelativelyPositioned())
+    {
+      // For relatively positioned boxes, the inset is with respect to the edges of the box itself, so the
+      // used values are always left = -right and top = -bottom.
+      // See http://www.w3.org/TR/CSS2/visuren.html#relative-positioning
+      const auto offset = box->RelativePositionOffset();
+      switch (side)
       {
-        return functor(css::computed::Length<> {renderBox->ComputedCSSPaddingTop()});
-      }
-      else if constexpr (propertyID == css::PropertyId::PaddingRight)
-      {
-        return functor(css::computed::Length<> {renderBox->ComputedCSSPaddingRight()});
-      }
-      else if constexpr (propertyID == css::PropertyId::PaddingBottom)
-      {
-        return functor(css::computed::Length<> {renderBox->ComputedCSSPaddingBottom()});
-      }
-      else if constexpr (propertyID == css::PropertyId::PaddingLeft)
-      {
-        return functor(css::computed::Length<> {renderBox->ComputedCSSPaddingLeft()});
+        case BoxSide::Top:    serialise(offset.Height()); return;
+        case BoxSide::Right:  serialise(-offset.Width()); return;
+        case BoxSide::Bottom: serialise(-offset.Height()); return;
+        case BoxSide::Left:   serialise(offset.Width()); return;
       }
     }
-  };
 
-  template <css::PropertyId propertyID>
-  struct PreferredSizeSharedAdaptor
-  {
-    template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, const css::computed::PreferredSize &value,
-                                 F functor) const noexcept
+    if (containingBlock && box->IsOutOfFlowPositioned())
     {
-      auto sizingBox = [](auto &renderer) -> LayoutRect
+      // For out-of-flow positioned boxes, the inset is how far an box's margin
+      // edge is inset below the edge of the box's containing block.
+      // See http://www.w3.org/TR/CSS2/visuren.html#position-props
+      //
+      // Margins are included in offsetTop/offsetLeft so we need to remove them here.
+      const auto *block = DynamicDowncast<RenderBlock>(containingBlock);
+      const auto *inlineBox = DynamicDowncast<RenderInline>(containingBlock);
+      krys_debug_assert_msg(block || inlineBox, "an out-of-flow box's container is a block or an inline box");
+      switch (side)
       {
-        const auto *box = DynamicDowncast<RenderBox>(&renderer);
-        if (!box)
+        case BoxSide::Top: serialise(box->OffsetTop() - box->MarginTop()); return;
+        case BoxSide::Right:
         {
-          return LayoutRect();
-        }
-        return box->Style().BoxSizing() == css::computed::BoxSizing::BorderBox
-                 ? box->BorderBoxRect()
-                 : box->ComputedCSSContentBoxRect();
-      };
-
-      auto isNonReplacedInline = [](auto &renderer)
-      {
-        return renderer.IsInline() && !renderer.IsBlockLevelReplacedOrAtomicInline();
-      };
-
-      if (state.Renderer && !state.Renderer->IsRenderOrLegacyRenderSVGModelObject())
-      {
-        // According to http://www.w3.org/TR/CSS2/visudet.html#the-height-property,
-        // the "height" property does not apply for non-replaced inline elements.
-        if (!isNonReplacedInline(*state.Renderer))
-        {
-          if constexpr (propertyID == css::PropertyId::Height)
+          LayoutUnit width = block ? block->PaddingBoxWidth() : LayoutUnit {};
+          if (inlineBox)
           {
-            return functor(css::computed::Length<> {sizingBox(*state.Renderer).Height()});
+            width = inlineBox->InnerPaddingBoxWidth();
           }
-          else if constexpr (propertyID == css::PropertyId::Width)
-          {
-            return functor(css::computed::Length<> {sizingBox(*state.Renderer).Width()});
-          }
+          serialise(width - (box->OffsetLeft() + box->OffsetWidth()) - box->MarginRight());
+          return;
         }
-      }
-      return functor(value);
-    }
-  };
-
-  template <css::PropertyId>
-  struct MaximumSizeSharedAdaptor
-  {
-    template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &, const css::computed::MaximumSize &value,
-                                 F functor) const noexcept
-    {
-      if (value.IsNone())
-      {
-        return functor(css::keywords::None {});
-      }
-      return functor(value);
-    }
-  };
-
-  template <css::PropertyId>
-  struct MinimumSizeSharedAdaptor
-  {
-    template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, const css::computed::MinimumSize &value,
-                                 F functor) const noexcept
-    {
-      auto isFlexOrGridItem = [](auto renderer)
-      {
-        const auto *box = DynamicDowncast<RenderBox>(renderer);
-        return box && (box->IsFlexItem() || box->IsGridItem());
-      };
-
-      if (value.IsAuto())
-      {
-        if (isFlexOrGridItem(state.Renderer))
+        case BoxSide::Bottom:
         {
-          return functor(css::keywords::Auto {});
+          LayoutUnit height = block ? block->PaddingBoxHeight() : LayoutUnit {};
+          if (inlineBox)
+          {
+            height = inlineBox->InnerPaddingBoxHeight();
+          }
+          serialise(height - (box->OffsetTop() + box->OffsetHeight()) - box->MarginBottom());
+          return;
         }
-        return functor(css::computed::Length<> {0});
+        case BoxSide::Left: serialise(box->OffsetLeft() - box->MarginLeft()); return;
       }
-      return functor(value);
     }
-  };
 
-  /// @brief Calls @p functor with the legacy `page-break-before` or `page-break-after` keyword for @p value.
-  /// @return False if @p value has no legacy keyword.
+    css::Serialise(builder, css::keywords::Auto {}, state.Style);
+  }
+
+  /// @brief Whether `margin-trim` trimmed the right margin of @p renderer.
+  KRYS_NODISCARD inline bool HasTrimmedRightMargin(const RenderBox &renderer) noexcept
+  {
+    const bool isFlexOrGridItem = renderer.IsFlexItem() || renderer.IsGridItem();
+    const RenderElement *container = isFlexOrGridItem ? renderer.Parent() : renderer.ContainingBlock();
+    if (!container)
+    {
+      return false;
+    }
+
+    // A renderer will have a specific margin marked as trimmed by setting its rare data bit if:
+    // 1.) The layout system the box is in has this logic (setting the rare data bit for this
+    // specific margin) implemented
+    // 2.) The block container/flexbox/grid has this margin specified in its margin-trim style
+    //
+    // Even though margin-trim is not inherited, it is possible for nested block level boxes
+    // to get placed at the block-start of an containing block ancestor which does have margin-trim.
+    // In this case it is not enough to simply check the immediate containing block of the child. It is
+    // also probably too expensive to perform an arbitrary walk up the tree to check for the existence
+    // of an ancestor containing block with the property, so the rare data bit decides for those.
+    const bool canBeTrimmed =
+      isFlexOrGridItem ? container->Style().MarginTrim().contains(css::computed::MarginTrimSide::InlineEnd)
+                       : renderer.IsBlockLevelBox() && container->IsHorizontalWritingMode();
+    if (!canBeTrimmed)
+    {
+      return false;
+    }
+
+    switch (MapSidePhysicalToLogical(container->Style().GetWritingMode(), BoxSide::Right))
+    {
+      case LogicalBoxSide::BlockStart:
+        return renderer.HasTrimmedMargin(css::computed::MarginTrimSide::BlockStart);
+      case LogicalBoxSide::BlockEnd:
+        return renderer.HasTrimmedMargin(css::computed::MarginTrimSide::BlockEnd);
+      case LogicalBoxSide::InlineStart:
+        return renderer.HasTrimmedMargin(css::computed::MarginTrimSide::InlineStart);
+      case LogicalBoxSide::InlineEnd:
+        return renderer.HasTrimmedMargin(css::computed::MarginTrimSide::InlineEnd);
+    }
+    krys_unreachable();
+  }
+
+  inline void ExtractorCustom::ExtractMarginRightSerialisation(ExtractorState &state,
+                                                               StringBuilder &builder) noexcept
+  {
+    const auto &value = state.Style.MarginRight();
+    const auto *box = DynamicDowncast<RenderBox>(state.Renderer);
+    const bool isTrimmed = box && HasTrimmedRightMargin(*box);
+    if (!box || (!isTrimmed && value.IsFixed()))
+    {
+      css::Serialise(builder, value, state.Style);
+      return;
+    }
+
+    if (!isTrimmed && value.IsPercentOrCalculated())
+    {
+      // RenderBox gives a marginRight() that is the distance between the right-edge of the child box
+      // and the right-edge of the containing box, when display == Display::Block. Let's calculate the
+      // absolute value of the specified margin-right % instead of relying on RenderBox's marginRight()
+      // value.
+      css::Serialise(builder,
+                     css::computed::Length<> {EvaluateMinimum<float>(
+                       value, box->ContainingBlockLogicalWidthForContent(), state.Style.UsedZoomForLength())},
+                     state.Style);
+      return;
+    }
+
+    css::Serialise(builder, css::computed::Length<> {box->MarginRight()}, state.Style);
+  }
+
+  inline void SerialisePreferredSize(ExtractorState &state, StringBuilder &builder,
+                                     const css::computed::PreferredSize &value, BoxAxis axis) noexcept
+  {
+    // According to http://www.w3.org/TR/CSS2/visudet.html#the-height-property,
+    // the "height" property does not apply for non-replaced inline elements.
+    const auto *renderer = state.Renderer;
+    if (!renderer || renderer->IsRenderOrLegacyRenderSVGModelObject()
+        || (renderer->IsInline() && !renderer->IsBlockLevelReplacedOrAtomicInline()))
+    {
+      css::Serialise(builder, value, state.Style);
+      return;
+    }
+
+    LayoutRect rect;
+    if (const auto *box = DynamicDowncast<RenderBox>(renderer))
+    {
+      rect = box->Style().BoxSizing() == css::computed::BoxSizing::BorderBox
+               ? box->BorderBoxRect()
+               : box->ComputedCSSContentBoxRect();
+    }
+    css::Serialise(builder,
+                   css::computed::Length<> {axis == BoxAxis::Vertical ? rect.Height() : rect.Width()},
+                   state.Style);
+  }
+
+  inline void SerialiseMinimumSize(ExtractorState &state, StringBuilder &builder,
+                                   const css::computed::MinimumSize &value) noexcept
+  {
+    const auto *box = DynamicDowncast<RenderBox>(state.Renderer);
+    if (value.IsAuto() && !(box && (box->IsFlexItem() || box->IsGridItem())))
+    {
+      css::Serialise(builder, css::computed::Length<> {0}, state.Style);
+      return;
+    }
+    css::Serialise(builder, value, state.Style);
+  }
+
+  inline void ExtractorCustom::ExtractTopSerialisation(ExtractorState &state, StringBuilder &builder) noexcept
+  {
+    SerialiseInsetEdge(state, builder, state.Style.Top(), BoxSide::Top);
+  }
+
+  inline void ExtractorCustom::ExtractRightSerialisation(ExtractorState &state,
+                                                         StringBuilder &builder) noexcept
+  {
+    SerialiseInsetEdge(state, builder, state.Style.Right(), BoxSide::Right);
+  }
+
+  inline void ExtractorCustom::ExtractBottomSerialisation(ExtractorState &state,
+                                                          StringBuilder &builder) noexcept
+  {
+    SerialiseInsetEdge(state, builder, state.Style.Bottom(), BoxSide::Bottom);
+  }
+
+  inline void ExtractorCustom::ExtractLeftSerialisation(ExtractorState &state,
+                                                        StringBuilder &builder) noexcept
+  {
+    SerialiseInsetEdge(state, builder, state.Style.Left(), BoxSide::Left);
+  }
+
+  inline void ExtractorCustom::ExtractMarginTopSerialisation(ExtractorState &state,
+                                                             StringBuilder &builder) noexcept
+  {
+    const auto *box = DynamicDowncast<RenderBox>(state.Renderer);
+    if (!box)
+    {
+      css::Serialise(builder, state.Style.MarginTop(), state.Style);
+      return;
+    }
+    css::Serialise(builder, css::computed::Length<> {box->MarginTop()}, state.Style);
+  }
+
+  inline void ExtractorCustom::ExtractMarginBottomSerialisation(ExtractorState &state,
+                                                                StringBuilder &builder) noexcept
+  {
+    const auto *box = DynamicDowncast<RenderBox>(state.Renderer);
+    if (!box)
+    {
+      css::Serialise(builder, state.Style.MarginBottom(), state.Style);
+      return;
+    }
+    css::Serialise(builder, css::computed::Length<> {box->MarginBottom()}, state.Style);
+  }
+
+  inline void ExtractorCustom::ExtractMarginLeftSerialisation(ExtractorState &state,
+                                                              StringBuilder &builder) noexcept
+  {
+    const auto *box = DynamicDowncast<RenderBox>(state.Renderer);
+    if (!box)
+    {
+      css::Serialise(builder, state.Style.MarginLeft(), state.Style);
+      return;
+    }
+    css::Serialise(builder, css::computed::Length<> {box->MarginLeft()}, state.Style);
+  }
+
+  inline void ExtractorCustom::ExtractPaddingTopSerialisation(ExtractorState &state,
+                                                              StringBuilder &builder) noexcept
+  {
+    const auto *box = DynamicDowncast<RenderBox>(state.Renderer);
+    if (!box || state.Style.PaddingTop().IsFixed())
+    {
+      css::Serialise(builder, state.Style.PaddingTop(), state.Style);
+      return;
+    }
+    css::Serialise(builder, css::computed::Length<> {box->ComputedCSSPaddingTop()}, state.Style);
+  }
+
+  inline void ExtractorCustom::ExtractPaddingRightSerialisation(ExtractorState &state,
+                                                                StringBuilder &builder) noexcept
+  {
+    const auto *box = DynamicDowncast<RenderBox>(state.Renderer);
+    if (!box || state.Style.PaddingRight().IsFixed())
+    {
+      css::Serialise(builder, state.Style.PaddingRight(), state.Style);
+      return;
+    }
+    css::Serialise(builder, css::computed::Length<> {box->ComputedCSSPaddingRight()}, state.Style);
+  }
+
+  inline void ExtractorCustom::ExtractPaddingBottomSerialisation(ExtractorState &state,
+                                                                 StringBuilder &builder) noexcept
+  {
+    const auto *box = DynamicDowncast<RenderBox>(state.Renderer);
+    if (!box || state.Style.PaddingBottom().IsFixed())
+    {
+      css::Serialise(builder, state.Style.PaddingBottom(), state.Style);
+      return;
+    }
+    css::Serialise(builder, css::computed::Length<> {box->ComputedCSSPaddingBottom()}, state.Style);
+  }
+
+  inline void ExtractorCustom::ExtractPaddingLeftSerialisation(ExtractorState &state,
+                                                               StringBuilder &builder) noexcept
+  {
+    const auto *box = DynamicDowncast<RenderBox>(state.Renderer);
+    if (!box || state.Style.PaddingLeft().IsFixed())
+    {
+      css::Serialise(builder, state.Style.PaddingLeft(), state.Style);
+      return;
+    }
+    css::Serialise(builder, css::computed::Length<> {box->ComputedCSSPaddingLeft()}, state.Style);
+  }
+
+  inline void ExtractorCustom::ExtractHeightSerialisation(ExtractorState &state,
+                                                          StringBuilder &builder) noexcept
+  {
+    SerialisePreferredSize(state, builder, state.Style.Height(), BoxAxis::Vertical);
+  }
+
+  inline void ExtractorCustom::ExtractWidthSerialisation(ExtractorState &state,
+                                                         StringBuilder &builder) noexcept
+  {
+    SerialisePreferredSize(state, builder, state.Style.Width(), BoxAxis::Horizontal);
+  }
+
+  inline void ExtractorCustom::ExtractMinHeightSerialisation(ExtractorState &state,
+                                                             StringBuilder &builder) noexcept
+  {
+    SerialiseMinimumSize(state, builder, state.Style.MinHeight());
+  }
+
+  inline void ExtractorCustom::ExtractMinWidthSerialisation(ExtractorState &state,
+                                                            StringBuilder &builder) noexcept
+  {
+    SerialiseMinimumSize(state, builder, state.Style.MinWidth());
+  }
+
+  /// @brief Serialises @p value as `page-break-before` or `page-break-after`, if it has a legacy keyword.
   // https://drafts.csswg.org/css-break-3/#page-break-properties
-  template <typename F>
-  KRYS_NODISCARD bool VisitPageBreakKeyword(css::computed::BreakBetween value, F functor) noexcept
+  inline void SerialisePageBreak(ExtractorState &state, StringBuilder &builder,
+                                 css::computed::BreakBetween value) noexcept
   {
     switch (value)
     {
-      case css::computed::BreakBetween::Auto:      functor(css::keywords::Auto {}); return true;
-      case css::computed::BreakBetween::Avoid:     functor(css::keywords::Avoid {}); return true;
-      case css::computed::BreakBetween::LeftPage:  functor(css::keywords::Left {}); return true;
-      case css::computed::BreakBetween::RightPage: functor(css::keywords::Right {}); return true;
-      case css::computed::BreakBetween::Page:      functor(css::keywords::Always {}); return true;
-      default:                                     return false;
+      case css::computed::BreakBetween::Auto:
+        css::Serialise(builder, css::keywords::Auto {}, state.Style);
+        break;
+      case css::computed::BreakBetween::Avoid:
+        css::Serialise(builder, css::keywords::Avoid {}, state.Style);
+        break;
+      case css::computed::BreakBetween::LeftPage:
+        css::Serialise(builder, css::keywords::Left {}, state.Style);
+        break;
+      case css::computed::BreakBetween::RightPage:
+        css::Serialise(builder, css::keywords::Right {}, state.Style);
+        break;
+      case css::computed::BreakBetween::Page:
+        css::Serialise(builder, css::keywords::Always {}, state.Style);
+        break;
+      default: break;
     }
   }
 
-  /// @brief Calls @p functor with the legacy `page-break-inside` keyword for @p value.
-  /// @return False if @p value has no legacy keyword.
-  // https://drafts.csswg.org/css-break-3/#page-break-properties
-  template <typename F>
-  KRYS_NODISCARD bool VisitPageBreakKeyword(css::computed::BreakInside value, F functor) noexcept
+  // MARK: - Properties
+
+  inline void ExtractorCustom::ExtractDirectionSerialisation(ExtractorState &state,
+                                                             StringBuilder &builder) noexcept
   {
-    switch (value)
+    if (state.Element.get() == state.Element->NodeDocument().DocumentElement()
+        && !state.Style.HasExplicitlySetDirection())
     {
-      case css::computed::BreakInside::Auto:  functor(css::keywords::Auto {}); return true;
-      case css::computed::BreakInside::Avoid: functor(css::keywords::Avoid {}); return true;
-      default:                                return false;
+      css::Serialise(builder, ComputedStyle::InitialDirection(), state.Style);
+      return;
     }
+    css::Serialise(builder, state.Style.GetWritingMode().ComputedTextDirection(), state.Style);
   }
 
-  // MARK: - Adaptors
-
-  // Adaptors are used to implement the logic for extracting a value from a RenderStyle and performing some
-  // operation of the CSS value equivalent. This allows the same code to be used for CSS creation and
-  // serialisation.
-
-  template <css::PropertyId>
-  struct PropertyExtractorAdaptor;
-
-  template <>
-  struct PropertyExtractorAdaptor<css::PropertyId::Direction>
+  inline void ExtractorCustom::ExtractWritingModeSerialisation(ExtractorState &state,
+                                                               StringBuilder &builder) noexcept
   {
-    template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, F functor) const noexcept
+    if (state.Element.get() == state.Element->NodeDocument().DocumentElement()
+        && !state.Style.HasExplicitlySetWritingMode())
     {
-      if (state.Element.get() == state.Element->NodeDocument().DocumentElement()
-          && !state.Style.HasExplicitlySetDirection())
+      css::Serialise(builder, ComputedStyle::InitialWritingMode(), state.Style);
+      return;
+    }
+    css::Serialise(builder, state.Style.GetWritingMode().ComputedWritingMode(), state.Style);
+  }
+
+  inline void ExtractorCustom::ExtractFloatSerialisation(ExtractorState &state,
+                                                         StringBuilder &builder) noexcept
+  {
+    if (state.Style.HasOutOfFlowPosition())
+    {
+      css::Serialise(builder, css::keywords::None {}, state.Style);
+      return;
+    }
+    css::Serialise(builder, state.Style.Floating(), state.Style);
+  }
+
+  inline void ExtractorCustom::ExtractContentSerialisation(ExtractorState &state,
+                                                           StringBuilder &builder) noexcept
+  {
+    if (state.Style.HasUsedContentNone())
+    {
+      css::Serialise(builder, css::keywords::None {}, state.Style);
+      return;
+    }
+    css::Serialise(builder, state.Style.Content(), state.Style);
+  }
+
+  inline void ExtractorCustom::ExtractLetterSpacingSerialisation(ExtractorState &state,
+                                                                 StringBuilder &builder) noexcept
+  {
+    // "For legacy reasons, a computed letter-spacing of zero yields a
+    //  resolved value (getComputedStyle() return value) of `normal`."
+    // https://www.w3.org/TR/css-text-4/#letter-spacing-property
+
+    auto &spacing = state.Style.ComputedLetterSpacing();
+    if (auto fixedSpacing = spacing.TryFixed(); fixedSpacing && fixedSpacing->IsZero())
+    {
+      css::Serialise(builder, css::keywords::Normal {}, state.Style);
+      return;
+    }
+    css::Serialise(builder, spacing, state.Style);
+  }
+
+  inline void ExtractorCustom::ExtractWordSpacingSerialisation(ExtractorState &state,
+                                                               StringBuilder &builder) noexcept
+  {
+    css::Serialise(builder, state.Style.ComputedWordSpacing(), state.Style);
+  }
+
+  inline void ExtractorCustom::ExtractLineHeightSerialisation(ExtractorState &state,
+                                                              StringBuilder &builder) noexcept
+  {
+    krys::SwitchOn(
+      state.Style.LineHeight(),
+      [&](const css::keywords::Normal &keyword) { css::Serialise(builder, keyword, state.Style); },
+      [&](const css::computed::LineHeight::Fixed &fixed) { css::Serialise(builder, fixed, state.Style); },
+      [&](const css::computed::LineHeight::Percentage &percentage)
       {
-        return functor(ComputedStyle::InitialDirection());
-      }
-      return functor(state.Style.GetWritingMode().ComputedTextDirection());
-    }
-  };
-
-  template <>
-  struct PropertyExtractorAdaptor<css::PropertyId::WritingMode>
-  {
-    template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, F functor) const noexcept
-    {
-      if (state.Element.get() == state.Element->NodeDocument().DocumentElement()
-          && !state.Style.HasExplicitlySetWritingMode())
-      {
-        return functor(ComputedStyle::InitialWritingMode());
-      }
-      return functor(state.Style.GetWritingMode().ComputedWritingMode());
-    }
-  };
-
-  template <>
-  struct PropertyExtractorAdaptor<css::PropertyId::Float>
-  {
-    template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, F functor) const noexcept
-    {
-      if (state.Style.HasOutOfFlowPosition())
-      {
-        return functor(css::keywords::None {});
-      }
-      return functor(state.Style.Floating());
-    }
-  };
-
-  template <>
-  struct PropertyExtractorAdaptor<css::PropertyId::Content>
-  {
-    template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, F functor) const noexcept
-    {
-      if (state.Style.HasUsedContentNone())
-      {
-        return functor(css::keywords::None {});
-      }
-      return functor(state.Style.Content());
-    }
-  };
-
-  template <>
-  struct PropertyExtractorAdaptor<css::PropertyId::LetterSpacing>
-  {
-    template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, F functor) const noexcept
-    {
-      // "For legacy reasons, a computed letter-spacing of zero yields a
-      //  resolved value (getComputedStyle() return value) of `normal`."
-      // https://www.w3.org/TR/css-text-4/#letter-spacing-property
-
-      auto &spacing = state.Style.ComputedLetterSpacing();
-      if (auto fixedSpacing = spacing.TryFixed(); fixedSpacing && fixedSpacing->IsZero())
-      {
-        return functor(css::keywords::Normal {});
-      }
-      return functor(spacing);
-    }
-  };
-
-  template <>
-  struct PropertyExtractorAdaptor<css::PropertyId::WordSpacing>
-  {
-    template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, F functor) const noexcept
-    {
-      return functor(state.Style.ComputedWordSpacing());
-    }
-  };
-
-  template <>
-  struct PropertyExtractorAdaptor<css::PropertyId::LineHeight>
-  {
-    template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, F functor) const noexcept
-    {
-      return krys::SwitchOn(
-        state.Style.LineHeight(), [&](const css::keywords::Normal &keyword) { return functor(keyword); },
-        [&](const css::computed::LineHeight::Fixed &fixed) { return functor(fixed); },
-        [&](const css::computed::LineHeight::Percentage &percentage)
+        // ToComputed<computed::LineHeight> will convert a percentage value to a fixed value,
+        // and a number value to a percentage value. To be able to roundtrip a number value, we thus
+        // look for a percent value and convert it back to a number.
+        if (state.ValueType == ExtractorState::PropertyValueType::Computed)
         {
-          // ToComputed<computed::LineHeight> will convert a percentage value to a fixed value,
-          // and a number value to a percentage value. To be able to roundtrip a number value, we thus
-          // look for a percent value and convert it back to a number.
-          if (state.ValueType == ExtractorState::PropertyValueType::Computed)
-          {
-            return functor(css::computed::Number<css::NonNegative> {percentage.Value / 100});
-          }
+          css::Serialise(builder, css::computed::Number<css::NonNegative> {percentage.Value / 100},
+                         state.Style);
+          return;
+        }
 
-          // This is imperfect, because it doesn't include the zoom factor and the real computation
-          // for how high to be in pixels does include things like minimum font size and the zoom factor.
-          // On the other hand, since font-size doesn't include the zoom factor, we really can't do
-          // that here either.
-          return functor(css::computed::Length<css::NonNegative> {
-            percentage.Value * state.Style.GetFontDescription().ComputedSize / 100});
-        },
-        [&](const css::computed::LineHeight::Calc &calc)
-        {
-          // FIXME: We pass 1.0f here to get the unzoomed value but it really is not clear why we are even
-          // evaluating calc here. We should probably revisit this and figure out another way to do this.
-          return functor(
-            css::computed::Length<css::NonNegative> {Evaluate<float>(calc, 0.0f, ZoomFactor {1.0f, 1.0f})});
-        });
-    }
-  };
-
-  template <>
-  struct PropertyExtractorAdaptor<css::PropertyId::FontFamily>
-  {
-    template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, F functor) const noexcept
-    {
-      return functor(state.Style.FontFamily());
-    }
-  };
-
-  template <>
-  struct PropertyExtractorAdaptor<css::PropertyId::FontSize>
-  {
-    template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, F functor) const noexcept
-    {
-      return functor(css::computed::Length<css::NonNegative> {state.Style.GetFontDescription().ComputedSize});
-    }
-  };
-
-#define KRYS_EXTRACTOR_SHARED_ADAPTOR(property, adaptor, getter)                                             \
-  template <>                                                                                                \
-  struct PropertyExtractorAdaptor<css::PropertyId::property>                                                 \
-  {                                                                                                          \
-    template <typename F>                                                                                    \
-    decltype(auto) ComputedValue(ExtractorState &state, F functor) const noexcept                            \
-    {                                                                                                        \
-      return adaptor<css::PropertyId::property> {}.ComputedValue(state, state.Style.getter(),                \
-                                                                 std::forward<F>(functor));                  \
-    }                                                                                                        \
+        // This is imperfect, because it doesn't include the zoom factor and the real computation
+        // for how high to be in pixels does include things like minimum font size and the zoom factor.
+        // On the other hand, since font-size doesn't include the zoom factor, we really can't do
+        // that here either.
+        css::Serialise(builder,
+                       css::computed::Length<css::NonNegative> {
+                         percentage.Value * state.Style.GetFontDescription().ComputedSize / 100},
+                       state.Style);
+      },
+      [&](const css::computed::LineHeight::Calc &calc)
+      {
+        // FIXME: We pass 1.0f here to get the unzoomed value but it really is not clear why we are even
+        // evaluating calc here. We should probably revisit this and figure out another way to do this.
+        css::Serialise(
+          builder,
+          css::computed::Length<css::NonNegative> {Evaluate<float>(calc, 0.0f, ZoomFactor {1.0f, 1.0f})},
+          state.Style);
+      });
   }
 
-  KRYS_EXTRACTOR_SHARED_ADAPTOR(Top, InsetEdgeSharedAdaptor, Top);
-  KRYS_EXTRACTOR_SHARED_ADAPTOR(Right, InsetEdgeSharedAdaptor, Right);
-  KRYS_EXTRACTOR_SHARED_ADAPTOR(Bottom, InsetEdgeSharedAdaptor, Bottom);
-  KRYS_EXTRACTOR_SHARED_ADAPTOR(Left, InsetEdgeSharedAdaptor, Left);
-  KRYS_EXTRACTOR_SHARED_ADAPTOR(MarginTop, MarginEdgeSharedAdaptor, MarginTop);
-  KRYS_EXTRACTOR_SHARED_ADAPTOR(MarginRight, MarginEdgeSharedAdaptor, MarginRight);
-  KRYS_EXTRACTOR_SHARED_ADAPTOR(MarginBottom, MarginEdgeSharedAdaptor, MarginBottom);
-  KRYS_EXTRACTOR_SHARED_ADAPTOR(MarginLeft, MarginEdgeSharedAdaptor, MarginLeft);
-  KRYS_EXTRACTOR_SHARED_ADAPTOR(PaddingTop, PaddingEdgeSharedAdaptor, PaddingTop);
-  KRYS_EXTRACTOR_SHARED_ADAPTOR(PaddingRight, PaddingEdgeSharedAdaptor, PaddingRight);
-  KRYS_EXTRACTOR_SHARED_ADAPTOR(PaddingBottom, PaddingEdgeSharedAdaptor, PaddingBottom);
-  KRYS_EXTRACTOR_SHARED_ADAPTOR(PaddingLeft, PaddingEdgeSharedAdaptor, PaddingLeft);
-  KRYS_EXTRACTOR_SHARED_ADAPTOR(Height, PreferredSizeSharedAdaptor, Height);
-  KRYS_EXTRACTOR_SHARED_ADAPTOR(Width, PreferredSizeSharedAdaptor, Width);
-  KRYS_EXTRACTOR_SHARED_ADAPTOR(MaxHeight, MaximumSizeSharedAdaptor, MaxHeight);
-  KRYS_EXTRACTOR_SHARED_ADAPTOR(MaxWidth, MaximumSizeSharedAdaptor, MaxWidth);
-  KRYS_EXTRACTOR_SHARED_ADAPTOR(MinHeight, MinimumSizeSharedAdaptor, MinHeight);
-  KRYS_EXTRACTOR_SHARED_ADAPTOR(MinWidth, MinimumSizeSharedAdaptor, MinWidth);
-
-#undef KRYS_EXTRACTOR_SHARED_ADAPTOR
-
-  template <>
-  struct PropertyExtractorAdaptor<css::PropertyId::GridAutoFlow>
+  inline void ExtractorCustom::ExtractFontSizeSerialisation(ExtractorState &state,
+                                                            StringBuilder &builder) noexcept
   {
-    template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, F functor) const noexcept
-    {
-      // FIXME: Adjust this once CSSWG clarifies exactly how the initial value should compute.
-      // For now, this gives the most backwards-compatible behavior.
-      auto gridFlow = state.Style.GridAutoFlow();
-      switch (gridFlow.GetDirection())
-      {
-        case css::computed::GridAutoFlow::Direction::Column:
-          switch (gridFlow.GetPacking())
-          {
-            case css::computed::GridAutoFlow::Packing::Dense:
-              return functor(css::SpaceSeparatedTuple {css::keywords::Column {}, css::keywords::Dense {}});
-            case css::computed::GridAutoFlow::Packing::Sparse: return functor(css::keywords::Column {});
-          }
-          [[fallthrough]];
-        case css::computed::GridAutoFlow::Direction::Row:
-          switch (gridFlow.GetPacking())
-          {
-            case css::computed::GridAutoFlow::Packing::Dense:
-              if (!state.Style.GridTemplateRows().IsNone() && state.Style.GridTemplateColumns().IsNone()
-                  && (state.Style.Display() == css::computed::Display::GridLanes
-                      || state.Style.Display() == css::computed::Display::InlineGridLanes))
-              {
-                return functor(css::SpaceSeparatedTuple {css::keywords::Row {}, css::keywords::Dense {}});
-              }
-              return functor(css::keywords::Dense {});
-            case css::computed::GridAutoFlow::Packing::Sparse: return functor(css::keywords::Row {});
-          }
-          [[fallthrough]];
-        default:
-          krys_debug_assert(state.Style.Display() != css::computed::Display::GridLanes
-                            && state.Style.Display() != css::computed::Display::InlineGridLanes
-                            && state.Style.Display() != css::computed::Display::Grid
-                            && state.Style.Display() != css::computed::Display::InlineGrid);
-          switch (gridFlow.GetPacking())
-          {
-            case css::computed::GridAutoFlow::Packing::Dense:  return functor(css::keywords::Dense {});
-            case css::computed::GridAutoFlow::Packing::Sparse: return functor(css::keywords::Normal {});
-          }
-      }
-      krys_unreachable();
-    }
-  };
+    css::Serialise(builder,
+                   css::computed::Length<css::NonNegative> {state.Style.GetFontDescription().ComputedSize},
+                   state.Style);
+  }
 
-  template <>
-  struct PropertyExtractorAdaptor<css::PropertyId::Rotate>
+  inline void ExtractorCustom::ExtractGridAutoFlowSerialisation(ExtractorState &state,
+                                                                StringBuilder &builder) noexcept
   {
-    template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, F functor) const noexcept
+    // FIXME: Adjust this once CSSWG clarifies exactly how the initial value should compute.
+    // For now, this gives the most backwards-compatible behavior.
+    auto gridFlow = state.Style.GridAutoFlow();
+    switch (gridFlow.GetDirection())
     {
-      if (Is<RenderInline>(state.Renderer))
-      {
-        return functor(css::keywords::None {});
-      }
-      return functor(state.Style.Rotate());
+      case css::computed::GridAutoFlow::Direction::Column:
+        switch (gridFlow.GetPacking())
+        {
+          case css::computed::GridAutoFlow::Packing::Dense:
+            css::Serialise(builder,
+                           css::SpaceSeparatedTuple {css::keywords::Column {}, css::keywords::Dense {}},
+                           state.Style);
+            return;
+          case css::computed::GridAutoFlow::Packing::Sparse:
+            css::Serialise(builder, css::keywords::Column {}, state.Style);
+            return;
+        }
+        [[fallthrough]];
+      case css::computed::GridAutoFlow::Direction::Row:
+        switch (gridFlow.GetPacking())
+        {
+          case css::computed::GridAutoFlow::Packing::Dense:
+            if (!state.Style.GridTemplateRows().IsNone() && state.Style.GridTemplateColumns().IsNone()
+                && (state.Style.Display() == css::computed::Display::GridLanes
+                    || state.Style.Display() == css::computed::Display::InlineGridLanes))
+            {
+              css::Serialise(builder,
+                             css::SpaceSeparatedTuple {css::keywords::Row {}, css::keywords::Dense {}},
+                             state.Style);
+              return;
+            }
+            css::Serialise(builder, css::keywords::Dense {}, state.Style);
+            return;
+          case css::computed::GridAutoFlow::Packing::Sparse:
+            css::Serialise(builder, css::keywords::Row {}, state.Style);
+            return;
+        }
+        [[fallthrough]];
+      default:
+        krys_debug_assert(state.Style.Display() != css::computed::Display::GridLanes
+                          && state.Style.Display() != css::computed::Display::InlineGridLanes
+                          && state.Style.Display() != css::computed::Display::Grid
+                          && state.Style.Display() != css::computed::Display::InlineGrid);
+        switch (gridFlow.GetPacking())
+        {
+          case css::computed::GridAutoFlow::Packing::Dense:
+            css::Serialise(builder, css::keywords::Dense {}, state.Style);
+            return;
+          case css::computed::GridAutoFlow::Packing::Sparse:
+            css::Serialise(builder, css::keywords::Normal {}, state.Style);
+            return;
+        }
     }
-  };
+    krys_unreachable();
+  }
 
-  template <>
-  struct PropertyExtractorAdaptor<css::PropertyId::Scale>
+  inline void ExtractorCustom::ExtractRotateSerialisation(ExtractorState &state,
+                                                          StringBuilder &builder) noexcept
   {
-    template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, F functor) const noexcept
+    if (Is<RenderInline>(state.Renderer))
     {
-      if (Is<RenderInline>(state.Renderer))
-      {
-        return functor(css::keywords::None {});
-      }
-      return functor(state.Style.Scale());
+      css::Serialise(builder, css::keywords::None {}, state.Style);
+      return;
     }
-  };
+    css::Serialise(builder, state.Style.Rotate(), state.Style);
+  }
 
-  template <>
-  struct PropertyExtractorAdaptor<css::PropertyId::Translate>
+  inline void ExtractorCustom::ExtractScaleSerialisation(ExtractorState &state,
+                                                         StringBuilder &builder) noexcept
   {
-    template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, F functor) const noexcept
+    if (Is<RenderInline>(state.Renderer))
     {
-      if (Is<RenderInline>(state.Renderer))
-      {
-        return functor(css::keywords::None {});
-      }
-      return functor(state.Style.Translate());
+      css::Serialise(builder, css::keywords::None {}, state.Style);
+      return;
     }
-  };
+    css::Serialise(builder, state.Style.Scale(), state.Style);
+  }
+
+  inline void ExtractorCustom::ExtractTranslateSerialisation(ExtractorState &state,
+                                                             StringBuilder &builder) noexcept
+  {
+    if (Is<RenderInline>(state.Renderer))
+    {
+      css::Serialise(builder, css::keywords::None {}, state.Style);
+      return;
+    }
+    css::Serialise(builder, state.Style.Translate(), state.Style);
+  }
 
   // FIXME: if 'auto' value is removed then this can likely also be removed.
-  template <>
-  struct PropertyExtractorAdaptor<css::PropertyId::Widows>
+  inline void ExtractorCustom::ExtractWidowsSerialisation(ExtractorState &state,
+                                                          StringBuilder &builder) noexcept
   {
-    template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, F functor) const noexcept
+    css::Serialise(builder, state.Style.Widows().TryValue().value_or(2), state.Style);
+  }
+
+  inline void ExtractorCustom::ExtractOrphansSerialisation(ExtractorState &state,
+                                                           StringBuilder &builder) noexcept
+  {
+    css::Serialise(builder, state.Style.Orphans().TryValue().value_or(2), state.Style);
+  }
+
+  inline void ExtractorCustom::ExtractBlockStepShorthandSerialisation(ExtractorState &state,
+                                                                      StringBuilder &builder) noexcept
+  {
+    auto blockStepSize = state.Style.BlockStepSize();
+    bool hasBlockStepSize = blockStepSize != ComputedStyle::InitialBlockStepSize();
+    auto blockStepSizeValue = [&]() -> Maybe<css::computed::BlockStepSize>
     {
-      return functor(state.Style.Widows().TryValue().value_or(2));
+      return hasBlockStepSize ? Maybe<css::computed::BlockStepSize>(blockStepSize) : null;
+    };
+
+    auto blockStepInsert = state.Style.BlockStepInsert();
+    bool hasBlockStepInsert = blockStepInsert != ComputedStyle::InitialBlockStepInsert();
+    auto blockStepInsertValue = [&]() -> Maybe<css::computed::BlockStepInsert>
+    {
+      return hasBlockStepInsert ? Maybe<css::computed::BlockStepInsert>(blockStepInsert) : null;
+    };
+
+    auto blockStepAlign = state.Style.BlockStepAlign();
+    bool hasBlockStepAlign = blockStepAlign != ComputedStyle::InitialBlockStepAlign();
+    auto blockStepAlignValue = [&]() -> Maybe<css::computed::BlockStepAlign>
+    {
+      return hasBlockStepAlign ? Maybe<css::computed::BlockStepAlign>(blockStepAlign) : null;
+    };
+
+    auto blockStepRound = state.Style.BlockStepRound();
+    bool hasBlockStepRound = blockStepRound != ComputedStyle::InitialBlockStepRound();
+    auto blockStepRoundValue = [&]() -> Maybe<css::computed::BlockStepRound>
+    {
+      return hasBlockStepRound ? Maybe<css::computed::BlockStepRound>(blockStepRound) : null;
+    };
+
+    if (!hasBlockStepSize && !hasBlockStepInsert && !hasBlockStepAlign && !hasBlockStepRound)
+    {
+      css::Serialise(builder, css::keywords::None {}, state.Style);
+      return;
     }
-  };
 
-  template <>
-  struct PropertyExtractorAdaptor<css::PropertyId::Orphans>
+    css::Serialise(builder,
+                   css::SpaceSeparatedTuple {blockStepSizeValue(), blockStepInsertValue(),
+                                             blockStepAlignValue(), blockStepRoundValue()},
+                   state.Style);
+  }
+
+  inline void ExtractorCustom::ExtractFontSynthesisShorthandSerialisation(ExtractorState &state,
+                                                                          StringBuilder &builder) noexcept
   {
-    template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, F functor) const noexcept
+    auto &description = state.Style.GetFontDescription();
+
+    bool hasWeight = description.Synthesis.AllowsWeight();
+    auto weightValue = [&]() -> Maybe<css::keywords::Weight>
     {
-      return functor(state.Style.Orphans().TryValue().value_or(2));
+      return hasWeight ? Maybe<css::keywords::Weight>(css::keywords::Weight {}) : null;
+    };
+
+    bool hasStyle = description.Synthesis.AllowsStyle();
+    auto styleValue = [&]() -> Maybe<css::keywords::Style>
+    {
+      return hasStyle ? Maybe<css::keywords::Style>(css::keywords::Style {}) : null;
+    };
+
+    bool hasSmallCaps = description.Synthesis.AllowsSmallCaps();
+    auto smallCapsValue = [&]() -> Maybe<css::keywords::SmallCaps>
+    {
+      return hasSmallCaps ? Maybe<css::keywords::SmallCaps>(css::keywords::SmallCaps {}) : null;
+    };
+
+    if (!hasWeight && !hasStyle && !hasSmallCaps)
+    {
+      css::Serialise(builder, css::keywords::None {}, state.Style);
+      return;
     }
-  };
+    css::Serialise(builder, css::SpaceSeparatedTuple {weightValue(), styleValue(), smallCapsValue()},
+                   state.Style);
+  }
 
-  template <>
-  struct PropertyExtractorAdaptor<css::PropertyId::BlockStep>
+  inline void ExtractorCustom::ExtractLineClampShorthandSerialisation(ExtractorState &state,
+                                                                      StringBuilder &builder) noexcept
   {
-    template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, F functor) const noexcept
+    auto maxLines = state.Style.MaxLines().TryValue();
+    if (!maxLines)
     {
-      auto blockStepSize = state.Style.BlockStepSize();
-      bool hasBlockStepSize = blockStepSize != ComputedStyle::InitialBlockStepSize();
-      auto blockStepSizeValue = [&]() -> Maybe<css::computed::BlockStepSize>
-      {
-        return hasBlockStepSize ? Maybe<css::computed::BlockStepSize>(blockStepSize) : null;
-      };
-
-      auto blockStepInsert = state.Style.BlockStepInsert();
-      bool hasBlockStepInsert = blockStepInsert != ComputedStyle::InitialBlockStepInsert();
-      auto blockStepInsertValue = [&]() -> Maybe<css::computed::BlockStepInsert>
-      {
-        return hasBlockStepInsert ? Maybe<css::computed::BlockStepInsert>(blockStepInsert) : null;
-      };
-
-      auto blockStepAlign = state.Style.BlockStepAlign();
-      bool hasBlockStepAlign = blockStepAlign != ComputedStyle::InitialBlockStepAlign();
-      auto blockStepAlignValue = [&]() -> Maybe<css::computed::BlockStepAlign>
-      {
-        return hasBlockStepAlign ? Maybe<css::computed::BlockStepAlign>(blockStepAlign) : null;
-      };
-
-      auto blockStepRound = state.Style.BlockStepRound();
-      bool hasBlockStepRound = blockStepRound != ComputedStyle::InitialBlockStepRound();
-      auto blockStepRoundValue = [&]() -> Maybe<css::computed::BlockStepRound>
-      {
-        return hasBlockStepRound ? Maybe<css::computed::BlockStepRound>(blockStepRound) : null;
-      };
-
-      if (!hasBlockStepSize && !hasBlockStepInsert && !hasBlockStepAlign && !hasBlockStepRound)
-      {
-        return functor(css::keywords::None {});
-      }
-
-      return functor(css::SpaceSeparatedTuple {blockStepSizeValue(), blockStepInsertValue(),
-                                               blockStepAlignValue(), blockStepRoundValue()});
+      css::Serialise(builder, css::keywords::None {}, state.Style);
+      return;
     }
-  };
+    css::Serialise(builder, css::SpaceSeparatedTuple {*maxLines, state.Style.BlockEllipsis()}, state.Style);
+  }
 
-  template <>
-  struct PropertyExtractorAdaptor<css::PropertyId::FontSynthesis>
+  inline void ExtractorCustom::ExtractMaskBorderShorthandSerialisation(ExtractorState &state,
+                                                                       StringBuilder &builder) noexcept
   {
-    template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, F functor) const noexcept
+    css::Serialise(builder, state.Style.MaskBorder(), state.Style);
+  }
+
+  inline void ExtractorCustom::ExtractPerspectiveOriginShorthandSerialisation(ExtractorState &state,
+                                                                              StringBuilder &builder) noexcept
+  {
+    if (state.Renderer)
     {
-      auto &description = state.Style.GetFontDescription();
+      auto box = state.Renderer->TransformReferenceBoxRect(state.Style);
 
-      bool hasWeight = description.Synthesis.AllowsWeight();
-      auto weightValue = [&]() -> Maybe<css::keywords::Weight>
-      {
-        return hasWeight ? Maybe<css::keywords::Weight>(css::keywords::Weight {}) : null;
-      };
+      auto perspectiveOriginX = css::computed::Length<> {
+        Evaluate<float>(state.Style.PerspectiveOriginX(), box.Width(), ZoomNeeded {})};
+      auto perspectiveOriginY = css::computed::Length<> {
+        Evaluate<float>(state.Style.PerspectiveOriginY(), box.Height(), ZoomNeeded {})};
 
-      bool hasStyle = description.Synthesis.AllowsStyle();
-      auto styleValue = [&]() -> Maybe<css::keywords::Style>
-      {
-        return hasStyle ? Maybe<css::keywords::Style>(css::keywords::Style {}) : null;
-      };
-
-      bool hasSmallCaps = description.Synthesis.AllowsSmallCaps();
-      auto smallCapsValue = [&]() -> Maybe<css::keywords::SmallCaps>
-      {
-        return hasSmallCaps ? Maybe<css::keywords::SmallCaps>(css::keywords::SmallCaps {}) : null;
-      };
-
-      if (!hasWeight && !hasStyle && !hasSmallCaps)
-      {
-        return functor(css::keywords::None {});
-      }
-      return functor(css::SpaceSeparatedTuple {weightValue(), styleValue(), smallCapsValue()});
+      css::Serialise(builder, css::SpaceSeparatedTuple {perspectiveOriginX, perspectiveOriginY}, state.Style);
+      return;
     }
-  };
 
-  template <>
-  struct PropertyExtractorAdaptor<css::PropertyId::LineClamp>
+    css::Serialise(
+      builder, css::SpaceSeparatedTuple {state.Style.PerspectiveOriginX(), state.Style.PerspectiveOriginY()},
+      state.Style);
+  }
+
+  inline void ExtractorCustom::ExtractTextBoxShorthandSerialisation(ExtractorState &state,
+                                                                    StringBuilder &builder) noexcept
   {
-    template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, F functor) const noexcept
+    auto textBoxTrim = state.Style.TextBoxTrim();
+    auto textBoxEdge = state.Style.TextBoxEdge();
+
+    auto hasDefaultTextBoxTrim = textBoxTrim == ComputedStyle::InitialTextBoxTrim();
+    auto hasDefaultTextBoxEdge = textBoxEdge == ComputedStyle::InitialTextBoxEdge();
+
+    if (hasDefaultTextBoxTrim && hasDefaultTextBoxEdge)
     {
-      auto maxLines = state.Style.MaxLines().TryValue();
-      if (!maxLines)
-      {
-        return functor(css::keywords::None {});
-      }
-      return functor(css::SpaceSeparatedTuple {*maxLines, state.Style.BlockEllipsis()});
+      css::Serialise(builder, css::keywords::Normal {}, state.Style);
+      return;
     }
-  };
-
-  template <>
-  struct PropertyExtractorAdaptor<css::PropertyId::MaskBorder>
-  {
-    template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, F functor) const noexcept
+    if (hasDefaultTextBoxEdge)
     {
-      return functor(state.Style.MaskBorder());
+      css::Serialise(builder, textBoxTrim, state.Style);
+      return;
     }
-  };
-
-  template <>
-  struct PropertyExtractorAdaptor<css::PropertyId::PerspectiveOrigin>
-  {
-    template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, F functor) const noexcept
+    if (textBoxTrim == css::computed::TextBoxTrim::TrimBoth)
     {
-      if (state.Renderer)
-      {
-        auto box = state.Renderer->TransformReferenceBoxRect(state.Style);
-
-        auto perspectiveOriginX = css::computed::Length<> {
-          Evaluate<float>(state.Style.PerspectiveOriginX(), box.Width(), ZoomNeeded {})};
-        auto perspectiveOriginY = css::computed::Length<> {
-          Evaluate<float>(state.Style.PerspectiveOriginY(), box.Height(), ZoomNeeded {})};
-
-        return functor(css::SpaceSeparatedTuple {perspectiveOriginX, perspectiveOriginY});
-      }
-
-      return functor(
-        css::SpaceSeparatedTuple {state.Style.PerspectiveOriginX(), state.Style.PerspectiveOriginY()});
+      css::Serialise(builder, textBoxEdge, state.Style);
+      return;
     }
-  };
 
-  template <>
-  struct PropertyExtractorAdaptor<css::PropertyId::TextBox>
+    css::Serialise(builder, css::SpaceSeparatedTuple {textBoxTrim, textBoxEdge}, state.Style);
+  }
+
+  inline void ExtractorCustom::ExtractTextDecorationShorthandSerialisation(ExtractorState &state,
+                                                                           StringBuilder &builder) noexcept
   {
-    template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, F functor) const noexcept
+    auto textDecorationLine = state.Style.TextDecorationLine();
+    bool hasTextDecorationLine = textDecorationLine != ComputedStyle::InitialTextDecorationLine();
+    auto textDecorationLineValue = [&]() -> Maybe<css::computed::TextDecorationLine>
     {
-      auto textBoxTrim = state.Style.TextBoxTrim();
-      auto textBoxEdge = state.Style.TextBoxEdge();
+      return hasTextDecorationLine ? Maybe<css::computed::TextDecorationLine>(textDecorationLine) : null;
+    };
 
-      auto hasDefaultTextBoxTrim = textBoxTrim == ComputedStyle::InitialTextBoxTrim();
-      auto hasDefaultTextBoxEdge = textBoxEdge == ComputedStyle::InitialTextBoxEdge();
+    auto textDecorationThickness = state.Style.TextDecorationThickness();
+    bool hasTextDecorationThickness =
+      state.Style.TextDecorationThickness() != ComputedStyle::InitialTextDecorationThickness();
+    auto textDecorationThicknessValue = [&]() -> Maybe<css::computed::TextDecorationThickness>
+    {
+      return hasTextDecorationThickness
+               ? Maybe<css::computed::TextDecorationThickness>(textDecorationThickness)
+               : null;
+    };
 
-      if (hasDefaultTextBoxTrim && hasDefaultTextBoxEdge)
-      {
-        return functor(css::keywords::Normal {});
-      }
-      if (hasDefaultTextBoxEdge)
-      {
-        return functor(textBoxTrim);
-      }
-      if (textBoxTrim == css::computed::TextBoxTrim::TrimBoth)
-      {
-        return functor(textBoxEdge);
-      }
+    auto textDecorationStyle = state.Style.TextDecorationStyle();
+    bool hasTextDecorationStyle =
+      state.Style.TextDecorationStyle() != ComputedStyle::InitialTextDecorationStyle();
+    auto textDecorationStyleValue = [&]() -> Maybe<css::computed::TextDecorationStyle>
+    {
+      return hasTextDecorationStyle ? Maybe<css::computed::TextDecorationStyle>(textDecorationStyle) : null;
+    };
 
-      return functor(css::SpaceSeparatedTuple {textBoxTrim, textBoxEdge});
+    auto textDecorationColor = state.Style.TextDecorationColor();
+    bool hasTextDecorationColor = !textDecorationColor.IsCurrentColor();
+    auto textDecorationColorValue = [&]() -> Maybe<css::computed::Color>
+    {
+      return hasTextDecorationColor ? Maybe<css::computed::Color>(textDecorationColor) : null;
+    };
+
+    if (!hasTextDecorationLine && !hasTextDecorationStyle && !hasTextDecorationColor
+        && !hasTextDecorationThickness)
+    {
+      css::Serialise(builder, css::keywords::None {}, state.Style);
+      return;
     }
-  };
 
-  template <>
-  struct PropertyExtractorAdaptor<css::PropertyId::TextDecoration>
+    css::Serialise(builder,
+                   css::SpaceSeparatedTuple {textDecorationLineValue(), textDecorationThicknessValue(),
+                                             textDecorationStyleValue(), textDecorationColorValue()},
+                   state.Style);
+  }
+
+  inline void ExtractorCustom::ExtractTextWrapShorthandSerialisation(ExtractorState &state,
+                                                                     StringBuilder &builder) noexcept
   {
-    template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, F functor) const noexcept
+    auto textWrapMode = state.Style.TextWrapMode();
+    auto textWrapStyle = state.Style.TextWrapStyle();
+
+    // Omit default longhand values.
+    if (textWrapStyle == ComputedStyle::InitialTextWrapStyle())
     {
-      auto textDecorationLine = state.Style.TextDecorationLine();
-      bool hasTextDecorationLine = textDecorationLine != ComputedStyle::InitialTextDecorationLine();
-      auto textDecorationLineValue = [&]() -> Maybe<css::computed::TextDecorationLine>
-      {
-        return hasTextDecorationLine ? Maybe<css::computed::TextDecorationLine>(textDecorationLine) : null;
-      };
-
-      auto textDecorationThickness = state.Style.TextDecorationThickness();
-      bool hasTextDecorationThickness =
-        state.Style.TextDecorationThickness() != ComputedStyle::InitialTextDecorationThickness();
-      auto textDecorationThicknessValue = [&]() -> Maybe<css::computed::TextDecorationThickness>
-      {
-        return hasTextDecorationThickness
-                 ? Maybe<css::computed::TextDecorationThickness>(textDecorationThickness)
-                 : null;
-      };
-
-      auto textDecorationStyle = state.Style.TextDecorationStyle();
-      bool hasTextDecorationStyle =
-        state.Style.TextDecorationStyle() != ComputedStyle::InitialTextDecorationStyle();
-      auto textDecorationStyleValue = [&]() -> Maybe<css::computed::TextDecorationStyle>
-      {
-        return hasTextDecorationStyle ? Maybe<css::computed::TextDecorationStyle>(textDecorationStyle) : null;
-      };
-
-      auto textDecorationColor = state.Style.TextDecorationColor();
-      bool hasTextDecorationColor = !textDecorationColor.IsCurrentColor();
-      auto textDecorationColorValue = [&]() -> Maybe<css::computed::Color>
-      {
-        return hasTextDecorationColor ? Maybe<css::computed::Color>(textDecorationColor) : null;
-      };
-
-      if (!hasTextDecorationLine && !hasTextDecorationStyle && !hasTextDecorationColor
-          && !hasTextDecorationThickness)
-      {
-        return functor(css::keywords::None {});
-      }
-
-      return functor(css::SpaceSeparatedTuple {textDecorationLineValue(), textDecorationThicknessValue(),
-                                               textDecorationStyleValue(), textDecorationColorValue()});
+      css::Serialise(builder, textWrapMode, state.Style);
+      return;
     }
-  };
-
-  template <>
-  struct PropertyExtractorAdaptor<css::PropertyId::TextWrap>
-  {
-    template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, F functor) const noexcept
+    if (textWrapMode == ComputedStyle::InitialTextWrapMode())
     {
-      auto textWrapMode = state.Style.TextWrapMode();
-      auto textWrapStyle = state.Style.TextWrapStyle();
-
-      // Omit default longhand values.
-      if (textWrapStyle == ComputedStyle::InitialTextWrapStyle())
-      {
-        return functor(textWrapMode);
-      }
-      if (textWrapMode == ComputedStyle::InitialTextWrapMode())
-      {
-        return functor(textWrapStyle);
-      }
-
-      return functor(css::SpaceSeparatedTuple {textWrapMode, textWrapStyle});
+      css::Serialise(builder, textWrapStyle, state.Style);
+      return;
     }
-  };
 
-  template <>
-  struct PropertyExtractorAdaptor<css::PropertyId::TransformOrigin>
+    css::Serialise(builder, css::SpaceSeparatedTuple {textWrapMode, textWrapStyle}, state.Style);
+  }
+
+  inline void ExtractorCustom::ExtractTransformOriginShorthandSerialisation(ExtractorState &state,
+                                                                            StringBuilder &builder) noexcept
   {
-    template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, F functor) const noexcept
+    if (state.Renderer)
     {
-      if (state.Renderer)
-      {
-        auto box = state.Renderer->TransformReferenceBoxRect(state.Style);
+      auto box = state.Renderer->TransformReferenceBoxRect(state.Style);
 
-        auto transformOriginX = css::computed::Length<> {
-          Evaluate<float>(state.Style.TransformOriginX(), box.Width(), ZoomNeeded {})};
-        auto transformOriginY = css::computed::Length<> {
-          Evaluate<float>(state.Style.TransformOriginY(), box.Height(), ZoomNeeded {})};
-
-        if (auto transformOriginZ = state.Style.TransformOriginZ(); !transformOriginZ.IsZero())
-        {
-          return functor(css::SpaceSeparatedTuple {transformOriginX, transformOriginY, transformOriginZ});
-        }
-        return functor(css::SpaceSeparatedTuple {transformOriginX, transformOriginY});
-      }
+      auto transformOriginX =
+        css::computed::Length<> {Evaluate<float>(state.Style.TransformOriginX(), box.Width(), ZoomNeeded {})};
+      auto transformOriginY = css::computed::Length<> {
+        Evaluate<float>(state.Style.TransformOriginY(), box.Height(), ZoomNeeded {})};
 
       if (auto transformOriginZ = state.Style.TransformOriginZ(); !transformOriginZ.IsZero())
       {
-        return functor(css::SpaceSeparatedTuple {state.Style.TransformOriginX(),
-                                                 state.Style.TransformOriginY(), transformOriginZ});
+        css::Serialise(builder,
+                       css::SpaceSeparatedTuple {transformOriginX, transformOriginY, transformOriginZ},
+                       state.Style);
+        return;
       }
-      return functor(
-        css::SpaceSeparatedTuple {state.Style.TransformOriginX(), state.Style.TransformOriginY()});
+      css::Serialise(builder, css::SpaceSeparatedTuple {transformOriginX, transformOriginY}, state.Style);
+      return;
     }
-  };
 
-  template <>
-  struct PropertyExtractorAdaptor<css::PropertyId::WhiteSpace>
-  {
-    template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, F functor) const noexcept
+    if (auto transformOriginZ = state.Style.TransformOriginZ(); !transformOriginZ.IsZero())
     {
-      auto whiteSpaceCollapse = state.Style.WhiteSpaceCollapse();
-      auto textWrapMode = state.Style.TextWrapMode();
-
-      // Convert to backwards-compatible keywords if possible.
-      if (whiteSpaceCollapse == css::computed::WhiteSpaceCollapse::Collapse
-          && textWrapMode == css::computed::TextWrapMode::Wrap)
-      {
-        return functor(css::keywords::Normal {});
-      }
-      if (whiteSpaceCollapse == css::computed::WhiteSpaceCollapse::Preserve
-          && textWrapMode == css::computed::TextWrapMode::NoWrap)
-      {
-        return functor(css::keywords::Pre {});
-      }
-      if (whiteSpaceCollapse == css::computed::WhiteSpaceCollapse::Preserve
-          && textWrapMode == css::computed::TextWrapMode::Wrap)
-      {
-        return functor(css::keywords::PreWrap {});
-      }
-      if (whiteSpaceCollapse == css::computed::WhiteSpaceCollapse::PreserveBreaks
-          && textWrapMode == css::computed::TextWrapMode::Wrap)
-      {
-        return functor(css::keywords::PreLine {});
-      }
-
-      // Omit default longhand values.
-      if (whiteSpaceCollapse == ComputedStyle::InitialWhiteSpaceCollapse())
-      {
-        return functor(textWrapMode);
-      }
-      if (textWrapMode == ComputedStyle::InitialTextWrapMode())
-      {
-        return functor(whiteSpaceCollapse);
-      }
-
-      return functor(css::SpaceSeparatedTuple {whiteSpaceCollapse, textWrapMode});
+      css::Serialise(builder,
+                     css::SpaceSeparatedTuple {state.Style.TransformOriginX(), state.Style.TransformOriginY(),
+                                               transformOriginZ},
+                     state.Style);
+      return;
     }
-  };
+    css::Serialise(builder,
+                   css::SpaceSeparatedTuple {state.Style.TransformOriginX(), state.Style.TransformOriginY()},
+                   state.Style);
+  }
 
-  template <>
-  struct PropertyExtractorAdaptor<css::PropertyId::Color>
+  inline void ExtractorCustom::ExtractWhiteSpaceShorthandSerialisation(ExtractorState &state,
+                                                                       StringBuilder &builder) noexcept
   {
-    template <typename F>
-    decltype(auto) ComputedValue(ExtractorState &state, F functor) const noexcept
+    auto whiteSpaceCollapse = state.Style.WhiteSpaceCollapse();
+    auto textWrapMode = state.Style.TextWrapMode();
+
+    // Convert to backwards-compatible keywords if possible.
+    if (whiteSpaceCollapse == css::computed::WhiteSpaceCollapse::Collapse
+        && textWrapMode == css::computed::TextWrapMode::Wrap)
     {
-      return functor(css::computed::Color {state.Style.Color()});
+      css::Serialise(builder, css::keywords::Normal {}, state.Style);
+      return;
     }
-  };
+    if (whiteSpaceCollapse == css::computed::WhiteSpaceCollapse::Preserve
+        && textWrapMode == css::computed::TextWrapMode::NoWrap)
+    {
+      css::Serialise(builder, css::keywords::Pre {}, state.Style);
+      return;
+    }
+    if (whiteSpaceCollapse == css::computed::WhiteSpaceCollapse::Preserve
+        && textWrapMode == css::computed::TextWrapMode::Wrap)
+    {
+      css::Serialise(builder, css::keywords::PreWrap {}, state.Style);
+      return;
+    }
+    if (whiteSpaceCollapse == css::computed::WhiteSpaceCollapse::PreserveBreaks
+        && textWrapMode == css::computed::TextWrapMode::Wrap)
+    {
+      css::Serialise(builder, css::keywords::PreLine {}, state.Style);
+      return;
+    }
 
-  // MARK: - Adaptor Invokers
+    // Omit default longhand values.
+    if (whiteSpaceCollapse == ComputedStyle::InitialWhiteSpaceCollapse())
+    {
+      css::Serialise(builder, textWrapMode, state.Style);
+      return;
+    }
+    if (textWrapMode == ComputedStyle::InitialTextWrapMode())
+    {
+      css::Serialise(builder, whiteSpaceCollapse, state.Style);
+      return;
+    }
 
-  template <css::PropertyId propertyID>
-  void ExtractSerialisation(ExtractorState &state, StringBuilder &builder) noexcept
-  {
-    PropertyExtractorAdaptor<propertyID> {}.ComputedValue(state, [&](auto &&value)
-                                                          { css::Serialise(builder, value, state.Style); });
+    css::Serialise(builder, css::SpaceSeparatedTuple {whiteSpaceCollapse, textWrapMode}, state.Style);
   }
 
   // MARK: - Utilities
@@ -1868,49 +1708,6 @@ namespace krys::web::style
 
   // MARK: - Custom Extractors
 
-#define KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(name)                                                           \
-  inline void ExtractorCustom::Extract##name##Serialisation(ExtractorState &state,                           \
-                                                            StringBuilder &builder) noexcept                 \
-  {                                                                                                          \
-    ExtractSerialisation<css::PropertyId::name>(state, builder);                                             \
-  }
-
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Direction)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(WritingMode)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Float)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Content)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(LetterSpacing)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(WordSpacing)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(LineHeight)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(FontFamily)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(FontSize)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Top)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Right)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Bottom)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Left)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(MarginTop)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(MarginRight)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(MarginBottom)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(MarginLeft)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(PaddingTop)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(PaddingRight)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(PaddingBottom)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(PaddingLeft)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Height)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Width)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(MaxHeight)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(MaxWidth)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(MinHeight)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(MinWidth)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(GridAutoFlow)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Translate)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Scale)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Rotate)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Widows)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED(Orphans)
-
-#undef KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED
-
   inline void ExtractorCustom::ExtractCounterIncrementSerialisation(ExtractorState &state,
                                                                     StringBuilder &builder) noexcept
   {
@@ -2002,7 +1799,7 @@ namespace krys::web::style
   inline void ExtractorCustom::ExtractColorSerialisation(ExtractorState &state,
                                                          StringBuilder &builder) noexcept
   {
-    ExtractSerialisation<css::PropertyId::Color>(state, builder);
+    css::Serialise(builder, css::computed::Color {state.Style.Color()}, state.Style);
   }
 
   // MARK: - Shorthands
@@ -2092,26 +1889,6 @@ namespace krys::web::style
       state, builder, state.Style.BackgroundLayers(), mapper);
   }
 
-#define KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED_SHORTHAND(name)                                                 \
-  inline void ExtractorCustom::Extract##name##ShorthandSerialisation(ExtractorState &state,                  \
-                                                                     StringBuilder &builder) noexcept        \
-  {                                                                                                          \
-    ExtractSerialisation<css::PropertyId::name>(state, builder);                                             \
-  }
-
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED_SHORTHAND(BlockStep)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED_SHORTHAND(FontSynthesis)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED_SHORTHAND(LineClamp)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED_SHORTHAND(MaskBorder)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED_SHORTHAND(PerspectiveOrigin)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED_SHORTHAND(TextBox)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED_SHORTHAND(TextDecoration)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED_SHORTHAND(TextWrap)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED_SHORTHAND(TransformOrigin)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED_SHORTHAND(WhiteSpace)
-
-#undef KRYS_DEFINE_EXTRACTOR_CUSTOM_ADAPTED_SHORTHAND
-
   inline void
     ExtractorCustom::ExtractGlyphOrientationVerticalShorthandSerialisation(ExtractorState &state,
                                                                            StringBuilder &builder) noexcept
@@ -2124,19 +1901,27 @@ namespace krys::web::style
     }
   }
 
-#define KRYS_DEFINE_EXTRACTOR_CUSTOM_PAGE_BREAK_SHORTHAND(name, getter)                                      \
-  inline void ExtractorCustom::Extract##name##ShorthandSerialisation(ExtractorState &state,                  \
-                                                                     StringBuilder &builder) noexcept        \
-  {                                                                                                          \
-    (void)VisitPageBreakKeyword(state.Style.getter(),                                                        \
-                                [&](auto keyword) { css::Serialise(builder, keyword, state.Style); });       \
+  inline void ExtractorCustom::ExtractPageBreakAfterShorthandSerialisation(ExtractorState &state,
+                                                                           StringBuilder &builder) noexcept
+  {
+    SerialisePageBreak(state, builder, state.Style.BreakAfter());
   }
 
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_PAGE_BREAK_SHORTHAND(PageBreakAfter, BreakAfter)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_PAGE_BREAK_SHORTHAND(PageBreakBefore, BreakBefore)
-  KRYS_DEFINE_EXTRACTOR_CUSTOM_PAGE_BREAK_SHORTHAND(PageBreakInside, BreakInside)
+  inline void ExtractorCustom::ExtractPageBreakBeforeShorthandSerialisation(ExtractorState &state,
+                                                                            StringBuilder &builder) noexcept
+  {
+    SerialisePageBreak(state, builder, state.Style.BreakBefore());
+  }
 
-#undef KRYS_DEFINE_EXTRACTOR_CUSTOM_PAGE_BREAK_SHORTHAND
+  inline void ExtractorCustom::ExtractPageBreakInsideShorthandSerialisation(ExtractorState &state,
+                                                                            StringBuilder &builder) noexcept
+  {
+    const auto value = state.Style.BreakInside();
+    if (value == css::computed::BreakInside::Auto || value == css::computed::BreakInside::Avoid)
+    {
+      css::Serialise(builder, value, state.Style);
+    }
+  }
 
   constexpr inline Array<css::PropertyId, 4> BorderSections {
     css::PropertyId::BorderTop, css::PropertyId::BorderRight, css::PropertyId::BorderBottom,
