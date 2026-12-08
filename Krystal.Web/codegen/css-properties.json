@@ -7137,12 +7137,7 @@
           "resolver": "bottom"
         },
         "accepts-quirky-length": true,
-        "style-builder-custom": "All",
         "style-extractor-custom": true,
-        "render-style-has-explicitly-set-storage-path": [
-          "_nonInheritedData",
-          "SurroundData"
-        ],
         "render-style-storage-path": [
           "_nonInheritedData",
           "SurroundData",
@@ -7221,12 +7216,7 @@
           "resolver": "left"
         },
         "accepts-quirky-length": true,
-        "style-builder-custom": "All",
         "style-extractor-custom": true,
-        "render-style-has-explicitly-set-storage-path": [
-          "_nonInheritedData",
-          "SurroundData"
-        ],
         "render-style-storage-path": [
           "_nonInheritedData",
           "SurroundData",
@@ -7254,12 +7244,7 @@
           "resolver": "right"
         },
         "accepts-quirky-length": true,
-        "style-builder-custom": "All",
         "style-extractor-custom": true,
-        "render-style-has-explicitly-set-storage-path": [
-          "_nonInheritedData",
-          "SurroundData"
-        ],
         "render-style-storage-path": [
           "_nonInheritedData",
           "SurroundData",
@@ -7287,12 +7272,7 @@
           "resolver": "top"
         },
         "accepts-quirky-length": true,
-        "style-builder-custom": "All",
         "style-extractor-custom": true,
-        "render-style-has-explicitly-set-storage-path": [
-          "_nonInheritedData",
-          "SurroundData"
-        ],
         "render-style-storage-path": [
           "_nonInheritedData",
           "SurroundData",

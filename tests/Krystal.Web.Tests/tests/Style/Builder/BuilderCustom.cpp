@@ -116,16 +116,6 @@ namespace krys::web::style::tests
 
   TEST_CASE_METHOD(BuilderCustomFixture, "BuilderCustom: explicitly set flags", "[Style][BuilderCustom]")
   {
-    SECTION("Padding by author origin")
-    {
-      Apply(PropertyId::PaddingTop, u8"5px");
-      CHECK(Serialised(Style.PaddingTop()) == "5px");
-      CHECK_FALSE(Style.HasExplicitlySetPaddingTop());
-
-      BuildAuthor(u8"padding-top: 6px");
-      CHECK(Style.HasExplicitlySetPaddingTop());
-    }
-
     SECTION("Border radii")
     {
       Apply(PropertyId::BorderTopLeftRadius, u8"4px");

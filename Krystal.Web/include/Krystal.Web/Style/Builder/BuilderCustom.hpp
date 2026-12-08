@@ -87,10 +87,6 @@ namespace krys::web::style
     KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(FontFamily);
     KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(FontSize);
     KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(LetterSpacing);
-    KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(PaddingBottom);
-    KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(PaddingLeft);
-    KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(PaddingRight);
-    KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(PaddingTop);
     KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(Stroke);
     KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(WordSpacing);
     KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(Zoom);
@@ -949,90 +945,6 @@ namespace krys::web::style
 
     builderState.Style().SetDisallowsFastPathInheritance();
     builderState.Style().SetHasExplicitlySetColor(builderState.IsAuthorOrigin());
-  }
-
-  inline void BuilderCustom::ApplyInitialPaddingBottom(BuilderState &builderState) noexcept
-  {
-    builderState.Style().SetPaddingBottom(style::ComputedStyle::InitialPaddingBottom());
-    builderState.Style().SetHasExplicitlySetPaddingBottom(builderState.IsAuthorOrigin());
-  }
-
-  inline void BuilderCustom::ApplyInheritPaddingBottom(BuilderState &builderState) noexcept
-  {
-    builderState.Style().SetPaddingBottom(ForwardInheritedValue(builderState.ParentStyle().PaddingBottom()));
-    builderState.Style().SetHasExplicitlySetPaddingBottom(builderState.IsAuthorOrigin());
-  }
-
-  inline void BuilderCustom::ApplyValuePaddingBottom(
-    BuilderState &builderState,
-    const css::specified::LengthPercentage<css::NonNegativeUnzoomed> &value) noexcept
-  {
-    builderState.Style().SetPaddingBottom(
-      css::ConvertToComputed<css::computed::PaddingEdge>(value, builderState));
-    builderState.Style().SetHasExplicitlySetPaddingBottom(builderState.IsAuthorOrigin());
-  }
-
-  inline void BuilderCustom::ApplyInitialPaddingLeft(BuilderState &builderState) noexcept
-  {
-    builderState.Style().SetPaddingLeft(style::ComputedStyle::InitialPaddingLeft());
-    builderState.Style().SetHasExplicitlySetPaddingLeft(builderState.IsAuthorOrigin());
-  }
-
-  inline void BuilderCustom::ApplyInheritPaddingLeft(BuilderState &builderState) noexcept
-  {
-    builderState.Style().SetPaddingLeft(ForwardInheritedValue(builderState.ParentStyle().PaddingLeft()));
-    builderState.Style().SetHasExplicitlySetPaddingLeft(builderState.IsAuthorOrigin());
-  }
-
-  inline void BuilderCustom::ApplyValuePaddingLeft(
-    BuilderState &builderState,
-    const css::specified::LengthPercentage<css::NonNegativeUnzoomed> &value) noexcept
-  {
-    builderState.Style().SetPaddingLeft(
-      css::ConvertToComputed<css::computed::PaddingEdge>(value, builderState));
-    builderState.Style().SetHasExplicitlySetPaddingLeft(builderState.IsAuthorOrigin());
-  }
-
-  inline void BuilderCustom::ApplyInitialPaddingRight(BuilderState &builderState) noexcept
-  {
-    builderState.Style().SetPaddingRight(style::ComputedStyle::InitialPaddingRight());
-    builderState.Style().SetHasExplicitlySetPaddingRight(builderState.IsAuthorOrigin());
-  }
-
-  inline void BuilderCustom::ApplyInheritPaddingRight(BuilderState &builderState) noexcept
-  {
-    builderState.Style().SetPaddingRight(ForwardInheritedValue(builderState.ParentStyle().PaddingRight()));
-    builderState.Style().SetHasExplicitlySetPaddingRight(builderState.IsAuthorOrigin());
-  }
-
-  inline void BuilderCustom::ApplyValuePaddingRight(
-    BuilderState &builderState,
-    const css::specified::LengthPercentage<css::NonNegativeUnzoomed> &value) noexcept
-  {
-    builderState.Style().SetPaddingRight(
-      css::ConvertToComputed<css::computed::PaddingEdge>(value, builderState));
-    builderState.Style().SetHasExplicitlySetPaddingRight(builderState.IsAuthorOrigin());
-  }
-
-  inline void BuilderCustom::ApplyInitialPaddingTop(BuilderState &builderState) noexcept
-  {
-    builderState.Style().SetPaddingTop(style::ComputedStyle::InitialPaddingTop());
-    builderState.Style().SetHasExplicitlySetPaddingTop(builderState.IsAuthorOrigin());
-  }
-
-  inline void BuilderCustom::ApplyInheritPaddingTop(BuilderState &builderState) noexcept
-  {
-    builderState.Style().SetPaddingTop(ForwardInheritedValue(builderState.ParentStyle().PaddingTop()));
-    builderState.Style().SetHasExplicitlySetPaddingTop(builderState.IsAuthorOrigin());
-  }
-
-  inline void BuilderCustom::ApplyValuePaddingTop(
-    BuilderState &builderState,
-    const css::specified::LengthPercentage<css::NonNegativeUnzoomed> &value) noexcept
-  {
-    builderState.Style().SetPaddingTop(
-      css::ConvertToComputed<css::computed::PaddingEdge>(value, builderState));
-    builderState.Style().SetHasExplicitlySetPaddingTop(builderState.IsAuthorOrigin());
   }
 
 #undef KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS
