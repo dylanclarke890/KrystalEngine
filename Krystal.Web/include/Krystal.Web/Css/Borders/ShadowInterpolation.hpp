@@ -80,12 +80,6 @@ namespace krys::web::css
                                                   const ShadowsType &toShadows,
                                                   const css::lerp::Context &context) noexcept
     {
-      if (context.IsDiscrete)
-      {
-        krys_debug_assert(!context.Progress || context.Progress == 1.0);
-        return context.Progress ? toShadows : fromShadows;
-      }
-
       auto fromLength = fromShadows.size();
       auto toLength = toShadows.size();
 

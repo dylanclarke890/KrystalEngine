@@ -72,12 +72,6 @@ namespace krys::web::css
                                                     const computed::ContainIntrinsicSize &b,
                                                     const BlendingContext &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
     krys_debug_assert(a._type == b._type);
     krys_debug_assert(a.HasLength());
 

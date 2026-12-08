@@ -101,12 +101,6 @@ namespace krys::web::css
                                                      const computed::FontVariationSettings &b,
                                                      const BlendingContext &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1.0);
-      return context.Progress ? b : a;
-    }
-
     krys_debug_assert(CanBlend(a, b));
 
     web::FontVariationSettings platformSettingsResult;

@@ -38,12 +38,6 @@ namespace krys::web::css
                                                                const computed::ColumnWidth &b,
                                                                const BlendingContext &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
     krys_debug_assert(!a.IsAuto());
     krys_debug_assert(!b.IsAuto());
     return {css::Blend(*a.TryValue(), *b.TryValue(), context)};

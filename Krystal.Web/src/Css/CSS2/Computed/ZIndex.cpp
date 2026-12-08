@@ -49,12 +49,6 @@ namespace krys::web::css
   computed::ZIndex Blending<computed::ZIndex>::Blend(const computed::ZIndex &a, const computed::ZIndex &b,
                                                      const BlendingContext &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
     krys_debug_assert(!a.IsAuto());
     krys_debug_assert(!b.IsAuto());
     return {css::Blend(*a.TryValue(), *b.TryValue(), context)};

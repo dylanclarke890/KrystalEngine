@@ -152,11 +152,6 @@ namespace krys::web::css
                                                                      const computed::FontSizeAdjust &b,
                                                                      const BlendingContext &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      return !context.Progress ? a : b;
-    }
-
     krys_debug_assert(CanBlend(a, b));
     return {a.GetMetric(), css::Blend(computed::FontSizeAdjust::Number {*a.MetricValue()},
                                       computed::FontSizeAdjust::Number {*b.MetricValue()}, context)};

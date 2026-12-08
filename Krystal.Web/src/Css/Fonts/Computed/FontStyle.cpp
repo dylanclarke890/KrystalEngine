@@ -53,11 +53,6 @@ namespace krys::web::css
                                                            const computed::FontStyle &b,
                                                            const BlendingContext &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      return context.Progress < 0.5 ? a : b;
-    }
-
     if (!a.PlatformSlope() && !b.PlatformSlope())
     {
       return keywords::Normal {};

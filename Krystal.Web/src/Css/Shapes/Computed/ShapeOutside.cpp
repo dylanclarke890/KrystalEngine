@@ -106,12 +106,6 @@ namespace krys::web::css
                                                                  const computed::ShapeOutside &b,
                                                                  const BlendingContext &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
     krys_debug_assert(CanBlend(a, b));
 
     RefPtr aValue = a._value;

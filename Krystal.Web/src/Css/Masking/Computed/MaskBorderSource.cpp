@@ -63,12 +63,6 @@ namespace krys::web::css
                                                 const computed::MaskBorderSource &b,
                                                 const css::lerp::Context &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
     krys_debug_assert(CanBlend(a, b));
     return css::Blend(*a.TryImage(), *b.TryImage(), context);
   }

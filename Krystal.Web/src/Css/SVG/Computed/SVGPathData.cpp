@@ -72,11 +72,6 @@ namespace krys::web::css
                                                                const computed::SVGPathData &b,
                                                                const BlendingContext &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      return context.Progress < 0.5 ? a : b;
-    }
-
     krys_debug_assert(css::CanBlend(a, b));
     return css::Blend(*a.TryPath(), *b.TryPath(), context);
   }

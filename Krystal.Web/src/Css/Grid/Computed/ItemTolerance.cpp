@@ -42,12 +42,6 @@ namespace krys::web::css
                                                                    const computed::ItemTolerance &b,
                                                                    const BlendingContext &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
     krys_debug_assert(!a.IsNormal());
     krys_debug_assert(!a.IsInfinite());
     krys_debug_assert(!b.IsNormal());

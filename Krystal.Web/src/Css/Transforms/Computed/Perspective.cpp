@@ -38,12 +38,6 @@ namespace krys::web::css
                                                                const computed::Perspective &to,
                                                                const BlendingContext &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? to : from;
-    }
-
     krys_debug_assert(!from.IsNone());
     krys_debug_assert(!to.IsNone());
     return {css::Blend(*from.TryValue(), *to.TryValue(), context)};

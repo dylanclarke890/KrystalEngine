@@ -87,6 +87,8 @@ namespace krys::web::style::tests
           Convert<css::computed::VerticalAlign, PropertyId::VerticalAlign>(u8"4px"));
     check(Convert<css::computed::ScrollbarColor, PropertyId::ScrollbarColor>(u8"auto"),
           Convert<css::computed::ScrollbarColor, PropertyId::ScrollbarColor>(u8"red blue"));
+    check(Convert<css::computed::Clip, PropertyId::Clip>(u8"auto"),
+          Convert<css::computed::Clip, PropertyId::Clip>(u8"rect(1px, 2px, 3px, 4px)"));
     check(Convert<css::computed::GridTemplateList, PropertyId::GridTemplateColumns>(u8"10px"),
           Convert<css::computed::GridTemplateList, PropertyId::GridTemplateColumns>(u8"10px 20px"));
   }

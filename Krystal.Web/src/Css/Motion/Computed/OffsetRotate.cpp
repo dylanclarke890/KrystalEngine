@@ -73,12 +73,6 @@ namespace krys::web::css
                                                                  const computed::OffsetRotate &to,
                                                                  const BlendingContext &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1.0);
-      return context.Progress ? to : from;
-    }
-
     krys_debug_assert(CanBlend(from, to));
     return computed::OffsetRotate {from.AutoKeyword(), css::Blend(from.GetAngle(), to.GetAngle(), context)};
   }

@@ -71,12 +71,6 @@ namespace krys::web::css
                                                          const computed::ClipPath &b,
                                                          const BlendingContext &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1.0);
-      return context.Progress ? b : a;
-    }
-
     krys_debug_assert(CanBlend(a, b));
     return computed::ClipPath {a._operation->Blend(b._operation.get(), context)};
   }

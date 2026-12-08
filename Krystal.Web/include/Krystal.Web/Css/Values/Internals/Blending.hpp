@@ -29,6 +29,7 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
 #include "Krystal.Web/Css/Values/Internals/Conversions.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include <algorithm>
 #include <ranges>
 #include <tuple>
@@ -170,6 +171,11 @@ namespace krys::web::css
     KRYS_NODISCARD T operator()(const T &from, const T &to, const TContext &context) const noexcept
     {
       static_assert(sizeof(Blending<T>), "The header with its blending is missing");
+      // Nothing is between them, so it's whichever is nearer.
+      if (context.IsDiscrete)
+      {
+        return context.Progress < 0.5 ? from : to;
+      }
       return Blending<T> {}.Blend(from, to, context);
     }
   };

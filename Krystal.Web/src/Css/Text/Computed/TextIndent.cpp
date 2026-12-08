@@ -55,12 +55,6 @@ namespace krys::web::css
                                                              const computed::TextIndent &b,
                                                              const BlendingContext &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
     krys_debug_assert(a.Hanging == b.Hanging);
     krys_debug_assert(a.EachLine == b.EachLine);
     return computed::TextIndent {css::Blend(a.Length, b.Length, context), a.Hanging, a.EachLine};

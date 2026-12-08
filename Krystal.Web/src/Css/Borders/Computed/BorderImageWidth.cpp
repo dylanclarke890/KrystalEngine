@@ -76,12 +76,6 @@ namespace krys::web::css
                                                      const computed::BorderImageWidthValue &b,
                                                      const BlendingContext &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
     return std::visit(
       krys::CreateVisitor([&]<typename T>(const T &a, const T &b) -> computed::BorderImageWidthValue
                           { return css::Blend(a, b, context); },
@@ -112,12 +106,6 @@ namespace krys::web::css
                                                 const computed::BorderImageWidth &b,
                                                 const BlendingContext &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
     return computed::BorderImageWidth {
       css::Blend(a.Values.Top(), b.Values.Top(), context),
       css::Blend(a.Values.Right(), b.Values.Right(), context),

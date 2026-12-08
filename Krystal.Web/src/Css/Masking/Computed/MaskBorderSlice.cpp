@@ -65,12 +65,6 @@ namespace krys::web::css
                                                     const computed::MaskBorderSliceValue &b,
                                                     const BlendingContext &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
     return std::visit(
       krys::CreateVisitor([&]<typename T>(const T &a, const T &b) -> computed::MaskBorderSliceValue
                           { return css::Blend(a, b, context); },
@@ -106,18 +100,12 @@ namespace krys::web::css
                                                const computed::MaskBorderSlice &b,
                                                const BlendingContext &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
     return computed::MaskBorderSlice {
       css::Blend(a.Values.Top(), b.Values.Top(), context),
       css::Blend(a.Values.Right(), b.Values.Right(), context),
       css::Blend(a.Values.Bottom(), b.Values.Bottom(), context),
       css::Blend(a.Values.Left(), b.Values.Left(), context),
-      (!context.Progress || !context.IsDiscrete ? a : b).Fill,
+      a.Fill,
     };
   }
 }

@@ -110,11 +110,6 @@ namespace krys::web::css
                                                          const computed::SVGPaint &b,
                                                          const css::lerp::Context &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
     return css::Blend(a.ColorDisregardingType(), b.ColorDisregardingType(), context);
   }
 }

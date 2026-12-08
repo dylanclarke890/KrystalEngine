@@ -92,12 +92,6 @@ namespace krys::web::css
                                                        const computed::TextDecorationThickness &b,
                                                        const css::lerp::Context &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1.0);
-      return context.Progress ? b : a;
-    }
-
     return computed::TextDecorationThicknessLength {computed::TextDecorationThicknessLength::Fixed {
       web::Blend(a.Resolve(context.FromStyle), b.Resolve(context.ToStyle), context)}};
   }

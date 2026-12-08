@@ -367,12 +367,6 @@ namespace krys::web::css
               { return index < fromLength ? fromList[index] : toList[index - fromLength]; }))};
       }
 
-      if (context.IsDiscrete)
-      {
-        krys_debug_assert(!context.Progress || context.Progress == 1.0);
-        return context.Progress ? toList : fromList;
-      }
-
       // A function missing from the shorter list is blended with the identity.
       return FilterList {FilterList::Container(
         std::from_range, std::views::iota(0uz, std::max(fromLength, toLength))

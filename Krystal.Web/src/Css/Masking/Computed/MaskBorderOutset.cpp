@@ -108,12 +108,6 @@ namespace krys::web::css
                                                 const computed::MaskBorderOutset &b,
                                                 const BlendingContext &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
     return computed::MaskBorderOutset {
       css::Blend(a.Values.Top(), b.Values.Top(), context),
       css::Blend(a.Values.Right(), b.Values.Right(), context),
