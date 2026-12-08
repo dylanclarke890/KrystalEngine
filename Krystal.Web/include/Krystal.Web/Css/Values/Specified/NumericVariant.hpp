@@ -4,6 +4,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Move.hpp"
+#include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Core/Visitor.hpp"
@@ -55,7 +56,13 @@ namespace krys::web::css::specified
     static_assert((TagCount<Ts>() + ...) < NumericStorage::EmptyTag,
                   "the alternatives need more tags than there are");
 
+    friend struct MarkableTraits<NumericVariant>;
+
     NumericStorage _storage;
+
+    explicit NumericVariant(NumericStorage storage) noexcept : _storage {krys::move(storage)}
+    {
+    }
 
   public:
     template <OneOf<Ts...> T>
@@ -167,4 +174,30 @@ namespace krys::web::css
 {
   template <typename... Ts>
   constexpr inline auto TreatAsVariantLike<css::specified::NumericVariant<Ts...>> = true;
+}
+
+namespace krys::web::css::specified
+{
+  template <Range nR = All, Range pR = nR>
+  using NumberOrPercentage = NumericVariant<Number<nR>, Percentage<pR>>;
+}
+
+namespace krys
+{
+  template <typename... Ts>
+  struct MarkableTraits<web::css::specified::NumericVariant<Ts...>>
+  {
+    using Value = web::css::specified::NumericVariant<Ts...>;
+    using Storage = web::css::specified::NumericStorage;
+
+    KRYS_NODISCARD static bool IsEmptyValue(const Value &value) noexcept
+    {
+      return value._storage.Tag() == Storage::EmptyTag;
+    }
+
+    KRYS_NODISCARD static Value EmptyValue() noexcept
+    {
+      return Value {Storage {Storage::EmptyTag, 0.0}};
+    }
+  };
 }

@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Specified/PrimitiveNumeric.hpp"
 
 namespace krys::web::style
 {

@@ -1,10 +1,10 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/Values/Specified/PrimitiveLengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 
 namespace krys::web::css::specified
 {
   // <'margin-top'> = <length-percentage> | auto
   // https://drafts.csswg.org/css-box/#margin-physical
-  using MarginEdge = PrimitiveLengthPercentageOrAuto<AllUnzoomed>;
+  using MarginEdge = LengthPercentageOrAuto<AllUnzoomed>;
 }

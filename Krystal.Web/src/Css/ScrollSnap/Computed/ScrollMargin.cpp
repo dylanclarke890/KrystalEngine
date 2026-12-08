@@ -71,7 +71,7 @@ namespace krys::web::style
 namespace krys::web::css
 {
   computed::ScrollMarginEdge
-    ToComputed<computed::ScrollMarginEdge>::operator()(const specified::PrimitiveLength<> &value,
+    ToComputed<computed::ScrollMarginEdge>::operator()(const specified::Length<> &value,
                                                        const style::BuilderState &state) noexcept
   {
     return computed::ScrollMarginEdge {ConvertToComputed<computed::Length<>>(value, state)};

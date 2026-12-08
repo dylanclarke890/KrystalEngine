@@ -157,20 +157,6 @@ namespace krys::web::css::computed
       return TestNumber([](auto number) { return number == 0; }, false);
     }
 
-    /// @brief Whether the value is sure to be more than 0, which keywords and `calc()` aren't.
-    KRYS_NODISCARD bool IsKnownPositive() const noexcept
-    requires(Fixed::Range.Max > 0)
-    {
-      return TestNumber([](auto number) { return number > 0; }, false);
-    }
-
-    /// @brief Whether the value is sure to be less than 0, which keywords and `calc()` aren't.
-    KRYS_NODISCARD bool IsKnownNegative() const noexcept
-    requires(Fixed::Range.Min < 0)
-    {
-      return TestNumber([](auto number) { return number < 0; }, false);
-    }
-
     /// @brief Whether the value could be 0, as keywords and `calc()` could.
     KRYS_NODISCARD bool IsPossiblyZero() const noexcept
     requires(Fixed::Range.Min <= 0 && Fixed::Range.Max >= 0)
@@ -183,13 +169,6 @@ namespace krys::web::css::computed
     requires(Fixed::Range.Max > 0)
     {
       return TestNumber([](auto number) { return number > 0; }, true);
-    }
-
-    /// @brief Whether the value could be less than 0, as keywords and `calc()` could.
-    KRYS_NODISCARD bool IsPossiblyNegative() const noexcept
-    requires(Fixed::Range.Min < 0)
-    {
-      return TestNumber([](auto number) { return number < 0; }, true);
     }
 
     KRYS_NODISCARD Maybe<Fixed> TryFixed() const noexcept

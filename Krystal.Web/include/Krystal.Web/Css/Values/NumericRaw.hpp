@@ -30,12 +30,6 @@
 
 namespace krys::web::css
 {
-  /// @brief The value of an empty `Markable` number.
-  struct NumericEmptyToken
-  {
-    KRYS_NODISCARD constexpr bool operator==(const NumericEmptyToken &) const noexcept = default;
-  };
-
   /// @brief Default implementation of `PrimitiveNumericRaw` for numeric types with a unit specifier.
   template <typename U, Range R>
   struct PrimitiveNumericRaw

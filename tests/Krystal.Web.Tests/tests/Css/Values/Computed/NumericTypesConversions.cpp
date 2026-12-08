@@ -103,8 +103,8 @@ namespace krys::web::style::tests
       css::ConvertToComputed(css::specified::LengthPercentage<> {4_css_px}, css::ToLengthConversionData {});
     CHECK(length == css::computed::LengthPercentage<> {css::computed::Length<> {4.0f}});
 
-    auto resolved = css::ConvertToComputed(
-      css::specified::NumberOrPercentageResolvedToNumber<> {css::specified::Percentage<> {50}}, Token);
+    auto resolved =
+      css::ConvertToComputed(css::specified::NumberOrPercentage<> {css::specified::Percentage<> {50}}, Token);
     CHECK(resolved == 0.5);
   }
 

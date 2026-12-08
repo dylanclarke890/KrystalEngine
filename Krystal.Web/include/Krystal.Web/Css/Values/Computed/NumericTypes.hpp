@@ -30,77 +30,12 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Values/Computed/PrimitiveNumeric.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
+#include "Krystal.Web/Css/Values/Specified/PrimitiveNumeric.hpp"
 
 namespace krys::web::css::computed
 {
-  template <css::Range nR, css::Range pR, typename V>
-  struct NumberOrPercentage;
-}
-
-namespace krys
-{
-  template <web::css::Range nR, web::css::Range pR, typename V>
-  struct MarkableTraits<web::css::computed::NumberOrPercentage<nR, pR, V>>;
-}
-
-namespace krys::web::css::computed
-{
-  // NOTE: This is spelled with an explicit "Or" to distinguish it from types like
-  // AnglePercentage/LengthPercentage that have behavior distinctions beyond just being a union of the two
-  // types (specifically, calc() has specific behaviors for those types).
-  template <css::Range nR = css::All, css::Range pR = nR, typename V = double>
-  struct NumberOrPercentage
-  {
-    friend struct krys::MarkableTraits<NumberOrPercentage>;
-
-    using Number = Number<nR, V>;
-    using Percentage = Percentage<pR, V>;
-
-  private:
-    Variant<css::NumericEmptyToken, Number, Percentage> _value;
-
-  public:
-    NumberOrPercentage(Variant<Number, Percentage> &&value) noexcept
-        : _value {krys::SwitchOn(
-            krys::move(value), [](auto &&alternative)
-            { return Variant<css::NumericEmptyToken, Number, Percentage> {krys::move(alternative)}; })}
-    {
-    }
-
-    NumberOrPercentage(Number value) noexcept : _value {krys::move(value)}
-    {
-    }
-
-    NumberOrPercentage(Percentage value) noexcept : _value {krys::move(value)}
-    {
-    }
-
-    KRYS_NODISCARD bool operator==(const NumberOrPercentage &) const noexcept = default;
-
-    template <typename... F>
-    decltype(auto) SwitchOn(F &&...f) const noexcept
-    {
-      auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
-      using ResultType = decltype(visitor(std::declval<Number>()));
-
-      return krys::SwitchOn(
-        _value, [](css::NumericEmptyToken) -> ResultType { krys_unreachable(); },
-        [&](const Number &number) -> ResultType { return visitor(number); },
-        [&](const Percentage &percentage) -> ResultType { return visitor(percentage); });
-    }
-
-  private:
-    explicit NumberOrPercentage(css::NumericEmptyToken token) noexcept : _value {krys::move(token)}
-    {
-    }
-
-    KRYS_NODISCARD bool IsEmpty() const noexcept
-    {
-      return std::holds_alternative<css::NumericEmptyToken>(_value);
-    }
-  };
-
+  /// @brief A `<number>` or a `<percentage>`, which computes to the number it's the same as.
   template <css::Range nR = css::All, css::Range pR = nR, typename V = double>
   struct NumberOrPercentageResolvedToNumber
   {
@@ -154,36 +89,6 @@ namespace krys::web::css
   template <auto nR, auto pR>
   struct ComputedNumericMapping<specified::NumberOrPercentage<nR, pR>>
   {
-    using type = computed::NumberOrPercentage<nR, pR>;
-  };
-
-  template <auto nR, auto pR>
-  struct ComputedNumericMapping<specified::NumberOrPercentageResolvedToNumber<nR, pR>>
-  {
     using type = computed::NumberOrPercentageResolvedToNumber<nR, pR>;
   };
-}
-
-namespace krys
-{
-  template <web::css::Range nR, web::css::Range pR, typename V>
-  struct MarkableTraits<web::css::computed::NumberOrPercentage<nR, pR, V>>
-  {
-    KRYS_NODISCARD static bool
-      IsEmptyValue(const web::css::computed::NumberOrPercentage<nR, pR, V> &value) noexcept
-    {
-      return value.IsEmpty();
-    }
-
-    KRYS_NODISCARD static web::css::computed::NumberOrPercentage<nR, pR, V> EmptyValue() noexcept
-    {
-      return web::css::computed::NumberOrPercentage<nR, pR, V>(web::css::NumericEmptyToken {});
-    }
-  };
-}
-
-namespace krys::web::css
-{
-  template <auto nR, auto pR, typename V>
-  constexpr inline auto TreatAsVariantLike<css::computed::NumberOrPercentage<nR, pR, V>> = true;
 }

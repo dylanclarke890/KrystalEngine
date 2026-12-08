@@ -57,7 +57,7 @@
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Range.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveLengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 #include "Krystal.Web/Css/Values/Units.hpp"
 #include <array>
 #include <charconv>
@@ -916,8 +916,7 @@ namespace krys::web::css
         case PropertyId::PaddingRight:
         case PropertyId::PaddingTop:
         {
-          return create(
-            std::type_identity<css::specified::PrimitiveLengthPercentage<NonNegativeUnzoomed>> {});
+          return create(std::type_identity<css::specified::LengthPercentage<NonNegativeUnzoomed>> {});
         }
         case PropertyId::BlockSize:
         case PropertyId::Height:
@@ -933,19 +932,19 @@ namespace krys::web::css
         case PropertyId::Rx:
         case PropertyId::Ry:
         {
-          return create(std::type_identity<css::specified::PrimitiveLengthPercentageOrAuto<NonNegative>> {});
+          return create(std::type_identity<css::specified::LengthPercentageOrAuto<NonNegative>> {});
         }
         case PropertyId::R:
         case PropertyId::ShapeMargin:
         {
-          return create(std::type_identity<css::specified::PrimitiveLengthPercentage<NonNegative>> {});
+          return create(std::type_identity<css::specified::LengthPercentage<NonNegative>> {});
         }
         case PropertyId::Cx:
         case PropertyId::Cy:
         case PropertyId::X:
         case PropertyId::Y:
         {
-          return create(std::type_identity<css::specified::PrimitiveLengthPercentage<All>> {});
+          return create(std::type_identity<css::specified::LengthPercentage<All>> {});
         }
         case PropertyId::FontSize:
         {

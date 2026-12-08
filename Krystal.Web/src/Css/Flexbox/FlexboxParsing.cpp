@@ -29,7 +29,6 @@
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/KeywordDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/LengthPercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
@@ -37,7 +36,7 @@
 #include "Krystal.Web/Css/Values/PropertyParserOptions.hpp"
 #include "Krystal.Web/Css/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Values/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumbers.hpp"
+#include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -68,7 +67,7 @@ namespace krys::web::css::parse_property
     using css::specified::FlexBasis;
     using BasisLength = css::specified::LengthPercentage<NonNegativeUnzoomed>;
 
-    using Factor = css::specified::NonNegativeNumber;
+    using Factor = css::specified::Number<NonNegative>;
 
     Maybe<Factor> flexGrow;
     Maybe<Factor> flexShrink;

@@ -1,25 +1,19 @@
 ﻿#pragma once
 
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Parsing/AngleDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/IntegerDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/KeywordDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/LengthDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/LengthPercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/List.hpp"
 #include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/PercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Specified.hpp"
 #include "Krystal.Web/Css/Values/Parsing/StringDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/TimeDefinitions.hpp"
 #include "Krystal.Web/Css/Values/PropertyParserOptions.hpp"
 #include "Krystal.Web/Css/Values/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
+#include "Krystal.Web/Css/Values/Specified/PrimitiveNumeric.hpp"
 
 namespace krys::web::css::parse_property
 {

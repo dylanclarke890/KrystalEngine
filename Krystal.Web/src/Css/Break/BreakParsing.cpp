@@ -30,7 +30,7 @@
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/PropertyParserResult.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumbers.hpp"
+#include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 
 namespace krys::web::css::parse_property
 {

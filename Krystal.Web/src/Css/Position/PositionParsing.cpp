@@ -1,9 +1,9 @@
 ﻿#include "Krystal.Web/Css/Position/PositionParsing.hpp"
 #include "Krystal.Web/Css/Position/Specified/InsetEdge.hpp"
 #include "Krystal.Web/Css/Values/Parsing/KeywordDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/LengthPercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/PropertyParserOptions.hpp"
 
 namespace krys::web::css::parse_property

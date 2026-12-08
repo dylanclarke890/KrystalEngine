@@ -35,15 +35,11 @@
 #include "Krystal.Web/Css/Transforms/Specified/Transform.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/Translate.hpp"
 #include "Krystal.Web/Css/Values/Internals/ComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/Parsing/AngleDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/LengthDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/LengthPercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/PercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Position.hpp"
-#include "Krystal.Web/Css/Values/Parsing/PrimitiveLength.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Specified.hpp"
 #include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Values/PropertyParserState.hpp"
@@ -524,7 +520,7 @@ namespace krys::web::css::parse_property
       tokens.DiscardWhitespace();
 
       bool atEnd = tokens.IsAtEnd();
-      auto resultZ = ConsumePrimitiveLength(tokens, state);
+      auto resultZ = ConsumeSpecified<css::specified::Length<>>(tokens, state);
       if ((!resultZ && !atEnd) || !tokens.IsAtEnd())
       {
         return false;

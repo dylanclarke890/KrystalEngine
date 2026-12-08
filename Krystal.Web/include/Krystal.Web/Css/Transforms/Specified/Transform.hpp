@@ -6,12 +6,13 @@
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
+#include "Krystal.Web/Css/Values/Specified/PrimitiveNumeric.hpp"
 
 namespace krys::web::css::specified
 {
   /// @brief A scale along an axis, a percentage being its hundredth.
-  using ScaleFactor = NumberOrPercentageResolvedToNumber<>;
+  using ScaleFactor = NumberOrPercentage<>;
 
   // matrix( <number>#{6} )
   using MatrixFunction = FunctionNotation<ValueId::Matrix, CommaSeparatedArray<Number<>, 6>>;

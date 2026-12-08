@@ -69,7 +69,7 @@ namespace krys::web::style::tests
 
     TestSize fixed {10_css_px};
     CHECK(fixed.IsFixed());
-    CHECK(fixed.IsKnownPositive());
+    CHECK(fixed.IsPossiblyPositive());
     CHECK(fixed.TryFixed() == css::computed::Length<> {10.0f});
     CHECK_FALSE(fixed.TryPercentage());
     CHECK(fixed.HoldsAlternative<css::computed::LengthPercentage<>>());
@@ -130,7 +130,7 @@ namespace krys::web::style::tests
     CHECK(quirky.IsSpecified());
     CHECK(quirky.HasSameType(fixed));
     CHECK(quirky.TryFixed() == css::computed::Length<> {10.0f});
-    CHECK(quirky.IsKnownPositive());
+    CHECK(quirky.IsPossiblyPositive());
     CHECK(Evaluate<float>(quirky, 100.0f, ZoomNeeded {}) == 10.0f);
 
     // Only the ends of an animation keep it.

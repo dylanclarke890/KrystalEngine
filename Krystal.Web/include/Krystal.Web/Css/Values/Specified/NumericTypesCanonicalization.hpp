@@ -24,67 +24,15 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Specified/PrimitiveNumeric.hpp"
 
 namespace krys::web::css
 {
-#pragma region Angle
-
-  KRYS_NODISCARD inline double CanonicalizeAngle(double value, AngleUnit unit) noexcept
+  /// @brief @p raw's value in its canonical unit. Lengths need more than the unit for that.
+  template <typename U, Range R>
+  requires OneOf<U, AngleUnit, TimeUnit, FrequencyUnit, ResolutionUnit>
+  KRYS_NODISCARD double Canonicalize(PrimitiveNumericRaw<U, R> raw) noexcept
   {
-    return ConvertUnit<AngleUnit::Deg>(value, unit);
+    return ConvertUnit<UnitTraits<U>::Canonical>(raw.Value, raw.Unit);
   }
-
-  template <auto R>
-  KRYS_NODISCARD double Canonicalize(AngleRaw<R> raw)
-  {
-    return CanonicalizeAngle(raw.Value, raw.Unit);
-  }
-
-#pragma endregion
-
-#pragma region Time
-
-  KRYS_NODISCARD inline double CanonicalizeTime(double value, TimeUnit unit) noexcept
-  {
-    return ConvertUnit<TimeUnit::S>(value, unit);
-  }
-
-  template <auto R>
-  KRYS_NODISCARD double Canonicalize(TimeRaw<R> raw)
-  {
-    return CanonicalizeTime(raw.Value, raw.Unit);
-  }
-
-#pragma endregion
-
-#pragma region Frequency
-
-  KRYS_NODISCARD inline double CanonicalizeFrequency(double value, FrequencyUnit unit) noexcept
-  {
-    return ConvertUnit<FrequencyUnit::Hz>(value, unit);
-  }
-
-  template <auto R>
-  KRYS_NODISCARD double Canonicalize(FrequencyRaw<R> raw)
-  {
-    return CanonicalizeFrequency(raw.Value, raw.Unit);
-  }
-
-#pragma endregion
-
-#pragma region Resolution
-
-  KRYS_NODISCARD inline double CanonicalizeResolution(double value, ResolutionUnit unit) noexcept
-  {
-    return ConvertUnit<ResolutionUnit::Dppx>(value, unit);
-  }
-
-  template <auto R>
-  KRYS_NODISCARD double Canonicalize(ResolutionRaw<R> raw)
-  {
-    return CanonicalizeResolution(raw.Value, raw.Unit);
-  }
-
-#pragma endregion
 }

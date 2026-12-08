@@ -68,10 +68,4 @@ namespace krys::web::css
   // The `VariantLike` concept can be used to filter to types that specialize `TreatAsVariantLike`.
   template <typename T>
   concept VariantLike = TreatAsVariantLike<T>;
-
-  // The `HasIsZero` concept can be used to filter to types that have an `IsZero` member function.
-  template <typename T>
-  concept HasIsZero = requires(T t) {
-    { t.IsZero() } -> ConvertibleTo<bool>;
-  };
 }

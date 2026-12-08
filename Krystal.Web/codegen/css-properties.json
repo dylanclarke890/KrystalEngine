@@ -321,7 +321,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::BlockStepSize",
-        "parser-function": "ConsumePrimitiveLengthOrKeyword<keywords::None>",
+        "parser-function": "ConsumeSpecified<css::specified::LengthOrNone>",
         "parser-grammar": "none | <length [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -4579,7 +4579,7 @@
         "render-style-storage-path": ["_svgStyle", "LayoutData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::SVGCenterCoordinateComponent",
-        "parser-function": "ConsumePrimitiveLengthPercentage<All>",
+        "parser-function": "ConsumeSpecified<css::specified::LengthPercentage<>>",
         "parser-grammar": "<length-percentage>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -4596,7 +4596,7 @@
         "render-style-storage-path": ["_svgStyle", "LayoutData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::SVGCenterCoordinateComponent",
-        "parser-function": "ConsumePrimitiveLengthPercentage<All>",
+        "parser-function": "ConsumeSpecified<css::specified::LengthPercentage<>>",
         "parser-grammar": "<length-percentage>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -6575,7 +6575,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::OffsetDistance",
-        "parser-function": "ConsumePrimitiveLengthPercentage<All>",
+        "parser-function": "ConsumeSpecified<css::specified::LengthPercentage<>>",
         "parser-grammar": "<length-percentage>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -6758,7 +6758,7 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::Length<>",
-        "parser-function": "ConsumePrimitiveLength",
+        "parser-function": "ConsumeSpecified<css::specified::Length<>>",
         "parser-grammar": "<length>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -7100,7 +7100,7 @@
           "name": "padding",
           "resolver": "block-end"
         },
-        "parser-function": "ConsumePrimitiveLengthPercentage<NonNegativeUnzoomed>",
+        "parser-function": "ConsumeSpecified<css::specified::LengthPercentage<NonNegativeUnzoomed>>",
         "parser-grammar": "<length-percentage [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -7119,7 +7119,7 @@
           "name": "padding",
           "resolver": "block-start"
         },
-        "parser-function": "ConsumePrimitiveLengthPercentage<NonNegativeUnzoomed>",
+        "parser-function": "ConsumeSpecified<css::specified::LengthPercentage<NonNegativeUnzoomed>>",
         "parser-grammar": "<length-percentage [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -7152,7 +7152,7 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::PaddingEdge",
-        "parser-function": "ConsumePrimitiveLengthPercentage<NonNegativeUnzoomed>",
+        "parser-function": "ConsumeSpecified<css::specified::LengthPercentage<NonNegativeUnzoomed>>",
         "parser-grammar": "<length-percentage [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -7184,7 +7184,7 @@
           "name": "padding",
           "resolver": "inline-end"
         },
-        "parser-function": "ConsumePrimitiveLengthPercentage<NonNegativeUnzoomed>",
+        "parser-function": "ConsumeSpecified<css::specified::LengthPercentage<NonNegativeUnzoomed>>",
         "parser-grammar": "<length-percentage [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -7203,7 +7203,7 @@
           "name": "padding",
           "resolver": "inline-start"
         },
-        "parser-function": "ConsumePrimitiveLengthPercentage<NonNegativeUnzoomed>",
+        "parser-function": "ConsumeSpecified<css::specified::LengthPercentage<NonNegativeUnzoomed>>",
         "parser-grammar": "<length-percentage [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -7236,7 +7236,7 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::PaddingEdge",
-        "parser-function": "ConsumePrimitiveLengthPercentage<NonNegativeUnzoomed>",
+        "parser-function": "ConsumeSpecified<css::specified::LengthPercentage<NonNegativeUnzoomed>>",
         "parser-grammar": "<length-percentage [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -7269,7 +7269,7 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::PaddingEdge",
-        "parser-function": "ConsumePrimitiveLengthPercentage<NonNegativeUnzoomed>",
+        "parser-function": "ConsumeSpecified<css::specified::LengthPercentage<NonNegativeUnzoomed>>",
         "parser-grammar": "<length-percentage [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -7302,7 +7302,7 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::PaddingEdge",
-        "parser-function": "ConsumePrimitiveLengthPercentage<NonNegativeUnzoomed>",
+        "parser-function": "ConsumeSpecified<css::specified::LengthPercentage<NonNegativeUnzoomed>>",
         "parser-grammar": "<length-percentage [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -7452,7 +7452,7 @@
         "render-style-storage-path": ["_svgStyle", "LayoutData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::SVGRadius",
-        "parser-function": "ConsumePrimitiveLengthPercentage<NonNegative>",
+        "parser-function": "ConsumeSpecified<css::specified::LengthPercentage<NonNegative>>",
         "parser-grammar": "<length-percentage [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -7561,7 +7561,7 @@
         "render-style-storage-path": ["_svgStyle", "LayoutData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::SVGRadiusComponent",
-        "parser-function": "ConsumePrimitiveLengthPercentageOrAuto<NonNegative>",
+        "parser-function": "ConsumeSpecified<css::specified::LengthPercentageOrAuto<NonNegative>>",
         "parser-grammar": "auto | <length-percentage [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -7579,7 +7579,7 @@
         "render-style-storage-path": ["_svgStyle", "LayoutData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::SVGRadiusComponent",
-        "parser-function": "ConsumePrimitiveLengthPercentageOrAuto<NonNegative>",
+        "parser-function": "ConsumeSpecified<css::specified::LengthPercentageOrAuto<NonNegative>>",
         "parser-grammar": "auto | <length-percentage [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -7770,7 +7770,7 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::StrokeMiterlimit",
-        "parser-function": "ConsumeSpecified<css::specified::NonNegativeNumber>",
+        "parser-function": "ConsumeSpecified<css::specified::Number<NonNegative>>",
         "parser-grammar": "<number [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value.",
@@ -8654,7 +8654,7 @@
         "render-style-storage-path": ["_svgStyle", "LayoutData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::SVGCoordinateComponent",
-        "parser-function": "ConsumePrimitiveLengthPercentage<All>",
+        "parser-function": "ConsumeSpecified<css::specified::LengthPercentage<>>",
         "parser-grammar": "<length-percentage>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -8671,7 +8671,7 @@
         "render-style-storage-path": ["_svgStyle", "LayoutData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::SVGCoordinateComponent",
-        "parser-function": "ConsumePrimitiveLengthPercentage<All>",
+        "parser-function": "ConsumeSpecified<css::specified::LengthPercentage<>>",
         "parser-grammar": "<length-percentage>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -9194,7 +9194,7 @@
         ],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::ColumnWidth",
-        "parser-function": "ConsumePrimitiveLengthOrKeyword<keywords::Auto>",
+        "parser-function": "ConsumeSpecified<css::specified::LengthOrAuto>",
         "parser-grammar": "auto | <length [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -9508,7 +9508,7 @@
         ],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::FlexGrow",
-        "parser-function": "ConsumeSpecified<css::specified::NonNegativeNumber>",
+        "parser-function": "ConsumeSpecified<css::specified::Number<NonNegative>>",
         "parser-grammar": "<number [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -9530,7 +9530,7 @@
         ],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::FlexShrink",
-        "parser-function": "ConsumeSpecified<css::specified::NonNegativeNumber>",
+        "parser-function": "ConsumeSpecified<css::specified::Number<NonNegative>>",
         "parser-grammar": "<number [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -10174,7 +10174,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Perspective",
-        "parser-function": "ConsumePrimitiveLengthOrKeyword<keywords::None>",
+        "parser-function": "ConsumeSpecified<css::specified::LengthOrNone>",
         "parser-grammar": "none | <length [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -10421,7 +10421,7 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::TextUnderlineOffset",
-        "parser-function": "ConsumePrimitiveLengthPercentageOrAuto<AllUnzoomed>",
+        "parser-function": "ConsumeSpecified<css::specified::LengthPercentageOrAuto<AllUnzoomed>>",
         "parser-grammar": "auto | <length-percentage>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -10682,7 +10682,7 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::TransformOriginZ",
-        "parser-function": "ConsumePrimitiveLength",
+        "parser-function": "ConsumeSpecified<css::specified::Length<>>",
         "parser-grammar": "<length>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -10876,7 +10876,7 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ScrollMarginEdge",
-        "parser-function": "ConsumePrimitiveLength",
+        "parser-function": "ConsumeSpecified<css::specified::Length<>>",
         "parser-grammar": "<length>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -10903,7 +10903,7 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ScrollMarginEdge",
-        "parser-function": "ConsumePrimitiveLength",
+        "parser-function": "ConsumeSpecified<css::specified::Length<>>",
         "parser-grammar": "<length>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -10930,7 +10930,7 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ScrollMarginEdge",
-        "parser-function": "ConsumePrimitiveLength",
+        "parser-function": "ConsumeSpecified<css::specified::Length<>>",
         "parser-grammar": "<length>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -10957,7 +10957,7 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ScrollMarginEdge",
-        "parser-function": "ConsumePrimitiveLength",
+        "parser-function": "ConsumeSpecified<css::specified::Length<>>",
         "parser-grammar": "<length>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -10977,7 +10977,7 @@
           "name": "scroll-margin",
           "resolver": "inline-start"
         },
-        "parser-function": "ConsumePrimitiveLength",
+        "parser-function": "ConsumeSpecified<css::specified::Length<>>",
         "parser-grammar": "<length>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -10997,7 +10997,7 @@
           "name": "scroll-margin",
           "resolver": "block-start"
         },
-        "parser-function": "ConsumePrimitiveLength",
+        "parser-function": "ConsumeSpecified<css::specified::Length<>>",
         "parser-grammar": "<length>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -11017,7 +11017,7 @@
           "name": "scroll-margin",
           "resolver": "inline-end"
         },
-        "parser-function": "ConsumePrimitiveLength",
+        "parser-function": "ConsumeSpecified<css::specified::Length<>>",
         "parser-grammar": "<length>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -11037,7 +11037,7 @@
           "name": "scroll-margin",
           "resolver": "block-end"
         },
-        "parser-function": "ConsumePrimitiveLength",
+        "parser-function": "ConsumeSpecified<css::specified::Length<>>",
         "parser-grammar": "<length>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -11109,7 +11109,7 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ScrollPaddingEdge",
-        "parser-function": "ConsumePrimitiveLengthPercentageOrAuto<NonNegative>",
+        "parser-function": "ConsumeSpecified<css::specified::LengthPercentageOrAuto<NonNegative>>",
         "parser-grammar": "auto | <length-percentage [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -11137,7 +11137,7 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ScrollPaddingEdge",
-        "parser-function": "ConsumePrimitiveLengthPercentageOrAuto<NonNegative>",
+        "parser-function": "ConsumeSpecified<css::specified::LengthPercentageOrAuto<NonNegative>>",
         "parser-grammar": "auto | <length-percentage [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -11165,7 +11165,7 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ScrollPaddingEdge",
-        "parser-function": "ConsumePrimitiveLengthPercentageOrAuto<NonNegative>",
+        "parser-function": "ConsumeSpecified<css::specified::LengthPercentageOrAuto<NonNegative>>",
         "parser-grammar": "auto | <length-percentage [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -11193,7 +11193,7 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ScrollPaddingEdge",
-        "parser-function": "ConsumePrimitiveLengthPercentageOrAuto<NonNegative>",
+        "parser-function": "ConsumeSpecified<css::specified::LengthPercentageOrAuto<NonNegative>>",
         "parser-grammar": "auto | <length-percentage [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -11214,7 +11214,7 @@
           "name": "scroll-padding",
           "resolver": "inline-start"
         },
-        "parser-function": "ConsumePrimitiveLengthPercentageOrAuto<NonNegative>",
+        "parser-function": "ConsumeSpecified<css::specified::LengthPercentageOrAuto<NonNegative>>",
         "parser-grammar": "auto | <length-percentage [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -11235,7 +11235,7 @@
           "name": "scroll-padding",
           "resolver": "block-start"
         },
-        "parser-function": "ConsumePrimitiveLengthPercentageOrAuto<NonNegative>",
+        "parser-function": "ConsumeSpecified<css::specified::LengthPercentageOrAuto<NonNegative>>",
         "parser-grammar": "auto | <length-percentage [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -11256,7 +11256,7 @@
           "name": "scroll-padding",
           "resolver": "inline-end"
         },
-        "parser-function": "ConsumePrimitiveLengthPercentageOrAuto<NonNegative>",
+        "parser-function": "ConsumeSpecified<css::specified::LengthPercentageOrAuto<NonNegative>>",
         "parser-grammar": "auto | <length-percentage [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -11277,7 +11277,7 @@
           "name": "scroll-padding",
           "resolver": "block-end"
         },
-        "parser-function": "ConsumePrimitiveLengthPercentageOrAuto<NonNegative>",
+        "parser-function": "ConsumeSpecified<css::specified::LengthPercentageOrAuto<NonNegative>>",
         "parser-grammar": "auto | <length-percentage [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -11515,7 +11515,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ShapeMargin",
-        "parser-function": "ConsumePrimitiveLengthPercentage<NonNegative>",
+        "parser-function": "ConsumeSpecified<css::specified::LengthPercentage<NonNegative>>",
         "parser-grammar": "<length-percentage [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."

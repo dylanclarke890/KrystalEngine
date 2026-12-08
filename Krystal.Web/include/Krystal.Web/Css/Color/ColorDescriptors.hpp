@@ -33,9 +33,9 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypesEvaluateCalc.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypesSymbolReplacement.hpp"
+#include "Krystal.Web/Css/Values/Specified/PrimitiveNumeric.hpp"
 
 namespace krys::web::css
 {

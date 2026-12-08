@@ -1,11 +1,11 @@
-﻿#include "catch2/catch_test_macros.hpp"
+﻿#include "Krystal.Web/Css/Values/Specified/PrimitiveNumeric.hpp"
+#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Values/Internals/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/Internals/NoConversionDataRequiredTag.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Value.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypesCanonicalization.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypesEvaluateCalc.hpp"
@@ -290,13 +290,10 @@ namespace krys::web::css::tests
     CHECK(Traits::IsEmptyValue(Traits::EmptyValue()));
     CHECK_FALSE(Traits::IsEmptyValue(number));
 
-    // Percentages resolve to numbers when serialised.
-    CHECK(SerialiseForTest(css::specified::NumberOrPercentageResolvedToNumber<> {PercentageRaw<> {50.0}})
-          == u8"0.5");
-    CHECK(SerialiseForTest(css::specified::NumberOrPercentageResolvedToNumber<> {NumberRaw<> {2.0}})
-          == u8"2");
-
-    using ResolvedTraits = MarkableTraits<css::specified::NumberOrPercentageResolvedToNumber<>>;
-    CHECK(ResolvedTraits::IsEmptyValue(ResolvedTraits::EmptyValue()));
+    Markable<css::specified::NumberOrPercentage<>> markable;
+    CHECK_FALSE(markable);
+    markable = percentage;
+    CHECK(markable);
+    CHECK(*markable == percentage);
   }
 }

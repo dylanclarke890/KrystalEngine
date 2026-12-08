@@ -733,28 +733,6 @@ namespace krys::web::style
     return result;
   }
 
-  KRYS_NODISCARD static inline float
-    PositionFromValue(const css::computed::LengthPercentageValue auto &coordinate,
-                      float widthOrHeight) noexcept
-  {
-    return Evaluate<float>(coordinate, widthOrHeight, style::ZoomNeeded {});
-  }
-
-  KRYS_NODISCARD static inline float PositionFromValue(const css::computed::NumberOrPercentage<> &coordinate,
-                                                       float widthOrHeight) noexcept
-  {
-    return krys::SwitchOn(
-      coordinate, [&](css::computed::Number<> number) -> float { return static_cast<float>(number.Value); },
-      [&](css::computed::Percentage<> percentage) -> float
-      { return Evaluate<float>(percentage, widthOrHeight); });
-  }
-
-  template <typename Position>
-  KRYS_NODISCARD static inline PointF ComputeEndPoint(const Position &value, const SizeF &size) noexcept
-  {
-    return {PositionFromValue(get<0>(value), size.Width()), PositionFromValue(get<1>(value), size.Height())};
-  }
-
   // Compute the endpoints so that a gradient of the given angle covers a box of the given size.
   KRYS_NODISCARD static std::pair<PointF, PointF> EndPointsFromAngle(float angleDeg,
                                                                      const SizeF &size) noexcept
@@ -985,7 +963,8 @@ namespace krys::web::style
 
     auto computeCenterPoint = [&](const Maybe<css::computed::Position> &position) -> PointF
     {
-      return position ? ComputeEndPoint(*position, size) : PointF {size.Width() / 2, size.Height() / 2};
+      return position ? Evaluate<PointF>(*position, size, style::ZoomNeeded {})
+                      : PointF {size.Width() / 2, size.Height() / 2};
     };
 
     auto computeCircleRadius = [&](const Variant<css::computed::RadialGradient::Circle::Length,
@@ -1103,7 +1082,8 @@ namespace krys::web::style
 
     auto computeCenterPoint = [&](const Maybe<css::computed::Position> &position) -> PointF
     {
-      return position ? ComputeEndPoint(*position, size) : PointF {size.Width() / 2, size.Height() / 2};
+      return position ? Evaluate<PointF>(*position, size, style::ZoomNeeded {})
+                      : PointF {size.Width() / 2, size.Height() / 2};
     };
 
     auto centerPoint = computeCenterPoint(conic.Parameters.GradientBox.Position);

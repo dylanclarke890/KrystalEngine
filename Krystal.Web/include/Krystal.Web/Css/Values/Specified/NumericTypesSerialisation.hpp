@@ -28,7 +28,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Values/Internals/Types.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Specified/PrimitiveNumeric.hpp"
 
 namespace krys::web::css
 {
@@ -67,29 +67,6 @@ namespace krys::web::css
     void operator()(StringBuilder &builder, const RawType &value) noexcept
     {
       Serialise(builder, SerialisableNumber {value.Value, UnitString(value.Unit)});
-    }
-  };
-
-  template <Range nR, Range pR>
-  struct Serialiser<css::specified::NumberOrPercentageResolvedToNumber<nR, pR>>
-  {
-    void operator()(StringBuilder &builder,
-                    const css::specified::NumberOrPercentageResolvedToNumber<nR, pR> &value) noexcept
-    {
-      value.SwitchOn(
-        [&](const typename css::specified::NumberOrPercentageResolvedToNumber<nR, pR>::Number &number)
-        { Serialise(builder, number); },
-        [&](const typename css::specified::NumberOrPercentageResolvedToNumber<nR, pR>::Percentage &percentage)
-        {
-          if (auto raw = percentage.GetRaw())
-          {
-            Serialise(builder, NumberRaw<nR> {raw->Value / 100.0});
-          }
-          else
-          {
-            Serialise(builder, percentage);
-          }
-        });
     }
   };
 }

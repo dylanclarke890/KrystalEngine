@@ -27,10 +27,10 @@
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/PrimitiveLength.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Specified.hpp"
 #include "Krystal.Web/Css/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Values/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveLength.hpp"
+#include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -38,14 +38,14 @@ namespace krys::web::css::parse_property
                                  PropertyParserResult &result) noexcept
   {
     // https://drafts.csswg.org/css-rhythm/#block-step
-    Maybe<css::specified::PrimitiveLengthOrKeyword<NonNegative, keywords::None>> size;
+    Maybe<css::specified::LengthOrNone> size;
     Maybe<Property> insert;
     Maybe<Property> align;
     Maybe<Property> round;
 
     for (size_t propertiesParsed = 0uz; propertiesParsed < 4uz && !tokens.IsAtEnd(); ++propertiesParsed)
     {
-      if (!size && (size = ConsumePrimitiveLengthOrKeyword<keywords::None>(tokens, state)))
+      if (!size && (size = ConsumeSpecified<css::specified::LengthOrNone>(tokens, state)))
       {
         continue;
       }

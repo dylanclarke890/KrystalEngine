@@ -36,8 +36,6 @@ namespace krys::web::style::tests
     STATIC_CHECK(css::computed::Number<> {-1}.IsNegative());
     STATIC_CHECK(css::computed::Number<> {0}.IsPositiveOrZero());
     STATIC_CHECK(css::computed::Number<> {1} < css::computed::Number<> {2});
-    STATIC_CHECK(css::HasIsZero<css::computed::Number<>>);
-    STATIC_CHECK_FALSE(css::HasIsZero<css::computed::Number<css::Range {1, 2}>>);
 
     STATIC_CHECK(css::computed::Numeric<css::computed::Number<>>);
     STATIC_CHECK(css::computed::NonCompositeNumeric<css::computed::Angle<>>);
@@ -114,22 +112,8 @@ namespace krys::web::style::tests
     CHECK(copy == length);
   }
 
-  TEST_CASE("Style NumberOrPercentage", "[Style][PrimitiveNumeric]")
+  TEST_CASE("Style NumberOrPercentageResolvedToNumber", "[Style][PrimitiveNumeric]")
   {
-    css::computed::NumberOrPercentage<> number {css::computed::Number<> {2.0}};
-    CHECK(number.SwitchOn([](const css::computed::Number<> &) { return true; },
-                          [](const css::computed::Percentage<> &) { return false; }));
-    css::computed::NumberOrPercentage<> percentage {
-      Variant<css::computed::Number<>, css::computed::Percentage<>> {css::computed::Percentage<> {50.0}}};
-    CHECK(percentage.SwitchOn([](const css::computed::Number<> &) { return false; },
-                              [](const css::computed::Percentage<> &) { return true; }));
-    CHECK_FALSE(number == percentage);
-
-    Markable<css::computed::NumberOrPercentage<>> markable;
-    CHECK_FALSE(markable);
-    markable = number;
-    CHECK(markable);
-
     constexpr css::computed::NumberOrPercentageResolvedToNumber<> resolved {
       css::computed::Percentage<> {50.0}};
     STATIC_CHECK(resolved == 0.5);

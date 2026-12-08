@@ -72,15 +72,6 @@ namespace krys::web::css
   };
 
   template <auto nR, auto pR, typename V>
-  struct Serialiser<computed::NumberOrPercentage<nR, pR, V>>
-  {
-    void operator()(StringBuilder &builder, const computed::NumberOrPercentage<nR, pR, V> &value) noexcept
-    {
-      SerialiseOnVariantLike(builder, value);
-    }
-  };
-
-  template <auto nR, auto pR, typename V>
   struct Serialiser<computed::NumberOrPercentageResolvedToNumber<nR, pR, V>>
   {
     void operator()(StringBuilder &builder,

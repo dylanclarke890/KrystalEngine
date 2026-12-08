@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveLength.hpp"
+#include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 
 namespace krys::web::css::computed
 {
@@ -36,7 +36,7 @@ namespace krys::web::css::computed
   {
     using Base::Base;
     using Length = typename Base::Value;
-    using Specified = css::specified::PrimitiveLengthOrKeyword<css::NonNegative, css::keywords::Auto>;
+    using Specified = css::specified::LengthOrAuto;
 
     KRYS_NODISCARD bool IsAuto() const noexcept
     {

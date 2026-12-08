@@ -51,7 +51,7 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD static T EmptyValue() noexcept
     {
-      return T(NumericEmptyToken {});
+      return T {T::EmptyValue()};
     }
   };
 
@@ -114,12 +114,6 @@ namespace krys::web::css::computed
       return Value > 0;
     }
 
-    KRYS_NODISCARD constexpr bool IsKnownPositive() const noexcept
-    requires(Range.Max > 0)
-    {
-      return IsPositive();
-    }
-
     KRYS_NODISCARD constexpr bool IsPositiveOrZero() const noexcept
     requires(Range.Max >= 0)
     {
@@ -130,12 +124,6 @@ namespace krys::web::css::computed
     requires(Range.Min < 0)
     {
       return Value < 0;
-    }
-
-    KRYS_NODISCARD constexpr bool IsKnownNegative() const noexcept
-    requires(Range.Min < 0)
-    {
-      return IsNegative();
     }
 
     KRYS_NODISCARD constexpr bool operator==(const PrimitiveNumeric &) const noexcept = default;
@@ -167,10 +155,6 @@ namespace krys::web::css::computed
       {
         return -1;
       }
-    }
-
-    explicit PrimitiveNumeric(NumericEmptyToken) noexcept : Value {EmptyValue()}
-    {
     }
 
     KRYS_NODISCARD bool IsEmpty() const noexcept
@@ -251,12 +235,6 @@ namespace krys::web::css::computed
       return _value > 0;
     }
 
-    KRYS_NODISCARD constexpr bool IsKnownPositive() const noexcept
-    requires(Range.Max > 0)
-    {
-      return IsPositive();
-    }
-
     KRYS_NODISCARD constexpr bool IsPositiveOrZero() const noexcept
     requires(Range.Max >= 0)
     {
@@ -267,12 +245,6 @@ namespace krys::web::css::computed
     requires(Range.Min < 0)
     {
       return _value < 0;
-    }
-
-    KRYS_NODISCARD constexpr bool IsKnownNegative() const noexcept
-    requires(Range.Min < 0)
-    {
-      return IsNegative();
     }
 
     KRYS_NODISCARD constexpr bool operator==(const PrimitiveNumeric &) const noexcept = default;
@@ -299,10 +271,6 @@ namespace krys::web::css::computed
       {
         return -1;
       }
-    }
-
-    explicit PrimitiveNumeric(NumericEmptyToken) noexcept : _value {EmptyValue()}
-    {
     }
 
     KRYS_NODISCARD bool IsEmpty() const noexcept

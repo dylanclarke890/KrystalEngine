@@ -1201,35 +1201,23 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Interpolation/InterpolationWrappers.hpp
   include/Krystal.Web/Css/Values/NumericCategory.hpp
   include/Krystal.Web/Css/Values/NumericRaw.hpp
-  include/Krystal.Web/Css/Values/Parsing/AngleDefinitions.hpp
-  include/Krystal.Web/Css/Values/Parsing/AnglePercentageDefinitions.hpp
   include/Krystal.Web/Css/Values/Parsing/AnyOrder.hpp
   include/Krystal.Web/Css/Values/Parsing/Attr.hpp
-  include/Krystal.Web/Css/Values/Parsing/FlexDefinitions.hpp
-  include/Krystal.Web/Css/Values/Parsing/FrequencyDefinitions.hpp
   include/Krystal.Web/Css/Values/Parsing/Ident.hpp
-  include/Krystal.Web/Css/Values/Parsing/IntegerDefinitions.hpp
   include/Krystal.Web/Css/Values/Parsing/KeywordDefinitions.hpp
-  include/Krystal.Web/Css/Values/Parsing/LengthDefinitions.hpp
-  include/Krystal.Web/Css/Values/Parsing/LengthPercentageDefinitions.hpp
   include/Krystal.Web/Css/Values/Parsing/List.hpp
   include/Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp
   include/Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp
   include/Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp
   include/Krystal.Web/Css/Values/Parsing/Pairs.hpp
-  include/Krystal.Web/Css/Values/Parsing/PercentageDefinitions.hpp
   include/Krystal.Web/Css/Values/Parsing/Position.hpp
-  include/Krystal.Web/Css/Values/Parsing/PrimitiveLength.hpp
-  include/Krystal.Web/Css/Values/Parsing/PrimitiveLengthPercentage.hpp
   include/Krystal.Web/Css/Values/Parsing/Primitives.hpp
   include/Krystal.Web/Css/Values/Parsing/Quads.hpp
   include/Krystal.Web/Css/Values/Parsing/Ratio.hpp
-  include/Krystal.Web/Css/Values/Parsing/ResolutionDefinitions.hpp
   include/Krystal.Web/Css/Values/Parsing/SizesCalcParser.hpp
   include/Krystal.Web/Css/Values/Parsing/String.hpp
   include/Krystal.Web/Css/Values/Parsing/StringDefinitions.hpp
   include/Krystal.Web/Css/Values/Parsing/SymbolDefinitions.hpp
-  include/Krystal.Web/Css/Values/Parsing/TimeDefinitions.hpp
   include/Krystal.Web/Css/Values/Parsing/Specified.hpp
   include/Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp
   include/Krystal.Web/Css/Values/Parsing/Url.hpp
@@ -1260,7 +1248,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Specified/Calc/Value.hpp
   include/Krystal.Web/Css/Values/Specified/Concepts.hpp
   include/Krystal.Web/Css/Values/Specified/NumericStorage.hpp
-  include/Krystal.Web/Css/Values/Specified/NumericTypes.hpp
   include/Krystal.Web/Css/Values/Specified/NumericTypesCanonicalization.hpp
   include/Krystal.Web/Css/Values/Specified/NumericTypesComputedStyleDependencies.hpp
   include/Krystal.Web/Css/Values/Specified/NumericTypesEvaluateCalc.hpp
@@ -1269,11 +1256,9 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Specified/Position.hpp
   include/Krystal.Web/Css/Values/Specified/NumericVariant.hpp
   include/Krystal.Web/Css/Values/Specified/PrimitiveKeyword.hpp
-  include/Krystal.Web/Css/Values/Specified/PrimitiveLength.hpp
-  include/Krystal.Web/Css/Values/Specified/PrimitiveLengthPercentage.hpp
-  include/Krystal.Web/Css/Values/Specified/PrimitiveNumbers.hpp
   include/Krystal.Web/Css/Values/Specified/PrimitiveNumeric.hpp
   include/Krystal.Web/Css/Values/Specified/Ratio.hpp
+  include/Krystal.Web/Css/Values/Specified/SharedNumbers.hpp
   include/Krystal.Web/Css/Values/Specified/StringOrAuto.hpp
   include/Krystal.Web/Css/Values/Specified/Symbol.hpp
   include/Krystal.Web/Css/Values/Specified/UnevaluatedCalc.hpp
@@ -1897,8 +1882,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/Parsing/Attr.cpp
   src/Css/Values/Parsing/List.cpp
   src/Css/Values/Parsing/Position.cpp
-  src/Css/Values/Parsing/PrimitiveLength.cpp
-  src/Css/Values/Parsing/PrimitiveLengthPercentage.cpp
   src/Css/Values/Parsing/Primitives.cpp
   src/Css/Values/Parsing/Ratio.cpp
   src/Css/Values/Parsing/SizesCalcParser.cpp
@@ -1922,9 +1905,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/Specified/NumericTypesSerialisation.cpp
   src/Css/Values/Specified/NumericTypesSymbolReplacement.cpp
   src/Css/Values/Specified/Position.cpp
-  src/Css/Values/Specified/PrimitiveLength.cpp
-  src/Css/Values/Specified/PrimitiveLengthPercentage.cpp
-  src/Css/Values/Specified/PrimitiveNumbers.cpp
+  src/Css/Values/Specified/SharedNumbers.cpp
   src/Css/Values/Specified/StringOrAuto.cpp
   src/Css/Values/Specified/Symbol.cpp
   src/Css/Values/Specified/UnevaluatedCalc.cpp

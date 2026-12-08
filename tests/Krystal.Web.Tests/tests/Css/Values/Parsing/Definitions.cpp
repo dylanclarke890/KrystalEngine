@@ -2,16 +2,8 @@
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/AnglePercentageDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/FlexDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/FrequencyDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/IntegerDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/LengthDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/LengthPercentageDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/PercentageDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/ResolutionDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/TimeDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 
 namespace krys::web::css::tests
 {

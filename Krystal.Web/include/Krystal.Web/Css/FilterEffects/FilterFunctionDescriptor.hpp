@@ -26,7 +26,7 @@
 
 #include "Krystal.Paint/FilterFunction.hpp"
 #include "Krystal.Web/Css/Color/Specified/CurrentColor.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Specified/PrimitiveNumeric.hpp"
 
 namespace krys::web::css
 {

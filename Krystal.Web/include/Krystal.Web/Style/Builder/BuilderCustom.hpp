@@ -1023,7 +1023,7 @@ namespace krys::web::style
 
   inline void BuilderCustom::ApplyValuePaddingBottom(
     BuilderState &builderState,
-    const css::specified::PrimitiveLengthPercentage<css::NonNegativeUnzoomed> &value) noexcept
+    const css::specified::LengthPercentage<css::NonNegativeUnzoomed> &value) noexcept
   {
     builderState.Style().SetPaddingBottom(
       css::ConvertToComputed<css::computed::PaddingEdge>(value, builderState));
@@ -1044,7 +1044,7 @@ namespace krys::web::style
 
   inline void BuilderCustom::ApplyValuePaddingLeft(
     BuilderState &builderState,
-    const css::specified::PrimitiveLengthPercentage<css::NonNegativeUnzoomed> &value) noexcept
+    const css::specified::LengthPercentage<css::NonNegativeUnzoomed> &value) noexcept
   {
     builderState.Style().SetPaddingLeft(
       css::ConvertToComputed<css::computed::PaddingEdge>(value, builderState));
@@ -1065,7 +1065,7 @@ namespace krys::web::style
 
   inline void BuilderCustom::ApplyValuePaddingRight(
     BuilderState &builderState,
-    const css::specified::PrimitiveLengthPercentage<css::NonNegativeUnzoomed> &value) noexcept
+    const css::specified::LengthPercentage<css::NonNegativeUnzoomed> &value) noexcept
   {
     builderState.Style().SetPaddingRight(
       css::ConvertToComputed<css::computed::PaddingEdge>(value, builderState));
@@ -1086,7 +1086,7 @@ namespace krys::web::style
 
   inline void BuilderCustom::ApplyValuePaddingTop(
     BuilderState &builderState,
-    const css::specified::PrimitiveLengthPercentage<css::NonNegativeUnzoomed> &value) noexcept
+    const css::specified::LengthPercentage<css::NonNegativeUnzoomed> &value) noexcept
   {
     builderState.Style().SetPaddingTop(
       css::ConvertToComputed<css::computed::PaddingEdge>(value, builderState));

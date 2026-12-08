@@ -35,6 +35,7 @@
 #include "Krystal.Web/Css/Values/Specified/Calc/Value.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypesCanonicalization.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
 #include "Krystal.Web/Css/Values/Specified/Symbol.hpp"
 
 namespace krys::web::style
@@ -263,29 +264,12 @@ namespace krys::web::css
   };
 
   template <auto nR, auto pR, typename V>
-  struct ToComputed<computed::NumberOrPercentage<nR, pR, V>>
-  {
-    using T = computed::NumberOrPercentage<nR, pR, V>;
-
-    template <typename... TContext>
-    KRYS_NODISCARD T operator()(const specified::NumberOrPercentage<nR, pR> &value,
-                                const TContext &...context) noexcept
-    {
-      return krys::SwitchOn(
-        value, [&](const typename T::Number::CSS &number) -> T
-        { return ConvertToComputed<typename T::Number>(number, context...); },
-        [&](const typename T::Percentage::CSS &percentage) -> T
-        { return ConvertToComputed<typename T::Percentage>(percentage, context...); });
-    }
-  };
-
-  template <auto nR, auto pR, typename V>
   struct ToComputed<computed::NumberOrPercentageResolvedToNumber<nR, pR, V>>
   {
     using T = computed::NumberOrPercentageResolvedToNumber<nR, pR, V>;
 
     template <typename... TContext>
-    KRYS_NODISCARD T operator()(const specified::NumberOrPercentageResolvedToNumber<nR, pR> &value,
+    KRYS_NODISCARD T operator()(const specified::NumberOrPercentage<nR, pR> &value,
                                 const TContext &...context) noexcept
     {
       return krys::SwitchOn(

@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveLength.hpp"
+#include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
@@ -93,7 +93,7 @@ namespace krys::web::css
   template <>
   struct ToComputed<computed::ScrollMarginEdge>
   {
-    KRYS_NODISCARD computed::ScrollMarginEdge operator()(const specified::PrimitiveLength<> &,
+    KRYS_NODISCARD computed::ScrollMarginEdge operator()(const specified::Length<> &,
                                                          const style::BuilderState &) noexcept;
   };
 }
