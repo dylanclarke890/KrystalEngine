@@ -26,6 +26,7 @@
 
 #include "Krystal.Web/Css/Align/Generic/OverflowPosition.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
@@ -47,6 +48,17 @@ namespace krys::web::css::computed
     return krys::SwitchOn(
       *overflow, [](keywords::Unsafe) { return OverflowPositionKind::Unsafe; },
       [](keywords::Safe) { return OverflowPositionKind::Safe; });
+  }
+
+  KRYS_NODISCARD constexpr OverflowAlignment ToOverflowAlignment(OverflowPositionKind overflow) noexcept
+  {
+    switch (overflow)
+    {
+      case OverflowPositionKind::None:   return OverflowAlignment::Default;
+      case OverflowPositionKind::Unsafe: return OverflowAlignment::Unsafe;
+      case OverflowPositionKind::Safe:   return OverflowAlignment::Safe;
+    }
+    krys_unreachable();
   }
 
   constexpr decltype(auto) VisitOverflowPosition(auto &&primaryKeyword, OverflowPositionKind kind,

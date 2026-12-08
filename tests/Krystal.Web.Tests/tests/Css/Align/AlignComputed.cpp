@@ -75,4 +75,55 @@ namespace krys::web::style::tests
       CHECK(RoundTripAlignment<css::computed::GapGutter, PropertyId::RowGap>(*this, u8"10%") == "10%");
     }
   }
+
+  TEST_CASE("Computed alignments resolve for layout", "[Style][Values][Align]")
+  {
+    namespace computed = css::computed;
+    namespace keywords = css::keywords;
+
+    SECTION("self and default alignments")
+    {
+      StyleSelfAlignmentData fallback {ItemPosition::End};
+      CHECK(computed::AlignSelf {keywords::Auto {}}.Resolve() == StyleSelfAlignmentData {ItemPosition::Auto});
+      CHECK(computed::AlignSelf {keywords::Auto {}}.Resolve(fallback) == fallback);
+      CHECK(computed::AlignItems {keywords::Normal {}}.Resolve(fallback) == fallback);
+      CHECK(computed::AlignItems {keywords::Stretch {}}.Resolve(fallback)
+            == StyleSelfAlignmentData {ItemPosition::Stretch});
+      CHECK(computed::AlignItems {keywords::Baseline {}}.Resolve()
+            == StyleSelfAlignmentData {ItemPosition::Baseline});
+      CHECK(computed::AlignItems {keywords::Baseline {}, keywords::Last {}}.Resolve()
+            == StyleSelfAlignmentData {ItemPosition::LastBaseline});
+      CHECK(computed::JustifySelf {keywords::Right {}, keywords::Safe {}}.Resolve()
+            == StyleSelfAlignmentData {ItemPosition::Right, OverflowAlignment::Safe});
+      CHECK(computed::JustifyItems {keywords::Legacy {}}.Resolve(fallback) == fallback);
+      CHECK(computed::JustifyItems {keywords::Legacy {}}.Resolve()
+            == StyleSelfAlignmentData {ItemPosition::Legacy});
+      CHECK(computed::JustifyItems {keywords::Legacy {}, keywords::Center {}}.Resolve(fallback)
+            == StyleSelfAlignmentData {ItemPosition::Center, OverflowAlignment::Default,
+                                       ItemPositionType::Legacy});
+    }
+
+    SECTION("content alignments")
+    {
+      StyleContentAlignmentData fallback {ContentPosition::End};
+      CHECK(computed::AlignContent {keywords::Normal {}}.Resolve(fallback) == fallback);
+      CHECK(computed::AlignContent {keywords::Baseline {}, keywords::Last {}}.Resolve()
+            == StyleContentAlignmentData {ContentPosition::LastBaseline});
+      CHECK(computed::JustifyContent {keywords::SpaceEvenly {}}.Resolve(fallback)
+            == StyleContentAlignmentData {ContentPosition::Normal, ContentDistribution::SpaceEvenly});
+      CHECK(computed::JustifyContent {keywords::Left {}, keywords::Unsafe {}}.Resolve()
+            == StyleContentAlignmentData {ContentPosition::Left, ContentDistribution::Default,
+                                          OverflowAlignment::Unsafe});
+    }
+
+    SECTION("what goes with the keyword is compared")
+    {
+      CHECK(computed::AlignSelf {keywords::Center {}}
+            != computed::AlignSelf {keywords::Center {}, keywords::Safe {}});
+      CHECK(computed::AlignSelf {keywords::Baseline {}}
+            == computed::AlignSelf {keywords::Baseline {}, keywords::First {}});
+      CHECK(computed::AlignSelf {keywords::Baseline {}}.IsFirstBaseline());
+      CHECK_FALSE(computed::AlignSelf {keywords::Baseline {}, keywords::Last {}}.IsFirstBaseline());
+    }
+  }
 }

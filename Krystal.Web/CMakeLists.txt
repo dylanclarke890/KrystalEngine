@@ -339,8 +339,11 @@ set(KRYSTAL_WEB_CLIPBOARDAPI_SOURCES
 set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Align/Computed/Internals/AlignmentConversion.hpp
   include/Krystal.Web/Css/Align/Computed/Internals/BaselineAlignmentPreference.hpp
+  include/Krystal.Web/Css/Align/Computed/Internals/ContentAlignment.hpp
   include/Krystal.Web/Css/Align/Computed/Internals/LegacyPositionKind.hpp
   include/Krystal.Web/Css/Align/Computed/Internals/OverflowPositionKind.hpp
+  include/Krystal.Web/Css/Align/Computed/Internals/PackedAlignment.hpp
+  include/Krystal.Web/Css/Align/Computed/Internals/SelfAlignment.hpp
   include/Krystal.Web/Css/Align/Generic/LegacyPosition.hpp
   include/Krystal.Web/Css/Align/Generic/OverflowPosition.hpp
   include/Krystal.Web/Css/Align/Specified/AlignContent.hpp
@@ -1338,6 +1341,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
 )
 
 set(KRYSTAL_WEB_CSS_SOURCES
+  src/Css/Align/Computed/Internals/ContentAlignment.cpp
+  src/Css/Align/Computed/Internals/SelfAlignment.cpp
   src/Css/Align/Specified/Internals/BaselinePosition.cpp
   src/Css/Align/Specified/Internals/LegacyAlignment.cpp
   src/Css/Internals/Change.cpp

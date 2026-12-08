@@ -27,45 +27,6 @@
 
 #include "Krystal.Web/Css/Align/Computed/Internals/AlignmentConversion.hpp"
 #include "Krystal.Web/Css/Align/Specified/JustifyContent.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
-
-namespace krys::web::css::computed
-{
-  StyleContentAlignmentData
-    JustifyContent::Resolve(Maybe<StyleContentAlignmentData> valueForNormal) const noexcept
-  {
-    auto resolveOverflowPosition = [&](auto contentPosition) -> StyleContentAlignmentData
-    {
-      switch (GetOverflowPosition())
-      {
-        case OverflowPositionKind::None: return {contentPosition, ContentDistribution::Default};
-        case OverflowPositionKind::Unsafe:
-          return {contentPosition, ContentDistribution::Default, OverflowAlignment::Unsafe};
-        case OverflowPositionKind::Safe:
-          return {contentPosition, ContentDistribution::Default, OverflowAlignment::Safe};
-      }
-      krys_unreachable();
-    };
-
-    switch (Primary())
-    {
-      case PrimaryKind::Normal:       return valueForNormal.value_or(ContentPosition::Normal);
-      case PrimaryKind::SpaceBetween: return {ContentPosition::Normal, ContentDistribution::SpaceBetween};
-      case PrimaryKind::SpaceAround:  return {ContentPosition::Normal, ContentDistribution::SpaceAround};
-      case PrimaryKind::SpaceEvenly:  return {ContentPosition::Normal, ContentDistribution::SpaceEvenly};
-      case PrimaryKind::Stretch:      return {ContentPosition::Normal, ContentDistribution::Stretch};
-      case PrimaryKind::Center:       return resolveOverflowPosition(ContentPosition::Center);
-      case PrimaryKind::Start:        return resolveOverflowPosition(ContentPosition::Start);
-      case PrimaryKind::End:          return resolveOverflowPosition(ContentPosition::End);
-      case PrimaryKind::FlexStart:    return resolveOverflowPosition(ContentPosition::FlexStart);
-      case PrimaryKind::FlexEnd:      return resolveOverflowPosition(ContentPosition::FlexEnd);
-      case PrimaryKind::Left:         return resolveOverflowPosition(ContentPosition::Left);
-      case PrimaryKind::Right:        return resolveOverflowPosition(ContentPosition::Right);
-    }
-    krys_unreachable();
-  }
-}
 
 namespace krys::web::css::traits
 {

@@ -30,51 +30,6 @@
 
 #include "Krystal.Web/Css/Align/Computed/Internals/AlignmentConversion.hpp"
 #include "Krystal.Web/Css/Align/Specified/AlignSelf.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
-
-namespace krys::web::css::computed
-{
-  StyleSelfAlignmentData AlignSelf::Resolve(Maybe<StyleSelfAlignmentData> valueForNormalOrAuto) const noexcept
-  {
-    auto resolveOverflowPosition = [&](auto itemPosition) -> StyleSelfAlignmentData
-    {
-      switch (GetOverflowPosition())
-      {
-        case OverflowPositionKind::None:   return {itemPosition};
-        case OverflowPositionKind::Unsafe: return {itemPosition, OverflowAlignment::Unsafe};
-        case OverflowPositionKind::Safe:
-          return {
-            itemPosition,
-            OverflowAlignment::Safe,
-          };
-      }
-      krys_unreachable();
-    };
-
-    switch (Primary())
-    {
-      case PrimaryKind::Auto:    return valueForNormalOrAuto.value_or(ItemPosition::Auto);
-      case PrimaryKind::Normal:  return valueForNormalOrAuto.value_or(ItemPosition::Normal);
-      case PrimaryKind::Stretch: return {ItemPosition::Stretch};
-      case PrimaryKind::Baseline:
-        if (GetBaselineAlignmentPreference() == BaselineAlignmentPreferenceKind::Last)
-        {
-          return {ItemPosition::LastBaseline};
-        }
-        return {ItemPosition::Baseline};
-      case PrimaryKind::Center:       return resolveOverflowPosition(ItemPosition::Center);
-      case PrimaryKind::Start:        return resolveOverflowPosition(ItemPosition::Start);
-      case PrimaryKind::End:          return resolveOverflowPosition(ItemPosition::End);
-      case PrimaryKind::SelfStart:    return resolveOverflowPosition(ItemPosition::SelfStart);
-      case PrimaryKind::SelfEnd:      return resolveOverflowPosition(ItemPosition::SelfEnd);
-      case PrimaryKind::FlexStart:    return resolveOverflowPosition(ItemPosition::FlexStart);
-      case PrimaryKind::FlexEnd:      return resolveOverflowPosition(ItemPosition::FlexEnd);
-      case PrimaryKind::AnchorCenter: return resolveOverflowPosition(ItemPosition::AnchorCenter);
-    }
-    krys_unreachable();
-  }
-}
 
 namespace krys::web::css::traits
 {
