@@ -122,6 +122,10 @@ namespace krys::web::style::tests
       CHECK(Style.HasExplicitlySetBorderTopLeftRadius());
       ApplyInitial(PropertyId::BorderTopLeftRadius);
       CHECK_FALSE(Style.HasExplicitlySetBorderTopLeftRadius());
+
+      ParentStyle.SetHasExplicitlySetBorderTopLeftRadius(true);
+      ApplyInherit(PropertyId::BorderTopLeftRadius);
+      CHECK(Style.HasExplicitlySetBorderTopLeftRadius());
     }
 
     SECTION("Direction and writing mode")

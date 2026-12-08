@@ -87,6 +87,59 @@ namespace krys::web::style::tests
     CHECK(Computed(ea, css::PropertyId::WhiteSpace) == "pre");
   }
 
+  TEST_CASE("Extractor: used values of boxes", "[Style][Extractor]")
+  {
+    ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
+      body { margin: 0 }
+      #block { position: relative; width: 200px; height: 100px; padding: 10px }
+      #absolute { position: absolute; top: 10%; left: 5px; width: 50px; height: 20px; margin: 3px }
+      #opposite { position: absolute; right: 5px; bottom: 10%; width: 50px; height: 20px; margin: 3px }
+      #relative { position: relative; top: 4px; right: 6px; height: 10px; margin-right: 10%; padding-left: 5% }
+      #sized { box-sizing: border-box; width: 50%; height: 30px; padding: 5px; max-width: 80% }
+      #flex { display: flex; margin-trim: inline; width: 100px }
+      #flex > div { margin: 0 10px }
+    </style><div id=block><div id=absolute></div><div id=opposite></div><div id=relative></div>
+    <div id=sized></div></div><div id=flex><div id=first>a</div><div id=last>b</div></div>)"};
+    auto computed = [&](CSSOMStringView id, css::PropertyId property)
+    {
+      return Computed(Extractor {&fixture.ById(id)}, property);
+    };
+
+    // The insets of an out-of-flow box are from the padding box of its containing block, 220px by 120px.
+    CHECK(computed(u8"absolute", css::PropertyId::Top) == "12px");
+    CHECK(computed(u8"absolute", css::PropertyId::Right) == "159px");
+    CHECK(computed(u8"absolute", css::PropertyId::Bottom) == "82px");
+    CHECK(computed(u8"absolute", css::PropertyId::Left) == "5px");
+    CHECK(computed(u8"opposite", css::PropertyId::Top) == "82px");
+    CHECK(computed(u8"opposite", css::PropertyId::Right) == "5px");
+    CHECK(computed(u8"opposite", css::PropertyId::Bottom) == "12px");
+    CHECK(computed(u8"opposite", css::PropertyId::Left) == "159px");
+
+    // Those of a relatively positioned box are opposites, and a static box has none.
+    CHECK(computed(u8"relative", css::PropertyId::Top) == "4px");
+    CHECK(computed(u8"relative", css::PropertyId::Right) == "6px");
+    CHECK(computed(u8"relative", css::PropertyId::Bottom) == "-4px");
+    CHECK(computed(u8"relative", css::PropertyId::Left) == "-6px");
+    CHECK(computed(u8"sized", css::PropertyId::Top) == "auto");
+
+    CHECK(computed(u8"relative", css::PropertyId::MarginRight) == "20px");
+    CHECK(computed(u8"relative", css::PropertyId::MarginLeft) == "0px");
+    CHECK(computed(u8"relative", css::PropertyId::PaddingLeft) == "10px");
+    CHECK(computed(u8"relative", css::PropertyId::Width) == "170px");
+    CHECK(computed(u8"relative", css::PropertyId::Height) == "10px");
+
+    // The sizes follow box-sizing, and the limits are the computed values.
+    CHECK(computed(u8"sized", css::PropertyId::Width) == "100px");
+    CHECK(computed(u8"sized", css::PropertyId::Height) == "30px");
+    CHECK(computed(u8"sized", css::PropertyId::MaxWidth) == "80%");
+    CHECK(computed(u8"sized", css::PropertyId::MinWidth) == "0px");
+    CHECK(computed(u8"first", css::PropertyId::MinWidth) == "auto");
+
+    // margin-trim trims the end margin of the last item only.
+    CHECK(computed(u8"first", css::PropertyId::MarginRight) == "10px");
+    CHECK(computed(u8"last", css::PropertyId::MarginRight) == "0px");
+  }
+
   TEST_CASE("Extractor: shorthands", "[Style][Extractor]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
