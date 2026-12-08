@@ -111,10 +111,9 @@ namespace krys::web::css
     return true;
   }
 
-  computed::TransformList
-    Blending<computed::TransformList>::Blend(const computed::TransformList &from,
-                                             const computed::TransformList &to,
-                                             const style::interpolation::Context &context) noexcept
+  computed::TransformList Blending<computed::TransformList>::Blend(const computed::TransformList &from,
+                                                                   const computed::TransformList &to,
+                                                                   const css::lerp::Context &context) noexcept
   {
     auto *renderBox = context.Client ? DynamicDowncast<RenderBox>(context.Client->Renderer()) : nullptr;
     auto boxSize = renderBox ? renderBox->BorderBoxRect().Size() : LayoutSize();

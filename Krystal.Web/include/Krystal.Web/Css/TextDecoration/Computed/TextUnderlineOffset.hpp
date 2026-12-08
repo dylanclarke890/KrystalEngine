@@ -53,11 +53,11 @@ namespace krys::web::css
   {
     KRYS_NODISCARD static bool CanBlend(const computed::TextUnderlineOffset &,
                                         const computed::TextUnderlineOffset &,
-                                        const style::interpolation::Context &) noexcept;
+                                        const css::lerp::Context &) noexcept;
 
     KRYS_NODISCARD static computed::TextUnderlineOffset Blend(const computed::TextUnderlineOffset &,
                                                               const computed::TextUnderlineOffset &,
-                                                              const style::interpolation::Context &) noexcept;
+                                                              const css::lerp::Context &) noexcept;
   };
 }
 

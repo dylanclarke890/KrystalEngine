@@ -55,9 +55,9 @@ namespace krys::web::css
     return (a.IsRatio() && b.IsRatio()) || (a.IsAutoAndRatio() && b.IsAutoAndRatio());
   }
 
-  computed::AspectRatio
-    Blending<computed::AspectRatio>::Blend(const computed::AspectRatio &a, const computed::AspectRatio &b,
-                                           const style::interpolation::Context &context) noexcept
+  computed::AspectRatio Blending<computed::AspectRatio>::Blend(const computed::AspectRatio &a,
+                                                               const computed::AspectRatio &b,
+                                                               const css::lerp::Context &context) noexcept
   {
     if (context.IsDiscrete)
     {

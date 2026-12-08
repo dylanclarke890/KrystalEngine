@@ -375,15 +375,15 @@ namespace krys::web::style::tests
     SECTION("equality")
     {
       CHECK(css::EqualsForBlending(css::computed::Color {}, css::computed::Color {},
-                                   interpolation::Context {aStyle, bStyle}));
+                                   css::lerp::Context {aStyle, bStyle}));
       CHECK(css::EqualsForBlending(css::computed::Color {SRGBRed}, css::computed::Color {SRGBRed},
-                                   interpolation::Context {aStyle, bStyle}));
+                                   css::lerp::Context {aStyle, bStyle}));
       CHECK_FALSE(css::EqualsForBlending(css::computed::Color {SRGBRed}, css::computed::Color {SRGBBlue},
-                                         interpolation::Context {aStyle, bStyle}));
+                                         css::lerp::Context {aStyle, bStyle}));
       CHECK(css::EqualsForBlending(css::computed::Color {}, css::computed::Color {SRGBRed},
-                                   interpolation::Context {aStyle, bStyle}));
+                                   css::lerp::Context {aStyle, bStyle}));
       CHECK_FALSE(css::EqualsForBlending(css::computed::Color {SRGBRed}, css::computed::Color {},
-                                         interpolation::Context {aStyle, bStyle}));
+                                         css::lerp::Context {aStyle, bStyle}));
     }
 
     SECTION("can blend unless both are currentcolor")
@@ -398,7 +398,7 @@ namespace krys::web::style::tests
     SECTION("blends the used colours")
     {
       auto blended = css::Blend(css::computed::Color {}, css::computed::Color {},
-                                interpolation::Context {aStyle, bStyle, 0.5});
+                                css::lerp::Context {aStyle, bStyle, 0.5});
       REQUIRE(blended.IsResolvedColor());
       CHECK(Bytes(blended.GetResolvedColor()) == SRGBA<uint8> {128, 0, 128});
     }

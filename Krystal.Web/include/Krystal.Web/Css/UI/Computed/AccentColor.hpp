@@ -66,7 +66,7 @@ namespace krys::web::css
   struct Blending<computed::AccentColor>
   {
     KRYS_NODISCARD static bool Equals(const computed::AccentColor &, const computed::AccentColor &,
-                                      const style::interpolation::Context &) noexcept;
+                                      const css::lerp::Context &) noexcept;
 
     KRYS_NODISCARD static bool CanBlend(const computed::AccentColor &,
                                         const computed::AccentColor &) noexcept;
@@ -79,7 +79,7 @@ namespace krys::web::css
     }
 
     KRYS_NODISCARD computed::AccentColor Blend(const computed::AccentColor &, const computed::AccentColor &,
-                                               const style::interpolation::Context &) noexcept;
+                                               const css::lerp::Context &) noexcept;
   };
 }
 

@@ -110,9 +110,8 @@ namespace krys::web::css
   template <>
   struct Blending<computed::TextShadow>
   {
-    KRYS_NODISCARD static computed::TextShadow Blend(const computed::TextShadow &,
-                                                     const computed::TextShadow &,
-                                                     const style::interpolation::Context &) noexcept;
+    KRYS_NODISCARD static computed::TextShadow
+      Blend(const computed::TextShadow &, const computed::TextShadow &, const css::lerp::Context &) noexcept;
   };
 
   template <>
@@ -130,7 +129,7 @@ namespace krys::web::css
 
     KRYS_NODISCARD static computed::TextShadows Blend(const computed::TextShadows &,
                                                       const computed::TextShadows &,
-                                                      const style::interpolation::Context &) noexcept;
+                                                      const css::lerp::Context &) noexcept;
   };
 }
 

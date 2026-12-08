@@ -38,15 +38,15 @@
 #include "Krystal.Web/Css/Values/Computed/LengthWrapperBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationFunctions.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationWrapperBase.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
-#include "Krystal.Web/Style/Interpolation/InterpolationFunctions.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 #include <algorithm>
 
-namespace krys::web::style::interpolation
+namespace krys::web::css::lerp
 {
   // MARK: - Base Wrappers
 

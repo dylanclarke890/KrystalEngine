@@ -51,7 +51,7 @@ namespace krys::web::css
 
   bool Blending<computed::ScrollbarColor>::Equals(const computed::ScrollbarColor &a,
                                                   const computed::ScrollbarColor &b,
-                                                  const style::interpolation::Context &context) noexcept
+                                                  const css::lerp::Context &context) noexcept
   {
     bool aAuto = a.IsAuto();
     bool bAuto = b.IsAuto();
@@ -75,7 +75,7 @@ namespace krys::web::css
   computed::ScrollbarColor
     Blending<computed::ScrollbarColor>::Blend(const computed::ScrollbarColor &a,
                                               const computed::ScrollbarColor &b,
-                                              const style::interpolation::Context &context) noexcept
+                                              const css::lerp::Context &context) noexcept
   {
     if (!css::CanBlend(a, b))
     {

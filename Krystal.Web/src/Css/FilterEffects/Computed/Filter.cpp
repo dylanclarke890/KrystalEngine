@@ -275,9 +275,9 @@ namespace krys::web::css
   namespace
   {
     /// @brief @p from blended into @p to, either of which is missing (not both), which is the identity.
-    KRYS_NODISCARD computed::FilterValue
-      BlendFilterValues(const computed::FilterValue *from, const computed::FilterValue *to,
-                        const style::interpolation::Context &context) noexcept
+    KRYS_NODISCARD computed::FilterValue BlendFilterValues(const computed::FilterValue *from,
+                                                           const computed::FilterValue *to,
+                                                           const css::lerp::Context &context) noexcept
     {
       krys_debug_assert(from || to);
       if (from && to && !from->IsSameKind(*to))
@@ -345,7 +345,7 @@ namespace krys::web::css
   }
 
   computed::Filter Blending<computed::Filter>::Blend(const computed::Filter &from, const computed::Filter &to,
-                                                     const style::interpolation::Context &context) noexcept
+                                                     const css::lerp::Context &context) noexcept
   {
     using FilterList = std::remove_cvref_t<decltype(from._value)>;
     const auto &fromList = from._value;

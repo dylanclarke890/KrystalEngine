@@ -52,7 +52,7 @@ namespace krys::web::css
   class ToLengthConversionData;
 }
 
-namespace krys::web::style::interpolation
+namespace krys::web::css::lerp
 {
   struct Context;
 }

@@ -39,7 +39,7 @@ namespace krys::web
   class RenderStyle;
 }
 
-namespace krys::web::style::interpolation
+namespace krys::web::css::lerp
 {
   class Client;
 
@@ -49,11 +49,11 @@ namespace krys::web::style::interpolation
     const RenderStyle &FromStyle;
     const RenderStyle &ToStyle;
     AnimatableCSSProperty Property;
-    const interpolation::Client *Client {nullptr};
+    const css::lerp::Client *Client {nullptr};
 
     Context(const RenderStyle &fromStyle, const RenderStyle &toStyle, const BlendingContext &blending = {},
             AnimatableCSSProperty property = css::PropertyId::Invalid,
-            const interpolation::Client *client = nullptr) noexcept
+            const css::lerp::Client *client = nullptr) noexcept
         : BlendingContext(blending), FromStyle(fromStyle), ToStyle(toStyle), Property(krys::move(property)),
           Client(client)
     {

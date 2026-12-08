@@ -157,7 +157,7 @@ namespace krys::web::css
                                         const computed::AspectRatio &) noexcept;
 
     static computed::AspectRatio Blend(const computed::AspectRatio &, const computed::AspectRatio &,
-                                       const style::interpolation::Context &) noexcept;
+                                       const css::lerp::Context &) noexcept;
   };
 }
 

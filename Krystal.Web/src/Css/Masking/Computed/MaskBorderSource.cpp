@@ -61,7 +61,7 @@ namespace krys::web::css
   computed::MaskBorderSource
     Blending<computed::MaskBorderSource>::Blend(const computed::MaskBorderSource &a,
                                                 const computed::MaskBorderSource &b,
-                                                const style::interpolation::Context &context) noexcept
+                                                const css::lerp::Context &context) noexcept
   {
     if (context.IsDiscrete)
     {

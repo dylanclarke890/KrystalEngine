@@ -58,9 +58,9 @@ namespace krys::web::css
     return !a.IsNone() && !b.IsNone();
   }
 
-  computed::ImageOrNone
-    Blending<computed::ImageOrNone>::Blend(const computed::ImageOrNone &a, const computed::ImageOrNone &b,
-                                           const style::interpolation::Context &context) noexcept
+  computed::ImageOrNone Blending<computed::ImageOrNone>::Blend(const computed::ImageOrNone &a,
+                                                               const computed::ImageOrNone &b,
+                                                               const css::lerp::Context &context) noexcept
   {
     if (context.IsDiscrete)
     {

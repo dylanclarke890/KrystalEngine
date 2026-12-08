@@ -608,7 +608,7 @@ namespace krys::web::style
       auto it = transitions.find(property);
       if (it != transitions.end())
       {
-        if (interpolation::Equals(property, style, it->second->TargetStyle(), document))
+        if (css::lerp::Equals(property, style, it->second->TargetStyle(), document))
         {
           return true;
         }
@@ -810,7 +810,7 @@ namespace krys::web::style
       auto propertyCanBeInterpolated =
         [&](const AnimatableCSSProperty &property, const RenderStyle &a, const RenderStyle &b)
       {
-        return allowsDiscreteTransitions || interpolation::CanInterpolate(property, a, b, document);
+        return allowsDiscreteTransitions || css::lerp::CanInterpolate(property, a, b, document);
       };
 
       auto createCSSTransition = [&](const RenderStyle &oldStyle, Seconds delay, Seconds duration,
@@ -826,7 +826,7 @@ namespace krys::web::style
 
       bool hasRunningTransition = styleable.HasRunningTransitionForProperty(property);
       if (!hasRunningTransition && hasMatchingTransitionProperty && matchingTransitionDuration > 0
-          && !interpolation::Equals(property, beforeChangeStyle, afterChangeStyle, document)
+          && !css::lerp::Equals(property, beforeChangeStyle, afterChangeStyle, document)
           && propertyCanBeInterpolated(property, beforeChangeStyle, afterChangeStyle)
           && !PropertyInStyleMatchesValueForTransitionInMap(
             property, afterChangeStyle, styleable.EnsureCompletedTransitionsByProperty(), document))
@@ -920,8 +920,7 @@ namespace krys::web::style
         // 4. If the element has a running transition for the property, there is a matching
         //    transition-property value, and the end value of the running transition is not equal to the value
         //    of the property in the after-change style, then:
-        if (interpolation::Equals(property, previouslyRunningTransitionCurrentStyle, afterChangeStyle,
-                                  document)
+        if (css::lerp::Equals(property, previouslyRunningTransitionCurrentStyle, afterChangeStyle, document)
             || !propertyCanBeInterpolated(property, currentStyle, afterChangeStyle))
         // NOLINTNEXTLINE(bugprone-branch-clone): the spec's steps, in order.
         {
@@ -939,8 +938,8 @@ namespace krys::web::style
           //    in the after-change style, then implementations must cancel the running transition.
           previouslyRunningTransition->CancelFromStyle();
         }
-        else if (interpolation::Equals(property, previouslyRunningTransition->ReversingAdjustedStartStyle(),
-                                       afterChangeStyle, document))
+        else if (css::lerp::Equals(property, previouslyRunningTransition->ReversingAdjustedStartStyle(),
+                                   afterChangeStyle, document))
         {
           // 3. Otherwise, if the reversing-adjusted start value of the running transition is the same as the
           //    value of the property in the after-change style (see the section on reversing of transitions

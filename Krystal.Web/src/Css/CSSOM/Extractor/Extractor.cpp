@@ -132,7 +132,7 @@ namespace krys::web::style
                                     const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier,
                                     css::PropertyId propertyID, UniquePtr<RenderStyle> &ownedStyle) noexcept
     {
-      if (style::interpolation::IsAccelerated(propertyID, element.NodeDocument().GetSettings()))
+      if (css::lerp::IsAccelerated(propertyID, element.NodeDocument().GetSettings()))
       {
         style::Styleable styleable(element, pseudoElementIdentifier);
         if (styleable.Renderer() && styleable.IsRunningAcceleratedAnimationOfProperty(propertyID))

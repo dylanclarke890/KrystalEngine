@@ -77,7 +77,7 @@ namespace krys::web::css
   }
 
   bool Blending<computed::SVGPaint>::Equals(const computed::SVGPaint &a, const computed::SVGPaint &b,
-                                            const style::interpolation::Context &context) noexcept
+                                            const css::lerp::Context &context) noexcept
   {
     if (!a.HasSameType(b))
     {
@@ -106,9 +106,9 @@ namespace krys::web::css
     return css::CanBlend(a.ColorDisregardingType(), b.ColorDisregardingType());
   }
 
-  computed::SVGPaint
-    Blending<computed::SVGPaint>::Blend(const computed::SVGPaint &a, const computed::SVGPaint &b,
-                                        const style::interpolation::Context &context) noexcept
+  computed::SVGPaint Blending<computed::SVGPaint>::Blend(const computed::SVGPaint &a,
+                                                         const computed::SVGPaint &b,
+                                                         const css::lerp::Context &context) noexcept
   {
     if (context.IsDiscrete)
     {

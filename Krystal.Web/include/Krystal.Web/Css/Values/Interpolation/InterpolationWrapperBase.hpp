@@ -45,7 +45,7 @@ namespace krys::web
   class RenderStyle;
 }
 
-namespace krys::web::style::interpolation
+namespace krys::web::css::lerp
 {
   struct Context;
 

@@ -351,7 +351,7 @@ namespace krys::web::css
   }
 
   bool Blending<computed::Color>::Equals(const computed::Color &a, const computed::Color &b,
-                                         const style::interpolation::Context &context) noexcept
+                                         const css::lerp::Context &context) noexcept
   {
     if (a.IsCurrentColor() && b.IsCurrentColor())
     {
@@ -372,7 +372,7 @@ namespace krys::web::css
   }
 
   computed::Color Blending<computed::Color>::Blend(const computed::Color &a, const computed::Color &b,
-                                                   const style::interpolation::Context &context) noexcept
+                                                   const css::lerp::Context &context) noexcept
   {
     return web::Blend(context.FromStyle.ColorResolvingCurrentColor(a),
                       context.ToStyle.ColorResolvingCurrentColor(b), context);

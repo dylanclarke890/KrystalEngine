@@ -106,7 +106,7 @@ namespace krys::web::css
 
     KRYS_NODISCARD computed::MaskBorderSource Blend(const computed::MaskBorderSource &,
                                                     const computed::MaskBorderSource &,
-                                                    const style::interpolation::Context &) noexcept;
+                                                    const css::lerp::Context &) noexcept;
   };
 }
 

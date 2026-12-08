@@ -61,7 +61,7 @@ namespace krys::web::css
   computed::BorderImageSource
     Blending<computed::BorderImageSource>::Blend(const computed::BorderImageSource &a,
                                                  const computed::BorderImageSource &b,
-                                                 const style::interpolation::Context &context) noexcept
+                                                 const css::lerp::Context &context) noexcept
   {
     if (context.IsDiscrete)
     {

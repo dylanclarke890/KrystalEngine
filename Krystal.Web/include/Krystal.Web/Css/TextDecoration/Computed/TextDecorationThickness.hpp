@@ -102,11 +102,11 @@ namespace krys::web::css
   {
     KRYS_NODISCARD static bool CanBlend(const computed::TextDecorationThickness &,
                                         const computed::TextDecorationThickness &,
-                                        const style::interpolation::Context &) noexcept;
+                                        const css::lerp::Context &) noexcept;
 
-    KRYS_NODISCARD static computed::TextDecorationThickness
-      Blend(const computed::TextDecorationThickness &, const computed::TextDecorationThickness &,
-            const style::interpolation::Context &) noexcept;
+    KRYS_NODISCARD static computed::TextDecorationThickness Blend(const computed::TextDecorationThickness &,
+                                                                  const computed::TextDecorationThickness &,
+                                                                  const css::lerp::Context &) noexcept;
   };
 }
 

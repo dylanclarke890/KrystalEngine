@@ -34,7 +34,7 @@
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
-namespace krys::web::style::interpolation
+namespace krys::web::css::lerp
 {
   KRYS_NODISCARD inline int32 BlendFunc(int32 from, int32 to, const Context &context) noexcept
   {

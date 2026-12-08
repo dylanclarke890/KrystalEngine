@@ -1186,6 +1186,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Interpolation/Interpolation.hpp
   include/Krystal.Web/Css/Values/Interpolation/InterpolationClient.hpp
   include/Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp
+  include/Krystal.Web/Css/Values/Interpolation/InterpolationFunctions.hpp
   include/Krystal.Web/Css/Values/Interpolation/InterpolationWrapperBase.hpp
   include/Krystal.Web/Css/Values/Interpolation/InterpolationWrappers.hpp
   include/Krystal.Web/Css/Values/NumericCategory.hpp
@@ -3897,7 +3898,6 @@ set(KRYSTAL_WEB_STYLE_HEADERS
   include/Krystal.Web/Style/Builder/BuilderCustom.hpp
   include/Krystal.Web/Style/Extractor/ExtractorCustom.hpp
   include/Krystal.Web/Style/InlineTextBoxStyle.hpp
-  include/Krystal.Web/Style/Interpolation/InterpolationFunctions.hpp
   include/Krystal.Web/Style/TouchAction.hpp
   include/Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp
   include/Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRangeName.hpp

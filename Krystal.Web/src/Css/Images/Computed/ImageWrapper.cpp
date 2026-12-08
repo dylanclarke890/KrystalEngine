@@ -70,16 +70,16 @@ namespace krys::web::css
     KRYS_NODISCARD computed::ImageWrapper FilterBlend(RefPtr<StyleImage> inputImage,
                                                       const computed::Filter &from,
                                                       const computed::Filter &to,
-                                                      const style::interpolation::Context &context) noexcept
+                                                      const css::lerp::Context &context) noexcept
     {
       return computed::ImageWrapper {
         StyleFilterImage::Create(krys::move(inputImage), css::Blend(from, to, context))};
     }
   }
 
-  computed::ImageWrapper
-    Blending<computed::ImageWrapper>::Blend(const computed::ImageWrapper &a, const computed::ImageWrapper &b,
-                                            const style::interpolation::Context &context) noexcept
+  computed::ImageWrapper Blending<computed::ImageWrapper>::Blend(const computed::ImageWrapper &a,
+                                                                 const computed::ImageWrapper &b,
+                                                                 const css::lerp::Context &context) noexcept
   {
     if (!context.Progress)
     {

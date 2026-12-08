@@ -52,13 +52,12 @@ namespace krys::web::style::tests
     {
       auto blue = ConvertPaint(*this, u8"blue");
       CHECK(css::CanBlend(red, blue));
-      CHECK(Serialised(css::Blend(red, blue, interpolation::Context {Style, Style, 0.5}))
-            == "rgb(128, 0, 128)");
+      CHECK(Serialised(css::Blend(red, blue, css::lerp::Context {Style, Style, 0.5})) == "rgb(128, 0, 128)");
       CHECK_FALSE(css::CanBlend(red, url));
       // Only colours compare for blending; everything else of the same type is equal.
-      CHECK(css::EqualsForBlending(url, ConvertPaint(*this, u8"url(#other)"),
-                                   interpolation::Context {Style, Style}));
-      CHECK_FALSE(css::EqualsForBlending(red, url, interpolation::Context {Style, Style}));
+      CHECK(
+        css::EqualsForBlending(url, ConvertPaint(*this, u8"url(#other)"), css::lerp::Context {Style, Style}));
+      CHECK_FALSE(css::EqualsForBlending(red, url, css::lerp::Context {Style, Style}));
     }
   }
 

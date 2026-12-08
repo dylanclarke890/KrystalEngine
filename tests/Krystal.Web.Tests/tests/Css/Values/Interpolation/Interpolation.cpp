@@ -12,7 +12,7 @@ namespace krys::web::style::tests
 {
   namespace
   {
-    struct TestClient final : interpolation::Client
+    struct TestClient final : css::lerp::Client
     {
       web::Document *TestDocument;
       const RenderStyle *Style;
@@ -66,7 +66,7 @@ namespace krys::web::style::tests
         TestClient client;
         client.TestDocument = Document.get();
         client.Style = From.get();
-        interpolation::Interpolate(property, *destination, *From, *To, progress, operation, client);
+        css::lerp::Interpolate(property, *destination, *From, *To, progress, operation, client);
         return destination;
       }
 
@@ -124,7 +124,7 @@ namespace krys::web::style::tests
     // `auto` and a length can't be interpolated, so they swap too.
     TestClient client;
     CHECK_FALSE(
-      interpolation::CanInterpolate(css::PropertyId::Width, *fixture.From, *fixture.To, *fixture.Document));
+      css::lerp::CanInterpolate(css::PropertyId::Width, *fixture.From, *fixture.To, *fixture.Document));
     CHECK(fixture.Blended(css::PropertyId::Width, 0.4) == "auto");
     CHECK(fixture.Blended(css::PropertyId::Width, 0.6) == "10px");
   }
@@ -166,15 +166,15 @@ namespace krys::web::style::tests
 
   TEST_CASE("Interpolation: what can be interpolated and added", "[Style][Interpolation]")
   {
-    CHECK(interpolation::CanInterpolate(css::PropertyId::Opacity));
-    CHECK(interpolation::CanInterpolate(css::PropertyId::Display));
-    CHECK(interpolation::CanInterpolate(css::PropertyId::Margin));
-    CHECK_FALSE(interpolation::CanInterpolate(css::PropertyId::Direction));
-    CHECK_FALSE(interpolation::CanInterpolate(css::PropertyId::AnimationName));
-    CHECK(interpolation::CanInterpolate(u8"--anything"));
+    CHECK(css::lerp::CanInterpolate(css::PropertyId::Opacity));
+    CHECK(css::lerp::CanInterpolate(css::PropertyId::Display));
+    CHECK(css::lerp::CanInterpolate(css::PropertyId::Margin));
+    CHECK_FALSE(css::lerp::CanInterpolate(css::PropertyId::Direction));
+    CHECK_FALSE(css::lerp::CanInterpolate(css::PropertyId::AnimationName));
+    CHECK(css::lerp::CanInterpolate(u8"--anything"));
 
-    CHECK(interpolation::IsAdditiveOrCumulative(css::PropertyId::Opacity));
-    CHECK_FALSE(interpolation::IsAdditiveOrCumulative(css::PropertyId::StrokeDasharray));
+    CHECK(css::lerp::IsAdditiveOrCumulative(css::PropertyId::Opacity));
+    CHECK_FALSE(css::lerp::IsAdditiveOrCumulative(css::PropertyId::StrokeDasharray));
   }
 
   TEST_CASE("Interpolation: dynamic-range-limit's computed values", "[Style][Interpolation]")
@@ -197,11 +197,11 @@ namespace krys::web::style::tests
       #b { dynamic-range-limit: no-limit }
     )");
 
-    CHECK(interpolation::CanInterpolate(css::PropertyId::DynamicRangeLimit));
-    CHECK(interpolation::CanInterpolate(css::PropertyId::DynamicRangeLimit, *fixture.From, *fixture.To,
-                                        *fixture.Document));
-    CHECK_FALSE(interpolation::Equals(css::PropertyId::DynamicRangeLimit, *fixture.From, *fixture.To,
-                                      *fixture.Document));
+    CHECK(css::lerp::CanInterpolate(css::PropertyId::DynamicRangeLimit));
+    CHECK(css::lerp::CanInterpolate(css::PropertyId::DynamicRangeLimit, *fixture.From, *fixture.To,
+                                    *fixture.Document));
+    CHECK_FALSE(
+      css::lerp::Equals(css::PropertyId::DynamicRangeLimit, *fixture.From, *fixture.To, *fixture.Document));
     CHECK(fixture.Blended(css::PropertyId::DynamicRangeLimit, 0) == "standard");
     CHECK(fixture.Blended(css::PropertyId::DynamicRangeLimit, 0.25)
           == "dynamic-range-limit-mix(standard 75%, no-limit 25%)");
@@ -215,9 +215,9 @@ namespace krys::web::style::tests
       #b { border-spacing: 10px 20px }
     )");
 
-    CHECK(interpolation::CanInterpolate(css::PropertyId::BorderSpacing));
+    CHECK(css::lerp::CanInterpolate(css::PropertyId::BorderSpacing));
     CHECK_FALSE(
-      interpolation::Equals(css::PropertyId::BorderSpacing, *fixture.From, *fixture.To, *fixture.Document));
+      css::lerp::Equals(css::PropertyId::BorderSpacing, *fixture.From, *fixture.To, *fixture.Document));
     CHECK(fixture.Blended(css::PropertyId::BorderSpacing, 0) == "0px");
     CHECK(fixture.Blended(css::PropertyId::BorderSpacing, 0.5) == "5px 10px");
     CHECK(fixture.Blended(css::PropertyId::BorderSpacing, 1) == "10px 20px");
@@ -230,9 +230,8 @@ namespace krys::web::style::tests
       #b { opacity: 0.6; width: 10px; color: red }
     )");
 
-    CHECK_FALSE(
-      interpolation::Equals(css::PropertyId::Opacity, *fixture.From, *fixture.To, *fixture.Document));
-    CHECK(interpolation::Equals(css::PropertyId::Width, *fixture.From, *fixture.To, *fixture.Document));
+    CHECK_FALSE(css::lerp::Equals(css::PropertyId::Opacity, *fixture.From, *fixture.To, *fixture.Document));
+    CHECK(css::lerp::Equals(css::PropertyId::Width, *fixture.From, *fixture.To, *fixture.Document));
 
     CSSPropertiesBitSet changed;
     ConservativelyCollectChangedAnimatableProperties(*fixture.From, *fixture.To, changed);

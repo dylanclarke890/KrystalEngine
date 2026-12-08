@@ -7964,7 +7964,7 @@ class GenerateStyleInterpolationWrapperMap:
                 ],
             )
 
-            with writer.namespace(namespace="krys::web::style::interpolation"):
+            with writer.namespace(namespace="krys::web::css::lerp"):
                 writer.forward_declarations(classes=["WrapperBase"])
                 self._generate_css_property_animation_wrapper_map_h_wrapper_map_declaration(to=writer)
 
@@ -7985,7 +7985,7 @@ class GenerateStyleInterpolationWrapperMap:
             writer.write('#include "Krystal.Web/Css/Values/Interpolation/InterpolationWrappers.hpp"')
             writer.write("#undef KRYS_STYLE_INTERPOLATION_GENERATED_INCLUDE_TRAP")
 
-            with writer.namespace(namespace="krys::web::style::interpolation"):
+            with writer.namespace(namespace="krys::web::css::lerp"):
                 self._generate_css_property_animation_wrapper_map_cpp_constructor(to=writer)
 
     # MARK: - Helper generator functions for StyleInterpolationWrapperMap.h

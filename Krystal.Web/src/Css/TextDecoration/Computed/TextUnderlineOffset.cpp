@@ -44,10 +44,9 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
-  bool
-    Blending<computed::TextUnderlineOffset>::CanBlend(const computed::TextUnderlineOffset &a,
-                                                      const computed::TextUnderlineOffset &b,
-                                                      const style::interpolation::Context &context) noexcept
+  bool Blending<computed::TextUnderlineOffset>::CanBlend(const computed::TextUnderlineOffset &a,
+                                                         const computed::TextUnderlineOffset &b,
+                                                         const css::lerp::Context &context) noexcept
   {
     if (a.IsAuto() || b.IsAuto())
     {
@@ -60,7 +59,7 @@ namespace krys::web::css
   computed::TextUnderlineOffset
     Blending<computed::TextUnderlineOffset>::Blend(const computed::TextUnderlineOffset &a,
                                                    const computed::TextUnderlineOffset &b,
-                                                   const style::interpolation::Context &context) noexcept
+                                                   const css::lerp::Context &context) noexcept
   {
     if (context.IsDiscrete)
     {

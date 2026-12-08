@@ -105,7 +105,7 @@ namespace krys::web::css
                                         const computed::ImageOrNone &) noexcept;
 
     KRYS_NODISCARD computed::ImageOrNone Blend(const computed::ImageOrNone &, const computed::ImageOrNone &,
-                                               const style::interpolation::Context &) noexcept;
+                                               const css::lerp::Context &) noexcept;
   };
 }
 

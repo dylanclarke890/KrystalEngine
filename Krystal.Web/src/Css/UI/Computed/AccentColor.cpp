@@ -43,7 +43,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   bool Blending<computed::AccentColor>::Equals(const computed::AccentColor &a, const computed::AccentColor &b,
-                                               const style::interpolation::Context &context) noexcept
+                                               const css::lerp::Context &context) noexcept
   {
     bool aAuto = a.IsAuto();
     bool bAuto = b.IsAuto();
@@ -62,9 +62,9 @@ namespace krys::web::css
     return !a.IsAuto() && !b.IsAuto() && css::CanBlend(*a.TryColor(), *b.TryColor());
   }
 
-  computed::AccentColor
-    Blending<computed::AccentColor>::Blend(const computed::AccentColor &a, const computed::AccentColor &b,
-                                           const style::interpolation::Context &context) noexcept
+  computed::AccentColor Blending<computed::AccentColor>::Blend(const computed::AccentColor &a,
+                                                               const computed::AccentColor &b,
+                                                               const css::lerp::Context &context) noexcept
   {
     if (context.IsDiscrete)
     {

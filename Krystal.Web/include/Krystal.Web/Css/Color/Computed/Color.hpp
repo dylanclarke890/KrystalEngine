@@ -253,7 +253,7 @@ namespace krys::web::css
   struct Blending<computed::Color>
   {
     KRYS_NODISCARD static bool Equals(const computed::Color &a, const computed::Color &b,
-                                      const style::interpolation::Context &context) noexcept;
+                                      const css::lerp::Context &context) noexcept;
 
     KRYS_NODISCARD static bool CanBlend(const computed::Color &a, const computed::Color &b) noexcept;
 
@@ -264,7 +264,7 @@ namespace krys::web::css
     }
 
     KRYS_NODISCARD static computed::Color Blend(const computed::Color &a, const computed::Color &b,
-                                                const style::interpolation::Context &context) noexcept;
+                                                const css::lerp::Context &context) noexcept;
   };
 }
 

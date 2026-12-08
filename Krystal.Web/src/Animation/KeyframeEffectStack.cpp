@@ -352,7 +352,7 @@ namespace krys::web
     AnimatableCSSPropertySet acceleratedPropertiesOverriddenByCascade;
     for (const auto &animatedProperty : overriddenProperties)
     {
-      if (style::interpolation::IsAccelerated(animatedProperty, document.GetSettings()))
+      if (css::lerp::IsAccelerated(animatedProperty, document.GetSettings()))
       {
         acceleratedPropertiesOverriddenByCascade.insert(animatedProperty);
       }

@@ -72,9 +72,9 @@ namespace krys::web::style::tests
   {
     auto check = [&]<typename TComputed>(const TComputed &from, const TComputed &to)
     {
-      CHECK_FALSE(css::CanBlend(from, to, interpolation::Context {Style, Style}));
-      CHECK((css::Blend(from, to, interpolation::Context {Style, Style, BlendingContext {0, true}}) == from));
-      CHECK((css::Blend(from, to, interpolation::Context {Style, Style, BlendingContext {1, true}}) == to));
+      CHECK_FALSE(css::CanBlend(from, to, css::lerp::Context {Style, Style}));
+      CHECK((css::Blend(from, to, css::lerp::Context {Style, Style, BlendingContext {0, true}}) == from));
+      CHECK((css::Blend(from, to, css::lerp::Context {Style, Style, BlendingContext {1, true}}) == to));
     };
 
     check(Convert<css::computed::ZIndex, PropertyId::ZIndex>(u8"auto"),
@@ -103,8 +103,8 @@ namespace krys::web::style::tests
     const Pair current {css::computed::Color {}, css::computed::Color {}};
     const Pair blues {css::computed::Color {Colour {SRGBA<uint8> {0, 0, 255}}},
                       css::computed::Color {Colour {SRGBA<uint8> {0, 0, 255}}}};
-    CHECK(css::EqualsForBlending(current, blues, interpolation::Context {blue, red}));
-    CHECK_FALSE(css::EqualsForBlending(current, blues, interpolation::Context {red, blue}));
-    CHECK(css::Blend(current, blues, interpolation::Context {blue, red, 0.5}) == blues);
+    CHECK(css::EqualsForBlending(current, blues, css::lerp::Context {blue, red}));
+    CHECK_FALSE(css::EqualsForBlending(current, blues, css::lerp::Context {red, blue}));
+    CHECK(css::Blend(current, blues, css::lerp::Context {blue, red, 0.5}) == blues);
   }
 }

@@ -57,10 +57,10 @@ namespace krys::web::style::tests
       auto from = Convert<css::computed::Filter, PropertyId::Filter>(u8"blur(0px)");
       auto to = Convert<css::computed::Filter, PropertyId::Filter>(u8"blur(10px) brightness(3)");
       CHECK(css::CanBlend(from, to, BlendingContext {}));
-      CHECK(Serialised(css::Blend(from, to, interpolation::Context {Style, Style, 0.5}))
+      CHECK(Serialised(css::Blend(from, to, css::lerp::Context {Style, Style, 0.5}))
             == "blur(5px) brightness(2)");
       CHECK(Serialised(css::Blend(css::computed::Filter {css::keywords::None {}}, to,
-                                  interpolation::Context {Style, Style, 0.5}))
+                                  css::lerp::Context {Style, Style, 0.5}))
             == "blur(5px) brightness(2)");
 
       // Shadows blend their colours, resolved against each end's current colour.
@@ -69,7 +69,7 @@ namespace krys::web::style::tests
       auto shadowTo = Convert<css::computed::Filter, PropertyId::Filter>(u8"drop-shadow(4px 2px 2px blue)");
       auto white = RenderStyle::Create();
       white.SetColor(Colour {Colour::white});
-      CHECK(Serialised(css::Blend(shadowFrom, shadowTo, interpolation::Context {white, Style, 0.5}))
+      CHECK(Serialised(css::Blend(shadowFrom, shadowTo, css::lerp::Context {white, Style, 0.5}))
             == "drop-shadow(rgb(128, 128, 255) 2px 1px 1px)");
     }
 

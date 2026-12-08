@@ -123,7 +123,7 @@ namespace krys::web::css
   struct Blending<computed::BoxShadow>
   {
     KRYS_NODISCARD static computed::BoxShadow Blend(const computed::BoxShadow &, const computed::BoxShadow &,
-                                                    const style::interpolation::Context &) noexcept;
+                                                    const css::lerp::Context &) noexcept;
   };
 
   template <>
@@ -139,9 +139,8 @@ namespace krys::web::css
       return true;
     }
 
-    KRYS_NODISCARD static computed::BoxShadows Blend(const computed::BoxShadows &,
-                                                     const computed::BoxShadows &,
-                                                     const style::interpolation::Context &) noexcept;
+    KRYS_NODISCARD static computed::BoxShadows
+      Blend(const computed::BoxShadows &, const computed::BoxShadows &, const css::lerp::Context &) noexcept;
   };
 }
 

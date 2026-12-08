@@ -77,9 +77,9 @@ namespace krys::web::css
                          SerialisationSeparatorString<computed::TextShadowList>, style);
   }
 
-  computed::TextShadow
-    Blending<computed::TextShadow>::Blend(const computed::TextShadow &a, const computed::TextShadow &b,
-                                          const style::interpolation::Context &context) noexcept
+  computed::TextShadow Blending<computed::TextShadow>::Blend(const computed::TextShadow &a,
+                                                             const computed::TextShadow &b,
+                                                             const css::lerp::Context &context) noexcept
   {
     return {
       .Color = web::Blend(context.FromStyle.ColorResolvingCurrentColor(a.Color),
@@ -110,9 +110,9 @@ namespace krys::web::css
       from, to, context.CompositeOperation);
   }
 
-  computed::TextShadows
-    Blending<computed::TextShadows>::Blend(const computed::TextShadows &from, const computed::TextShadows &to,
-                                           const style::interpolation::Context &context) noexcept
+  computed::TextShadows Blending<computed::TextShadows>::Blend(const computed::TextShadows &from,
+                                                               const computed::TextShadows &to,
+                                                               const css::lerp::Context &context) noexcept
   {
     return ShadowInterpolation<computed::TextShadows, MatchingTextShadows>::Interpolate(from, to, context);
   }

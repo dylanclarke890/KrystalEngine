@@ -92,9 +92,9 @@ namespace krys::web::css
     return result > 0 ? null : Maybe(keywords::Inset {});
   }
 
-  computed::BoxShadow
-    Blending<computed::BoxShadow>::Blend(const computed::BoxShadow &a, const computed::BoxShadow &b,
-                                         const style::interpolation::Context &context) noexcept
+  computed::BoxShadow Blending<computed::BoxShadow>::Blend(const computed::BoxShadow &a,
+                                                           const computed::BoxShadow &b,
+                                                           const css::lerp::Context &context) noexcept
   {
     return {.Color = web::Blend(context.FromStyle.ColorResolvingCurrentColor(a.Color),
                                 context.ToStyle.ColorResolvingCurrentColor(b.Color), context),
@@ -133,9 +133,9 @@ namespace krys::web::css
       from, to, context.CompositeOperation);
   }
 
-  computed::BoxShadows
-    Blending<computed::BoxShadows>::Blend(const computed::BoxShadows &from, const computed::BoxShadows &to,
-                                          const style::interpolation::Context &context) noexcept
+  computed::BoxShadows Blending<computed::BoxShadows>::Blend(const computed::BoxShadows &from,
+                                                             const computed::BoxShadows &to,
+                                                             const css::lerp::Context &context) noexcept
   {
     return ShadowInterpolation<computed::BoxShadows, MatchingBoxShadows>::Interpolate(from, to, context);
   }

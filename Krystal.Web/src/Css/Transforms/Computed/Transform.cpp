@@ -81,9 +81,9 @@ namespace krys::web::css
     }
   }
 
-  computed::Transform
-    Blending<computed::Transform>::Blend(const computed::Transform &from, const computed::Transform &to,
-                                         const style::interpolation::Context &context) noexcept
+  computed::Transform Blending<computed::Transform>::Blend(const computed::Transform &from,
+                                                           const computed::Transform &to,
+                                                           const css::lerp::Context &context) noexcept
   {
     return TransformFromBlendedList(css::Blend(from._value, to._value, context));
   }

@@ -94,7 +94,7 @@ namespace krys::web::style::tests
                       css::computed::AspectRatio {css::keywords::Auto {}, css::computed::Ratio {4, 1}}));
       auto blended = css::Blend(css::computed::AspectRatio {css::computed::Ratio {1, 1}},
                                 css::computed::AspectRatio {css::computed::Ratio {4, 1}},
-                                interpolation::Context {aStyle, bStyle, 0.5});
+                                css::lerp::Context {aStyle, bStyle, 0.5});
       CHECK(blended.Width() == 2);
       CHECK(blended.Height() == 1);
     }

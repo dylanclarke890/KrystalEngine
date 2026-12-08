@@ -42,7 +42,7 @@ namespace krys::web
   struct BlendingContext;
 }
 
-namespace krys::web::style::interpolation
+namespace krys::web::css::lerp
 {
   struct Context;
 }
@@ -190,7 +190,7 @@ namespace krys::web::css
   /// };
   ///
   /// The first three take the context too if they need it. Types that need the styles the values are from, or
-  /// the animation, take a `const style::interpolation::Context &`.
+  /// the animation, take a `const css::lerp::Context &`.
   template <typename T>
   struct Blending
   {

@@ -58,9 +58,7 @@ namespace krys::web
   /// @brief An animation effect that animates properties of an element, or of one of its pseudo-elements,
   /// through keyframes.
   /// @see https://drafts.csswg.org/web-animations-1/#keyframe-effects
-  class KeyframeEffect final : public AnimationEffect,
-                               public style::interpolation::Client,
-                               public KeyframeInterpolation
+  class KeyframeEffect final : public AnimationEffect, public css::lerp::Client, public KeyframeInterpolation
   {
   public:
     using KeyframeOffset = web::KeyframeOffset;

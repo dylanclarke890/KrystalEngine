@@ -247,12 +247,12 @@ namespace krys::web::css
   struct Blending<computed::SVGPaint>
   {
     KRYS_NODISCARD static bool Equals(const computed::SVGPaint &, const computed::SVGPaint &,
-                                      const style::interpolation::Context &) noexcept;
+                                      const css::lerp::Context &) noexcept;
 
     KRYS_NODISCARD static bool CanBlend(const computed::SVGPaint &, const computed::SVGPaint &) noexcept;
 
     KRYS_NODISCARD static computed::SVGPaint Blend(const computed::SVGPaint &, const computed::SVGPaint &,
-                                                   const style::interpolation::Context &) noexcept;
+                                                   const css::lerp::Context &) noexcept;
   };
 }
 

@@ -106,7 +106,7 @@ namespace krys::web::css
 
     KRYS_NODISCARD computed::BorderImageSource Blend(const computed::BorderImageSource &,
                                                      const computed::BorderImageSource &,
-                                                     const style::interpolation::Context &) noexcept;
+                                                     const css::lerp::Context &) noexcept;
   };
 }
 

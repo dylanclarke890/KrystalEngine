@@ -105,13 +105,13 @@ namespace krys::web::css
   struct Blending<computed::ScrollbarColor>
   {
     static bool Equals(const computed::ScrollbarColor &, const computed::ScrollbarColor &,
-                       const style::interpolation::Context &) noexcept;
+                       const css::lerp::Context &) noexcept;
 
     KRYS_NODISCARD static bool CanBlend(const computed::ScrollbarColor &,
                                         const computed::ScrollbarColor &) noexcept;
 
     static computed::ScrollbarColor Blend(const computed::ScrollbarColor &, const computed::ScrollbarColor &,
-                                          const style::interpolation::Context &) noexcept;
+                                          const css::lerp::Context &) noexcept;
   };
 }
 

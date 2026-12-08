@@ -104,18 +104,18 @@ namespace krys::web::style::tests
       auto from = Convert<css::computed::Transform, PropertyId::Transform>(u8"translate(0px) rotate(0deg)");
       auto to = Convert<css::computed::Transform, PropertyId::Transform>(u8"translate(20px) rotate(90deg)");
       CHECK(css::CanBlend(from, to, BlendingContext {}));
-      auto blended = css::Blend(from, to, interpolation::Context {Style, Style, 0.5});
+      auto blended = css::Blend(from, to, css::lerp::Context {Style, Style, 0.5});
       CHECK(Serialised(blended) == "translate(10px) rotate(45deg)");
 
       // Different primitives blend as matrices from there on.
       auto mismatched =
         css::Blend(Convert<css::computed::Transform, PropertyId::Transform>(u8"rotate(90deg)"),
                    Convert<css::computed::Transform, PropertyId::Transform>(u8"translate(10px)"),
-                   interpolation::Context {Style, Style, 0});
+                   css::lerp::Context {Style, Style, 0});
       CHECK(Serialised(mismatched).starts_with("matrix("));
 
       auto added = css::Blend(
-        from, to, interpolation::Context {Style, Style, BlendingContext {1, false, CompositeOperation::Add}});
+        from, to, css::lerp::Context {Style, Style, BlendingContext {1, false, CompositeOperation::Add}});
       CHECK(Serialised(added) == "translate(0px) rotate(0deg) translate(20px) rotate(90deg)");
     }
   }

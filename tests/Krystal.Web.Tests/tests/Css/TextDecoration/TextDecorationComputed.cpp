@@ -132,7 +132,7 @@ namespace krys::web::style::tests
 
       auto from = Convert<css::computed::TextShadows, PropertyId::TextShadow>(u8"0 0 0 black");
       auto to = Convert<css::computed::TextShadows, PropertyId::TextShadow>(u8"4px 8px 2px black");
-      CHECK(Serialised(css::Blend(from, to, interpolation::Context {Style, Style, 0.5}))
+      CHECK(Serialised(css::Blend(from, to, css::lerp::Context {Style, Style, 0.5}))
             == "rgb(0, 0, 0) 2px 4px 1px");
     }
   }

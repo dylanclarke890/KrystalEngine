@@ -137,7 +137,7 @@ namespace krys::web::css
 
     KRYS_NODISCARD static computed::TransformList Blend(const computed::TransformList &,
                                                         const computed::TransformList &,
-                                                        const style::interpolation::Context &) noexcept;
+                                                        const css::lerp::Context &) noexcept;
 
   private:
     KRYS_NODISCARD static computed::TransformList

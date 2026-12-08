@@ -440,7 +440,7 @@ namespace krys::web
         {
           animatableProperty = CSSOMStringAtom(inputProperty->first);
         }
-        if (style::interpolation::CanInterpolate(animatableProperty))
+        if (css::lerp::CanInterpolate(animatableProperty))
         {
           if (cssProperty != css::PropertyId::Custom && isDirectionAwareShorthand(cssProperty))
           {
@@ -1631,7 +1631,7 @@ namespace krys::web
     const auto &settings = Document()->GetSettings();
     for (const auto &property : _blendingKeyframes.Properties())
     {
-      if (!style::interpolation::IsAccelerated(property, settings))
+      if (!css::lerp::IsAccelerated(property, settings))
       {
         continue;
       }
@@ -2030,7 +2030,7 @@ namespace krys::web
     }
 
     krys_debug_assert(Document());
-    return style::interpolation::IsAccelerated(property, Document()->GetSettings())
+    return css::lerp::IsAccelerated(property, Document()->GetSettings())
            && _blendingKeyframes.Properties().contains(property);
   }
 
@@ -2069,7 +2069,7 @@ namespace krys::web
       for (const auto &property : _blendingKeyframes.Properties())
       {
         // If any animated property can be accelerated, then the animation should run accelerated.
-        if (style::interpolation::IsAccelerated(property, settings))
+        if (css::lerp::IsAccelerated(property, settings))
         {
           hasSomeAcceleratedProperties = true;
         }
@@ -2207,9 +2207,8 @@ namespace krys::web
     if (_animationType == WebAnimationType::CSSTransition)
     {
       krys_debug_assert(properties.size() == 1);
-      style::interpolation::Interpolate(*properties.begin(), targetStyle, *_blendingKeyframes[0].Style(),
-                                        *_blendingKeyframes[1].Style(), iterationProgress,
-                                        _compositeOperation, *this);
+      css::lerp::Interpolate(*properties.begin(), targetStyle, *_blendingKeyframes[0].Style(),
+                             *_blendingKeyframes[1].Style(), iterationProgress, _compositeOperation, *this);
       return;
     }
 
@@ -2260,13 +2259,13 @@ namespace krys::web
 
         if (blendingKeyframe->Offset() == startBlendingKeyframe->Offset())
         {
-          style::interpolation::Interpolate(property, startKeyframeStyle, targetStyle,
-                                            *blendingKeyframe->Style(), 1, compositeOperation, *this);
+          css::lerp::Interpolate(property, startKeyframeStyle, targetStyle, *blendingKeyframe->Style(), 1,
+                                 compositeOperation, *this);
         }
         else
         {
-          style::interpolation::Interpolate(property, endKeyframeStyle, targetStyle,
-                                            *blendingKeyframe->Style(), 1, compositeOperation, *this);
+          css::lerp::Interpolate(property, endKeyframeStyle, targetStyle, *blendingKeyframe->Style(), 1,
+                                 compositeOperation, *this);
         }
       };
 
@@ -2282,14 +2281,13 @@ namespace krys::web
 
         if (blendingKeyframe->Offset() == startBlendingKeyframe->Offset())
         {
-          style::interpolation::Interpolate(property, startKeyframeStyle, *endBlendingKeyframe->Style(),
-                                            startKeyframeStyle, 1, krys::CompositeOperation::Accumulate,
-                                            *this);
+          css::lerp::Interpolate(property, startKeyframeStyle, *endBlendingKeyframe->Style(),
+                                 startKeyframeStyle, 1, krys::CompositeOperation::Accumulate, *this);
         }
         else
         {
-          style::interpolation::Interpolate(property, endKeyframeStyle, *endBlendingKeyframe->Style(),
-                                            endKeyframeStyle, 1, krys::CompositeOperation::Accumulate, *this);
+          css::lerp::Interpolate(property, endKeyframeStyle, *endBlendingKeyframe->Style(), endKeyframeStyle,
+                                 1, krys::CompositeOperation::Accumulate, *this);
         }
       };
 
@@ -2297,16 +2295,16 @@ namespace krys::web
         [&](double intervalProgress, double currentIteration,
             web::IterationCompositeOperation iterationCompositeOperation)
       {
-        style::interpolation::Interpolate(property, targetStyle, startKeyframeStyle, endKeyframeStyle,
-                                          intervalProgress, krys::CompositeOperation::Replace,
-                                          iterationCompositeOperation, currentIteration, *this);
+        css::lerp::Interpolate(property, targetStyle, startKeyframeStyle, endKeyframeStyle, intervalProgress,
+                               krys::CompositeOperation::Replace, iterationCompositeOperation,
+                               currentIteration, *this);
       };
 
       KeyframeInterpolation::RequiresInterpolationForAccumulativeIterationCallback
         requiresInterpolationForAccumulativeIterationCallback = [&]()
       {
-        return style::interpolation::RequiresInterpolationForAccumulativeIteration(
-          property, startKeyframeStyle, endKeyframeStyle, *this);
+        return css::lerp::RequiresInterpolationForAccumulativeIteration(property, startKeyframeStyle,
+                                                                        endKeyframeStyle, *this);
       };
 
       InterpolateKeyframes(property, interval, iterationProgress, currentIteration, IterationDuration(),
@@ -3348,7 +3346,7 @@ namespace krys::web
           // check them for any accelerated property.
           for (auto implicitProperty : implicitProperties)
           {
-            if (style::interpolation::IsAccelerated(implicitProperty, settings))
+            if (css::lerp::IsAccelerated(implicitProperty, settings))
             {
               return true;
             }
@@ -3384,14 +3382,14 @@ namespace krys::web
       // check them for any accelerated property.
       for (const auto &implicitProperty : implicitZeroProperties)
       {
-        if (style::interpolation::IsAccelerated(implicitProperty, settings))
+        if (css::lerp::IsAccelerated(implicitProperty, settings))
         {
           return true;
         }
       }
       for (const auto &implicitProperty : implicitOneProperties)
       {
-        if (style::interpolation::IsAccelerated(implicitProperty, settings))
+        if (css::lerp::IsAccelerated(implicitProperty, settings))
         {
           return true;
         }
@@ -3424,7 +3422,7 @@ namespace krys::web
             {
               for (const auto &property : keyframe.Properties())
               {
-                if (style::interpolation::IsAccelerated(property, settings))
+                if (css::lerp::IsAccelerated(property, settings))
                 {
                   return true;
                 }
@@ -3446,7 +3444,7 @@ namespace krys::web
         }
         for (const auto &property : *keyframe.Style)
         {
-          if (style::interpolation::IsAccelerated(property.Id(), settings))
+          if (css::lerp::IsAccelerated(property.Id(), settings))
           {
             return true;
           }
@@ -3618,7 +3616,7 @@ namespace krys::web
 
   bool KeyframeEffect::IsPropertyAdditiveOrCumulative(KeyframeInterpolation::Property property) const noexcept
   {
-    return style::interpolation::IsAdditiveOrCumulative(property);
+    return css::lerp::IsAdditiveOrCumulative(property);
   }
 
   RefPtr<const ViewTimeline> KeyframeEffect::ActiveViewTimeline() const noexcept

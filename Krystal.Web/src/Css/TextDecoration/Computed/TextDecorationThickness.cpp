@@ -76,9 +76,9 @@ namespace krys::web::css
                           });
   }
 
-  bool Blending<computed::TextDecorationThickness>::CanBlend(
-    const computed::TextDecorationThickness &a, const computed::TextDecorationThickness &b,
-    const style::interpolation::Context &context) noexcept
+  bool Blending<computed::TextDecorationThickness>::CanBlend(const computed::TextDecorationThickness &a,
+                                                             const computed::TextDecorationThickness &b,
+                                                             const css::lerp::Context &context) noexcept
   {
     if (a.IsAuto() || b.IsAuto())
     {
@@ -90,7 +90,7 @@ namespace krys::web::css
   computed::TextDecorationThickness
     Blending<computed::TextDecorationThickness>::Blend(const computed::TextDecorationThickness &a,
                                                        const computed::TextDecorationThickness &b,
-                                                       const style::interpolation::Context &context) noexcept
+                                                       const css::lerp::Context &context) noexcept
   {
     if (context.IsDiscrete)
     {

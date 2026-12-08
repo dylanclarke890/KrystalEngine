@@ -132,7 +132,7 @@ namespace krys::web::css
     }
 
     KRYS_NODISCARD static computed::Transform Blend(const computed::Transform &, const computed::Transform &,
-                                                    const style::interpolation::Context &) noexcept;
+                                                    const css::lerp::Context &) noexcept;
   };
 }
 
