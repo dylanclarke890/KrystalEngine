@@ -63,8 +63,8 @@ namespace krys::web::css::computed
     {
     }
 
-    ContainIntrinsicSize(ValueLiteral<LengthUnit::Px> literal) noexcept
-        : _type {ContainIntrinsicSizeType::Length}, _length {literal}
+    ContainIntrinsicSize(UnitConstant<LengthUnit::Px> constant) noexcept
+        : _type {ContainIntrinsicSizeType::Length}, _length {constant}
     {
     }
 

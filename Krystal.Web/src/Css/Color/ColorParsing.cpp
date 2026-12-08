@@ -1268,9 +1268,9 @@ namespace krys::web::css::parse_property
       [](Number<> number) -> OpacityValue { return OpacityValue {krys::move(number)}; },
       [](Percentage<> percentage) -> Maybe<OpacityValue>
       {
-        if (auto raw = percentage.GetRaw())
+        if (auto literal = percentage.GetLiteral())
         {
-          return OpacityValue {Number<> {raw->Value / 100.0}};
+          return OpacityValue {Number<> {literal->Value / 100.0}};
         }
         return OpacityValue {krys::move(percentage)};
       });

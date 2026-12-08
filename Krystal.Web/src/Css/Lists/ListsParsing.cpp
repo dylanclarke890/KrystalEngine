@@ -61,7 +61,8 @@ namespace krys::web::css::parse_property
       auto value = MetaConsumer<css::specified::Integer<>>::Consume(range, state);
       directives.Value.push_back(css::specified::CounterDirective {
         .Name = CustomIdentifier {CSSOMStringAtom {*name}},
-        .Value = value ? krys::move(*value) : css::specified::Integer<> {css::IntegerRaw<> {defaultValue}},
+        .Value =
+          value ? krys::move(*value) : css::specified::Integer<> {css::IntegerLiteral<> {defaultValue}},
       });
     } while (!range.IsAtEnd());
 

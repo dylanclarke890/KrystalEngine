@@ -169,16 +169,16 @@ namespace krys::web::style::tests
     SECTION("Conversion without an element")
     {
       using LengthPercentage = css::specified::LengthPercentage<>;
-      auto convertRaw = [](css::LengthPercentageUnit unit, double value)
+      auto convertLiteral = [](css::LengthPercentageUnit unit, double value)
       {
         return ConvertToComputedWithoutElement<ConversionTestSize>(
-          LengthPercentage {LengthPercentage::Raw {unit, value}});
+          LengthPercentage {LengthPercentage::Literal {unit, value}});
       };
-      auto px = convertRaw(css::LengthPercentageUnit::Px, 10);
+      auto px = convertLiteral(css::LengthPercentageUnit::Px, 10);
       REQUIRE(px);
       CHECK(px->TryFixed()->UnresolvedValue() == 10);
-      CHECK(convertRaw(css::LengthPercentageUnit::Percentage, 50).value().IsPercent());
-      CHECK_FALSE(convertRaw(css::LengthPercentageUnit::Em, 2));
+      CHECK(convertLiteral(css::LengthPercentageUnit::Percentage, 50).value().IsPercent());
+      CHECK_FALSE(convertLiteral(css::LengthPercentageUnit::Em, 2));
     }
   }
 }

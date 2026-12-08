@@ -51,13 +51,13 @@ namespace krys::web::css::computed
     {
     }
 
-    MaskBorderWidthValue(css::ValueLiteral<css::LengthUnit::Px> literal) noexcept
-        : _value {LengthPercentage {literal}}
+    MaskBorderWidthValue(css::UnitConstant<css::LengthUnit::Px> constant) noexcept
+        : _value {LengthPercentage {constant}}
     {
     }
 
-    MaskBorderWidthValue(css::ValueLiteral<css::PercentageUnit::Percentage> literal) noexcept
-        : _value {LengthPercentage {literal}}
+    MaskBorderWidthValue(css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept
+        : _value {LengthPercentage {constant}}
     {
     }
 
@@ -65,8 +65,8 @@ namespace krys::web::css::computed
     {
     }
 
-    MaskBorderWidthValue(css::ValueLiteral<css::NumberUnit::Number> literal) noexcept
-        : _value {Number {literal}}
+    MaskBorderWidthValue(css::UnitConstant<css::NumberUnit::Number> constant) noexcept
+        : _value {Number {constant}}
     {
     }
 
@@ -162,11 +162,11 @@ namespace krys::web::css::computed
     {
     }
 
-    MaskBorderWidth(css::ValueLiteral<css::LengthUnit::Px> literal) noexcept : Values {literal}
+    MaskBorderWidth(css::UnitConstant<css::LengthUnit::Px> constant) noexcept : Values {constant}
     {
     }
 
-    MaskBorderWidth(css::ValueLiteral<css::PercentageUnit::Percentage> literal) noexcept : Values {literal}
+    MaskBorderWidth(css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept : Values {constant}
     {
     }
 
@@ -174,7 +174,7 @@ namespace krys::web::css::computed
     {
     }
 
-    MaskBorderWidth(css::ValueLiteral<css::NumberUnit::Number> literal) noexcept : Values {literal}
+    MaskBorderWidth(css::UnitConstant<css::NumberUnit::Number> constant) noexcept : Values {constant}
     {
     }
 

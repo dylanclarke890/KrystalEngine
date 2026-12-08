@@ -37,19 +37,19 @@ namespace krys::web::style
   KRYS_NODISCARD Maybe<T>
     ConvertToComputedWithoutElement(const css::specified::LengthPercentage<> &value) noexcept
   {
-    const auto raw = value.GetRaw();
-    if (!raw)
+    const auto literal = value.GetLiteral();
+    if (!literal)
     {
       return null;
     }
-    if (raw->Unit == css::LengthPercentageUnit::Px)
+    if (literal->Unit == css::LengthPercentageUnit::Px)
     {
       return T {typename T::Fixed {css::ClampToRange<T::Fixed::Range, float>(
-        raw->Value, style::MinValueForCssLength, style::MaxValueForCssLength)}};
+        literal->Value, style::MinValueForCssLength, style::MaxValueForCssLength)}};
     }
-    if (raw->Unit == css::LengthPercentageUnit::Percentage)
+    if (literal->Unit == css::LengthPercentageUnit::Percentage)
     {
-      return T {typename T::Percentage {css::ClampToRange<T::Percentage::Range, float>(raw->Value)}};
+      return T {typename T::Percentage {css::ClampToRange<T::Percentage::Range, float>(literal->Value)}};
     }
     return null;
   }

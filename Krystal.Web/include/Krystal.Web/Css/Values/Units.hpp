@@ -39,124 +39,125 @@
 
 namespace krys::web::css
 {
-  // MARK: - Unit Literal Type
+  // MARK: - Unit Constant Type
 
+  /// @brief A number with a unit that its type has, from C++ such as `10_css_px`.
   template <auto unitValue>
   requires UnitEnum<decltype(unitValue)>
-  struct ValueLiteral
+  struct UnitConstant
   {
     using UnitType = decltype(unitValue);
 
     constexpr static UnitType Unit = unitValue;
     double Value;
 
-    constexpr explicit ValueLiteral(double initialValue) : Value {initialValue}
+    constexpr explicit UnitConstant(double initialValue) : Value {initialValue}
     {
     }
 
     // Synthesize all comparison and equality operators.
 
-    constexpr auto operator<=>(const ValueLiteral &) const = default;
+    constexpr auto operator<=>(const UnitConstant &) const = default;
 
     // Support unary operators.
 
-    constexpr ValueLiteral operator+()
+    constexpr UnitConstant operator+()
     {
-      return ValueLiteral {Value};
+      return UnitConstant {Value};
     }
 
-    constexpr ValueLiteral operator-()
+    constexpr UnitConstant operator-()
     {
-      return ValueLiteral {-Value};
+      return UnitConstant {-Value};
     }
 
-    // Support addition between `ValueLiteral` and machine numeric types.
+    // Support addition between `UnitConstant` and machine numeric types.
 
-    constexpr ValueLiteral &operator+=(const ValueLiteral &rhs)
+    constexpr UnitConstant &operator+=(const UnitConstant &rhs)
     {
       Value += rhs.Value;
       return *this;
     }
 
-    constexpr ValueLiteral &operator+=(const ConvertibleTo<double> auto &rhs)
+    constexpr UnitConstant &operator+=(const ConvertibleTo<double> auto &rhs)
     {
       Value += static_cast<double>(rhs);
       return *this;
     }
 
-    friend constexpr ValueLiteral operator+(const ValueLiteral &lhs, const ValueLiteral &rhs)
+    friend constexpr UnitConstant operator+(const UnitConstant &lhs, const UnitConstant &rhs)
     {
-      return ValueLiteral {lhs.Value + rhs.Value};
+      return UnitConstant {lhs.Value + rhs.Value};
     }
 
-    friend constexpr ValueLiteral operator+(const ValueLiteral &lhs, const ConvertibleTo<double> auto &rhs)
+    friend constexpr UnitConstant operator+(const UnitConstant &lhs, const ConvertibleTo<double> auto &rhs)
     {
-      return ValueLiteral {lhs.Value + static_cast<double>(rhs)};
+      return UnitConstant {lhs.Value + static_cast<double>(rhs)};
     }
 
-    friend constexpr ValueLiteral operator+(const ConvertibleTo<double> auto &lhs, const ValueLiteral &rhs)
+    friend constexpr UnitConstant operator+(const ConvertibleTo<double> auto &lhs, const UnitConstant &rhs)
     {
-      return ValueLiteral {static_cast<double>(lhs) + rhs.Value};
+      return UnitConstant {static_cast<double>(lhs) + rhs.Value};
     }
 
-    // Support subtraction between `ValueLiteral` and machine numeric types.
+    // Support subtraction between `UnitConstant` and machine numeric types.
 
-    constexpr ValueLiteral &operator-=(const ValueLiteral &rhs)
+    constexpr UnitConstant &operator-=(const UnitConstant &rhs)
     {
       Value -= rhs.Value;
       return *this;
     }
 
-    constexpr ValueLiteral &operator-=(const ConvertibleTo<double> auto &rhs)
+    constexpr UnitConstant &operator-=(const ConvertibleTo<double> auto &rhs)
     {
       Value -= static_cast<double>(rhs);
       return *this;
     }
 
-    friend constexpr ValueLiteral operator-(const ValueLiteral &lhs, const ValueLiteral &rhs)
+    friend constexpr UnitConstant operator-(const UnitConstant &lhs, const UnitConstant &rhs)
     {
-      return ValueLiteral {lhs.Value - rhs.Value};
+      return UnitConstant {lhs.Value - rhs.Value};
     }
 
-    friend constexpr ValueLiteral operator-(const ValueLiteral &lhs, const ConvertibleTo<double> auto &rhs)
+    friend constexpr UnitConstant operator-(const UnitConstant &lhs, const ConvertibleTo<double> auto &rhs)
     {
-      return ValueLiteral {lhs.Value - static_cast<double>(rhs)};
+      return UnitConstant {lhs.Value - static_cast<double>(rhs)};
     }
 
-    friend constexpr ValueLiteral operator-(const ConvertibleTo<double> auto &lhs, const ValueLiteral &rhs)
+    friend constexpr UnitConstant operator-(const ConvertibleTo<double> auto &lhs, const UnitConstant &rhs)
     {
-      return ValueLiteral {static_cast<double>(lhs) - rhs.Value};
+      return UnitConstant {static_cast<double>(lhs) - rhs.Value};
     }
 
-    // Support multiplication between `ValueLiteral` and machine numeric types.
+    // Support multiplication between `UnitConstant` and machine numeric types.
 
-    constexpr ValueLiteral &operator*=(const ConvertibleTo<double> auto &rhs)
+    constexpr UnitConstant &operator*=(const ConvertibleTo<double> auto &rhs)
     {
       Value *= static_cast<double>(rhs);
       return *this;
     }
 
-    friend constexpr ValueLiteral operator*(const ValueLiteral &lhs, const ConvertibleTo<double> auto &rhs)
+    friend constexpr UnitConstant operator*(const UnitConstant &lhs, const ConvertibleTo<double> auto &rhs)
     {
-      return ValueLiteral {lhs.Value * static_cast<double>(rhs)};
+      return UnitConstant {lhs.Value * static_cast<double>(rhs)};
     }
 
-    friend constexpr ValueLiteral operator*(const ConvertibleTo<double> auto &lhs, const ValueLiteral &rhs)
+    friend constexpr UnitConstant operator*(const ConvertibleTo<double> auto &lhs, const UnitConstant &rhs)
     {
-      return ValueLiteral {static_cast<double>(lhs) * rhs.Value};
+      return UnitConstant {static_cast<double>(lhs) * rhs.Value};
     }
 
-    // Support division between `ValueLiteral` and machine numeric types.
+    // Support division between `UnitConstant` and machine numeric types.
 
-    constexpr ValueLiteral &operator/=(const ConvertibleTo<double> auto &rhs)
+    constexpr UnitConstant &operator/=(const ConvertibleTo<double> auto &rhs)
     {
       Value /= static_cast<double>(rhs);
       return *this;
     }
 
-    friend constexpr ValueLiteral operator/(const ValueLiteral &lhs, const ConvertibleTo<double> auto &rhs)
+    friend constexpr UnitConstant operator/(const UnitConstant &lhs, const ConvertibleTo<double> auto &rhs)
     {
-      return ValueLiteral {lhs.Value / static_cast<double>(rhs)};
+      return UnitConstant {lhs.Value / static_cast<double>(rhs)};
     }
   };
 
@@ -264,14 +265,14 @@ namespace krys::web::css
 #define KRYS_DEFINE_CSS_UNIT_LITERAL(type, name)                                                             \
   inline namespace literals                                                                                  \
   {                                                                                                          \
-    consteval ValueLiteral<type> operator""_css_##name(long double value)                                    \
+    consteval UnitConstant<type> operator""_css_##name(long double value)                                    \
     {                                                                                                        \
-      return ValueLiteral<type> {static_cast<double>(value)};                                                \
+      return UnitConstant<type> {static_cast<double>(value)};                                                \
     }                                                                                                        \
                                                                                                              \
-    consteval ValueLiteral<type> operator""_css_##name(unsigned long long value)                             \
+    consteval UnitConstant<type> operator""_css_##name(unsigned long long value)                             \
     {                                                                                                        \
-      return ValueLiteral<type> {static_cast<double>(value)};                                                \
+      return UnitConstant<type> {static_cast<double>(value)};                                                \
     }                                                                                                        \
   }
 

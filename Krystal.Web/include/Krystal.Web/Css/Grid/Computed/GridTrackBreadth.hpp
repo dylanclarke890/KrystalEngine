@@ -107,18 +107,18 @@ namespace krys::web::css::computed
     {
     }
 
-    GridTrackBreadth(css::ValueLiteral<css::LengthUnit::Px> literal) noexcept
-        : _length(literal), _flex(0_css_fr), _type(GridTrackBreadthType::Length)
+    GridTrackBreadth(css::UnitConstant<css::LengthUnit::Px> constant) noexcept
+        : _length(constant), _flex(0_css_fr), _type(GridTrackBreadthType::Length)
     {
     }
 
-    GridTrackBreadth(css::ValueLiteral<css::PercentageUnit::Percentage> literal) noexcept
-        : _length(literal), _flex(0_css_fr), _type(GridTrackBreadthType::Length)
+    GridTrackBreadth(css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept
+        : _length(constant), _flex(0_css_fr), _type(GridTrackBreadthType::Length)
     {
     }
 
-    GridTrackBreadth(css::ValueLiteral<css::FlexUnit::Fr> literal) noexcept
-        : _length(0_css_px), _flex(literal), _type(GridTrackBreadthType::Flex)
+    GridTrackBreadth(css::UnitConstant<css::FlexUnit::Fr> constant) noexcept
+        : _length(0_css_px), _flex(constant), _type(GridTrackBreadthType::Flex)
     {
     }
 

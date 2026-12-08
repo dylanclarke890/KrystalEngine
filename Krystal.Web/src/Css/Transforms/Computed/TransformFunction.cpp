@@ -67,15 +67,15 @@ namespace krys::web::css
                                   const style::BuilderState &state) noexcept
     {
       using Result = computed::TranslateLengthPercentage;
-      if (auto raw = value.GetRaw())
+      if (auto literal = value.GetLiteral())
       {
         return SwitchOnUnitType(
-          raw->Unit, [&](PercentageUnit) -> Result
-          { return typename Result::Percentage {static_cast<float>(raw->Value)}; },
+          literal->Unit, [&](PercentageUnit) -> Result
+          { return typename Result::Percentage {static_cast<float>(literal->Value)}; },
           [&](LengthUnit unit) -> Result
           {
             return typename Result::Fixed {static_cast<float>(
-              style::CanonicalizeLength(raw->Value, unit, state.CssToLengthConversionData()))};
+              style::CanonicalizeLength(literal->Value, unit, state.CssToLengthConversionData()))};
           });
       }
       return Result {ConvertToComputed(value, state)};
@@ -84,10 +84,10 @@ namespace krys::web::css
     KRYS_NODISCARD computed::Length<> ToTranslateLength(const specified::Length<> &value,
                                                         const style::BuilderState &state) noexcept
     {
-      if (auto raw = value.GetRaw())
+      if (auto literal = value.GetLiteral())
       {
         return computed::Length<> {static_cast<float>(
-          style::CanonicalizeLength(raw->Value, raw->Unit, state.CssToLengthConversionData()))};
+          style::CanonicalizeLength(literal->Value, literal->Unit, state.CssToLengthConversionData()))};
       }
       return ConvertToComputed(value, state);
     }

@@ -29,15 +29,14 @@
 
 namespace krys::web::css
 {
-  KRYS_NODISCARD Maybe<SymbolRaw> ValidatedRange(SymbolRaw value, PropertyParserOptions options) noexcept;
-
   struct SymbolKnownTokenTypeIdentConsumer
   {
     constexpr static TokenType TokenType = TokenType::Ident;
 
-    KRYS_NODISCARD static Maybe<SymbolRaw> Consume(TokenRange &tokens, PropertyParserState &state,
-                                                   const AllowedSymbols &symbolsAllowed,
-                                                   PropertyParserOptions options) noexcept;
+    KRYS_NODISCARD static Maybe<css::specified::Symbol> Consume(TokenRange &tokens,
+                                                                PropertyParserState &state,
+                                                                const AllowedSymbols &symbolsAllowed,
+                                                                PropertyParserOptions options) noexcept;
   };
 
   template <>

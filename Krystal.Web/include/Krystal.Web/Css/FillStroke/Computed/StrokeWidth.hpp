@@ -47,11 +47,11 @@ namespace krys::web::css::computed
     {
     }
 
-    StrokeWidth(css::ValueLiteral<css::LengthUnit::Px> literal) noexcept : Value {literal}
+    StrokeWidth(css::UnitConstant<css::LengthUnit::Px> constant) noexcept : Value {constant}
     {
     }
 
-    StrokeWidth(css::ValueLiteral<css::PercentageUnit::Percentage> literal) noexcept : Value {literal}
+    StrokeWidth(css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept : Value {constant}
     {
     }
 

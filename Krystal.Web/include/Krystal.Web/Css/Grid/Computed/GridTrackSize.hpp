@@ -92,20 +92,20 @@ namespace krys::web::css::computed
       CacheMinMaxTrackBreadthTypes();
     }
 
-    GridTrackSize(css::ValueLiteral<css::LengthUnit::Px> literal) noexcept
-        : _minTrackBreadth(literal), _maxTrackBreadth(literal)
+    GridTrackSize(css::UnitConstant<css::LengthUnit::Px> constant) noexcept
+        : _minTrackBreadth(constant), _maxTrackBreadth(constant)
     {
       CacheMinMaxTrackBreadthTypes();
     }
 
-    GridTrackSize(css::ValueLiteral<css::PercentageUnit::Percentage> literal) noexcept
-        : _minTrackBreadth(literal), _maxTrackBreadth(literal)
+    GridTrackSize(css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept
+        : _minTrackBreadth(constant), _maxTrackBreadth(constant)
     {
       CacheMinMaxTrackBreadthTypes();
     }
 
-    GridTrackSize(css::ValueLiteral<css::FlexUnit::Fr> literal) noexcept
-        : _minTrackBreadth(literal), _maxTrackBreadth(literal)
+    GridTrackSize(css::UnitConstant<css::FlexUnit::Fr> constant) noexcept
+        : _minTrackBreadth(constant), _maxTrackBreadth(constant)
     {
       CacheMinMaxTrackBreadthTypes();
     }

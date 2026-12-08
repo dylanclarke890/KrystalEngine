@@ -64,7 +64,7 @@ namespace krys::web::css::computed
     friend struct PrimitiveNumericMarkableTraits;
 
     using CSS = css::specified::PrimitiveNumeric<U, R>;
-    using Raw = typename CSS::Raw;
+    using Literal = typename CSS::Literal;
     using UnitType = typename CSS::UnitType;
     using UnitTraits = typename CSS::UnitTraits;
     using ResolvedValueType = V;
@@ -78,22 +78,22 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr PrimitiveNumeric(css::ValueLiteral<UnitTraits::Canonical> literal) noexcept
-        : Value {ClampTo<ResolvedValueType>(literal.Value)}
+    constexpr PrimitiveNumeric(css::UnitConstant<UnitTraits::Canonical> constant) noexcept
+        : Value {ClampTo<ResolvedValueType>(constant.Value)}
     {
     }
 
-    /// @brief An `<integer>` from a number literal.
-    constexpr PrimitiveNumeric(css::ValueLiteral<css::NumberUnit::Number> literal) noexcept
+    /// @brief An `<integer>` from a number constant.
+    constexpr PrimitiveNumeric(css::UnitConstant<css::NumberUnit::Number> constant) noexcept
     requires SameType<U, IntegerUnit>
-        : Value {ClampTo<ResolvedValueType>(literal.Value)}
+        : Value {ClampTo<ResolvedValueType>(constant.Value)}
     {
     }
 
-    /// @brief A `<number>` from an integer literal.
-    constexpr PrimitiveNumeric(css::ValueLiteral<css::IntegerUnit::Integer> literal) noexcept
+    /// @brief A `<number>` from an integer constant.
+    constexpr PrimitiveNumeric(css::UnitConstant<css::IntegerUnit::Integer> constant) noexcept
     requires SameType<U, NumberUnit>
-        : Value {ClampTo<ResolvedValueType>(literal.Value)}
+        : Value {ClampTo<ResolvedValueType>(constant.Value)}
     {
     }
 
@@ -179,7 +179,7 @@ namespace krys::web::css::computed
     friend struct PrimitiveNumericMarkableTraits;
 
     using CSS = css::specified::PrimitiveNumeric<LengthUnit, R>;
-    using Raw = typename CSS::Raw;
+    using Literal = typename CSS::Literal;
     using UnitType = typename CSS::UnitType;
     using UnitTraits = typename CSS::UnitTraits;
     using ResolvedValueType = V;
@@ -196,8 +196,8 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr PrimitiveNumeric(css::ValueLiteral<UnitTraits::Canonical> literal) noexcept
-        : _value {ClampTo<ResolvedValueType>(literal.Value)}
+    constexpr PrimitiveNumeric(css::UnitConstant<UnitTraits::Canonical> constant) noexcept
+        : _value {ClampTo<ResolvedValueType>(constant.Value)}
     {
     }
 
@@ -296,7 +296,7 @@ namespace krys::web::css::computed
           false>
   {
     using CSS = css::specified::PrimitiveNumeric<U, R>;
-    using Raw = typename CSS::Raw;
+    using Literal = typename CSS::Literal;
     using UnitType = typename CSS::UnitType;
     using UnitTraits = typename CSS::UnitTraits;
     using ResolvedValueType = V;
@@ -424,14 +424,14 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr NumberOrPercentageResolvedToNumber(css::ValueLiteral<css::NumberUnit::Number> literal) noexcept
-        : NumberOrPercentageResolvedToNumber {Number {literal}}
+    constexpr NumberOrPercentageResolvedToNumber(css::UnitConstant<css::NumberUnit::Number> constant) noexcept
+        : NumberOrPercentageResolvedToNumber {Number {constant}}
     {
     }
 
     constexpr NumberOrPercentageResolvedToNumber(
-      css::ValueLiteral<css::PercentageUnit::Percentage> literal) noexcept
-        : NumberOrPercentageResolvedToNumber {Percentage {literal}}
+      css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept
+        : NumberOrPercentageResolvedToNumber {Percentage {constant}}
     {
     }
 

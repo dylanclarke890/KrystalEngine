@@ -183,7 +183,7 @@ namespace krys::web::css::tests
     STATIC_CHECK((2 * 3_css_deg).Value == 6.0);
     STATIC_CHECK((9_css_deg / 3).Value == 3.0);
     STATIC_CHECK(1_css_s < 2_css_s);
-    STATIC_CHECK(-(1_css_s) == ValueLiteral<TimeUnit::S> {-1.0});
+    STATIC_CHECK(-(1_css_s) == UnitConstant<TimeUnit::S> {-1.0});
 
     auto accumulated = 1_css_number;
     accumulated += 2;

@@ -1114,12 +1114,12 @@ namespace krys::web::css
       ParseTransformLengthArgument(CSSOMStringView &buffer) noexcept
     {
       auto length = ParseTransformLengthPercentageArgument(buffer, true);
-      auto raw = length ? length->GetRaw() : null;
-      if (!raw || raw->Unit == LengthPercentageUnit::Percentage)
+      auto literal = length ? length->GetLiteral() : null;
+      if (!literal || literal->Unit == LengthPercentageUnit::Percentage)
       {
         return null;
       }
-      return css::specified::Length<> {LengthUnit::Px, raw->Value};
+      return css::specified::Length<> {LengthUnit::Px, literal->Value};
     }
 
     KRYS_NODISCARD Maybe<css::specified::Angle<>>
@@ -1152,7 +1152,7 @@ namespace krys::web::css
       }
       return [&]<size_t... Is>(std::index_sequence<Is...>)
       {
-        return CommaSeparatedArray<T, N> {T {css::specified::Number<>::Raw {numbers[Is]}}...};
+        return CommaSeparatedArray<T, N> {T {css::specified::Number<>::Literal {numbers[Is]}}...};
       }(std::make_index_sequence<N> {});
     }
 

@@ -121,14 +121,14 @@ namespace krys::web::css
       {
         krys::SwitchOn(
           angle,
-          [&](const css::specified::Angle<>::Raw &angleRaw)
+          [&](const css::specified::Angle<>::Literal &angle)
           {
-            if (ConvertToValueInUnitsOf<AngleUnit::Deg>(angleRaw) == 180)
+            if (ConvertToValueInUnitsOf<AngleUnit::Deg>(angle) == 180)
             {
               return;
             }
 
-            Serialise(builder, angleRaw);
+            Serialise(builder, angle);
             wroteSomething = true;
           },
           [&](const css::specified::Angle<>::Calc &angleCalc)
@@ -266,12 +266,12 @@ namespace krys::web::css
     {
       krys::SwitchOn(
         *gradientBox.Angle,
-        [&](const css::specified::Angle<>::Raw &angleRaw)
+        [&](const css::specified::Angle<>::Literal &angle)
         {
-          if (angleRaw.Value)
+          if (angle.Value)
           {
             builder.Append(u8"from ");
-            Serialise(builder, angleRaw);
+            Serialise(builder, angle);
             wroteSomething = true;
           }
         },

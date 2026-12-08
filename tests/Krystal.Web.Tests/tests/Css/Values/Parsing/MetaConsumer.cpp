@@ -19,14 +19,14 @@ namespace krys::web::css::tests
     auto range = tokens.Tokenizer.Tokens();
     auto number = MetaConsumer<css::specified::Number<All>>::Consume(range, state);
     REQUIRE(number);
-    REQUIRE(number->GetRaw());
-    CHECK(number->GetRaw()->Value == 5.0);
+    REQUIRE(number->GetLiteral());
+    CHECK(number->GetLiteral()->Value == 5.0);
 
     // The whitespace after the token is consumed.
     CHECK(range.Peek().Type() == TokenType::Number);
     auto unit = MetaConsumer<css::specified::Number<ClosedUnitRange>>::Consume(range, state);
     REQUIRE(unit);
-    CHECK(unit->GetRaw()->Value == 0.5);
+    CHECK(unit->GetLiteral()->Value == 0.5);
     CHECK(range.IsAtEnd());
   }
 
@@ -81,7 +81,7 @@ namespace krys::web::css::tests
 
     auto plain = MetaConsumer<css::specified::Number<All>>::Consume(range, state);
     REQUIRE(plain);
-    CHECK(plain->GetRaw()->Value == 7.0);
+    CHECK(plain->GetLiteral()->Value == 7.0);
   }
 
   TEST_CASE("MetaConsumer(functor)", "[CSS][Properties][Consumers]")
@@ -92,7 +92,7 @@ namespace krys::web::css::tests
     Tokens tokens {u8"4"};
     auto range = tokens.Tokenizer.Tokens();
     auto doubled = MetaConsumer<css::specified::Number<All>>::Consume(
-      range, state, [](const css::specified::Number<All> &number) { return number.GetRaw()->Value * 2; });
+      range, state, [](const css::specified::Number<All> &number) { return number.GetLiteral()->Value * 2; });
     REQUIRE(doubled);
     CHECK(*doubled == 8.0);
   }
@@ -132,6 +132,5 @@ namespace krys::web::css::tests
     CHECK_FALSE(
       MetaConsumer<css::specified::Number<All>, css::specified::Symbol>::Consume(range, state, symbols));
     CHECK(range.Peek().ValueId() == ValueId::G);
-    CHECK(ValidatedRange(SymbolRaw {ValueId::G}, {}) == SymbolRaw {ValueId::G});
   }
 }

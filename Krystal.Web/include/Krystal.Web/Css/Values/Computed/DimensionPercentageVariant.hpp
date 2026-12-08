@@ -90,13 +90,13 @@ namespace krys::web::css::computed
     {
     }
 
-    DimensionPercentageVariant(css::ValueLiteral<Fixed::UnitTraits::Canonical> literal) noexcept
-        : DimensionPercentageVariant {Fixed {literal}}
+    DimensionPercentageVariant(css::UnitConstant<Fixed::UnitTraits::Canonical> constant) noexcept
+        : DimensionPercentageVariant {Fixed {constant}}
     {
     }
 
-    DimensionPercentageVariant(css::ValueLiteral<Percentage::UnitTraits::Canonical> literal) noexcept
-        : DimensionPercentageVariant {Percentage {literal}}
+    DimensionPercentageVariant(css::UnitConstant<Percentage::UnitTraits::Canonical> constant) noexcept
+        : DimensionPercentageVariant {Percentage {constant}}
     {
     }
 

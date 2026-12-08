@@ -68,11 +68,12 @@ namespace krys::web::css
       {
         return krys::SwitchOn(
           numeric,
-          [&](const SpecifiedNumeric::Raw &raw) -> MarginEdge
+          [&](const SpecifiedNumeric::Literal &literal) -> MarginEdge
           {
-            auto conversionData = MarginConversionData(state, IsFontIndependentLength(ToUnitType(raw.Unit)));
-            auto computed = ConvertToComputed(SpecifiedNumeric {raw}, conversionData);
-            if (raw.Unit == LengthUnit::QuirkyEm)
+            auto conversionData =
+              MarginConversionData(state, IsFontIndependentLength(ToUnitType(literal.Unit)));
+            auto computed = ConvertToComputed(SpecifiedNumeric {literal}, conversionData);
+            if (literal.Unit == LengthUnit::QuirkyEm)
             {
               return krys::SwitchOn(
                 computed, [](const MarginEdge::Fixed &fixed) { return MarginEdge {fixed, true}; },

@@ -46,12 +46,12 @@ namespace krys::web::css::computed
     {
     }
 
-    SVGStrokeDasharrayValue(css::ValueLiteral<css::LengthUnit::Px> literal) noexcept : Value {literal}
+    SVGStrokeDasharrayValue(css::UnitConstant<css::LengthUnit::Px> constant) noexcept : Value {constant}
     {
     }
 
-    SVGStrokeDasharrayValue(css::ValueLiteral<css::PercentageUnit::Percentage> literal) noexcept
-        : Value {literal}
+    SVGStrokeDasharrayValue(css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept
+        : Value {constant}
     {
     }
 

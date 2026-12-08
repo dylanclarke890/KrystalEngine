@@ -324,8 +324,8 @@ namespace krys::web::css::computed::calc
       [&](const css::specified::calc::Random::SharingFixed &sharingFixed) -> Random::Fixed
       {
         return sharingFixed.Value.SwitchOn(
-          [&](const css::specified::Number<css::ClosedUnitRange>::Raw &raw) -> Random::Fixed
-          { return Random::Fixed {raw.Value}; },
+          [&](const css::specified::Number<css::ClosedUnitRange>::Literal &literal) -> Random::Fixed
+          { return Random::Fixed {literal.Value}; },
           [&](const css::specified::Number<css::ClosedUnitRange>::Calc &calc) -> Random::Fixed
           {
             return Random::Fixed {

@@ -28,11 +28,11 @@
 
 namespace krys::web::css
 {
-  /// @brief @p raw's value in its canonical unit. Lengths need more than the unit for that.
+  /// @brief @p literal's value in its canonical unit. Lengths need more than the unit for that.
   template <typename U, Range R>
   requires OneOf<U, AngleUnit, TimeUnit, FrequencyUnit, ResolutionUnit>
-  KRYS_NODISCARD double Canonicalize(PrimitiveNumericRaw<U, R> raw) noexcept
+  KRYS_NODISCARD double Canonicalize(NumericLiteral<U, R> literal) noexcept
   {
-    return ConvertUnit<UnitTraits<U>::Canonical>(raw.Value, raw.Unit);
+    return ConvertUnit<UnitTraits<U>::Canonical>(literal.Value, literal.Unit);
   }
 }

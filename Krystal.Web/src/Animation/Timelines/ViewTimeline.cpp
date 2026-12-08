@@ -141,7 +141,7 @@ namespace krys::web
         {
           return Exception {ExceptionCode::TypeError};
         }
-        return Inset {LengthPercentage {LengthPercentage::Raw {*unit, unitValue->Value()}}};
+        return Inset {LengthPercentage {LengthPercentage::Literal {*unit, unitValue->Value()}}};
       }
       if (const auto *stringInset = std::get_if<DOMString>(&individualInset))
       {

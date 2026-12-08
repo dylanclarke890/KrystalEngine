@@ -50,7 +50,7 @@ namespace krys::web::css::computed
     {
     }
 
-    SVGBaselineShift(css::ValueLiteral<css::LengthUnit::Px> literal) noexcept : _value {Length {literal}}
+    SVGBaselineShift(css::UnitConstant<css::LengthUnit::Px> constant) noexcept : _value {Length {constant}}
     {
     }
 

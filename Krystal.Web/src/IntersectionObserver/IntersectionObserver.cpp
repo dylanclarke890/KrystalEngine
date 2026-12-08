@@ -90,22 +90,22 @@ namespace krys::web
       {
         using LengthPercentage = css::specified::LengthPercentage<>;
         auto parsedValue = css::MetaConsumer<LengthPercentage>::Consume(tokenRange, parserState);
-        if (auto raw = parsedValue ? parsedValue->GetRaw() : null)
+        if (auto literal = parsedValue ? parsedValue->GetLiteral() : null)
         {
-          if (raw->Unit == css::LengthPercentageUnit::Percentage)
+          if (literal->Unit == css::LengthPercentageUnit::Percentage)
           {
             return IntersectionObserverMarginEdge {
-              IntersectionObserverMarginEdge::Percentage {static_cast<float>(raw->Value)}};
+              IntersectionObserverMarginEdge::Percentage {static_cast<float>(literal->Value)}};
           }
 
           // FIXME: This should support all absolute length units, not just px.
           // Spec states: "Similar to the CSS margin property, this is a string of 1-4 components, each either
           // an *absolute length* or a percentage."
           // https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverinit-rootmargin
-          if (raw->Unit == css::LengthPercentageUnit::Px)
+          if (literal->Unit == css::LengthPercentageUnit::Px)
           {
             return IntersectionObserverMarginEdge {
-              IntersectionObserverMarginEdge::Fixed {static_cast<float>(raw->Value)}};
+              IntersectionObserverMarginEdge::Fixed {static_cast<float>(literal->Value)}};
           }
         }
 

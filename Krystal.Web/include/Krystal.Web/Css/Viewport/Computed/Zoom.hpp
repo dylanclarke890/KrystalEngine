@@ -55,11 +55,11 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr Zoom(css::ValueLiteral<css::NumberUnit::Number> literal) noexcept : Value {literal}
+    constexpr Zoom(css::UnitConstant<css::NumberUnit::Number> constant) noexcept : Value {constant}
     {
     }
 
-    constexpr Zoom(css::ValueLiteral<css::PercentageUnit::Percentage> literal) noexcept : Value {literal}
+    constexpr Zoom(css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept : Value {constant}
     {
     }
 

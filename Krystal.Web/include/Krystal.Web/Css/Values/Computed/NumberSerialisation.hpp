@@ -37,7 +37,7 @@ namespace krys::web::css
   {
     void operator()(StringBuilder &builder, const T &value) noexcept
     {
-      Serialise(builder, typename T::Raw {value.Unit, static_cast<double>(value.Value)});
+      Serialise(builder, typename T::Literal {value.Unit, static_cast<double>(value.Value)});
     }
   };
 
@@ -48,7 +48,7 @@ namespace krys::web::css
     void operator()(StringBuilder &builder, const computed::Length<R, V> &value,
                     const RenderStyle &style) noexcept
     {
-      Serialise(builder, LengthRaw<R> {value.Unit, style::UnzoomedLength(value, style)});
+      Serialise(builder, LengthLiteral<R> {value.Unit, style::UnzoomedLength(value, style)});
     }
   };
 

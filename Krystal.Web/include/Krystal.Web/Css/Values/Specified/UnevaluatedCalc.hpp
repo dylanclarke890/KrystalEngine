@@ -61,7 +61,7 @@ namespace krys::web::css::specified
 
   void UnevaluatedCalcDeref(calc::Value *) noexcept;
 
-  // `UnevaluatedCalc` annotates a `calc::Value` with the raw value type that it
+  // `UnevaluatedCalc` annotates a `calc::Value` with the literal type that it
   // will be evaluated to, allowing the processing of calc in generic code.
 
   // Non-generic base type to allow code sharing and out-of-line definitions.
@@ -116,17 +116,17 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool Equal(const UnevaluatedCalcBase &) const noexcept;
   };
 
-  template <NumericRaw RawType>
+  template <IsNumericLiteral TLiteral>
   struct UnevaluatedCalc : UnevaluatedCalcBase
   {
     using UnevaluatedCalcBase::UnevaluatedCalcBase;
     using UnevaluatedCalcBase::operator=;
 
-    using Raw = RawType;
-    using UnitType = typename Raw::UnitType;
-    using UnitTraits = typename Raw::UnitTraits;
-    constexpr static auto Range = Raw::Range;
-    constexpr static auto Category = Raw::Category;
+    using Literal = TLiteral;
+    using UnitType = typename Literal::UnitType;
+    using UnitTraits = typename Literal::UnitTraits;
+    constexpr static auto Range = Literal::Range;
+    constexpr static auto Category = Literal::Category;
 
     KRYS_NODISCARD bool operator==(const UnevaluatedCalc &other) const noexcept
     {

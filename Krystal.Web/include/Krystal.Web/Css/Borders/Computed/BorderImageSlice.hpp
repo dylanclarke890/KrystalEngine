@@ -45,8 +45,8 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr BorderImageSliceValue(css::ValueLiteral<css::NumberUnit::Number> literal) noexcept
-        : _value {Number {literal}}
+    constexpr BorderImageSliceValue(css::UnitConstant<css::NumberUnit::Number> constant) noexcept
+        : _value {Number {constant}}
     {
     }
 
@@ -54,8 +54,8 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr BorderImageSliceValue(css::ValueLiteral<css::PercentageUnit::Percentage> literal) noexcept
-        : _value {Percentage {literal}}
+    constexpr BorderImageSliceValue(css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept
+        : _value {Percentage {constant}}
     {
     }
 
@@ -118,9 +118,9 @@ namespace krys::web::css::computed
     {
     }
 
-    BorderImageSlice(css::ValueLiteral<css::NumberUnit::Number> literal,
+    BorderImageSlice(css::UnitConstant<css::NumberUnit::Number> constant,
                      Maybe<css::keywords::Fill> fill = {}) noexcept
-        : Values {Value::Number {literal}}, Fill {fill}
+        : Values {Value::Number {constant}}, Fill {fill}
     {
     }
 
@@ -129,9 +129,9 @@ namespace krys::web::css::computed
     {
     }
 
-    BorderImageSlice(css::ValueLiteral<css::PercentageUnit::Percentage> literal,
+    BorderImageSlice(css::UnitConstant<css::PercentageUnit::Percentage> constant,
                      Maybe<css::keywords::Fill> fill = {}) noexcept
-        : Values {Value::Percentage {literal}}, Fill {fill}
+        : Values {Value::Percentage {constant}}, Fill {fill}
     {
     }
 

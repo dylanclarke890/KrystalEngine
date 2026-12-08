@@ -37,7 +37,7 @@ namespace krys::web::css::specified
         [](const LengthPercentage<> &value)
         {
           return krys::SwitchOn(
-            value, [](const LengthPercentage<>::Raw &raw) { return raw == 50_css_percentage; },
+            value, [](const LengthPercentage<>::Literal &literal) { return literal == 50_css_percentage; },
             [](const LengthPercentage<>::Calc &) { return false; });
         });
     };

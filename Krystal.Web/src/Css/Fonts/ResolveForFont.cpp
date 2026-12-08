@@ -200,13 +200,13 @@ namespace krys::web::style
         {
           return {.Size = 0.0f, .Keyword = css::ValueId::Invalid};
         }
-        if (auto raw = lengthPercentage.GetRaw())
+        if (auto literal = lengthPercentage.GetLiteral())
         {
           return css::SwitchOnUnitType(
-            raw->Unit,
+            literal->Unit,
             [&](css::PercentageUnit) -> ResolvedFontSize
             {
-              return {.Size = parentSize * static_cast<float>(raw->Value) / 100.0f,
+              return {.Size = parentSize * static_cast<float>(literal->Value) / 100.0f,
                       .Keyword = css::ValueId::Invalid};
             },
             [&](css::LengthUnit lengthUnit) -> ResolvedFontSize
@@ -217,7 +217,7 @@ namespace krys::web::style
               // FIXME: Passing null for the RenderView parameter means that vw and vh units will evaluate to
               //        zero and vmin and vmax units will evaluate as if they were px units.
               return {.Size = static_cast<float>(ComputeUnzoomedNonCalcLengthDouble(
-                        raw->Value, lengthUnit, css::PropertyId::FontSize, &fontCascade,
+                        literal->Value, lengthUnit, css::PropertyId::FontSize, &fontCascade,
                         css::RangeZoomOptions::Default, document.GetRenderView())),
                       .Keyword = css::ValueId::Invalid};
             });

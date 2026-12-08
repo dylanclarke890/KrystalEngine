@@ -44,50 +44,53 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE("Style conversions: raw canonicalization", "[Style][NumberConversion]")
+  TEST_CASE("Style conversions: literal canonicalization", "[Style][NumberConversion]")
   {
-    CHECK(css::ConvertToComputed<css::computed::Integer<>>(css::IntegerRaw<> {2.996}, Token)
+    CHECK(css::ConvertToComputed<css::computed::Integer<>>(css::IntegerLiteral<> {2.996}, Token)
           == css::computed::Integer<> {3});
-    CHECK(css::ConvertToComputed<css::computed::Number<>>(css::NumberRaw<> {2.5}, Token)
+    CHECK(css::ConvertToComputed<css::computed::Number<>>(css::NumberLiteral<> {2.5}, Token)
           == css::computed::Number<> {2.5});
-    CHECK(css::ConvertToComputed<css::computed::Percentage<>>(css::PercentageRaw<> {50}, Token)
+    CHECK(css::ConvertToComputed<css::computed::Percentage<>>(css::PercentageLiteral<> {50}, Token)
           == css::computed::Percentage<> {50});
-    CHECK(css::ConvertToComputed<css::computed::Angle<>>(css::AngleRaw<> {css::AngleUnit::Turn, 0.5}, Token)
-          == css::computed::Angle<> {180});
-    CHECK(css::ConvertToComputed<css::computed::Time<>>(css::TimeRaw<> {css::TimeUnit::Ms, 1'500}, Token)
+    CHECK(
+      css::ConvertToComputed<css::computed::Angle<>>(css::AngleLiteral<> {css::AngleUnit::Turn, 0.5}, Token)
+      == css::computed::Angle<> {180});
+    CHECK(css::ConvertToComputed<css::computed::Time<>>(css::TimeLiteral<> {css::TimeUnit::Ms, 1'500}, Token)
           == css::computed::Time<> {1.5});
-    CHECK(css::ConvertToComputed<css::computed::Frequency<>>(css::FrequencyRaw<> {css::FrequencyUnit::Khz, 2},
-                                                             Token)
+    CHECK(css::ConvertToComputed<css::computed::Frequency<>>(
+            css::FrequencyLiteral<> {css::FrequencyUnit::Khz, 2}, Token)
           == css::computed::Frequency<> {2'000});
     CHECK(css::ConvertToComputed<css::computed::Resolution<>>(
-            css::ResolutionRaw<> {css::ResolutionUnit::Dpi, 192}, Token)
+            css::ResolutionLiteral<> {css::ResolutionUnit::Dpi, 192}, Token)
           == css::computed::Resolution<> {2});
-    CHECK(css::ConvertToComputed<css::computed::Flex<>>(css::FlexRaw<> {2}, Token)
+    CHECK(css::ConvertToComputed<css::computed::Flex<>>(css::FlexLiteral<> {2}, Token)
           == css::computed::Flex<> {2});
-    CHECK(css::ConvertToComputed<css::computed::Length<>>(css::LengthRaw<> {css::LengthUnit::In, 1}, Token)
-          == css::computed::Length<> {96.0f});
-    CHECK(css::ConvertToComputed<css::computed::Length<>>(css::LengthRaw<> {css::LengthUnit::Px, 1e20}, Token)
-          == css::computed::Length<> {style::MaxValueForCssLength});
     CHECK(
-      css::ConvertToComputed<css::computed::Length<>>(css::LengthRaw<> {css::LengthUnit::Px, -1e20}, Token)
-      == css::computed::Length<> {style::MinValueForCssLength});
+      css::ConvertToComputed<css::computed::Length<>>(css::LengthLiteral<> {css::LengthUnit::In, 1}, Token)
+      == css::computed::Length<> {96.0f});
+    CHECK(
+      css::ConvertToComputed<css::computed::Length<>>(css::LengthLiteral<> {css::LengthUnit::Px, 1e20}, Token)
+      == css::computed::Length<> {style::MaxValueForCssLength});
+    CHECK(css::ConvertToComputed<css::computed::Length<>>(css::LengthLiteral<> {css::LengthUnit::Px, -1e20},
+                                                          Token)
+          == css::computed::Length<> {style::MinValueForCssLength});
 
     const css::ToLengthConversionData conversionData;
-    CHECK(css::ConvertToComputed<css::computed::Length<>>(css::LengthRaw<> {css::LengthUnit::Cm, 2.54},
+    CHECK(css::ConvertToComputed<css::computed::Length<>>(css::LengthLiteral<> {css::LengthUnit::Cm, 2.54},
                                                           conversionData)
             .UnresolvedValue()
           == 96.0f);
-    CHECK(css::ConvertToComputed<css::computed::Number<>>(css::NumberRaw<> {2.5}, conversionData)
+    CHECK(css::ConvertToComputed<css::computed::Number<>>(css::NumberLiteral<> {2.5}, conversionData)
           == css::computed::Number<> {2.5});
 
     auto lengthPercentage = css::ConvertToComputed<css::computed::LengthPercentage<>>(
-      css::LengthPercentageRaw<> {css::LengthUnit::Px, 4}, Token);
+      css::LengthPercentageLiteral<> {css::LengthUnit::Px, 4}, Token);
     CHECK(lengthPercentage.HoldsAlternative<css::computed::Length<>>());
     auto percentage = css::ConvertToComputed<css::computed::LengthPercentage<>>(
-      css::LengthPercentageRaw<> {css::PercentageUnit::Percentage, 25}, conversionData);
+      css::LengthPercentageLiteral<> {css::PercentageUnit::Percentage, 25}, conversionData);
     CHECK(percentage.HoldsAlternative<css::computed::Percentage<css::All, float>>());
     auto angle = css::ConvertToComputed<css::computed::AnglePercentage<>>(
-      css::AnglePercentageRaw<> {css::AngleUnit::Rad, 0}, Token);
+      css::AnglePercentageLiteral<> {css::AngleUnit::Rad, 0}, Token);
     CHECK(angle.HoldsAlternative<css::computed::Angle<css::All, float>>());
   }
 

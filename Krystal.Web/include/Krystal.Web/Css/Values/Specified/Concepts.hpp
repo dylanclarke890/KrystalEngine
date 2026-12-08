@@ -79,14 +79,14 @@ namespace krys::web::css
     UnitEnum<T> && CompositeUnitEnum<CompositeParent>
     && detail::ContainsInTuple<T, typename UnitTraits<CompositeParent>::Composite>::value;
 
-  // Forward declaration of PrimitiveNumericRaw needed to create a hard constraint for the NumericRaw
+  // Forward declaration of NumericLiteral needed to create a hard constraint for the IsNumericLiteral
   // concept below.
   template <typename, Range>
-  struct PrimitiveNumericRaw;
+  struct NumericLiteral;
 
-  /// @brief Concept for use in generic contexts to filter on raw numeric CSS types.
+  /// @brief Concept for use in generic contexts to filter on numeric literals.
   template <typename T>
-  concept NumericRaw = DerivedFrom<T, PrimitiveNumericRaw<typename T::UnitType, T::Range>>;
+  concept IsNumericLiteral = DerivedFrom<T, NumericLiteral<typename T::UnitType, T::Range>>;
 }
 
 namespace krys::web::css::specified
@@ -113,10 +113,10 @@ namespace krys::web::css::specified
   concept DimensionPercentageNumeric = Numeric<T> && CompositeUnitEnum<typename T::UnitType>;
 
   // Forward declaration of UnevaluatedCalc needed to create a hard constraint for the Calc concept below.
-  template <NumericRaw>
+  template <IsNumericLiteral>
   struct UnevaluatedCalc;
 
   /// @brief Concept for use in generic contexts to filter on UnevaluatedCalc CSS types.
   template <typename T>
-  concept Calc = SameType<T, UnevaluatedCalc<typename T::Raw>>;
+  concept Calc = SameType<T, UnevaluatedCalc<typename T::Literal>>;
 }

@@ -46,16 +46,17 @@ namespace krys::web::css::computed
     {
     }
 
-    SVGStrokeDashoffset(css::ValueLiteral<css::NumberUnit::Number> literal) noexcept
-        : Value {Fixed {static_cast<float>(literal.Value)}}
+    SVGStrokeDashoffset(css::UnitConstant<css::NumberUnit::Number> constant) noexcept
+        : Value {Fixed {static_cast<float>(constant.Value)}}
     {
     }
 
-    SVGStrokeDashoffset(css::ValueLiteral<css::LengthUnit::Px> literal) noexcept : Value {literal}
+    SVGStrokeDashoffset(css::UnitConstant<css::LengthUnit::Px> constant) noexcept : Value {constant}
     {
     }
 
-    SVGStrokeDashoffset(css::ValueLiteral<css::PercentageUnit::Percentage> literal) noexcept : Value {literal}
+    SVGStrokeDashoffset(css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept
+        : Value {constant}
     {
     }
 

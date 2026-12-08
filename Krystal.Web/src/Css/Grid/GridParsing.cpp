@@ -172,8 +172,8 @@ namespace krys::web::css::parse_property
       hasSpan = ConsumeIdentRaw<ValueId::Span>(tokens).has_value();
     }
 
-    auto raw = number ? number->GetRaw() : null;
-    if (raw && (raw->Value == 0 || (hasSpan && raw->Value < 0)))
+    auto literal = number ? number->GetLiteral() : null;
+    if (literal && (literal->Value == 0 || (hasSpan && literal->Value < 0)))
     {
       return null;
     }
@@ -181,7 +181,7 @@ namespace krys::web::css::parse_property
     if (hasSpan)
     {
       // A span of 1 line of a name is the name's default.
-      if (name && raw && raw->Value == 1)
+      if (name && literal && literal->Value == 1)
       {
         number = null;
       }
@@ -372,9 +372,9 @@ namespace krys::web::css::parse_property
     if (auto *integer = std::get_if<GridRepeatInteger>(&*count))
     {
       auto maxRepetitions = static_cast<uint32>(css::computed::GridPosition::Max() / lineCount);
-      if (auto raw = integer->GetRaw(); raw && raw->Value > maxRepetitions)
+      if (auto literal = integer->GetLiteral(); literal && literal->Value > maxRepetitions)
       {
-        *count = GridRepeatInteger {GridRepeatInteger::Raw {maxRepetitions}};
+        *count = GridRepeatInteger {GridRepeatInteger::Literal {maxRepetitions}};
       }
     }
     return css::specified::GridRepeatFunction {.Parameters = {krys::move(*count), krys::move(items)}};

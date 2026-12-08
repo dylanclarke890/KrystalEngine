@@ -103,7 +103,7 @@ namespace krys::web::css::parse_property::tests
           == css::specified::TwoComponentPositionHorizontal {keywords::Left {}});
     CHECK(ConsumeTwoComponentPositionHorizontalUnresolved(range, state)
           == css::specified::TwoComponentPositionHorizontal {
-            css::specified::LengthPercentage<> {LengthPercentageRaw<> {LengthPercentageUnit::Px, 5}}});
+            css::specified::LengthPercentage<> {LengthPercentageLiteral<> {LengthPercentageUnit::Px, 5}}});
     CHECK_FALSE(ConsumeTwoComponentPositionHorizontalUnresolved(range, state));
 
     CHECK(ConsumeTwoComponentPositionVerticalUnresolved(range, state)

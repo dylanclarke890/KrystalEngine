@@ -39,8 +39,8 @@ namespace krys::web::css::computed
     using Specified = css::specified::SingleAnimationDuration;
     using Time = Base::Value;
 
-    SingleAnimationDuration(css::ValueLiteral<css::TimeUnit::S> literal) noexcept
-        : SingleAnimationDuration {Time {literal}}
+    SingleAnimationDuration(css::UnitConstant<css::TimeUnit::S> constant) noexcept
+        : SingleAnimationDuration {Time {constant}}
     {
     }
 

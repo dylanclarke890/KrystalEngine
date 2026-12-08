@@ -59,10 +59,10 @@ namespace krys::web::css
   };
 
   // Dependencies are based only on the unit; primitives to dispatch to the unit type analysis.
-  template <NumericRaw RawType>
-  struct ComputedStyleDependenciesCollector<RawType>
+  template <IsNumericLiteral TLiteral>
+  struct ComputedStyleDependenciesCollector<TLiteral>
   {
-    constexpr void operator()(ComputedStyleDependencies &dependencies, const RawType &value) noexcept
+    constexpr void operator()(ComputedStyleDependencies &dependencies, const TLiteral &value) noexcept
     {
       CollectComputedStyleDependencies(dependencies, value.Unit);
     }

@@ -1112,13 +1112,13 @@ namespace krys::web::css
       {
         const auto *width = GetLonghand(widthIndex).TryGet<css::specified::FontWidth>();
         auto percentage = width ? width->TryGet<css::specified::Percentage<NonNegative>>() : null;
-        auto raw = percentage ? percentage->GetRaw() : null;
-        if (!raw)
+        auto literal = percentage ? percentage->GetLiteral() : null;
+        if (!literal)
         {
           return null;
         }
 
-        auto keyword = FontWidthKeyword(raw->Value);
+        auto keyword = FontWidthKeyword(literal->Value);
         if (!keyword)
         {
           return null;

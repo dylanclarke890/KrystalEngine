@@ -48,7 +48,7 @@ namespace krys::web::css::computed
     {
     }
 
-    ScrollMarginEdge(css::ValueLiteral<css::LengthUnit::Px> literal) noexcept : _value(literal)
+    ScrollMarginEdge(css::UnitConstant<css::LengthUnit::Px> constant) noexcept : _value(constant)
     {
     }
 

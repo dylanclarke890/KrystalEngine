@@ -957,7 +957,7 @@ namespace krys::web::css::parse_property
     }
     if (ConsumeIdentRaw<ValueId::Off>(tokens))
     {
-      result.Value = css::specified::Integer<NonNegative> {css::specified::Integer<NonNegative>::Raw {0}};
+      result.Value = css::specified::Integer<NonNegative> {css::specified::Integer<NonNegative>::Literal {0}};
       return result;
     }
 
@@ -967,7 +967,7 @@ namespace krys::web::css::parse_property
       return null;
     }
     // 1 is the default, so it's left out.
-    if (auto raw = value->GetRaw(); !raw || raw->Value != 1)
+    if (auto literal = value->GetLiteral(); !literal || literal->Value != 1)
     {
       result.Value = krys::move(*value);
     }

@@ -27,11 +27,6 @@
 
 namespace krys::web::css
 {
-  void Serialiser<SymbolRaw>::operator()(StringBuilder &builder, const SymbolRaw &value) noexcept
-  {
-    builder.Append(ToLower(value.Value));
-  }
-
   void Serialiser<css::specified::Symbol>::operator()(StringBuilder &builder,
                                                       const css::specified::Symbol &value) noexcept
   {

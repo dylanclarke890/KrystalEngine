@@ -38,8 +38,8 @@ namespace krys::web::css
   // functions.
 
   template <css::specified::Calc T>
-  KRYS_NODISCARD typename T::Raw EvaluateCalc(const T &calc, NoConversionDataRequiredTag tag,
-                                              const SymbolTable &symbolTable) noexcept
+  KRYS_NODISCARD typename T::Literal EvaluateCalc(const T &calc, NoConversionDataRequiredTag tag,
+                                                  const SymbolTable &symbolTable) noexcept
   {
     // Evaluation produces a value in the canonical unit.
     return {T::UnitTraits::Canonical, calc.Evaluate(T::Category, tag, symbolTable)};

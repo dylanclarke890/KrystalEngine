@@ -58,10 +58,10 @@ namespace krys::web::style
     }
   };
 
-  // FIXME: This is needed for `LengthPercentageRaw` too: with `EvaluationTimeZoomEnabled`, a `width` is
+  // FIXME: This is needed for `LengthPercentageLiteral` too: with `EvaluationTimeZoomEnabled`, a `width` is
   // zoomed both here and in layout.
   template <auto R>
-  struct ConversionDataSpecializer<css::LengthRaw<R>>
+  struct ConversionDataSpecializer<css::LengthLiteral<R>>
   {
     KRYS_NODISCARD css::ToLengthConversionData operator()(const BuilderState &state) const noexcept
     {
@@ -133,7 +133,7 @@ namespace krys::web::css
   {
     /// @brief @p value in pixels, within what a length can be. Symbols are only for calculations.
     template <auto R, typename... Rest>
-    KRYS_NODISCARD float ComputeLength(const LengthRaw<R> &value, NoConversionDataRequiredTag tag,
+    KRYS_NODISCARD float ComputeLength(const LengthLiteral<R> &value, NoConversionDataRequiredTag tag,
                                        const Rest &...) noexcept
     {
       krys_debug_assert(!ConversionToCanonicalUnitRequiresConversionData(value.Unit));
@@ -141,7 +141,7 @@ namespace krys::web::css
     }
 
     template <auto R, typename... Rest>
-    KRYS_NODISCARD float ComputeLength(const LengthRaw<R> &value,
+    KRYS_NODISCARD float ComputeLength(const LengthLiteral<R> &value,
                                        const ToLengthConversionData &conversionData, const Rest &...) noexcept
     {
 #if KRYS_DEBUG
@@ -178,11 +178,11 @@ namespace krys::web::css
           || (category != Category::Percentage && !calc->GetTree().Type.PercentHint))
       {
         return ToComputed<Dimension> {}(
-          typename Dimension::Raw {Dimension::Unit, calc->DoubleValue(context...)}, context...);
+          typename Dimension::Literal {Dimension::Unit, calc->DoubleValue(context...)}, context...);
       }
       if (isPercentage)
       {
-        return ToComputed<Percentage> {}(typename Percentage::Raw {calc->DoubleValue(context...)},
+        return ToComputed<Percentage> {}(typename Percentage::Literal {calc->DoubleValue(context...)},
                                          context...);
       }
       return typename T::Calc {calc->CreateCalculationValue(context...)};
@@ -193,7 +193,7 @@ namespace krys::web::css
   struct ToComputed<T>
   {
     using Specified = typename T::CSS;
-    using Raw = typename Specified::Raw;
+    using Literal = typename Specified::Literal;
     using Calc = typename Specified::Calc;
 
     /// @brief Whether the property takes any number, and clamps what it computes to.
@@ -201,7 +201,7 @@ namespace krys::web::css
       Specified::Category == Category::Number && T::Range.ClampOptions == RangeClampOptions::ClampBoth;
 
     template <typename... TContext>
-    KRYS_NODISCARD T operator()(const Raw &value, const TContext &...context) noexcept
+    KRYS_NODISCARD T operator()(const Literal &value, const TContext &...context) noexcept
     {
       using V = typename T::ResolvedValueType;
 
@@ -212,7 +212,7 @@ namespace krys::web::css
         return SwitchOnUnitType(
           value.Unit, [&](PercentageUnit) -> T { return Percentage {static_cast<V>(value.Value)}; },
           [&](typename Dimension::UnitType unit) -> T
-          { return ToComputed<Dimension> {}(typename Dimension::Raw {unit, value.Value}, context...); });
+          { return ToComputed<Dimension> {}(typename Dimension::Literal {unit, value.Value}, context...); });
       }
       else if constexpr (Specified::Category == Category::Length)
       {
@@ -241,7 +241,7 @@ namespace krys::web::css
       }
       else
       {
-        return (*this)(Raw {T::Unit, value.Evaluate(Calc::Category, context...)}, context...);
+        return (*this)(Literal {T::Unit, value.Evaluate(Calc::Category, context...)}, context...);
       }
     }
 
@@ -254,7 +254,7 @@ namespace krys::web::css
 
     KRYS_NODISCARD T operator()(const Specified &value, const style::BuilderState &state) noexcept
     {
-      return (*this)(value, style::ConversionData<Raw>(state));
+      return (*this)(value, style::ConversionData<Literal>(state));
     }
 
     KRYS_NODISCARD T operator()(const specified::Number<> &value, const style::BuilderState &state) noexcept
@@ -309,17 +309,18 @@ namespace krys::web::css
         return krys::SwitchOn(
           value, [&](const typename TValue::Calc &calc) -> T
           { return ConvertToSpecified<typename T::Calc>(calc, style); },
-          [&](const auto &numeric) -> T { return ToRaw(numeric, style); });
+          [&](const auto &numeric) -> T { return ToLiteral(numeric, style); });
       }
       else
       {
-        return ToRaw(value, style);
+        return ToLiteral(value, style);
       }
     }
 
   private:
     template <typename TValue>
-    KRYS_NODISCARD static typename T::Raw ToRaw(const TValue &value, const RenderStyle &style) noexcept
+    KRYS_NODISCARD static typename T::Literal ToLiteral(const TValue &value,
+                                                        const RenderStyle &style) noexcept
     {
       if constexpr (TValue::CSS::Category == Category::Length)
       {

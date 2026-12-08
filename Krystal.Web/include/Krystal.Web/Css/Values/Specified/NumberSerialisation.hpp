@@ -61,10 +61,10 @@ namespace krys::web::css
     }
   };
 
-  template <NumericRaw RawType>
-  struct Serialiser<RawType>
+  template <IsNumericLiteral TLiteral>
+  struct Serialiser<TLiteral>
   {
-    void operator()(StringBuilder &builder, const RawType &value) noexcept
+    void operator()(StringBuilder &builder, const TLiteral &value) noexcept
     {
       Serialise(builder, SerialisableNumber {value.Value, UnitString(value.Unit)});
     }

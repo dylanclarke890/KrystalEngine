@@ -27,25 +27,13 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/Internals/Types.hpp"
 
-namespace krys::web::css
-{
-  struct SymbolRaw
-  {
-    ValueId Value;
-
-    constexpr bool operator==(const SymbolRaw &) const = default;
-  };
-}
-
 namespace krys::web::css::specified
 {
   struct Symbol
   {
-    using Raw = SymbolRaw;
-
     ValueId Value;
 
-    constexpr Symbol(const SymbolRaw &value) : Value {value.Value}
+    constexpr explicit Symbol(ValueId value) noexcept : Value {value}
     {
     }
 
@@ -61,23 +49,9 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   template <>
-  struct Serialiser<SymbolRaw>
-  {
-    void operator()(StringBuilder &builder, const SymbolRaw &value) noexcept;
-  };
-
-  template <>
   struct Serialiser<css::specified::Symbol>
   {
     void operator()(StringBuilder &builder, const css::specified::Symbol &value) noexcept;
-  };
-
-  template <>
-  struct ComputedStyleDependenciesCollector<SymbolRaw>
-  {
-    constexpr void operator()(ComputedStyleDependencies &, const SymbolRaw &) noexcept
-    {
-    }
   };
 
   template <>

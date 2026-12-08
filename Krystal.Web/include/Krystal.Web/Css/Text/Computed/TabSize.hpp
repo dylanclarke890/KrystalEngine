@@ -43,11 +43,12 @@ namespace krys::web::css::computed
     using Spaces = css::computed::Number<css::NonNegative, float>;
     using Length = css::computed::Length<css::NonNegative, float>;
 
-    constexpr TabSize(css::ValueLiteral<css::NumberUnit::Number> literal) noexcept : _value {Spaces {literal}}
+    constexpr TabSize(css::UnitConstant<css::NumberUnit::Number> constant) noexcept
+        : _value {Spaces {constant}}
     {
     }
 
-    constexpr TabSize(css::ValueLiteral<css::LengthUnit::Px> literal) noexcept : _value {Length {literal}}
+    constexpr TabSize(css::UnitConstant<css::LengthUnit::Px> constant) noexcept : _value {Length {constant}}
     {
     }
 

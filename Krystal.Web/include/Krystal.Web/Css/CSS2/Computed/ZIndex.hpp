@@ -60,7 +60,8 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr ZIndex(ValueLiteral<IntegerUnit::Integer> literal) noexcept : _isAuto {false}, _value {literal}
+    constexpr ZIndex(UnitConstant<IntegerUnit::Integer> constant) noexcept
+        : _isAuto {false}, _value {constant}
     {
     }
 

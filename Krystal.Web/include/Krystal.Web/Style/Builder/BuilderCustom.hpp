@@ -633,10 +633,10 @@ namespace krys::web::style
   KRYS_NODISCARD inline bool
     IsRelativeToParentFontSize(const css::specified::LengthPercentage<css::NonNegative> &size) noexcept
   {
-    if (auto raw = size.GetRaw())
+    if (auto literal = size.GetLiteral())
     {
       return css::SwitchOnUnitType(
-        raw->Unit, [](css::PercentageUnit) { return true; },
+        literal->Unit, [](css::PercentageUnit) { return true; },
         [](css::LengthUnit unit)
         {
           return css::IsFontRelativeLength(css::ToUnitType(unit))

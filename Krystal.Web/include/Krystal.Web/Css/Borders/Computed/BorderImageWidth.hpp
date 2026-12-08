@@ -51,13 +51,13 @@ namespace krys::web::css::computed
     {
     }
 
-    BorderImageWidthValue(css::ValueLiteral<css::LengthUnit::Px> literal) noexcept
-        : _value {LengthPercentage {literal}}
+    BorderImageWidthValue(css::UnitConstant<css::LengthUnit::Px> constant) noexcept
+        : _value {LengthPercentage {constant}}
     {
     }
 
-    BorderImageWidthValue(css::ValueLiteral<css::PercentageUnit::Percentage> literal) noexcept
-        : _value {LengthPercentage {literal}}
+    BorderImageWidthValue(css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept
+        : _value {LengthPercentage {constant}}
     {
     }
 
@@ -65,8 +65,8 @@ namespace krys::web::css::computed
     {
     }
 
-    BorderImageWidthValue(css::ValueLiteral<css::NumberUnit::Number> literal) noexcept
-        : _value {Number {literal}}
+    BorderImageWidthValue(css::UnitConstant<css::NumberUnit::Number> constant) noexcept
+        : _value {Number {constant}}
     {
     }
 
@@ -162,11 +162,11 @@ namespace krys::web::css::computed
     {
     }
 
-    BorderImageWidth(css::ValueLiteral<css::LengthUnit::Px> literal) noexcept : Values {literal}
+    BorderImageWidth(css::UnitConstant<css::LengthUnit::Px> constant) noexcept : Values {constant}
     {
     }
 
-    BorderImageWidth(css::ValueLiteral<css::PercentageUnit::Percentage> literal) noexcept : Values {literal}
+    BorderImageWidth(css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept : Values {constant}
     {
     }
 
@@ -174,7 +174,7 @@ namespace krys::web::css::computed
     {
     }
 
-    BorderImageWidth(css::ValueLiteral<css::NumberUnit::Number> literal) noexcept : Values {literal}
+    BorderImageWidth(css::UnitConstant<css::NumberUnit::Number> constant) noexcept : Values {constant}
     {
     }
 

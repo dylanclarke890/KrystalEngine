@@ -52,7 +52,7 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr LineWidth(css::ValueLiteral<css::LengthUnit::Px> literal) noexcept : Value {literal}
+    constexpr LineWidth(css::UnitConstant<css::LengthUnit::Px> constant) noexcept : Value {constant}
     {
     }
 

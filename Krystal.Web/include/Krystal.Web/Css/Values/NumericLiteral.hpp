@@ -30,9 +30,9 @@
 
 namespace krys::web::css
 {
-  /// @brief Default implementation of `PrimitiveNumericRaw` for numeric types with a unit specifier.
+  /// @brief A number that was written out with its unit, such as `10px`, and not a `calc()`.
   template <typename U, Range R>
-  struct PrimitiveNumericRaw
+  struct NumericLiteral
   {
     using UnitType = U;
     using UnitTraits = css::UnitTraits<UnitType>;
@@ -47,76 +47,76 @@ namespace krys::web::css
 
     /// @brief Allows initialization from unit value of the same unit type and a value.
     /// @example
-    ///    AngleRaw<R> foo { AngleUnit::Deg, 0 };
-    constexpr PrimitiveNumericRaw(UnitType unit, double value) : Unit {unit}, Value {value}
+    ///    AngleLiteral<R> foo { AngleUnit::Deg, 0 };
+    constexpr NumericLiteral(UnitType unit, double value) : Unit {unit}, Value {value}
     {
     }
 
-    /// @brief Allows initialization from a literal with the same unit type.
+    /// @brief Allows initialization from a constant with the same unit type.
     /// @example
-    ///    AngleRaw<R> foo { 0_css_deg };
+    ///    AngleLiteral<R> foo { 0_css_deg };
     template <UnitType UnitValue>
-    constexpr PrimitiveNumericRaw(ValueLiteral<UnitValue> literal)
-        : Unit {literal.Unit}, Value {literal.Value}
+    constexpr NumericLiteral(UnitConstant<UnitValue> constant) : Unit {constant.Unit}, Value {constant.Value}
     {
     }
 
     /// @brief Allows initialization from nested unit types if the type is composite.
     /// @example
-    ///    AnglePercentageRaw<R> foo { AngleUnit::Deg, 0 };
-    ///    AnglePercentageRaw<R> foo { PercentageUnit::Percentage, 0 };
-    constexpr PrimitiveNumericRaw(NestedUnitEnumOf<UnitType> auto unit, double value)
+    ///    AnglePercentageLiteral<R> foo { AngleUnit::Deg, 0 };
+    ///    AnglePercentageLiteral<R> foo { PercentageUnit::Percentage, 0 };
+    constexpr NumericLiteral(NestedUnitEnumOf<UnitType> auto unit, double value)
         : Unit {UnitUpcast<UnitType>(unit)}, Value {value}
-    {
-    }
-
-    /// @brief Allows initialization from raw value of one of the nested unit types if the type is composite.
-    /// @example
-    ///    AnglePercentageRaw<R> foo { AngleRaw<R> { ... } };
-    ///    AnglePercentageRaw<R> foo { PercentageRaw<R> { ... } };
-    template <typename T>
-    requires NumericRaw<T> && NestedUnitEnumOf<typename T::UnitType, UnitType>
-    constexpr PrimitiveNumericRaw(T other) : Unit {UnitUpcast<UnitType>(other.Unit)}, Value {other.Value}
     {
     }
 
     /// @brief Allows initialization from literal value of one of the nested unit types if the type is
     /// composite.
     /// @example
-    ///    AnglePercentageRaw<R> foo { 0_css_deg };
-    ///    AnglePercentageRaw<R> foo { 0_css_percentage };
-    template <NestedUnitEnumOf<UnitType> E, E UnitValue>
-    constexpr PrimitiveNumericRaw(ValueLiteral<UnitValue> literal)
-        : Unit {UnitUpcast<UnitType>(literal.Unit)}, Value {literal.Value}
+    ///    AnglePercentageLiteral<R> foo { AngleLiteral<R> { ... } };
+    ///    AnglePercentageLiteral<R> foo { PercentageLiteral<R> { ... } };
+    template <typename T>
+    requires IsNumericLiteral<T> && NestedUnitEnumOf<typename T::UnitType, UnitType>
+    constexpr NumericLiteral(T other) : Unit {UnitUpcast<UnitType>(other.Unit)}, Value {other.Value}
     {
     }
 
-    constexpr bool operator==(const PrimitiveNumericRaw &) const = default;
+    /// @brief Allows initialization from constant value of one of the nested unit types if the type is
+    /// composite.
+    /// @example
+    ///    AnglePercentageLiteral<R> foo { 0_css_deg };
+    ///    AnglePercentageLiteral<R> foo { 0_css_percentage };
+    template <NestedUnitEnumOf<UnitType> E, E UnitValue>
+    constexpr NumericLiteral(UnitConstant<UnitValue> constant)
+        : Unit {UnitUpcast<UnitType>(constant.Unit)}, Value {constant.Value}
+    {
+    }
+
+    constexpr bool operator==(const NumericLiteral &) const = default;
 
     template <typename T>
-    requires NumericRaw<T> && NestedUnitEnumOf<typename T::UnitType, UnitType>
+    requires IsNumericLiteral<T> && NestedUnitEnumOf<typename T::UnitType, UnitType>
     constexpr bool operator==(const T &other) const
     {
       return Unit == other.Unit && Value == other.Value;
     }
 
     template <UnitType UnitValue>
-    constexpr bool operator==(const ValueLiteral<UnitValue> &other) const
+    constexpr bool operator==(const UnitConstant<UnitValue> &other) const
     {
       return Unit == other.Unit && Value == other.Value;
     }
 
     template <NestedUnitEnumOf<UnitType> E, E UnitValue>
-    constexpr bool operator==(const ValueLiteral<UnitValue> &other) const
+    constexpr bool operator==(const UnitConstant<UnitValue> &other) const
     {
       return Unit == UnitUpcast<UnitType>(other.Unit) && Value == other.Value;
     }
   };
 
-  /// @brief Specialization of `PrimitiveNumericRaw` for numeric types with only a single possible
+  /// @brief Specialization of `NumericLiteral` for numeric types with only a single possible
   /// unit type (e.g. IntegerUnit, NumberUnit, PercentageUnit, FlexUnit).
   template <SingleValueUnitEnum U, Range R>
-  struct PrimitiveNumericRaw<U, R>
+  struct NumericLiteral<U, R>
   {
     using UnitType = U;
     using UnitTraits = css::UnitTraits<UnitType>;
@@ -131,64 +131,64 @@ namespace krys::web::css
 
     template <typename T>
     requires Integral<T> || FloatingPoint<T>
-    constexpr PrimitiveNumericRaw(T value) : Value {static_cast<double>(value)}
+    constexpr NumericLiteral(T value) : Value {static_cast<double>(value)}
     {
     }
 
     /// @brief Constructor is required to allow generic code to uniformly initialize primitives.
     template <typename T>
     requires Integral<T> || FloatingPoint<T>
-    constexpr PrimitiveNumericRaw(UnitType, T value) : Value {static_cast<double>(value)}
+    constexpr NumericLiteral(UnitType, T value) : Value {static_cast<double>(value)}
     {
     }
 
     template <auto UnitValue>
     requires SameType<decltype(UnitValue), UnitType>
-    constexpr PrimitiveNumericRaw(ValueLiteral<UnitValue> literal) : Value {literal.Value}
+    constexpr NumericLiteral(UnitConstant<UnitValue> constant) : Value {constant.Value}
     {
     }
 
-    /// @brief Compares two `PrimitiveNumericRaw` objects for equality.
-    constexpr bool operator==(const PrimitiveNumericRaw &) const = default;
+    /// @brief Compares two `NumericLiteral` objects for equality.
+    constexpr bool operator==(const NumericLiteral &) const = default;
 
     template <auto UnitValue>
     requires SameType<decltype(UnitValue), UnitType>
-    constexpr bool operator==(const ValueLiteral<UnitValue> &literal) const
+    constexpr bool operator==(const UnitConstant<UnitValue> &constant) const
     {
-      return Value == literal.Value;
+      return Value == constant.Value;
     }
   };
 
   template <Range R = All>
-  using IntegerRaw = PrimitiveNumericRaw<IntegerUnit, R>;
+  using IntegerLiteral = NumericLiteral<IntegerUnit, R>;
 
   template <Range R = All>
-  using NumberRaw = PrimitiveNumericRaw<NumberUnit, R>;
+  using NumberLiteral = NumericLiteral<NumberUnit, R>;
 
   template <Range R = All>
-  using PercentageRaw = PrimitiveNumericRaw<PercentageUnit, R>;
+  using PercentageLiteral = NumericLiteral<PercentageUnit, R>;
 
   template <Range R = All>
-  using AngleRaw = PrimitiveNumericRaw<AngleUnit, R>;
+  using AngleLiteral = NumericLiteral<AngleUnit, R>;
 
   template <Range R = All>
-  using LengthRaw = PrimitiveNumericRaw<LengthUnit, R>;
+  using LengthLiteral = NumericLiteral<LengthUnit, R>;
 
   template <Range R = All>
-  using TimeRaw = PrimitiveNumericRaw<TimeUnit, R>;
+  using TimeLiteral = NumericLiteral<TimeUnit, R>;
 
   template <Range R = All>
-  using FrequencyRaw = PrimitiveNumericRaw<FrequencyUnit, R>;
+  using FrequencyLiteral = NumericLiteral<FrequencyUnit, R>;
 
   template <Range R = NonNegative>
-  using ResolutionRaw = PrimitiveNumericRaw<ResolutionUnit, R>;
+  using ResolutionLiteral = NumericLiteral<ResolutionUnit, R>;
 
   template <Range R = All>
-  using FlexRaw = PrimitiveNumericRaw<FlexUnit, R>;
+  using FlexLiteral = NumericLiteral<FlexUnit, R>;
 
   template <Range R = All>
-  using AnglePercentageRaw = PrimitiveNumericRaw<AnglePercentageUnit, R>;
+  using AnglePercentageLiteral = NumericLiteral<AnglePercentageUnit, R>;
 
   template <Range R = All>
-  using LengthPercentageRaw = PrimitiveNumericRaw<LengthPercentageUnit, R>;
+  using LengthPercentageLiteral = NumericLiteral<LengthPercentageUnit, R>;
 }

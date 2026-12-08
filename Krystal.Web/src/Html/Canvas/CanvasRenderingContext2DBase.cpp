@@ -932,21 +932,21 @@ namespace krys::web::html
     {
       return null;
     }
-    auto rawLength = parsedValue->GetRaw();
-    if (!rawLength)
+    auto length = parsedValue->GetLiteral();
+    if (!length)
     {
       return null;
     }
-    if (!UnitAllowedForSpacing(rawLength->Unit))
+    if (!UnitAllowedForSpacing(length->Unit))
     {
       return null;
     }
 
     double pixels =
-      style::ComputeUnzoomedNonCalcLengthDouble(rawLength->Value, rawLength->Unit, property, &fontCascade);
+      style::ComputeUnzoomedNonCalcLengthDouble(length->Value, length->Unit, property, &fontCascade);
 
     StringBuilder serialised;
-    css::Serialise(serialised, *rawLength);
+    css::Serialise(serialised, *length);
     return ParsedSpacing {.Serialised = krys::move(serialised).ToString(), .Pixels = pixels};
   }
 

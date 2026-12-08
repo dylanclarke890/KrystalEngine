@@ -40,14 +40,15 @@ namespace krys::web::css
     KRYS_NODISCARD bool SumTo100Percent(const specified::ColorMix::Component::PercentageType &a,
                                         const specified::ColorMix::Component::PercentageType &b) noexcept
     {
-      return a.IsRaw() && b.IsRaw() && a.GetRaw()->Value + b.GetRaw()->Value == 100.0;
+      return a.IsLiteral() && b.IsLiteral() && a.GetLiteral()->Value + b.GetLiteral()->Value == 100.0;
     }
 
-    KRYS_NODISCARD Maybe<PercentageRaw<>>
+    KRYS_NODISCARD Maybe<PercentageLiteral<>>
       SubtractFrom100Percent(const specified::ColorMix::Component::PercentageType &percentage) noexcept
     {
-      return percentage.IsRaw() ? std::make_optional(PercentageRaw<> {100.0 - percentage.GetRaw()->Value})
-                                : null;
+      return percentage.IsLiteral()
+               ? std::make_optional(PercentageLiteral<> {100.0 - percentage.GetLiteral()->Value})
+               : null;
     }
 
     void SerialiseColorMixPercentage1(StringBuilder &builder, const specified::ColorMix &value) noexcept

@@ -30,23 +30,23 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE("PrimitiveNumeric(raw values)", "[CSS][Primitives][PrimitiveNumeric]")
+  TEST_CASE("PrimitiveNumeric(literal values)", "[CSS][Primitives][PrimitiveNumeric]")
   {
     css::specified::Length<> length {10_css_px};
-    CHECK(length.IsRaw());
+    CHECK(length.IsLiteral());
     CHECK_FALSE(length.IsCalc());
     CHECK_FALSE(length.IsEmpty());
     CHECK(length == 10_css_px);
     CHECK_FALSE(length == 10_css_em);
-    CHECK(length == LengthRaw<> {LengthUnit::Px, 10.0});
-    REQUIRE(length.GetRaw());
-    CHECK(length.GetRaw()->Unit == LengthUnit::Px);
-    CHECK(length.GetRaw()->Value == 10.0);
+    CHECK(length == LengthLiteral<> {LengthUnit::Px, 10.0});
+    REQUIRE(length.GetLiteral());
+    CHECK(length.GetLiteral()->Unit == LengthUnit::Px);
+    CHECK(length.GetLiteral()->Value == 10.0);
     CHECK_FALSE(length.GetCalc());
-    CHECK(length.HoldsAlternative<LengthRaw<>>());
+    CHECK(length.HoldsAlternative<LengthLiteral<>>());
     CHECK_FALSE(length.HoldsAlternative<css::specified::Length<>::Calc>());
 
-    CHECK(length.SwitchOn([](const LengthRaw<> &raw) { return raw.Value; },
+    CHECK(length.SwitchOn([](const LengthLiteral<> &literal) { return literal.Value; },
                           [](const css::specified::Length<>::Calc &) { return -1.0; })
           == 10.0);
 
@@ -68,11 +68,11 @@ namespace krys::web::css::tests
   {
     css::specified::LengthPercentage<> percentage {50_css_percentage};
     CHECK(percentage == 50_css_percentage);
-    CHECK(percentage == PercentageRaw<> {50.0});
+    CHECK(percentage == PercentageLiteral<> {50.0});
 
     css::specified::LengthPercentage<> length {4_css_px};
     CHECK(length == 4_css_px);
-    CHECK(length == LengthRaw<> {LengthUnit::Px, 4.0});
+    CHECK(length == LengthLiteral<> {LengthUnit::Px, 4.0});
     CHECK_FALSE(length == percentage);
 
     css::specified::AnglePercentage<> angle {90_css_deg};
@@ -93,9 +93,9 @@ namespace krys::web::css::tests
                                     .RequiresConversionData = true})}};
       css::specified::Length<> sharing {css::specified::Length<>::Calc {*value}};
       CHECK(sharing.IsCalc());
-      CHECK_FALSE(sharing.IsRaw());
+      CHECK_FALSE(sharing.IsLiteral());
       CHECK_FALSE(sharing.IsKnownZero());
-      CHECK_FALSE(sharing.GetRaw());
+      CHECK_FALSE(sharing.GetLiteral());
       REQUIRE(sharing.GetCalc());
       CHECK(value->GetRefCount() == 2u);
 
@@ -131,7 +131,7 @@ namespace krys::web::css::tests
     CHECK(SerialiseForTest(css::specified::Length<> {10_css_px}) == u8"10px");
     CHECK(SerialiseForTest(css::specified::Number<> {2.5}) == u8"2.5");
     CHECK(SerialiseForTest(css::specified::LengthPercentage<> {50_css_percentage}) == u8"50%");
-    CHECK(SerialiseForTest(AngleRaw<> {AngleUnit::Turn, 0.5}) == u8"0.5turn");
+    CHECK(SerialiseForTest(AngleLiteral<> {AngleUnit::Turn, 0.5}) == u8"0.5turn");
     CHECK(SerialiseForTest(SerialisableNumber {Limits<double>::infinity(), u8"px"}) == u8"infinity * 1px");
     CHECK(SerialiseForTest(css::specified::Length<> {css::specified::Length<>::Calc {CreateEmLengthCalc()}})
           == u8"calc(5em)");
@@ -145,16 +145,16 @@ namespace krys::web::css::tests
     auto em = CollectComputedStyleDependencies(css::specified::Length<> {1_css_em});
     CHECK(em.Properties == List<PropertyId> {PropertyId::FontSize});
 
-    auto rlh = CollectComputedStyleDependencies(LengthRaw<> {LengthUnit::Rlh, 1.0});
+    auto rlh = CollectComputedStyleDependencies(LengthLiteral<> {LengthUnit::Rlh, 1.0});
     CHECK(rlh.RootProperties == List<PropertyId> {PropertyId::FontSize, PropertyId::LineHeight});
 
     ComputedStyleDependencies dependencies;
-    CollectComputedStyleDependencies(dependencies, LengthRaw<> {LengthUnit::Lh, 1.0});
-    CollectComputedStyleDependencies(dependencies, LengthRaw<> {LengthUnit::Em, 1.0});
+    CollectComputedStyleDependencies(dependencies, LengthLiteral<> {LengthUnit::Lh, 1.0});
+    CollectComputedStyleDependencies(dependencies, LengthLiteral<> {LengthUnit::Em, 1.0});
     CHECK(dependencies.Properties == List<PropertyId> {PropertyId::FontSize, PropertyId::LineHeight});
 
-    CHECK(CollectComputedStyleDependencies(LengthRaw<> {LengthUnit::Cqw, 1.0}).ContainerDimensions);
-    CHECK(CollectComputedStyleDependencies(LengthRaw<> {LengthUnit::Svh, 1.0}).ViewportDimensions);
+    CHECK(CollectComputedStyleDependencies(LengthLiteral<> {LengthUnit::Cqw, 1.0}).ContainerDimensions);
+    CHECK(CollectComputedStyleDependencies(LengthLiteral<> {LengthUnit::Svh, 1.0}).ViewportDimensions);
     CHECK(CollectComputedStyleDependencies(css::specified::LengthPercentage<> {1_css_em}).Properties
           == List<PropertyId> {PropertyId::FontSize});
 
@@ -165,30 +165,29 @@ namespace krys::web::css::tests
 
   TEST_CASE("PrimitiveNumeric(canonicalisation)", "[CSS][Primitives][PrimitiveNumeric]")
   {
-    CHECK(Canonicalize(AngleRaw<> {AngleUnit::Turn, 0.5}) == 180.0);
-    CHECK(Canonicalize(TimeRaw<> {TimeUnit::Ms, 1500.0}) == 1.5);
-    CHECK(Canonicalize(FrequencyRaw<> {FrequencyUnit::Khz, 2.0}) == 2000.0);
-    CHECK(Canonicalize(ResolutionRaw<> {ResolutionUnit::X, 2.0}) == 2.0);
-    CHECK(Canonicalize(ResolutionRaw<> {ResolutionUnit::Dppx, 3.0}) == 3.0);
-    CHECK(Canonicalize(ResolutionRaw<> {ResolutionUnit::Dpi, 96.0}) == 1.0);
+    CHECK(Canonicalize(AngleLiteral<> {AngleUnit::Turn, 0.5}) == 180.0);
+    CHECK(Canonicalize(TimeLiteral<> {TimeUnit::Ms, 1500.0}) == 1.5);
+    CHECK(Canonicalize(FrequencyLiteral<> {FrequencyUnit::Khz, 2.0}) == 2000.0);
+    CHECK(Canonicalize(ResolutionLiteral<> {ResolutionUnit::X, 2.0}) == 2.0);
+    CHECK(Canonicalize(ResolutionLiteral<> {ResolutionUnit::Dppx, 3.0}) == 3.0);
+    CHECK(Canonicalize(ResolutionLiteral<> {ResolutionUnit::Dpi, 96.0}) == 1.0);
   }
 
   TEST_CASE("PrimitiveNumeric(symbol replacement)", "[CSS][Primitives][PrimitiveNumeric]")
   {
     SymbolTable symbols {{ValueId::R, UnitType::Number, 128.0}};
 
-    CHECK(ReplaceSymbol(css::specified::Symbol {SymbolRaw {ValueId::R}}, symbols)
-          == css::specified::Number<> {128.0});
+    CHECK(ReplaceSymbol(css::specified::Symbol {ValueId::R}, symbols) == css::specified::Number<> {128.0});
     CHECK(ReplaceSymbol(css::specified::Number<> {1.0}, symbols) == css::specified::Number<> {1.0});
 
     using Component = Variant<css::specified::Number<>, css::specified::Symbol>;
-    auto replaced = ReplaceSymbol(Component {css::specified::Symbol {SymbolRaw {ValueId::R}}}, symbols);
+    auto replaced = ReplaceSymbol(Component {css::specified::Symbol {ValueId::R}}, symbols);
     CHECK(replaced == css::specified::Number<> {128.0});
   }
 
   TEST_CASE("PrimitiveNumeric(calc evaluation)", "[CSS][Primitives][PrimitiveNumeric]")
   {
-    // calc(1in + 4px) doesn't need conversion data, so it evaluates to a raw value in the canonical unit.
+    // calc(1in + 4px) doesn't need conversion data, so it evaluates to a literal in the canonical unit.
     auto absolute = css::specified::Length<>::Calc {css::specified::calc::Value::Create(
       Category::Length, All,
       css::specified::calc::Tree {
@@ -199,10 +198,11 @@ namespace krys::web::css::tests
         .Type = css::specified::calc::Type::CreateLength(),
         .Stage = css::specified::calc::Stage::Specified})};
     CHECK(absolute.Evaluate(Category::Length, NoConversionDataRequiredTag {}) == 100.0);
-    CHECK(EvaluateCalc(absolute, NoConversionDataRequiredTag {}, {}) == LengthRaw<> {LengthUnit::Px, 100.0});
+    CHECK(EvaluateCalc(absolute, NoConversionDataRequiredTag {}, {})
+          == LengthLiteral<> {LengthUnit::Px, 100.0});
 
     auto evaluated = EvaluateCalcIfNoConversionDataRequired(css::specified::Length<> {absolute}, {});
-    CHECK(evaluated == css::specified::Length<> {LengthRaw<> {LengthUnit::Px, 100.0}});
+    CHECK(evaluated == css::specified::Length<> {LengthLiteral<> {LengthUnit::Px, 100.0}});
 
     // calc(5em) needs conversion data, so it stays a calc.
     auto em = css::specified::Length<> {css::specified::Length<>::Calc {CreateEmLengthCalc()}};
@@ -236,7 +236,7 @@ namespace krys::web::css::tests
     CHECK(length.HoldsAlternative<css::specified::Length<>>());
     CHECK(length == 2_css_px);
     CHECK(SerialiseForTest(length) == u8"2px");
-    CHECK(length.SwitchOn([](const css::specified::Length<> &number) { return number.GetRaw()->Value; },
+    CHECK(length.SwitchOn([](const css::specified::Length<> &number) { return number.GetLiteral()->Value; },
                           [](keywords::Auto) { return -1.0; })
           == 2.0);
 
@@ -270,8 +270,8 @@ namespace krys::web::css::tests
 
   TEST_CASE("NumberOrPercentage", "[CSS][Primitives][PrimitiveNumeric]")
   {
-    css::specified::NumberOrPercentage<> number {NumberRaw<> {0.5}};
-    css::specified::NumberOrPercentage<> percentage {PercentageRaw<> {50.0}};
+    css::specified::NumberOrPercentage<> number {NumberLiteral<> {0.5}};
+    css::specified::NumberOrPercentage<> percentage {PercentageLiteral<> {50.0}};
     CHECK(number.SwitchOn([](const css::specified::Number<> &) { return 1; },
                           [](const css::specified::Percentage<> &) { return 2; })
           == 1);

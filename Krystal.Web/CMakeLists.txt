@@ -1218,8 +1218,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Interpolation/InterpolationFunctions.hpp
   include/Krystal.Web/Css/Values/Interpolation/InterpolationWrapperBase.hpp
   include/Krystal.Web/Css/Values/Interpolation/InterpolationWrappers.hpp
-  include/Krystal.Web/Css/Values/NumberRaw.hpp
   include/Krystal.Web/Css/Values/NumericCategory.hpp
+  include/Krystal.Web/Css/Values/NumericLiteral.hpp
   include/Krystal.Web/Css/Values/Parsing/AnyOrder.hpp
   include/Krystal.Web/Css/Values/Parsing/Attr.hpp
   include/Krystal.Web/Css/Values/Parsing/Ident.hpp

@@ -36,11 +36,11 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-text-3/#propdef-text-indent
   struct TextIndent
   {
-    TextIndent(css::ValueLiteral<css::LengthUnit::Px> literal) noexcept : Length {literal}
+    TextIndent(css::UnitConstant<css::LengthUnit::Px> constant) noexcept : Length {constant}
     {
     }
 
-    TextIndent(css::ValueLiteral<css::PercentageUnit::Percentage> literal) noexcept : Length {literal}
+    TextIndent(css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept : Length {constant}
     {
     }
 

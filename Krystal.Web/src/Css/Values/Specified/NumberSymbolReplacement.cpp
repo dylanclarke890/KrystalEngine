@@ -37,6 +37,6 @@ namespace krys::web::css
 
     // We should only get here if the symbol was previously looked up in the symbol table.
     krys_assert(result);
-    return NumberRaw<> {result->Value};
+    return NumberLiteral<> {result->Value};
   }
 }

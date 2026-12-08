@@ -68,11 +68,11 @@ namespace krys::web::css
   // with the fast_float library (or whatever is currently being used to parse the number) to
   // extract the correct modulo 360deg value.
 
-  /// @brief Whether @p raw is finite and in its range.
-  template <NumericRaw T>
-  KRYS_NODISCARD bool IsInRange(const T &raw) noexcept
+  /// @brief Whether @p literal is finite and in its range.
+  template <IsNumericLiteral T>
+  KRYS_NODISCARD bool IsInRange(const T &literal) noexcept
   {
-    if (std::isinf(raw.Value))
+    if (std::isinf(literal.Value))
     {
       return false;
     }
@@ -81,17 +81,17 @@ namespace krys::web::css
                   && (T::Range.Max == 0 || T::Range.Max == Range::Inf))
     {
       // These are the same in any unit.
-      return raw.Value >= T::Range.Min && raw.Value <= T::Range.Max;
+      return literal.Value >= T::Range.Min && literal.Value <= T::Range.Max;
     }
     else
     {
       static_assert(
-        SingleValueUnitEnum<typename T::UnitType> || requires { Canonicalize(raw); },
+        SingleValueUnitEnum<typename T::UnitType> || requires { Canonicalize(literal); },
         "lengths only support ranges that end at 0 or infinity");
-      auto value = raw.Value;
+      auto value = literal.Value;
       if constexpr (!SingleValueUnitEnum<typename T::UnitType>)
       {
-        value = Canonicalize(raw);
+        value = Canonicalize(literal);
       }
       return value >= T::Range.Min && value <= T::Range.Max;
     }
@@ -115,30 +115,30 @@ namespace krys::web::css
       using type = std::tuple_element_t<0, typename UnitTraits<U>::Composite>;
     };
 
-    /// @brief Consumes the next token as @p raw, clamped if its range says so, unless it's out of range.
-    template <typename TRaw>
-    KRYS_NODISCARD Maybe<TRaw> ConsumeAs(TokenRange &tokens, TRaw raw) noexcept
+    /// @brief Consumes the next token as @p literal, clamped if its range says so, unless it's out of range.
+    template <typename TLiteral>
+    KRYS_NODISCARD Maybe<TLiteral> ConsumeAs(TokenRange &tokens, TLiteral literal) noexcept
     {
-      constexpr auto ClampOptions = TRaw::Range.ClampOptions;
+      constexpr auto ClampOptions = TLiteral::Range.ClampOptions;
       if constexpr (ClampOptions == RangeClampOptions::ClampLower
                     || ClampOptions == RangeClampOptions::ClampBoth)
       {
-        raw.Value = std::max(raw.Value, TRaw::Range.Min);
+        literal.Value = std::max(literal.Value, TLiteral::Range.Min);
       }
       if constexpr (ClampOptions == RangeClampOptions::ClampUpper
                     || ClampOptions == RangeClampOptions::ClampBoth)
       {
-        raw.Value = std::min(raw.Value, TRaw::Range.Max);
+        literal.Value = std::min(literal.Value, TLiteral::Range.Max);
       }
 
-      if (!IsInRange(raw))
+      if (!IsInRange(literal))
       {
         return null;
       }
 
       tokens.Discard();
       tokens.DiscardWhitespace();
-      return raw;
+      return literal;
     }
   }
 
@@ -146,9 +146,9 @@ namespace krys::web::css
   template <specified::Numeric T>
   struct DimensionConsumer
   {
-    KRYS_NODISCARD static Maybe<typename T::Raw> Consume(TokenRange &tokens, PropertyParserState &state,
-                                                         const AllowedSymbols &,
-                                                         PropertyParserOptions options) noexcept
+    KRYS_NODISCARD static Maybe<typename T::Literal> Consume(TokenRange &tokens, PropertyParserState &state,
+                                                             const AllowedSymbols &,
+                                                             PropertyParserOptions options) noexcept
     {
       krys_debug_assert(tokens.Peek().Type() == TokenType::Dimension);
 
@@ -169,21 +169,21 @@ namespace krys::web::css
       {
         return null;
       }
-      return detail_number_definitions::ConsumeAs(tokens, typename T::Raw {*unit, token.NumericValue()});
+      return detail_number_definitions::ConsumeAs(tokens, typename T::Literal {*unit, token.NumericValue()});
     }
   };
 
   template <specified::Numeric T>
   struct PercentageConsumer
   {
-    KRYS_NODISCARD static Maybe<typename T::Raw> Consume(TokenRange &tokens, PropertyParserState &,
-                                                         const AllowedSymbols &,
-                                                         PropertyParserOptions) noexcept
+    KRYS_NODISCARD static Maybe<typename T::Literal> Consume(TokenRange &tokens, PropertyParserState &,
+                                                             const AllowedSymbols &,
+                                                             PropertyParserOptions) noexcept
     {
       krys_debug_assert(tokens.Peek().Type() == TokenType::Percentage);
 
       return detail_number_definitions::ConsumeAs(
-        tokens, typename T::Raw {T::UnitType::Percentage, tokens.Peek().NumericValue()});
+        tokens, typename T::Literal {T::UnitType::Percentage, tokens.Peek().NumericValue()});
     }
   };
 
@@ -191,9 +191,9 @@ namespace krys::web::css
   template <specified::Numeric T>
   struct NumberConsumer
   {
-    KRYS_NODISCARD static Maybe<typename T::Raw> Consume(TokenRange &tokens, PropertyParserState &,
-                                                         const AllowedSymbols &,
-                                                         PropertyParserOptions) noexcept
+    KRYS_NODISCARD static Maybe<typename T::Literal> Consume(TokenRange &tokens, PropertyParserState &,
+                                                             const AllowedSymbols &,
+                                                             PropertyParserOptions) noexcept
     {
       krys_debug_assert(tokens.Peek().Type() == TokenType::Number);
 
@@ -205,7 +205,7 @@ namespace krys::web::css
         }
       }
       return detail_number_definitions::ConsumeAs(
-        tokens, typename T::Raw {T::UnitTraits::Canonical, tokens.Peek().NumericValue()});
+        tokens, typename T::Literal {T::UnitTraits::Canonical, tokens.Peek().NumericValue()});
     }
   };
 
@@ -213,9 +213,9 @@ namespace krys::web::css
   template <specified::Numeric T>
   struct UnitlessConsumer
   {
-    KRYS_NODISCARD static Maybe<typename T::Raw> Consume(TokenRange &tokens, PropertyParserState &state,
-                                                         const AllowedSymbols &,
-                                                         PropertyParserOptions options) noexcept
+    KRYS_NODISCARD static Maybe<typename T::Literal> Consume(TokenRange &tokens, PropertyParserState &state,
+                                                             const AllowedSymbols &,
+                                                             PropertyParserOptions options) noexcept
     {
       krys_debug_assert(tokens.Peek().Type() == TokenType::Number);
 
@@ -224,7 +224,8 @@ namespace krys::web::css
       {
         return null;
       }
-      return detail_number_definitions::ConsumeAs(tokens, typename T::Raw {T::UnitTraits::Canonical, value});
+      return detail_number_definitions::ConsumeAs(tokens,
+                                                  typename T::Literal {T::UnitTraits::Canonical, value});
     }
 
   private:

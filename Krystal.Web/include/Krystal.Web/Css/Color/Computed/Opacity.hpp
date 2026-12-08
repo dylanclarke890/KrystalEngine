@@ -43,11 +43,11 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr Opacity(float literal) noexcept : Value {literal}
+    constexpr Opacity(float value) noexcept : Value {value}
     {
     }
 
-    constexpr Opacity(css::ValueLiteral<css::NumberUnit::Number> literal) noexcept : Value {literal}
+    constexpr Opacity(css::UnitConstant<css::NumberUnit::Number> constant) noexcept : Value {constant}
     {
     }
 

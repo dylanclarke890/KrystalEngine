@@ -66,9 +66,9 @@ namespace krys::web::css::parse_property
         }
         if (const auto *percentage = std::get_if<css::specified::Percentage<>>(&*factor))
         {
-          if (auto raw = percentage->GetRaw())
+          if (auto literal = percentage->GetLiteral())
           {
-            return ScaleFactor {css::specified::Number<>::Raw {raw->Value / 100.0}};
+            return ScaleFactor {css::specified::Number<>::Literal {literal->Value / 100.0}};
           }
         }
         return ScaleFactor {krys::move(*factor)};
@@ -283,8 +283,8 @@ namespace krys::web::css::parse_property
       return null;
     }
     // A zero z is left out, then a zero y, except for 0%, which the specification keeps.
-    auto yRaw = y->GetRaw();
-    bool yIsZero = yRaw && yRaw->Value == 0 && yRaw->Unit != LengthPercentageUnit::Percentage;
+    auto yLiteral = y->GetLiteral();
+    bool yIsZero = yLiteral && yLiteral->Value == 0 && yLiteral->Unit != LengthPercentageUnit::Percentage;
     if (!tokens.IsAtEnd())
     {
       auto z = MetaConsumer<css::specified::Length<>>::Consume(tokens, state);
@@ -449,8 +449,8 @@ namespace krys::web::css::parse_property
         factor,
         [](const css::specified::Number<> &number) -> Maybe<double>
         {
-          auto raw = number.GetRaw();
-          return raw ? Maybe<double> {raw->Value} : null;
+          auto literal = number.GetLiteral();
+          return literal ? Maybe<double> {literal->Value} : null;
         },
         [](const css::specified::Percentage<> &) -> Maybe<double> { return null; });
     };

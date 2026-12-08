@@ -45,8 +45,8 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr BorderImageOutsetValue(css::ValueLiteral<css::LengthUnit::Px> literal) noexcept
-        : _value {Length {literal}}
+    constexpr BorderImageOutsetValue(css::UnitConstant<css::LengthUnit::Px> constant) noexcept
+        : _value {Length {constant}}
     {
     }
 
@@ -54,8 +54,8 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr BorderImageOutsetValue(css::ValueLiteral<css::NumberUnit::Number> literal) noexcept
-        : _value {Number {literal}}
+    constexpr BorderImageOutsetValue(css::UnitConstant<css::NumberUnit::Number> constant) noexcept
+        : _value {Number {constant}}
     {
     }
 
@@ -119,8 +119,8 @@ namespace krys::web::css::computed
     {
     }
 
-    BorderImageOutset(css::ValueLiteral<css::LengthUnit::Px> literal) noexcept
-        : Values {Value::Length {literal}}
+    BorderImageOutset(css::UnitConstant<css::LengthUnit::Px> constant) noexcept
+        : Values {Value::Length {constant}}
     {
     }
 
@@ -128,8 +128,8 @@ namespace krys::web::css::computed
     {
     }
 
-    BorderImageOutset(css::ValueLiteral<css::NumberUnit::Number> literal) noexcept
-        : Values {Value::Number {literal}}
+    BorderImageOutset(css::UnitConstant<css::NumberUnit::Number> constant) noexcept
+        : Values {Value::Number {constant}}
     {
     }
 

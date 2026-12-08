@@ -104,7 +104,7 @@ namespace krys::web
       if (const auto *unitValue = DynamicDowncast<CSSUnitValue>(value))
       {
         auto unit = css::ToUnit<Unit>(unitValue->UnitEnum());
-        return unit ? Maybe<T> {T {typename T::Raw {*unit, unitValue->Value()}}} : null;
+        return unit ? Maybe<T> {T {typename T::Literal {*unit, unitValue->Value()}}} : null;
       }
 
       const auto *mathValue = DynamicDowncast<CSSMathValue>(value);

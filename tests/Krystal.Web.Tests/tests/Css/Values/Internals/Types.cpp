@@ -26,8 +26,8 @@ namespace krys::web::css::tests
     CHECK(SerialiseForTest(CSSOMString {u8"say \"hi\""}) == u8"\"say \\\"hi\\\"\"");
     CHECK(SerialiseForTest(CSSOMStringAtom {u8"atom"}) == u8"\"atom\"");
     CHECK(SerialiseForTest(keywords::Auto {}) == u8"auto");
-    CHECK(SerialiseForTest(css::specified::Symbol {SymbolRaw {ValueId::Pi}}) == u8"pi");
-    CHECK(SerialiseForTest(SymbolRaw {ValueId::E}) == u8"e");
+    CHECK(SerialiseForTest(css::specified::Symbol {ValueId::Pi}) == u8"pi");
+    CHECK(SerialiseForTest(css::specified::Symbol {ValueId::E}) == u8"e");
 
     StringBuilder builder;
     builder.Append(u8"x: ");

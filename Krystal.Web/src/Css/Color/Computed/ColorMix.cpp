@@ -52,7 +52,7 @@ namespace krys::web::css::computed
     void SerialiseColorMixPercentage(StringBuilder &builder,
                                      const ColorMix::Component::PercentageType &percentage) noexcept
     {
-      css::Serialise(builder, css::PercentageRaw<> {percentage.Value});
+      css::Serialise(builder, css::PercentageLiteral<> {percentage.Value});
     }
 
     void SerialisationForColorMixPercentage1(StringBuilder &builder, const ColorMix &value) noexcept

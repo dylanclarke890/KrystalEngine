@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/Values/NumberRaw.hpp"
+﻿#include "Krystal.Web/Css/Values/NumericLiteral.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web/Css/Values/Range.hpp"
 #include "Krystal.Web/Css/Values/Specified/Concepts.hpp"
@@ -34,61 +34,61 @@ namespace krys::web::css::tests
     STATIC_CHECK(ClampToRange<ClosedPercentageRange, uint32>(500.0) == 100u);
   }
 
-  TEST_CASE("NumericRaw(dimensions)", "[CSS][Primitives][NumericRaw]")
+  TEST_CASE("NumericLiteral(dimensions)", "[CSS][Primitives][NumericLiteral]")
   {
     using namespace css::literals;
 
-    constexpr LengthRaw<> length {LengthUnit::Em, 2};
+    constexpr LengthLiteral<> length {LengthUnit::Em, 2};
     STATIC_CHECK(length.Unit == LengthUnit::Em);
     STATIC_CHECK(length.Value == 2.0);
-    STATIC_CHECK(LengthRaw<>::Category == Category::Length);
-    STATIC_CHECK(LengthRaw<>::Range == All);
-    STATIC_CHECK(ResolutionRaw<>::Range == NonNegative);
+    STATIC_CHECK(LengthLiteral<>::Category == Category::Length);
+    STATIC_CHECK(LengthLiteral<>::Range == All);
+    STATIC_CHECK(ResolutionLiteral<>::Range == NonNegative);
 
-    constexpr LengthRaw<> fromLiteral {10_css_px};
-    STATIC_CHECK(fromLiteral == LengthRaw<> {LengthUnit::Px, 10});
-    STATIC_CHECK(fromLiteral == 10_css_px);
-    STATIC_CHECK_FALSE(fromLiteral == 10_css_em);
+    constexpr LengthLiteral<> fromConstant {10_css_px};
+    STATIC_CHECK(fromConstant == LengthLiteral<> {LengthUnit::Px, 10});
+    STATIC_CHECK(fromConstant == 10_css_px);
+    STATIC_CHECK_FALSE(fromConstant == 10_css_em);
 
-    STATIC_CHECK(NumericRaw<LengthRaw<>>);
-    STATIC_CHECK(NumericRaw<AnglePercentageRaw<ClosedUnitRange>>);
-    STATIC_CHECK_FALSE(NumericRaw<double>);
+    STATIC_CHECK(IsNumericLiteral<LengthLiteral<>>);
+    STATIC_CHECK(IsNumericLiteral<AnglePercentageLiteral<ClosedUnitRange>>);
+    STATIC_CHECK_FALSE(IsNumericLiteral<double>);
   }
 
-  TEST_CASE("NumericRaw(composites)", "[CSS][Primitives][NumericRaw]")
+  TEST_CASE("NumericLiteral(composites)", "[CSS][Primitives][NumericLiteral]")
   {
     using namespace css::literals;
 
-    constexpr LengthPercentageRaw<> percentage {PercentageUnit::Percentage, 50};
+    constexpr LengthPercentageLiteral<> percentage {PercentageUnit::Percentage, 50};
     STATIC_CHECK(percentage.Unit == LengthPercentageUnit::Percentage);
     STATIC_CHECK(percentage.Value == 50.0);
 
-    constexpr LengthPercentageRaw<> fromRaw {LengthRaw<> {LengthUnit::Rem, 3}};
-    STATIC_CHECK(fromRaw.Unit == LengthPercentageUnit::Rem);
-    STATIC_CHECK(fromRaw == LengthRaw<> {LengthUnit::Rem, 3});
+    constexpr LengthPercentageLiteral<> fromLiteral {LengthLiteral<> {LengthUnit::Rem, 3}};
+    STATIC_CHECK(fromLiteral.Unit == LengthPercentageUnit::Rem);
+    STATIC_CHECK(fromLiteral == LengthLiteral<> {LengthUnit::Rem, 3});
 
-    constexpr AnglePercentageRaw<> fromNestedLiteral {90_css_deg};
-    STATIC_CHECK(fromNestedLiteral.Unit == AnglePercentageUnit::Deg);
-    STATIC_CHECK(fromNestedLiteral == 90_css_deg);
-    STATIC_CHECK(AnglePercentageRaw<> {25_css_percentage} == 25_css_percentage);
+    constexpr AnglePercentageLiteral<> fromNestedConstant {90_css_deg};
+    STATIC_CHECK(fromNestedConstant.Unit == AnglePercentageUnit::Deg);
+    STATIC_CHECK(fromNestedConstant == 90_css_deg);
+    STATIC_CHECK(AnglePercentageLiteral<> {25_css_percentage} == 25_css_percentage);
 
-    STATIC_CHECK(LengthPercentageRaw<>::Category == Category::LengthPercentage);
+    STATIC_CHECK(LengthPercentageLiteral<>::Category == Category::LengthPercentage);
   }
 
-  TEST_CASE("NumericRaw(single unit)", "[CSS][Primitives][NumericRaw]")
+  TEST_CASE("NumericLiteral(single unit)", "[CSS][Primitives][NumericLiteral]")
   {
     using namespace css::literals;
 
-    constexpr NumberRaw<> number {2.5};
+    constexpr NumberLiteral<> number {2.5};
     STATIC_CHECK(number.Value == 2.5);
-    STATIC_CHECK(NumberRaw<>::Unit == NumberUnit::Number);
+    STATIC_CHECK(NumberLiteral<>::Unit == NumberUnit::Number);
     STATIC_CHECK(number == 2.5_css_number);
 
-    constexpr IntegerRaw<> integer {7};
+    constexpr IntegerLiteral<> integer {7};
     STATIC_CHECK(integer.Value == 7.0);
 
-    STATIC_CHECK(PercentageRaw<> {PercentageUnit::Percentage, 10} == PercentageRaw<> {10});
-    STATIC_CHECK(FlexRaw<> {1_css_fr}.Value == 1.0);
+    STATIC_CHECK(PercentageLiteral<> {PercentageUnit::Percentage, 10} == PercentageLiteral<> {10});
+    STATIC_CHECK(FlexLiteral<> {1_css_fr}.Value == 1.0);
   }
 
   TEST_CASE("PrimitiveKeyword", "[CSS][Primitives][Keyword]")

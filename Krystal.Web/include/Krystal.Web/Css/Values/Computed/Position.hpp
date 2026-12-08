@@ -97,15 +97,14 @@ namespace krys::web::css::computed
     {
     }
 
-    Position(css::ValueLiteral<css::LengthUnit::Px> literalX,
-             css::ValueLiteral<css::LengthUnit::Px> literalY) noexcept
-        : X {literalX}, Y {literalY}
+    Position(css::UnitConstant<css::LengthUnit::Px> x, css::UnitConstant<css::LengthUnit::Px> y) noexcept
+        : X {x}, Y {y}
     {
     }
 
-    Position(css::ValueLiteral<css::PercentageUnit::Percentage> literalX,
-             css::ValueLiteral<css::PercentageUnit::Percentage> literalY) noexcept
-        : X {literalX}, Y {literalY}
+    Position(css::UnitConstant<css::PercentageUnit::Percentage> x,
+             css::UnitConstant<css::PercentageUnit::Percentage> y) noexcept
+        : X {x}, Y {y}
     {
     }
 

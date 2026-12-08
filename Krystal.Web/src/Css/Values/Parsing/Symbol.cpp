@@ -26,14 +26,10 @@
 
 namespace krys::web::css
 {
-  Maybe<SymbolRaw> ValidatedRange(SymbolRaw value, PropertyParserOptions) noexcept
-  {
-    return value;
-  }
-
-  Maybe<SymbolRaw> SymbolKnownTokenTypeIdentConsumer::Consume(TokenRange &tokens, PropertyParserState &,
-                                                              const AllowedSymbols &symbolsAllowed,
-                                                              PropertyParserOptions) noexcept
+  Maybe<css::specified::Symbol>
+    SymbolKnownTokenTypeIdentConsumer::Consume(TokenRange &tokens, PropertyParserState &,
+                                               const AllowedSymbols &symbolsAllowed,
+                                               PropertyParserOptions) noexcept
   {
     krys_debug_assert(tokens.Peek().Type() == TokenType::Ident);
 
@@ -42,7 +38,7 @@ namespace krys::web::css
     {
       tokens.Discard();
       tokens.DiscardWhitespace();
-      return SymbolRaw {symbol};
+      return css::specified::Symbol {symbol};
     }
 
     return null;

@@ -18,7 +18,7 @@ namespace krys::web::css
     template <typename T>
     KRYS_NODISCARD Maybe<ValueNumber> TypedNumber(const T &value) noexcept
     {
-      if constexpr (NumericRaw<T>)
+      if constexpr (IsNumericLiteral<T>)
       {
         return ValueNumber {.Value = static_cast<double>(value.Value), .Unit = ToUnitType(value.Unit)};
       }

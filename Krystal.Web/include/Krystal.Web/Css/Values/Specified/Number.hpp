@@ -33,7 +33,7 @@
 #include "Krystal.Core/TypeTraits.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Css/Values/NumberRaw.hpp"
+#include "Krystal.Web/Css/Values/NumericLiteral.hpp"
 #include "Krystal.Web/Css/Values/Range.hpp"
 #include "Krystal.Web/Css/Values/Specified/Concepts.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericStorage.hpp"
@@ -50,8 +50,8 @@ namespace krys::web::css::specified
   template <typename U, Range R>
   struct PrimitiveNumeric
   {
-    using Raw = PrimitiveNumericRaw<U, R>;
-    using Calc = UnevaluatedCalc<Raw>;
+    using Literal = NumericLiteral<U, R>;
+    using Calc = UnevaluatedCalc<Literal>;
     using UnitType = U;
     using UnitTraits = css::UnitTraits<U>;
 
@@ -63,7 +63,7 @@ namespace krys::web::css::specified
     NumericStorage _storage;
 
   public:
-    PrimitiveNumeric(Raw raw) noexcept : _storage {ToUnderlying(raw.Unit), raw.Value}
+    PrimitiveNumeric(Literal literal) noexcept : _storage {ToUnderlying(literal.Unit), literal.Value}
     {
     }
 
@@ -80,9 +80,9 @@ namespace krys::web::css::specified
     requires(Integral<T> || FloatingPoint<T>)
     PrimitiveNumeric(T value) noexcept
     requires(requires {
-      { Raw(value) };
+      { Literal(value) };
     })
-        : PrimitiveNumeric {Raw {value}}
+        : PrimitiveNumeric {Literal {value}}
     {
     }
 
@@ -90,35 +90,35 @@ namespace krys::web::css::specified
     requires(Integral<T> || FloatingPoint<T>)
     PrimitiveNumeric(UnitEnum auto unit, T value) noexcept
     requires(requires {
-      { Raw(unit, value) };
+      { Literal(unit, value) };
     })
-        : PrimitiveNumeric {Raw {unit, static_cast<double>(value)}}
+        : PrimitiveNumeric {Literal {unit, static_cast<double>(value)}}
     {
     }
 
     template <UnitEnum E, E UnitValue>
-    PrimitiveNumeric(ValueLiteral<UnitValue> value) noexcept
+    PrimitiveNumeric(UnitConstant<UnitValue> value) noexcept
     requires(requires {
-      { Raw(value) };
+      { Literal(value) };
     })
-        : PrimitiveNumeric {Raw {value}}
+        : PrimitiveNumeric {Literal {value}}
     {
     }
 
     KRYS_NODISCARD bool operator==(const PrimitiveNumeric &) const noexcept = default;
 
-    template <NumericRaw T>
-    requires(SameType<T, Raw> || NestedUnitEnumOf<typename T::UnitType, U>)
+    template <IsNumericLiteral T>
+    requires(SameType<T, Literal> || NestedUnitEnumOf<typename T::UnitType, U>)
     KRYS_NODISCARD bool operator==(const T &other) const noexcept
     {
-      return IsRaw() && AsRaw() == other;
+      return IsLiteral() && AsLiteral() == other;
     }
 
     template <UnitEnum E, E UnitValue>
     requires(SameType<E, U> || NestedUnitEnumOf<E, U>)
-    KRYS_NODISCARD bool operator==(const ValueLiteral<UnitValue> &other) const noexcept
+    KRYS_NODISCARD bool operator==(const UnitConstant<UnitValue> &other) const noexcept
     {
-      return IsRaw() && AsRaw() == other;
+      return IsLiteral() && AsLiteral() == other;
     }
 
     KRYS_NODISCARD const NumericStorage &Storage() const noexcept
@@ -126,9 +126,9 @@ namespace krys::web::css::specified
       return _storage;
     }
 
-    KRYS_NODISCARD Maybe<Raw> GetRaw() const noexcept
+    KRYS_NODISCARD Maybe<Literal> GetLiteral() const noexcept
     {
-      return IsRaw() ? Maybe<Raw> {AsRaw()} : null;
+      return IsLiteral() ? Maybe<Literal> {AsLiteral()} : null;
     }
 
     KRYS_NODISCARD Maybe<Calc> GetCalc() const noexcept
@@ -136,10 +136,10 @@ namespace krys::web::css::specified
       return IsCalc() ? Maybe<Calc> {AsCalc()} : null;
     }
 
-    template <OneOf<Raw, Calc> T>
+    template <OneOf<Literal, Calc> T>
     KRYS_NODISCARD bool HoldsAlternative() const noexcept
     {
-      return SameType<T, Calc> ? IsCalc() : IsRaw();
+      return SameType<T, Calc> ? IsCalc() : IsLiteral();
     }
 
     template <typename... F>
@@ -150,20 +150,20 @@ namespace krys::web::css::specified
       {
         return visitor(AsCalc());
       }
-      return visitor(AsRaw());
+      return visitor(AsLiteral());
     }
 
     KRYS_NODISCARD bool IsKnownZero() const noexcept
     {
-      return IsRaw() && _storage.Number() == 0;
+      return IsLiteral() && _storage.Number() == 0;
     }
 
     KRYS_NODISCARD bool IsKnownNotZero() const noexcept
     {
-      return IsRaw() && _storage.Number() != 0;
+      return IsLiteral() && _storage.Number() != 0;
     }
 
-    KRYS_NODISCARD bool IsRaw() const noexcept
+    KRYS_NODISCARD bool IsLiteral() const noexcept
     {
       return !IsCalc() && !IsEmpty();
     }
@@ -179,10 +179,10 @@ namespace krys::web::css::specified
     }
 
   private:
-    KRYS_NODISCARD Raw AsRaw() const noexcept
+    KRYS_NODISCARD Literal AsLiteral() const noexcept
     {
-      krys_debug_assert(IsRaw());
-      return Raw {static_cast<U>(_storage.Tag()), _storage.Number()};
+      krys_debug_assert(IsLiteral());
+      return Literal {static_cast<U>(_storage.Tag()), _storage.Number()};
     }
 
     KRYS_NODISCARD Calc AsCalc() const noexcept

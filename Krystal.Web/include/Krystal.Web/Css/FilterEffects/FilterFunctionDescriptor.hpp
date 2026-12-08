@@ -41,8 +41,8 @@ namespace krys::web::css
     constexpr static bool IsColorFilterFunction = false;
 
     constexpr static bool AllowsValuesGreaterThanOne = false;
-    constexpr static auto DefaultValue = LengthRaw<> {LengthUnit::Px, 0};
-    constexpr static auto InitialLengthValueForInterpolation = LengthRaw<> {LengthUnit::Px, 0};
+    constexpr static auto DefaultValue = LengthLiteral<> {LengthUnit::Px, 0};
+    constexpr static auto InitialLengthValueForInterpolation = LengthLiteral<> {LengthUnit::Px, 0};
 
     constexpr static auto OperationType = krys::FilterFunction::Kind::Blur;
   };
@@ -55,8 +55,8 @@ namespace krys::web::css
     constexpr static bool IsColorFilterFunction = true;
 
     constexpr static bool AllowsValuesGreaterThanOne = true;
-    constexpr static auto DefaultValue = NumberRaw<> {1};
-    constexpr static auto InitialValueForInterpolation = NumberRaw<> {1};
+    constexpr static auto DefaultValue = NumberLiteral<> {1};
+    constexpr static auto InitialValueForInterpolation = NumberLiteral<> {1};
 
     constexpr static auto OperationType = krys::FilterFunction::Kind::Brightness;
   };
@@ -69,8 +69,8 @@ namespace krys::web::css
     constexpr static bool IsColorFilterFunction = true;
 
     constexpr static bool AllowsValuesGreaterThanOne = true;
-    constexpr static auto DefaultValue = NumberRaw<> {1};
-    constexpr static auto InitialValueForInterpolation = NumberRaw<> {1};
+    constexpr static auto DefaultValue = NumberLiteral<> {1};
+    constexpr static auto InitialValueForInterpolation = NumberLiteral<> {1};
 
     constexpr static auto OperationType = krys::FilterFunction::Kind::Contrast;
   };
@@ -83,11 +83,11 @@ namespace krys::web::css
     constexpr static bool IsColorFilterFunction = false;
 
     constexpr static auto DefaultColorValue = css::specified::CurrentColor {};
-    constexpr static auto DefaultStdDeviationValue = LengthRaw<> {LengthUnit::Px, 0};
+    constexpr static auto DefaultStdDeviationValue = LengthLiteral<> {LengthUnit::Px, 0};
 
     // FIXME: Expose predefined colors on Color as static members
     // constexpr static auto InitialColorValueForInterpolation = Color::TransparentBlack;
-    constexpr static auto InitialLengthValueForInterpolation = LengthRaw<> {LengthUnit::Px, 0};
+    constexpr static auto InitialLengthValueForInterpolation = LengthLiteral<> {LengthUnit::Px, 0};
 
     constexpr static auto OperationType = krys::FilterFunction::Kind::DropShadow;
   };
@@ -100,8 +100,8 @@ namespace krys::web::css
     constexpr static bool IsColorFilterFunction = true;
 
     constexpr static bool AllowsValuesGreaterThanOne = false;
-    constexpr static auto DefaultValue = NumberRaw<> {1};
-    constexpr static auto InitialValueForInterpolation = NumberRaw<> {0};
+    constexpr static auto DefaultValue = NumberLiteral<> {1};
+    constexpr static auto InitialValueForInterpolation = NumberLiteral<> {0};
 
     constexpr static auto OperationType = krys::FilterFunction::Kind::Grayscale;
   };
@@ -113,8 +113,8 @@ namespace krys::web::css
     constexpr static bool IsPixelFilterFunction = true;
     constexpr static bool IsColorFilterFunction = true;
 
-    constexpr static auto DefaultValue = AngleRaw<> {AngleUnit::Deg, 0};
-    constexpr static auto InitialValueForInterpolation = AngleRaw<> {AngleUnit::Deg, 0};
+    constexpr static auto DefaultValue = AngleLiteral<> {AngleUnit::Deg, 0};
+    constexpr static auto InitialValueForInterpolation = AngleLiteral<> {AngleUnit::Deg, 0};
 
     constexpr static auto OperationType = krys::FilterFunction::Kind::HueRotate;
   };
@@ -127,8 +127,8 @@ namespace krys::web::css
     constexpr static bool IsColorFilterFunction = true;
 
     constexpr static bool AllowsValuesGreaterThanOne = false;
-    constexpr static auto DefaultValue = NumberRaw<> {1};
-    constexpr static auto InitialValueForInterpolation = NumberRaw<> {0};
+    constexpr static auto DefaultValue = NumberLiteral<> {1};
+    constexpr static auto InitialValueForInterpolation = NumberLiteral<> {0};
 
     constexpr static auto OperationType = krys::FilterFunction::Kind::Invert;
   };
@@ -141,8 +141,8 @@ namespace krys::web::css
     constexpr static bool IsColorFilterFunction = true;
 
     constexpr static bool AllowsValuesGreaterThanOne = false;
-    constexpr static auto DefaultValue = NumberRaw<> {1};
-    constexpr static auto InitialValueForInterpolation = NumberRaw<> {1};
+    constexpr static auto DefaultValue = NumberLiteral<> {1};
+    constexpr static auto InitialValueForInterpolation = NumberLiteral<> {1};
 
     constexpr static auto OperationType = krys::FilterFunction::Kind::Opacity;
   };
@@ -155,8 +155,8 @@ namespace krys::web::css
     constexpr static bool IsColorFilterFunction = true;
 
     constexpr static bool AllowsValuesGreaterThanOne = true;
-    constexpr static auto DefaultValue = NumberRaw<> {1};
-    constexpr static auto InitialValueForInterpolation = NumberRaw<> {1};
+    constexpr static auto DefaultValue = NumberLiteral<> {1};
+    constexpr static auto InitialValueForInterpolation = NumberLiteral<> {1};
 
     constexpr static auto OperationType = krys::FilterFunction::Kind::Saturate;
   };
@@ -169,8 +169,8 @@ namespace krys::web::css
     constexpr static bool IsColorFilterFunction = true;
 
     constexpr static bool AllowsValuesGreaterThanOne = false;
-    constexpr static auto DefaultValue = NumberRaw<> {1};
-    constexpr static auto InitialValueForInterpolation = NumberRaw<> {0};
+    constexpr static auto DefaultValue = NumberLiteral<> {1};
+    constexpr static auto InitialValueForInterpolation = NumberLiteral<> {0};
 
     constexpr static auto OperationType = krys::FilterFunction::Kind::Sepia;
   };

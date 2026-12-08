@@ -45,8 +45,8 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr MaskBorderOutsetValue(css::ValueLiteral<css::LengthUnit::Px> literal) noexcept
-        : _value {Length {literal}}
+    constexpr MaskBorderOutsetValue(css::UnitConstant<css::LengthUnit::Px> constant) noexcept
+        : _value {Length {constant}}
     {
     }
 
@@ -54,8 +54,8 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr MaskBorderOutsetValue(css::ValueLiteral<css::NumberUnit::Number> literal) noexcept
-        : _value {Number {literal}}
+    constexpr MaskBorderOutsetValue(css::UnitConstant<css::NumberUnit::Number> constant) noexcept
+        : _value {Number {constant}}
     {
     }
 
@@ -119,8 +119,8 @@ namespace krys::web::css::computed
     {
     }
 
-    MaskBorderOutset(css::ValueLiteral<css::LengthUnit::Px> literal) noexcept
-        : Values {Value::Length {literal}}
+    MaskBorderOutset(css::UnitConstant<css::LengthUnit::Px> constant) noexcept
+        : Values {Value::Length {constant}}
     {
     }
 
@@ -128,8 +128,8 @@ namespace krys::web::css::computed
     {
     }
 
-    MaskBorderOutset(css::ValueLiteral<css::NumberUnit::Number> literal) noexcept
-        : Values {Value::Number {literal}}
+    MaskBorderOutset(css::UnitConstant<css::NumberUnit::Number> constant) noexcept
+        : Values {Value::Number {constant}}
     {
     }
 
