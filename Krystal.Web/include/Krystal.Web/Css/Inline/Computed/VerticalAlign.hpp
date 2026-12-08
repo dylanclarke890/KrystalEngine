@@ -25,14 +25,11 @@
 #pragma once
 
 #include "Krystal.Web/Css/Inline/Specified/VerticalAlign.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 
 namespace krys::web::css::computed
 {
-  struct VerticalAlignLength : css::computed::LengthWrapperBase<css::computed::LengthPercentage<>>
-  {
-    using Base::Base;
-  };
+  using VerticalAlignLength = css::computed::LengthPercentage<>;
 
   // <'vertical-align'> = baseline | sub | super | top | text-top | middle | bottom | text-bottom |
   // -webkit-baseline-middle | <length-percentage>
@@ -190,5 +187,4 @@ namespace krys::web::css
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::VerticalAlignLength)
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::VerticalAlign)

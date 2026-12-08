@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Animation/Timelines/TimelineRangeValue.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRangeName.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -47,9 +47,14 @@ namespace krys::web::css::computed
     End,
   };
 
-  struct SingleAnimationRangeLength : css::computed::LengthWrapperBase<css::computed::LengthPercentage<>>
+  struct SingleAnimationRangeLength : css::computed::LengthPercentage<>
   {
+    using Base = css::computed::LengthPercentage<>;
     using Base::Base;
+
+    SingleAnimationRangeLength(const Base &value) noexcept : Base {value}
+    {
+    }
 
     KRYS_NODISCARD static SingleAnimationRangeLength DefaultValue(SingleAnimationRangeType) noexcept;
 

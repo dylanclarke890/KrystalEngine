@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 
 namespace krys::web::css::specified
 {
@@ -36,8 +36,7 @@ namespace krys::web::css::specified
 namespace krys::web::css::computed
 {
   struct BackgroundSizeLength
-      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::NonNegative>,
-                                         css::keywords::Auto>
+      : css::computed::LengthPercentageOrKeyword<css::NonNegative, css::keywords::Auto>
   {
     using Base::Base;
 

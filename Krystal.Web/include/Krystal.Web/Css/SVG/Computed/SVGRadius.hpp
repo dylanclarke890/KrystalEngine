@@ -24,17 +24,12 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 #include "Krystal.Web/Css/Values/Specified/PrimitiveLengthPercentage.hpp"
 
 namespace krys::web::css::computed
 {
   // <'r'> = <length-percentage [0,∞]>
   // https://svgwg.org/svg2-draft/geometry.html#R
-  struct SVGRadius : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::NonNegative>>
-  {
-    using Base::Base;
-  };
+  using SVGRadius = css::computed::LengthPercentage<css::NonNegative>;
 }
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SVGRadius)

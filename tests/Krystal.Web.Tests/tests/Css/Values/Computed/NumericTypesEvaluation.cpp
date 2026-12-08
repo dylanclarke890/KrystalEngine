@@ -151,7 +151,7 @@ namespace krys::web::style::tests
     CHECK(css::RequiresInterpolationForAccumulativeIteration(length0, percentage40));
 
     // Zero to zero of a different kind.
-    CHECK(css::Blend(percentage0, length0, half) == css::computed::LengthPercentage<> {0_css_px});
+    CHECK(css::Blend(percentage0, length0, half) == css::computed::LengthPercentage<> {0_css_percentage});
 
     // From a zero to the other kind blends just the other kind.
     CHECK(css::Blend(length0, percentage40, half)

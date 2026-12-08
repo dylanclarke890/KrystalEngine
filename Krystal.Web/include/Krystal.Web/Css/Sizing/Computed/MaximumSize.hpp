@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Sizing/Specified/MaximumSize.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 
 namespace krys::web::css::computed
 {
@@ -50,10 +50,9 @@ namespace krys::web::css::computed
   //
   // https://drafts.csswg.org/css-sizing-3/#max-size-properties
   // https://drafts.csswg.org/css-sizing-4/#sizing-values (additional values added)
-  struct MaximumSize
-      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<NonNegativeUnzoomed>, keywords::None,
-                                         keywords::MinContent, keywords::MaxContent, keywords::FitContent,
-                                         keywords::Stretch>
+  struct MaximumSize : css::computed::LengthPercentageOrKeyword<NonNegativeUnzoomed, keywords::None,
+                                                                keywords::MinContent, keywords::MaxContent,
+                                                                keywords::FitContent, keywords::Stretch>
   {
     using Base::Base;
 

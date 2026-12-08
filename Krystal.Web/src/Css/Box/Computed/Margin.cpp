@@ -28,8 +28,8 @@
 
 #include "Krystal.Web/Css/Box/Specified/MarginEdge.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 
@@ -61,7 +61,7 @@ namespace krys::web::css
                                                                     const style::BuilderState &state) noexcept
   {
     using computed::MarginEdge;
-    using SpecifiedNumeric = MarginEdge::Specified::CSS;
+    using SpecifiedNumeric = MarginEdge::LengthPercentage::CSS;
     return krys::SwitchOn(
       value,
       [&](const SpecifiedNumeric &numeric) -> MarginEdge

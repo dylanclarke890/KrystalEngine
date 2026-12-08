@@ -25,14 +25,11 @@
 #pragma once
 
 #include "Krystal.Web/Css/Inline/Specified/BaselineShift.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 
 namespace krys::web::css::computed
 {
-  struct SVGBaselineShiftLength : css::computed::LengthWrapperBase<css::computed::LengthPercentage<>>
-  {
-    using Base::Base;
-  };
+  using SVGBaselineShiftLength = css::computed::LengthPercentage<>;
 
   // <'baseline-shift'> = <length-percentage> | sub | super | top | center | bottom
   // https://drafts.csswg.org/css-inline-3/#propdef-baseline-shift
@@ -117,5 +114,4 @@ namespace krys::web::css
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SVGBaselineShiftLength)
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SVGBaselineShift)

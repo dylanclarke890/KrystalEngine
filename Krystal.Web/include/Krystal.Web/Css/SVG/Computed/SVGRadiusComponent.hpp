@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 #include "Krystal.Web/Css/Values/Specified/PrimitiveLengthPercentage.hpp"
 
 namespace krys::web::css::computed
@@ -32,9 +32,7 @@ namespace krys::web::css::computed
   // <'rx'/'ry'> = <length-percentage [0,∞]> | auto
   // https://svgwg.org/svg2-draft/geometry.html#RX
   // https://svgwg.org/svg2-draft/geometry.html#RY
-  struct SVGRadiusComponent
-      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::NonNegative>,
-                                         css::keywords::Auto>
+  struct SVGRadiusComponent : css::computed::LengthPercentageOrKeyword<css::NonNegative, css::keywords::Auto>
   {
     using Base::Base;
 

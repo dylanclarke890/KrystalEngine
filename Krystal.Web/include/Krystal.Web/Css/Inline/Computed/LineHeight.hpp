@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Inline/Specified/LineHeight.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 
 namespace krys::web::css::computed
 {
@@ -33,8 +33,7 @@ namespace krys::web::css::computed
   // NOTE: <number [0,∞]> gets converted to <length-percentage [0,∞]>.
   // https://drafts.csswg.org/css-inline/#propdef-line-height
   struct LineHeight
-      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::NonNegativeUnzoomed>,
-                                         css::keywords::Normal>
+      : css::computed::LengthPercentageOrKeyword<css::NonNegativeUnzoomed, css::keywords::Normal>
   {
     using Base::Base;
 

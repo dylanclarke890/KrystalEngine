@@ -63,11 +63,7 @@ namespace krys::web::css::computed
     }
   }
 
-  struct GridTrackFitContentLength
-      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::NonNegative>>
-  {
-    using Base::Base;
-  };
+  using GridTrackFitContentLength = css::computed::LengthPercentage<css::NonNegative>;
 
   using GridTrackFitContent = css::FunctionNotation<css::ValueId::FitContent, GridTrackFitContentLength>;
 
@@ -364,5 +360,4 @@ namespace krys::web::css
 }
 
 KRYS_DEFINE_COMMA_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::GridTrackMinMaxParameters, 2)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::GridTrackFitContentLength)
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::GridTrackSize)

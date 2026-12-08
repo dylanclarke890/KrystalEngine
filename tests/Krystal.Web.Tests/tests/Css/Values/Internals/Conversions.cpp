@@ -2,8 +2,8 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Sizing/Computed/PreferredSize.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperConversionWithoutElement.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversionWithoutElement.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Computed/Ratio.hpp"
@@ -13,9 +13,8 @@
 
 namespace krys::web::style::tests
 {
-  struct ConversionTestSize
-      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::NonNegative>,
-                                         css::keywords::Auto, css::keywords::MinContent>
+  struct ConversionTestSize : css::computed::LengthPercentageOrKeyword<css::NonNegative, css::keywords::Auto,
+                                                                       css::keywords::MinContent>
   {
     using Base::Base;
   };

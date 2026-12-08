@@ -36,7 +36,7 @@ namespace krys::web::css
 {
   // MARK: Interpolation of base numeric types
   // https://drafts.csswg.org/css-values/#combining-values
-  template <computed::Numeric StyleType>
+  template <computed::NonCompositeNumeric StyleType>
   struct Blending<StyleType>
   {
     KRYS_NODISCARD StyleType Blend(const StyleType &from, const StyleType &to,
@@ -78,23 +78,23 @@ namespace krys::web::css
 
   // MARK: Interpolation of mixed numeric types
   // https://drafts.csswg.org/css-values/#combine-mixed
-  template <auto R, typename V>
-  struct Blending<computed::LengthPercentage<R, V>>
+  template <computed::LengthPercentageNumeric T>
+  struct Blending<T>
   {
-    using StyleType = computed::LengthPercentage<R, V>;
-    using Length = typename StyleType::Dimension;
-    using Percentage = typename StyleType::Percentage;
-    using Calc = typename StyleType::Calc;
+    using Length = typename T::Dimension;
+    using Percentage = typename T::Percentage;
+    using Calc = typename T::Calc;
 
-    KRYS_NODISCARD bool RequiresInterpolationForAccumulativeIteration(const StyleType &from,
-                                                                      const StyleType &to) noexcept
+    /// @brief The deepest calculation that's blended, so that an animation that's often restarted can't build
+    /// one too deep to recurse through.
+    constexpr static size_t MaximumTreeDepth = 128uz;
+
+    KRYS_NODISCARD bool RequiresInterpolationForAccumulativeIteration(const T &from, const T &to) noexcept
     {
-      return krys::HoldsAlternative<Calc>(from) || krys::HoldsAlternative<Calc>(to)
-             || from.index() != to.index();
+      return !from.HasSameType(to) || from.IsCalculated();
     }
 
-    KRYS_NODISCARD StyleType Blend(const StyleType &from, const StyleType &to,
-                                   const BlendingContext &context) noexcept
+    KRYS_NODISCARD T Blend(const T &from, const T &to, const BlendingContext &context) noexcept
     {
       // Interpolation of dimension-percentage value combinations (e.g. <length-percentage>,
       // <frequency-percentage>, <angle-percentage>, <time-percentage> or equivalent notations) is defined as:
@@ -105,66 +105,63 @@ namespace krys::web::css
       //    dimension type and a percentage (each possibly zero) and interpolating each component
       //    individually (as a <length>/<frequency>/<angle>/<time> and as a <percentage>, respectively)
 
-      if (krys::HoldsAlternative<Calc>(from) || krys::HoldsAlternative<Calc>(to)
-          || (from.index() != to.index()))
+      if (from.HasSameType(to) && !from.IsCalculated())
       {
-        if (context.CompositeOperation != CompositeOperation::Replace)
-        {
-          return Calc {computed::calc::Add(style::CopyCalculation(from), style::CopyCalculation(to))};
-        }
-
-        bool fromIsZero = from.IsKnownZero();
-        bool toIsZero = to.IsKnownZero();
-
-        // 0% to 0px -> calc(0px + 0%) to calc(0px + 0%) -> 0px
-        // 0px to 0% -> calc(0px + 0%) to calc(0px + 0%) -> 0px
-        if (fromIsZero && toIsZero)
-        {
-          return 0_css_px;
-        }
-
-        if (!krys::HoldsAlternative<Calc>(to) && !krys::HoldsAlternative<Percentage>(from)
-            && (context.Progress == 1 || fromIsZero))
-        {
-          if (krys::HoldsAlternative<Length>(to))
-          {
-            return css::Blend(Length(0_css_px), get<Length>(to), context);
-          }
-
-          return css::Blend(Percentage(0_css_percentage), get<Percentage>(to), context);
-        }
-
-        if (!krys::HoldsAlternative<Calc>(from) && !krys::HoldsAlternative<Percentage>(to)
-            && (!context.Progress || toIsZero))
-        {
-          if (krys::HoldsAlternative<Length>(from))
-          {
-            return css::Blend(get<Length>(from), Length(0_css_px), context);
-          }
-
-          return css::Blend(get<Percentage>(from), Percentage(0_css_percentage), context);
-        }
-
-        return Calc {computed::calc::BlendChildren(style::CopyCalculation(from), style::CopyCalculation(to),
-                                                   context.Progress)};
+        return BlendSameType(from, to, context);
       }
 
-      if (!context.Progress && context.IsReplace())
+      if (context.CompositeOperation != CompositeOperation::Replace)
       {
-        return from;
+        return Calc {computed::calc::Add(style::CopyCalculation(from), style::CopyCalculation(to))};
       }
 
-      if (context.Progress == 1 && context.IsReplace())
+      if (!to.IsCalculated() && !from.IsPercent() && (context.Progress == 1 || IsZeroLength(from)))
       {
-        return to;
+        return BlendSameType(ZeroLike(to), to, context);
       }
 
-      if (krys::HoldsAlternative<Length>(to))
+      if (!from.IsCalculated() && !to.IsPercent() && (!context.Progress || IsZeroLength(to)))
       {
-        return css::Blend(get<Length>(from), get<Length>(to), context);
+        return BlendSameType(from, ZeroLike(from), context);
       }
 
-      return css::Blend(get<Percentage>(from), get<Percentage>(to), context);
+      if (IsTooDeep(from) || IsTooDeep(to))
+      {
+        return Calc {style::CopyCalculation(to)};
+      }
+
+      return Calc {computed::calc::BlendChildren(style::CopyCalculation(from), style::CopyCalculation(to),
+                                                 context.Progress)};
+    }
+
+  private:
+    KRYS_NODISCARD static T BlendSameType(const T &from, const T &to, const BlendingContext &context) noexcept
+    {
+      if (auto length = to.TryFixed())
+      {
+        return css::Blend(*from.TryFixed(), *length, context);
+      }
+
+      return css::Blend(*from.TryPercentage(), *to.TryPercentage(), context);
+    }
+
+    KRYS_NODISCARD static T ZeroLike(const T &value) noexcept
+    {
+      return value.IsFixed() ? T {Length {0_css_px}} : T {Percentage {0_css_percentage}};
+    }
+
+    KRYS_NODISCARD static bool IsZeroLength(const T &value) noexcept
+    {
+      auto length = value.TryFixed();
+      return length && length->UnresolvedValue() == 0;
+    }
+
+    KRYS_NODISCARD static bool IsTooDeep(const T &value) noexcept
+    {
+      return value.SwitchOn(
+        [](const Calc &calc)
+        { return computed::calc::ComputeDepth(calc.Calculation().GetTree()) > MaximumTreeDepth; },
+        [](const auto &) { return false; });
     }
   };
 

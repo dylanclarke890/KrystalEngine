@@ -362,7 +362,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Computed/Calc/Tree.cpp
   tests/Css/Values/Computed/CoordinatedValueList.cpp
   tests/Css/Values/Computed/LengthResolution.cpp
-  tests/Css/Values/Computed/LengthWrapper.cpp
+  tests/Css/Values/Computed/LengthPercentage.cpp
   tests/Css/Values/Computed/NumericTypesConversions.cpp
   tests/Css/Values/Computed/NumericTypesEvaluation.cpp
   tests/Css/Values/Computed/Position.cpp

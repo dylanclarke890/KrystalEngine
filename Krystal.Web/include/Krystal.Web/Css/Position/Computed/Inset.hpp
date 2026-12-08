@@ -25,14 +25,13 @@
 #pragma once
 
 #include "Krystal.Web/Css/Position/Specified/InsetEdge.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 
 namespace krys::web::css::computed
 {
   // <'top'>/<'right'>/<'bottom'>/<'left'> = auto | <length-percentage>
   // https://drafts.csswg.org/css-position/#insets
-  struct InsetEdge : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::AllUnzoomed>,
-                                                      css::keywords::Auto>
+  struct InsetEdge : css::computed::LengthPercentageOrKeyword<css::AllUnzoomed, css::keywords::Auto>
   {
     using Base::Base;
 

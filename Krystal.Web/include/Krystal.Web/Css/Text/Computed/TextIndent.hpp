@@ -25,16 +25,12 @@
 #pragma once
 
 #include "Krystal.Web/Css/Text/Specified/TextIndent.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
 {
-  struct TextIndentLength
-      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::AllUnzoomed>>
-  {
-    using Base::Base;
-  };
+  using TextIndentLength = css::computed::LengthPercentage<css::AllUnzoomed>;
 
   // <'text-indent'> = <length-percentage> && hanging? && each-line?
   // https://drafts.csswg.org/css-text-3/#propdef-text-indent
@@ -112,5 +108,4 @@ namespace krys::web::css
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TextIndentLength);
 KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::TextIndent, 3);

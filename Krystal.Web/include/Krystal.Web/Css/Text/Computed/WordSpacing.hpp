@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Text/Specified/TextSpacing.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
@@ -33,9 +33,14 @@ namespace krys::web::css::computed
   // <'word-spacing'> = normal | <length-percentage>
   // NOTE: Computed value resolves `normal` to 0px.
   // https://drafts.csswg.org/css-text-4/#propdef-word-spacing
-  struct WordSpacing : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::AllUnzoomed>>
+  struct WordSpacing : css::computed::LengthPercentage<css::AllUnzoomed>
   {
+    using Base = css::computed::LengthPercentage<css::AllUnzoomed>;
     using Base::Base;
+
+    WordSpacing(const Base &value) noexcept : Base {value}
+    {
+    }
 
     WordSpacing(css::keywords::Normal) noexcept : Base {Fixed {0}}
     {

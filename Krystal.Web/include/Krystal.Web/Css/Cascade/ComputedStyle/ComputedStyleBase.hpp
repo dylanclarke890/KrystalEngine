@@ -259,13 +259,11 @@ namespace krys::web
     struct MinimumSize;
     struct NameScope;
     struct OffsetAnchor;
-    struct OffsetDistance;
     struct OffsetPath;
     struct OffsetPosition;
     struct OffsetRotate;
     struct Opacity;
     struct Orphans;
-    struct PaddingEdge;
     struct Perspective;
     struct Position;
     struct PositionAnchor;
@@ -281,13 +279,10 @@ namespace krys::web
     struct RepeatStyle;
     struct Rotate;
     struct SVGBaselineShift;
-    struct SVGCenterCoordinateComponent;
-    struct SVGCoordinateComponent;
     struct SVGMarkerResource;
     struct SVGPaint;
     struct SVGPaintOrder;
     struct SVGPathData;
-    struct SVGRadius;
     struct SVGRadiusComponent;
     struct SVGStrokeDasharray;
     struct SVGStrokeDashoffset;
@@ -300,7 +295,6 @@ namespace krys::web
     struct ScrollTimelines;
     struct ScrollbarColor;
     struct ScrollbarGutter;
-    struct ShapeMargin;
     struct ShapeOutside;
     struct SpeakAs;
     struct StrokeMiterlimit;
@@ -332,6 +326,13 @@ namespace krys::web
     struct WordSpacing;
     struct ZIndex;
     struct Zoom;
+
+    using OffsetDistance = LengthPercentage<>;
+    using PaddingEdge = LengthPercentage<NonNegativeUnzoomed>;
+    using SVGCenterCoordinateComponent = LengthPercentage<>;
+    using SVGCoordinateComponent = LengthPercentage<>;
+    using SVGRadius = LengthPercentage<NonNegative>;
+    using ShapeMargin = LengthPercentage<NonNegative>;
 
     enum class ImageOrientation : bool;
     enum class PositionTryOrder : uint8;

@@ -10,7 +10,7 @@
 #include "Krystal.Web/Css/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Values/Specified/Concepts.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericStorage.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveKeywordList.hpp"
+#include "Krystal.Web/Css/Values/Specified/PrimitiveKeyword.hpp"
 #include "Krystal.Web/Css/Values/Specified/PrimitiveNumeric.hpp"
 #include <utility>
 

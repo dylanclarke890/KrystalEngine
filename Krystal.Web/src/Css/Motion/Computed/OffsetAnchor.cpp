@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Motion/Specified/OffsetAnchor.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
 
 namespace krys::web::css

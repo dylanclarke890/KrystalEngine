@@ -734,7 +734,7 @@ namespace krys::web::style
   }
 
   KRYS_NODISCARD static inline float
-    PositionFromValue(const css::computed::LengthWrapperBaseDerived auto &coordinate,
+    PositionFromValue(const css::computed::LengthPercentageValue auto &coordinate,
                       float widthOrHeight) noexcept
   {
     return Evaluate<float>(coordinate, widthOrHeight, style::ZoomNeeded {});
@@ -746,7 +746,7 @@ namespace krys::web::style
     return krys::SwitchOn(
       coordinate, [&](css::computed::Number<> number) -> float { return static_cast<float>(number.Value); },
       [&](css::computed::Percentage<> percentage) -> float
-      { return static_cast<float>(percentage.Value) / 100.0f * widthOrHeight; });
+      { return Evaluate<float>(percentage, widthOrHeight); });
   }
 
   template <typename Position>

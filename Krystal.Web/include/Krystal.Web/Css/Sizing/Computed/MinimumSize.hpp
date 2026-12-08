@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Sizing/Specified/PreferredSize.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 
 namespace krys::web::css::computed
 {
@@ -52,10 +52,9 @@ namespace krys::web::css::computed
   //
   // https://drafts.csswg.org/css-sizing-3/#min-size-properties
   // https://drafts.csswg.org/css-sizing-4/#sizing-values (additional values added)
-  struct MinimumSize
-      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<NonNegativeUnzoomed>, keywords::Auto,
-                                         keywords::MinContent, keywords::MaxContent, keywords::FitContent,
-                                         keywords::Stretch>
+  struct MinimumSize : css::computed::LengthPercentageOrKeyword<NonNegativeUnzoomed, keywords::Auto,
+                                                                keywords::MinContent, keywords::MaxContent,
+                                                                keywords::FitContent, keywords::Stretch>
   {
     using Base::Base;
 

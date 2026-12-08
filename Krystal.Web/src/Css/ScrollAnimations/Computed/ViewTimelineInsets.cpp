@@ -27,7 +27,7 @@
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 
 namespace krys::web::css::computed
@@ -59,7 +59,7 @@ namespace krys::web::style
       SpecifiedViewTimelineInset(const css::computed::ViewTimelineInsetItem::Length &inset,
                                  const RenderStyle &style) noexcept
     {
-      if (auto lengthPercentage = inset.TrySpecified())
+      if (auto lengthPercentage = inset.TryLengthPercentage())
       {
         return css::ConvertToSpecified(*lengthPercentage, style);
       }

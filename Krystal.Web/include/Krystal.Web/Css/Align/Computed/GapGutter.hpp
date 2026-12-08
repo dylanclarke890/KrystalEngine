@@ -25,14 +25,13 @@
 #pragma once
 
 #include "Krystal.Web/Css/Align/Specified/GapGutter.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 
 namespace krys::web::css::computed
 {
   // <'row-gap/column-gap'> = normal | <length-percentage [0,∞]>
   // https://drafts.csswg.org/css-align/#column-row-gap
-  struct GapGutter
-      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<NonNegative>, keywords::Normal>
+  struct GapGutter : css::computed::LengthPercentageOrKeyword<NonNegative, keywords::Normal>
   {
     using Base::Base;
 

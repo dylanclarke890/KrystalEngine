@@ -35,6 +35,12 @@ namespace krys::web::css::computed::calc
   class Value;
 }
 
+namespace krys::web::style
+{
+  struct ZoomFactor;
+  struct ZoomNeeded;
+}
+
 namespace krys::web::css::computed
 {
   // Non-generic base type to allow code sharing and out-of-line definitions.
@@ -62,6 +68,11 @@ namespace krys::web::css::computed
 
     /// @brief The calculation. It doesn't change once built, so holders share it with `ShareRef`.
     KRYS_NODISCARD css::computed::calc::Value &Calculation() const noexcept;
+
+    /// @brief The result, with percentages of @p percentResolutionLength.
+    KRYS_NODISCARD double Evaluate(double percentResolutionLength, const style::ZoomFactor &) const noexcept;
+
+    KRYS_NODISCARD double Evaluate(double percentResolutionLength, const style::ZoomNeeded &) const noexcept;
 
     KRYS_NODISCARD bool Equal(const UnevaluatedCalcBase &) const noexcept;
   };

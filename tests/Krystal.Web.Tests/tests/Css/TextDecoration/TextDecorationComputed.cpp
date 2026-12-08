@@ -8,7 +8,7 @@
 #include "Krystal.Web/Css/TextDecoration/Computed/TextShadow.hpp"
 #include "Krystal.Web/Css/TextDecoration/Computed/TextUnderlineOffset.hpp"
 #include "Krystal.Web/Css/TextDecoration/Computed/TextUnderlinePosition.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Internals/KeywordConversion.hpp"

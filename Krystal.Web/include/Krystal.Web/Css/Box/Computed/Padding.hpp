@@ -25,21 +25,16 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 #include "Krystal.Web/Css/Values/Specified/PrimitiveLengthPercentage.hpp"
 
 namespace krys::web::css::computed
 {
   // <'padding-*'> = <length-percentage [0,∞]>
   // https://drafts.csswg.org/css-box/#padding-physical
-  struct PaddingEdge : css::computed::LengthWrapperBase<css::computed::LengthPercentage<NonNegativeUnzoomed>>
-  {
-    using Base::Base;
-  };
+  using PaddingEdge = css::computed::LengthPercentage<NonNegativeUnzoomed>;
 
   // <'padding'> = <'padding-top'>{1,4}
   // https://drafts.csswg.org/css-box/#propdef-padding
   using PaddingBox = MinimallySerialisingSpaceSeparatedRectEdges<PaddingEdge>;
 }
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::PaddingEdge)

@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web
@@ -40,7 +40,7 @@ namespace krys::web::css::computed
   // <single-view-timeline-inset-item> = [ [ auto | <length-percentage> ]{1,2} ]
   struct ViewTimelineInsetItem
   {
-    struct Length : css::computed::LengthWrapperBase<css::computed::LengthPercentage<>, css::keywords::Auto>
+    struct Length : css::computed::LengthPercentageOrKeyword<css::All, css::keywords::Auto>
     {
       using Base::Base;
 
@@ -56,7 +56,7 @@ namespace krys::web::css::computed
     {
     }
 
-    ViewTimelineInsetItem(Length length) noexcept : Value {length, krys::move(length)}
+    ViewTimelineInsetItem(const Length &length) noexcept : Value {length, length}
     {
     }
 

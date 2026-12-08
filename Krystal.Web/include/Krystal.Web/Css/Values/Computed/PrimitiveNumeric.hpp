@@ -26,10 +26,10 @@
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Types/CompactVariant.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/Values/Computed/Concepts.hpp"
+#include "Krystal.Web/Css/Values/Computed/DimensionPercentageVariant.hpp"
 #include "Krystal.Web/Css/Values/Computed/PrimitiveNumericForward.hpp"
 #include "Krystal.Web/Css/Values/Computed/UnevaluatedCalc.hpp"
 #include "Krystal.Web/Css/Values/Specified/PrimitiveNumeric.hpp"
@@ -321,6 +321,10 @@ namespace krys::web::css::computed
   // Specialization of `PrimitiveNumeric` for composite dimension-percentage types.
   template <css::CompositeUnitEnum U, css::Range R, typename V>
   struct PrimitiveNumeric<U, R, V>
+      : DimensionPercentageVariant<
+          PrimitiveNumeric<std::tuple_element_t<0, typename css::UnitTraits<U>::Composite>, R, V>,
+          PrimitiveNumeric<PercentageUnit, R, V>, UnevaluatedCalc<css::specified::PrimitiveNumeric<U, R>>,
+          false>
   {
     using CSS = css::specified::PrimitiveNumeric<U, R>;
     using Raw = typename CSS::Raw;
@@ -330,78 +334,21 @@ namespace krys::web::css::computed
     constexpr static auto Range = R;
     constexpr static auto Category = CSS::Category;
 
-    // Composite types only currently support float as the `ResolvedValueType`, allowing unconditional use of
-    // `CompactVariant`.
+    // Only `float` fits in a `CompactVariant`.
     static_assert(SameType<ResolvedValueType, float>);
 
     using Dimension = PrimitiveNumeric<std::tuple_element_t<0, typename UnitTraits::Composite>, R, V>;
     using Percentage = PrimitiveNumeric<PercentageUnit, R, V>;
     using Calc = UnevaluatedCalc<CSS>;
-    using Representation = CompactVariant<Dimension, Percentage, Calc>;
+    using Alternatives = DimensionPercentageVariant<Dimension, Percentage, Calc, false>;
 
-  private:
-    Representation _value;
-
-  public:
-    PrimitiveNumeric(Dimension dimension) noexcept : _value {krys::move(dimension)}
-    {
-    }
-
-    PrimitiveNumeric(Percentage percentage) noexcept : _value {krys::move(percentage)}
-    {
-    }
-
-    PrimitiveNumeric(Calc calc) noexcept : _value {krys::move(calc)}
-    {
-    }
-
-    PrimitiveNumeric(css::ValueLiteral<Dimension::UnitTraits::Canonical> literal) noexcept
-        : _value {Dimension {literal}}
-    {
-    }
-
-    PrimitiveNumeric(css::ValueLiteral<Percentage::UnitTraits::Canonical> literal) noexcept
-        : _value {Percentage {literal}}
-    {
-    }
-
-    KRYS_NODISCARD constexpr size_t index() const noexcept
-    {
-      return _value.index();
-    }
-
-    template <typename T>
-    KRYS_NODISCARD constexpr bool HoldsAlternative() const noexcept
-    {
-      return krys::HoldsAlternative<T>(_value);
-    }
-
-    template <size_t I>
-    KRYS_NODISCARD constexpr bool HoldsAlternative() const noexcept
-    {
-      return krys::HoldsAlternative<I>(_value);
-    }
+    using Alternatives::Alternatives;
 
     template <typename T>
     KRYS_NODISCARD T get() const noexcept
     {
-      return krys::SwitchOn(
-        _value, []<SameType<T> U>(const U &alternative) -> T { return alternative; },
-        [](const auto &) -> T { krys_unreachable(); });
-    }
-
-    template <typename... F>
-    decltype(auto) SwitchOn(F &&...functors) const noexcept
-    {
-      return krys::SwitchOn(_value, std::forward<F>(functors)...);
-    }
-
-    KRYS_NODISCARD constexpr bool IsKnownZero() const noexcept
-    requires(Range.Min <= 0 && Range.Max >= 0)
-    {
-      return krys::SwitchOn(
-        _value, []<css::HasIsZero T>(const T &alternative) { return alternative.IsZero(); },
-        [](const auto &) { return false; });
+      return this->SwitchOn([]<SameType<T> TAlternative>(const TAlternative &alternative) -> T
+                            { return alternative; }, [](const auto &) -> T { krys_unreachable(); });
     }
 
     KRYS_NODISCARD bool operator==(const PrimitiveNumeric &) const noexcept = default;
@@ -424,11 +371,11 @@ namespace krys::web::css
   struct ToSpecified<T>;
 
   // Defined in NumericTypesBlending.hpp.
-  template <computed::Numeric T>
+  template <computed::NonCompositeNumeric T>
   struct Blending<T>;
 
-  template <auto R, typename V>
-  struct Blending<computed::LengthPercentage<R, V>>;
+  template <computed::LengthPercentageNumeric T>
+  struct Blending<T>;
 
   /// @brief The computed type of a specified number, and any other type itself.
   template <typename T>

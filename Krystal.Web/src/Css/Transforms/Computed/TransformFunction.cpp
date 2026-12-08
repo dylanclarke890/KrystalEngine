@@ -37,8 +37,8 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/Calc/Value.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
@@ -251,7 +251,7 @@ namespace krys::web::css
     // A zero percentage is a zero length.
     auto toLength = [](const computed::TranslateLengthPercentage &length) -> computed::LengthPercentage<>
     {
-      return length.IsKnownZero() ? computed::LengthPercentage<> {0_css_px} : *length.TrySpecified();
+      return length.IsKnownZero() ? computed::LengthPercentage<> {0_css_px} : length;
     };
 
     switch (value.GetType())

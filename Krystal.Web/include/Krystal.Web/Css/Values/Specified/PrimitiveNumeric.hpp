@@ -37,7 +37,7 @@
 #include "Krystal.Web/Css/Values/Range.hpp"
 #include "Krystal.Web/Css/Values/Specified/Concepts.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericStorage.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveKeywordList.hpp"
+#include "Krystal.Web/Css/Values/Specified/PrimitiveKeyword.hpp"
 
 namespace krys::web::css
 {

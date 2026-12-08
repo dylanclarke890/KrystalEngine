@@ -32,19 +32,18 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 
 namespace krys::web::css::computed
 {
   using namespace css::literals;
 
-  // FIXME: Make LengthWrapperBase support additional numeric types in addition to the <length-percentage> one
-  // and then replace GridTrackBreadth with that.
+  // FIXME: Make LengthPercentageOrKeyword support numeric types other than <length-percentage>, and then
+  // replace GridTrackBreadth with it.
 
   struct GridTrackBreadthLength
-      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::NonNegative>,
-                                         css::keywords::MinContent, css::keywords::MaxContent,
-                                         css::keywords::Auto>
+      : css::computed::LengthPercentageOrKeyword<css::NonNegative, css::keywords::MinContent,
+                                                 css::keywords::MaxContent, css::keywords::Auto>
   {
     using Base::Base;
 

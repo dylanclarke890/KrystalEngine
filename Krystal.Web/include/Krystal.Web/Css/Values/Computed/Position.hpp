@@ -26,21 +26,31 @@
 
 #include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
 #include "Krystal.Web/Css/Viewport/ZoomPrimitives.hpp"
 
 namespace krys::web::css::computed
 {
-  struct PositionX : LengthWrapperBase<LengthPercentage<>>
+  struct PositionX : LengthPercentage<>
   {
+    using Base = LengthPercentage<>;
     using Base::Base;
+
+    PositionX(const Base &value) noexcept : Base {value}
+    {
+    }
   };
 
-  struct PositionY : LengthWrapperBase<LengthPercentage<>>
+  struct PositionY : LengthPercentage<>
   {
+    using Base = LengthPercentage<>;
     using Base::Base;
+
+    PositionY(const Base &value) noexcept : Base {value}
+    {
+    }
   };
 
   struct TwoComponentPositionHorizontal

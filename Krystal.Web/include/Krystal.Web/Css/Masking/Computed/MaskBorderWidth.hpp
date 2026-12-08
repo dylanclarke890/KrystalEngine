@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 
 namespace krys::web::css::specified
 {
@@ -34,11 +34,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  struct MaskBorderWidthValueLength
-      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::NonNegative>>
-  {
-    using Base::Base;
-  };
+  using MaskBorderWidthValueLength = css::computed::LengthPercentage<css::NonNegative>;
 
   // <mask-border-width-value> = <length-percentage [0,∞]> | <number [0,∞]> | auto
   struct MaskBorderWidthValue
@@ -228,5 +224,4 @@ namespace krys::web::css
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::MaskBorderWidth)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::MaskBorderWidthValueLength)
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::MaskBorderWidthValue)

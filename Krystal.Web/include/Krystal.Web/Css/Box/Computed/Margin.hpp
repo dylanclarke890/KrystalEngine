@@ -26,17 +26,15 @@
 #pragma once
 
 #include "Krystal.Web/Css/Box/Specified/MarginEdge.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 
 namespace krys::web::css::computed
 {
   // <'margin-*'> = auto | <length-percentage>
   // https://drafts.csswg.org/css-box/#margin-physical
-  struct MarginEdge
-      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<AllUnzoomed>, keywords::Auto>
+  struct MarginEdge : css::computed::LengthPercentageOrKeywordBase<AllUnzoomed, true, keywords::Auto>
   {
     using Base::Base;
-    using Base::HasQuirk;
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsAuto() const noexcept
     {

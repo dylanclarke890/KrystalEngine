@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Grid/Specified/ItemTolerance.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -35,8 +35,8 @@ namespace krys::web::css::computed
   // <'item-tolerance'> = normal | <length-percentage [0,∞]> | infinite
   // https://drafts.csswg.org/css-grid-3/#item-tolerance
   struct ItemTolerance
-      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::NonNegativeUnzoomed>,
-                                         css::keywords::Normal, css::keywords::Infinite>
+      : css::computed::LengthPercentageOrKeyword<css::NonNegativeUnzoomed, css::keywords::Normal,
+                                                 css::keywords::Infinite>
   {
     using Base::Base;
 

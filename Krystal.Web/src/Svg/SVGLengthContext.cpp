@@ -187,20 +187,14 @@ namespace krys::web
     return ValueForSizeType(size, usedZoom, lengthMode);
   }
 
-  float SVGLengthContext::ValueForLength(const css::computed::SVGCenterCoordinateComponent &size,
+  float SVGLengthContext::ValueForLength(const css::computed::LengthPercentage<> &size,
                                          style::ZoomNeeded zoomNeeded, SVGLengthMode lengthMode) noexcept
   {
     return ValueForSizeType(size, zoomNeeded, lengthMode);
   }
 
-  float SVGLengthContext::ValueForLength(const css::computed::SVGCoordinateComponent &size,
+  float SVGLengthContext::ValueForLength(const css::computed::LengthPercentage<css::NonNegative> &size,
                                          style::ZoomNeeded zoomNeeded, SVGLengthMode lengthMode) noexcept
-  {
-    return ValueForSizeType(size, zoomNeeded, lengthMode);
-  }
-
-  float SVGLengthContext::ValueForLength(const css::computed::SVGRadius &size, style::ZoomNeeded zoomNeeded,
-                                         SVGLengthMode lengthMode) noexcept
   {
     return ValueForSizeType(size, zoomNeeded, lengthMode);
   }

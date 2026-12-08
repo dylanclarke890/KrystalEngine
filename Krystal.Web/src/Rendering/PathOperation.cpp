@@ -26,7 +26,7 @@
 #include "Krystal.Web/Rendering/PathOperation.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Rendering/MotionPath.hpp"

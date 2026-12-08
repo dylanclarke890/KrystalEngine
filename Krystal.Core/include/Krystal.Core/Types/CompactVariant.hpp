@@ -418,11 +418,13 @@ namespace krys
     template <typename... F>
     decltype(auto) SwitchOn(F &&...f) const noexcept
     {
+      krys_debug_assert(!IsValuelessByMove());
       return Operations::ConstPayloadForData(_data, std::forward<F>(f)...);
     }
 
     KRYS_NODISCARD bool operator==(const CompactVariant &other) const noexcept
     {
+      krys_debug_assert(!IsValuelessByMove() && !other.IsValuelessByMove());
       if (index() != other.index())
       {
         return false;

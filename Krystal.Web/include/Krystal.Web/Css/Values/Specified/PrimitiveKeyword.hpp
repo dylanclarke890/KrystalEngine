@@ -1,6 +1,5 @@
 ﻿/*
  * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
- * Copyright (C) 2003-2024 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,16 +22,14 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Values/Computed/Calc/ValueMap.hpp"
-#include "Krystal.Core/Memory/NeverDestroyed.hpp"
+#pragma once
 
-namespace krys::web::css::computed::calc
+#include "Krystal.Core/Concepts.hpp"
+#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
+
+namespace krys::web::css::specified
 {
-  ValueMap::ValueMap() noexcept = default;
-
-  ValueMap &ValueMap::CalculationValues() noexcept
-  {
-    static NeverDestroyed<ValueMap> map;
-    return map;
-  }
+  /// @brief Concept for use in generic contexts to filter on Constant keyword CSS types.
+  template <typename Keyword>
+  concept PrimitiveKeyword = SameType<Keyword, KeywordValueConstant<Keyword::Value>>;
 }

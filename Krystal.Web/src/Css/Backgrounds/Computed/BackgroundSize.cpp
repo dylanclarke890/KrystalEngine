@@ -28,8 +28,8 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Backgrounds/Specified/BackgroundSize.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
@@ -55,7 +55,7 @@ namespace krys::web::css
       SpecifiedBackgroundSizeLength(const computed::BackgroundSizeLength &length,
                                     const RenderStyle &style) noexcept
     {
-      if (auto lengthPercentage = length.TrySpecified())
+      if (auto lengthPercentage = length.TryLengthPercentage())
       {
         return ConvertToSpecified(*lengthPercentage, style);
       }

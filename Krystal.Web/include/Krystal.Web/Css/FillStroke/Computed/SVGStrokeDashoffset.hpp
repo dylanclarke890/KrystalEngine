@@ -25,14 +25,11 @@
 #pragma once
 
 #include "Krystal.Web/Css/FillStroke/Specified/StrokeLength.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 
 namespace krys::web::css::computed
 {
-  struct SVGStrokeDashoffsetLength : css::computed::LengthWrapperBase<css::computed::LengthPercentage<>>
-  {
-    using Base::Base;
-  };
+  using SVGStrokeDashoffsetLength = css::computed::LengthPercentage<>;
 
   // <'stroke-dashoffset'> = <length-percentage> | <number>@(converted-to-px)
   // NOTE: Unitless numbers come from SVG 2's definition; fill-stroke-3 takes only <length-percentage>.
@@ -84,5 +81,4 @@ namespace krys::web::css
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SVGStrokeDashoffsetLength)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::SVGStrokeDashoffset)

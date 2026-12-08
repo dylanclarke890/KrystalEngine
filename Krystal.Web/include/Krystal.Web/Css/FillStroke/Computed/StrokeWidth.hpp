@@ -26,15 +26,11 @@
 #pragma once
 
 #include "Krystal.Web/Css/FillStroke/Specified/StrokeLength.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 
 namespace krys::web::css::computed
 {
-  struct StrokeWidthLength
-      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::NonNegative>>
-  {
-    using Base::Base;
-  };
+  using StrokeWidthLength = css::computed::LengthPercentage<css::NonNegative>;
 
   // <'stroke-width'> = <length-percentage [0,∞]> | <number [0,∞]>@(converted-to-px)
   // FIXME: The current spec has the grammar as <'stroke-width'> = <length-percentage [0,∞]>#.
@@ -85,5 +81,4 @@ namespace krys::web::css
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::StrokeWidthLength)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::StrokeWidth)

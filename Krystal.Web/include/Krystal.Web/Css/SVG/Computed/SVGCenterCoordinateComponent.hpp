@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 #include "Krystal.Web/Css/Values/Specified/PrimitiveLengthPercentage.hpp"
 
 namespace krys::web::css::computed
@@ -32,10 +32,5 @@ namespace krys::web::css::computed
   // <'cx'/'cy'> = <length-percentage>
   // https://svgwg.org/svg2-draft/geometry.html#CX
   // https://svgwg.org/svg2-draft/geometry.html#CY
-  struct SVGCenterCoordinateComponent : css::computed::LengthWrapperBase<css::computed::LengthPercentage<>>
-  {
-    using Base::Base;
-  };
+  using SVGCenterCoordinateComponent = css::computed::LengthPercentage<>;
 }
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SVGCenterCoordinateComponent)

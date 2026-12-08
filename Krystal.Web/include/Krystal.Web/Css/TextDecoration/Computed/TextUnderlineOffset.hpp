@@ -24,16 +24,14 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 #include "Krystal.Web/Css/Values/Specified/PrimitiveLengthPercentage.hpp"
 
 namespace krys::web::css::computed
 {
   // <'text-underline-offset'> = auto | <length-percentage>
   // https://drafts.csswg.org/css-text-decor-4/#propdef-text-underline-offset
-  struct TextUnderlineOffset
-      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::AllUnzoomed>,
-                                         css::keywords::Auto>
+  struct TextUnderlineOffset : css::computed::LengthPercentageOrKeyword<css::AllUnzoomed, css::keywords::Auto>
   {
     using Base::Base;
 

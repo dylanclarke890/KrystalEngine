@@ -25,16 +25,12 @@
 #pragma once
 
 #include "Krystal.Web/Css/FillStroke/Specified/StrokeLength.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 
 namespace krys::web::css::computed
 {
   // <dasharray-value> = [ <length-percentage [0,∞]> | <number [0,∞]>@(converted-to-px) ]
-  struct SVGStrokeDasharrayValueLength
-      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::NonNegative>>
-  {
-    using Base::Base;
-  };
+  using SVGStrokeDasharrayValueLength = css::computed::LengthPercentage<css::NonNegative>;
 
   struct SVGStrokeDasharrayValue
   {
@@ -99,5 +95,4 @@ namespace krys::web::css
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::SVGStrokeDasharrayValue)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SVGStrokeDasharrayValueLength)
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SVGStrokeDasharray)

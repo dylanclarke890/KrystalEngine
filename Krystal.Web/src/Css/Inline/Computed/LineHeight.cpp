@@ -32,9 +32,9 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Inline/Specified/LineHeight.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 
 namespace krys::web::css
@@ -103,38 +103,6 @@ namespace krys::web::css
                                                              const computed::LineHeight &b,
                                                              const BlendingContext &context) noexcept
   {
-    if (!a.IsSpecified() || !b.IsSpecified())
-    {
-      return context.Progress < 0.5 ? a : b;
-    }
-
-    if (a.IsCalculated() || b.IsCalculated() || !a.HasSameType(b))
-    {
-      return LengthWrapperBlendingSupport<computed::LineHeight>::BlendMixedSpecifiedTypes(a, b, context);
-    }
-
-    if (!context.Progress && context.IsReplace())
-    {
-      return a;
-    }
-
-    if (context.Progress == 1 && context.IsReplace())
-    {
-      return b;
-    }
-
-    auto resultType = b._value.Type();
-
-    krys_debug_assert(resultType == computed::LineHeight::IndexForPercentage
-                      || resultType == computed::LineHeight::IndexForFixed);
-
-    if (resultType == computed::LineHeight::IndexForPercentage)
-    {
-      return css::Blend(computed::LineHeight::Percentage {a._value.Value()},
-                        computed::LineHeight::Percentage {b._value.Value()}, context);
-    }
-
-    return css::Blend(computed::LineHeight::Fixed {a._value.Value()},
-                      computed::LineHeight::Fixed {b._value.Value()}, context);
+    return BlendLengthPercentageOrKeyword(a, b, context);
   }
 }

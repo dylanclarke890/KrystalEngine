@@ -28,8 +28,8 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSNumericFactory.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperConversionWithoutElement.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversionWithoutElement.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 
 namespace krys::web::style

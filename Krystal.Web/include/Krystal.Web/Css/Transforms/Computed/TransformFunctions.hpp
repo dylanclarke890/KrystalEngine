@@ -5,7 +5,7 @@
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/Perspective.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
 
@@ -27,10 +27,7 @@ namespace krys::web::css::computed
   };
 
   /// @brief A translation's x or y: a length, or a percentage of the reference box.
-  struct TranslateLengthPercentage : css::computed::LengthWrapperBase<css::computed::LengthPercentage<>>
-  {
-    using Base::Base;
-  };
+  using TranslateLengthPercentage = css::computed::LengthPercentage<>;
 
   /// @brief `translate()`, `translateX()`, `translateY()`, `translateZ()` and `translate3d()`.
   /// @see https://drafts.csswg.org/css-transforms-2/#funcdef-translate3d
@@ -196,8 +193,6 @@ namespace krys::web::css::computed
     KRYS_NODISCARD TransformOperation ToPlatform(const SizeF &borderBoxSize) const noexcept;
   };
 }
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TranslateLengthPercentage)
 
 namespace krys::web::style
 {

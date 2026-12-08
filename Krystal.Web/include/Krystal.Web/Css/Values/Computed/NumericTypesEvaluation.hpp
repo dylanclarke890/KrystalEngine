@@ -29,6 +29,7 @@
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Css/Values/Computed/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Values/Computed/Calc/Value.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesCalc.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutPoint.hpp"
@@ -90,7 +91,7 @@ namespace krys::web::style
     KRYS_NODISCARD constexpr Result operator()(const css::computed::Percentage<R, V> &percentage,
                                                Result referenceLength) noexcept
     {
-      return Result(percentage.Value / 100.0 * referenceLength);
+      return Result(PercentageOf(percentage.Value, static_cast<double>(referenceLength)));
     }
   };
 
@@ -151,42 +152,6 @@ namespace krys::web::style
     {
       return Evaluate<Result>(ShareRef(calculation.Calculation()), referenceLength, usedZoom,
                               std::forward<Rest>(rest)...);
-    }
-  };
-
-#pragma endregion
-
-#pragma region LengthPercentage
-
-  template <auto R, typename V, typename Result>
-  struct Evaluation<css::computed::LengthPercentage<R, V>, Result>
-  {
-    KRYS_NODISCARD constexpr Result operator()(const css::computed::LengthPercentage<R, V> &lengthPercentage,
-                                               Result referenceLength, ZoomNeeded token) noexcept
-    requires(R.ZoomOptions == css::RangeZoomOptions::Default)
-    {
-      return krys::SwitchOn(
-        lengthPercentage,
-        [&](const typename css::computed::LengthPercentage<R, V>::Dimension &length) -> Result
-        { return Evaluate<Result>(length, token); },
-        [&](const typename css::computed::LengthPercentage<R, V>::Percentage &percentage) -> Result
-        { return Evaluate<Result>(percentage, referenceLength); },
-        [&](const typename css::computed::LengthPercentage<R, V>::Calc &calculation) -> Result
-        { return Evaluate<Result>(calculation, referenceLength, token); });
-    }
-
-    KRYS_NODISCARD constexpr Result operator()(const css::computed::LengthPercentage<R, V> &lengthPercentage,
-                                               Result referenceLength, ZoomFactor zoom) noexcept
-    requires(R.ZoomOptions == css::RangeZoomOptions::Unzoomed)
-    {
-      return krys::SwitchOn(
-        lengthPercentage,
-        [&](const typename css::computed::LengthPercentage<R, V>::Dimension &length) -> Result
-        { return Evaluate<Result>(length, zoom); },
-        [&](const typename css::computed::LengthPercentage<R, V>::Percentage &percentage) -> Result
-        { return Evaluate<Result>(percentage, referenceLength); },
-        [&](const typename css::computed::LengthPercentage<R, V>::Calc &calculation) -> Result
-        { return Evaluate<Result>(calculation, referenceLength, zoom); });
     }
   };
 

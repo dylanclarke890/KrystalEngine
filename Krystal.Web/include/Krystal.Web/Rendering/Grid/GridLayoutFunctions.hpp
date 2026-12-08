@@ -36,12 +36,6 @@
 
 namespace krys::web
 {
-  namespace style
-  {
-    class GridTrackBreadth;
-    struct GridTrackFitContentLength;
-  }
-
   class GridSpan;
   class RenderElement;
   class RenderGrid;

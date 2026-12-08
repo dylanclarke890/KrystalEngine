@@ -1150,16 +1150,15 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Computed/Calc/TreeEvaluation.hpp
   include/Krystal.Web/Css/Values/Computed/Calc/TreeTraversal.hpp
   include/Krystal.Web/Css/Values/Computed/Calc/Value.hpp
-  include/Krystal.Web/Css/Values/Computed/Calc/ValueMap.hpp
   include/Krystal.Web/Css/Values/Computed/Concepts.hpp
+  include/Krystal.Web/Css/Values/Computed/DimensionPercentageVariant.hpp
   include/Krystal.Web/Css/Values/Computed/CoordinatedValueList.hpp
   include/Krystal.Web/Css/Values/Computed/CoordinatedValueListValue.hpp
   include/Krystal.Web/Css/Values/Computed/LengthResolution.hpp
-  include/Krystal.Web/Css/Values/Computed/LengthWrapper.hpp
-  include/Krystal.Web/Css/Values/Computed/LengthWrapperBlending.hpp
-  include/Krystal.Web/Css/Values/Computed/LengthWrapperConversion.hpp
-  include/Krystal.Web/Css/Values/Computed/LengthWrapperConversionWithoutElement.hpp
-  include/Krystal.Web/Css/Values/Computed/LengthWrapperData.hpp
+  include/Krystal.Web/Css/Values/Computed/LengthPercentage.hpp
+  include/Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp
+  include/Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp
+  include/Krystal.Web/Css/Values/Computed/LengthPercentageConversionWithoutElement.hpp
   include/Krystal.Web/Css/Values/Computed/NumericTypes.hpp
   include/Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp
   include/Krystal.Web/Css/Values/Computed/NumericTypesCalc.hpp
@@ -1269,7 +1268,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Specified/NumericTypesSymbolReplacement.hpp
   include/Krystal.Web/Css/Values/Specified/Position.hpp
   include/Krystal.Web/Css/Values/Specified/NumericVariant.hpp
-  include/Krystal.Web/Css/Values/Specified/PrimitiveKeywordList.hpp
+  include/Krystal.Web/Css/Values/Specified/PrimitiveKeyword.hpp
   include/Krystal.Web/Css/Values/Specified/PrimitiveLength.hpp
   include/Krystal.Web/Css/Values/Specified/PrimitiveLengthPercentage.hpp
   include/Krystal.Web/Css/Values/Specified/PrimitiveNumbers.hpp
@@ -1884,9 +1883,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/Computed/Calc/TreeCopy.cpp
   src/Css/Values/Computed/Calc/TreeEvaluation.cpp
   src/Css/Values/Computed/Calc/Value.cpp
-  src/Css/Values/Computed/Calc/ValueMap.cpp
   src/Css/Values/Computed/LengthResolution.cpp
-  src/Css/Values/Computed/LengthWrapperData.cpp
   src/Css/Values/Computed/NumericTypesConversions.cpp
   src/Css/Values/Computed/Position.cpp
   src/Css/Values/Computed/UnevaluatedCalc.cpp

@@ -5,7 +5,7 @@
 #include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRangeName.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/ViewTimelineInsets.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Internals/KeywordConversion.hpp"
@@ -35,6 +35,12 @@ namespace krys::web::style::tests
       Convert<css::computed::ViewTimelineInsets, PropertyId::ViewTimelineInset>(u8"auto, 5px 10px");
     CHECK(Serialised(insets) == "auto, 5px 10px");
     CHECK(Serialised(css::computed::ViewTimelineInsets {css::keywords::Auto {}}) == "auto");
+
+    // One value is for both edges.
+    auto calculated =
+      Convert<css::computed::ViewTimelineInsets, PropertyId::ViewTimelineInset>(u8"calc(10px + 20%)");
+    CHECK((*calculated.begin()).Start().IsCalculated());
+    CHECK((*calculated.begin()).Start() == (*calculated.begin()).End());
     CHECK(Serialised(css::computed::ProgressTimelineAxes {css::keywords::Block {}}) == "block");
   }
 

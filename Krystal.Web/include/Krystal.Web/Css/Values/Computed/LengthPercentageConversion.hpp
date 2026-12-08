@@ -24,33 +24,32 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
+#include "Krystal.Web/Css/Values/Specified/Calc/Value.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  /// @brief Converts @p value where there's no element to resolve it against; null if it needs one.
-  // FIXME: Resolve against the element instead: build the conversion data from its renderer's style, the
-  // document element's, the parent's and the render view.
-  template <css::computed::LengthWrapperBaseDerived T>
-  KRYS_NODISCARD Maybe<T>
-    ConvertToComputedWithoutElement(const css::specified::LengthPercentage<> &value) noexcept
+  namespace detail_length_percentage
   {
-    const auto raw = value.GetRaw();
-    if (!raw)
-    {
-      return null;
-    }
-    if (raw->Unit == css::LengthPercentageUnit::Px)
-    {
-      return T {typename T::Fixed {css::ClampToRange<T::Fixed::Range, float>(
-        raw->Value, style::MinValueForCssLength, style::MaxValueForCssLength)}};
-    }
-    if (raw->Unit == css::LengthPercentageUnit::Percentage)
-    {
-      return T {typename T::Percentage {css::ClampToRange<T::Percentage::Range, float>(raw->Value)}};
-    }
-    return null;
+    template <Range R, bool AllowsQuirk, specified::PrimitiveKeyword... Ks>
+    specified::NumericVariant<specified::LengthPercentage<R>, Ks...>
+      SpecifiedOf(const computed::LengthPercentageOrKeywordBase<R, AllowsQuirk, Ks...> *);
   }
+
+  template <computed::LengthPercentageOrKeywordDerived T>
+  struct ToComputed<T>
+  {
+    using Specified = decltype(detail_length_percentage::SpecifiedOf(std::declval<const T *>()));
+
+    KRYS_NODISCARD T operator()(const Specified &value, const style::BuilderState &state) noexcept
+    {
+      return krys::SwitchOn(
+        value, [](const specified::PrimitiveKeyword auto &keyword) -> T { return T {keyword}; },
+        [&](const auto &number) -> T { return T {ConvertToComputed(number, state)}; });
+    }
+  };
 }

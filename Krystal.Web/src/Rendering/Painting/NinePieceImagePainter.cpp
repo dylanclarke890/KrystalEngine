@@ -104,7 +104,7 @@ namespace krys::web
       return value.SwitchOn([&](const typename TSliceValue::Number &number)
                             { return LayoutUnit(number.Value); },
                             [&](const typename TSliceValue::Percentage &percentage)
-                            { return LayoutUnit(percentage.Value / 100.f * extent.ToFloat()); });
+                            { return style::Evaluate<LayoutUnit>(percentage, extent); });
     }
 
     template <typename TSliceValues>

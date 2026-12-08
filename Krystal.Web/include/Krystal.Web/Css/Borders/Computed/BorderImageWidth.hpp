@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 
 namespace krys::web::css::specified
 {
@@ -34,11 +34,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  struct BorderImageWidthValueLength
-      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::NonNegative>>
-  {
-    using Base::Base;
-  };
+  using BorderImageWidthValueLength = css::computed::LengthPercentage<css::NonNegative>;
 
   // <border-image-width-value> = <length-percentage [0,∞]> | <number [0,∞]> | auto
   struct BorderImageWidthValue
@@ -228,5 +224,4 @@ namespace krys::web::css
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::BorderImageWidth)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::BorderImageWidthValueLength)
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::BorderImageWidthValue)

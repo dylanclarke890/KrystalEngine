@@ -24,6 +24,7 @@
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Web/Css/Values/Computed/PrimitiveNumericForward.hpp"
 #include "Krystal.Web/Css/Values/Specified/PrimitiveNumeric.hpp"
 #include "Krystal.Web/Css/Values/Units.hpp"
 #include "Krystal.Web/Svg/SVGLengthValue.hpp"
@@ -42,14 +43,6 @@ namespace krys::web
 
 namespace krys::web::style
 {
-  struct PreferredSize;
-  struct StrokeWidth;
-  struct SVGCenterCoordinateComponent;
-  struct SVGCoordinateComponent;
-  struct SVGRadius;
-  struct SVGRadiusComponent;
-  struct SVGStrokeDasharrayValue;
-  struct SVGStrokeDashoffset;
   struct ZoomFactor;
   struct ZoomNeeded;
 }
@@ -99,14 +92,11 @@ namespace krys::web
     KRYS_NODISCARD float ValueForLength(const css::computed::PreferredSize &, style::ZoomFactor usedZoom,
                                         SVGLengthMode = SVGLengthMode::Other) noexcept;
 
-    KRYS_NODISCARD float ValueForLength(const css::computed::SVGCenterCoordinateComponent &,
+    KRYS_NODISCARD float ValueForLength(const css::computed::LengthPercentage<> &, style::ZoomNeeded,
+                                        SVGLengthMode = SVGLengthMode::Other) noexcept;
+
+    KRYS_NODISCARD float ValueForLength(const css::computed::LengthPercentage<css::NonNegative> &,
                                         style::ZoomNeeded, SVGLengthMode = SVGLengthMode::Other) noexcept;
-
-    KRYS_NODISCARD float ValueForLength(const css::computed::SVGCoordinateComponent &, style::ZoomNeeded,
-                                        SVGLengthMode = SVGLengthMode::Other) noexcept;
-
-    KRYS_NODISCARD float ValueForLength(const css::computed::SVGRadius &, style::ZoomNeeded,
-                                        SVGLengthMode = SVGLengthMode::Other) noexcept;
 
     KRYS_NODISCARD float ValueForLength(const css::computed::SVGRadiusComponent &, style::ZoomNeeded,
                                         SVGLengthMode = SVGLengthMode::Other) noexcept;
