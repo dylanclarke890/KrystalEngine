@@ -33,7 +33,7 @@
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Fonts/FontTechnology.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
-#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
 #include "Krystal.Web/Css/Values/Traits/MayDependOnBaseUrlIn.hpp"

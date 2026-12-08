@@ -25,7 +25,7 @@
 #include "Krystal.Web/Css/Shapes/Computed/ShapeFunction.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Values/Computed/PointAndSizeEvaluation.hpp"
-#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"

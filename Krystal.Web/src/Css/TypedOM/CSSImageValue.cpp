@@ -36,7 +36,7 @@
 #include "Krystal.Web/Css/Images/Specified/ImageOrNone.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/ShapeOutside.hpp"
-#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"

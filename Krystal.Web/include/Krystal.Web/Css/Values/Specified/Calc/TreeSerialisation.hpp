@@ -27,7 +27,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Css/Values/Generic/Range.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 
 namespace krys::web::css::specified::calc
 {
@@ -37,7 +37,7 @@ namespace krys::web::css::specified::calc
   struct SerialisationOptions
   {
     // `Range` represents the allowed numeric range for the calculated result.
-    css::Range Range;
+    css::NumericRange Range;
   };
 
   // https://drafts.csswg.org/css-values-4/#serialize-a-math-function

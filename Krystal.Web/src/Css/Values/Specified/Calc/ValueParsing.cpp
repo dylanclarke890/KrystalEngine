@@ -38,7 +38,7 @@
 namespace krys::web::css::specified::calc
 {
   RefPtr<Value> Value::Parse(TokenRange &tokens, PropertyParserState &state, css::NumericKind kind,
-                             css::Range range, AllowedSymbols symbolsAllowed,
+                             css::NumericRange range, AllowedSymbols symbolsAllowed,
                              NumberParsingOptions numberOptions) noexcept
   {
     auto parserOptions = ParserOptions {

@@ -28,8 +28,8 @@
 
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
-#include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 
 namespace krys::web::css::specified
 {

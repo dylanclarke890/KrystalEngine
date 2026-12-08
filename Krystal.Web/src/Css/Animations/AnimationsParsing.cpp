@@ -40,7 +40,6 @@
 #include "Krystal.Web/Css/Transitions/Specified/TransitionBehavior.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
-#include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/List.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
@@ -49,6 +48,7 @@
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 
 namespace krys::web::css::parse_property
 {

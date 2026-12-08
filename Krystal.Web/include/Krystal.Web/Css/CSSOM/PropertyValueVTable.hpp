@@ -5,7 +5,7 @@
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueNumber.hpp"
+#include "Krystal.Web/Css/CSSOM/ValueNumber.hpp"
 #include <cstddef>
 
 namespace krys::web

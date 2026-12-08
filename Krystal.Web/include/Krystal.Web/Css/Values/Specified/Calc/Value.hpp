@@ -35,7 +35,7 @@
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Css/Values/Generic/Range.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
 
 namespace krys::web
@@ -66,21 +66,23 @@ namespace krys::web::css
 
 namespace krys::web::css::specified::calc
 {
-  /// @brief Boxes a `calc::Tree` along with the `css::NumericKind` and `css::Range` used to construct it.
+  /// @brief Boxes a `calc::Tree` along with the `css::NumericKind` and `css::NumericRange` used to construct
+  /// it.
   class Value final : public RefCounted<Value>
   {
   private:
     css::NumericKind _kind;
-    css::Range _range;
+    css::NumericRange _range;
     calc::Tree _tree;
 
   public:
     KRYS_NODISCARD static RefPtr<Value> Parse(TokenRange &, PropertyParserState &, css::NumericKind,
-                                              css::Range, AllowedSymbols, NumberParsingOptions) noexcept;
+                                              css::NumericRange, AllowedSymbols,
+                                              NumberParsingOptions) noexcept;
 
     KRYS_NODISCARD static Ref<Value> Create(const css::computed::calc::Value &, const RenderStyle &) noexcept;
 
-    KRYS_NODISCARD static Ref<Value> Create(css::NumericKind, css::Range, calc::Tree &&) noexcept;
+    KRYS_NODISCARD static Ref<Value> Create(css::NumericKind, css::NumericRange, calc::Tree &&) noexcept;
 
     ~Value() noexcept;
 
@@ -100,7 +102,7 @@ namespace krys::web::css::specified::calc
       return _kind;
     }
 
-    KRYS_NODISCARD css::Range GetRange() const noexcept
+    KRYS_NODISCARD css::NumericRange GetRange() const noexcept
     {
       return _range;
     }
@@ -154,7 +156,7 @@ namespace krys::web::css::specified::calc
     }
 
   private:
-    explicit Value(css::NumericKind, css::Range, calc::Tree &&) noexcept;
+    explicit Value(css::NumericKind, css::NumericRange, calc::Tree &&) noexcept;
 
     KRYS_NODISCARD double ClampToPermittedRange(double) const noexcept;
   };

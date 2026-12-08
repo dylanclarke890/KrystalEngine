@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Css/Fonts/Computed/FontVariantAlternates.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"

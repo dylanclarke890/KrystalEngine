@@ -8,8 +8,8 @@
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Computed/Ratio.hpp"
-#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
 
 namespace krys::web::style::tests

@@ -35,7 +35,7 @@
 #include "Krystal.Web/Css/Motion/Specified/OffsetRotate.hpp"
 #include "Krystal.Web/Css/Properties/InitialValues.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
-#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 namespace krys::web::css
 {

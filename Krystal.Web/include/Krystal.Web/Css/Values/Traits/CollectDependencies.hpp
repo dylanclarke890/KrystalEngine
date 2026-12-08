@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Web/Css/Values/Internals/ComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/ComputedStyleDependencies.hpp"
 
 namespace krys::web::css
 {

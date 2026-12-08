@@ -28,7 +28,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"

@@ -6,8 +6,8 @@
 #include "Krystal.Web/Css/Fonts/Specified/FontFamilies.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontStyle.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontWeight.hpp"
-#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include <tuple>
 

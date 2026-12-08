@@ -34,7 +34,7 @@
 
 #include "Krystal.Web/Css/Grid/Computed/GridTrackBreadth.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridTrackSizes.hpp"
-#include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed

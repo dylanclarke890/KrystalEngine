@@ -33,7 +33,7 @@
 namespace krys::web::css
 {
   /// @brief Options to indicate how the range should be interpreted.
-  enum class RangeClampOptions : uint8
+  enum class NumericRangeClampOptions : uint8
   {
     /// @brief Indicates that at parse time, out of range values invalidate the parse.
     /// Out of range values at style building always clamp.
@@ -58,7 +58,7 @@ namespace krys::web::css
   // Options to indicate how the primitive should consider its value with regards to zoom.
   // NOTE: This option is only meaningful for Style::Length`.
   // FIXME: These options are temporary while `zoom` is moving from style building time to use time.
-  enum class RangeZoomOptions : bool
+  enum class NumericRangeZoomOptions : bool
   {
     // `Default` indicates the value held in the primitive has had zoom applied to it.
     Default,
@@ -70,54 +70,57 @@ namespace krys::web::css
   /// @brief Representation for `CSS bracketed range notation`. Represents a closed range between (and
   /// including) `min` and `max`.
   /// @see https://drafts.csswg.org/css-values-4/#numeric-ranges
-  struct Range
+  struct NumericRange
   {
     constexpr static double Inf = std::numeric_limits<double>::infinity();
 
     double Min {-Inf};
     double Max {Inf};
-    RangeClampOptions ClampOptions {RangeClampOptions::Default};
-    RangeZoomOptions ZoomOptions {RangeZoomOptions::Default};
+    NumericRangeClampOptions ClampOptions {NumericRangeClampOptions::Default};
+    NumericRangeZoomOptions ZoomOptions {NumericRangeZoomOptions::Default};
 
-    constexpr Range(double min, double max, RangeClampOptions clampOptions = RangeClampOptions::Default,
-                    RangeZoomOptions zoomOptions = RangeZoomOptions::Default) noexcept
+    constexpr NumericRange(double min, double max,
+                           NumericRangeClampOptions clampOptions = NumericRangeClampOptions::Default,
+                           NumericRangeZoomOptions zoomOptions = NumericRangeZoomOptions::Default) noexcept
         : Min(min), Max(max), ClampOptions(clampOptions), ZoomOptions(zoomOptions)
     {
     }
 
-    constexpr bool operator==(const Range &) const noexcept = default;
+    constexpr bool operator==(const NumericRange &) const noexcept = default;
   };
 
   /// @brief Constant value for `[−∞,∞]`.
-  constexpr auto All = Range {-Range::Inf, Range::Inf};
+  constexpr auto All = NumericRange {-NumericRange::Inf, NumericRange::Inf};
   constexpr auto AllUnzoomed =
-    Range {-Range::Inf, Range::Inf, RangeClampOptions::Default, RangeZoomOptions::Unzoomed};
+    NumericRange {-NumericRange::Inf, NumericRange::Inf, NumericRangeClampOptions::Default,
+                  NumericRangeZoomOptions::Unzoomed};
 
   /// @brief Constant value for `[0,∞]`.
-  constexpr auto NonNegative = Range {0, Range::Inf};
+  constexpr auto NonNegative = NumericRange {0, NumericRange::Inf};
   constexpr auto NonNegativeUnzoomed =
-    Range {0, Range::Inf, RangeClampOptions::Default, RangeZoomOptions::Unzoomed};
+    NumericRange {0, NumericRange::Inf, NumericRangeClampOptions::Default, NumericRangeZoomOptions::Unzoomed};
 
   /// @brief Constant value for `[1,∞]`.
-  constexpr auto Positive = Range {1, Range::Inf};
+  constexpr auto Positive = NumericRange {1, NumericRange::Inf};
 
   /// @brief Constant value for `[0,1]`.
-  constexpr auto ClosedUnitRange = Range {0, 1};
+  constexpr auto ClosedUnitRange = NumericRange {0, 1};
 
   /// @brief Constant value for `[0,1(clamp upper)]`.
-  constexpr auto ClosedUnitRangeClampUpper = Range {0, 1, RangeClampOptions::ClampUpper};
+  constexpr auto ClosedUnitRangeClampUpper = NumericRange {0, 1, NumericRangeClampOptions::ClampUpper};
 
   /// @brief Constant value for `[0,1(clamp both)]`.
-  constexpr auto ClosedUnitRangeClampBoth = Range {0, 1, RangeClampOptions::ClampBoth};
+  constexpr auto ClosedUnitRangeClampBoth = NumericRange {0, 1, NumericRangeClampOptions::ClampBoth};
 
   /// @brief Constant value for `[0,100]`.
-  constexpr auto ClosedPercentageRange = Range {0, 100};
+  constexpr auto ClosedPercentageRange = NumericRange {0, 100};
 
   /// @brief Constant value for `[0,100(clamp upper)]`.
-  constexpr auto ClosedPercentageRangeClampUpper = Range {0, 100, RangeClampOptions::ClampUpper};
+  constexpr auto ClosedPercentageRangeClampUpper =
+    NumericRange {0, 100, NumericRangeClampOptions::ClampUpper};
 
   /// @brief Clamps a floating point value to within `range`.
-  template <Range range, FloatingPoint T, typename U>
+  template <NumericRange range, FloatingPoint T, typename U>
   KRYS_NODISCARD constexpr T ClampToRange(U value) noexcept
   {
     return ClampTo<T>(value, std::max<T>(static_cast<T>(range.Min), -std::numeric_limits<T>::max()),
@@ -125,7 +128,7 @@ namespace krys::web::css
   }
 
   /// @brief Clamps a floating point value to within `range` and within additional provided range.
-  template <Range range, FloatingPoint T, typename U>
+  template <NumericRange range, FloatingPoint T, typename U>
   KRYS_NODISCARD constexpr T ClampToRange(U value, T additionalMinimum, T additionalMaximum) noexcept
   {
     return ClampTo<T>(
@@ -135,12 +138,12 @@ namespace krys::web::css
   }
 
   /// @brief Clamps an unsigned integral value to within `range`.
-  template <Range range, UnsignedIntegral T, typename U>
+  template <NumericRange range, UnsignedIntegral T, typename U>
   KRYS_NODISCARD constexpr T ClampToRange(U value) noexcept
   {
     static_assert(range.Min >= 0);
 
-    if constexpr (range.Max == Range::Inf)
+    if constexpr (range.Max == NumericRange::Inf)
     {
       return ClampTo<T>(value, static_cast<T>(range.Min), std::numeric_limits<T>::max());
     }
@@ -152,19 +155,19 @@ namespace krys::web::css
   }
 
   /// @brief Clamps a signed integral value to within `range`.
-  template <Range range, SignedIntegral T, typename U>
+  template <NumericRange range, SignedIntegral T, typename U>
   KRYS_NODISCARD constexpr T ClampToRange(U value) noexcept
   {
-    if constexpr (range.Min == -Range::Inf && range.Max == Range::Inf)
+    if constexpr (range.Min == -NumericRange::Inf && range.Max == NumericRange::Inf)
     {
       return ClampTo<T>(value, std::numeric_limits<T>::min(), std::numeric_limits<T>::max());
     }
-    else if constexpr (range.Min == -Range::Inf)
+    else if constexpr (range.Min == -NumericRange::Inf)
     {
       return ClampTo<T>(value, std::numeric_limits<T>::min(),
                         std::min<T>(static_cast<T>(range.Max), std::numeric_limits<T>::max()));
     }
-    else if constexpr (range.Max == Range::Inf)
+    else if constexpr (range.Max == NumericRange::Inf)
     {
       return ClampTo<T>(value, std::max<T>(static_cast<T>(range.Min), std::numeric_limits<T>::min()),
                         std::numeric_limits<T>::max());

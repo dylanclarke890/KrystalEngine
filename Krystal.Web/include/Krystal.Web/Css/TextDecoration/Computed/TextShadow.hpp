@@ -31,9 +31,9 @@
 #include "Krystal.Web/Css/TextDecoration/Specified/TextShadow.hpp"
 #include "Krystal.Web/Css/TextDecoration/Specified/TextShadowProperty.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
-#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
-#include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 
 namespace krys::web::css::computed
 {

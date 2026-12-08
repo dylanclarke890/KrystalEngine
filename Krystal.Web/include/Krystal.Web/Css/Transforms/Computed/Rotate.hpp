@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Css/Transforms/Computed/TransformFunctions.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/Rotate.hpp"
-#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 namespace krys::web::css::computed
 {

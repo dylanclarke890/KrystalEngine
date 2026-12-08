@@ -26,7 +26,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Move.hpp"
-#include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include <cstddef>
 #include <tuple>
 #include <type_traits>

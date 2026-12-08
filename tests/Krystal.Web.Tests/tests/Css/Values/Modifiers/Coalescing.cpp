@@ -1,10 +1,10 @@
-#include "Krystal.Web/Css/Values/Generic/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
-#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
 namespace krys::web::css::tests

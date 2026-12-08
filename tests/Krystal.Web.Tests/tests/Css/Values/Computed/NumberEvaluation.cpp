@@ -2,11 +2,11 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/PointAndSizeEvaluation.hpp"
-#include "Krystal.Web/Css/Values/Generic/Coalescing.hpp"
-#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
 #include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
-#include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::style::tests

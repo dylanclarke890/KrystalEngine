@@ -26,9 +26,9 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Values/Generic/Range.hpp"
-#include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 
 namespace krys::web
 {
@@ -55,7 +55,7 @@ namespace krys::web::css::computed::calc
     css::NumericKind Kind;
 
     /// @brief The allowed numeric range for the calculated result.
-    css::Range Range;
+    css::NumericRange Range;
 
     /// @brief The RenderStyle the Tree is from, for zoom calculations.
     const RenderStyle &Style;
@@ -67,7 +67,7 @@ namespace krys::web::css::computed::calc
     css::NumericKind Kind;
 
     /// @brief The allowed numeric range for the calculated result.
-    css::Range Range;
+    css::NumericRange Range;
 
     /// @brief Contains information needed to convert length units into their canonical forms.
     Maybe<css::ToLengthConversionData> ConversionData;

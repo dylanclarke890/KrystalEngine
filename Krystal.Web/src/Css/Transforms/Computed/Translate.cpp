@@ -23,7 +23,7 @@
  */
 
 #include "Krystal.Web/Css/Transforms/Computed/Translate.hpp"
-#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include <tuple>
 
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"

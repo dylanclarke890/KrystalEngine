@@ -7,7 +7,7 @@
 
 namespace krys::web::css::specified
 {
-  using FontWeightNumber = Number<Range {1, 1'000}>;
+  using FontWeightNumber = Number<NumericRange {1, 1'000}>;
 
   // <'font-weight'> = normal | bold | <number [1,1000]> | bolder | lighter
   // https://drafts.csswg.org/css-fonts-4/#propdef-font-weight

@@ -22,8 +22,8 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Values/Internals/ComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
+#include "Krystal.Web/Css/Values/Traits/ComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 
 namespace krys::web::css
 {

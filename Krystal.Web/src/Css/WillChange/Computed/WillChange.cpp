@@ -27,7 +27,7 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/WillChange/Specified/WillChange.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include <algorithm>

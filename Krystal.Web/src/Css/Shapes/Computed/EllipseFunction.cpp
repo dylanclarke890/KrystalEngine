@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Css/Shapes/Computed/EllipseFunction.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
-#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 #include "Krystal.Core/Containers/TinyLRUCache.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"

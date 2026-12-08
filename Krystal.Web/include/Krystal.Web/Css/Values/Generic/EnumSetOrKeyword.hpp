@@ -29,7 +29,7 @@
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include <initializer_list>
 #include <utility>
 

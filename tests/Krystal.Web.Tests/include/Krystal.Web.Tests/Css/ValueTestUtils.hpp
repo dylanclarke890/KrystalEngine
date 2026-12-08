@@ -2,11 +2,11 @@
 
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
-#include "Krystal.Web/Css/Values/Generic/OptionalLike.hpp"
-#include "Krystal.Web/Css/Values/Generic/RangeLike.hpp"
 #include "Krystal.Web/Css/Values/Generic/String.hpp"
-#include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/RangeLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include <string>
 
 namespace krys::web::css::tests

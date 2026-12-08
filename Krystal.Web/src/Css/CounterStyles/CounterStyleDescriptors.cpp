@@ -30,8 +30,8 @@
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/Properties/Descriptors.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
-#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
-#include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 #include <algorithm>
 #include <limits>
 #include <string>

@@ -26,12 +26,12 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Net/Url.hpp"
-#include "Krystal.Web/Css/Values/Generic/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Generic/String.hpp"
-#include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Specified/UrlModifiers.hpp"
 #include "Krystal.Web/Css/Values/Traits/MayDependOnBaseUrlIn.hpp"
+#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css
 {

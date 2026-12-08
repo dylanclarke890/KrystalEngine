@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Css/MediaQueries/MediaQueryEvaluator.hpp"
 #include "Krystal.Core/Move.hpp"
-#include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 

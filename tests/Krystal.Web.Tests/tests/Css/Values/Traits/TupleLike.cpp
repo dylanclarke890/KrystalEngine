@@ -1,11 +1,11 @@
-﻿#include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
+﻿#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Web/Css/Values/Generic/OptionalLike.hpp"
-#include "Krystal.Web/Css/Values/Generic/RangeLike.hpp"
-#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
-#include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueSeparator.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/ValueSeparator.hpp"
+#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/RangeLike.hpp"
 
 // The macros are used at global scope.
 namespace krys::web::css::tests

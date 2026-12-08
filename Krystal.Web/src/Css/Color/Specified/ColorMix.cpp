@@ -138,8 +138,8 @@ namespace krys::web::css::specified
       return {};
     }
 
-    Maybe<css::computed::Percentage<Range {0, 100}>> percentage1;
-    Maybe<css::computed::Percentage<Range {0, 100}>> percentage2;
+    Maybe<css::computed::Percentage<NumericRange {0, 100}>> percentage1;
+    Maybe<css::computed::Percentage<NumericRange {0, 100}>> percentage2;
     if (RequiresConversionData(unresolved.MixComponents1.Percentage)
         || RequiresConversionData(unresolved.MixComponents2.Percentage))
     {
@@ -148,16 +148,16 @@ namespace krys::web::css::specified
         return {};
       }
 
-      percentage1 = ToComputed<Maybe<computed::Percentage<Range {0, 100}>>>(
+      percentage1 = ToComputed<Maybe<computed::Percentage<NumericRange {0, 100}>>>(
         unresolved.MixComponents1.Percentage, *state.ConversionData);
-      percentage2 = ToComputed<Maybe<computed::Percentage<Range {0, 100}>>>(
+      percentage2 = ToComputed<Maybe<computed::Percentage<NumericRange {0, 100}>>>(
         unresolved.MixComponents2.Percentage, *state.ConversionData);
     }
     else
     {
-      percentage1 = ToComputed<Maybe<computed::Percentage<Range {0, 100}>>>(
+      percentage1 = ToComputed<Maybe<computed::Percentage<NumericRange {0, 100}>>>(
         unresolved.MixComponents1.Percentage, NoConversionDataRequiredTag {});
-      percentage2 = ToComputed<Maybe<computed::Percentage<Range {0, 100}>>>(
+      percentage2 = ToComputed<Maybe<computed::Percentage<NumericRange {0, 100}>>>(
         unresolved.MixComponents2.Percentage, NoConversionDataRequiredTag {});
     }
 

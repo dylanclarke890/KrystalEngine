@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Css/Easing/Computed/EasingFunction.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 #include "Krystal.Core/Strings/NumberFormatting.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"

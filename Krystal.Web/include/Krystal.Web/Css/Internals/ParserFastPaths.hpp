@@ -41,7 +41,7 @@ namespace krys::web::css
 {
   struct ParserContext;
   struct PropertyParserState;
-  struct Range;
+  struct NumericRange;
 
   class ParserFastPaths
   {
@@ -54,7 +54,7 @@ namespace krys::web::css
     /// @brief Returns the allowed numeric value range for a length value if the property supports a single
     /// length value.
     /// FIXME: This should be generated using the codegen scripts.
-    KRYS_NODISCARD static Maybe<Range>
+    KRYS_NODISCARD static Maybe<NumericRange>
       LengthValueRangeForPropertiesSupportingSimpleLengths(PropertyId id) noexcept;
 
     /// @brief Parses numeric and named colors.

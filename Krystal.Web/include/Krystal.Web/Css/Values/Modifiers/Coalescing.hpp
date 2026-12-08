@@ -26,8 +26,8 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Concepts.hpp"
-#include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Internals/WrappedValue.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/WrappedValue.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include <cstddef>
 #include <tuple>
 #include <utility>

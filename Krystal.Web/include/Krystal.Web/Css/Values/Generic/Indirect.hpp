@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Krystal.Core/Memory/UniquePtr.hpp"
-#include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 #include <tuple>
 

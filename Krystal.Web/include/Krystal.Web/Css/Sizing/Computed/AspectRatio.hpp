@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Values/Computed/Ratio.hpp"
-#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 namespace krys::web::css::specified
 {

@@ -35,7 +35,7 @@
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Css/Values/Computed/Calc/Tree.hpp"
-#include "Krystal.Web/Css/Values/Generic/Range.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 
 namespace krys::web::css
 {
@@ -50,17 +50,17 @@ namespace krys::web::style
 
 namespace krys::web::css::computed::calc
 {
-  /// @brief Boxes a `css::computed::calc::Tree` along with the `css::NumericKind` and `css::Range` used to
-  /// construct it.
+  /// @brief Boxes a `css::computed::calc::Tree` along with the `css::NumericKind` and `css::NumericRange`
+  /// used to construct it.
   class Value final : public RefCounted<Value>
   {
   private:
     css::NumericKind _kind;
-    css::Range _range;
+    css::NumericRange _range;
     calc::Tree _tree;
 
   public:
-    KRYS_NODISCARD static Ref<Value> Create(css::NumericKind, css::Range, calc::Tree &&) noexcept;
+    KRYS_NODISCARD static Ref<Value> Create(css::NumericKind, css::NumericRange, calc::Tree &&) noexcept;
 
     ~Value() noexcept;
 
@@ -74,7 +74,7 @@ namespace krys::web::css::computed::calc
       return _kind;
     }
 
-    KRYS_NODISCARD css::Range GetRange() const noexcept
+    KRYS_NODISCARD css::NumericRange GetRange() const noexcept
     {
       return _range;
     }
@@ -91,6 +91,6 @@ namespace krys::web::css::computed::calc
     KRYS_NODISCARD bool operator==(const Value &) const noexcept;
 
   private:
-    explicit Value(css::NumericKind, css::Range, calc::Tree &&) noexcept;
+    explicit Value(css::NumericKind, css::NumericRange, calc::Tree &&) noexcept;
   };
 }

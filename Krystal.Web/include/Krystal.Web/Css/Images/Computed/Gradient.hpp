@@ -33,7 +33,7 @@
 #include "Krystal.Web/Css/Images/Specified/Gradient.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Computed/Position.hpp"
-#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include <tuple>
 
 namespace krys::web

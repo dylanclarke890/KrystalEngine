@@ -28,7 +28,7 @@
 #include "Krystal.Web/Css/Values/Computed/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberCalc.hpp"
-#include "Krystal.Web/Css/Values/Generic/Range.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 

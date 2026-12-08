@@ -26,7 +26,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Concepts.hpp"
-#include "Krystal.Web/Css/Values/Generic/Range.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 #include "Krystal.Web/Css/Values/Units/AnglePercentageUnit.hpp"
 #include "Krystal.Web/Css/Values/Units/AngleUnit.hpp"
 #include "Krystal.Web/Css/Values/Units/FlexUnit.hpp"
@@ -47,7 +47,7 @@
 namespace krys::web::css
 {
   /// @brief A number that was written out with its unit, such as `10px`, and not a `calc()`.
-  template <typename U, Range R>
+  template <typename U, NumericRange R>
   struct NumericLiteral
   {
     using UnitType = U;
@@ -131,7 +131,7 @@ namespace krys::web::css
 
   /// @brief Specialization of `NumericLiteral` for numeric types with only a single possible
   /// unit type (e.g. IntegerUnit, NumberUnit, PercentageUnit, FlexUnit).
-  template <SingleValueUnitEnum U, Range R>
+  template <SingleValueUnitEnum U, NumericRange R>
   struct NumericLiteral<U, R>
   {
     using UnitType = U;
@@ -175,41 +175,41 @@ namespace krys::web::css
     }
   };
 
-  template <Range R = All>
+  template <NumericRange R = All>
   using IntegerLiteral = NumericLiteral<IntegerUnit, R>;
 
-  template <Range R = All>
+  template <NumericRange R = All>
   using NumberLiteral = NumericLiteral<NumberUnit, R>;
 
-  template <Range R = All>
+  template <NumericRange R = All>
   using PercentageLiteral = NumericLiteral<PercentageUnit, R>;
 
-  template <Range R = All>
+  template <NumericRange R = All>
   using AngleLiteral = NumericLiteral<AngleUnit, R>;
 
-  template <Range R = All>
+  template <NumericRange R = All>
   using LengthLiteral = NumericLiteral<LengthUnit, R>;
 
-  template <Range R = All>
+  template <NumericRange R = All>
   using TimeLiteral = NumericLiteral<TimeUnit, R>;
 
-  template <Range R = All>
+  template <NumericRange R = All>
   using FrequencyLiteral = NumericLiteral<FrequencyUnit, R>;
 
-  template <Range R = NonNegative>
+  template <NumericRange R = NonNegative>
   using ResolutionLiteral = NumericLiteral<ResolutionUnit, R>;
 
-  template <Range R = All>
+  template <NumericRange R = All>
   using FlexLiteral = NumericLiteral<FlexUnit, R>;
 
-  template <Range R = All>
+  template <NumericRange R = All>
   using AnglePercentageLiteral = NumericLiteral<AnglePercentageUnit, R>;
 
-  template <Range R = All>
+  template <NumericRange R = All>
   using LengthPercentageLiteral = NumericLiteral<LengthPercentageUnit, R>;
 
   /// @brief @p literal's value in its canonical unit. Lengths need more than the unit for that.
-  template <typename U, Range R>
+  template <typename U, NumericRange R>
   requires OneOf<U, AngleUnit, TimeUnit, FrequencyUnit, ResolutionUnit>
   KRYS_NODISCARD double Canonicalize(NumericLiteral<U, R> literal) noexcept
   {

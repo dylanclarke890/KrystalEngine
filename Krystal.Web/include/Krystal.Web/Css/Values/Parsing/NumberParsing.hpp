@@ -33,7 +33,7 @@
 #include "Krystal.Web/Css/Syntax/ParserMode.hpp"
 #include "Krystal.Web/Css/Syntax/Token.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Generic/Range.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/AllowedSymbols.hpp"
@@ -76,8 +76,8 @@ namespace krys::web::css
       return false;
     }
 
-    if constexpr ((T::Range.Min == 0 || T::Range.Min == -Range::Inf)
-                  && (T::Range.Max == 0 || T::Range.Max == Range::Inf))
+    if constexpr ((T::Range.Min == 0 || T::Range.Min == -NumericRange::Inf)
+                  && (T::Range.Max == 0 || T::Range.Max == NumericRange::Inf))
     {
       // These are the same in any unit.
       return literal.Value >= T::Range.Min && literal.Value <= T::Range.Max;
@@ -240,13 +240,13 @@ namespace krys::web::css::traits
     KRYS_NODISCARD static Maybe<T> ConsumeAs(TokenRange &tokens, Literal literal) noexcept
     {
       constexpr auto ClampOptions = Literal::Range.ClampOptions;
-      if constexpr (ClampOptions == RangeClampOptions::ClampLower
-                    || ClampOptions == RangeClampOptions::ClampBoth)
+      if constexpr (ClampOptions == NumericRangeClampOptions::ClampLower
+                    || ClampOptions == NumericRangeClampOptions::ClampBoth)
       {
         literal.Value = std::max(literal.Value, Literal::Range.Min);
       }
-      if constexpr (ClampOptions == RangeClampOptions::ClampUpper
-                    || ClampOptions == RangeClampOptions::ClampBoth)
+      if constexpr (ClampOptions == NumericRangeClampOptions::ClampUpper
+                    || ClampOptions == NumericRangeClampOptions::ClampBoth)
       {
         literal.Value = std::min(literal.Value, Literal::Range.Max);
       }

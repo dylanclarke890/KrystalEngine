@@ -37,9 +37,9 @@
 #include "Krystal.Web/Css/FilterEffects/Specified/SaturateFunction.hpp"
 #include "Krystal.Web/Css/FilterEffects/Specified/SepiaFunction.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
-#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
-#include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {

@@ -26,9 +26,9 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
-#include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -62,12 +62,12 @@ namespace krys::web::css::specified
       KRYS_NODISCARD constexpr bool operator==(const Kind &) const noexcept = default;
     };
 
-    using JumpStart = Kind<Integer<Range {1, Range::Inf}>, keywords::JumpStart>;
-    using JumpEnd = Kind<Integer<Range {1, Range::Inf}>, keywords::JumpEnd, ShouldSerialiseKeyword::No>;
-    using JumpBoth = Kind<Integer<Range {1, Range::Inf}>, keywords::JumpBoth>;
-    using Start = Kind<Integer<Range {1, Range::Inf}>, keywords::Start>;
-    using End = Kind<Integer<Range {1, Range::Inf}>, keywords::End, ShouldSerialiseKeyword::No>;
-    using JumpNone = Kind<Integer<Range {2, Range::Inf}>, keywords::JumpNone>;
+    using JumpStart = Kind<Integer<Positive>, keywords::JumpStart>;
+    using JumpEnd = Kind<Integer<Positive>, keywords::JumpEnd, ShouldSerialiseKeyword::No>;
+    using JumpBoth = Kind<Integer<Positive>, keywords::JumpBoth>;
+    using Start = Kind<Integer<Positive>, keywords::Start>;
+    using End = Kind<Integer<Positive>, keywords::End, ShouldSerialiseKeyword::No>;
+    using JumpNone = Kind<Integer<NumericRange {2, NumericRange::Inf}>, keywords::JumpNone>;
 
     Variant<JumpStart, JumpEnd, JumpBoth, Start, End, JumpNone> Value;
 

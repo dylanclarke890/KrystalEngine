@@ -6,9 +6,9 @@
 #include "Krystal.Web/Css/Borders/Specified/BorderImageSlice.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderImageWidth.hpp"
 #include "Krystal.Web/Css/Images/Specified/ImageOrNone.hpp"
-#include "Krystal.Web/Css/Values/Generic/OptionalLike.hpp"
-#include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
 {

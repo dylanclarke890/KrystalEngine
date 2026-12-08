@@ -101,10 +101,10 @@ namespace krys::web::tests
       description.SetComputedSize(32.f, 2.f);
       CHECK(description.ComputedSize == 32.f);
       CHECK(description.UnzoomedComputedSize() == 16.f);
-      CHECK(description.ComputedSizeForRangeZoomOption(css::RangeZoomOptions::Unzoomed) == 32.f);
+      CHECK(description.ComputedSizeForRangeZoomOption(css::NumericRangeZoomOptions::Unzoomed) == 32.f);
       description.EvaluationTimeZoomEnabled = true;
-      CHECK(description.ComputedSizeForRangeZoomOption(css::RangeZoomOptions::Unzoomed) == 16.f);
-      CHECK(description.ComputedSizeForRangeZoomOption(css::RangeZoomOptions::Default) == 32.f);
+      CHECK(description.ComputedSizeForRangeZoomOption(css::NumericRangeZoomOptions::Unzoomed) == 16.f);
+      CHECK(description.ComputedSizeForRangeZoomOption(css::NumericRangeZoomOptions::Default) == 32.f);
 
       CHECK(description.AdjustedSizeForFontFace(0.5f) == 16.f);
       description.SizeAdjust = {FontSizeAdjust::Metric::ExHeight, FontSizeAdjust::ValueType::Number, 0.5f};

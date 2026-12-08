@@ -88,9 +88,9 @@ namespace krys::web::css::parse_property::tests
     auto steps = ConsumeEasingFunction(range, state);
     REQUIRE(steps);
     CHECK(*steps
-          == css::specified::EasingFunction {
-            css::specified::StepsEasingFunction {.Parameters = {css::specified::StepsEasingParameters::Start {
-                                                   css::specified::Integer<Range {1, Range::Inf}> {2}}}}});
+          == css::specified::EasingFunction {css::specified::StepsEasingFunction {
+            .Parameters = {css::specified::StepsEasingParameters::Start {
+              css::specified::Integer<NumericRange {1, NumericRange::Inf}> {2}}}}});
 
     // A failed function leaves the range untouched.
     CHECK_FALSE(ConsumeEasingFunction(range, state));

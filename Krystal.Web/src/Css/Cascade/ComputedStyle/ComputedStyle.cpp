@@ -25,7 +25,7 @@
 #include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
-#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
 #include "Krystal.Maths/Extras.hpp"

@@ -1,24 +1,24 @@
 ﻿#include "Krystal.Web/Css/Values/Specified/NumericLiteral.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web/Css/Values/Generic/Range.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 #include "Krystal.Web/Css/Values/Specified/Concepts.hpp"
 #include <cmath>
 #include <limits>
 
 namespace krys::web::css::tests
 {
-  TEST_CASE("Range(constants)", "[CSS][Primitives][Range]")
+  TEST_CASE("NumericRange(constants)", "[CSS][Primitives][NumericRange]")
   {
-    STATIC_CHECK(All.Min == -Range::Inf);
-    STATIC_CHECK(All.Max == Range::Inf);
-    STATIC_CHECK(NonNegative == Range {0, Range::Inf});
+    STATIC_CHECK(All.Min == -NumericRange::Inf);
+    STATIC_CHECK(All.Max == NumericRange::Inf);
+    STATIC_CHECK(NonNegative == NumericRange {0, NumericRange::Inf});
     STATIC_CHECK(Positive.Min == 1);
-    STATIC_CHECK(ClosedUnitRangeClampUpper.ClampOptions == RangeClampOptions::ClampUpper);
-    STATIC_CHECK(NonNegativeUnzoomed.ZoomOptions == RangeZoomOptions::Unzoomed);
+    STATIC_CHECK(ClosedUnitRangeClampUpper.ClampOptions == NumericRangeClampOptions::ClampUpper);
+    STATIC_CHECK(NonNegativeUnzoomed.ZoomOptions == NumericRangeZoomOptions::Unzoomed);
     STATIC_CHECK(ClosedUnitRange != ClosedUnitRangeClampBoth);
   }
 
-  TEST_CASE("Range(ClampToRange)", "[CSS][Primitives][Range]")
+  TEST_CASE("NumericRange(ClampToRange)", "[CSS][Primitives][NumericRange]")
   {
     STATIC_CHECK(ClampToRange<ClosedUnitRange, float>(1.5) == 1.0f);
     STATIC_CHECK(ClampToRange<ClosedUnitRange, float>(-0.5) == 0.0f);

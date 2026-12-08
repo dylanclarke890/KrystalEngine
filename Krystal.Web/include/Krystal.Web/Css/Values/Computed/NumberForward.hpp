@@ -27,7 +27,7 @@
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/TypeTraits.hpp"
-#include "Krystal.Web/Css/Values/Generic/Range.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 
 namespace krys::web::css
 {
@@ -46,7 +46,7 @@ namespace krys::web::css
 
 namespace krys::web::css::computed
 {
-  template <typename U, Range R, typename V>
+  template <typename U, NumericRange R, typename V>
   struct PrimitiveNumeric;
 
   /// @brief What a computed number in @p U is stored as, unless its property says otherwise.
@@ -55,36 +55,36 @@ namespace krys::web::css::computed
     SameType<U, IntegerUnit>, int,
     conditional_t<OneOf<U, LengthUnit, LengthPercentageUnit, AnglePercentageUnit>, float, double>>;
 
-  template <Range R = All, typename V = DefaultValueType<IntegerUnit>>
+  template <NumericRange R = All, typename V = DefaultValueType<IntegerUnit>>
   using Integer = PrimitiveNumeric<IntegerUnit, R, V>;
 
-  template <Range R = All, typename V = DefaultValueType<NumberUnit>>
+  template <NumericRange R = All, typename V = DefaultValueType<NumberUnit>>
   using Number = PrimitiveNumeric<NumberUnit, R, V>;
 
-  template <Range R = All, typename V = DefaultValueType<PercentageUnit>>
+  template <NumericRange R = All, typename V = DefaultValueType<PercentageUnit>>
   using Percentage = PrimitiveNumeric<PercentageUnit, R, V>;
 
-  template <Range R = All, typename V = DefaultValueType<AngleUnit>>
+  template <NumericRange R = All, typename V = DefaultValueType<AngleUnit>>
   using Angle = PrimitiveNumeric<AngleUnit, R, V>;
 
-  template <Range R = All, typename V = DefaultValueType<LengthUnit>>
+  template <NumericRange R = All, typename V = DefaultValueType<LengthUnit>>
   using Length = PrimitiveNumeric<LengthUnit, R, V>;
 
-  template <Range R = All, typename V = DefaultValueType<TimeUnit>>
+  template <NumericRange R = All, typename V = DefaultValueType<TimeUnit>>
   using Time = PrimitiveNumeric<TimeUnit, R, V>;
 
-  template <Range R = All, typename V = DefaultValueType<FrequencyUnit>>
+  template <NumericRange R = All, typename V = DefaultValueType<FrequencyUnit>>
   using Frequency = PrimitiveNumeric<FrequencyUnit, R, V>;
 
-  template <Range R = NonNegative, typename V = DefaultValueType<ResolutionUnit>>
+  template <NumericRange R = NonNegative, typename V = DefaultValueType<ResolutionUnit>>
   using Resolution = PrimitiveNumeric<ResolutionUnit, R, V>;
 
-  template <Range R = All, typename V = DefaultValueType<FlexUnit>>
+  template <NumericRange R = All, typename V = DefaultValueType<FlexUnit>>
   using Flex = PrimitiveNumeric<FlexUnit, R, V>;
 
-  template <Range R = All, typename V = DefaultValueType<AnglePercentageUnit>>
+  template <NumericRange R = All, typename V = DefaultValueType<AnglePercentageUnit>>
   using AnglePercentage = PrimitiveNumeric<AnglePercentageUnit, R, V>;
 
-  template <Range R = All, typename V = DefaultValueType<LengthPercentageUnit>>
+  template <NumericRange R = All, typename V = DefaultValueType<LengthPercentageUnit>>
   using LengthPercentage = PrimitiveNumeric<LengthPercentageUnit, R, V>;
 }

@@ -33,7 +33,7 @@
 #include "Krystal.Web/Css/SVG/Computed/SVGRadiusComponent.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
-#include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitConversion.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitInfo.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitRatios.hpp"
@@ -139,8 +139,8 @@ namespace krys::web
   template <typename TSize>
   float SVGLengthContext::ValueForSizeType(const TSize &size, style::ZoomFactor usedZoom,
                                            SVGLengthMode lengthMode) noexcept
-  requires(TSize::Fixed::Range.ZoomOptions == css::RangeZoomOptions::Unzoomed
-           || TSize::Calc::Range.ZoomOptions == css::RangeZoomOptions::Unzoomed)
+  requires(TSize::Fixed::Range.ZoomOptions == css::NumericRangeZoomOptions::Unzoomed
+           || TSize::Calc::Range.ZoomOptions == css::NumericRangeZoomOptions::Unzoomed)
   {
     return size.SwitchOn(
       [&](const typename TSize::Fixed &fixed) -> float { return style::Evaluate<float>(fixed, usedZoom); },

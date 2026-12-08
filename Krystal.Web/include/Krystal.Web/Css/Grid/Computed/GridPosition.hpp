@@ -37,8 +37,8 @@
 #include "Krystal.Web/Css/Grid/GridPositionSide.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridLine.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
-#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
@@ -72,7 +72,7 @@ namespace krys::web::css::computed
   // <grid-line-span> = [ span && [ <integer [1,∞]> || <custom-ident>  ] ]
   struct GridPositionSpan
   {
-    using PositionType = css::computed::Integer<css::Range {1, css::Range::Inf}>;
+    using PositionType = css::computed::Integer<css::Positive>;
 
     PositionType Position {1};
     css::CustomIdentifier Name {null};

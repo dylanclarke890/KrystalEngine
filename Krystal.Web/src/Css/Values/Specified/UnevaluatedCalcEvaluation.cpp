@@ -23,11 +23,11 @@
  */
 
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/Internals/NoConversionDataRequiredTag.hpp"
-#include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Value.hpp"
 #include "Krystal.Web/Css/Values/Specified/UnevaluatedCalc.hpp"
+#include "Krystal.Web/Css/Values/Traits/NoConversionDataRequiredTag.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 
 namespace krys::web::css::specified
 {

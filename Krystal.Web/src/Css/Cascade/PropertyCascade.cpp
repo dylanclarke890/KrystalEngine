@@ -28,7 +28,7 @@
 #include "Krystal.Web/Css/CSSOM/StylePropertiesInlines.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Pseudo/PropertyAllowlist.hpp"
-#include "Krystal.Web/Css/Values/Internals/ComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
 #include <algorithm>
 

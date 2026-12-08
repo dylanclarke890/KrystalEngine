@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Css/FillStroke/Computed/SVGStrokeDasharray.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/FillStroke/Specified/StrokeLength.hpp"

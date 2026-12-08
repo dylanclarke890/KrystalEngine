@@ -35,7 +35,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/GeometryForward.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Values/Generic/Range.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 
 namespace krys::web
 {
@@ -63,7 +63,7 @@ namespace krys::web::css
     Maybe<float> _zoom;
     Maybe<PropertyId> _propertyToCompute;
     CheckedPtr<style::BuilderState> _styleBuilderState;
-    RangeZoomOptions _rangeZoomOption {RangeZoomOptions::Default};
+    NumericRangeZoomOptions _rangeZoomOption {NumericRangeZoomOptions::Default};
     /// @brief Whether the style being built is the root element's own.
     bool _isRootElement {false};
 
@@ -110,7 +110,7 @@ namespace krys::web::css
 
     KRYS_NODISCARD float Zoom() const noexcept;
 
-    KRYS_NODISCARD RangeZoomOptions RangeZoomOption() const noexcept
+    KRYS_NODISCARD NumericRangeZoomOptions RangeZoomOption() const noexcept
     {
       return _rangeZoomOption;
     }
@@ -172,7 +172,7 @@ namespace krys::web::css
     }
 
     KRYS_NODISCARD ToLengthConversionData CopyWithAdjustedZoom(
-      float zoom, RangeZoomOptions rangeZoomOption = RangeZoomOptions::Default) const noexcept
+      float zoom, NumericRangeZoomOptions rangeZoomOption = NumericRangeZoomOptions::Default) const noexcept
     {
       ToLengthConversionData copy(*this);
       copy._zoom = zoom;
@@ -185,7 +185,7 @@ namespace krys::web::css
       ToLengthConversionData copy(*this);
       copy._zoom = zoom;
       copy._propertyToCompute = PropertyId::LineHeight;
-      copy._rangeZoomOption = RangeZoomOptions::Unzoomed;
+      copy._rangeZoomOption = NumericRangeZoomOptions::Unzoomed;
       return copy;
     }
 

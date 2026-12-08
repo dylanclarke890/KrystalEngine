@@ -27,7 +27,7 @@
 
 #include "Krystal.Web/Css/Fonts/Specified/FontStyle.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
-#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSelectionAlgorithm.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
@@ -38,7 +38,7 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-fonts-4/#propdef-font-style
   struct FontStyle
   {
-    using Angle = css::computed::Angle<css::Range {-90, 90}>;
+    using Angle = css::computed::Angle<css::NumericRange {-90, 90}>;
 
     FontStyle(css::keywords::Normal) noexcept : _platformSlope {std::nullopt}
     {

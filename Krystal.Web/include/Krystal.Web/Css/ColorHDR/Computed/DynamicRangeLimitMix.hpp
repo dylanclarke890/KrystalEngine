@@ -28,7 +28,7 @@
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
-#include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -39,7 +39,7 @@ namespace krys::web::css::computed
 {
   struct DynamicRangeLimit;
 
-  using DynamicRangeLimitMixPercentage = css::computed::Percentage<css::Range {0, 100}>;
+  using DynamicRangeLimitMixPercentage = css::computed::Percentage<css::NumericRange {0, 100}>;
 
   /// @brief The computed `dynamic-range-limit-mix()` percentages of each keyword.
   struct DynamicRangeLimitMixParameters

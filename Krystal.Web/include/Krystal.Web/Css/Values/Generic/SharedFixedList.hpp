@@ -29,7 +29,7 @@
 #include "Krystal.Core/Memory/PointerComparison.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Move.hpp"
-#include "Krystal.Web/Css/Values/Generic/RangeLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/RangeLike.hpp"
 #include <cstddef>
 #include <initializer_list>
 #include <ranges>

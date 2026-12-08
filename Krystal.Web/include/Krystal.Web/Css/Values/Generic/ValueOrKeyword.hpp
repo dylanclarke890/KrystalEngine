@@ -31,7 +31,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/TypeTraits.hpp"
 #include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include <utility>
 
 namespace krys::web::css

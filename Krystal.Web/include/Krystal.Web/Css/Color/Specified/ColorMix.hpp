@@ -43,7 +43,7 @@ namespace krys::web::css::specified
   {
     struct Component
     {
-      using PercentageType = css::specified::Percentage<Range {0, 100}>;
+      using PercentageType = css::specified::Percentage<NumericRange {0, 100}>;
 
       css::specified::Color Color;
       Maybe<PercentageType> Percentage;

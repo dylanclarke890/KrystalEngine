@@ -36,7 +36,7 @@
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueSeparator.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/ValueSeparator.hpp"
 #include "Krystal.Web/Css/Variables/VariableData.hpp"
 
 namespace krys::web

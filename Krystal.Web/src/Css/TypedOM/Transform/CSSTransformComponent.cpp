@@ -28,8 +28,8 @@
  */
 
 #include "Krystal.Web/Css/TypedOM/Transform/CSSTransformComponent.hpp"
+#include "Krystal.Web/Css/CSSOM/TypedNumber.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSStyleValueFactory.hpp"
-#include "Krystal.Web/Css/Values/Internals/TypedNumber.hpp"
 
 namespace krys::web
 {

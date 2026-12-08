@@ -28,7 +28,7 @@
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Generic/Range.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 #include "Krystal.Web/Css/Values/Units/AngleUnit.hpp"
 #include "Krystal.Web/Css/Values/Units/NumericKind.hpp"
 #include "Krystal.Web/Css/Values/Units/PercentageUnit.hpp"
@@ -74,7 +74,7 @@ namespace krys::web::css
     constexpr static auto Canonical = AnglePercentageUnit::Deg;
     constexpr static auto Kind = css::NumericKind::AnglePercentage;
 
-    KRYS_NODISCARD consteval static bool IsValidRangeForKind(Range) noexcept
+    KRYS_NODISCARD consteval static bool IsValidRangeForKind(NumericRange) noexcept
     {
       return true;
     }

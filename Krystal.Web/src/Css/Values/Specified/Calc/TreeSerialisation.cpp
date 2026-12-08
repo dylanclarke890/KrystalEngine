@@ -61,7 +61,7 @@ namespace krys::web::css::specified::calc
 
       GroupingParenthesis Grouping = GroupingParenthesis::Include;
       calc::Stage Stage = calc::Stage::Specified;
-      css::Range Range = css::All;
+      css::NumericRange Range = css::All;
     };
 
     struct ParenthesisSaver
@@ -329,7 +329,7 @@ namespace krys::web::css::specified::calc
   // MARK: Math Function
   // https://drafts.csswg.org/css-values-4/#serialize-a-math-function
 
-  static double ClampValue(double value, css::Range range) noexcept
+  static double ClampValue(double value, css::NumericRange range) noexcept
   {
     value = std::isnan(value) ? 0 : value;
     return std::clamp(value, range.Min, range.Max);

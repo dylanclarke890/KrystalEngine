@@ -45,28 +45,28 @@ namespace krys::web::style
   {
     KRYS_NODISCARD constexpr Result operator()(const css::computed::Length<R, V> &value,
                                                ZoomNeeded token) noexcept
-    requires(R.ZoomOptions == css::RangeZoomOptions::Default)
+    requires(R.ZoomOptions == css::NumericRangeZoomOptions::Default)
     {
       return Result(value.ResolveZoom(token));
     }
 
     KRYS_NODISCARD constexpr Result operator()(const css::computed::Length<R, V> &value,
                                                ZoomFactor zoom) noexcept
-    requires(R.ZoomOptions == css::RangeZoomOptions::Unzoomed)
+    requires(R.ZoomOptions == css::NumericRangeZoomOptions::Unzoomed)
     {
       return Result(value.ResolveZoom(zoom));
     }
 
     KRYS_NODISCARD constexpr Result operator()(const css::computed::Length<R, V> &value, Result,
                                                ZoomNeeded token) noexcept
-    requires(R.ZoomOptions == css::RangeZoomOptions::Default)
+    requires(R.ZoomOptions == css::NumericRangeZoomOptions::Default)
     {
       return Result(value.ResolveZoom(token));
     }
 
     KRYS_NODISCARD constexpr Result operator()(const css::computed::Length<R, V> &value, Result,
                                                ZoomFactor zoom) noexcept
-    requires(R.ZoomOptions == css::RangeZoomOptions::Unzoomed)
+    requires(R.ZoomOptions == css::NumericRangeZoomOptions::Unzoomed)
     {
       return Result(value.ResolveZoom(zoom));
     }
@@ -135,7 +135,7 @@ namespace krys::web::style
     template <typename... Rest>
     KRYS_NODISCARD Result operator()(const Calculation &calculation, Result referenceLength, ZoomNeeded token,
                                      Rest &&...rest) noexcept
-    requires(Calculation::Range.ZoomOptions == css::RangeZoomOptions::Default)
+    requires(Calculation::Range.ZoomOptions == css::NumericRangeZoomOptions::Default)
     {
       return Evaluate<Result>(ShareRef(calculation.Calculation()), referenceLength, token,
                               std::forward<Rest>(rest)...);
@@ -144,7 +144,7 @@ namespace krys::web::style
     template <typename... Rest>
     KRYS_NODISCARD Result operator()(const Calculation &calculation, Result referenceLength,
                                      ZoomFactor usedZoom, Rest &&...rest) noexcept
-    requires(Calculation::Range.ZoomOptions == css::RangeZoomOptions::Unzoomed)
+    requires(Calculation::Range.ZoomOptions == css::NumericRangeZoomOptions::Unzoomed)
     {
       return Evaluate<Result>(ShareRef(calculation.Calculation()), referenceLength, usedZoom,
                               std::forward<Rest>(rest)...);
@@ -155,7 +155,7 @@ namespace krys::web::style
 
 #pragma region NumberOrPercentageResolvedToNumber
 
-  template <css::Range nR, css::Range pR, typename V, typename Result>
+  template <css::NumericRange nR, css::NumericRange pR, typename V, typename Result>
   struct Evaluation<css::computed::NumberOrPercentageResolvedToNumber<nR, pR, V>, Result>
   {
     KRYS_NODISCARD constexpr Result
@@ -213,9 +213,9 @@ namespace krys::web::style
   }
 
   /// @brief Merges the two ranges, `aR` and `bR`, creating a union of their ranges.
-  KRYS_NODISCARD consteval css::Range MergeRanges(css::Range aR, css::Range bR) noexcept
+  KRYS_NODISCARD consteval css::NumericRange MergeRanges(css::NumericRange aR, css::NumericRange bR) noexcept
   {
-    return css::Range {std::min(aR.Min, bR.Min), std::max(aR.Max, bR.Max)};
+    return css::NumericRange {std::min(aR.Min, bR.Min), std::max(aR.Max, bR.Max)};
   }
 
   /// @brief Convert to `calc(100% - (a + b))`.

@@ -2364,7 +2364,7 @@ class BuiltinSchema:
                     self.range_parameter_descriptor = parameter_descriptor
 
             def builtin_schema_type_init(self, parameters):
-                # Map from descriptor name (e.g. 'value_range' or 'mode') to value (e.g. `Range{0, Range::Inf}` or `HTMLStandardMode`) for all of the parameters.
+                # Map from descriptor name (e.g. 'value_range' or 'mode') to value (e.g. `NumericRange{0, NumericRange::Inf}` or `HTMLStandardMode`) for all of the parameters.
                 self.parameter_map = {}
 
                 # Map from descriptor names that have been used so far.
@@ -2415,15 +2415,15 @@ class BuiltinSchema:
                             )
                         descriptors_used[descriptor.name] = descriptor
 
-                        min = "-Range::Inf" if parameter.min == "-inf" else parameter.min
-                        max = "Range::Inf" if parameter.max == "inf" else parameter.max
-                        self.parameter_map[descriptor.name] = f"Range{{{min}, {max}}}"
+                        min = "-NumericRange::Inf" if parameter.min == "-inf" else parameter.min
+                        max = "NumericRange::Inf" if parameter.max == "inf" else parameter.max
+                        self.parameter_map[descriptor.name] = f"NumericRange{{{min}, {max}}}"
                     else:
                         raise Exception(
                             f"Unknown parameter '{parameter}' passed to <{self.entry.name.name}>. Supported parameters are {', '.join(quote_iterable(self.entry.value_to_descriptor.keys()))}."
                         )
 
-                # Fill `results` with mappings from names (e.g. 'value_range' or 'mode') to values (e.g. `Range(0, Range::infinity)` or `HTMLStandardMode`), pulling in default values for unspecified parameters.
+                # Fill `results` with mappings from names (e.g. 'value_range' or 'mode') to values (e.g. `NumericRange(0, NumericRange::infinity)` or `HTMLStandardMode`), pulling in default values for unspecified parameters.
                 self.results = {}
 
                 for descriptor in self.entry.string_parameter_descriptors.values():
@@ -5602,7 +5602,7 @@ class GeneratePropertyId:
                 headers=[
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
                     "Krystal.Web/Css/Values/Keywords/ValueId.hpp",
-                    "Krystal.Web/Css/Values/Internals/ValueSeparator.hpp",
+                    "Krystal.Web/Css/Values/Modifiers/ValueSeparator.hpp",
                     "Krystal.Core/Containers/Span.hpp",
                     "Krystal.Core/Types/Maybe.hpp",
                 ],
@@ -6888,8 +6888,8 @@ class GeneratePropertyParsing:
                 headers=[
                     "Krystal.Core/Attributes.hpp",
                     "Krystal.Core/Types/Variant.hpp",
-                    "Krystal.Web/Css/Values/Generic/TupleLike.hpp",
-                    "Krystal.Web/Css/Values/Generic/VariantLike.hpp",
+                    "Krystal.Web/Css/Values/Traits/TupleLike.hpp",
+                    "Krystal.Web/Css/Values/Traits/VariantLike.hpp",
                     "Krystal.Web/Css/Values/Keywords/ValueId.hpp",
                 ],
             )

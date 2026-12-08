@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Css/Grid/Computed/GridTemplateList.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"

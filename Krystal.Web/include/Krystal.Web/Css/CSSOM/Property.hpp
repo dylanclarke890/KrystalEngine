@@ -15,8 +15,8 @@
 #include "Krystal.Web/Css/CSSOM/PropertyFlag.hpp"
 #include "Krystal.Web/Css/CSSOM/PropertyValueStorage.hpp"
 #include "Krystal.Web/Css/CSSOM/PropertyValueVTable.hpp"
+#include "Krystal.Web/Css/CSSOM/ValueNumber.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueNumber.hpp"
 #include <cstring>
 #include <memory>
 

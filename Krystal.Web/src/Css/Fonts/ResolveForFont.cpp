@@ -37,8 +37,8 @@
 #include "Krystal.Web/Css/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
-#include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
@@ -217,7 +217,7 @@ namespace krys::web::style
               //        zero and vmin and vmax units will evaluate as if they were px units.
               return {.Size = static_cast<float>(ComputeUnzoomedNonCalcLengthDouble(
                         literal->Value, lengthUnit, css::PropertyId::FontSize, &fontCascade,
-                        css::RangeZoomOptions::Default, document.GetRenderView())),
+                        css::NumericRangeZoomOptions::Default, document.GetRenderView())),
                       .Keyword = css::ValueId::Invalid};
             });
         }

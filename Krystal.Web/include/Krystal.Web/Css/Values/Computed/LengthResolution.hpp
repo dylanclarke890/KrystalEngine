@@ -27,7 +27,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Css/Values/Generic/Range.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include <cmath>
 
@@ -97,9 +97,11 @@ namespace krys::web::style
   // If `RenderView` is nullptr, the following LengthUnits will all cause a return value of zero:
   //    Vw, Vh, Vb, Vi, Svw, Svh, Svb, Svi, Lvw, Lvh, Lvb, Lvi, Dvw, Dvh, Dvb, Dvi (viewport-percentage units)
   //    (the *min and *max viewport-percentage units return `value` unchanged instead)
-  KRYS_NODISCARD double ComputeUnzoomedNonCalcLengthDouble(
-    double value, css::LengthUnit, css::PropertyId, const FontCascade *fontCascadeForUnit = nullptr,
-    css::RangeZoomOptions = css::RangeZoomOptions::Default, const RenderView * = nullptr) noexcept;
+  KRYS_NODISCARD double
+    ComputeUnzoomedNonCalcLengthDouble(double value, css::LengthUnit, css::PropertyId,
+                                       const FontCascade *fontCascadeForUnit = nullptr,
+                                       css::NumericRangeZoomOptions = css::NumericRangeZoomOptions::Default,
+                                       const RenderView * = nullptr) noexcept;
 
   KRYS_NODISCARD double ComputeNonCalcLengthDouble(double value, css::LengthUnit,
                                                    const css::ToLengthConversionData &) noexcept;

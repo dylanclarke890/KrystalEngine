@@ -33,23 +33,23 @@
 #include "Krystal.Core/TypeTraits.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Css/Values/Generic/Range.hpp"
-#include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 #include "Krystal.Web/Css/Values/Specified/Concepts.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericLiteral.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericStorage.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css
 {
-  template <typename U, Range R>
+  template <typename U, NumericRange R>
   constexpr inline auto TreatAsVariantLike<specified::PrimitiveNumeric<U, R>> = true;
 }
 
 namespace krys::web::css::specified
 {
   /// @brief A number in the units @p U and the range @p R: one that was written out, or a `calc()`.
-  template <typename U, Range R>
+  template <typename U, NumericRange R>
   struct PrimitiveNumeric
   {
     using Literal = NumericLiteral<U, R>;
@@ -194,37 +194,37 @@ namespace krys::web::css::specified
     }
   };
 
-  template <Range R = All>
+  template <NumericRange R = All>
   using Integer = PrimitiveNumeric<IntegerUnit, R>;
 
-  template <Range R = All>
+  template <NumericRange R = All>
   using Number = PrimitiveNumeric<NumberUnit, R>;
 
-  template <Range R = All>
+  template <NumericRange R = All>
   using Percentage = PrimitiveNumeric<PercentageUnit, R>;
 
-  template <Range R = All>
+  template <NumericRange R = All>
   using Angle = PrimitiveNumeric<AngleUnit, R>;
 
-  template <Range R = All>
+  template <NumericRange R = All>
   using Length = PrimitiveNumeric<LengthUnit, R>;
 
-  template <Range R = All>
+  template <NumericRange R = All>
   using Time = PrimitiveNumeric<TimeUnit, R>;
 
-  template <Range R = All>
+  template <NumericRange R = All>
   using Frequency = PrimitiveNumeric<FrequencyUnit, R>;
 
-  template <Range R = NonNegative>
+  template <NumericRange R = NonNegative>
   using Resolution = PrimitiveNumeric<ResolutionUnit, R>;
 
-  template <Range R = All>
+  template <NumericRange R = All>
   using Flex = PrimitiveNumeric<FlexUnit, R>;
 
-  template <Range R = All>
+  template <NumericRange R = All>
   using AnglePercentage = PrimitiveNumeric<AnglePercentageUnit, R>;
 
-  template <Range R = All>
+  template <NumericRange R = All>
   using LengthPercentage = PrimitiveNumeric<LengthPercentageUnit, R>;
 }
 
@@ -271,7 +271,7 @@ namespace krys::web::css::traits
 
 namespace krys
 {
-  template <typename U, web::css::Range R>
+  template <typename U, web::css::NumericRange R>
   struct MarkableTraits<web::css::specified::PrimitiveNumeric<U, R>>
   {
     using Number = web::css::specified::PrimitiveNumeric<U, R>;

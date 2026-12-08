@@ -40,12 +40,12 @@
 
 namespace krys::web::css::specified::calc
 {
-  Ref<Value> Value::Create(css::NumericKind kind, css::Range range, calc::Tree &&tree) noexcept
+  Ref<Value> Value::Create(css::NumericKind kind, css::NumericRange range, calc::Tree &&tree) noexcept
   {
     return AdoptRef(*new Value(kind, range, krys::move(tree)));
   }
 
-  Value::Value(css::NumericKind kind, css::Range range, calc::Tree &&tree) noexcept
+  Value::Value(css::NumericKind kind, css::NumericRange range, calc::Tree &&tree) noexcept
       : _kind {kind}, _range {range}, _tree {krys::move(tree)}
   {
   }

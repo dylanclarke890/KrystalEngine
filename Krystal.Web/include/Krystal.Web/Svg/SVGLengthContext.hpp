@@ -147,8 +147,8 @@ namespace krys::web
     template <typename TSize>
     KRYS_NODISCARD float ValueForSizeType(const TSize &, style::ZoomFactor usedZoom,
                                           SVGLengthMode = SVGLengthMode::Other) noexcept
-    requires(TSize::Fixed::Range.ZoomOptions == css::RangeZoomOptions::Unzoomed
-             || TSize::Calc::Range.ZoomOptions == css::RangeZoomOptions::Unzoomed);
+    requires(TSize::Fixed::Range.ZoomOptions == css::NumericRangeZoomOptions::Unzoomed
+             || TSize::Calc::Range.ZoomOptions == css::NumericRangeZoomOptions::Unzoomed);
 
     template <typename TSize>
     KRYS_NODISCARD float ValueForSizeType(const TSize &, style::ZoomNeeded,

@@ -30,11 +30,11 @@
 #include "Krystal.Web/Css/Values/Computed/Calc/Value.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
-#include "Krystal.Web/Css/Values/Internals/ComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Value.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
+#include "Krystal.Web/Css/Values/Traits/ComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitConversion.hpp"
 
 namespace krys::web::style
@@ -64,12 +64,12 @@ namespace krys::web::style
   {
     KRYS_NODISCARD css::ToLengthConversionData operator()(const BuilderState &state) const noexcept
     {
-      if constexpr (R.ZoomOptions == css::RangeZoomOptions::Default)
+      if constexpr (R.ZoomOptions == css::NumericRangeZoomOptions::Default)
       {
         return state.UseSVGZoomRulesForLength() ? state.CssToLengthConversionData().CopyWithAdjustedZoom(1.0f)
                                                 : state.CssToLengthConversionData();
       }
-      else if constexpr (R.ZoomOptions == css::RangeZoomOptions::Unzoomed)
+      else if constexpr (R.ZoomOptions == css::NumericRangeZoomOptions::Unzoomed)
       {
         if (EvaluationTimeZoomEnabled(state))
         {
@@ -113,7 +113,7 @@ namespace krys::web::style
   KRYS_NODISCARD float UnzoomedLength(const css::computed::Length<R, V> &value,
                                       const RenderStyle &style) noexcept
   {
-    if constexpr (R.ZoomOptions == css::RangeZoomOptions::Unzoomed)
+    if constexpr (R.ZoomOptions == css::NumericRangeZoomOptions::Unzoomed)
     {
       if (EvaluationTimeZoomEnabled(style))
       {
@@ -200,7 +200,7 @@ namespace krys::web::css::traits
 
     /// @brief Whether the property takes any number, and clamps what it computes to.
     constexpr static bool IsClampedNumber =
-      Specified::Kind == NumericKind::Number && T::Range.ClampOptions == RangeClampOptions::ClampBoth;
+      Specified::Kind == NumericKind::Number && T::Range.ClampOptions == NumericRangeClampOptions::ClampBoth;
 
     template <typename... TContext>
     KRYS_NODISCARD T operator()(const Literal &value, const TContext &...context) noexcept

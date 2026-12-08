@@ -3,9 +3,9 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/CalcTestUtils.hpp"
 #include "Krystal.Web/Css/Values/Computed/Calc/Value.hpp"
-#include "Krystal.Web/Css/Values/Internals/NoConversionDataRequiredTag.hpp"
-#include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
+#include "Krystal.Web/Css/Values/Traits/NoConversionDataRequiredTag.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/Units/NumericKind.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 #include "Krystal.Web/Css/Viewport/ZoomPrimitives.hpp"
@@ -14,7 +14,7 @@ namespace krys::web::css::specified::calc::tests
 {
   namespace
   {
-    Ref<Value> Create(css::NumericKind kind, css::Range range, Child &&root, Type type,
+    Ref<Value> Create(css::NumericKind kind, css::NumericRange range, Child &&root, Type type,
                       bool requiresConversionData = false)
     {
       return Value::Create(kind, range,

@@ -5,13 +5,13 @@
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
-#include "Krystal.Web/Css/Values/Internals/NoConversionDataRequiredTag.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/AllowedSymbols.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Value.hpp"
+#include "Krystal.Web/Css/Values/Traits/NoConversionDataRequiredTag.hpp"
 #include "Krystal.Web/Css/Values/Units/NumericKind.hpp"
 #include <cmath>
 #include <string>
@@ -23,7 +23,7 @@ namespace krys::web::css::specified::calc::tests
     struct ParseOptions
     {
       css::NumericKind Kind {css::NumericKind::Length};
-      css::Range Range {All};
+      css::NumericRange Range {All};
       ParserContext Context {ParserMode::HTMLStandard};
       css::AllowedSymbols Symbols {};
       NumberParsingOptions NumberOptions {};

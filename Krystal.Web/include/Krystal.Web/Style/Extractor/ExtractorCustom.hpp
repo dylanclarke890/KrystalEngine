@@ -51,8 +51,8 @@
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
-#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
@@ -1258,10 +1258,7 @@ namespace krys::web::style
       krys::SwitchOn(
         entry, [&](const css::computed::GridTrackSize &size) { append(size); }, appendNames,
         [&](const css::computed::GridTrackEntryRepeat &repeat)
-        {
-          appendRepeat(css::computed::Integer<css::Range {1, css::Range::Inf}, uint32> {repeat.Repeats},
-                       repeat.Tracks);
-        },
+        { appendRepeat(css::computed::Integer<css::Positive, uint32> {repeat.Repeats}, repeat.Tracks); },
         [&](const css::computed::GridTrackEntryAutoRepeat &repeat)
         {
           if (repeat.Type == AutoRepeatType::Fill)

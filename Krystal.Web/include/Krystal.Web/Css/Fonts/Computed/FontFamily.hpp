@@ -29,7 +29,7 @@
 #include "Krystal.Web/Css/Fonts/Computed/FontFamilyName.hpp"
 #include "Krystal.Web/Css/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontFamilies.hpp"
-#include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 #include <iterator>
 

@@ -35,7 +35,7 @@ namespace krys::web::css
 {
   namespace detail_length_percentage
   {
-    template <Range R, bool AllowsQuirk, specified::PrimitiveKeyword... Ks>
+    template <NumericRange R, bool AllowsQuirk, specified::PrimitiveKeyword... Ks>
     specified::NumericVariant<specified::LengthPercentage<R>, Ks...>
       SpecifiedOf(const computed::LengthPercentageOrKeywordBase<R, AllowsQuirk, Ks...> *);
   }

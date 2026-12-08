@@ -27,7 +27,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Generic/Range.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 #include "Krystal.Web/Css/Values/Units/NumericKind.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitConstant.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitTraits.hpp"
@@ -54,7 +54,7 @@ namespace krys::web::css
     constexpr static auto Canonical = ResolutionUnit::Dppx;
     constexpr static auto Kind = css::NumericKind::Resolution;
 
-    KRYS_NODISCARD consteval static bool IsValidRangeForKind(Range range) noexcept
+    KRYS_NODISCARD consteval static bool IsValidRangeForKind(NumericRange range) noexcept
     {
       return range.Min >= 0;
     }

@@ -33,7 +33,7 @@
 #include "Krystal.Web/Css/Cascade/PropertyCascade.hpp"
 #include "Krystal.Web/Css/Internals/TreeResolutionState.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorChecker.hpp"
-#include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"

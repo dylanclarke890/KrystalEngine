@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/Values/Internals/SideValues.hpp"
+﻿#include "Krystal.Web/Css/CSSOM/SideValues.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 
 namespace krys::web::css

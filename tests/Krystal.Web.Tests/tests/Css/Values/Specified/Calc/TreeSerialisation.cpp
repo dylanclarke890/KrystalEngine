@@ -10,7 +10,7 @@ namespace krys::web::css::specified::calc::tests
   namespace
   {
     // `Child` is move-only, so it can't come from an initializer list.
-    CSSOMString SerialiseTree(Child &&root, Stage stage = Stage::Specified, css::Range range = All)
+    CSSOMString SerialiseTree(Child &&root, Stage stage = Stage::Specified, css::NumericRange range = All)
     {
       auto tree = Tree {.Root = krys::move(root), .Type = Type::CreateLength(), .Stage = stage};
       return SerialisationForCss(tree, {.Range = range});

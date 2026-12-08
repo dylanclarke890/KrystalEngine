@@ -54,9 +54,9 @@
 #include "Krystal.Web/Css/SVG/Specified/SVGPaint.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/Transform.hpp"
-#include "Krystal.Web/Css/Values/Generic/Range.hpp"
-#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 #include "Krystal.Web/Css/Values/Units/AngleUnit.hpp"
@@ -70,7 +70,8 @@
 
 namespace krys::web::css
 {
-  Maybe<Range> ParserFastPaths::LengthValueRangeForPropertiesSupportingSimpleLengths(PropertyId id) noexcept
+  Maybe<NumericRange>
+    ParserFastPaths::LengthValueRangeForPropertiesSupportingSimpleLengths(PropertyId id) noexcept
   {
     switch (id)
     {
@@ -967,7 +968,8 @@ namespace krys::web::css
     }
 
     KRYS_NODISCARD Maybe<Property> ParseSimpleLengthValue(PropertyId property, CSSOMStringView string,
-                                                          ParserMode parserMode, Range valueRange) noexcept
+                                                          ParserMode parserMode,
+                                                          NumericRange valueRange) noexcept
     {
       krys_debug_assert(!string.empty());
 

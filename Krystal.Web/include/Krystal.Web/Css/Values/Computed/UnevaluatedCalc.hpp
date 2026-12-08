@@ -54,7 +54,7 @@ namespace krys::web::css::computed
 
     explicit UnevaluatedCalcBase(Ref<css::computed::calc::Value> &&) noexcept;
 
-    explicit UnevaluatedCalcBase(css::computed::calc::Child &&, css::NumericKind, css::Range) noexcept;
+    explicit UnevaluatedCalcBase(css::computed::calc::Child &&, css::NumericKind, css::NumericRange) noexcept;
 
     UnevaluatedCalcBase(const UnevaluatedCalcBase &) noexcept;
 

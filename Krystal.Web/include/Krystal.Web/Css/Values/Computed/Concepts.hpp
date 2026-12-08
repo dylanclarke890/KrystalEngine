@@ -30,7 +30,7 @@ namespace krys::web::css::computed
 {
   // Forward declaration of PrimitiveNumeric to needed to create a hard constraint for the Numeric concept
   // below.
-  template <typename, css::Range, typename>
+  template <typename, css::NumericRange, typename>
   struct PrimitiveNumeric;
 
   // Concept for use in generic contexts to filter on all numeric Style types.

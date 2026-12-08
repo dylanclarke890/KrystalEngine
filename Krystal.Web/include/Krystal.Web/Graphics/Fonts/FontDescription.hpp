@@ -5,7 +5,7 @@
 #include "Krystal.Core/Strings/StringAtom.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Text/Script.hpp"
-#include "Krystal.Web/Css/Values/Generic/Range.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontPalette.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSelectionAlgorithm.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSizeAdjust.hpp"
@@ -150,10 +150,11 @@ namespace krys::web
     }
 
     /// @brief The computed size, unzoomed if @p option asks for it and zoom is applied at evaluation.
-    KRYS_NODISCARD float ComputedSizeForRangeZoomOption(css::RangeZoomOptions option) const noexcept
+    KRYS_NODISCARD float ComputedSizeForRangeZoomOption(css::NumericRangeZoomOptions option) const noexcept
     {
-      return EvaluationTimeZoomEnabled && option == css::RangeZoomOptions::Unzoomed ? UnzoomedComputedSize()
-                                                                                    : ComputedSize;
+      return EvaluationTimeZoomEnabled && option == css::NumericRangeZoomOptions::Unzoomed
+               ? UnzoomedComputedSize()
+               : ComputedSize;
     }
 
     /// @brief The computed size scaled by an `@font-face` rule's `size-adjust`, @p fontFaceSizeAdjust. With

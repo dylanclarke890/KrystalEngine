@@ -26,7 +26,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Concepts.hpp"
-#include "Krystal.Web/Css/Values/Internals/NoConversionDataRequiredTag.hpp"
+#include "Krystal.Web/Css/Values/Traits/NoConversionDataRequiredTag.hpp"
 
 /// @file
 /// @brief Conversions between specified and computed values. Both are chosen by the type that's wanted.

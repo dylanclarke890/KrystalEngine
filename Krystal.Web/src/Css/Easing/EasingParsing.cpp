@@ -61,7 +61,7 @@ namespace krys::web::css::parse_property
     // Stash args so we can re-parse if we get `jump-none`.
     auto stashedArgs = args;
 
-    auto steps = Parse<css::specified::Integer<Range {1, Range::Inf}>>(args, state);
+    auto steps = Parse<css::specified::Integer<Positive>>(args, state);
     if (!steps)
     {
       return {};
@@ -90,7 +90,8 @@ namespace krys::web::css::parse_property
           //  case it must be a positive integer greater than 1."
 
           // Re-parse `steps` to account for different type requirement.
-          auto stepsJumpNone = Parse<css::specified::Integer<Range {2, Range::Inf}>>(stashedArgs, state);
+          auto stepsJumpNone =
+            Parse<css::specified::Integer<NumericRange {2, NumericRange::Inf}>>(stashedArgs, state);
           if (!stepsJumpNone)
           {
             return {};
@@ -324,14 +325,14 @@ namespace krys::web::css::parse_property
         tokens.DiscardIncludingWhitespace();
         return css::specified::EasingFunction {
           css::specified::StepsEasingFunction {.Parameters = {css::specified::StepsEasingParameters::Start {
-                                                 css::specified::Integer<Range {1, Range::Inf}> {1}}}}};
+                                                 css::specified::Integer<Positive> {1}}}}};
       }
       case ValueId::StepEnd:
       {
         tokens.DiscardIncludingWhitespace();
         return css::specified::EasingFunction {
           css::specified::StepsEasingFunction {.Parameters = {css::specified::StepsEasingParameters::End {
-                                                 css::specified::Integer<Range {1, Range::Inf}> {1}}}}};
+                                                 css::specified::Integer<Positive> {1}}}}};
       }
       default:
       {

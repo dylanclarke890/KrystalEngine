@@ -4,7 +4,7 @@
 #include "Krystal.Web/Css/Align/Computed/LegacyPosition.hpp"
 #include "Krystal.Web/Css/Align/Computed/OverflowPosition.hpp"
 #include "Krystal.Web/Css/Align/Specified/Alignment.hpp"
-#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include <tuple>
 
 namespace krys::web::style

@@ -84,14 +84,14 @@ namespace krys::web::css
     // MARK: - Font
 
     // normal | italic | oblique <angle [-90deg,90deg]>?
-    using UnresolvedFontStyleObliqueAngle = css::specified::Angle<Range {-90, 90}>;
+    using UnresolvedFontStyleObliqueAngle = css::specified::Angle<NumericRange {-90, 90}>;
     using UnresolvedFontStyle = Variant<ValueId, UnresolvedFontStyleObliqueAngle>;
 
     // normal | small-caps
     using UnresolvedFontVariantCaps = ValueId;
 
     // normal | bold | bolder | lighter | <number [1,1000]>
-    using UnresolvedFontWeightNumber = css::specified::Number<Range {1, 1'000}>;
+    using UnresolvedFontWeightNumber = css::specified::Number<NumericRange {1, 1'000}>;
     using UnresolvedFontWeight = Variant<ValueId, UnresolvedFontWeightNumber>;
 
     // normal | <percentage [0,∞]> | ultra-condensed | extra-condensed | condensed | semi-condensed |

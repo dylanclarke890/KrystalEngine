@@ -38,8 +38,8 @@ namespace krys::web::css::computed
   }
 
   UnevaluatedCalcBase::UnevaluatedCalcBase(css::computed::calc::Child &&root, css::NumericKind kind,
-                                           css::Range range) noexcept
-      : _calc {css::computed::calc::Value::Create(kind, css::Range {range.Min, range.Max},
+                                           css::NumericRange range) noexcept
+      : _calc {css::computed::calc::Value::Create(kind, css::NumericRange {range.Min, range.Max},
                                                   css::computed::calc::Tree {krys::move(root)})}
   {
   }

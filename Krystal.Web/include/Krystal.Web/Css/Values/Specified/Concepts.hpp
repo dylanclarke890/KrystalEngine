@@ -27,9 +27,9 @@
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Values/Generic/Range.hpp"
-#include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitConcepts.hpp"
 #include <tuple>
 
@@ -37,7 +37,7 @@ namespace krys::web::css
 {
   // Forward declaration of NumericLiteral needed to create a hard constraint for the IsNumericLiteral
   // concept below.
-  template <typename, Range>
+  template <typename, NumericRange>
   struct NumericLiteral;
 
   /// @brief Concept for use in generic contexts to filter on numeric literals.
@@ -53,7 +53,7 @@ namespace krys::web::css::specified
 
   // Forward declaration of PrimitiveNumeric needed to create a hard constraint for the Numeric concept
   // below.
-  template <typename, Range>
+  template <typename, NumericRange>
   struct PrimitiveNumeric;
 
   /// @brief Concept for use in generic contexts to filter on all numeric CSS types.

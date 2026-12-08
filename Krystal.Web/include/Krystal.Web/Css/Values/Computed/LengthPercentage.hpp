@@ -38,7 +38,7 @@ namespace krys::web::css::computed
 {
   /// @brief A `<length-percentage>` in the range @p R, or one of the keywords @p Ks. Properties derive from
   /// it, and can add names for their keywords.
-  template <css::Range R, bool AllowsQuirk, css::specified::PrimitiveKeyword... Ks>
+  template <css::NumericRange R, bool AllowsQuirk, css::specified::PrimitiveKeyword... Ks>
   struct LengthPercentageOrKeywordBase
       : DimensionPercentageVariant<typename computed::LengthPercentage<R>::Dimension,
                                    typename computed::LengthPercentage<R>::Percentage,
@@ -82,12 +82,12 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const LengthPercentageOrKeywordBase &) const noexcept = default;
   };
 
-  template <css::Range R, css::specified::PrimitiveKeyword... Ks>
+  template <css::NumericRange R, css::specified::PrimitiveKeyword... Ks>
   using LengthPercentageOrKeyword = LengthPercentageOrKeywordBase<R, false, Ks...>;
 
   namespace detail_length_percentage
   {
-    template <css::Range R, bool AllowsQuirk, css::specified::PrimitiveKeyword... Ks>
+    template <css::NumericRange R, bool AllowsQuirk, css::specified::PrimitiveKeyword... Ks>
     std::true_type IsOrKeyword(const LengthPercentageOrKeywordBase<R, AllowsQuirk, Ks...> *);
 
     std::false_type IsOrKeyword(const void *);
