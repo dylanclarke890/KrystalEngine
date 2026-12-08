@@ -25,6 +25,8 @@
 #pragma once
 
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Generic/SeparatedRectEdges.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::specified

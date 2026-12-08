@@ -27,8 +27,9 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
+#include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Values/Internals/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include <algorithm>
 #include <ranges>

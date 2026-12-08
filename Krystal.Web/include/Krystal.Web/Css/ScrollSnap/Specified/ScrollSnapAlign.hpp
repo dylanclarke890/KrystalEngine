@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
+#include "Krystal.Web/Css/Values/Generic/MinimallySerialisingSpaceSeparatedPair.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
 

@@ -27,6 +27,7 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Maths/Geometry/Point.hpp"
+#include "Krystal.Web/Css/Values/Generic/SeparatedRefCountedFixedList.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"

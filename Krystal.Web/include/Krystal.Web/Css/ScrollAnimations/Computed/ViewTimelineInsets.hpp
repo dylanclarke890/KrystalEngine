@@ -26,6 +26,9 @@
 
 #include "Krystal.Web/Css/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Generic/ListOrDefault.hpp"
+#include "Krystal.Web/Css/Values/Generic/MinimallySerialisingSpaceSeparatedPair.hpp"
+#include "Krystal.Web/Css/Values/Generic/SeparatedFixedList.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web

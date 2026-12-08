@@ -25,6 +25,8 @@
 #pragma once
 
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
+#include "Krystal.Web/Css/Values/Generic/ListOrDefault.hpp"
+#include "Krystal.Web/Css/Values/Generic/SeparatedFixedList.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed

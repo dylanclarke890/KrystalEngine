@@ -26,7 +26,9 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Borders/BorderRadiusSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
+#include "Krystal.Web/Css/Values/Generic/Conformance.hpp"
+#include "Krystal.Web/Css/Values/Generic/SeparatedArray.hpp"
+#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedSize.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 

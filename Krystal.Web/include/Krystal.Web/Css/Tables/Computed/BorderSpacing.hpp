@@ -27,7 +27,7 @@
 
 #include "Krystal.Web/Css/Tables/Specified/BorderSpacing.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
-#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
+#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedSize.hpp"
 
 namespace krys::web::css::computed
 {

@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
+#include "Krystal.Web/Css/Values/Generic/SeparatedList.hpp"
 #include "Krystal.Web/Css/Values/Internals/Types.hpp"
 
 namespace krys::web::css::specified

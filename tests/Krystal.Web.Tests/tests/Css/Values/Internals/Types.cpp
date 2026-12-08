@@ -2,6 +2,10 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
+#include "Krystal.Web/Css/Values/Generic/CommaSeparatedTuple.hpp"
+#include "Krystal.Web/Css/Values/Generic/MinimallySerialisingSpaceSeparatedPair.hpp"
+#include "Krystal.Web/Css/Values/Generic/SeparatedRectEdges.hpp"
+#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedTuple.hpp"
 #include "Krystal.Web/Css/Values/Specified/Symbol.hpp"
 
 namespace krys::web::css::tests

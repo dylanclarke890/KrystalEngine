@@ -26,6 +26,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
+#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedPoint.hpp"
 #include "Krystal.Web/Css/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 

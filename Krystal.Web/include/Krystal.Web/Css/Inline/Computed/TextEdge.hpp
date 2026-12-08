@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedTuple.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 

@@ -28,6 +28,7 @@
 
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 
 namespace krys::web::css::specified
 {

@@ -26,6 +26,7 @@
 
 #include "Krystal.Maths/Geometry/GeometryForward.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/TransformFunction.hpp"
+#include "Krystal.Web/Css/Values/Generic/SeparatedFixedList.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 

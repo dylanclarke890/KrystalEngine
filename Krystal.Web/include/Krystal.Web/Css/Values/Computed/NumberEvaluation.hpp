@@ -32,6 +32,8 @@
 #include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberCalc.hpp"
+#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedPoint.hpp"
+#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedSize.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutPoint.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"

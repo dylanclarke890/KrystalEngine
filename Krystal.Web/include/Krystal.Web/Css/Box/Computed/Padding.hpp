@@ -26,6 +26,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Generic/SeparatedRectEdges.hpp"
 #include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 
 namespace krys::web::css::computed

@@ -27,6 +27,7 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionVisibility.hpp"
+#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedEnumSet.hpp"
 #include "Krystal.Web/Css/Values/Internals/Conversions.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 

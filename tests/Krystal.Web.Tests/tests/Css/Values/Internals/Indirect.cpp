@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Css/Values/Internals/Indirect.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
+#include "Krystal.Web/Css/Values/Generic/SeparatedArray.hpp"
 #include "Krystal.Web/Css/Values/Internals/Types.hpp"
 
 namespace krys::web::css::tests

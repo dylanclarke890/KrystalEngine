@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Values/Computed/Ratio.hpp"
+#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedTuple.hpp"
 
 namespace krys::web::css::specified
 {

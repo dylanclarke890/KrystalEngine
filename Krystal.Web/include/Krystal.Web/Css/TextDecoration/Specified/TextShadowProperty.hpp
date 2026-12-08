@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/TextDecoration/Specified/TextShadow.hpp"
+#include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 
 namespace krys::web::css::specified

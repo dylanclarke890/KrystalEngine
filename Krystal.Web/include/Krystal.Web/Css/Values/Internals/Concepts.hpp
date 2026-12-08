@@ -25,6 +25,10 @@
 #pragma once
 
 #include "Krystal.Core/Concepts.hpp"
+#include "Krystal.Core/Types/Markable.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/Types/Variant.hpp"
+#include <tuple>
 
 namespace krys::web::css
 {
@@ -68,4 +72,16 @@ namespace krys::web::css
   // The `VariantLike` concept can be used to filter to types that specialize `TreatAsVariantLike`.
   template <typename T>
   concept VariantLike = TreatAsVariantLike<T>;
+
+  template <typename T>
+  constexpr inline bool TreatAsOptionalLike<Maybe<T>> = true;
+
+  template <typename T, typename TTraits>
+  constexpr inline bool TreatAsOptionalLike<Markable<T, TTraits>> = true;
+
+  template <typename... Ts>
+  constexpr inline bool TreatAsTupleLike<std::tuple<Ts...>> = true;
+
+  template <typename... Ts>
+  constexpr inline bool TreatAsVariantLike<Variant<Ts...>> = true;
 }

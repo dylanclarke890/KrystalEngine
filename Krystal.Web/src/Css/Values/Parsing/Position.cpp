@@ -25,7 +25,6 @@
 #include "Krystal.Web/Css/Values/Parsing/Position.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"

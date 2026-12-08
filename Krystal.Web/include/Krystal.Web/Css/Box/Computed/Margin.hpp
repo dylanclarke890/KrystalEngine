@@ -27,6 +27,7 @@
 
 #include "Krystal.Web/Css/Box/Specified/MarginEdge.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Generic/SeparatedRectEdges.hpp"
 
 namespace krys::web::css::computed
 {

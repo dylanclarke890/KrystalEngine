@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedSize.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 

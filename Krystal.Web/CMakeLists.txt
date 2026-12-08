@@ -1170,8 +1170,27 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Computed/Ratio.hpp
   include/Krystal.Web/Css/Values/Computed/UnevaluatedCalc.hpp
   include/Krystal.Web/Css/Values/Computed/Url.hpp
+  include/Krystal.Web/Css/Values/Generic/CommaSeparatedListHashSet.hpp
+  include/Krystal.Web/Css/Values/Generic/CommaSeparatedTuple.hpp
+  include/Krystal.Web/Css/Values/Generic/Conformance.hpp
+  include/Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp
+  include/Krystal.Web/Css/Values/Generic/FunctionNotation.hpp
+  include/Krystal.Web/Css/Values/Generic/ListOrDefault.hpp
+  include/Krystal.Web/Css/Values/Generic/ListOrNone.hpp
+  include/Krystal.Web/Css/Values/Generic/MinimallySerialisingSpaceSeparatedPair.hpp
+  include/Krystal.Web/Css/Values/Generic/PropertyIdentifier.hpp
+  include/Krystal.Web/Css/Values/Generic/SeparatedArray.hpp
+  include/Krystal.Web/Css/Values/Generic/SeparatedContainer.hpp
+  include/Krystal.Web/Css/Values/Generic/SeparatedFixedList.hpp
+  include/Krystal.Web/Css/Values/Generic/SeparatedList.hpp
+  include/Krystal.Web/Css/Values/Generic/SeparatedRectEdges.hpp
+  include/Krystal.Web/Css/Values/Generic/SeparatedRefCountedFixedList.hpp
+  include/Krystal.Web/Css/Values/Generic/SpaceSeparatedEnumSet.hpp
+  include/Krystal.Web/Css/Values/Generic/SpaceSeparatedPoint.hpp
+  include/Krystal.Web/Css/Values/Generic/SpaceSeparatedSize.hpp
+  include/Krystal.Web/Css/Values/Generic/SpaceSeparatedTuple.hpp
+  include/Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp
   include/Krystal.Web/Css/Values/GlobalKeyword.hpp
-  include/Krystal.Web/Css/Values/Internals/Aggregates.hpp
   include/Krystal.Web/Css/Values/Internals/Blending.hpp
   include/Krystal.Web/Css/Values/Internals/ComputedStyleDependencies.hpp
   include/Krystal.Web/Css/Values/Internals/Concepts.hpp

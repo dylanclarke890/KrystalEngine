@@ -1,6 +1,5 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedKeyword.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedStorage.hpp"
 #include "Krystal.Web/Css/Values/Internals/Types.hpp"

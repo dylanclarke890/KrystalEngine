@@ -27,7 +27,9 @@
 
 #include "Krystal.Web/Css/Borders/Specified/LineWidth.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Generic/SeparatedRectEdges.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
+#include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 #include <cmath>
 
 namespace krys::web

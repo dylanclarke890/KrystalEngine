@@ -27,6 +27,8 @@
 
 #include "Krystal.Web/Css/CounterStyles/Computed/CounterStyle.hpp"
 #include "Krystal.Web/Css/Images/Computed/ImageWrapper.hpp"
+#include "Krystal.Web/Css/Values/Generic/CommaSeparatedTuple.hpp"
+#include "Krystal.Web/Css/Values/Generic/SeparatedFixedList.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 

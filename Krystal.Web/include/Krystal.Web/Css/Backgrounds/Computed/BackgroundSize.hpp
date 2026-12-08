@@ -27,6 +27,7 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedSize.hpp"
 
 namespace krys::web::css::specified
 {
