@@ -6604,8 +6604,13 @@ class GeneratePropertyId:
 # The parsers of the properties, and the specified types they return.
 PROPERTY_PARSER_HEADERS = [
     "Krystal.Web/Css/Align/AlignParsing.hpp",
-    "Krystal.Web/Css/Align/Specified/Alignment.hpp",
+    "Krystal.Web/Css/Align/Specified/AlignContent.hpp",
+    "Krystal.Web/Css/Align/Specified/AlignItems.hpp",
+    "Krystal.Web/Css/Align/Specified/AlignSelf.hpp",
     "Krystal.Web/Css/Align/Specified/GapGutter.hpp",
+    "Krystal.Web/Css/Align/Specified/JustifyContent.hpp",
+    "Krystal.Web/Css/Align/Specified/JustifyItems.hpp",
+    "Krystal.Web/Css/Align/Specified/JustifySelf.hpp",
     "Krystal.Web/Css/AnchorPosition/AnchorPositionParsing.hpp",
     "Krystal.Web/Css/AnchorPosition/PositionTryParsing.hpp",
     "Krystal.Web/Css/AnchorPosition/Specified/AnchorNames.hpp",

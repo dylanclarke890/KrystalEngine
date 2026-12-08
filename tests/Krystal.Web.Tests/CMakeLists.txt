@@ -164,6 +164,7 @@ set(KRYSTAL_WEB_TESTS_CSS_HEADERS
 )
 
 set(KRYSTAL_WEB_TESTS_CSS_SOURCES
+  tests/Css/Align/AlignSpecified.cpp
   tests/Css/Internals/Difference.cpp
   tests/Css/Internals/Invalidation/AttributeChangeInvalidation.cpp
   tests/Css/Internals/Invalidation/ChildChangeInvalidation.cpp
@@ -186,7 +187,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Internals/SelectorFilter.cpp
   tests/Css/Internals/TreeResolver.cpp
   tests/Css/Align/AlignComputed.cpp
-  tests/Css/Align/AlignParsing.cpp
   tests/Css/AnchorPosition/AnchorPositionComputed.cpp
   tests/Css/AnchorPosition/AnchorPositionEvaluator.cpp
   tests/Css/AnchorPosition/AnchorPositionParsing.cpp

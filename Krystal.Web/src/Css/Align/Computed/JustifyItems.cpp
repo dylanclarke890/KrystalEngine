@@ -25,7 +25,8 @@
 
 #include "Krystal.Web/Css/Align/Computed/JustifyItems.hpp"
 
-#include "Krystal.Web/Css/Align/Computed/AlignmentConversion.hpp"
+#include "Krystal.Web/Css/Align/Computed/Internals/AlignmentConversion.hpp"
+#include "Krystal.Web/Css/Align/Specified/JustifyItems.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 
@@ -90,6 +91,6 @@ namespace krys::web::css::traits
   computed::JustifyItems
     ToComputed<computed::JustifyItems>::operator()(const specified::JustifyItems &value) noexcept
   {
-    return style::ComputedAlignment<computed::JustifyItems>(value);
+    return computed::ComputedAlignment<computed::JustifyItems>(value);
   }
 }

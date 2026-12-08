@@ -28,7 +28,8 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
-#include "Krystal.Web/Css/Align/Computed/AlignmentConversion.hpp"
+#include "Krystal.Web/Css/Align/Computed/Internals/AlignmentConversion.hpp"
+#include "Krystal.Web/Css/Align/Specified/AlignSelf.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 
@@ -79,6 +80,6 @@ namespace krys::web::css::traits
 {
   computed::AlignSelf ToComputed<computed::AlignSelf>::operator()(const specified::AlignSelf &value) noexcept
   {
-    return style::ComputedAlignment<computed::AlignSelf>(value);
+    return computed::ComputedAlignment<computed::AlignSelf>(value);
   }
 }

@@ -27,12 +27,14 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web/Css/Align/Computed/AlignmentConversion.hpp"
-#include "Krystal.Web/Css/Align/Specified/Alignment.hpp"
+#include "Krystal.Web/Css/Align/Specified/AlignSelf.hpp"
+#include "Krystal.Web/Css/Align/Specified/Internals/PositionWithOverflow.hpp"
+#include "Krystal.Web/Css/Align/Specified/JustifySelf.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/Internals/Styleable.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordVariant.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
@@ -1900,7 +1902,7 @@ namespace krys::web::style
       [&](const auto &alternative) -> Maybe<To>
       {
         using A = remove_cvref_t<decltype(alternative)>;
-        if constexpr (style::detail::IsPositionWithOverflow<A>)
+        if constexpr (css::specified::IsPositionWithOverflow<A>)
         {
           auto position = css::KeywordAlternative<Position>(flip(css::KeywordOf(alternative.Position)));
           if (!position)

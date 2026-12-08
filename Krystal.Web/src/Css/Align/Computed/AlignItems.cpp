@@ -25,7 +25,8 @@
 
 #include "Krystal.Web/Css/Align/Computed/AlignItems.hpp"
 
-#include "Krystal.Web/Css/Align/Computed/AlignmentConversion.hpp"
+#include "Krystal.Web/Css/Align/Computed/Internals/AlignmentConversion.hpp"
+#include "Krystal.Web/Css/Align/Specified/AlignItems.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 
@@ -76,6 +77,6 @@ namespace krys::web::css::traits
   computed::AlignItems
     ToComputed<computed::AlignItems>::operator()(const specified::AlignItems &value) noexcept
   {
-    return style::ComputedAlignment<computed::AlignItems>(value);
+    return computed::ComputedAlignment<computed::AlignItems>(value);
   }
 }

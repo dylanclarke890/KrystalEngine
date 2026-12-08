@@ -31,6 +31,7 @@
 #include "Krystal.Core/TypeTraits.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/ValueSeparator.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/WrappedValue.hpp"
@@ -133,15 +134,6 @@ namespace std
   };
 }
 
-namespace krys::web::css
-{
-  namespace detail
-  {
-    /// @return Whether @p separator was next. A space always is, as the tokens skip whitespace.
-    KRYS_NODISCARD bool ConsumeSeparator(TokenRange &tokens, ValueSeparator separator) noexcept;
-  }
-}
-
 namespace krys::web::css::traits
 {
   /// @brief One or more items.
@@ -172,63 +164,9 @@ namespace krys::web::css::traits
     }
   };
 
-  /// @brief Every part in turn. Those that are a `Maybe` can be missing, along with the separator before
-  /// them.
   template <ValueSeparator TSeparator, TupleLike T>
-  struct Parse<Separated<TSeparator, T>>
+  struct Parse<Separated<TSeparator, T>> : ParseParts<Separated<TSeparator, T>, TSeparator>
   {
-    KRYS_NODISCARD Maybe<Separated<TSeparator, T>> operator()(TokenRange &tokens, PropertyParserState &state,
-                                                              const NumberParsingOptions &options) noexcept
-    {
-      return ParseParts(tokens, state, options, std::make_index_sequence<std::tuple_size_v<T>> {});
-    }
-
-  private:
-    template <size_t... I>
-    KRYS_NODISCARD static Maybe<Separated<TSeparator, T>>
-      ParseParts(TokenRange &tokens, PropertyParserState &state, const NumberParsingOptions &options,
-                 std::index_sequence<I...>) noexcept
-    {
-      auto rangeCopy = tokens;
-      std::tuple<Maybe<std::tuple_element_t<I, T>>...> parts;
-      if (!(ParsePart(std::get<I>(parts), rangeCopy, state, options, I == 0uz) && ...))
-      {
-        return null;
-      }
-
-      tokens = rangeCopy;
-      return Separated<TSeparator, T> {krys::move(*std::get<I>(parts))...};
-    }
-
-    template <typename TPart>
-    KRYS_NODISCARD static bool ParsePart(Maybe<TPart> &part, TokenRange &tokens, PropertyParserState &state,
-                                         const NumberParsingOptions &options, bool isFirst) noexcept
-    {
-      const bool hasSeparator = isFirst || detail::ConsumeSeparator(tokens, TSeparator);
-      if constexpr (OptionalLike<TPart>)
-      {
-        part.emplace();
-        if (!hasSeparator)
-        {
-          return true;
-        }
-        if (auto value = css::Parse<typename TPart::value_type>(tokens, state, options))
-        {
-          part->emplace(krys::move(*value));
-          return true;
-        }
-        // Nothing promised a value if there's only a space before it.
-        return TSeparator == ValueSeparator::Space;
-      }
-      else
-      {
-        if (hasSeparator)
-        {
-          part = css::Parse<TPart>(tokens, state, options);
-        }
-        return part.has_value();
-      }
-    }
   };
 
   template <ValueSeparator TSeparator, typename T>

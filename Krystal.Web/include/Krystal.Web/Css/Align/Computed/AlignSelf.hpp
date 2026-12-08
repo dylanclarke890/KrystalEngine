@@ -24,8 +24,9 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Align/Computed/BaselineAlignmentPreference.hpp"
-#include "Krystal.Web/Css/Align/Computed/OverflowPosition.hpp"
+#include "Krystal.Web/Css/Align/Computed/Internals/BaselineAlignmentPreference.hpp"
+#include "Krystal.Web/Css/Align/Computed/Internals/OverflowPositionKind.hpp"
+#include "Krystal.Web/Css/Align/Generic/OverflowPosition.hpp"
 #include "Krystal.Web/Rendering/Style/StyleSelfAlignmentData.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 

@@ -24,49 +24,41 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Align/Generic/OverflowPosition.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
 {
-  // <legacy-position> = left | right | center
-  // https://drafts.csswg.org/css-align/#valdef-justify-items-legacy
-  using LegacyPosition = Variant<keywords::Left, keywords::Right, keywords::Center>;
-
   // Used by alignment types in bitfields.
-  enum class LegacyPositionKind : uint8
+  enum class OverflowPositionKind : uint8
   {
     None,
-    Left,
-    Right,
-    Center,
+    Unsafe,
+    Safe,
   };
 
-  KRYS_NODISCARD constexpr LegacyPositionKind ComputeKind(Maybe<LegacyPosition> position) noexcept
+  KRYS_NODISCARD constexpr OverflowPositionKind ComputeKind(Maybe<OverflowPosition> overflow) noexcept
   {
-    if (!position)
+    if (!overflow)
     {
-      return LegacyPositionKind::None;
+      return OverflowPositionKind::None;
     }
     return krys::SwitchOn(
-      *position, [](keywords::Left) { return LegacyPositionKind::Left; }, [](keywords::Right)
-      { return LegacyPositionKind::Right; }, [](keywords::Center) { return LegacyPositionKind::Center; });
+      *overflow, [](keywords::Unsafe) { return OverflowPositionKind::Unsafe; },
+      [](keywords::Safe) { return OverflowPositionKind::Safe; });
   }
 
-  constexpr decltype(auto) VisitLegacyPosition(auto &&primaryKeyword, LegacyPositionKind kind,
-                                               auto &&visitor) noexcept
+  constexpr decltype(auto) VisitOverflowPosition(auto &&primaryKeyword, OverflowPositionKind kind,
+                                                 auto &&visitor) noexcept
   {
     switch (kind)
     {
-      case LegacyPositionKind::None:
-        // `legacy` on its own computes to `normal`.
-        // https://drafts.csswg.org/css-align/#valdef-justify-items-legacy
-        return visitor(keywords::Normal {});
-      case LegacyPositionKind::Left: return visitor(CreateSpaceSeparated(primaryKeyword, keywords::Left {}));
-      case LegacyPositionKind::Right:
-        return visitor(CreateSpaceSeparated(primaryKeyword, keywords::Right {}));
-      case LegacyPositionKind::Center:
-        return visitor(CreateSpaceSeparated(primaryKeyword, keywords::Center {}));
+      case OverflowPositionKind::None: return visitor(primaryKeyword);
+      case OverflowPositionKind::Unsafe:
+        return visitor(CreateSpaceSeparated(keywords::Unsafe {}, primaryKeyword));
+      case OverflowPositionKind::Safe:
+        return visitor(CreateSpaceSeparated(keywords::Safe {}, primaryKeyword));
     }
     krys_unreachable();
   }

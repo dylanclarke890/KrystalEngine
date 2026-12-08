@@ -24,44 +24,46 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Align/Generic/LegacyPosition.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
 {
-  // <overflow-position> = unsafe | safe
-  // https://drafts.csswg.org/css-align/#typedef-overflow-position
-  using OverflowPosition = Variant<keywords::Unsafe, keywords::Safe>;
-
   // Used by alignment types in bitfields.
-  enum class OverflowPositionKind : uint8
+  enum class LegacyPositionKind : uint8
   {
     None,
-    Unsafe,
-    Safe,
+    Left,
+    Right,
+    Center,
   };
 
-  KRYS_NODISCARD constexpr OverflowPositionKind ComputeKind(Maybe<OverflowPosition> overflow) noexcept
+  KRYS_NODISCARD constexpr LegacyPositionKind ComputeKind(Maybe<LegacyPosition> position) noexcept
   {
-    if (!overflow)
+    if (!position)
     {
-      return OverflowPositionKind::None;
+      return LegacyPositionKind::None;
     }
     return krys::SwitchOn(
-      *overflow, [](keywords::Unsafe) { return OverflowPositionKind::Unsafe; },
-      [](keywords::Safe) { return OverflowPositionKind::Safe; });
+      *position, [](keywords::Left) { return LegacyPositionKind::Left; }, [](keywords::Right)
+      { return LegacyPositionKind::Right; }, [](keywords::Center) { return LegacyPositionKind::Center; });
   }
 
-  constexpr decltype(auto) VisitOverflowPosition(auto &&primaryKeyword, OverflowPositionKind kind,
-                                                 auto &&visitor) noexcept
+  constexpr decltype(auto) VisitLegacyPosition(auto &&primaryKeyword, LegacyPositionKind kind,
+                                               auto &&visitor) noexcept
   {
     switch (kind)
     {
-      case OverflowPositionKind::None: return visitor(primaryKeyword);
-      case OverflowPositionKind::Unsafe:
-        return visitor(CreateSpaceSeparated(keywords::Unsafe {}, primaryKeyword));
-      case OverflowPositionKind::Safe:
-        return visitor(CreateSpaceSeparated(keywords::Safe {}, primaryKeyword));
+      case LegacyPositionKind::None:
+        // `legacy` on its own computes to `normal`.
+        // https://drafts.csswg.org/css-align/#valdef-justify-items-legacy
+        return visitor(keywords::Normal {});
+      case LegacyPositionKind::Left: return visitor(CreateSpaceSeparated(primaryKeyword, keywords::Left {}));
+      case LegacyPositionKind::Right:
+        return visitor(CreateSpaceSeparated(primaryKeyword, keywords::Right {}));
+      case LegacyPositionKind::Center:
+        return visitor(CreateSpaceSeparated(primaryKeyword, keywords::Center {}));
     }
     krys_unreachable();
   }
