@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Web/Css/Text/Computed/HyphenateLimitEdge.hpp"
-#include "Krystal.Web/Css/Text/Specified/HyphenateLimits.hpp"
+#include "Krystal.Web/Css/Text/Specified/HyphenateLimitChars.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 namespace krys::web::css::computed

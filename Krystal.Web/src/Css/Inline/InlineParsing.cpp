@@ -27,6 +27,8 @@
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Inline/Specified/InitialLetter.hpp"
+#include "Krystal.Web/Css/Inline/Specified/LineFitEdge.hpp"
+#include "Krystal.Web/Css/Inline/Specified/TextBoxEdge.hpp"
 #include "Krystal.Web/Css/Inline/Specified/TextEdge.hpp"
 #include "Krystal.Web/Css/Inline/Specified/VerticalAlign.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"

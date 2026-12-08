@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/Align/Specified/Internals/BaselinePosition.hpp"
+﻿#include "Krystal.Web/Css/Align/Specified/BaselinePosition.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"

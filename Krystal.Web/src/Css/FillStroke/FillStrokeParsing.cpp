@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Css/FillStroke/FillStrokeParsing.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Web/Css/FillStroke/Specified/StrokeDasharray.hpp"
 #include "Krystal.Web/Css/FillStroke/Specified/StrokeLength.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"

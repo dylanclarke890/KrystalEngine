@@ -27,7 +27,7 @@
 
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/FillStroke/Specified/StrokeLength.hpp"
+#include "Krystal.Web/Css/FillStroke/Specified/StrokeDasharray.hpp"
 
 namespace krys::web::css
 {

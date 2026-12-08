@@ -30,17 +30,135 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Web/Css/Align/Computed/Internals/BaselineAlignmentPreference.hpp"
-#include "Krystal.Web/Css/Align/Computed/Internals/LegacyPositionKind.hpp"
-#include "Krystal.Web/Css/Align/Computed/Internals/OverflowPositionKind.hpp"
 #include "Krystal.Web/Css/Align/Generic/LegacyPosition.hpp"
 #include "Krystal.Web/Css/Align/Generic/OverflowPosition.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
+#include "Krystal.Web/Style/Values/Types.hpp"
 #include <cstddef>
 #include <utility>
 
 namespace krys::web::css::computed
 {
+  // <baseline-position-preference> = first | last
+  // https://drafts.csswg.org/css-align/#baseline-alignment-preference
+  using BaselineAlignmentPreference = Variant<keywords::First, keywords::Last>;
+
+  // Used by alignment types in bitfields.
+  enum class BaselineAlignmentPreferenceKind : bool
+  {
+    First,
+    Last,
+  };
+
+  KRYS_NODISCARD constexpr BaselineAlignmentPreferenceKind
+    ComputeKind(Maybe<BaselineAlignmentPreference> preference) noexcept
+  {
+    if (!preference)
+    {
+      return BaselineAlignmentPreferenceKind::First;
+    }
+    return krys::SwitchOn(
+      *preference, [](keywords::First) { return BaselineAlignmentPreferenceKind::First; },
+      [](keywords::Last) { return BaselineAlignmentPreferenceKind::Last; });
+  }
+
+  constexpr decltype(auto) VisitBaselineAlignmentPreference(auto &&primaryKeyword,
+                                                            BaselineAlignmentPreferenceKind kind,
+                                                            auto &&visitor) noexcept
+  {
+    switch (kind)
+    {
+      case BaselineAlignmentPreferenceKind::First: return visitor(primaryKeyword);
+      case BaselineAlignmentPreferenceKind::Last:
+        return visitor(CreateSpaceSeparated(keywords::Last {}, primaryKeyword));
+    }
+    krys_unreachable();
+  }
+
+  // Used by alignment types in bitfields.
+  enum class OverflowPositionKind : uint8
+  {
+    None,
+    Unsafe,
+    Safe,
+  };
+
+  KRYS_NODISCARD constexpr OverflowPositionKind ComputeKind(Maybe<OverflowPosition> overflow) noexcept
+  {
+    if (!overflow)
+    {
+      return OverflowPositionKind::None;
+    }
+    return krys::SwitchOn(
+      *overflow, [](keywords::Unsafe) { return OverflowPositionKind::Unsafe; },
+      [](keywords::Safe) { return OverflowPositionKind::Safe; });
+  }
+
+  KRYS_NODISCARD constexpr OverflowAlignment ToOverflowAlignment(OverflowPositionKind overflow) noexcept
+  {
+    switch (overflow)
+    {
+      case OverflowPositionKind::None:   return OverflowAlignment::Default;
+      case OverflowPositionKind::Unsafe: return OverflowAlignment::Unsafe;
+      case OverflowPositionKind::Safe:   return OverflowAlignment::Safe;
+    }
+    krys_unreachable();
+  }
+
+  constexpr decltype(auto) VisitOverflowPosition(auto &&primaryKeyword, OverflowPositionKind kind,
+                                                 auto &&visitor) noexcept
+  {
+    switch (kind)
+    {
+      case OverflowPositionKind::None: return visitor(primaryKeyword);
+      case OverflowPositionKind::Unsafe:
+        return visitor(CreateSpaceSeparated(keywords::Unsafe {}, primaryKeyword));
+      case OverflowPositionKind::Safe:
+        return visitor(CreateSpaceSeparated(keywords::Safe {}, primaryKeyword));
+    }
+    krys_unreachable();
+  }
+
+  // Used by alignment types in bitfields.
+  enum class LegacyPositionKind : uint8
+  {
+    None,
+    Left,
+    Right,
+    Center,
+  };
+
+  KRYS_NODISCARD constexpr LegacyPositionKind ComputeKind(Maybe<LegacyPosition> position) noexcept
+  {
+    if (!position)
+    {
+      return LegacyPositionKind::None;
+    }
+    return krys::SwitchOn(
+      *position, [](keywords::Left) { return LegacyPositionKind::Left; }, [](keywords::Right)
+      { return LegacyPositionKind::Right; }, [](keywords::Center) { return LegacyPositionKind::Center; });
+  }
+
+  constexpr decltype(auto) VisitLegacyPosition(auto &&primaryKeyword, LegacyPositionKind kind,
+                                               auto &&visitor) noexcept
+  {
+    switch (kind)
+    {
+      case LegacyPositionKind::None:
+        // `legacy` on its own computes to `normal`.
+        // https://drafts.csswg.org/css-align/#valdef-justify-items-legacy
+        return visitor(keywords::Normal {});
+      case LegacyPositionKind::Left: return visitor(CreateSpaceSeparated(primaryKeyword, keywords::Left {}));
+      case LegacyPositionKind::Right:
+        return visitor(CreateSpaceSeparated(primaryKeyword, keywords::Right {}));
+      case LegacyPositionKind::Center:
+        return visitor(CreateSpaceSeparated(primaryKeyword, keywords::Center {}));
+    }
+    krys_unreachable();
+  }
+
   /// @brief What can go with an alignment's keyword.
   enum class AlignmentModifier : uint8
   {

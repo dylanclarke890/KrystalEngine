@@ -24,44 +24,39 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/FixedList.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Computed/AnchorName.hpp"
+#include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
+#include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css::specified
+{
+  struct AnchorNames;
+}
+
 namespace krys::web::css::computed
 {
-  // <baseline-position-preference> = first | last
-  // https://drafts.csswg.org/css-align/#baseline-alignment-preference
-  using BaselineAlignmentPreference = Variant<keywords::First, keywords::Last>;
+  // <anchor-name-list> = <single-anchor-name>#
+  using AnchorNameList = css::CommaSeparated<FixedList<AnchorName>>;
 
-  // Used by alignment types in bitfields.
-  enum class BaselineAlignmentPreferenceKind : bool
+  // <'anchor-name'> = none | <anchor-name-list>
+  // https://drafts.csswg.org/css-anchor-position-1/#propdef-anchor-name
+  struct AnchorNames : css::ListOrNone<AnchorNameList>
   {
-    First,
-    Last,
+    using css::ListOrNone<AnchorNameList>::ListOrNone;
   };
-
-  KRYS_NODISCARD constexpr BaselineAlignmentPreferenceKind
-    ComputeKind(Maybe<BaselineAlignmentPreference> preference) noexcept
-  {
-    if (!preference)
-    {
-      return BaselineAlignmentPreferenceKind::First;
-    }
-    return krys::SwitchOn(
-      *preference, [](keywords::First) { return BaselineAlignmentPreferenceKind::First; },
-      [](keywords::Last) { return BaselineAlignmentPreferenceKind::Last; });
-  }
-
-  constexpr decltype(auto) VisitBaselineAlignmentPreference(auto &&primaryKeyword,
-                                                            BaselineAlignmentPreferenceKind kind,
-                                                            auto &&visitor) noexcept
-  {
-    switch (kind)
-    {
-      case BaselineAlignmentPreferenceKind::First: return visitor(primaryKeyword);
-      case BaselineAlignmentPreferenceKind::Last:
-        return visitor(CreateSpaceSeparated(keywords::Last {}, primaryKeyword));
-    }
-    krys_unreachable();
-  }
 }
+
+namespace krys::web::css::traits
+{
+  template <>
+  struct ToComputed<computed::AnchorNames>
+  {
+    KRYS_NODISCARD computed::AnchorNames operator()(const specified::AnchorNames &,
+                                                    const style::BuilderState &) noexcept;
+  };
+}
+
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::AnchorNames)

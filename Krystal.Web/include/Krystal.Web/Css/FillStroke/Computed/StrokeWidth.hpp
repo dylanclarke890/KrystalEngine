@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/FillStroke/Specified/StrokeLength.hpp"
+#include "Krystal.Web/Css/FillStroke/Specified/StrokeWidth.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 
 namespace krys::web::css::computed

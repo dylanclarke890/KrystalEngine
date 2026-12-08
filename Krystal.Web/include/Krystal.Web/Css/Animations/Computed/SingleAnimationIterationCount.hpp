@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Animations/Specified/SingleAnimationTiming.hpp"
+#include "Krystal.Web/Css/Animations/Specified/SingleAnimationIterationCount.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 

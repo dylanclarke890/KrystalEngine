@@ -43,28 +43,6 @@ namespace krys::web::css::specified
       return value.Under;
     }
   }
-
-  // <'text-box-edge'> = auto | <text-edge>
-  // https://drafts.csswg.org/css-inline-3/#propdef-text-box-edge
-  struct TextBoxEdge
-  {
-    Variant<keywords::Auto, TextEdge> Value;
-
-    KRYS_NODISCARD bool operator==(const TextBoxEdge &) const noexcept = default;
-  };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(TextBoxEdge, Value);
-
-  // <'line-fit-edge'> = leading | <text-edge>
-  // https://drafts.csswg.org/css-inline-3/#propdef-line-fit-edge
-  struct LineFitEdge
-  {
-    Variant<keywords::Leading, TextEdge> Value;
-
-    KRYS_NODISCARD bool operator==(const LineFitEdge &) const noexcept = default;
-  };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(LineFitEdge, Value);
 }
 
 namespace krys::web::css::traits
@@ -76,5 +54,3 @@ namespace krys::web::css::traits
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::TextEdge, 2)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::TextBoxEdge);
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::LineFitEdge);

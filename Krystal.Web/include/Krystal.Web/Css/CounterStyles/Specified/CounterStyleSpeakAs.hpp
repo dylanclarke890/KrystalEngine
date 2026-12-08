@@ -1,0 +1,13 @@
+﻿#pragma once
+
+#include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+
+namespace krys::web::css::specified
+{
+  // <'speak-as'> = auto | bullets | numbers | words | spell-out | <counter-style-name>
+  // https://drafts.csswg.org/css-counter-styles-3/#descdef-counter-style-speak-as
+  using CounterStyleSpeakAs = Variant<keywords::Auto, keywords::Bullets, keywords::Numbers, keywords::Words,
+                                      keywords::SpellOut, CustomIdentifier>;
+}

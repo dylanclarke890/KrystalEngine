@@ -1,7 +1,8 @@
 ﻿#include "Krystal.Web/Css/Inline/InlineParsing.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
-#include "Krystal.Web/Css/Inline/Specified/TextEdge.hpp"
+#include "Krystal.Web/Css/Inline/Specified/LineFitEdge.hpp"
+#include "Krystal.Web/Css/Inline/Specified/TextBoxEdge.hpp"
 
 namespace krys::web::css::parse_property::tests
 {

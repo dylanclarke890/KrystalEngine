@@ -2,6 +2,8 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Inline/Computed/LineFitEdge.hpp"
 #include "Krystal.Web/Css/Inline/Computed/TextBoxEdge.hpp"
+#include "Krystal.Web/Css/Inline/Specified/LineFitEdge.hpp"
+#include "Krystal.Web/Css/Inline/Specified/TextBoxEdge.hpp"
 
 namespace krys::web::css
 {

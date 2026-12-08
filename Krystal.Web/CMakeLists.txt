@@ -337,10 +337,7 @@ set(KRYSTAL_WEB_CLIPBOARDAPI_SOURCES
 
 set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Align/Computed/Internals/AlignmentConversion.hpp
-  include/Krystal.Web/Css/Align/Computed/Internals/BaselineAlignmentPreference.hpp
   include/Krystal.Web/Css/Align/Computed/Internals/ContentAlignment.hpp
-  include/Krystal.Web/Css/Align/Computed/Internals/LegacyPositionKind.hpp
-  include/Krystal.Web/Css/Align/Computed/Internals/OverflowPositionKind.hpp
   include/Krystal.Web/Css/Align/Computed/Internals/PackedAlignment.hpp
   include/Krystal.Web/Css/Align/Computed/Internals/SelfAlignment.hpp
   include/Krystal.Web/Css/Align/Generic/LegacyPosition.hpp
@@ -348,17 +345,25 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Align/Specified/AlignContent.hpp
   include/Krystal.Web/Css/Align/Specified/AlignItems.hpp
   include/Krystal.Web/Css/Align/Specified/AlignSelf.hpp
-  include/Krystal.Web/Css/Align/Specified/Internals/BaselinePosition.hpp
-  include/Krystal.Web/Css/Align/Specified/Internals/ContentDistribution.hpp
-  include/Krystal.Web/Css/Align/Specified/Internals/ContentPosition.hpp
-  include/Krystal.Web/Css/Align/Specified/Internals/LegacyAlignment.hpp
-  include/Krystal.Web/Css/Align/Specified/Internals/PositionWithOverflow.hpp
-  include/Krystal.Web/Css/Align/Specified/Internals/SelfPosition.hpp
+  include/Krystal.Web/Css/Align/Specified/BaselinePosition.hpp
+  include/Krystal.Web/Css/Align/Specified/ContentDistribution.hpp
+  include/Krystal.Web/Css/Align/Specified/ContentPosition.hpp
   include/Krystal.Web/Css/Align/Specified/JustifyContent.hpp
   include/Krystal.Web/Css/Align/Specified/JustifyItems.hpp
   include/Krystal.Web/Css/Align/Specified/JustifySelf.hpp
+  include/Krystal.Web/Css/Align/Specified/PositionWithOverflow.hpp
+  include/Krystal.Web/Css/Align/Specified/SelfPosition.hpp
+  include/Krystal.Web/Css/AnchorPosition/Computed/AnchorName.hpp
+  include/Krystal.Web/Css/AnchorPosition/Computed/AnchorNames.hpp
   include/Krystal.Web/Css/AnchorPosition/Generic/PositionTryOrder.hpp
+  include/Krystal.Web/Css/AnchorPosition/Specified/PositionAreaKeywords.hpp
   include/Krystal.Web/Css/AnchorPosition/Specified/PositionTryOrder.hpp
+  include/Krystal.Web/Css/Animations/Specified/SingleAnimationComposition.hpp
+  include/Krystal.Web/Css/Animations/Specified/SingleAnimationDirection.hpp
+  include/Krystal.Web/Css/Animations/Specified/SingleAnimationDuration.hpp
+  include/Krystal.Web/Css/Animations/Specified/SingleAnimationFillMode.hpp
+  include/Krystal.Web/Css/Animations/Specified/SingleAnimationIterationCount.hpp
+  include/Krystal.Web/Css/Animations/Specified/SingleAnimationPlayState.hpp
   include/Krystal.Web/Css/Borders/Generic/BorderStyle.hpp
   include/Krystal.Web/Css/Borders/Specified/BorderStyle.hpp
   include/Krystal.Web/Css/Break/Generic/BoxDecorationBreak.hpp
@@ -377,6 +382,15 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Contain/Generic/ContentVisibility.hpp
   include/Krystal.Web/Css/Contain/Specified/ContainerType.hpp
   include/Krystal.Web/Css/Contain/Specified/ContentVisibility.hpp
+  include/Krystal.Web/Css/CounterStyles/Specified/AdditiveSymbols.hpp
+  include/Krystal.Web/Css/CounterStyles/Specified/CounterStyleFallback.hpp
+  include/Krystal.Web/Css/CounterStyles/Specified/CounterStyleNegative.hpp
+  include/Krystal.Web/Css/CounterStyles/Specified/CounterStylePad.hpp
+  include/Krystal.Web/Css/CounterStyles/Specified/CounterStyleRangeDescriptor.hpp
+  include/Krystal.Web/Css/CounterStyles/Specified/CounterStyleSpeakAs.hpp
+  include/Krystal.Web/Css/CounterStyles/Specified/CounterStyleSymbol.hpp
+  include/Krystal.Web/Css/CounterStyles/Specified/CounterStyleSymbols.hpp
+  include/Krystal.Web/Css/CounterStyles/Specified/CounterStyleSystemDescriptor.hpp
   include/Krystal.Web/Css/CSS2/Computed/Clear.hpp
   include/Krystal.Web/Css/CSS2/Computed/Float.hpp
   include/Krystal.Web/Css/CSS2/Generic/Clear.hpp
@@ -385,20 +399,36 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/CSS2/Specified/Float.hpp
   include/Krystal.Web/Css/Display/Generic/Visibility.hpp
   include/Krystal.Web/Css/Display/Specified/Visibility.hpp
+  include/Krystal.Web/Css/FillStroke/Specified/StrokeDasharray.hpp
+  include/Krystal.Web/Css/FillStroke/Specified/StrokeDashoffset.hpp
+  include/Krystal.Web/Css/FillStroke/Specified/StrokeLength.hpp
   include/Krystal.Web/Css/FillStroke/Specified/StrokeLinecap.hpp
   include/Krystal.Web/Css/FillStroke/Specified/StrokeLinejoin.hpp
+  include/Krystal.Web/Css/FillStroke/Specified/StrokeWidth.hpp
+  include/Krystal.Web/Css/FilterEffects/Computed/FilterValue.hpp
   include/Krystal.Web/Css/Flexbox/Generic/FlexDirection.hpp
   include/Krystal.Web/Css/Flexbox/Generic/FlexWrap.hpp
   include/Krystal.Web/Css/Flexbox/Specified/FlexDirection.hpp
   include/Krystal.Web/Css/Flexbox/Specified/FlexWrap.hpp
+  include/Krystal.Web/Css/Fonts/Specified/BasePalette.hpp
+  include/Krystal.Web/Css/Fonts/Specified/FontDisplay.hpp
+  include/Krystal.Web/Css/Fonts/Specified/FontFaceStyle.hpp
+  include/Krystal.Web/Css/Fonts/Specified/FontFaceWeight.hpp
+  include/Krystal.Web/Css/Fonts/Specified/FontFaceWidth.hpp
+  include/Krystal.Web/Css/Fonts/Specified/FontFamilyName.hpp
   include/Krystal.Web/Css/Fonts/Specified/FontKerning.hpp
+  include/Krystal.Web/Css/Fonts/Specified/FontObliqueAngle.hpp
   include/Krystal.Web/Css/Fonts/Specified/FontOpticalSizing.hpp
+  include/Krystal.Web/Css/Fonts/Specified/FontPaletteFamilies.hpp
+  include/Krystal.Web/Css/Fonts/Specified/FontSizeAdjustPercentage.hpp
   include/Krystal.Web/Css/Fonts/Specified/FontSynthesisSmallCaps.hpp
   include/Krystal.Web/Css/Fonts/Specified/FontSynthesisStyle.hpp
   include/Krystal.Web/Css/Fonts/Specified/FontSynthesisWeight.hpp
   include/Krystal.Web/Css/Fonts/Specified/FontVariantCaps.hpp
   include/Krystal.Web/Css/Fonts/Specified/FontVariantEmoji.hpp
   include/Krystal.Web/Css/Fonts/Specified/FontVariantPosition.hpp
+  include/Krystal.Web/Css/Fonts/Specified/FontWeightNumber.hpp
+  include/Krystal.Web/Css/Grid/Specified/GridTrackSize.hpp
   include/Krystal.Web/Css/Images/Generic/ImageOrientation.hpp
   include/Krystal.Web/Css/Images/Generic/ImageRendering.hpp
   include/Krystal.Web/Css/Images/Generic/ObjectFit.hpp
@@ -410,7 +440,10 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Inline/Generic/TextBoxTrim.hpp
   include/Krystal.Web/Css/Inline/Specified/AlignmentBaseline.hpp
   include/Krystal.Web/Css/Inline/Specified/DominantBaseline.hpp
+  include/Krystal.Web/Css/Inline/Specified/LineFitEdge.hpp
+  include/Krystal.Web/Css/Inline/Specified/TextBoxEdge.hpp
   include/Krystal.Web/Css/Inline/Specified/TextBoxTrim.hpp
+  include/Krystal.Web/Css/Inline/Specified/TextEdge.hpp
   include/Krystal.Web/Css/Internals/Change.hpp
   include/Krystal.Web/Css/Internals/Difference.hpp
   include/Krystal.Web/Css/Internals/Invalidation/AttributeChangeInvalidation.hpp
@@ -465,7 +498,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Align/Specified/GapGutter.hpp
   include/Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp
   include/Krystal.Web/Css/AnchorPosition/AnchorPositionParsing.hpp
-  include/Krystal.Web/Css/AnchorPosition/Computed/AnchorName.hpp
   include/Krystal.Web/Css/AnchorPosition/Computed/NameScope.hpp
   include/Krystal.Web/Css/AnchorPosition/Computed/PositionAnchor.hpp
   include/Krystal.Web/Css/AnchorPosition/Computed/PositionArea.hpp
@@ -501,10 +533,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Animations/Computed/SingleAnimationTimeline.hpp
   include/Krystal.Web/Css/Animations/CSSKeyframeRule.hpp
   include/Krystal.Web/Css/Animations/CSSKeyframesRule.hpp
-  include/Krystal.Web/Css/Animations/Specified/SingleAnimationKeywords.hpp
   include/Krystal.Web/Css/Animations/Specified/SingleAnimationName.hpp
   include/Krystal.Web/Css/Animations/Specified/SingleAnimationTimeline.hpp
-  include/Krystal.Web/Css/Animations/Specified/SingleAnimationTiming.hpp
   include/Krystal.Web/Css/Backgrounds/BackgroundsParsing.hpp
   include/Krystal.Web/Css/Backgrounds/Computed/BackgroundLayer.hpp
   include/Krystal.Web/Css/Backgrounds/Computed/BackgroundLayers.hpp
@@ -658,7 +688,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/CounterStyles/CounterStyleRegistry.hpp
   include/Krystal.Web/Css/CounterStyles/CounterStylesParsing.hpp
   include/Krystal.Web/Css/CounterStyles/CSSCounterStyleRule.hpp
-  include/Krystal.Web/Css/CounterStyles/Specified/CounterStyleDescriptors.hpp
   include/Krystal.Web/Css/CSS2/Computed/ZIndex.hpp
   include/Krystal.Web/Css/CSS2/Specified/ZIndex.hpp
   include/Krystal.Web/Css/CSSOM/CSSComputedStyleDeclaration.hpp
@@ -723,7 +752,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/FillStroke/Computed/StrokeMiterlimit.hpp
   include/Krystal.Web/Css/FillStroke/Computed/StrokeWidth.hpp
   include/Krystal.Web/Css/FillStroke/FillStrokeParsing.hpp
-  include/Krystal.Web/Css/FillStroke/Specified/StrokeLength.hpp
   include/Krystal.Web/Css/FilterEffects/Computed/BlurFunction.hpp
   include/Krystal.Web/Css/FilterEffects/Computed/BrightnessFunction.hpp
   include/Krystal.Web/Css/FilterEffects/Computed/ContrastFunction.hpp
@@ -787,7 +815,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Fonts/GenericFontFamilyNames.hpp
   include/Krystal.Web/Css/Fonts/ResolveForFont.hpp
   include/Krystal.Web/Css/Fonts/SegmentedFontFace.hpp
-  include/Krystal.Web/Css/Fonts/Specified/FontFaceDescriptors.hpp
   include/Krystal.Web/Css/Fonts/Specified/FontFaceSources.hpp
   include/Krystal.Web/Css/Fonts/Specified/FontFamilies.hpp
   include/Krystal.Web/Css/Fonts/Specified/FontFeatureSettings.hpp
@@ -854,7 +881,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Inline/Specified/BaselineShift.hpp
   include/Krystal.Web/Css/Inline/Specified/InitialLetter.hpp
   include/Krystal.Web/Css/Inline/Specified/LineHeight.hpp
-  include/Krystal.Web/Css/Inline/Specified/TextEdge.hpp
   include/Krystal.Web/Css/Inline/Specified/VerticalAlign.hpp
   include/Krystal.Web/Css/Lists/Computed/ListStylePosition.hpp
   include/Krystal.Web/Css/Lists/Computed/ListStyleType.hpp
@@ -882,7 +908,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Masking/Specified/ClipPath.hpp
   include/Krystal.Web/Css/Masking/Specified/ClipRule.hpp
   include/Krystal.Web/Css/Masking/Specified/GeometryBox.hpp
-  include/Krystal.Web/Css/Masking/Specified/MaskLayerKeywords.hpp
+  include/Krystal.Web/Css/Masking/Specified/MaskComposite.hpp
+  include/Krystal.Web/Css/Masking/Specified/MaskMode.hpp
   include/Krystal.Web/Css/Masking/Specified/MaskType.hpp
   include/Krystal.Web/Css/MathML/Computed/MathDepth.hpp
   include/Krystal.Web/Css/MathML/Computed/MathShift.hpp
@@ -963,7 +990,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/PropertiesValuesApi/CustomPropertyRegistry.hpp
   include/Krystal.Web/Css/PropertiesValuesApi/CustomPropertySyntax.hpp
   include/Krystal.Web/Css/PropertiesValuesApi/RegisteredCustomProperty.hpp
-  include/Krystal.Web/Css/PropertiesValuesApi/Specified/PropertyDescriptors.hpp
+  include/Krystal.Web/Css/PropertiesValuesApi/Specified/PropertyInherits.hpp
+  include/Krystal.Web/Css/PropertiesValuesApi/Specified/PropertySyntax.hpp
   include/Krystal.Web/Css/Pseudo/PropertyAllowlist.hpp
   include/Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp
   include/Krystal.Web/Css/Pseudo/PseudoElementRequest.hpp
@@ -997,6 +1025,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/ScrollAnimations/Computed/ScrollFunction.hpp
   include/Krystal.Web/Css/ScrollAnimations/Computed/ScrollTimelines.hpp
   include/Krystal.Web/Css/ScrollAnimations/Computed/ViewFunction.hpp
+  include/Krystal.Web/Css/ScrollAnimations/Computed/ViewTimelineInsetItem.hpp
   include/Krystal.Web/Css/ScrollAnimations/Computed/ViewTimelineInsets.hpp
   include/Krystal.Web/Css/ScrollAnimations/Computed/ViewTimelines.hpp
   include/Krystal.Web/Css/ScrollAnimations/ScrollAnimationsParsing.hpp
@@ -1174,7 +1203,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Text/Generic/WhiteSpaceCollapse.hpp
   include/Krystal.Web/Css/Text/Generic/WordBreak.hpp
   include/Krystal.Web/Css/Text/Specified/HangingPunctuation.hpp
-  include/Krystal.Web/Css/Text/Specified/HyphenateLimits.hpp
+  include/Krystal.Web/Css/Text/Specified/HyphenateLimitChars.hpp
+  include/Krystal.Web/Css/Text/Specified/HyphenateLimitLines.hpp
   include/Krystal.Web/Css/Text/Specified/Hyphens.hpp
   include/Krystal.Web/Css/Text/Specified/LineBreak.hpp
   include/Krystal.Web/Css/Text/Specified/OverflowWrap.hpp
@@ -1234,6 +1264,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Transforms/Specified/BackfaceVisibility.hpp
   include/Krystal.Web/Css/Transforms/Specified/Rotate.hpp
   include/Krystal.Web/Css/Transforms/Specified/Scale.hpp
+  include/Krystal.Web/Css/Transforms/Specified/ScaleFactor.hpp
   include/Krystal.Web/Css/Transforms/Specified/Transform.hpp
   include/Krystal.Web/Css/Transforms/Specified/TransformBox.hpp
   include/Krystal.Web/Css/Transforms/Specified/TransformStyle3D.hpp
@@ -1509,8 +1540,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
 set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Align/Computed/Internals/ContentAlignment.cpp
   src/Css/Align/Computed/Internals/SelfAlignment.cpp
-  src/Css/Align/Specified/Internals/BaselinePosition.cpp
-  src/Css/Align/Specified/Internals/LegacyAlignment.cpp
+  src/Css/Align/Specified/BaselinePosition.cpp
+  src/Css/Align/Specified/JustifyItems.cpp
   src/Css/Internals/Change.cpp
   src/Css/Internals/Difference.cpp
   src/Css/Internals/Invalidation/AttributeChangeInvalidation.cpp

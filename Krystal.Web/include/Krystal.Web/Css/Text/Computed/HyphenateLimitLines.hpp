@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Text/Specified/HyphenateLimits.hpp"
+#include "Krystal.Web/Css/Text/Specified/HyphenateLimitLines.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 

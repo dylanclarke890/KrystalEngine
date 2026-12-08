@@ -27,7 +27,7 @@
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Text/Specified/HangingPunctuation.hpp"
-#include "Krystal.Web/Css/Text/Specified/HyphenateLimits.hpp"
+#include "Krystal.Web/Css/Text/Specified/HyphenateLimitChars.hpp"
 #include "Krystal.Web/Css/Text/Specified/TextAutospace.hpp"
 #include "Krystal.Web/Css/Text/Specified/TextIndent.hpp"
 #include "Krystal.Web/Css/Text/Specified/TextTransform.hpp"

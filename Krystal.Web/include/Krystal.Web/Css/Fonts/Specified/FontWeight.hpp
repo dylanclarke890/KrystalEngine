@@ -1,14 +1,12 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/FontWeightNumber.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
-#include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
 
 namespace krys::web::css::specified
 {
-  using FontWeightNumber = Number<NumericRange {1, 1'000}>;
-
   // <'font-weight'> = normal | bold | <number [1,1000]> | bolder | lighter
   // https://drafts.csswg.org/css-fonts-4/#propdef-font-weight
   using FontWeight =

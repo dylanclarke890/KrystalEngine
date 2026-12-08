@@ -26,7 +26,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Text/Specified/HyphenateLimits.hpp"
+#include "Krystal.Web/Css/Text/Specified/HyphenateLimitChars.hpp"
 #include "Krystal.Web/Css/Text/Specified/TextIndent.hpp"
 
 namespace krys::web::css::specified

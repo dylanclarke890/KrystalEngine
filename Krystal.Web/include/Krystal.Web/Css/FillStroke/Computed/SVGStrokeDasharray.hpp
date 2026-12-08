@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Containers/FixedList.hpp"
-#include "Krystal.Web/Css/FillStroke/Specified/StrokeLength.hpp"
+#include "Krystal.Web/Css/FillStroke/Specified/StrokeDasharray.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"

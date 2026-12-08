@@ -3,6 +3,7 @@
 #include "Krystal.Web/Css/Align/Computed/AlignSelf.hpp"
 #include "Krystal.Web/Css/Align/Computed/JustifySelf.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/AnchorName.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Computed/AnchorNames.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionAnchor.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionArea.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionTryFallbacks.hpp"

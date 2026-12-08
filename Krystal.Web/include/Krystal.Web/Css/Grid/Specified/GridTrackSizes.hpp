@@ -1,36 +1,12 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Grid/Specified/GridTrackSize.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
-#include <tuple>
 
 namespace krys::web::css::specified
 {
-  // <inflexible-breadth> = <length-percentage [0,∞]> | min-content | max-content | auto
-  using GridInflexibleBreadth =
-    Variant<LengthPercentage<NonNegative>, keywords::MinContent, keywords::MaxContent, keywords::Auto>;
-
-  // <track-breadth> = <length-percentage [0,∞]> | <flex [0,∞]> | min-content | max-content | auto
-  using GridTrackBreadth = Variant<LengthPercentage<NonNegative>, Flex<NonNegative>, keywords::MinContent,
-                                   keywords::MaxContent, keywords::Auto>;
-
-  // minmax( <inflexible-breadth> , <track-breadth> )
-  using GridTrackMinMax =
-    FunctionNotation<ValueId::Minmax, CommaSeparated<std::tuple<GridInflexibleBreadth, GridTrackBreadth>>>;
-
-  // fit-content( <length-percentage [0,∞]> )
-  using GridTrackFitContent = FunctionNotation<ValueId::FitContent, LengthPercentage<NonNegative>>;
-
-  // <track-size> = <track-breadth> | minmax( <inflexible-breadth> , <track-breadth> ) |
-  //                fit-content( <length-percentage [0,∞]> )
-  // https://drafts.csswg.org/css-grid-2/#typedef-track-size
-  using GridTrackSize = Variant<GridTrackBreadth, GridTrackMinMax, GridTrackFitContent>;
-
   /// @brief `grid-auto-columns`' and `grid-auto-rows`' value.
   // <track-size>+
   // https://drafts.csswg.org/css-grid-2/#propdef-grid-auto-columns

@@ -1,9 +1,9 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/Align/Computed/Internals/BaselineAlignmentPreference.hpp"
-#include "Krystal.Web/Css/Align/Specified/Internals/BaselinePosition.hpp"
-#include "Krystal.Web/Css/Align/Specified/Internals/LegacyAlignment.hpp"
-#include "Krystal.Web/Css/Align/Specified/Internals/PositionWithOverflow.hpp"
+#include "Krystal.Web/Css/Align/Computed/Internals/PackedAlignment.hpp"
+#include "Krystal.Web/Css/Align/Specified/BaselinePosition.hpp"
+#include "Krystal.Web/Css/Align/Specified/JustifyItems.hpp"
+#include "Krystal.Web/Css/Align/Specified/PositionWithOverflow.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordVariant.hpp"
 
 namespace krys::web::css::computed
