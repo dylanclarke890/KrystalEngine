@@ -25,9 +25,9 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Break/Specified/Widows.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
-#include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 
 namespace krys::web::css::computed
 {
@@ -37,7 +37,7 @@ namespace krys::web::css::computed
   struct Widows : ValueOrKeyword<css::computed::Integer<Positive, uint16>, keywords::Auto>
   {
     using Base::Base;
-    using Specified = css::specified::CountOrAuto;
+    using Specified = css::specified::Widows;
     using Integer = typename Base::Value;
 
     KRYS_NODISCARD bool IsAuto() const noexcept

@@ -28,10 +28,8 @@
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Overflow/Specified/BlockEllipsis.hpp"
 #include "Krystal.Web/Css/Overflow/Specified/MaximumLines.hpp"
-#include "Krystal.Web/Css/Overflow/Specified/ScrollbarGutter.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
@@ -125,43 +123,5 @@ namespace krys::web::css::parse_property
                PropertyParsing::CreateKeywordProperty(PropertyId::Continue, ValueId::Discard));
     result.Add(PropertyId::BlockEllipsis, krys::move(blockEllipsis));
     return true;
-  }
-
-  Maybe<css::specified::ScrollbarGutter> ConsumeScrollbarGutter(TokenRange &tokens,
-                                                                PropertyParserState &) noexcept
-  {
-    using css::specified::ScrollbarGutter;
-    if (ConsumeIdent<ValueId::Auto>(tokens))
-    {
-      return ScrollbarGutter {keywords::Auto {}};
-    }
-
-    // stable && both-edges?
-    bool stable = false;
-    bool bothEdges = false;
-    while (!tokens.IsAtEnd())
-    {
-      if (!stable && ConsumeIdent<ValueId::Stable>(tokens))
-      {
-        stable = true;
-      }
-      else if (!bothEdges && ConsumeIdent<ValueId::BothEdges>(tokens))
-      {
-        bothEdges = true;
-      }
-      else
-      {
-        break;
-      }
-    }
-    if (!stable)
-    {
-      return null;
-    }
-    if (!bothEdges)
-    {
-      return ScrollbarGutter {keywords::Stable {}};
-    }
-    return ScrollbarGutter {CreateSpaceSeparated(keywords::Stable {}, keywords::BothEdges {})};
   }
 }

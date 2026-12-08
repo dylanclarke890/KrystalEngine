@@ -24,19 +24,11 @@
  */
 
 #include "Krystal.Web/Css/Inline/InlineParsing.hpp"
-#include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
-#include "Krystal.Web/Css/Inline/Specified/InitialLetter.hpp"
-#include "Krystal.Web/Css/Inline/Specified/LineFitEdge.hpp"
 #include "Krystal.Web/Css/Inline/Specified/TextBoxEdge.hpp"
-#include "Krystal.Web/Css/Inline/Specified/TextEdge.hpp"
-#include "Krystal.Web/Css/Inline/Specified/VerticalAlign.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/ParserMode.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
@@ -46,76 +38,6 @@
 
 namespace krys::web::css::parse_property
 {
-  KRYS_NODISCARD static Maybe<css::specified::TextEdge> ConsumeTextEdge(TokenRange &tokens,
-                                                                        PropertyParserState &state) noexcept
-  {
-    // <text-edge> = [ text | cap | ex | ideographic | ideographic-ink ]
-    //               [ text | alphabetic | ideographic | ideographic-ink ]?
-    // https://drafts.csswg.org/css-inline-3/#typedef-text-edge
-
-    auto over =
-      Parse<keywords::Text, keywords::Cap, keywords::Ex, keywords::Ideographic, keywords::IdeographicInk>(
-        tokens, state);
-    if (!over)
-    {
-      return null;
-    }
-
-    css::specified::TextEdge edge {.Over = krys::move(*over)};
-    auto under = Parse<keywords::Text, keywords::Alphabetic, keywords::Ideographic, keywords::IdeographicInk>(
-      tokens, state);
-    if (!under)
-    {
-      return edge;
-    }
-
-    // https://drafts.csswg.org/css-inline-3/#text-edges
-    // "If only one value is specified, both edges are assigned that same keyword if possible; else text is
-    // assumed as the missing value."
-    auto overKeyword = krys::SwitchOn(edge.Over, [](auto keyword) { return keyword.Value; });
-    auto underKeyword = krys::SwitchOn(*under, [](auto keyword) { return keyword.Value; });
-    auto implied = overKeyword == ValueId::Cap || overKeyword == ValueId::Ex ? ValueId::Text : overKeyword;
-    if (underKeyword != implied)
-    {
-      edge.Under = krys::move(*under);
-    }
-    return edge;
-  }
-
-  Maybe<css::specified::LineFitEdge> ConsumeLineFitEdge(TokenRange &tokens,
-                                                        PropertyParserState &state) noexcept
-  {
-    // <'line-fit-edge'> = leading | <text-edge>
-    // https://drafts.csswg.org/css-inline-3/#propdef-line-fit-edge
-    using css::specified::LineFitEdge;
-    if (ConsumeIdent<ValueId::Leading>(tokens))
-    {
-      return LineFitEdge {keywords::Leading {}};
-    }
-    if (auto edge = ConsumeTextEdge(tokens, state))
-    {
-      return LineFitEdge {krys::move(*edge)};
-    }
-    return null;
-  }
-
-  Maybe<css::specified::TextBoxEdge> ConsumeTextBoxEdge(TokenRange &tokens,
-                                                        PropertyParserState &state) noexcept
-  {
-    // <'text-box-edge'> = auto | <text-edge>
-    // https://drafts.csswg.org/css-inline-3/#propdef-text-box-edge
-    using css::specified::TextBoxEdge;
-    if (ConsumeIdent<ValueId::Auto>(tokens))
-    {
-      return TextBoxEdge {keywords::Auto {}};
-    }
-    if (auto edge = ConsumeTextEdge(tokens, state))
-    {
-      return TextBoxEdge {krys::move(*edge)};
-    }
-    return null;
-  }
-
   bool ConsumeTextBoxShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
                                ShorthandResult &result) noexcept
   {
@@ -140,7 +62,7 @@ namespace krys::web::css::parse_property
         continue;
       }
 
-      if (!textBoxEdge && (textBoxEdge = ConsumeTextBoxEdge(tokens, state)))
+      if (!textBoxEdge && (textBoxEdge = Parse<css::specified::TextBoxEdge>(tokens, state)))
       {
         continue;
       }
@@ -166,38 +88,4 @@ namespace krys::web::css::parse_property
 
     return true;
   }
-
-  Maybe<css::specified::InitialLetter> ConsumeInitialLetter(TokenRange &tokens,
-                                                            PropertyParserState &state) noexcept
-  {
-    using css::specified::InitialLetter;
-    if (ConsumeIdent<ValueId::Normal>(tokens))
-    {
-      return InitialLetter {keywords::Normal {}};
-    }
-    using Number = css::specified::Number<NonNegative>;
-    auto sizeAndSink = Parse<SpaceSeparated<Coalescing<Array<Number, 2>>>>(tokens, state);
-    if (!sizeAndSink)
-    {
-      return null;
-    }
-    return InitialLetter {krys::move(*sizeAndSink)};
-  }
-}
-
-namespace krys::web::css::parse_property
-{
-  Maybe<css::specified::VerticalAlign> ConsumeVerticalAlign(TokenRange &tokens,
-                                                            PropertyParserState &state) noexcept
-  {
-    if (tokens.Peek().ValueId() == ValueId::InternalBaselineMiddle && !IsUASheetBehavior(state.Context.Mode))
-    {
-      return null;
-    }
-    return Parse<css::specified::VerticalAlign>(tokens, state);
-  }
-}
-
-namespace krys::web::css::parse_property
-{
 }

@@ -826,7 +826,7 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::TextBoxEdge",
-        "parser-function": "ConsumeTextBoxEdge",
+        "parser-function": "Parse<css::specified::TextBoxEdge>",
         "parser-grammar": "auto | [ [ text | cap | ex | ideographic | ideographic-ink ] [ text | alphabetic | ideographic | ideographic-ink ]? ]",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for transforming parsed input to minimal form."
@@ -2446,7 +2446,7 @@
           "name": "size",
           "resolver": "block"
         },
-        "parser-function": "ConsumePreferredSize",
+        "parser-function": "Parse<css::specified::PreferredSize>",
         "parser-grammar": "auto | <width-or-height-keyword> | <length-percentage [0,inf] anchor-size=allowed>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -3916,7 +3916,7 @@
         "render-style-storage-container": "wrapped-physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::InsetEdge",
-        "parser-function": "ConsumeInsetEdge",
+        "parser-function": "Parse<css::specified::InsetEdge>",
         "parser-grammar": "auto | <length-percentage anchor=allowed anchor-size=allowed>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -4473,7 +4473,7 @@
           "RareData",
           "CounterDirectives"
         ],
-        "parser-function": "ConsumeCounterIncrement",
+        "parser-function": "Parse<css::specified::CounterIncrement>",
         "parser-grammar": "[ <counter-name> <integer>? ]+ | none",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for default values on optionals."
@@ -4504,7 +4504,7 @@
           "RareData",
           "CounterDirectives"
         ],
-        "parser-function": "ConsumeCounterReset",
+        "parser-function": "Parse<css::specified::CounterReset>",
         "parser-grammar": "[ <counter-name> <integer>? ]+ | none",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for default values on optionals.",
@@ -4536,7 +4536,7 @@
           "RareData",
           "CounterDirectives"
         ],
-        "parser-function": "ConsumeCounterSet",
+        "parser-function": "Parse<css::specified::CounterSet>",
         "parser-grammar": "[ <counter-name> <integer>? ]+ | none",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for default values on optionals."
@@ -4747,7 +4747,7 @@
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::SVGPaint",
         "color-property": true,
-        "parser-function": "ConsumeSVGPaint",
+        "parser-function": "Parse<css::specified::SVGPaint>",
         "parser-grammar": "none | <color> | [ <url> [ none | <color> ]? ]",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value.",
@@ -4921,7 +4921,7 @@
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::PreferredSize",
         "style-extractor-custom": true,
-        "parser-function": "ConsumePreferredSize",
+        "parser-function": "Parse<css::specified::PreferredSize>",
         "parser-grammar": "auto | <width-or-height-keyword> | <length-percentage [0,inf] anchor-size=allowed>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -5006,7 +5006,7 @@
           "name": "size",
           "resolver": "inline"
         },
-        "parser-function": "ConsumePreferredSize",
+        "parser-function": "Parse<css::specified::PreferredSize>",
         "parser-grammar": "auto | <width-or-height-keyword> | <length-percentage [0,inf] anchor-size=allowed>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -5067,7 +5067,7 @@
           "name": "inset",
           "resolver": "block-end"
         },
-        "parser-function": "ConsumeInsetEdge",
+        "parser-function": "Parse<css::specified::InsetEdge>",
         "parser-grammar": "auto | <length-percentage anchor=allowed anchor-size=allowed>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -5085,7 +5085,7 @@
           "name": "inset",
           "resolver": "block-start"
         },
-        "parser-function": "ConsumeInsetEdge",
+        "parser-function": "Parse<css::specified::InsetEdge>",
         "parser-grammar": "auto | <length-percentage anchor=allowed anchor-size=allowed>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -5116,7 +5116,7 @@
           "name": "inset",
           "resolver": "inline-end"
         },
-        "parser-function": "ConsumeInsetEdge",
+        "parser-function": "Parse<css::specified::InsetEdge>",
         "parser-grammar": "auto | <length-percentage anchor=allowed anchor-size=allowed>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -5134,7 +5134,7 @@
           "name": "inset",
           "resolver": "inline-start"
         },
-        "parser-function": "ConsumeInsetEdge",
+        "parser-function": "Parse<css::specified::InsetEdge>",
         "parser-grammar": "auto | <length-percentage anchor=allowed anchor-size=allowed>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -5181,7 +5181,7 @@
         "render-style-storage-container": "wrapped-physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::InsetEdge",
-        "parser-function": "ConsumeInsetEdge",
+        "parser-function": "Parse<css::specified::InsetEdge>",
         "parser-grammar": "auto | <length-percentage anchor=allowed anchor-size=allowed>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -5256,7 +5256,7 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::LineFitEdge",
-        "parser-function": "ConsumeLineFitEdge",
+        "parser-function": "Parse<css::specified::LineFitEdge>",
         "parser-grammar": "leading | [ [ text | cap | ex | ideographic | ideographic-ink ] [ text | alphabetic | ideographic | ideographic-ink ]? ]",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for transforming parsed input to minimal form."
@@ -5448,7 +5448,7 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ListStyleType",
-        "parser-function": "ConsumeListStyleType",
+        "parser-function": "Parse<css::specified::ListStyleType>",
         "parser-grammar": "<counter-style> | <string> | none",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -5500,7 +5500,7 @@
           "name": "margin",
           "resolver": "block-end"
         },
-        "parser-function": "ConsumeMarginEdge",
+        "parser-function": "Parse<css::specified::MarginEdge>",
         "parser-grammar": "auto | <length-percentage anchor-size=allowed>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -5519,7 +5519,7 @@
           "name": "margin",
           "resolver": "block-start"
         },
-        "parser-function": "ConsumeMarginEdge",
+        "parser-function": "Parse<css::specified::MarginEdge>",
         "parser-grammar": "auto | <length-percentage anchor-size=allowed>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -5548,7 +5548,7 @@
         "render-style-storage-container": "wrapped-physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::MarginEdge",
-        "parser-function": "ConsumeMarginEdge",
+        "parser-function": "Parse<css::specified::MarginEdge>",
         "parser-grammar": "<length-percentage anchor-size=allowed> | auto",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -5581,7 +5581,7 @@
           "name": "margin",
           "resolver": "inline-end"
         },
-        "parser-function": "ConsumeMarginEdge",
+        "parser-function": "Parse<css::specified::MarginEdge>",
         "parser-grammar": "auto | <length-percentage anchor-size=allowed>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -5601,7 +5601,7 @@
           "name": "margin",
           "resolver": "inline-start"
         },
-        "parser-function": "ConsumeMarginEdge",
+        "parser-function": "Parse<css::specified::MarginEdge>",
         "parser-grammar": "auto | <length-percentage anchor-size=allowed>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -5630,7 +5630,7 @@
         "render-style-storage-container": "wrapped-physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::MarginEdge",
-        "parser-function": "ConsumeMarginEdge",
+        "parser-function": "Parse<css::specified::MarginEdge>",
         "parser-grammar": "<length-percentage anchor-size=allowed> | auto",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -5659,7 +5659,7 @@
         "render-style-storage-container": "wrapped-physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::MarginEdge",
-        "parser-function": "ConsumeMarginEdge",
+        "parser-function": "Parse<css::specified::MarginEdge>",
         "parser-grammar": "<length-percentage anchor-size=allowed> | auto",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -5688,7 +5688,7 @@
         "render-style-storage-container": "wrapped-physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::MarginEdge",
-        "parser-function": "ConsumeMarginEdge",
+        "parser-function": "Parse<css::specified::MarginEdge>",
         "parser-grammar": "<length-percentage anchor-size=allowed> | auto",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -5714,7 +5714,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "raw",
         "render-style-type": "css::computed::MarginTrim",
-        "parser-function": "ConsumeMarginTrim",
+        "parser-function": "Parse<css::specified::MarginTrim>",
         "parser-grammar": "none | [ block || inline ] | [ block-start || inline-start || block-end || inline-end ]",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for transforming parsed input to minimal form."
@@ -5747,7 +5747,7 @@
         "render-style-storage-path": ["_svgStyle", "InheritedResourceData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::SVGMarkerResource",
-        "parser-function": "ConsumeSVGMarkerResource",
+        "parser-function": "Parse<css::specified::SVGMarkerResource>",
         "parser-grammar": "none | <marker-ref>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -5766,7 +5766,7 @@
         "render-style-storage-path": ["_svgStyle", "InheritedResourceData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::SVGMarkerResource",
-        "parser-function": "ConsumeSVGMarkerResource",
+        "parser-function": "Parse<css::specified::SVGMarkerResource>",
         "parser-grammar": "none | <marker-ref>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -5785,7 +5785,7 @@
         "render-style-storage-path": ["_svgStyle", "InheritedResourceData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::SVGMarkerResource",
-        "parser-function": "ConsumeSVGMarkerResource",
+        "parser-function": "Parse<css::specified::SVGMarkerResource>",
         "parser-grammar": "none | <marker-ref>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -6238,7 +6238,7 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::MathDepth",
-        "parser-function": "ConsumeMathDepth",
+        "parser-function": "Parse<css::specified::MathDepth>",
         "parser-grammar": "auto-add | add(<integer>) | <integer>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -6302,7 +6302,7 @@
           "resolver": "block"
         },
         "skip-style-builder": true,
-        "parser-function": "ConsumeMaximumSize",
+        "parser-function": "Parse<css::specified::MaximumSize>",
         "parser-grammar": "none | <width-or-height-keyword> | <length-percentage [0,inf] anchor-size=allowed>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -6335,7 +6335,7 @@
         "render-style-storage-path": ["_nonInheritedData", "BoxData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::MaximumSize",
-        "parser-function": "ConsumeMaximumSize",
+        "parser-function": "Parse<css::specified::MaximumSize>",
         "parser-grammar": "none | <width-or-height-keyword> | <length-percentage [0,inf] anchor-size=allowed>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -6365,7 +6365,7 @@
           "resolver": "inline"
         },
         "skip-style-builder": true,
-        "parser-function": "ConsumeMaximumSize",
+        "parser-function": "Parse<css::specified::MaximumSize>",
         "parser-grammar": "none | <width-or-height-keyword> | <length-percentage [0,inf] anchor-size=allowed>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -6419,7 +6419,7 @@
         "render-style-storage-path": ["_nonInheritedData", "BoxData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::MaximumSize",
-        "parser-function": "ConsumeMaximumSize",
+        "parser-function": "Parse<css::specified::MaximumSize>",
         "parser-grammar": "none | <width-or-height-keyword> | <length-percentage [0,inf] anchor-size=allowed>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -6449,7 +6449,7 @@
           "name": "min-size",
           "resolver": "block"
         },
-        "parser-function": "ConsumePreferredSize",
+        "parser-function": "Parse<css::specified::MinimumSize>",
         "parser-grammar": "auto | <width-or-height-keyword> | <length-percentage [0,inf] anchor-size=allowed>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -6483,7 +6483,7 @@
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::MinimumSize",
         "style-extractor-custom": true,
-        "parser-function": "ConsumePreferredSize",
+        "parser-function": "Parse<css::specified::MinimumSize>",
         "parser-grammar": "auto | <width-or-height-keyword> | <length-percentage [0,inf] anchor-size=allowed>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -6513,7 +6513,7 @@
           "name": "min-size",
           "resolver": "inline"
         },
-        "parser-function": "ConsumePreferredSize",
+        "parser-function": "Parse<css::specified::MinimumSize>",
         "parser-grammar": "auto | <width-or-height-keyword> | <length-percentage [0,inf] anchor-size=allowed>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -6547,7 +6547,7 @@
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::MinimumSize",
         "style-extractor-custom": true,
-        "parser-function": "ConsumePreferredSize",
+        "parser-function": "Parse<css::specified::MinimumSize>",
         "parser-grammar": "auto | <width-or-height-keyword> | <length-percentage [0,inf] anchor-size=allowed>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -6737,7 +6737,7 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::Orphans",
-        "parser-function": "ConsumeCount",
+        "parser-function": "Parse<css::specified::Orphans>",
         "parser-grammar": "<integer [1,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -7397,7 +7397,7 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "raw",
         "render-style-type": "css::computed::SVGPaintOrder",
-        "parser-function": "ConsumePaintOrder",
+        "parser-function": "Parse<css::specified::SVGPaintOrder>",
         "parser-grammar": "normal | [ fill || stroke || markers ]",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for transforming parsed input to minimal form."
@@ -7543,7 +7543,7 @@
         "render-style-storage-container": "wrapped-physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::InsetEdge",
-        "parser-function": "ConsumeInsetEdge",
+        "parser-function": "Parse<css::specified::InsetEdge>",
         "parser-grammar": "auto | <length-percentage anchor=allowed anchor-size=allowed>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -7707,7 +7707,7 @@
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::SVGPaint",
         "color-property": true,
-        "parser-function": "ConsumeSVGPaint",
+        "parser-function": "Parse<css::specified::SVGPaint>",
         "parser-grammar": "none | <color> | [ <url> [ none | <color> ]? ]",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value.",
@@ -7730,7 +7730,7 @@
         "render-style-storage-path": ["_svgStyle", "StrokeData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::SVGStrokeDasharray",
-        "parser-function": "ConsumeStrokeDasharray",
+        "parser-function": "Parse<css::specified::StrokeDasharray>",
         "parser-function-allows-number-or-integer-input": true,
         "parser-grammar": "none | [ [ <length-percentage [0,inf] unitless-zero=forbidden> | <number [0,inf]> ]+ ]#",
         "parser-grammar-unused": true,
@@ -7907,7 +7907,7 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "raw",
         "render-style-type": "css::computed::SpeakAs",
-        "parser-function": "ConsumeSpeakAs",
+        "parser-function": "Parse<css::specified::SpeakAs>",
         "parser-grammar": "normal | [ spell-out || digits || [ literal-punctuation | no-punctuation ] ]",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -8255,7 +8255,7 @@
         "render-style-storage-container": "wrapped-physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::InsetEdge",
-        "parser-function": "ConsumeInsetEdge",
+        "parser-function": "Parse<css::specified::InsetEdge>",
         "parser-grammar": "auto | <length-percentage anchor=allowed anchor-size=allowed>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -8492,7 +8492,7 @@
         "render-style-storage-path": ["_nonInheritedData", "BoxData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::VerticalAlign",
-        "parser-function": "ConsumeVerticalAlign",
+        "parser-function": "Parse<css::specified::VerticalAlign>",
         "parser-grammar": "<<values>> | <length-percentage>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value.",
@@ -8581,7 +8581,7 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::Widows",
-        "parser-function": "ConsumeCount",
+        "parser-function": "Parse<css::specified::Widows>",
         "parser-grammar": "<integer [1,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -8615,7 +8615,7 @@
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::PreferredSize",
         "style-extractor-custom": true,
-        "parser-function": "ConsumePreferredSize",
+        "parser-function": "Parse<css::specified::PreferredSize>",
         "parser-grammar": "auto | <width-or-height-keyword> | <length-percentage [0,inf] anchor-size=allowed>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -8633,7 +8633,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::WillChange",
-        "parser-function": "ConsumeWillChange",
+        "parser-function": "Parse<css::specified::WillChange>",
         "parser-grammar": "auto | [ scroll-position | contents | <custom-ident excluding=will-change,none,all,auto,scroll-position,contents> ]#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for CSS property names in the value of a property."
@@ -8798,7 +8798,7 @@
         "render-style-storage-path": ["_nonInheritedData", "MiscData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::AspectRatio",
-        "parser-function": "ConsumeAspectRatio",
+        "parser-function": "Parse<css::specified::AspectRatio>",
         "parser-grammar": "auto || <ratio>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -8833,7 +8833,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ContainIntrinsicSize",
-        "parser-function": "ConsumeContainIntrinsicSize",
+        "parser-function": "Parse<css::specified::ContainIntrinsicSize>",
         "parser-grammar": "[ auto? [ none | <length [0,inf]> ] ]",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -8855,7 +8855,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ContainIntrinsicSize",
-        "parser-function": "ConsumeContainIntrinsicSize",
+        "parser-function": "Parse<css::specified::ContainIntrinsicSize>",
         "parser-grammar": "[ auto? [ none | <length [0,inf]> ] ]",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -8875,7 +8875,7 @@
           "name": "contain-intrinsic-size",
           "resolver": "block"
         },
-        "parser-function": "ConsumeContainIntrinsicSize",
+        "parser-function": "Parse<css::specified::ContainIntrinsicSize>",
         "parser-grammar": "[ auto? [ none | <length [0,inf]> ] ]",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -8895,7 +8895,7 @@
           "name": "contain-intrinsic-size",
           "resolver": "inline"
         },
-        "parser-function": "ConsumeContainIntrinsicSize",
+        "parser-function": "Parse<css::specified::ContainIntrinsicSize>",
         "parser-grammar": "[ auto? [ none | <length [0,inf]> ] ]",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -8912,7 +8912,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "raw",
         "render-style-type": "css::computed::Contain",
-        "parser-function": "ConsumeContain",
+        "parser-function": "Parse<css::specified::Contain>",
         "parser-grammar": "none | strict | content | [ [size | inline-size] || layout || style || paint ]",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -8944,7 +8944,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ContainerNames",
-        "parser-function": "ConsumeContainerName",
+        "parser-function": "Parse<css::specified::ContainerNames>",
         "parser-grammar": "none | <custom-ident excluding=none,and,or,not>+",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -9517,7 +9517,7 @@
         ],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::FlexBasis",
-        "parser-function": "ConsumeFlexBasis",
+        "parser-function": "Parse<css::specified::FlexBasis>",
         "parser-grammar": "auto | content | <width-or-height-keyword> | <length-percentage [0,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -10134,7 +10134,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::WebkitInitialLetter",
-        "parser-function": "ConsumeInitialLetter",
+        "parser-function": "Parse<css::specified::InitialLetter>",
         "parser-grammar": "normal | <number [0,inf]>{1,2}",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value.",
@@ -10201,7 +10201,7 @@
         "render-style-type": "css::computed::ColorScheme",
         "top-priority": true,
         "top-priority-reason": "This is a top priority property to ensure that its value can be checked when resolving colors.",
-        "parser-function": "ConsumeColorScheme",
+        "parser-function": "Parse<css::specified::ColorScheme>",
         "parser-grammar": "normal | [ [ light | dark | <custom-ident excluding=light,dark,normal,only> ]+ && only? ]",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for the strong value representation."
@@ -11402,7 +11402,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ScrollSnapAlign",
-        "parser-function": "ConsumeScrollSnapAlign",
+        "parser-function": "Parse<css::specified::ScrollSnapAlign>",
         "parser-grammar": "[ none | start | end | center ]{1,2}",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -11430,7 +11430,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ScrollSnapType",
-        "parser-function": "ConsumeScrollSnapType",
+        "parser-function": "Parse<css::specified::ScrollSnapType>",
         "parser-grammar": "none | [ [ x | y | block | inline | both ] [ mandatory | proximity ]? ]",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for default values on optionals."
@@ -11517,7 +11517,7 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ScrollbarColor",
-        "parser-function": "ConsumeScrollbarColor",
+        "parser-function": "Parse<css::specified::ScrollbarColor>",
         "parser-grammar": "auto | <color>{2}",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -11537,7 +11537,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ScrollbarGutter",
-        "parser-function": "ConsumeScrollbarGutter",
+        "parser-function": "Parse<css::specified::ScrollbarGutter>",
         "parser-grammar": "auto | [ stable && both-edges? ]",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -11899,7 +11899,7 @@
         "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "value",
-        "parser-function": "ConsumeTouchAction",
+        "parser-function": "Parse<css::specified::TouchAction>",
         "parser-grammar": "auto | none | [ pan-x || pan-y || pinch-zoom ] | manipulation",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value.",

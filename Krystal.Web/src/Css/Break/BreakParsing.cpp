@@ -28,11 +28,8 @@
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
-#include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
-#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -125,19 +122,5 @@ namespace krys::web::css::parse_property
                PropertyParsing::CreateKeywordProperty(PropertyId::BreakInside, value));
 
     return true;
-  }
-}
-
-namespace krys::web::css::parse_property
-{
-  Maybe<css::specified::CountOrAuto> ConsumeCount(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    using css::specified::CountOrAuto;
-    auto count = Parse<css::specified::Integer<Positive>>(tokens, state);
-    if (!count)
-    {
-      return null;
-    }
-    return CountOrAuto {krys::move(*count)};
   }
 }

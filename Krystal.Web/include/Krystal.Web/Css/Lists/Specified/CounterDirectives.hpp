@@ -1,12 +1,16 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Core/Move.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
@@ -35,22 +39,32 @@ namespace krys::web::css::specified
     }
   }
 
-  // <'counter-reset'> = [ <counter-name> <integer>? | <reversed-counter-name> <integer>? ]+ | none
-  // <'counter-increment'> = <'counter-set'> = [ <counter-name> <integer>? ]+ | none
-  // https://drafts.csswg.org/css-lists/#propdef-counter-reset
-  /// @brief `counter-reset`'s, `counter-increment`'s and `counter-set`'s value.
-  struct CounterDirectives
-  {
-    Variant<keywords::None, SpaceSeparated<SmallList<CounterDirective, 0>>> Value;
+  // none | [ <counter-name> <integer>? ]+
+  /// @brief What `counter-reset`, `counter-increment` and `counter-set` take.
+  using CounterDirectives = Variant<keywords::None, SpaceSeparated<SmallList<CounterDirective, 0>>>;
+}
 
-    KRYS_NODISCARD bool operator==(const CounterDirectives &) const noexcept = default;
-  };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(CounterDirectives, Value);
+namespace krys::web::css::detail
+{
+  /// @param defaultValue The value of a counter that doesn't have one.
+  KRYS_NODISCARD Maybe<specified::CounterDirectives>
+    ParseCounterDirectives(TokenRange &tokens, PropertyParserState &state, int defaultValue) noexcept;
 }
 
 namespace krys::web::css::traits
 {
+  /// @brief Parses a @p T that wraps `CounterDirectives`, where a counter without a value has @p TDefault.
+  template <typename T, int TDefault>
+  struct ParseCounters
+  {
+    KRYS_NODISCARD Maybe<T> operator()(TokenRange &tokens, PropertyParserState &state,
+                                       const NumberParsingOptions &) noexcept
+    {
+      auto directives = css::detail::ParseCounterDirectives(tokens, state, TDefault);
+      return directives ? Maybe<T> {T {krys::move(*directives)}} : null;
+    }
+  };
+
   template <>
   struct Serialise<specified::CounterDirective> : SerialiseSeparated<ValueSeparator::Space>
   {
@@ -58,4 +72,3 @@ namespace krys::web::css::traits
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::CounterDirective, 2)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::CounterDirectives);

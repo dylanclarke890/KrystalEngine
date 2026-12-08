@@ -64,6 +64,10 @@ namespace krys::web::css::specified
     }
 
   public:
+    /// @brief Parses a @p T, which is derived from this.
+    template <typename T>
+    using ParseAs = css::detail::ParseFirstOf<T, Ts...>;
+
     template <OneOf<Ts...> T>
     NumericVariant(const T &value) noexcept : _storage {StorageOf(value)}
     {

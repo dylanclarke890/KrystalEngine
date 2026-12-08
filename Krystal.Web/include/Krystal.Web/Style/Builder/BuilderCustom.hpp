@@ -35,6 +35,9 @@
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontSize.hpp"
 #include "Krystal.Web/Css/Lists/Specified/CounterDirectives.hpp"
+#include "Krystal.Web/Css/Lists/Specified/CounterIncrement.hpp"
+#include "Krystal.Web/Css/Lists/Specified/CounterReset.hpp"
+#include "Krystal.Web/Css/Lists/Specified/CounterSet.hpp"
 #include "Krystal.Web/Css/Properties/PropertySpecified.hpp"
 #include "Krystal.Web/Css/Values/Computed/CoordinatedValueListValue.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
@@ -440,7 +443,7 @@ namespace krys::web::style
                                                const css::specified::CounterDirectives &value) noexcept
   {
     const auto *specified =
-      std::get_if<css::SpaceSeparated<SmallList<css::specified::CounterDirective, 0>>>(&value.Value);
+      std::get_if<css::SpaceSeparated<SmallList<css::specified::CounterDirective, 0>>>(&value);
     if (!specified)
     {
       ApplyInitialCounter(builderState, list);
@@ -483,9 +486,9 @@ namespace krys::web::style
 
   inline void
     BuilderCustom::ApplyValueCounterIncrement(BuilderState &builderState,
-                                              const css::specified::CounterDirectives &value) noexcept
+                                              const css::specified::CounterIncrement &value) noexcept
   {
-    ApplyValueCounter(builderState, &CounterDirectiveLists::Increment, value);
+    ApplyValueCounter(builderState, &CounterDirectiveLists::Increment, value.Value);
   }
 
   inline void BuilderCustom::ApplyInitialCounterReset(BuilderState &builderState) noexcept
@@ -499,9 +502,9 @@ namespace krys::web::style
   }
 
   inline void BuilderCustom::ApplyValueCounterReset(BuilderState &builderState,
-                                                    const css::specified::CounterDirectives &value) noexcept
+                                                    const css::specified::CounterReset &value) noexcept
   {
-    ApplyValueCounter(builderState, &CounterDirectiveLists::Reset, value);
+    ApplyValueCounter(builderState, &CounterDirectiveLists::Reset, value.Value);
   }
 
   inline void BuilderCustom::ApplyInitialCounterSet(BuilderState &builderState) noexcept
@@ -515,9 +518,9 @@ namespace krys::web::style
   }
 
   inline void BuilderCustom::ApplyValueCounterSet(BuilderState &builderState,
-                                                  const css::specified::CounterDirectives &value) noexcept
+                                                  const css::specified::CounterSet &value) noexcept
   {
-    ApplyValueCounter(builderState, &CounterDirectiveLists::Set, value);
+    ApplyValueCounter(builderState, &CounterDirectiveLists::Set, value.Value);
   }
 
   inline void BuilderCustom::ApplyInitialFontSize(BuilderState &builderState) noexcept

@@ -31,15 +31,8 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
-
-namespace krys::web::css::specified
-{
-  struct Contain;
-  struct ContainerNames;
-}
 
 namespace krys::web::css
 {
@@ -56,11 +49,6 @@ namespace krys::web::css
     KRYS_NODISCARD bool ConsumeContainerShorthand(TokenRange &tokens, PropertyParserState &state,
                                                   const PropertyShorthand &shorthand,
                                                   ShorthandResult &result) noexcept;
-
-    // <'contain'> = none | strict | content | [ [ size | inline-size ] || layout || style || paint ]
-    // https://drafts.csswg.org/css-contain-3/#contain-property
-    KRYS_NODISCARD Maybe<css::specified::Contain> ConsumeContain(TokenRange &tokens,
-                                                                 PropertyParserState &state) noexcept;
   }
 }
 
@@ -69,9 +57,4 @@ namespace krys::web::css::parse_property
   // <single-container-name> = <custom-ident excluding=none,and,or,not>
   // https://drafts.csswg.org/css-conditional-5/#container-name
   KRYS_NODISCARD Maybe<CustomIdentifier> ConsumeSingleContainerName(TokenRange &tokens) noexcept;
-
-  // <'container-name'> = none | <single-container-name>+
-  // https://drafts.csswg.org/css-conditional-5/#propdef-container-name
-  KRYS_NODISCARD Maybe<css::specified::ContainerNames>
-    ConsumeContainerName(TokenRange &tokens, PropertyParserState &state) noexcept;
 }

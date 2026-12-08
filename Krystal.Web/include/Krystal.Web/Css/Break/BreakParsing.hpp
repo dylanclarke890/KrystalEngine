@@ -26,8 +26,6 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 
 namespace krys::web::css
 {
@@ -56,12 +54,4 @@ namespace krys::web::css
                                                         const PropertyShorthand &shorthand,
                                                         ShorthandResult &result) noexcept;
   }
-}
-
-namespace krys::web::css::parse_property
-{
-  // <'orphans'>, <'widows'> = <integer [1,∞]>
-  // https://drafts.csswg.org/css-break-4/#widows-orphans
-  KRYS_NODISCARD Maybe<css::specified::CountOrAuto> ConsumeCount(TokenRange &tokens,
-                                                                 PropertyParserState &state) noexcept;
 }

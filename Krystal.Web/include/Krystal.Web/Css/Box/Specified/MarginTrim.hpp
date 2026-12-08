@@ -1,10 +1,13 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/ParseAnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
@@ -78,6 +81,23 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::traits
 {
+  template <>
+  struct Parse<specified::MarginTrimAxes> : ParseAnyOrder<specified::MarginTrimAxes>
+  {
+  };
+
+  template <>
+  struct Parse<specified::MarginTrimSides> : ParseAnyOrder<specified::MarginTrimSides>
+  {
+  };
+
+  template <>
+  struct Parse<specified::MarginTrim>
+  {
+    KRYS_NODISCARD Maybe<specified::MarginTrim> operator()(TokenRange &, PropertyParserState &,
+                                                           const NumberParsingOptions &) noexcept;
+  };
+
   template <>
   struct Serialise<specified::MarginTrimAxes> : SerialiseSeparated<ValueSeparator::Space>
   {

@@ -25,7 +25,6 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 
@@ -36,10 +35,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
-  class TokenRange;
-
   struct ParserContext;
-  struct PropertyParserState;
 
   namespace parse_property
   {
@@ -49,9 +45,5 @@ namespace krys::web::css
     // MARK: <'color-scheme'> parsing
     KRYS_NODISCARD Maybe<specified::ColorScheme> ParseColorScheme(CSSOMStringView string,
                                                                   const ParserContext &context) noexcept;
-
-    // MARK: <'color-scheme'> consuming
-    KRYS_NODISCARD Maybe<css::specified::ColorScheme> ConsumeColorScheme(TokenRange &tokens,
-                                                                         PropertyParserState &state) noexcept;
   }
 }

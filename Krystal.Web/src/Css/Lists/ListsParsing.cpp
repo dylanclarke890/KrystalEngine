@@ -24,82 +24,16 @@
  */
 
 #include "Krystal.Web/Css/Lists/ListsParsing.hpp"
-#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
-#include "Krystal.Web/Css/CounterStyles/CounterStylesParsing.hpp"
-#include "Krystal.Web/Css/Lists/Specified/CounterDirectives.hpp"
 #include "Krystal.Web/Css/Lists/Specified/ListStyleType.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
-#include "Krystal.Web/Css/Values/Parsing/String.hpp"
-#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
 namespace krys::web::css::parse_property
 {
-  KRYS_NODISCARD static Maybe<css::specified::CounterDirectives>
-    ConsumeCounter(TokenRange &range, PropertyParserState &state, int defaultValue) noexcept
-  {
-    using css::specified::CounterDirectives;
-    if (ConsumeIdent<ValueId::None>(range))
-    {
-      return CounterDirectives {keywords::None {}};
-    }
-
-    SpaceSeparated<SmallList<css::specified::CounterDirective, 0>> directives;
-    do
-    {
-      auto name = ConsumeCustomIdent(range);
-      if (!name)
-      {
-        return null;
-      }
-
-      auto value = Parse<css::specified::Integer<>>(range, state);
-      directives->push_back(css::specified::CounterDirective {
-        .Name = CustomIdentifier {CSSOMStringAtom {*name}},
-        .Value =
-          value ? krys::move(*value) : css::specified::Integer<> {css::IntegerLiteral<> {defaultValue}},
-      });
-    } while (!range.IsAtEnd());
-
-    return CounterDirectives {krys::move(directives)};
-  }
-
-  Maybe<css::specified::CounterDirectives> ConsumeCounterReset(TokenRange &tokens,
-                                                               PropertyParserState &state) noexcept
-  {
-    // <'counter-reset'> = [ <counter-name> <integer>? | <reversed-counter-name> <integer>? ]+ | none
-    // https://drafts.csswg.org/css-lists/#propdef-counter-reset
-
-    // FIXME: Implement support for `reversed-counter-name`.
-
-    return ConsumeCounter(tokens, state, 0);
-  }
-
-  Maybe<css::specified::CounterDirectives> ConsumeCounterIncrement(TokenRange &tokens,
-                                                                   PropertyParserState &state) noexcept
-  {
-    // <'counter-increment'> = [ <counter-name> <integer>? ]+ | none
-    // https://drafts.csswg.org/css-lists/#propdef-counter-increment
-
-    return ConsumeCounter(tokens, state, 1);
-  }
-
-  Maybe<css::specified::CounterDirectives> ConsumeCounterSet(TokenRange &tokens,
-                                                             PropertyParserState &state) noexcept
-  {
-    // <'counter-set'> = [ <counter-name> <integer>? ]+ | none
-    // https://drafts.csswg.org/css-lists/#propdef-counter-set
-
-    return ConsumeCounter(tokens, state, 0);
-  }
-
   bool ConsumeListStyleShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
                                  ShorthandResult &result) noexcept
   {
@@ -164,24 +98,5 @@ namespace krys::web::css::parse_property
     result.Add(PropertyId::ListStyleType, krys::move(type));
 
     return true;
-  }
-
-  Maybe<css::specified::ListStyleType> ConsumeListStyleType(TokenRange &tokens,
-                                                            PropertyParserState &) noexcept
-  {
-    using css::specified::ListStyleType;
-    if (ConsumeIdent<ValueId::None>(tokens))
-    {
-      return ListStyleType {keywords::None {}};
-    }
-    if (auto string = ConsumeString(tokens))
-    {
-      return ListStyleType {CSSOMStringAtom {*string}};
-    }
-    if (auto style = ConsumeCounterStyle(tokens))
-    {
-      return ListStyleType {krys::move(*style)};
-    }
-    return null;
   }
 }

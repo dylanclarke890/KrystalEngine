@@ -2,6 +2,7 @@
 
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/ParseAnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Ratio.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
@@ -36,6 +37,11 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::traits
 {
+  template <>
+  struct Parse<specified::AspectRatio> : ParseAnyOrder<specified::AspectRatio>
+  {
+  };
+
   template <>
   struct Serialise<specified::AspectRatio> : SerialiseSeparated<ValueSeparator::Space>
   {

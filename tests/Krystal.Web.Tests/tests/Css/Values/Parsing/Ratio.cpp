@@ -1,35 +1,34 @@
 ﻿#include "Krystal.Web/Css/Values/Parsing/Ratio.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
-#include "Krystal.Web/Css/Sizing/SizingParsing.hpp"
 #include "Krystal.Web/Css/Sizing/Specified/AspectRatio.hpp"
 #include "Krystal.Web/Css/Values/Specified/Ratio.hpp"
 
 namespace krys::web::css::parse_property::tests
 {
-  using css::tests::ConsumeToText;
+  using css::tests::ParseToText;
   using css::tests::Tokens;
 
-  TEST_CASE("parse_property(ConsumeAspectRatio)", "[CSS][Properties][Consumers]")
+  TEST_CASE("aspect-ratio: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"16 / 9", ConsumeAspectRatio) == "16 / 9");
-    CHECK(ConsumeToText(u8"16/9", ConsumeAspectRatio) == "16 / 9");
-    CHECK(ConsumeToText(u8"2", ConsumeAspectRatio) == "2 / 1");
-    CHECK(ConsumeToText(u8"0 / 0", ConsumeAspectRatio) == "0 / 0");
-    CHECK(ConsumeToText(u8"calc(1 + 1) / 3", ConsumeAspectRatio) == "calc(2) / 3");
+    CHECK(ParseToText<specified::AspectRatio>(u8"16 / 9") == "16 / 9");
+    CHECK(ParseToText<specified::AspectRatio>(u8"16/9") == "16 / 9");
+    CHECK(ParseToText<specified::AspectRatio>(u8"2") == "2 / 1");
+    CHECK(ParseToText<specified::AspectRatio>(u8"0 / 0") == "0 / 0");
+    CHECK(ParseToText<specified::AspectRatio>(u8"calc(1 + 1) / 3") == "calc(2) / 3");
 
-    CHECK(ConsumeToText(u8"-1 / 2", ConsumeAspectRatio) == "<null>");
-    CHECK(ConsumeToText(u8"1 / -2", ConsumeAspectRatio) == "<null>");
-    CHECK(ConsumeToText(u8"1 /", ConsumeAspectRatio) == "<null>");
-    CHECK(ConsumeToText(u8"1px", ConsumeAspectRatio) == "<null>");
+    CHECK(ParseToText<specified::AspectRatio>(u8"-1 / 2") == "<null>");
+    CHECK(ParseToText<specified::AspectRatio>(u8"1 / -2") == "<null>");
+    CHECK(ParseToText<specified::AspectRatio>(u8"1 /") == "<null>");
+    CHECK(ParseToText<specified::AspectRatio>(u8"1px") == "<null>");
 
-    CHECK(ConsumeToText(u8"auto", ConsumeAspectRatio) == "auto");
+    CHECK(ParseToText<specified::AspectRatio>(u8"auto") == "auto");
     // Either order, serialised auto first.
-    CHECK(ConsumeToText(u8"16 / 9 auto", ConsumeAspectRatio) == "auto 16 / 9");
-    CHECK(ConsumeToText(u8"auto auto", ConsumeAspectRatio) == "<partial>");
+    CHECK(ParseToText<specified::AspectRatio>(u8"16 / 9 auto") == "auto 16 / 9");
+    CHECK(ParseToText<specified::AspectRatio>(u8"auto auto") == "<partial>");
   }
 
-  TEST_CASE("parse_property(ConsumeRatioWithBothNumeratorAndDenominator)", "[CSS][Properties][Consumers]")
+  TEST_CASE("ratio-with-both-numerator-and-denominator: parsing", "[CSS][Properties][Consumers]")
   {
     auto isRatio = [](utf8_stringview css)
     {
@@ -43,7 +42,7 @@ namespace krys::web::css::parse_property::tests
     CHECK_FALSE(isRatio(u8"4"));
   }
 
-  TEST_CASE("parse_property(ConsumeRatio)", "[CSS][Properties][Consumers]")
+  TEST_CASE("ratio: parsing", "[CSS][Properties][Consumers]")
   {
     ParserContext context {ParserMode::HTMLStandard};
     PropertyParserState state {.Context = context};
@@ -51,12 +50,12 @@ namespace krys::web::css::parse_property::tests
     // A failed ratio leaves the range untouched.
     Tokens tokens {u8"3 / foo"};
     auto range = tokens.Tokenizer.Tokens();
-    CHECK_FALSE(ConsumeRatio(range, state));
+    CHECK_FALSE(Parse<specified::Ratio>(range, state));
     CHECK(range.Peek().Type() == TokenType::Number);
 
     Tokens single {u8"3 foo"};
     range = single.Tokenizer.Tokens();
-    auto ratio = ConsumeRatio(range, state);
+    auto ratio = Parse<specified::Ratio>(range, state);
     REQUIRE(ratio);
     CHECK(range.Peek().Type() == TokenType::Ident);
   }

@@ -25,14 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Core/Types/Maybe.hpp"
-
-namespace krys::web::css::specified
-{
-  struct CounterDirectives;
-  struct ListStyleType;
-}
+#include "Krystal.Core/Attributes.hpp"
 
 namespace krys::web::css
 {
@@ -43,24 +36,10 @@ namespace krys::web::css
 
   namespace parse_property
   {
-    KRYS_NODISCARD Maybe<css::specified::CounterDirectives>
-      ConsumeCounterReset(TokenRange &tokens, PropertyParserState &state) noexcept;
-
-    KRYS_NODISCARD Maybe<css::specified::CounterDirectives>
-      ConsumeCounterIncrement(TokenRange &tokens, PropertyParserState &state) noexcept;
-
-    KRYS_NODISCARD Maybe<css::specified::CounterDirectives>
-      ConsumeCounterSet(TokenRange &tokens, PropertyParserState &state) noexcept;
-
     /// @brief Parses the `list-style` shorthand into its longhands.
     // https://drafts.csswg.org/css-lists-3/#propdef-list-style
     KRYS_NODISCARD bool ConsumeListStyleShorthand(TokenRange &tokens, PropertyParserState &state,
                                                   const PropertyShorthand &shorthand,
                                                   ShorthandResult &result) noexcept;
-
-    // <'list-style-type'> = <counter-style> | <string> | none
-    // https://drafts.csswg.org/css-lists-3/#propdef-list-style-type
-    KRYS_NODISCARD Maybe<css::specified::ListStyleType>
-      ConsumeListStyleType(TokenRange &tokens, PropertyParserState &state) noexcept;
   }
 }

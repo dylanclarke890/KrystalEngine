@@ -3,6 +3,7 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
@@ -45,6 +46,16 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::traits
 {
+  template <>
+  struct Parse<specified::ScrollbarColorParts> : ParseParts<specified::ScrollbarColorParts>
+  {
+  };
+
+  template <>
+  struct Parse<specified::ScrollbarColor> : ParseParts<specified::ScrollbarColor>
+  {
+  };
+
   template <>
   struct Serialise<specified::ScrollbarColorParts> : SerialiseSeparated<ValueSeparator::Space>
   {

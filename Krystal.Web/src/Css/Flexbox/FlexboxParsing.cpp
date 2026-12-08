@@ -33,16 +33,10 @@
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
-#include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
 namespace krys::web::css::parse_property
 {
-  Maybe<css::specified::FlexBasis> ConsumeFlexBasis(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    return Parse<css::specified::FlexBasis>(tokens, state);
-  }
-
   bool ConsumeFlexShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
                             ShorthandResult &result) noexcept
   {
@@ -99,7 +93,7 @@ namespace krys::web::css::parse_property
         }
         else if (!flexBasis)
         {
-          flexBasis = ConsumeFlexBasis(tokens, state);
+          flexBasis = Parse<FlexBasis>(tokens, state);
 
           if (index == 2uz && !tokens.IsAtEnd())
           {

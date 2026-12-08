@@ -6,8 +6,10 @@
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include <string>
 
 namespace krys::web::css::tests
@@ -65,6 +67,22 @@ namespace krys::web::css::tests
   {
     ParserContext context {ParserMode::HTMLStandard};
     return ConsumeToText(css, consumer, context);
+  }
+
+  /// @brief Parses a @p T from `css` and serialises it, as `ConsumeToText` does.
+  template <typename T>
+  KRYS_NODISCARD std::string ParseToText(utf8_stringview css, const ParserContext &context)
+  {
+    return ConsumeToText(
+      css, [](TokenRange &tokens, PropertyParserState &state) { return Parse<T>(tokens, state); }, context);
+  }
+
+  /// @brief As above, with a standard-mode context.
+  template <typename T>
+  KRYS_NODISCARD std::string ParseToText(utf8_stringview css)
+  {
+    ParserContext context {ParserMode::HTMLStandard};
+    return ParseToText<T>(css, context);
   }
 
   /// @brief A parser context in @p mode whose base URL is `https://example.com/dir/`.

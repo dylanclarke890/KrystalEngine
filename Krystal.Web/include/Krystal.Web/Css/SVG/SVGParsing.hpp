@@ -30,9 +30,6 @@
 
 namespace krys::web::css::specified
 {
-  struct SVGMarkerResource;
-  struct SVGPaint;
-  struct SVGPaintOrder;
   struct SVGPathData;
 }
 
@@ -45,26 +42,10 @@ namespace krys::web::css
 
   namespace parse_property
   {
-    // MARK: <'paint-order'> consuming
-    // https://svgwg.org/svg2-draft/painting.html#PaintOrderProperty
-    KRYS_NODISCARD Maybe<css::specified::SVGPaintOrder>
-      ConsumePaintOrder(TokenRange &tokens, PropertyParserState &state) noexcept;
-
     // <'d'> = none | <path()>
     // https://svgwg.org/svg2-draft/paths.html#TheDProperty
     KRYS_NODISCARD Maybe<css::specified::SVGPathData> ConsumeD(TokenRange &tokens,
                                                                PropertyParserState &state) noexcept;
-
-    // <'fill'>, <'stroke'> = <paint>
-    // <paint> = none | <color> | <url> [ none | <color> ]?
-    // https://svgwg.org/svg2-draft/painting.html#SpecifyingPaint
-    KRYS_NODISCARD Maybe<css::specified::SVGPaint> ConsumeSVGPaint(TokenRange &tokens,
-                                                                   PropertyParserState &state) noexcept;
-
-    // <'marker-start'>, <'marker-mid'>, <'marker-end'> = none | <marker-ref>
-    // https://svgwg.org/svg2-draft/painting.html#MarkerProperties
-    KRYS_NODISCARD Maybe<css::specified::SVGMarkerResource>
-      ConsumeSVGMarkerResource(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     /// @brief Parses the `marker` shorthand into its longhands.
     // https://www.w3.org/TR/SVG/painting.html#MarkerProperty

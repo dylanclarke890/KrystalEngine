@@ -26,9 +26,95 @@
 
 #include "Krystal.Web/Css/ColorAdjust/Specified/ColorScheme.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 
 namespace krys::web::css::traits
 {
+  Maybe<specified::ColorScheme>
+    Parse<specified::ColorScheme>::operator()(TokenRange &tokens, PropertyParserState &,
+                                              const NumberParsingOptions &) noexcept
+  {
+    if (tokens.Peek().ValueId() == ValueId::Normal)
+    {
+      tokens.DiscardIncludingWhitespace();
+
+      // NOTE: `normal` is represented in ColorScheme as an empty list of schemes.
+      return specified::ColorScheme {.Schemes = {}, .Only = {}};
+    }
+
+    auto copy = tokens;
+    Maybe<specified::ColorScheme> result = specified::ColorScheme {.Schemes = {}, .Only = {}};
+
+    if (copy.Peek().ValueId() == ValueId::Only)
+    {
+      copy.DiscardIncludingWhitespace();
+
+      result->Only = keywords::Only {};
+    }
+
+    while (!copy.IsAtEnd())
+    {
+      if (copy.Peek().Type() != TokenType::Ident)
+      {
+        return null;
+      }
+
+      auto id = copy.Peek().ValueId();
+      switch (id)
+      {
+        case ValueId::Normal:
+        {
+          // `normal` is only allowed as a single value, and was handled earlier.
+          // Don't allow it in the list.
+          return null;
+        }
+        case ValueId::Only:
+        {
+          // `only` can either appear first, handled before the loop, or last,
+          // handled here.
+          if (result->Only)
+          {
+            return null;
+          }
+
+          copy.DiscardIncludingWhitespace();
+          result->Only = keywords::Only {};
+
+          if (!copy.IsAtEnd())
+          {
+            return null;
+          }
+
+          break;
+        }
+        default:
+        {
+          if (!IsValidCustomIdentifier(id))
+          {
+            return null;
+          }
+
+          auto value = CSSOMStringAtom {copy.Consume().IdentCodePoints()};
+          copy.DiscardWhitespace();
+
+          result->Schemes->push_back(CustomIdentifier {krys::move(value)});
+          break;
+        }
+      }
+    }
+
+    if (result->Schemes.empty())
+    {
+      return null;
+    }
+
+    tokens = copy;
+    return result;
+  }
+
   void Serialise<specified::ColorScheme>::operator()(StringBuilder &builder,
                                                      const specified::ColorScheme &value) noexcept
   {

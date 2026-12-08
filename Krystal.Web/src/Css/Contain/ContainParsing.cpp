@@ -29,20 +29,14 @@
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "Krystal.Web/Css/Contain/ContainParsing.hpp"
-#include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Web/Css/Contain/Specified/Contain.hpp"
-#include "Krystal.Web/Css/Contain/Specified/ContainerNames.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
-#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::parse_property
@@ -84,23 +78,6 @@ namespace krys::web::css::parse_property
 
     return true;
   }
-
-  Maybe<css::specified::Contain> ConsumeContain(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    using css::specified::Contain;
-    if (auto keyword = Parse<keywords::None, keywords::Strict, keywords::Content>(tokens, state))
-    {
-      return krys::SwitchOn(*keyword, [](auto keyword) -> Maybe<Contain> { return Contain {keyword}; });
-    }
-
-    css::specified::ContainKeywords combination;
-    if (!ConsumeAnyOrder(tokens, state, combination.Size, combination.Layout, combination.Style,
-                         combination.Paint))
-    {
-      return null;
-    }
-    return Contain {krys::move(combination)};
-  }
 }
 
 namespace krys::web::css::parse_property
@@ -113,26 +90,5 @@ namespace krys::web::css::parse_property
     }
     auto name = ConsumeCustomIdent(tokens);
     return name ? Maybe<CustomIdentifier> {CustomIdentifier {CSSOMStringAtom {*name}}} : null;
-  }
-
-  Maybe<css::specified::ContainerNames> ConsumeContainerName(TokenRange &tokens,
-                                                             PropertyParserState &) noexcept
-  {
-    using css::specified::ContainerNames;
-    if (ConsumeIdent<ValueId::None>(tokens))
-    {
-      return ContainerNames {keywords::None {}};
-    }
-
-    SpaceSeparated<SmallList<CustomIdentifier, 0>> names;
-    while (auto name = ConsumeSingleContainerName(tokens))
-    {
-      names->push_back(krys::move(*name));
-    }
-    if (names.empty())
-    {
-      return null;
-    }
-    return ContainerNames {krys::move(names)};
   }
 }

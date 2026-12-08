@@ -35,24 +35,6 @@ namespace krys::web::css::parse_property
 {
   // <ratio> = <number [0,∞]> [ / <number [0,∞]> ]?
   // https://drafts.csswg.org/css-values-4/#ratio-value
-  Maybe<css::specified::Ratio> ConsumeRatio(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    if (auto ratio = ConsumeRatioWithBothNumeratorAndDenominator(tokens, state))
-    {
-      return ratio;
-    }
-
-    auto rangeCopy = tokens;
-    auto numerator = Parse<css::specified::Number<NonNegative>>(rangeCopy, state);
-    if (!numerator || ConsumeSlash(rangeCopy))
-    {
-      return null;
-    }
-
-    tokens = rangeCopy;
-    return css::specified::Ratio {krys::move(*numerator)};
-  }
-
   Maybe<css::specified::Ratio>
     ConsumeRatioWithBothNumeratorAndDenominator(TokenRange &tokens, PropertyParserState &state) noexcept
   {
@@ -71,5 +53,27 @@ namespace krys::web::css::parse_property
 
     tokens = rangeCopy;
     return css::specified::Ratio {krys::move(*numerator), krys::move(*denominator)};
+  }
+}
+
+namespace krys::web::css::traits
+{
+  Maybe<specified::Ratio> Parse<specified::Ratio>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                              const NumberParsingOptions &) noexcept
+  {
+    if (auto ratio = parse_property::ConsumeRatioWithBothNumeratorAndDenominator(tokens, state))
+    {
+      return ratio;
+    }
+
+    auto rangeCopy = tokens;
+    auto numerator = css::Parse<specified::Number<NonNegative>>(rangeCopy, state);
+    if (!numerator || parse_property::ConsumeSlash(rangeCopy))
+    {
+      return null;
+    }
+
+    tokens = rangeCopy;
+    return specified::Ratio {krys::move(*numerator)};
   }
 }

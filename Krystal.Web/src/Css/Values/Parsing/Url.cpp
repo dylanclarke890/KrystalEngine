@@ -186,3 +186,12 @@ namespace krys::web::css::parse_property
     return {};
   }
 }
+
+namespace krys::web::css::traits
+{
+  Maybe<specified::Url> Parse<specified::Url>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                          const NumberParsingOptions &) noexcept
+  {
+    return parse_property::ConsumeUrl(tokens, state, {});
+  }
+}

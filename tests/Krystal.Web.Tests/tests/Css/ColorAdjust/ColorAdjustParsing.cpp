@@ -10,7 +10,6 @@
 
 namespace krys::web::css::tests
 {
-  using parse_property::ConsumeColorScheme;
   using parse_property::ParseColorScheme;
 
   namespace

@@ -45,9 +45,6 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-values-4/#ratio-value
 
     // MARK: <ratio> consuming
-    KRYS_NODISCARD Maybe<css::specified::Ratio> ConsumeRatio(TokenRange &tokens,
-                                                             PropertyParserState &state) noexcept;
-
     KRYS_NODISCARD Maybe<css::specified::Ratio>
       ConsumeRatioWithBothNumeratorAndDenominator(TokenRange &tokens, PropertyParserState &state) noexcept;
   }

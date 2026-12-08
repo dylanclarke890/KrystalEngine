@@ -1258,3 +1258,12 @@ namespace krys::web::css::parse_property
     return opacity;
   }
 }
+
+namespace krys::web::css::traits
+{
+  Maybe<specified::Color> Parse<specified::Color>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                              const NumberParsingOptions &) noexcept
+  {
+    return parse_property::ConsumeColor(tokens, state);
+  }
+}
