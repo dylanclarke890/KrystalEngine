@@ -186,7 +186,12 @@ namespace krys::web::css
       return false;
     }
 
-    auto args = parse_property::ConsumeFunction(range);
+    auto rangeCopy = range;
+    auto args = parse_property::ConsumeFunction(rangeCopy);
+    if (!rangeCopy.IsAtEnd())
+    {
+      return false;
+    }
 
     ParsedPropertyList autoProperties;
     PropertyParserResult autoResult {autoProperties};
@@ -215,6 +220,7 @@ namespace krys::web::css
         InternalAutoBase::Create(autoProperties[index], baseProperties[index])));
     }
 
+    range = rangeCopy;
     return true;
   }
 
@@ -687,11 +693,16 @@ namespace krys::web::css
       }
 
       auto originalRange = range;
+      auto &properties = result.ParsedProperties;
+      auto originalSize = properties.size();
 
-      if (PropertyParsing::ParseStylePropertyShorthand(range, property, state, result))
+      if (PropertyParsing::ParseStylePropertyShorthand(range, property, state, result) && range.IsAtEnd())
       {
         return true;
       }
+
+      // It may have added some longhands before it failed.
+      properties.erase(properties.begin() + originalSize, properties.end());
 
       if (VariableParser::ContainsValidVariableReferences(originalRange, context))
       {

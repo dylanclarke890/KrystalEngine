@@ -8,6 +8,7 @@
 #include "Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp"
 #include "Krystal.Web/Css/Variables/Computed/CustomProperty.hpp"
 #include <string>
+#include <tuple>
 
 namespace krys::web::css::tests
 {
@@ -85,6 +86,9 @@ namespace krys::web::css::tests
       CHECK(ParseToText(u8"1px 2px", PropertyId::Margin)
             == "margin-top: 1px; margin-right: 2px; margin-bottom: 1px; margin-left: 2px");
       CHECK(ParseToText(u8"1px 2px 3px 4px 5px", PropertyId::Margin) == "<fail>");
+      CHECK(ParseToText(u8"10px 20px", PropertyId::PerspectiveOrigin)
+            == "perspective-origin-x: 10px; perspective-origin-y: 20px");
+      CHECK(ParseToText(u8"10px 20px red", PropertyId::PerspectiveOrigin) == "<fail>");
     }
 
     SECTION("CSS-wide keywords")
@@ -101,6 +105,25 @@ namespace krys::web::css::tests
       CHECK(ParseToText(u8"var(--x)", PropertyId::Color) == "color: var(--x)");
       CHECK(ParseToText(u8"1px var(--x)", PropertyId::Margin).starts_with("margin-top: "));
       CHECK(ParseToText(u8"var(x)", PropertyId::Color) == "<fail>");
+    }
+
+    SECTION("A shorthand with a variable reference after valid values")
+    {
+      for (auto [css, shorthand, longhands] :
+           {std::tuple {u8"1px var(--x)", PropertyId::Margin, 4uz},
+            std::tuple {u8"10px 20px var(--x)", PropertyId::PerspectiveOrigin, 2uz}})
+      {
+        Tokens tokens {css};
+        ParsedPropertyList properties;
+        ParserContext context {ParserMode::HTMLStandard};
+        REQUIRE(PropertyParser::ParseValue(shorthand, IsImportant::No, tokens.Tokenizer.Tokens(), context,
+                                           properties, RuleType::Style));
+        REQUIRE(properties.size() == longhands);
+        for (const auto &property : properties)
+        {
+          CHECK(property.TryPendingSubstitution());
+        }
+      }
     }
 
     SECTION("A failed parse leaves earlier properties alone")
@@ -125,6 +148,8 @@ namespace krys::web::css::tests
       CHECK(ParseToText(u8"-internal-auto-base(red, blue)", PropertyId::Color, context)
             == "color: -internal-auto-base(red, blue)");
       CHECK(ParseToText(u8"-internal-auto-base(red, 10px)", PropertyId::Color, context) == "<fail>");
+      CHECK(ParseToText(u8"-internal-auto-base(red, 10px) red", PropertyId::Color, context) == "<fail>");
+      CHECK(ParseToText(u8"-internal-auto-base(red, blue) red", PropertyId::Color, context) == "<fail>");
     }
   }
 
