@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedEnumSet.hpp"
+#include "Krystal.Web/Css/Values/Generic/EnumSetOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Internals/KeywordMappings.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -47,81 +47,14 @@ namespace krys::web::css::computed
     NoPunctuation,
   };
 
-  using SpeakAsValueEnumSet = css::SpaceSeparatedEnumSet<SpeakAsValue>;
-
-  struct SpeakAs
+  struct SpeakAs : EnumSetOrKeyword<SpeakAs, SpeakAsValue, keywords::Normal>
   {
-    using EnumSet = SpeakAsValueEnumSet;
-    using value_type = SpeakAsValueEnumSet::value_type;
-
-    constexpr SpeakAs(css::keywords::Normal) noexcept
-    {
-    }
-
-    constexpr SpeakAs(EnumSet &&set) noexcept : _value {krys::move(set)}
-    {
-    }
-
-    constexpr SpeakAs(value_type value) noexcept : SpeakAs {EnumSet {value}}
-    {
-    }
-
-    constexpr SpeakAs(std::initializer_list<value_type> initializerList) noexcept
-        : SpeakAs {EnumSet {initializerList}}
-    {
-    }
-
-    KRYS_NODISCARD constexpr static SpeakAs FromRaw(EnumSet::StorageType rawValue) noexcept
-    {
-      return EnumSet::FromRaw(rawValue);
-    }
-
-    KRYS_NODISCARD constexpr EnumSet::StorageType ToRaw() const noexcept
-    {
-      return _value.ToRaw();
-    }
-
-    KRYS_NODISCARD constexpr bool Contains(SpeakAsValue e) const noexcept
-    {
-      return _value.contains(e);
-    }
-
-    KRYS_NODISCARD constexpr bool ContainsAny(EnumSet other) const noexcept
-    {
-      return _value.ContainsAny(other.Value);
-    }
-
-    KRYS_NODISCARD constexpr bool ContainsAll(EnumSet other) const noexcept
-    {
-      return _value.ContainsAll(other.Value);
-    }
-
-    KRYS_NODISCARD constexpr bool ContainsOnly(EnumSet other) const noexcept
-    {
-      return _value.ContainsOnly(other.Value);
-    }
+    using Base::Base;
 
     KRYS_NODISCARD constexpr bool IsNormal() const noexcept
     {
-      return _value.empty();
+      return IsKeyword();
     }
-
-    template <typename... F>
-    constexpr decltype(auto) SwitchOn(F &&...f) const noexcept
-    {
-      auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
-
-      if (IsNormal())
-      {
-        return visitor(css::keywords::Normal {});
-      }
-      return visitor(_value);
-    }
-
-    KRYS_NODISCARD constexpr bool operator==(const SpeakAs &) const noexcept = default;
-
-  private:
-    EnumSet _value;
   };
 }
 

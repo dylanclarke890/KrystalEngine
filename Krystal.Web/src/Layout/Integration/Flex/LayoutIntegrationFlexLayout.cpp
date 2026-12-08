@@ -275,7 +275,7 @@ namespace krys::web::layout_integration
         return false;
       }
 
-      if (flexItemStyle.UsedContain().Contains(css::computed::ContainValue::Size))
+      if (flexItemStyle.UsedContain().contains(css::computed::ContainValue::Size))
       {
         return false;
       }

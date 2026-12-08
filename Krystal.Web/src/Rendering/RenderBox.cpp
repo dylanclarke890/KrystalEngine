@@ -1313,7 +1313,7 @@ namespace krys::web
   bool RenderBox::ShouldTrimChildMargin(css::computed::MarginTrimSide type,
                                         const RenderBox &child) const noexcept
   {
-    return Style().MarginTrim().Contains(type) && IsChildEligibleForMarginTrim(type, child);
+    return Style().MarginTrim().contains(type) && IsChildEligibleForMarginTrim(type, child);
   }
 
   void RenderBox::MarkMarginAsTrimmed(css::computed::MarginTrimSide newTrimmedMargin) noexcept
@@ -6211,7 +6211,7 @@ namespace krys::web
   bool RenderBox::RequiresLayer() const noexcept
   {
     return RenderBoxModelObject::RequiresLayer() || HasNonVisibleOverflow() || Style().SpecifiesColumns()
-           || Style().UsedContain().Contains(css::computed::ContainValue::Layout)
+           || Style().UsedContain().contains(css::computed::ContainValue::Layout)
            || !Style().UsedZIndex().IsAuto() || HasRunningAcceleratedAnimations();
   }
 

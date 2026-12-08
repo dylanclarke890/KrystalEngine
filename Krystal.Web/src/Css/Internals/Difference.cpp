@@ -347,12 +347,12 @@ namespace krys::web::style
       return true;
     }
 
-    if (a.UsedContain().Contains(css::computed::ContainValue::Size)
-          != b.UsedContain().Contains(css::computed::ContainValue::Size)
-        || a.UsedContain().Contains(css::computed::ContainValue::InlineSize)
-             != b.UsedContain().Contains(css::computed::ContainValue::InlineSize)
-        || a.UsedContain().Contains(css::computed::ContainValue::Layout)
-             != b.UsedContain().Contains(css::computed::ContainValue::Layout))
+    if (a.UsedContain().contains(css::computed::ContainValue::Size)
+          != b.UsedContain().contains(css::computed::ContainValue::Size)
+        || a.UsedContain().contains(css::computed::ContainValue::InlineSize)
+             != b.UsedContain().contains(css::computed::ContainValue::InlineSize)
+        || a.UsedContain().contains(css::computed::ContainValue::Layout)
+             != b.UsedContain().contains(css::computed::ContainValue::Layout))
     {
       return true;
     }

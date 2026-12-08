@@ -20,12 +20,12 @@ namespace krys::web::style::tests
 
     CHECK(Convert<Contain, PropertyId::Contain>(u8"none").IsNone());
     auto strict = Convert<Contain, PropertyId::Contain>(u8"strict");
-    CHECK(strict.ContainsAll(
-      {ContainValue::Size, ContainValue::Layout, ContainValue::Paint, ContainValue::Style}));
+    CHECK(strict
+          == Contain {ContainValue::Size, ContainValue::Layout, ContainValue::Paint, ContainValue::Style});
     CHECK(Serialised(strict) == "strict");
     CHECK(Serialised(Convert<Contain, PropertyId::Contain>(u8"content")) == "content");
     auto list = Convert<Contain, PropertyId::Contain>(u8"inline-size layout");
-    CHECK(list.ContainsOnly({ContainValue::InlineSize, ContainValue::Layout}));
+    CHECK(list == Contain {ContainValue::InlineSize, ContainValue::Layout});
     CHECK(Serialised(list) == "inline-size layout");
     CHECK(FromValueId<ContainValue>(ToValueId(ContainValue::Paint)) == ContainValue::Paint);
   }

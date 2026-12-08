@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedEnumSet.hpp"
+#include "Krystal.Web/Css/Values/Generic/EnumSetOrKeyword.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -50,83 +50,15 @@ namespace krys::web::css::computed
 
   constexpr auto maxTextTransformValue = TextTransformValue::MathAuto;
 
-  using TextTransformValueEnumSet = css::SpaceSeparatedEnumSet<TextTransformValue>;
-
   // FIXME: This could be packed in to 5 bits if we didn't use an EnumSet.
-  struct TextTransform
+  struct TextTransform : EnumSetOrKeyword<TextTransform, TextTransformValue, keywords::None>
   {
-    using EnumSet = TextTransformValueEnumSet;
-    using value_type = TextTransformValueEnumSet::value_type;
-
-    constexpr TextTransform(css::keywords::None) noexcept
-    {
-    }
-
-    constexpr TextTransform(EnumSet &&set) noexcept : _value {krys::move(set)}
-    {
-    }
-
-    constexpr TextTransform(value_type value) noexcept : TextTransform {EnumSet {value}}
-    {
-    }
-
-    constexpr TextTransform(std::initializer_list<value_type> initializerList) noexcept
-        : TextTransform {EnumSet {initializerList}}
-    {
-    }
-
-    KRYS_NODISCARD constexpr static TextTransform FromRaw(EnumSet::StorageType rawValue) noexcept
-    {
-      return EnumSet::FromRaw(rawValue);
-    }
-
-    KRYS_NODISCARD constexpr EnumSet::StorageType ToRaw() const noexcept
-    {
-      return _value.ToRaw();
-    }
-
-    KRYS_NODISCARD constexpr bool Contains(TextTransformValue e) const noexcept
-    {
-      return _value.contains(e);
-    }
-
-    KRYS_NODISCARD constexpr bool ContainsAny(EnumSet other) const noexcept
-    {
-      return _value.ContainsAny(other.Value);
-    }
-
-    KRYS_NODISCARD constexpr bool ContainsAll(EnumSet other) const noexcept
-    {
-      return _value.ContainsAll(other.Value);
-    }
-
-    KRYS_NODISCARD constexpr bool ContainsOnly(EnumSet other) const noexcept
-    {
-      return _value.ContainsOnly(other.Value);
-    }
+    using Base::Base;
 
     KRYS_NODISCARD constexpr bool IsNone() const noexcept
     {
-      return _value.empty();
+      return IsKeyword();
     }
-
-    template <typename... F>
-    constexpr decltype(auto) SwitchOn(F &&...f) const noexcept
-    {
-      auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
-
-      if (IsNone())
-      {
-        return visitor(css::keywords::None {});
-      }
-
-      return visitor(_value);
-    }
-
-    KRYS_NODISCARD constexpr bool operator==(const TextTransform &) const noexcept = default;
-
-  private:
-    EnumSet _value;
   };
 }
 

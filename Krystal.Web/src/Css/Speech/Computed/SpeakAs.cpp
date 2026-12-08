@@ -36,7 +36,7 @@ namespace krys::web::css
       value.Value, [](keywords::Normal) -> computed::SpeakAs { return keywords::Normal {}; },
       [](const specified::SpeakAsKeywords &combination) -> computed::SpeakAs
       {
-        computed::SpeakAsValueEnumSet result;
+        computed::SpeakAs::Set result;
         if (combination.SpellOut)
         {
           result.Value.Add(SpeakAsValue::SpellOut);
@@ -52,7 +52,7 @@ namespace krys::web::css
             [](keywords::LiteralPunctuation) { return SpeakAsValue::LiteralPunctuation; },
             [](keywords::NoPunctuation) { return SpeakAsValue::NoPunctuation; }));
         }
-        return krys::move(result);
+        return result;
       });
   }
 }

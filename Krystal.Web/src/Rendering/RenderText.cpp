@@ -283,30 +283,30 @@ namespace krys::web
 
     // https://w3c.github.io/csswg-drafts/css-text/#text-transform-order
     auto modified = krys::move(text);
-    if (transform.Contains(css::computed::TextTransformValue::Capitalize))
+    if (transform.contains(css::computed::TextTransformValue::Capitalize))
     {
       modified = Capitalize(modified, previousCharacter); // FIXME: Need to take locale into account.
     }
-    else if (transform.Contains(css::computed::TextTransformValue::Uppercase))
+    else if (transform.contains(css::computed::TextTransformValue::Uppercase))
     {
       modified = text::ToUppercase(modified, style.ComputedLocale().GetPlatform().View());
     }
-    else if (transform.Contains(css::computed::TextTransformValue::Lowercase))
+    else if (transform.contains(css::computed::TextTransformValue::Lowercase))
     {
       modified = text::ToLowercase(modified, style.ComputedLocale().GetPlatform().View());
     }
 
-    if (transform.Contains(css::computed::TextTransformValue::FullWidth))
+    if (transform.contains(css::computed::TextTransformValue::FullWidth))
     {
       modified = ConvertToFullWidth(modified);
     }
 
-    if (transform.Contains(css::computed::TextTransformValue::FullSizeKana))
+    if (transform.contains(css::computed::TextTransformValue::FullSizeKana))
     {
       modified = ConvertToFullSizeKana(modified);
     }
 
-    if (transform.Contains(css::computed::TextTransformValue::MathAuto))
+    if (transform.contains(css::computed::TextTransformValue::MathAuto))
     {
       modified = ConvertToMathAuto(modified);
     }

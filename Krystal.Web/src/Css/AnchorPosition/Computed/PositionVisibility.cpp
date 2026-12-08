@@ -35,7 +35,7 @@ namespace krys::web::css
       value.Value, [](keywords::Always keyword) -> computed::PositionVisibility { return keyword; },
       [](const specified::PositionVisibilityKeywords &keywords) -> computed::PositionVisibility
       {
-        computed::PositionVisibility::Keywords result;
+        computed::PositionVisibility::Set result;
         auto add = [&]<ValueId C>(const Maybe<KeywordValueConstant<C>> &keyword)
         {
           if (keyword)

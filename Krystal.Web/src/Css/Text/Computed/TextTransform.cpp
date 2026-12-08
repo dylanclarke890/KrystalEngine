@@ -38,7 +38,7 @@ namespace krys::web::css
       [](keywords::MathAuto) -> computed::TextTransform { return {TextTransformValue::MathAuto}; },
       [](const specified::TextTransformKeywords &combination) -> computed::TextTransform
       {
-        computed::TextTransformValueEnumSet result;
+        computed::TextTransform::Set result;
         if (combination.Case)
         {
           result.Value.Add(krys::SwitchOn(
@@ -54,7 +54,7 @@ namespace krys::web::css
         {
           result.Value.Add(TextTransformValue::FullSizeKana);
         }
-        return krys::move(result);
+        return result;
       });
   }
 }

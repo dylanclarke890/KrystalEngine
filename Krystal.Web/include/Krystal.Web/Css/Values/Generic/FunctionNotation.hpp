@@ -75,10 +75,6 @@ namespace krys::web::css
     constexpr bool operator==(const FunctionNotation<C, T> &) const noexcept = default;
   };
 
-  // Deduction guide for getter/setters that return values and take r-value references.
-  template <typename Keyword, typename T>
-  FunctionNotation(Keyword, T) -> FunctionNotation<Keyword::Value, T>;
-
   template <size_t, ValueId C, typename T>
   KRYS_NODISCARD constexpr const auto &get(const FunctionNotation<C, T> &function) noexcept
   {

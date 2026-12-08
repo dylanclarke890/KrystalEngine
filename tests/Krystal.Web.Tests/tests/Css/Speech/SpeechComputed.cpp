@@ -13,8 +13,9 @@ namespace krys::web::style::tests
   {
     CHECK(Convert<css::computed::SpeakAs, PropertyId::SpeakAs>(u8"normal").IsNormal());
     auto speakAs = Convert<css::computed::SpeakAs, PropertyId::SpeakAs>(u8"spell-out no-punctuation");
-    CHECK(speakAs.ContainsOnly(
-      {css::computed::SpeakAsValue::SpellOut, css::computed::SpeakAsValue::NoPunctuation}));
+    CHECK(speakAs
+          == css::computed::SpeakAs {css::computed::SpeakAsValue::SpellOut,
+                                     css::computed::SpeakAsValue::NoPunctuation});
     CHECK(Serialised(speakAs) == "spell-out no-punctuation");
   }
 }

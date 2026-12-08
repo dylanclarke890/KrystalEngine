@@ -36,7 +36,7 @@ namespace krys::web::css
       value.Value,
       [](const specified::ContainKeywords &combination) -> computed::Contain
       {
-        computed::ContainValueEnumSet result;
+        computed::Contain::Set result;
         if (combination.Size)
         {
           result.Value.Add(krys::SwitchOn(
@@ -55,7 +55,7 @@ namespace krys::web::css
         {
           result.Value.Add(ContainValue::Paint);
         }
-        return krys::move(result);
+        return result;
       },
       [](auto keyword) -> computed::Contain { return keyword; });
   }

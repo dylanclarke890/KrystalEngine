@@ -373,7 +373,7 @@ namespace krys::web::style
         // If marginTrimSide is empty we will check if any of the supported margins are in the style
         if (renderer.IsFlexItem() || renderer.IsGridItem())
         {
-          return renderer.Parent()->Style().MarginTrim().Contains(marginTrimSide());
+          return renderer.Parent()->Style().MarginTrim().contains(marginTrimSide());
         }
 
         // Even though margin-trim is not inherited, it is possible for nested block level boxes

@@ -37,7 +37,7 @@ namespace krys::web::css
       value.Value, [](keywords::None) -> computed::MarginTrim { return keywords::None {}; },
       [](const specified::MarginTrimAxes &axes) -> computed::MarginTrim
       {
-        computed::MarginTrimSideEnumSet result;
+        computed::MarginTrim::Set result;
         if (axes.Block)
         {
           result.Value.Add({MarginTrimSide::BlockStart, MarginTrimSide::BlockEnd});
@@ -46,11 +46,11 @@ namespace krys::web::css
         {
           result.Value.Add({MarginTrimSide::InlineStart, MarginTrimSide::InlineEnd});
         }
-        return krys::move(result);
+        return result;
       },
       [](const specified::MarginTrimSides &sides) -> computed::MarginTrim
       {
-        computed::MarginTrimSideEnumSet result;
+        computed::MarginTrim::Set result;
         if (sides.BlockStart)
         {
           result.Value.Add(MarginTrimSide::BlockStart);
@@ -67,7 +67,7 @@ namespace krys::web::css
         {
           result.Value.Add(MarginTrimSide::InlineEnd);
         }
-        return krys::move(result);
+        return result;
       });
   }
 }

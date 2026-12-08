@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedEnumSet.hpp"
+#include "Krystal.Web/Css/Values/Generic/EnumSetOrKeyword.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -45,81 +45,14 @@ namespace krys::web::css::computed
     Last,
   };
 
-  using HangingPunctuationValueEnumSet = css::SpaceSeparatedEnumSet<HangingPunctuationValue>;
-
-  struct HangingPunctuation
+  struct HangingPunctuation : EnumSetOrKeyword<HangingPunctuation, HangingPunctuationValue, keywords::None>
   {
-    using EnumSet = HangingPunctuationValueEnumSet;
-    using value_type = HangingPunctuationValueEnumSet::value_type;
-
-    constexpr HangingPunctuation(css::keywords::None) noexcept
-    {
-    }
-
-    constexpr HangingPunctuation(EnumSet &&set) noexcept : _value {krys::move(set)}
-    {
-    }
-
-    constexpr HangingPunctuation(value_type value) noexcept : HangingPunctuation {EnumSet {value}}
-    {
-    }
-
-    constexpr HangingPunctuation(std::initializer_list<value_type> initializerList) noexcept
-        : HangingPunctuation {EnumSet {initializerList}}
-    {
-    }
-
-    KRYS_NODISCARD constexpr static HangingPunctuation FromRaw(EnumSet::StorageType rawValue) noexcept
-    {
-      return EnumSet::FromRaw(rawValue);
-    }
-
-    KRYS_NODISCARD constexpr EnumSet::StorageType ToRaw() const noexcept
-    {
-      return _value.ToRaw();
-    }
-
-    KRYS_NODISCARD constexpr bool Contains(HangingPunctuationValue e) const noexcept
-    {
-      return _value.contains(e);
-    }
-
-    KRYS_NODISCARD constexpr bool ContainsAny(EnumSet other) const noexcept
-    {
-      return _value.ContainsAny(other.Value);
-    }
-
-    KRYS_NODISCARD constexpr bool ContainsAll(EnumSet other) const noexcept
-    {
-      return _value.ContainsAll(other.Value);
-    }
-
-    KRYS_NODISCARD constexpr bool ContainsOnly(EnumSet other) const noexcept
-    {
-      return _value.ContainsOnly(other.Value);
-    }
+    using Base::Base;
 
     KRYS_NODISCARD constexpr bool IsNone() const noexcept
     {
-      return _value.empty();
+      return IsKeyword();
     }
-
-    template <typename... F>
-    constexpr decltype(auto) SwitchOn(F &&...f) const noexcept
-    {
-      auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
-
-      if (IsNone())
-      {
-        return visitor(css::keywords::None {});
-      }
-      return visitor(_value);
-    }
-
-    KRYS_NODISCARD constexpr bool operator==(const HangingPunctuation &) const noexcept = default;
-
-  private:
-    EnumSet _value;
   };
 }
 

@@ -1174,6 +1174,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Generic/CommaSeparatedTuple.hpp
   include/Krystal.Web/Css/Values/Generic/Conformance.hpp
   include/Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp
+  include/Krystal.Web/Css/Values/Generic/EnumSetOrKeyword.hpp
   include/Krystal.Web/Css/Values/Generic/FunctionNotation.hpp
   include/Krystal.Web/Css/Values/Generic/ListOrDefault.hpp
   include/Krystal.Web/Css/Values/Generic/ListOrNone.hpp

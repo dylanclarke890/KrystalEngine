@@ -39,8 +39,6 @@ namespace krys::web::css
   template <typename... Ts>
   struct CommaSeparatedTuple
   {
-    using Tuple = std::tuple<Ts...>;
-
     std::tuple<Ts...> Value;
 
     constexpr CommaSeparatedTuple(Ts &&...values) noexcept

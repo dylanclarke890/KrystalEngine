@@ -204,7 +204,7 @@ namespace krys::web::layout_integration
       return false;
     }
 
-    if (renderGridStyle.UsedContain().Contains(css::computed::ContainValue::Size))
+    if (renderGridStyle.UsedContain().contains(css::computed::ContainValue::Size))
     {
       return false;
     }
@@ -313,7 +313,7 @@ namespace krys::web::layout_integration
         return false;
       }
 
-      if (gridItemStyle.UsedContain().Contains(css::computed::ContainValue::Size))
+      if (gridItemStyle.UsedContain().contains(css::computed::ContainValue::Size))
       {
         return false;
       }

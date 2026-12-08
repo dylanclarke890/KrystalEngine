@@ -372,6 +372,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Generic/CommaSeparatedTuple.cpp
   tests/Css/Values/Generic/Conformance.cpp
   tests/Css/Values/Generic/CustomIdentifier.cpp
+  tests/Css/Values/Generic/EnumSetOrKeyword.cpp
   tests/Css/Values/Generic/FunctionNotation.cpp
   tests/Css/Values/Generic/ListOrDefault.cpp
   tests/Css/Values/Generic/ListOrNone.cpp

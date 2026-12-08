@@ -37,7 +37,7 @@ namespace krys::web::css
       value.Value, [](keywords::Auto) -> computed::TextUnderlinePosition { return keywords::Auto {}; },
       [](const specified::TextUnderlinePositionKeywords &combination) -> computed::TextUnderlinePosition
       {
-        computed::TextUnderlinePositionValueEnumSet result;
+        computed::TextUnderlinePosition::Set result;
         if (combination.Vertical)
         {
           result.Value.Add(krys::SwitchOn(
@@ -50,7 +50,7 @@ namespace krys::web::css
             *combination.Side, [](keywords::Left) { return TextUnderlinePositionValue::Left; },
             [](keywords::Right) { return TextUnderlinePositionValue::Right; }));
         }
-        return krys::move(result);
+        return result;
       });
   }
 }

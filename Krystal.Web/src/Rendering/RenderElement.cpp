@@ -2612,10 +2612,10 @@ namespace krys::web
       || oldStyle.HasTransformRelatedProperty() != newStyle.HasTransformRelatedProperty()
       || oldStyle.WillChange() != newStyle.WillChange()
       || oldStyle.HasBackdropFilter() != newStyle.HasBackdropFilter()
-      || oldStyle.UsedContain().Contains(css::computed::ContainValue::Layout)
-           != newStyle.UsedContain().Contains(css::computed::ContainValue::Layout)
-      || oldStyle.UsedContain().Contains(css::computed::ContainValue::Size)
-           != newStyle.UsedContain().Contains(css::computed::ContainValue::Size);
+      || oldStyle.UsedContain().contains(css::computed::ContainValue::Layout)
+           != newStyle.UsedContain().contains(css::computed::ContainValue::Layout)
+      || oldStyle.UsedContain().contains(css::computed::ContainValue::Size)
+           != newStyle.UsedContain().contains(css::computed::ContainValue::Size);
     if (!mayNotBeContainingBlockForDescendantsAnymore)
     {
       return;

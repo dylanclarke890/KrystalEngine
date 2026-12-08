@@ -37,7 +37,7 @@ namespace krys::web::css
       value.Value, [](keywords::None) -> computed::HangingPunctuation { return keywords::None {}; },
       [](const specified::HangingPunctuationKeywords &combination) -> computed::HangingPunctuation
       {
-        computed::HangingPunctuationValueEnumSet result;
+        computed::HangingPunctuation::Set result;
         if (combination.First)
         {
           result.Value.Add(HangingPunctuationValue::First);
@@ -52,7 +52,7 @@ namespace krys::web::css
         {
           result.Value.Add(HangingPunctuationValue::Last);
         }
-        return krys::move(result);
+        return result;
       });
   }
 }

@@ -39,8 +39,6 @@ namespace krys::web::css
   template <typename... Ts>
   struct SpaceSeparatedTuple
   {
-    using Tuple = std::tuple<Ts...>;
-
     std::tuple<Ts...> Value;
 
     constexpr SpaceSeparatedTuple(Ts &&...values) noexcept

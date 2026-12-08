@@ -24,7 +24,8 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedEnumSet.hpp"
+#include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Web/Css/Values/Generic/EnumSetOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Generic/SpaceSeparatedTuple.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -46,67 +47,13 @@ namespace krys::web::css::computed
     InlineEnd,
   };
 
-  using MarginTrimSideEnumSet = SpaceSeparatedEnumSet<MarginTrimSide>;
-
-  struct MarginTrim
+  struct MarginTrim : EnumSetOrKeyword<MarginTrim, MarginTrimSide, keywords::None>
   {
-    using EnumSet = MarginTrimSideEnumSet;
-    using value_type = MarginTrimSideEnumSet::value_type;
-
-    constexpr MarginTrim(EnumSet &&set) noexcept : _value {krys::move(set)}
-    {
-    }
-
-    constexpr MarginTrim(css::keywords::None) noexcept
-    {
-    }
-
-    constexpr MarginTrim(value_type value) noexcept : MarginTrim {EnumSet {value}}
-    {
-    }
-
-    constexpr MarginTrim(std::initializer_list<value_type> initializerList) noexcept
-        : MarginTrim {EnumSet {initializerList}}
-    {
-    }
-
-    KRYS_NODISCARD constexpr static MarginTrim FromRaw(EnumSet::StorageType rawValue) noexcept
-    {
-      if (!rawValue)
-      {
-        return css::keywords::None {};
-      }
-      return EnumSet::FromRaw(rawValue);
-    }
-
-    KRYS_NODISCARD constexpr EnumSet::StorageType ToRaw() const noexcept
-    {
-      return _value.ToRaw();
-    }
-
-    KRYS_NODISCARD constexpr bool Contains(MarginTrimSide e) const noexcept
-    {
-      return _value.contains(e);
-    }
-
-    KRYS_NODISCARD constexpr bool ContainsAny(EnumSet other) const noexcept
-    {
-      return _value.ContainsAny(other.Value);
-    }
-
-    KRYS_NODISCARD constexpr bool ContainsAll(EnumSet other) const noexcept
-    {
-      return _value.ContainsAll(other.Value);
-    }
-
-    KRYS_NODISCARD constexpr bool ContainsOnly(EnumSet other) const noexcept
-    {
-      return _value.ContainsOnly(other.Value);
-    }
+    using Base::Base;
 
     KRYS_NODISCARD constexpr bool IsNone() const noexcept
     {
-      return _value.empty();
+      return IsKeyword();
     }
 
     template <typename... F>
@@ -138,11 +85,6 @@ namespace krys::web::css::computed
 
       return visitor(_value);
     }
-
-    KRYS_NODISCARD constexpr bool operator==(const MarginTrim &) const noexcept = default;
-
-  private:
-    EnumSet _value;
   };
 }
 

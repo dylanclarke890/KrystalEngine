@@ -918,7 +918,7 @@ namespace krys::web::style
 
     RenderTheme::Singleton().AdjustStyle(style, parentStyle, _element.get());
 
-    if (style.UsedContain().Contains(css::computed::ContainValue::Size))
+    if (style.UsedContain().contains(css::computed::ContainValue::Size))
     {
       if (!style.ContainIntrinsicWidth().IsNone())
       {

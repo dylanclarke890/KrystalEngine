@@ -82,15 +82,17 @@ namespace krys::web::style::tests
     CHECK_FALSE(IsInvalid());
 
     auto block = Convert<css::computed::MarginTrim, PropertyId::MarginTrim>(u8"block");
-    CHECK(block.ContainsAll(
-      {css::computed::MarginTrimSide::BlockStart, css::computed::MarginTrimSide::BlockEnd}));
+    CHECK(block
+          == css::computed::MarginTrim {css::computed::MarginTrimSide::BlockStart,
+                                        css::computed::MarginTrimSide::BlockEnd});
     CHECK_FALSE(block.ContainsAny(
       {css::computed::MarginTrimSide::InlineStart, css::computed::MarginTrimSide::InlineEnd}));
     CHECK(Serialised(block) == "block");
 
     auto sides = Convert<css::computed::MarginTrim, PropertyId::MarginTrim>(u8"inline-start block-end");
-    CHECK(sides.ContainsOnly(
-      {css::computed::MarginTrimSide::InlineStart, css::computed::MarginTrimSide::BlockEnd}));
+    CHECK(sides
+          == css::computed::MarginTrim {css::computed::MarginTrimSide::InlineStart,
+                                        css::computed::MarginTrimSide::BlockEnd});
     CHECK(Serialised(sides) == "inline-start block-end");
 
     CHECK(Serialised(css::computed::MarginTrim {
