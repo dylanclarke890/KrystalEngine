@@ -1,5 +1,5 @@
 ﻿/*
- * Copyright (C) 2016-2023 Apple Inc. All rights reserved.
+ * Copyright (C) 2024 Apple Inc. All rights reserved.
  * Copyright (C) 2024 Samuel Weinig <sam@webkit.org>
  *
  * Redistribution and use in source and binary forms, with or without
@@ -23,32 +23,31 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#pragma once
+#include "Krystal.Web/Css/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
-#include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Core/Types/Maybe.hpp"
-
-namespace krys::web::css::specified
+namespace krys::web::css::traits
 {
-  struct Content;
-  struct Quotes;
-}
-
-namespace krys::web::css
-{
-  struct PropertyParserState;
-  class TokenRange;
-
-  namespace parse_property
+  Maybe<specified::ViewTimelineInsetItem>
+    Parse<specified::ViewTimelineInsetItem>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                        const NumberParsingOptions &) noexcept
   {
-    /// @grammar <'quotes'>
-    /// @see https://drafts.csswg.org/css-content-3/#propdef-quotes
-    KRYS_NODISCARD Maybe<css::specified::Quotes> ConsumeQuotes(TokenRange &tokens,
-                                                               PropertyParserState &state) noexcept;
+    auto start = css::Parse<keywords::Auto, specified::LengthPercentage<>>(tokens, state);
+    if (!start)
+    {
+      return null;
+    }
 
-    /// @grammar <'content'>
-    /// @see https://drafts.csswg.org/css-content-3/#propdef-content
-    KRYS_NODISCARD Maybe<css::specified::Content> ConsumeContent(TokenRange &tokens,
-                                                                 PropertyParserState &state) noexcept;
+    specified::ViewTimelineInsetItem item {.Start = krys::move(*start)};
+    if (auto end = css::Parse<keywords::Auto, specified::LengthPercentage<>>(tokens, state);
+        end && *end != item.Start)
+    {
+      item.End = krys::move(*end);
+    }
+    return item;
   }
 }

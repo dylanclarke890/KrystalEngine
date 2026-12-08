@@ -1,4 +1,5 @@
 ﻿#include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/TextDecoration/Specified/TextShadowProperty.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
@@ -61,5 +62,29 @@ namespace krys::web::css::tests
             css::specified::TextShadow {.Location = {L {0_css_px}, L {0_css_px}}, .Blur = NL {1_css_em}})
             .Properties
           == List<PropertyId> {PropertyId::FontSize});
+  }
+}
+
+namespace krys::web::css::tests
+{
+  TEST_CASE("text-shadow: parsing", "[CSS][Properties][Consumers]")
+  {
+    CHECK(ParseToText<specified::TextShadowProperty>(u8"none") == "none");
+    CHECK(ParseToText<specified::TextShadowProperty>(u8"1px 2px") == "1px 2px");
+    CHECK(ParseToText<specified::TextShadowProperty>(u8"1px 2px 3px") == "1px 2px 3px");
+
+    // The colour may come before or after the lengths; it's serialised first.
+    CHECK(ParseToText<specified::TextShadowProperty>(u8"red 1px 2px") == "red 1px 2px");
+    CHECK(ParseToText<specified::TextShadowProperty>(u8"1px 2px 3px blue") == "blue 1px 2px 3px");
+    CHECK(ParseToText<specified::TextShadowProperty>(u8"1px 2px red, 0 0 5px") == "red 1px 2px, 0px 0px 5px");
+
+    CHECK(ParseToText<specified::TextShadowProperty>(u8"1px") == "<null>");
+    CHECK(ParseToText<specified::TextShadowProperty>(u8"red") == "<null>");
+    CHECK(ParseToText<specified::TextShadowProperty>(u8"red blue 1px 2px") == "<null>");
+    CHECK(ParseToText<specified::TextShadowProperty>(u8"1px 2px, ") == "<null>");
+    CHECK(ParseToText<specified::TextShadowProperty>(u8"1px 2px red 3px") == "<partial>");
+
+    // The blur radius can't be negative; the shadow ends before it.
+    CHECK(ParseToText<specified::TextShadowProperty>(u8"1px 2px -3px") == "<partial>");
   }
 }

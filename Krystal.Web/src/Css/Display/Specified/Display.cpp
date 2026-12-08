@@ -23,50 +23,34 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Display/DisplayParsing.hpp"
 #include "Krystal.Web/Css/Display/Specified/Display.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordVariant.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 
-namespace krys::web::css::parse_property
+namespace krys::web::css::traits
 {
-  /// @brief The alternative of @p T, a variant of keywords, that @p keyword is.
-  template <typename T>
-  KRYS_NODISCARD static Maybe<T> KeywordAlternative(ValueId keyword) noexcept
+  Maybe<specified::Display> Parse<specified::Display>::operator()(TokenRange &tokens,
+                                                                  PropertyParserState &state,
+                                                                  const NumberParsingOptions &) noexcept
   {
-    return [&]<ValueId... Cs>(std::type_identity<Variant<KeywordValueConstant<Cs>...>>)
-    {
-      Maybe<T> result;
-      (void)((keyword == Cs && (result.emplace(KeywordValueConstant<Cs> {}), true)) || ...);
-      return result;
-    }(std::type_identity<T> {});
-  }
-
-  Maybe<css::specified::Display> CreateDisplayValue(ValueId keyword) noexcept
-  {
-    return KeywordAlternative<css::specified::Display>(keyword);
-  }
-
-  // Keep in sync with the single keyword value fast path of CSSParserFastPaths's parseDisplay.
-  Maybe<css::specified::Display> ConsumeDisplay(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    // <'display'>        = [ <display-outside> || <display-inside> ] | <display-listitem> |
-    // <display-internal> | <display-box> | <display-legacy> <display-outside>  = block | inline | run-in
-    // <display-inside>   = flow | flow-root | table | flex | grid | grid-lanes | ruby
-    // <display-listitem> = <display-outside>? && [ flow | flow-root ]? && list-item
-    // <display-internal> = table-row-group | table-header-group |
-    //                      table-footer-group | table-row | table-cell |
-    //                      table-column-group | table-column | table-caption |
-    //                      ruby-base | ruby-text | ruby-base-container |
-    //                      ruby-text-container
-    // <display-box>      = contents | none
-    // <display-legacy>   = inline-block | inline-table | inline-flex | inline-grid | inline-grid-lanes
-    // https://drafts.csswg.org/css-display/#propdef-display
     // FIXME: The grid-lanes keyword is a temporary placeholder for now, so that we can run WPT tests.
 
     // Parse single keyword values
-    auto singleKeyword = ConsumeIdent<
+    auto copy = tokens;
+    auto DisplayOf = [&](ValueId value) -> Maybe<specified::Display>
+    {
+      auto keyword = FromValueId<specified::DisplayKeyword>(value);
+      if (!keyword)
+      {
+        return null;
+      }
+      tokens = copy;
+      return specified::Display {*keyword};
+    };
+
+    auto singleKeyword = parse_property::ConsumeIdent<
       // <display-box>
       ValueId::Contents, ValueId::None,
       // <display-internal>
@@ -77,7 +61,7 @@ namespace krys::web::css::parse_property
       ValueId::InlineBlock, ValueId::InlineFlex, ValueId::InlineGrid, ValueId::InlineGridLanes,
       ValueId::InlineTable,
       // No layout support for the full <display-listitem> syntax, so treat it as <display-legacy>
-      ValueId::ListItem>(tokens);
+      ValueId::ListItem>(copy);
 
     auto AllowsValue = [&](ValueId value)
     {
@@ -88,23 +72,23 @@ namespace krys::web::css::parse_property
 
     if (singleKeyword)
     {
-      return AllowsValue(*singleKeyword) ? CreateDisplayValue(*singleKeyword) : null;
+      return AllowsValue(*singleKeyword) ? DisplayOf(*singleKeyword) : null;
     }
 
     // Empty value, stop parsing
-    if (tokens.IsAtEnd())
+    if (copy.IsAtEnd())
     {
       return null;
     }
 
-    ValueId nextValueId = tokens.Peek().ValueId();
+    ValueId nextValueId = copy.Peek().ValueId();
 
     // Parse [ <display-outside> || <display-inside> ]
     Maybe<ValueId> parsedDisplayOutside;
     Maybe<ValueId> parsedDisplayInside;
-    while (!tokens.IsAtEnd())
+    while (!copy.IsAtEnd())
     {
-      nextValueId = tokens.Peek().ValueId();
+      nextValueId = copy.Peek().ValueId();
       switch (nextValueId)
       {
         // <display-outside>
@@ -145,7 +129,7 @@ namespace krys::web::css::parse_property
         }
       }
 
-      DiscardIdent(tokens);
+      parse_property::DiscardIdent(copy);
     }
 
     // Set defaults when one of the two values are unspecified
@@ -218,6 +202,6 @@ namespace krys::web::css::parse_property
       return null;
     }
 
-    return CreateDisplayValue(shortValue);
+    return DisplayOf(shortValue);
   }
 }

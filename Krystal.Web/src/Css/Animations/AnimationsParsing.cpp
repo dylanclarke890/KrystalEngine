@@ -33,24 +33,18 @@
 #include "Krystal.Web/Css/Animations/Specified/SingleAnimationName.hpp"
 #include "Krystal.Web/Css/Animations/Specified/SingleAnimationPlayState.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
-#include "Krystal.Web/Css/CSSOM/ParserIdioms.hpp"
-#include "Krystal.Web/Css/Easing/EasingParsing.hpp"
 #include "Krystal.Web/Css/Easing/Specified/EasingFunction.hpp"
-#include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
-#include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/ScrollAnimationsParsing.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Transitions/Specified/TransitionBehavior.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/List.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
-#include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 
@@ -184,36 +178,6 @@ namespace krys::web::css::parse_property
     return result;
   }
 
-  Maybe<css::specified::SingleAnimationName> ConsumeSingleAnimationName(TokenRange &tokens,
-                                                                        PropertyParserState &) noexcept
-  {
-    using css::specified::SingleAnimationName;
-    if (ConsumeIdent<ValueId::None>(tokens))
-    {
-      return SingleAnimationName {keywords::None {}};
-    }
-
-    if (tokens.Peek().Type() == TokenType::String)
-    {
-      auto &token = tokens.ConsumeIncludingWhitespace();
-
-      // A string that is a valid <custom-ident> other than `none` becomes one.
-      CSSOMStringAtom name {token.IdentCodePoints()};
-      auto valueId = ValueIdFromName(token.IdentCodePoints());
-      if (IsValidCustomIdentifier(valueId) && valueId != ValueId::None)
-      {
-        return SingleAnimationName {CustomIdentifier {krys::move(name)}};
-      }
-      return SingleAnimationName {krys::move(name)};
-    }
-
-    if (auto name = ConsumeCustomIdent(tokens))
-    {
-      return SingleAnimationName {CustomIdentifier {CSSOMStringAtom {*name}}};
-    }
-    return null;
-  }
-
   bool ConsumeAnimationShorthand(TokenRange &tokens, PropertyParserState &state,
                                  const PropertyShorthand &shorthand, ShorthandResult &result) noexcept
   {
@@ -244,7 +208,7 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::AnimationName:
         {
-          return CreateItemProperty(property, ConsumeSingleAnimationName(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::SingleAnimationName>(tokens, state));
         }
         case PropertyId::AnimationPlayState:
         {
@@ -263,7 +227,7 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::AnimationTimingFunction:
         {
-          return CreateItemProperty(property, ConsumeEasingFunction(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::EasingFunction>(tokens, state));
         }
         case PropertyId::TransitionBehavior:
         {

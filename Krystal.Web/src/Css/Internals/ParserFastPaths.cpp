@@ -43,7 +43,7 @@
 #include "Krystal.Web/Css/Color/Specified/OpacityValue.hpp"
 #include "Krystal.Web/Css/CSSOM/ParserIdioms.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
-#include "Krystal.Web/Css/Display/DisplayParsing.hpp"
+#include "Krystal.Web/Css/Display/Specified/Display.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontSize.hpp"
 #include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Internals/Rules/RuleType.hpp"
@@ -55,6 +55,7 @@
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/Transform.hpp"
 #include "Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordVariant.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
@@ -1359,7 +1360,9 @@ namespace krys::web::css
         // No layout support for the full <display-listitem> syntax, so treat it as <display-legacy>
         case ValueId::ListItem:
         {
-          return Property::Create(PropertyId::Display, parse_property::CreateDisplayValue(valueId));
+          auto keyword = FromValueId<specified::DisplayKeyword>(valueId);
+          return keyword ? Maybe<Property> {Property(PropertyId::Display, specified::Display {*keyword})}
+                         : null;
         }
         default:
         {

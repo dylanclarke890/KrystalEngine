@@ -26,14 +26,10 @@
 #include "Krystal.Web/Css/Transitions/TransitionsParsing.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
-#include "Krystal.Web/Css/Easing/EasingParsing.hpp"
 #include "Krystal.Web/Css/Easing/Specified/EasingFunction.hpp"
-#include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Transitions/Specified/SingleTransitionProperty.hpp"
 #include "Krystal.Web/Css/Transitions/Specified/TransitionBehavior.hpp"
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
-#include "Krystal.Web/Css/Values/Generic/PropertyIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/List.hpp"
@@ -41,82 +37,26 @@
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
-#include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include <algorithm>
 
 namespace krys::web::css::parse_property
 {
-  namespace
-  {
-    KRYS_NODISCARD Maybe<css::specified::SingleTransitionProperty>
-      ConsumeSingleTransitionPropertyIdent(TokenRange &tokens, const Token &token) noexcept
-    {
-      using css::specified::SingleTransitionProperty;
-      if (ConsumeIdent<ValueId::All>(tokens))
-      {
-        return SingleTransitionProperty {keywords::All {}};
-      }
-
-      if (auto property = token.PropertyId(); property != PropertyId::Invalid)
-      {
-        tokens.DiscardIncludingWhitespace();
-
-        return SingleTransitionProperty {PropertyIdentifier {property}};
-      }
-
-      if (auto name = ConsumeCustomIdent(tokens))
-      {
-        return SingleTransitionProperty {CustomIdentifier {CSSOMStringAtom {*name}}};
-      }
-      return null;
-    }
-  }
-
   Maybe<css::specified::SingleTransitionProperty>
-    ConsumeSingleTransitionPropertyOrNone(TokenRange &tokens, PropertyParserState &) noexcept
+    ConsumeSingleTransitionPropertyOrNone(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    // This variant of ConsumeSingleTransitionProperty is used for the slightly different
+    // This variant of <single-transition-property> is used for the slightly different
     // parse rules used for the 'transition' shorthand which allows 'none':
     //
     // <single-transition-or-none> = [ none | <single-transition-property> ]
     // https://drafts.csswg.org/css-transitions/#single-transition-property
-
-    auto &token = tokens.Peek();
-    if (token.Type() != TokenType::Ident)
-    {
-      return null;
-    }
 
     if (ConsumeIdent<ValueId::None>(tokens))
     {
       return css::specified::SingleTransitionProperty {keywords::None {}};
     }
 
-    return ConsumeSingleTransitionPropertyIdent(tokens, token);
-  }
-
-  Maybe<css::specified::SingleTransitionProperty>
-    ConsumeSingleTransitionProperty(TokenRange &tokens, PropertyParserState &) noexcept
-  {
-    // "The <custom-ident> production in <single-transition-property> also excludes the keyword
-    // none, in addition to the keywords always excluded from <custom-ident>."
-    //
-    // <single-transition-property> = all | <custom-ident>;
-    // https://drafts.csswg.org/css-transitions/#single-transition-property
-
-    auto &token = tokens.Peek();
-    if (token.Type() != TokenType::Ident)
-    {
-      return null;
-    }
-
-    if (token.ValueId() == ValueId::None)
-    {
-      return null;
-    }
-
-    return ConsumeSingleTransitionPropertyIdent(tokens, token);
+    return Parse<css::specified::SingleTransitionProperty>(tokens, state);
   }
 
   Maybe<CommaSeparated<SmallList<css::specified::SingleTransitionProperty, 0>>>
@@ -129,9 +69,7 @@ namespace krys::web::css::parse_property
       return CommaSeparated<SmallList<css::specified::SingleTransitionProperty, 0>> {
         {css::specified::SingleTransitionProperty {keywords::None {}}}};
     }
-    return ConsumeCommaSeparatedList(
-      tokens, [](TokenRange &tokens, PropertyParserState &state)
-      { return ConsumeSingleTransitionProperty(tokens, state); }, state);
+    return Parse<CommaSeparated<SmallList<css::specified::SingleTransitionProperty, 0>>>(tokens, state);
   }
 
   bool ConsumeTransitionShorthand(TokenRange &tokens, PropertyParserState &state,
@@ -164,7 +102,7 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::TransitionTimingFunction:
         {
-          return CreateItemProperty(property, ConsumeEasingFunction(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::EasingFunction>(tokens, state));
         }
         case PropertyId::TransitionBehavior:
         {

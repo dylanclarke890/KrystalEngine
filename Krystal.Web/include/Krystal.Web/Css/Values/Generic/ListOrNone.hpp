@@ -30,6 +30,7 @@
 #include "Krystal.Core/TypeTraits.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include <cstddef>
 #include <utility>
@@ -133,4 +134,22 @@ namespace krys::web::css
   /// @brief A type that derives from `ListOrNone`.
   template <typename T>
   concept ListOrNoneDerived = IsBaseOfTemplate<ListOrNone, T>;
+}
+
+namespace krys::web::css::traits
+{
+  template <typename T>
+  struct Parse<ListOrNone<T>>
+  {
+    KRYS_NODISCARD Maybe<ListOrNone<T>> operator()(TokenRange &tokens, PropertyParserState &state,
+                                                   const NumberParsingOptions &options) noexcept
+    {
+      if (auto none = css::Parse<keywords::None>(tokens, state, options))
+      {
+        return ListOrNone<T> {*none};
+      }
+      auto list = css::Parse<T>(tokens, state, options);
+      return list ? Maybe<ListOrNone<T>> {krys::move(*list)} : null;
+    }
+  };
 }

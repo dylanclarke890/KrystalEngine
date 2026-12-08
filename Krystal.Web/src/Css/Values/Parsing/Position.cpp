@@ -309,3 +309,13 @@ namespace krys::web::css::parse_property
     return offset ? Maybe<TwoComponentPositionVertical> {{krys::move(*offset)}} : null;
   }
 }
+
+namespace krys::web::css::traits
+{
+  Maybe<specified::Position> Parse<specified::Position>::operator()(TokenRange &tokens,
+                                                                    PropertyParserState &state,
+                                                                    const NumberParsingOptions &) noexcept
+  {
+    return parse_property::ConsumePosition(tokens, state);
+  }
+}

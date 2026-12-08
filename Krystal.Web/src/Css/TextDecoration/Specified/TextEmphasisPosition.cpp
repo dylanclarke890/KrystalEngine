@@ -1,5 +1,5 @@
 ﻿/*
- * Copyright (C) 2016-2023 Apple Inc. All rights reserved.
+ * Copyright (C) 2016-2025 Apple Inc. All rights reserved.
  * Copyright (C) 2024 Samuel Weinig <sam@webkit.org>
  *
  * Redistribution and use in source and binary forms, with or without
@@ -23,29 +23,29 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#pragma once
+#include "Krystal.Web/Css/TextDecoration/Specified/TextEmphasisPosition.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
-#include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Display/Specified/Display.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
-
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  struct PropertyParserState;
-  class TokenRange;
-
-  namespace parse_property
+  Maybe<specified::TextEmphasisPosition>
+    Parse<specified::TextEmphasisPosition>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                       const NumberParsingOptions &) noexcept
   {
-    /// @grammar <'display'> consuming
-    /// @see https://drafts.csswg.org/css-display/#propdef-display
-    KRYS_NODISCARD Maybe<css::specified::Display> ConsumeDisplay(TokenRange &tokens,
-                                                                 PropertyParserState &state) noexcept;
+    auto copy = tokens;
+    Maybe<Variant<keywords::Over, keywords::Under>> vertical;
+    Maybe<Variant<keywords::Right, keywords::Left>> horizontal;
+    if (!parse_property::ConsumeAnyOrder(copy, state, vertical, horizontal) || !vertical)
+    {
+      return null;
+    }
+    tokens = copy;
+    return specified::TextEmphasisPosition {.Vertical = krys::move(*vertical),
+                                            .Horizontal = krys::move(horizontal)};
   }
-}
-
-namespace krys::web::css::parse_property
-{
-  /// @brief `display`'s value for the single keyword @p keyword, or null if it has none.
-  KRYS_NODISCARD Maybe<css::specified::Display> CreateDisplayValue(ValueId keyword) noexcept;
 }

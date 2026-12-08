@@ -25,16 +25,6 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Text/Specified/HyphenateLimitChars.hpp"
-#include "Krystal.Web/Css/Text/Specified/TextIndent.hpp"
-
-namespace krys::web::css::specified
-{
-  struct HangingPunctuation;
-  struct TextAutospace;
-  struct TextTransform;
-}
 
 namespace krys::web::css
 {
@@ -56,35 +46,5 @@ namespace krys::web::css
     KRYS_NODISCARD bool ConsumeWhiteSpaceShorthand(TokenRange &tokens, PropertyParserState &state,
                                                    const PropertyShorthand &shorthand,
                                                    ShorthandResult &result) noexcept;
-
-    // <'text-transform'> = none | [ [ capitalize | uppercase | lowercase ] || full-width || full-size-kana ]
-    // |
-    //                     math-auto
-    // https://drafts.csswg.org/css-text-4/#propdef-text-transform
-    KRYS_NODISCARD Maybe<css::specified::TextTransform>
-      ConsumeTextTransform(TokenRange &tokens, PropertyParserState &state) noexcept;
-
-    // <'hanging-punctuation'> = none | [ first || [ force-end | allow-end ] || last ]
-    // https://drafts.csswg.org/css-text-4/#propdef-hanging-punctuation
-    KRYS_NODISCARD Maybe<css::specified::HangingPunctuation>
-      ConsumeHangingPunctuation(TokenRange &tokens, PropertyParserState &state) noexcept;
-
-    // <'text-autospace'> = normal | auto | no-autospace | [ ideograph-alpha || ideograph-numeric ]
-    // https://drafts.csswg.org/css-text-4/#propdef-text-autospace
-    KRYS_NODISCARD Maybe<css::specified::TextAutospace>
-      ConsumeTextAutospace(TokenRange &tokens, PropertyParserState &state) noexcept;
   }
-}
-
-namespace krys::web::css::parse_property
-{
-  // <'text-indent'> = <length-percentage> && hanging? && each-line?
-  // https://drafts.csswg.org/css-text-3/#propdef-text-indent
-  KRYS_NODISCARD Maybe<css::specified::TextIndent> ConsumeTextIndent(TokenRange &tokens,
-                                                                     PropertyParserState &state) noexcept;
-
-  // <'hyphenate-limit-chars'> = [ auto | <integer [0,∞]> ]{1,3}
-  // https://drafts.csswg.org/css-text-4/#propdef-hyphenate-limit-chars
-  KRYS_NODISCARD Maybe<css::specified::HyphenateLimitChars>
-    ConsumeHyphenateLimitChars(TokenRange &tokens, PropertyParserState &state) noexcept;
 }

@@ -25,8 +25,8 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
@@ -48,11 +48,6 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-transitions/#single-transition-property
     KRYS_NODISCARD Maybe<css::specified::SingleTransitionProperty>
       ConsumeSingleTransitionPropertyOrNone(TokenRange &tokens, PropertyParserState &state) noexcept;
-
-    // MARK: <single-transition-property> consuming
-    // https://drafts.csswg.org/css-transitions/#single-transition-property
-    KRYS_NODISCARD Maybe<css::specified::SingleTransitionProperty>
-      ConsumeSingleTransitionProperty(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     // <'transition-property'> = none | <single-transition-property>#
     // https://drafts.csswg.org/css-transitions-1/#propdef-transition-property

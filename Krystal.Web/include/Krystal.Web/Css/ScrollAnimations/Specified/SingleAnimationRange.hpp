@@ -45,7 +45,7 @@ namespace krys::web::css::specified
   // <single-animation-range-[start|end]> = normal | <length-percentage> | <timeline-range-name>
   //                                        <length-percentage>?
   // https://drafts.csswg.org/scroll-animations-1/#propdef-animation-range-start
-  /// @brief An item of `animation-range-start` or `animation-range-end`.
+  /// @brief What `animation-range-start` and `animation-range-end` take.
   struct SingleAnimationRange
   {
     Variant<keywords::Normal, LengthPercentage<>, NamedAnimationRange> Value;
@@ -65,12 +65,6 @@ namespace krys::web::css::traits
   struct Serialise<specified::NamedAnimationRange> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
-}
-
-namespace krys::web::css
-{
-  template <>
-  constexpr inline bool IsListItem<specified::SingleAnimationRange> = true;
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::NamedAnimationRange, 2)

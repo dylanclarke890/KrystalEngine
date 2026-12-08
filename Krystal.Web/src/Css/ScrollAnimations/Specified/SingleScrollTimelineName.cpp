@@ -1,5 +1,5 @@
 ﻿/*
- * Copyright (C) 2016-2023 Apple Inc. All rights reserved.
+ * Copyright (C) 2024 Apple Inc. All rights reserved.
  * Copyright (C) 2024 Samuel Weinig <sam@webkit.org>
  *
  * Redistribution and use in source and binary forms, with or without
@@ -23,26 +23,29 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#pragma once
+#include "Krystal.Web/Css/ScrollAnimations/Specified/SingleScrollTimelineName.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
-#include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Core/Types/Maybe.hpp"
-
-namespace krys::web::css::specified
+namespace krys::web::css::traits
 {
-  struct Cursor;
-}
-
-namespace krys::web::css
-{
-  struct PropertyParserState;
-  class TokenRange;
-
-  namespace parse_property
+  Maybe<specified::SingleScrollTimelineName>
+    Parse<specified::SingleScrollTimelineName>::operator()(TokenRange &tokens, PropertyParserState &,
+                                                           const NumberParsingOptions &) noexcept
   {
-    // MARK: <'cursor'> consuming
-    // https://drafts.csswg.org/css-ui/#propdef-cursor
-    KRYS_NODISCARD Maybe<css::specified::Cursor> ConsumeCursor(TokenRange &tokens,
-                                                               PropertyParserState &state) noexcept;
+    using specified::SingleScrollTimelineName;
+    if (parse_property::ConsumeIdent<ValueId::None>(tokens))
+    {
+      return SingleScrollTimelineName {keywords::None {}};
+    }
+    if (auto name = parse_property::ConsumeDashedIdent(tokens))
+    {
+      return SingleScrollTimelineName {CustomIdentifier {CSSOMStringAtom {*name}}};
+    }
+    return null;
   }
 }

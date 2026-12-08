@@ -680,7 +680,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Contain/Specified/ContainerNames.hpp
   include/Krystal.Web/Css/Content/Computed/Content.hpp
   include/Krystal.Web/Css/Content/Computed/Quotes.hpp
-  include/Krystal.Web/Css/Content/ContentParsing.hpp
   include/Krystal.Web/Css/Content/Specified/Content.hpp
   include/Krystal.Web/Css/Content/Specified/Quotes.hpp
   include/Krystal.Web/Css/CounterStyles/Computed/CounterStyle.hpp
@@ -739,7 +738,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Display/Computed/Display.hpp
   include/Krystal.Web/Css/Display/Computed/Order.hpp
   include/Krystal.Web/Css/Display/Computed/Visibility.hpp
-  include/Krystal.Web/Css/Display/DisplayParsing.hpp
   include/Krystal.Web/Css/Display/Specified/Display.hpp
   include/Krystal.Web/Css/Easing/Computed/CubicBezierEasingFunction.hpp
   include/Krystal.Web/Css/Easing/Computed/EasingFunction.hpp
@@ -1031,6 +1029,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/ScrollAnimations/ScrollAnimationsParsing.hpp
   include/Krystal.Web/Css/ScrollAnimations/Specified/ScrollTimelineAxis.hpp
   include/Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRange.hpp
+  include/Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeEnd.hpp
+  include/Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeStart.hpp
   include/Krystal.Web/Css/ScrollAnimations/Specified/SingleScrollTimelineName.hpp
   include/Krystal.Web/Css/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp
   include/Krystal.Web/Css/Scrollbars/Computed/ScrollbarColor.hpp
@@ -1352,7 +1352,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/UI/Specified/UserDrag.hpp
   include/Krystal.Web/Css/UI/Specified/UserModify.hpp
   include/Krystal.Web/Css/UI/Specified/UserSelect.hpp
-  include/Krystal.Web/Css/UI/UIParsing.hpp
   include/Krystal.Web/Css/Values/Computed/Calc/Tree.hpp
   include/Krystal.Web/Css/Values/Computed/Calc/TreeConversion.hpp
   include/Krystal.Web/Css/Values/Computed/Calc/TreeCopy.hpp
@@ -1539,9 +1538,14 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Align/Computed/Internals/SelfAlignment.cpp
   src/Css/Align/Specified/BaselinePosition.cpp
   src/Css/Align/Specified/JustifyItems.cpp
+  src/Css/Animations/Specified/SingleAnimationName.cpp
+  src/Css/Animations/Specified/SingleAnimationTimeline.cpp
   src/Css/Box/Specified/MarginEdge.cpp
   src/Css/Box/Specified/MarginTrim.cpp
   src/Css/Contain/Specified/ContainerNames.cpp
+  src/Css/Content/Specified/Content.cpp
+  src/Css/Display/Specified/Display.cpp
+  src/Css/Easing/Specified/EasingFunction.cpp
   src/Css/FillStroke/Specified/StrokeDasharray.cpp
   src/Css/Inline/Specified/TextEdge.cpp
   src/Css/Inline/Specified/VerticalAlign.cpp
@@ -1686,7 +1690,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Contain/ContentVisibilityDocumentState.cpp
   src/Css/Content/Computed/Content.cpp
   src/Css/Content/Computed/Quotes.cpp
-  src/Css/Content/ContentParsing.cpp
   src/Css/CounterStyles/CounterStyle.cpp
   src/Css/CounterStyles/CounterStyleDescriptors.cpp
   src/Css/CounterStyles/CounterStyleRegistry.cpp
@@ -1723,7 +1726,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/CSSOMView/MediaQueryList.cpp
   src/Css/CSSOMView/MediaQueryListEvent.cpp
   src/Css/CSSOMView/MediaQueryMatcher.cpp
-  src/Css/Display/DisplayParsing.cpp
   src/Css/Easing/Computed/CubicBezierEasingFunction.cpp
   src/Css/Easing/Computed/EasingFunction.cpp
   src/Css/Easing/Computed/LinearEasingFunction.cpp
@@ -1834,6 +1836,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Motion/Computed/OffsetRotate.cpp
   src/Css/Motion/Computed/RayFunction.cpp
   src/Css/Motion/MotionParsing.cpp
+  src/Css/Motion/Specified/OffsetPath.cpp
   src/Css/Motion/Specified/RayFunction.cpp
   src/Css/Multicol/Computed/ColumnCount.cpp
   src/Css/Multicol/Computed/ColumnWidth.cpp
@@ -1859,6 +1862,8 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/ScrollAnimations/Computed/ViewTimelineInsets.cpp
   src/Css/ScrollAnimations/ScrollAnimationsParsing.cpp
   src/Css/ScrollAnimations/Specified/SingleAnimationRange.cpp
+  src/Css/ScrollAnimations/Specified/SingleScrollTimelineName.cpp
+  src/Css/ScrollAnimations/Specified/ViewTimelineInsetItem.cpp
   src/Css/Scrollbars/Computed/ScrollbarColor.cpp
   src/Css/ScrollSnap/Computed/ScrollMargin.cpp
   src/Css/ScrollSnap/Computed/ScrollPadding.cpp
@@ -1920,6 +1925,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Text/Computed/TextIndent.cpp
   src/Css/Text/Computed/TextTransform.cpp
   src/Css/Text/Computed/WordSpacing.cpp
+  src/Css/Text/Specified/TextIndent.cpp
   src/Css/Text/TextParsing.cpp
   src/Css/TextDecoration/Computed/TextDecorationLine.cpp
   src/Css/TextDecoration/Computed/TextDecorationThickness.cpp
@@ -1928,6 +1934,9 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/TextDecoration/Computed/TextShadow.cpp
   src/Css/TextDecoration/Computed/TextUnderlineOffset.cpp
   src/Css/TextDecoration/Computed/TextUnderlinePosition.cpp
+  src/Css/TextDecoration/Specified/TextEmphasisPosition.cpp
+  src/Css/TextDecoration/Specified/TextEmphasisStyle.cpp
+  src/Css/TextDecoration/Specified/TextShadow.cpp
   src/Css/TextDecoration/TextDecorationParsing.cpp
   src/Css/Transforms/Computed/Perspective.cpp
   src/Css/Transforms/Computed/Rotate.cpp
@@ -1943,6 +1952,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Transitions/Computed/SingleTransitionProperty.cpp
   src/Css/Transitions/Computed/Transition.cpp
   src/Css/Transitions/CSSStartingStyleRule.cpp
+  src/Css/Transitions/Specified/SingleTransitionProperty.cpp
   src/Css/Transitions/TransitionsParsing.cpp
   src/Css/TypedOM/Color/CSSColor.cpp
   src/Css/TypedOM/Color/CSSColorValue.cpp
@@ -1991,7 +2001,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/UI/Generic/Appearance.cpp
   src/Css/UI/InternalAutoBase.cpp
   src/Css/UI/Specified/Cursor.cpp
-  src/Css/UI/UIParsing.cpp
   src/Css/Values/Computed/Calc/Tree.cpp
   src/Css/Values/Computed/Calc/TreeConversion.cpp
   src/Css/Values/Computed/Calc/TreeCopy.cpp

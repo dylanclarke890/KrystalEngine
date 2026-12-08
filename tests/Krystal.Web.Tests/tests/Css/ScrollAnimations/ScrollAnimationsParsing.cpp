@@ -4,49 +4,52 @@
 #include "Krystal.Web/Css/Animations/Specified/SingleAnimationTimeline.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRange.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeEnd.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeStart.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Specified/SingleScrollTimelineName.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
 
 namespace krys::web::css::parse_property::tests
 {
-  using css::tests::ConsumeToText;
+  using css::tests::ParseToText;
 
-  TEST_CASE("parse_property(ConsumeSingleAnimationTimeline) scroll()", "[CSS][Properties][Consumers]")
+  TEST_CASE("single-animation-timeline) scroll(: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"scroll()", ConsumeSingleAnimationTimeline) == "scroll()");
-    CHECK(ConsumeToText(u8"scroll(root)", ConsumeSingleAnimationTimeline) == "scroll(root)");
-    CHECK(ConsumeToText(u8"scroll(self x)", ConsumeSingleAnimationTimeline) == "scroll(self x)");
+    CHECK(ParseToText<specified::SingleAnimationTimeline>(u8"scroll()") == "scroll()");
+    CHECK(ParseToText<specified::SingleAnimationTimeline>(u8"scroll(root)") == "scroll(root)");
+    CHECK(ParseToText<specified::SingleAnimationTimeline>(u8"scroll(self x)") == "scroll(self x)");
 
     // The default scroller and axis are omitted.
-    CHECK(ConsumeToText(u8"scroll(inline nearest)", ConsumeSingleAnimationTimeline) == "scroll(inline)");
+    CHECK(ParseToText<specified::SingleAnimationTimeline>(u8"scroll(inline nearest)") == "scroll(inline)");
 
-    CHECK(ConsumeToText(u8"scroll(root root)", ConsumeSingleAnimationTimeline) == "<null>");
-    CHECK(ConsumeToText(u8"scroll(1px)", ConsumeSingleAnimationTimeline) == "<null>");
+    CHECK(ParseToText<specified::SingleAnimationTimeline>(u8"scroll(root root)") == "<null>");
+    CHECK(ParseToText<specified::SingleAnimationTimeline>(u8"scroll(1px)") == "<null>");
   }
 
-  TEST_CASE("parse_property(ConsumeSingleAnimationTimeline) view()", "[CSS][Properties][Consumers]")
+  TEST_CASE("single-animation-timeline) view(: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"view()", ConsumeSingleAnimationTimeline) == "view()");
-    CHECK(ConsumeToText(u8"view(x)", ConsumeSingleAnimationTimeline) == "view(x)");
-    CHECK(ConsumeToText(u8"view(10px)", ConsumeSingleAnimationTimeline) == "view(10px)");
-    CHECK(ConsumeToText(u8"view(block 10px 20%)", ConsumeSingleAnimationTimeline) == "view(10px 20%)");
-    CHECK(ConsumeToText(u8"view(auto 5px x)", ConsumeSingleAnimationTimeline) == "view(x auto 5px)");
+    CHECK(ParseToText<specified::SingleAnimationTimeline>(u8"view()") == "view()");
+    CHECK(ParseToText<specified::SingleAnimationTimeline>(u8"view(x)") == "view(x)");
+    CHECK(ParseToText<specified::SingleAnimationTimeline>(u8"view(10px)") == "view(10px)");
+    CHECK(ParseToText<specified::SingleAnimationTimeline>(u8"view(block 10px 20%)") == "view(10px 20%)");
+    CHECK(ParseToText<specified::SingleAnimationTimeline>(u8"view(auto 5px x)") == "view(x auto 5px)");
 
     // The default axis and insets, and an end inset the same as the start's, are omitted.
-    CHECK(ConsumeToText(u8"view(block auto auto)", ConsumeSingleAnimationTimeline) == "view()");
-    CHECK(ConsumeToText(u8"view(5px 5px)", ConsumeSingleAnimationTimeline) == "view(5px)");
-    CHECK(ConsumeToText(u8"view(y auto 5px)", ConsumeSingleAnimationTimeline) == "view(y auto 5px)");
+    CHECK(ParseToText<specified::SingleAnimationTimeline>(u8"view(block auto auto)") == "view()");
+    CHECK(ParseToText<specified::SingleAnimationTimeline>(u8"view(5px 5px)") == "view(5px)");
+    CHECK(ParseToText<specified::SingleAnimationTimeline>(u8"view(y auto 5px)") == "view(y auto 5px)");
 
-    CHECK(ConsumeToText(u8"view(x x)", ConsumeSingleAnimationTimeline) == "<null>");
-    CHECK(ConsumeToText(u8"view(red)", ConsumeSingleAnimationTimeline) == "<null>");
+    CHECK(ParseToText<specified::SingleAnimationTimeline>(u8"view(x x)") == "<null>");
+    CHECK(ParseToText<specified::SingleAnimationTimeline>(u8"view(red)") == "<null>");
   }
 
-  TEST_CASE("parse_property(ConsumeSingleViewTimelineInsetItem)", "[CSS][Properties][Consumers]")
+  TEST_CASE("single-view-timeline-inset-item: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"auto", ConsumeSingleViewTimelineInsetItem) == "auto");
-    CHECK(ConsumeToText(u8"10px", ConsumeSingleViewTimelineInsetItem) == "10px");
-    CHECK(ConsumeToText(u8"10px 10px", ConsumeSingleViewTimelineInsetItem) == "10px");
-    CHECK(ConsumeToText(u8"10% auto", ConsumeSingleViewTimelineInsetItem) == "10% auto");
-    CHECK(ConsumeToText(u8"red", ConsumeSingleViewTimelineInsetItem) == "<null>");
+    CHECK(ParseToText<specified::ViewTimelineInsetItem>(u8"auto") == "auto");
+    CHECK(ParseToText<specified::ViewTimelineInsetItem>(u8"10px") == "10px");
+    CHECK(ParseToText<specified::ViewTimelineInsetItem>(u8"10px 10px") == "10px");
+    CHECK(ParseToText<specified::ViewTimelineInsetItem>(u8"10% auto") == "10% auto");
+    CHECK(ParseToText<specified::ViewTimelineInsetItem>(u8"red") == "<null>");
 
     ParserContext context {ParserMode::HTMLStandard};
     auto value = ParseSingleViewTimelineInsetItem(CSSOMString(u8" 10px 20% "), context);
@@ -55,22 +58,22 @@ namespace krys::web::css::parse_property::tests
     CHECK_FALSE(ParseSingleViewTimelineInsetItem(CSSOMString(u8"10px red"), context));
   }
 
-  TEST_CASE("parse_property(ConsumeSingleAnimationRange)", "[CSS][Properties][Consumers]")
+  TEST_CASE("single-animation-range: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"normal", ConsumeSingleAnimationRangeStart) == "normal");
-    CHECK(ConsumeToText(u8"cover", ConsumeSingleAnimationRangeStart) == "cover");
-    CHECK(ConsumeToText(u8"contain 10%", ConsumeSingleAnimationRangeStart) == "contain 10%");
-    CHECK(ConsumeToText(u8"20px", ConsumeSingleAnimationRangeStart) == "20px");
-    CHECK(ConsumeToText(u8"exit-crossing", ConsumeSingleAnimationRangeStart) == "exit-crossing");
+    CHECK(ParseToText<specified::SingleAnimationRangeStart>(u8"normal") == "normal");
+    CHECK(ParseToText<specified::SingleAnimationRangeStart>(u8"cover") == "cover");
+    CHECK(ParseToText<specified::SingleAnimationRangeStart>(u8"contain 10%") == "contain 10%");
+    CHECK(ParseToText<specified::SingleAnimationRangeStart>(u8"20px") == "20px");
+    CHECK(ParseToText<specified::SingleAnimationRangeStart>(u8"exit-crossing") == "exit-crossing");
 
     // The default offset (0% for the start, 100% for the end) is omitted.
-    CHECK(ConsumeToText(u8"entry 0%", ConsumeSingleAnimationRangeStart) == "entry");
-    CHECK(ConsumeToText(u8"exit 100%", ConsumeSingleAnimationRangeEnd) == "exit");
-    CHECK(ConsumeToText(u8"entry 100%", ConsumeSingleAnimationRangeEnd) == "entry");
-    CHECK(ConsumeToText(u8"50%", ConsumeSingleAnimationRangeEnd) == "50%");
+    CHECK(ParseToText<specified::SingleAnimationRangeStart>(u8"entry 0%") == "entry");
+    CHECK(ParseToText<specified::SingleAnimationRangeEnd>(u8"exit 100%") == "exit");
+    CHECK(ParseToText<specified::SingleAnimationRangeEnd>(u8"entry 100%") == "entry");
+    CHECK(ParseToText<specified::SingleAnimationRangeEnd>(u8"50%") == "50%");
 
-    CHECK(ConsumeToText(u8"cover red", ConsumeSingleAnimationRangeStart) == "<partial>");
-    CHECK(ConsumeToText(u8"red", ConsumeSingleAnimationRangeStart) == "<null>");
+    CHECK(ParseToText<specified::SingleAnimationRangeStart>(u8"cover red") == "<partial>");
+    CHECK(ParseToText<specified::SingleAnimationRangeStart>(u8"red") == "<null>");
 
     ParserContext context {ParserMode::HTMLStandard};
     auto value = ParseSingleAnimationRange(CSSOMString(u8" cover 10% "), context,
@@ -81,7 +84,7 @@ namespace krys::web::css::parse_property::tests
                                           css::computed::SingleAnimationRangeType::End));
   }
 
-  TEST_CASE("parse_property(IsAnimationRangeKeyword)", "[CSS][Properties][Consumers]")
+  TEST_CASE("IsAnimationRangeKeyword: parsing", "[CSS][Properties][Consumers]")
   {
     CHECK(IsAnimationRangeKeyword(ValueId::Cover));
     CHECK(IsAnimationRangeKeyword(ValueId::EntryCrossing));

@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
@@ -10,6 +11,7 @@
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
@@ -80,6 +82,13 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::traits
 {
+  template <>
+  struct Parse<specified::Cursor>
+  {
+    KRYS_NODISCARD Maybe<specified::Cursor> operator()(TokenRange &, PropertyParserState &,
+                                                       const NumberParsingOptions &) noexcept;
+  };
+
   template <>
   struct Serialise<specified::CursorImage> : SerialiseSeparated<ValueSeparator::Space>
   {

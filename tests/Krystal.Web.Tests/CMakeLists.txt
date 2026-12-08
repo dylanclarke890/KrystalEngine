@@ -232,7 +232,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Contain/ContainComputed.cpp
   tests/Css/Contain/ContentVisibilityDocumentState.cpp
   tests/Css/Content/ContentComputed.cpp
-  tests/Css/Content/ContentParsing.cpp
+  tests/Css/Content/ContentSpecified.cpp
   tests/Css/CounterStyles/CounterStyle.cpp
   tests/Css/CounterStyles/CounterStylesComputed.cpp
   tests/Css/CounterStyles/CounterStylesParsing.cpp
@@ -262,9 +262,8 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/CSSOM/StyleSheetList.cpp
   tests/Css/CSSOMView/MediaQueryList.cpp
   tests/Css/Display/DisplayComputed.cpp
-  tests/Css/Display/DisplayParsing.cpp
+  tests/Css/Display/DisplaySpecified.cpp
   tests/Css/Easing/EasingComputed.cpp
-  tests/Css/Easing/EasingParsing.cpp
   tests/Css/Easing/EasingSpecified.cpp
   tests/Css/FillStroke/FillStrokeComputed.cpp
   tests/Css/FillStroke/FillStrokeSpecified.cpp
@@ -301,7 +300,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/MediaQueries/MediaQueryParser.cpp
   tests/Css/Mixins/CSSFunctionRule.cpp
   tests/Css/Motion/MotionComputed.cpp
-  tests/Css/Motion/MotionParsing.cpp
   tests/Css/Motion/MotionSpecified.cpp
   tests/Css/Multicol/MulticolComputed.cpp
   tests/Css/Nesting/CSSNestedDeclarations.cpp
@@ -349,7 +347,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Tables/TablesComputed.cpp
   tests/Css/Text/TextComputed.cpp
   tests/Css/TextDecoration/TextDecorationComputed.cpp
-  tests/Css/TextDecoration/TextDecorationParsing.cpp
   tests/Css/TextDecoration/TextDecorationSpecified.cpp
   tests/Css/Transforms/TransformsComputed.cpp
   tests/Css/Transforms/TransformsParsing.cpp
@@ -363,7 +360,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/TypedOM/StylePropertyMap.cpp
   tests/Css/TypedOM/Transform/CSSTransformValue.cpp
   tests/Css/UI/UIComputed.cpp
-  tests/Css/UI/UIParsing.cpp
+  tests/Css/UI/UISpecified.cpp
   tests/Css/Values/Computed/Calc/Tree.cpp
   tests/Css/Values/Computed/CoordinatedValueList.cpp
   tests/Css/Values/Computed/LengthPercentage.cpp

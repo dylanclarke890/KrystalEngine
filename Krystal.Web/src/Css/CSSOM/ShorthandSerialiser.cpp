@@ -46,6 +46,8 @@
 #include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/ScrollAnimationsParsing.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRange.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeEnd.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeStart.hpp"
 #include "Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
@@ -1661,9 +1663,10 @@ namespace krys::web::css
 
     Maybe<CSSOMString> ShorthandSerialiser::SerialiseAnimationRange() const noexcept
     {
-      using Ranges = CommaSeparated<SmallList<css::specified::SingleAnimationRange, 0>>;
-      const auto &starts = GetLonghand(0).Get<Ranges>();
-      const auto &ends = GetLonghand(1).Get<Ranges>();
+      using css::specified::SingleAnimationRangeEnd;
+      using css::specified::SingleAnimationRangeStart;
+      const auto &starts = GetLonghand(0).Get<CommaSeparated<SmallList<SingleAnimationRangeStart, 0>>>();
+      const auto &ends = GetLonghand(1).Get<CommaSeparated<SmallList<SingleAnimationRangeEnd, 0>>>();
       // Lists of different lengths can't be represented by the shorthand.
       if (starts.size() != ends.size())
       {

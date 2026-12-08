@@ -25,16 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Core/Types/Maybe.hpp"
-
-namespace krys::web::css::specified
-{
-  struct OffsetAnchor;
-  struct OffsetPath;
-  struct OffsetPosition;
-  struct OffsetRotate;
-}
+#include "Krystal.Core/Attributes.hpp"
 
 namespace krys::web::css
 {
@@ -45,26 +36,6 @@ namespace krys::web::css
 
   namespace parse_property
   {
-    // <'offset-path'> = none | <offset-path> || <coord-box>
-    // https://drafts.csswg.org/motion-1/#propdef-offset-path
-    KRYS_NODISCARD Maybe<css::specified::OffsetPath> ConsumeOffsetPath(TokenRange &tokens,
-                                                                       PropertyParserState &state) noexcept;
-
-    // <'offset-rotate'> = [ auto | reverse ] || <angle>
-    // https://drafts.csswg.org/motion-1/#propdef-offset-rotate
-    KRYS_NODISCARD Maybe<css::specified::OffsetRotate>
-      ConsumeOffsetRotate(TokenRange &tokens, PropertyParserState &state) noexcept;
-
-    // <'offset-anchor'> = auto | <position>
-    // https://drafts.csswg.org/motion-1/#propdef-offset-anchor
-    KRYS_NODISCARD Maybe<css::specified::OffsetAnchor>
-      ConsumeOffsetAnchor(TokenRange &tokens, PropertyParserState &state) noexcept;
-
-    // <'offset-position'> = normal | auto | <position>
-    // https://drafts.csswg.org/motion-1/#propdef-offset-position
-    KRYS_NODISCARD Maybe<css::specified::OffsetPosition>
-      ConsumeOffsetPosition(TokenRange &tokens, PropertyParserState &state) noexcept;
-
     /// @brief Parses the `offset` shorthand into its longhands.
     // <'offset'> = [ <'offset-position'>? [ <'offset-path'> [ <'offset-distance'> || <'offset-rotate'> ]? ]?
     // ]!

@@ -25,12 +25,15 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
 namespace krys::web::css::specified
 {
@@ -65,6 +68,13 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::traits
 {
+  template <>
+  struct Parse<specified::TextShadow>
+  {
+    KRYS_NODISCARD Maybe<specified::TextShadow> operator()(TokenRange &, PropertyParserState &,
+                                                           const NumberParsingOptions &) noexcept;
+  };
+
   template <>
   struct Serialise<specified::TextShadow> : SerialiseSeparated<ValueSeparator::Space>
   {

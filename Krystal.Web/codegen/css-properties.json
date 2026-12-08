@@ -509,7 +509,7 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
         "render-style-type": "css::computed::Display",
-        "parser-function": "ConsumeDisplay",
+        "parser-function": "Parse<css::specified::Display>",
         "parser-grammar": "[ <display-outside> || <display-inside> ] | <display-listitem> | <display-internal> | <display-box> | <display-legacy>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for transforming parsed input to minimal form."
@@ -1522,7 +1522,7 @@
         ],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::TextAutospace",
-        "parser-function": "ConsumeTextAutospace",
+        "parser-function": "Parse<css::specified::TextAutospace>",
         "parser-grammar": "normal | auto | no-autospace | [ ideograph-alpha || ideograph-numeric ]",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value.",
@@ -1875,7 +1875,7 @@
           "Animations"
         ],
         "separator": ",",
-        "parser-function": "ConsumeListOf<ConsumeSingleAnimationName>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::SingleAnimationName, 0>>>",
         "parser-grammar": "<single-animation-name>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -1948,7 +1948,7 @@
           "Animations"
         ],
         "separator": ",",
-        "parser-function": "ConsumeListOf<ConsumeSingleAnimationRangeStart>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::SingleAnimationRangeStart, 0>>>",
         "parser-grammar": "<single-animation-range-start>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -1981,7 +1981,7 @@
           "Animations"
         ],
         "separator": ",",
-        "parser-function": "ConsumeListOf<ConsumeSingleAnimationRangeEnd>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::SingleAnimationRangeEnd, 0>>>",
         "parser-grammar": "<single-animation-range-end>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -2005,7 +2005,7 @@
           "MiscData",
           "Animations"
         ],
-        "parser-function": "ConsumeListOf<ConsumeSingleAnimationTimeline>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::SingleAnimationTimeline, 0>>>",
         "parser-grammar": "<single-animation-timeline>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -2038,7 +2038,7 @@
           "Animations"
         ],
         "separator": ",",
-        "parser-function": "ConsumeListOf<ConsumeEasingFunction>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::EasingFunction, 0>>>",
         "parser-grammar": "<easing-function>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -4228,7 +4228,7 @@
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Content",
         "separator": " ",
-        "parser-function": "ConsumeContent",
+        "parser-function": "Parse<css::specified::Content>",
         "parser-grammar": "none | normal | [ <image> | open-quote | close-quote | no-open-quote | no-close-quote | attr(<custom-ident>,<declaration-value>?) | counter(<counter-name>, <counter-style>?) | counters(<counter-name>, <string>, <counter-style>?) ]+",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for ordered groups with a keyword/literal first term differentiator.",
@@ -4595,7 +4595,7 @@
         "render-style-storage-container": "struct",
         "render-style-storage-path": ["_inheritedFlags"],
         "render-style-type": "css::computed::Cursor",
-        "parser-function": "ConsumeCursor",
+        "parser-function": "Parse<css::specified::Cursor>",
         "parser-grammar": "[ [ <url> [ <x> <y> ]? ]#{0,} [ <<values>> ] ]",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for different parsing based on the current mode."
@@ -4887,7 +4887,7 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "raw",
         "render-style-type": "css::computed::HangingPunctuation",
-        "parser-function": "ConsumeHangingPunctuation",
+        "parser-function": "Parse<css::specified::HangingPunctuation>",
         "parser-grammar": "none | [ first || [ force-end | allow-end ] || last ]",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -6580,7 +6580,7 @@
         "render-style-storage-path": ["_nonInheritedData", "MiscData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ObjectPosition",
-        "parser-function": "ConsumePosition",
+        "parser-function": "Parse<css::specified::Position>",
         "parser-grammar": "<position>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -6599,7 +6599,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::OffsetPath",
-        "parser-function": "ConsumeOffsetPath",
+        "parser-function": "Parse<css::specified::OffsetPath>",
         "parser-grammar": "none | <ray()> | <path()> | <url> | [ <basic-shape> && <coord-box>? ] | <coord-box>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for transforming parsed input to minimal form and the strong value representation."
@@ -6636,7 +6636,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::OffsetPosition",
-        "parser-function": "ConsumeOffsetPosition",
+        "parser-function": "Parse<css::specified::OffsetPosition>",
         "parser-grammar": "normal | auto | <position>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -6655,7 +6655,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::OffsetAnchor",
-        "parser-function": "ConsumeOffsetAnchor",
+        "parser-function": "Parse<css::specified::OffsetAnchor>",
         "parser-grammar": "auto | <position>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -6675,7 +6675,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::OffsetRotate",
-        "parser-function": "ConsumeOffsetRotate",
+        "parser-function": "Parse<css::specified::OffsetRotate>",
         "parser-grammar": "[ auto | reverse ] || <angle>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -7470,7 +7470,7 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Quotes",
-        "parser-function": "ConsumeQuotes",
+        "parser-function": "Parse<css::specified::Quotes>",
         "parser-grammar": "auto | none | [ <string> <string> ]+",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for flattening order group into parent list."
@@ -8069,7 +8069,7 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::TextIndent",
-        "parser-function": "ConsumeTextIndent",
+        "parser-function": "Parse<css::specified::TextIndent>",
         "parser-grammar": "<length-percentage> && hanging? && each-line?",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -8132,7 +8132,7 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::TextShadows",
-        "parser-function": "ConsumeTextShadow",
+        "parser-function": "Parse<css::specified::TextShadowProperty>",
         "parser-grammar": "none | [ <color>? && [ <length>{2} <length [0,inf]>? ] ]#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for the strong value representation.",
@@ -8164,7 +8164,7 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "raw",
         "render-style-type": "css::computed::TextTransform",
-        "parser-function": "ConsumeTextTransform",
+        "parser-function": "Parse<css::specified::TextTransform>",
         "parser-grammar": "none | [ [ capitalize | uppercase | lowercase ] || full-width || full-size-kana ] | math-auto",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -8404,7 +8404,7 @@
           "MiscData",
           "Transitions"
         ],
-        "parser-function": "ConsumeListOf<ConsumeEasingFunction>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::EasingFunction, 0>>>",
         "parser-grammar": "<easing-function>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -10077,7 +10077,7 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::HyphenateLimitChars",
-        "parser-function": "ConsumeHyphenateLimitChars",
+        "parser-function": "Parse<css::specified::HyphenateLimitChars>",
         "parser-grammar": "[ auto | <integer [0,inf]> ]{1,3}",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -10389,7 +10389,7 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "raw",
         "render-style-type": "css::computed::TextDecorationLine",
-        "parser-function": "ConsumeTextDecorationLine",
+        "parser-function": "Parse<css::specified::TextDecorationLine>",
         "parser-grammar": "none | [ underline || overline || line-through || blink ] | spelling-error | grammar-error",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -10473,7 +10473,7 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "raw",
         "render-style-type": "css::computed::TextUnderlinePosition",
-        "parser-function": "ConsumeTextUnderlinePosition",
+        "parser-function": "Parse<css::specified::TextUnderlinePosition>",
         "parser-grammar": "auto | [ [ under | from-font ] || [ left | right ] ]",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -10531,7 +10531,7 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "raw",
         "render-style-type": "css::computed::TextDecorationLine",
-        "parser-function": "ConsumeTextDecorationLine",
+        "parser-function": "Parse<css::specified::TextDecorationLine>",
         "parser-grammar": "none | [ underline || overline || line-through || blink ] | spelling-error | grammar-error",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -10580,7 +10580,7 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "raw",
         "render-style-type": "css::computed::TextEmphasisPosition",
-        "parser-function": "ConsumeTextEmphasisPosition",
+        "parser-function": "Parse<css::specified::TextEmphasisPosition>",
         "parser-grammar": "[ [ over | under ] && [ right | left ]? ]",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -10598,7 +10598,7 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::TextEmphasisStyle",
-        "parser-function": "ConsumeTextEmphasisStyle",
+        "parser-function": "Parse<css::specified::TextEmphasisStyle>",
         "parser-grammar": "none | [ [ filled | open ] || [ dot | circle | double-circle | triangle | sesame ] ] | <string>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -11498,7 +11498,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ProgressTimelineNames",
-        "parser-function": "ConsumeListOf<ConsumeSingleScrollTimelineName>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::SingleScrollTimelineName, 0>>>",
         "parser-grammar": "<single-scroll-timeline-name>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -11687,7 +11687,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ViewTimelineInsets",
-        "parser-function": "ConsumeListOf<ConsumeSingleViewTimelineInsetItem>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::ViewTimelineInsetItem, 0>>>",
         "parser-grammar": "<single-view-timeline-inset-item>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -11706,7 +11706,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ProgressTimelineNames",
-        "parser-function": "ConsumeListOf<ConsumeSingleScrollTimelineName>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::SingleScrollTimelineName, 0>>>",
         "parser-grammar": "<single-scroll-timeline-name>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."

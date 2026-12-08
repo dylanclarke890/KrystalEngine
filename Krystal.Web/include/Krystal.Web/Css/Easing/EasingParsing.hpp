@@ -25,34 +25,17 @@
 
 #pragma once
 
-#include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/TimingFunction.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 
-namespace krys::web::css::specified
-{
-  struct EasingFunction;
-}
-
 namespace krys::web::css
 {
   struct ParserContext;
-  class TokenRange;
-
-  struct EasingFunction;
-  struct PropertyParserState;
 
   namespace parse_property
   {
-    // <easing-function> = linear | ease | ease-in | ease-out | ease-in-out | step-start | step-end |
-    // <linear()> | <cubic-bezier()> | <steps()>
-    // https://drafts.csswg.org/css-easing/#typedef-easing-function
-
-    // MARK: <easing-function> consuming
-    KRYS_NODISCARD Maybe<css::specified::EasingFunction>
-      ConsumeEasingFunction(TokenRange &tokens, PropertyParserState &state) noexcept;
-
     // MARK: <easing-function> parsing (TimingFunction)
     /// @brief Parses the whole of `string`, leading and trailing whitespace aside, as an easing function.
     /// @return Empty if it isn't one.

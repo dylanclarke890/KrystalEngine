@@ -4,6 +4,7 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Generic/String.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
@@ -47,6 +48,16 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::traits
 {
+  template <>
+  struct Parse<specified::QuotePair> : ParseParts<specified::QuotePair>
+  {
+  };
+
+  template <>
+  struct Parse<specified::Quotes> : ParseParts<specified::Quotes>
+  {
+  };
+
   template <>
   struct Serialise<specified::QuotePair> : SerialiseSeparated<ValueSeparator::Space>
   {

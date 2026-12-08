@@ -6,20 +6,21 @@
 namespace krys::web::css::parse_property::tests
 {
   using css::tests::ConsumeToText;
+  using css::tests::ParseToText;
 
-  TEST_CASE("parse_property(ConsumeSingleTransitionProperty)", "[CSS][Properties][Consumers]")
+  TEST_CASE("single-transition-property: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"all", ConsumeSingleTransitionProperty) == "all");
-    CHECK(ConsumeToText(u8"opacity", ConsumeSingleTransitionProperty) == "opacity");
-    CHECK(ConsumeToText(u8"OPACITY", ConsumeSingleTransitionProperty) == "opacity");
-    CHECK(ConsumeToText(u8"not-a-property", ConsumeSingleTransitionProperty) == "not-a-property");
+    CHECK(ParseToText<specified::SingleTransitionProperty>(u8"all") == "all");
+    CHECK(ParseToText<specified::SingleTransitionProperty>(u8"opacity") == "opacity");
+    CHECK(ParseToText<specified::SingleTransitionProperty>(u8"OPACITY") == "opacity");
+    CHECK(ParseToText<specified::SingleTransitionProperty>(u8"not-a-property") == "not-a-property");
 
-    CHECK(ConsumeToText(u8"none", ConsumeSingleTransitionProperty) == "<null>");
-    CHECK(ConsumeToText(u8"inherit", ConsumeSingleTransitionProperty) == "<null>");
-    CHECK(ConsumeToText(u8"5", ConsumeSingleTransitionProperty) == "<null>");
+    CHECK(ParseToText<specified::SingleTransitionProperty>(u8"none") == "<null>");
+    CHECK(ParseToText<specified::SingleTransitionProperty>(u8"inherit") == "<null>");
+    CHECK(ParseToText<specified::SingleTransitionProperty>(u8"5") == "<null>");
   }
 
-  TEST_CASE("parse_property(ConsumeSingleTransitionPropertyOrNone)", "[CSS][Properties][Consumers]")
+  TEST_CASE("single-transition-propertyOrNone: parsing", "[CSS][Properties][Consumers]")
   {
     CHECK(ConsumeToText(u8"none", ConsumeSingleTransitionPropertyOrNone) == "none");
     CHECK(ConsumeToText(u8"width", ConsumeSingleTransitionPropertyOrNone) == "width");
