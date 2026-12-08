@@ -1,5 +1,5 @@
 ﻿/*
- * Copyright (C) 2024 Samuel Weinig <sam@webkit.org>
+ * Copyright (C) 2024-2025 Samuel Weinig <sam@webkit.org>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -22,30 +22,25 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
-#include "Krystal.Web/Css/Properties/PropertyId.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 
 namespace krys::web::css
 {
-  void SerialiseCustomIdentifier(StringBuilder &builder, const CustomIdentifier &value) noexcept
+  Maybe<CustomIdentifier> traits::Parse<CustomIdentifier>::operator()(TokenRange &tokens,
+                                                                      PropertyParserState &,
+                                                                      const NumberParsingOptions &) noexcept
+  {
+    auto identifier = parse_property::ConsumeCustomIdent(tokens);
+    return identifier ? Maybe<CustomIdentifier> {CustomIdentifier {CSSOMStringAtom {*identifier}}} : null;
+  }
+
+  void traits::Serialise<CustomIdentifier>::operator()(StringBuilder &builder,
+                                                       const CustomIdentifier &value) noexcept
   {
     SerialiseIdentifier(value.Value.ToString(), builder);
-  }
-
-  void SerialisePropertyIdentifier(StringBuilder &builder, const PropertyIdentifier &value) noexcept
-  {
-    builder.Append(ToString(value.Value));
-  }
-
-  void SerialiseString(StringBuilder &builder, const CSSOMStringAtom &value) noexcept
-  {
-    css::SerialiseString(value.ToString(), builder);
-  }
-
-  void SerialiseString(StringBuilder &builder, const CSSOMString &value) noexcept
-  {
-    css::SerialiseString(value, builder);
   }
 }

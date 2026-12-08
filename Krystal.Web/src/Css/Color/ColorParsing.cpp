@@ -55,12 +55,13 @@
 #include "Krystal.Web/Css/Values/Internals/NoConversionDataRequiredTag.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/AllowedSymbols.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Values/Specified/UnevaluatedCalc.hpp"
-#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include <string>
 
@@ -126,7 +127,7 @@ namespace krys::web::css::parse_property
     {
       // These types include `ChannelKeyword`, so that a keyword can be a component on its own.
       return Parse<css::specified::RelativeColorComponent<Descriptor, Index>>(
-        tokens, state.PropertyParserState, {}, symbolsAllowed);
+        tokens, state.PropertyParserState, {.Symbols = &symbolsAllowed});
     }
 
     template <typename Descriptor>

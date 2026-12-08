@@ -26,6 +26,7 @@
 
 #include "Krystal.Web/Css/Values/Generic/ListOrDefault.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
+#include "Krystal.Web/Css/Values/Generic/SeparatedList.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Traits/Conversions.hpp"

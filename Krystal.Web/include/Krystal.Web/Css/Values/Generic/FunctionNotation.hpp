@@ -25,8 +25,14 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Web/Css/Values/Generic/Conformance.hpp"
+#include "Krystal.Core/Move.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include <cstddef>
 #include <type_traits>
 #include <utility>
@@ -83,6 +89,43 @@ namespace krys::web::css
 
   template <ValueId C, typename T>
   constexpr inline bool TreatAsTupleLike<FunctionNotation<C, T>> = true;
+
+  template <ValueId C, typename T>
+  struct traits::Parse<FunctionNotation<C, T>>
+  {
+    KRYS_NODISCARD Maybe<FunctionNotation<C, T>> operator()(TokenRange &tokens, PropertyParserState &state,
+                                                            const NumberParsingOptions &options) noexcept
+    {
+      if (tokens.Peek().FunctionId() != C)
+      {
+        return null;
+      }
+
+      auto rangeCopy = tokens;
+      auto args = parse_property::ConsumeFunction(rangeCopy);
+      auto parameters = css::Parse<T>(args, state, options);
+      if (!parameters || !args.IsAtEnd())
+      {
+        return null;
+      }
+
+      tokens = rangeCopy;
+      return FunctionNotation<C, T> {krys::move(*parameters)};
+    }
+  };
+
+  template <ValueId C, typename T>
+  struct traits::Serialise<FunctionNotation<C, T>>
+  {
+    template <typename... TContext>
+    void operator()(StringBuilder &builder, const FunctionNotation<C, T> &value,
+                    TContext &&...context) noexcept
+    {
+      builder.Append(ToString(C), u8'(');
+      css::Serialise(builder, value.Parameters, std::forward<TContext>(context)...);
+      builder.Append(u8')');
+    }
+  };
 }
 
 namespace std

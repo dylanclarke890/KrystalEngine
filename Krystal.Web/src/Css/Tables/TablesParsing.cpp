@@ -1,7 +1,8 @@
 ﻿#include "Krystal.Web/Css/Tables/TablesParsing.hpp"
 #include "Krystal.Web/Css/Tables/Specified/BorderSpacing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Pairs.hpp"
-#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 
 namespace krys::web::css::parse_property
 {

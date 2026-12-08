@@ -30,6 +30,7 @@
 #include "Krystal.Web/Css/Shapes/Specified/PathFunction.hpp"
 #include "Krystal.Web/Css/Shapes/WindRuleComputation.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 
 namespace krys::web::css::computed
 {

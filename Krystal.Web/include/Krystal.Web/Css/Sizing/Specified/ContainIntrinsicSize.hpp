@@ -2,7 +2,7 @@
 
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Generic/Conformance.hpp"
+#include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"

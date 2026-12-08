@@ -1,8 +1,8 @@
 ﻿#pragma once
 
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
-#include "Krystal.Web/Css/Values/Generic/Conformance.hpp"
 #include "Krystal.Web/Css/Values/Generic/SeparatedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 
 namespace krys::web::css::specified

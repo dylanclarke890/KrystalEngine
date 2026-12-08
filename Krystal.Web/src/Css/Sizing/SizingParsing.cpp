@@ -4,11 +4,13 @@
 #include "Krystal.Web/Css/Sizing/Specified/MaximumSize.hpp"
 #include "Krystal.Web/Css/Sizing/Specified/PreferredSize.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ratio.hpp"
-#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
 namespace krys::web::css::parse_property
 {

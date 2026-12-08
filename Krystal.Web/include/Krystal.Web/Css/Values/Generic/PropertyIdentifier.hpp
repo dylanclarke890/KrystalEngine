@@ -26,6 +26,8 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
+#include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 
 namespace krys::web::css
 {
@@ -35,5 +37,19 @@ namespace krys::web::css
     PropertyId Value;
 
     KRYS_NODISCARD constexpr bool operator==(const PropertyIdentifier &) const noexcept = default;
+  };
+
+  template <>
+  struct traits::Serialise<PropertyIdentifier>
+  {
+    void operator()(StringBuilder &builder, const PropertyIdentifier &value) noexcept;
+  };
+
+  template <>
+  struct traits::CollectDependencies<PropertyIdentifier>
+  {
+    constexpr void operator()(ComputedStyleDependencies &, const PropertyIdentifier &) noexcept
+    {
+    }
   };
 }

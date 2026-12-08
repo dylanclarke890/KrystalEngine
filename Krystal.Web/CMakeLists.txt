@@ -1174,15 +1174,16 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Computed/Url.hpp
   include/Krystal.Web/Css/Values/Generic/CommaSeparatedListHashSet.hpp
   include/Krystal.Web/Css/Values/Generic/CommaSeparatedTuple.hpp
-  include/Krystal.Web/Css/Values/Generic/Conformance.hpp
   include/Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp
   include/Krystal.Web/Css/Values/Generic/EnumSetOrKeyword.hpp
   include/Krystal.Web/Css/Values/Generic/FunctionNotation.hpp
   include/Krystal.Web/Css/Values/Generic/ListOrDefault.hpp
   include/Krystal.Web/Css/Values/Generic/ListOrNone.hpp
   include/Krystal.Web/Css/Values/Generic/MinimallySerialisingSpaceSeparatedPair.hpp
+  include/Krystal.Web/Css/Values/Generic/OptionalLike.hpp
   include/Krystal.Web/Css/Values/Generic/PropertyIdentifier.hpp
   include/Krystal.Web/Css/Values/Generic/Range.hpp
+  include/Krystal.Web/Css/Values/Generic/RangeLike.hpp
   include/Krystal.Web/Css/Values/Generic/SeparatedArray.hpp
   include/Krystal.Web/Css/Values/Generic/SeparatedContainer.hpp
   include/Krystal.Web/Css/Values/Generic/SeparatedFixedList.hpp
@@ -1193,10 +1194,12 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Generic/SpaceSeparatedPoint.hpp
   include/Krystal.Web/Css/Values/Generic/SpaceSeparatedSize.hpp
   include/Krystal.Web/Css/Values/Generic/SpaceSeparatedTuple.hpp
+  include/Krystal.Web/Css/Values/Generic/String.hpp
+  include/Krystal.Web/Css/Values/Generic/TupleLike.hpp
   include/Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp
   include/Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp
+  include/Krystal.Web/Css/Values/Generic/VariantLike.hpp
   include/Krystal.Web/Css/Values/Internals/ComputedStyleDependencies.hpp
-  include/Krystal.Web/Css/Values/Internals/Concepts.hpp
   include/Krystal.Web/Css/Values/Internals/Indirect.hpp
   include/Krystal.Web/Css/Values/Internals/NoConversionDataRequiredTag.hpp
   include/Krystal.Web/Css/Values/Internals/SideValues.hpp
@@ -1213,6 +1216,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Interpolation/InterpolationWrappers.hpp
   include/Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp
   include/Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp
+  include/Krystal.Web/Css/Values/Keywords/KeywordValueConstant.hpp
   include/Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp
   include/Krystal.Web/Css/Values/Parsing/AnyOrder.hpp
   include/Krystal.Web/Css/Values/Parsing/Attr.hpp
@@ -1269,7 +1273,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Traits/Conversions.hpp
   include/Krystal.Web/Css/Values/Traits/MayDependOnBaseUrlIn.hpp
   include/Krystal.Web/Css/Values/Traits/Parse.hpp
-  include/Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp
   include/Krystal.Web/Css/Values/Traits/Serialise.hpp
   include/Krystal.Web/Css/Values/Traits/TraverseSubresourcesIn.hpp
   include/Krystal.Web/Css/Values/Units/AnglePercentageUnit.hpp
@@ -1591,7 +1594,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Fonts/GenericFontFamilyNames.cpp
   src/Css/Fonts/ResolveForFont.cpp
   src/Css/Fonts/SegmentedFontFace.cpp
-  src/Css/Fonts/Specified/FontFaceDescriptors.cpp
   src/Css/Fonts/Specified/FontFaceSources.cpp
   src/Css/Fonts/Specified/FontFamilies.cpp
   src/Css/Fonts/Specified/FontFeatureSettings.cpp
@@ -1704,7 +1706,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/PropertiesValuesApi/CustomPropertyParsing.cpp
   src/Css/PropertiesValuesApi/CustomPropertyRegistry.cpp
   src/Css/PropertiesValuesApi/CustomPropertySyntax.cpp
-  src/Css/PropertiesValuesApi/Specified/PropertyDescriptors.cpp
   src/Css/Pseudo/PropertyAllowlist.cpp
   src/Css/Rhythm/Computed/BlockStepSize.cpp
   src/Css/Rhythm/RhythmParsing.cpp
@@ -1896,11 +1897,15 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/Computed/Position.cpp
   src/Css/Values/Computed/UnevaluatedCalc.cpp
   src/Css/Values/Computed/Url.cpp
+  src/Css/Values/Generic/CustomIdentifier.cpp
+  src/Css/Values/Generic/PropertyIdentifier.cpp
+  src/Css/Values/Generic/String.cpp
   src/Css/Values/Internals/ComputedStyleDependencies.cpp
   src/Css/Values/Internals/SideValues.cpp
   src/Css/Values/Internals/SpecifiedType.cpp
   src/Css/Values/Internals/ToLengthConversionData.cpp
   src/Css/Values/Interpolation/Interpolation.cpp
+  src/Css/Values/Keywords/KeywordValueConstant.cpp
   src/Css/Values/Parsing/Attr.cpp
   src/Css/Values/Parsing/List.cpp
   src/Css/Values/Parsing/Position.cpp
@@ -1931,7 +1936,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/Specified/UnevaluatedCalcEvaluation.cpp
   src/Css/Values/Specified/Url.cpp
   src/Css/Values/Specified/UrlModifiers.cpp
-  src/Css/Values/Traits/Serialise.cpp
   src/Css/Variables/Computed/CustomProperty.cpp
   src/Css/Variables/PendingSubstitution.cpp
   src/Css/Variables/Specified/CustomProperty.cpp

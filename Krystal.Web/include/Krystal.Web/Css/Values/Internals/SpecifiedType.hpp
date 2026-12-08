@@ -1,6 +1,11 @@
 ﻿#pragma once
 
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Generic/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Generic/RangeLike.hpp"
+#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedStorage.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueNumber.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"

@@ -26,9 +26,10 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
-#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include <tuple>
 
 namespace krys::web::css::parse_property

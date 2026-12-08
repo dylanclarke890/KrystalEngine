@@ -33,13 +33,15 @@
 #include "Krystal.Web/Css/TextDecoration/Specified/TextEmphasisStyle.hpp"
 #include "Krystal.Web/Css/TextDecoration/Specified/TextShadowProperty.hpp"
 #include "Krystal.Web/Css/TextDecoration/Specified/TextUnderlinePosition.hpp"
+#include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/List.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/String.hpp"
-#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
 namespace krys::web::css::parse_property
 {

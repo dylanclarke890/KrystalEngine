@@ -5,7 +5,7 @@
 #include "Krystal.Web/Css/Masking/Specified/GeometryBox.hpp"
 #include "Krystal.Web/Css/Motion/Specified/RayFunction.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/BasicShape.hpp"
-#include "Krystal.Web/Css/Values/Generic/Conformance.hpp"
+#include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"

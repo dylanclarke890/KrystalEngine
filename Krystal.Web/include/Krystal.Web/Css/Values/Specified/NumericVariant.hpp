@@ -8,6 +8,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Specified/Concepts.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericStorage.hpp"
@@ -172,6 +173,12 @@ namespace krys::web::css
 {
   template <typename... Ts>
   constexpr inline auto TreatAsVariantLike<css::specified::NumericVariant<Ts...>> = true;
+
+  template <typename... Ts>
+  struct traits::Parse<specified::NumericVariant<Ts...>>
+      : detail::ParseFirstOf<specified::NumericVariant<Ts...>, Ts...>
+  {
+  };
 }
 
 namespace krys::web::css::specified

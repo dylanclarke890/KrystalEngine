@@ -27,8 +27,12 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Move.hpp"
-#include "Krystal.Web/Css/Values/Generic/Conformance.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Generic/RangeLike.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueSeparator.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include <cstddef>
 #include <initializer_list>
 #include <ranges>
@@ -135,4 +139,29 @@ namespace krys::web::css
   template <ValueSeparator separator, typename TContainer>
   constexpr inline Maybe<ValueSeparator> SerialisationSeparator<SeparatedContainer<separator, TContainer>> =
     separator;
+
+  template <typename TContainer>
+  struct traits::Parse<SeparatedContainer<ValueSeparator::Comma, TContainer>>
+  {
+    using List = SeparatedContainer<ValueSeparator::Comma, TContainer>;
+
+    KRYS_NODISCARD Maybe<List> operator()(TokenRange &tokens, PropertyParserState &state,
+                                          const NumberParsingOptions &options) noexcept
+    {
+      auto rangeCopy = tokens;
+      List list;
+      do
+      {
+        auto item = css::Parse<typename List::value_type>(rangeCopy, state, options);
+        if (!item)
+        {
+          return null;
+        }
+        list.Value.push_back(krys::move(*item));
+      } while (parse_property::ConsumeComma(rangeCopy));
+
+      tokens = rangeCopy;
+      return list;
+    }
+  };
 }

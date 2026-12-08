@@ -24,17 +24,14 @@
 
 #pragma once
 
-#include "Krystal.Core/Utils/Apply.hpp"
-#include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Web/Css/Values/Generic/Conformance.hpp"
-#include "Krystal.Web/Css/Values/Internals/Concepts.hpp"
+#include "Krystal.Core/Attributes.hpp"
 
 namespace krys::web::css
 {
   namespace traits
   {
     /// @brief Whether a value of @p CSSType may resolve differently against another base URL: whether it
-    /// holds a relative URL. The URL types specialise it; aggregates ask their parts, and other types have
+    /// holds a relative URL. The URL types specialise it; ones with parts ask those, and other types have
     /// none.
     template <typename CSSType>
     struct MayDependOnBaseUrlIn;
@@ -54,37 +51,9 @@ namespace krys::web::css
   template <typename CSSType>
   struct traits::MayDependOnBaseUrlIn
   {
-    KRYS_NODISCARD bool operator()(const CSSType &value) const noexcept
+    KRYS_NODISCARD bool operator()(const CSSType &) const noexcept
     {
-      if constexpr (OptionalLike<CSSType>)
-      {
-        return value && css::MayDependOnBaseUrlIn(*value);
-      }
-      else if constexpr (VariantLike<CSSType>)
-      {
-        return krys::SwitchOn(value,
-                              [](const auto &alternative) { return css::MayDependOnBaseUrlIn(alternative); });
-      }
-      else if constexpr (RangeLike<CSSType>)
-      {
-        for (const auto &element : value)
-        {
-          if (css::MayDependOnBaseUrlIn(element))
-          {
-            return true;
-          }
-        }
-        return false;
-      }
-      else if constexpr (TupleLike<CSSType>)
-      {
-        return krys::apply([](const auto &...part) { return (css::MayDependOnBaseUrlIn(part) || ...); },
-                           value);
-      }
-      else
-      {
-        return false;
-      }
+      return false;
     }
   };
 }

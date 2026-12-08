@@ -24,6 +24,7 @@
 
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 
@@ -39,7 +40,7 @@ namespace krys::web::css
     builder.Append(ToLower(ValueId::Url));
     builder.Append(u8'(');
 
-    SerialiseString(builder, value.Specified);
+    SerialiseString(value.Specified, builder);
 
     if (value.Modifiers.CrossOrigin)
     {

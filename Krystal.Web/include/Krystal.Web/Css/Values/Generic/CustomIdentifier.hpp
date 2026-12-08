@@ -27,7 +27,11 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 
 namespace krys::web::css
 {
@@ -41,6 +45,29 @@ namespace krys::web::css
     KRYS_NODISCARD bool operator==(const CSSOMStringAtom &other) const noexcept
     {
       return Value == other;
+    }
+  };
+
+  /// @note The keywords that are valid wherever a value is, and `default`, aren't identifiers. A property
+  /// that has keywords of its own has to rule those out.
+  template <>
+  struct traits::Parse<CustomIdentifier>
+  {
+    KRYS_NODISCARD Maybe<CustomIdentifier> operator()(TokenRange &, PropertyParserState &,
+                                                      const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct traits::Serialise<CustomIdentifier>
+  {
+    void operator()(StringBuilder &builder, const CustomIdentifier &value) noexcept;
+  };
+
+  template <>
+  struct traits::CollectDependencies<CustomIdentifier>
+  {
+    constexpr void operator()(ComputedStyleDependencies &, const CustomIdentifier &) noexcept
+    {
     }
   };
 }

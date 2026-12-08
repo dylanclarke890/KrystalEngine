@@ -26,6 +26,7 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Net/Url.hpp"
+#include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Specified/UrlModifiers.hpp"
 #include "Krystal.Web/Css/Values/Traits/MayDependOnBaseUrlIn.hpp"
@@ -81,6 +82,14 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
+  template <>
+  struct traits::CollectDependencies<net::Url>
+  {
+    constexpr void operator()(ComputedStyleDependencies &, const net::Url &) noexcept
+    {
+    }
+  };
+
   template <>
   struct traits::Serialise<css::specified::Url>
   {

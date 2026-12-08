@@ -25,9 +25,9 @@
 #pragma once
 
 #include "Krystal.Web/Css/Values/Generic/CommaSeparatedTuple.hpp"
-#include "Krystal.Web/Css/Values/Generic/Conformance.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Generic/SeparatedArray.hpp"
+#include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 
 namespace krys::web::css::specified

@@ -27,7 +27,8 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/TypeTraits.hpp"
-#include "Krystal.Web/Css/Values/Generic/Conformance.hpp"
+#include "Krystal.Web/Css/Values/Generic/RangeLike.hpp"
+#include "Krystal.Web/Css/Values/Internals/ValueSeparator.hpp"
 #include <cstddef>
 #include <memory>
 

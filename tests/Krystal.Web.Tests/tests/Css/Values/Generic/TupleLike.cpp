@@ -1,6 +1,9 @@
-﻿#include "Krystal.Web/Css/Values/Generic/Conformance.hpp"
+﻿#include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web/Css/Values/Generic/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Generic/RangeLike.hpp"
 #include "Krystal.Web/Css/Values/Generic/SeparatedList.hpp"
+#include "Krystal.Web/Css/Values/Internals/ValueSeparator.hpp"
 
 // The macros are used at global scope.
 namespace krys::web::css::tests
@@ -47,7 +50,7 @@ KRYS_DEFINE_SPACE_SEPARATED_RANGE_LIKE_CONFORMANCE(krys::web::css::tests::Confor
 
 namespace krys::web::css::tests
 {
-  TEST_CASE("Conformance macros", "[CSS][Generic]")
+  TEST_CASE("TupleLike and RangeLike: macros", "[CSS][Generic]")
   {
     STATIC_CHECK(TreatAsTupleLike<ConformingWrapper>);
     STATIC_CHECK(std::tuple_size_v<ConformingWrapper> == 1);
@@ -63,7 +66,7 @@ namespace krys::web::css::tests
     STATIC_CHECK(SerialisationSeparator<ConformingRange> == ValueSeparator::Space);
   }
 
-  TEST_CASE("Conformance: types without any", "[CSS][Generic]")
+  TEST_CASE("TupleLike and RangeLike: types that are neither", "[CSS][Generic]")
   {
     STATIC_CHECK(TreatAsOptionalLike<Maybe<int>>);
     STATIC_CHECK_FALSE(TreatAsTupleLike<int>);

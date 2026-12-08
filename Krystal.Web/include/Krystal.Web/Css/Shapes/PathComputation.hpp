@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 

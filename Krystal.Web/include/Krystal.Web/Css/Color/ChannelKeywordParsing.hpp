@@ -37,11 +37,10 @@ namespace krys::web::css
   struct traits::Parse<specified::ChannelKeyword>
   {
     KRYS_NODISCARD Maybe<specified::ChannelKeyword> operator()(TokenRange &tokens, PropertyParserState &,
-                                                               const NumberParsingOptions &,
-                                                               const AllowedSymbols &symbols) noexcept
+                                                               const NumberParsingOptions &options) noexcept
     {
       const auto &token = tokens.Peek();
-      if (token.Type() != TokenType::Ident || !symbols.Contains(token.ValueId()))
+      if (token.Type() != TokenType::Ident || !options.Symbols || !options.Symbols->Contains(token.ValueId()))
       {
         return null;
       }

@@ -371,7 +371,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Computed/Url.cpp
   tests/Css/Values/Generic/CommaSeparatedListHashSet.cpp
   tests/Css/Values/Generic/CommaSeparatedTuple.cpp
-  tests/Css/Values/Generic/Conformance.cpp
   tests/Css/Values/Generic/CustomIdentifier.cpp
   tests/Css/Values/Generic/EnumSetOrKeyword.cpp
   tests/Css/Values/Generic/FunctionNotation.cpp
@@ -388,6 +387,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Generic/SpaceSeparatedPoint.cpp
   tests/Css/Values/Generic/SpaceSeparatedSize.cpp
   tests/Css/Values/Generic/SpaceSeparatedTuple.cpp
+  tests/Css/Values/Generic/TupleLike.cpp
   tests/Css/Values/Generic/ValueOrKeyword.cpp
   tests/Css/Values/Internals/Indirect.cpp
   tests/Css/Values/Internals/SideValues.cpp

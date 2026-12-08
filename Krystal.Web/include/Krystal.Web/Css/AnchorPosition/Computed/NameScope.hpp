@@ -30,8 +30,8 @@
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Scoping/ScopeOrdinal.hpp"
 #include "Krystal.Web/Css/Values/Generic/CommaSeparatedListHashSet.hpp"
-#include "Krystal.Web/Css/Values/Generic/Conformance.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 #include <algorithm>

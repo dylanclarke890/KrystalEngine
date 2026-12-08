@@ -1,10 +1,8 @@
 ﻿#include "Krystal.Web/Css/Overflow/Specified/BlockEllipsis.hpp"
-#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 
 namespace krys::web::css
 {
   template struct SpecifiedType<specified::BlockEllipsis>;
-
-  template Maybe<css::specified::BlockEllipsis>
-    Parse<css::specified::BlockEllipsis>(TokenRange &, PropertyParserState &) noexcept;
 }

@@ -35,8 +35,8 @@
 #include "Krystal.Web/Css/FilterEffects/Specified/OpacityFunction.hpp"
 #include "Krystal.Web/Css/FilterEffects/Specified/SaturateFunction.hpp"
 #include "Krystal.Web/Css/FilterEffects/Specified/SepiaFunction.hpp"
-#include "Krystal.Web/Css/Values/Generic/Conformance.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
+#include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 

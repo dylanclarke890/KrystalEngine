@@ -24,11 +24,8 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Func.hpp"
-#include "Krystal.Core/Utils/Apply.hpp"
-#include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Web/Css/Values/Generic/Conformance.hpp"
-#include "Krystal.Web/Css/Values/Internals/Concepts.hpp"
 
 namespace krys::web
 {
@@ -40,7 +37,7 @@ namespace krys::web::css
   namespace traits
   {
     /// @brief Calls a handler with the resources loaded for a value of @p CSSType, until it returns true. The
-    /// types that keep theirs specialise it; aggregates ask their parts, and other types have none.
+    /// types that keep theirs specialise it; the ones with parts ask those, and other types have none.
     /// @return True if the handler did.
     template <typename CSSType>
     struct TraverseSubresourcesIn;
@@ -61,38 +58,9 @@ namespace krys::web::css
   template <typename CSSType>
   struct traits::TraverseSubresourcesIn
   {
-    KRYS_NODISCARD bool operator()(KRYS_MAYBE_UNUSED const Func<bool(const CachedResource &)> &handler,
-                                   KRYS_MAYBE_UNUSED const CSSType &value) const noexcept
+    KRYS_NODISCARD bool operator()(const Func<bool(const CachedResource &)> &, const CSSType &) const noexcept
     {
-      if constexpr (OptionalLike<CSSType>)
-      {
-        return value && css::TraverseSubresourcesIn(handler, *value);
-      }
-      else if constexpr (VariantLike<CSSType>)
-      {
-        return krys::SwitchOn(value, [&](const auto &alternative)
-                              { return css::TraverseSubresourcesIn(handler, alternative); });
-      }
-      else if constexpr (RangeLike<CSSType>)
-      {
-        for (const auto &element : value)
-        {
-          if (css::TraverseSubresourcesIn(handler, element))
-          {
-            return true;
-          }
-        }
-        return false;
-      }
-      else if constexpr (TupleLike<CSSType>)
-      {
-        return krys::apply([&](const auto &...part)
-                           { return (css::TraverseSubresourcesIn(handler, part) || ...); }, value);
-      }
-      else
-      {
-        return false;
-      }
+      return false;
     }
   };
 }

@@ -129,12 +129,11 @@ namespace krys::web::css
 
   public:
     KRYS_NODISCARD Maybe<T> operator()(TokenRange &tokens, PropertyParserState &state,
-                                       const NumberParsingOptions &options,
-                                       const AllowedSymbols &symbols) noexcept
+                                       const NumberParsingOptions &options) noexcept
     {
       switch (tokens.Peek().Type())
       {
-        case TokenType::Function: return ConsumeCalc(tokens, state, options, symbols);
+        case TokenType::Function: return ConsumeCalc(tokens, state, options);
         case TokenType::Number:
           if constexpr (IsNumber || IsLength || IsAngle)
           {
@@ -160,11 +159,11 @@ namespace krys::web::css
 
   private:
     KRYS_NODISCARD static Maybe<T> ConsumeCalc(TokenRange &tokens, PropertyParserState &state,
-                                               const NumberParsingOptions &options,
-                                               const AllowedSymbols &symbols) noexcept
+                                               const NumberParsingOptions &options) noexcept
     {
       auto rangeCopy = tokens;
-      auto value = specified::calc::Value::Parse(rangeCopy, state, T::Kind, T::Range, symbols, options);
+      auto value = specified::calc::Value::Parse(
+        rangeCopy, state, T::Kind, T::Range, options.Symbols ? *options.Symbols : AllowedSymbols {}, options);
       if (!value)
       {
         return null;

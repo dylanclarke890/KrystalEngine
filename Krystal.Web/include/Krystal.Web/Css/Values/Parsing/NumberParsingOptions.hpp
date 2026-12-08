@@ -30,6 +30,8 @@
 
 namespace krys::web::css
 {
+  class AllowedSymbols;
+
   /// @brief What's allowed where a number or a `calc()` is parsed.
   struct NumberParsingOptions
   {
@@ -46,5 +48,9 @@ namespace krys::web::css
     bool AllowUnitlessZeroLength {true};
 
     Maybe<ParserMode> OverrideParserMode {null};
+
+    /// @brief The keywords that stand for numbers, such as the channels of a relative colour, if there are
+    /// any.
+    const AllowedSymbols *Symbols {nullptr};
   };
 }

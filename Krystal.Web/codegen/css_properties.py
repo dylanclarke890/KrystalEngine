@@ -7133,6 +7133,7 @@ class GeneratePropertyParsing:
                     "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp",
                     "Krystal.Web/Css/Cascade/PropertyShorthand.hpp",
                     "Krystal.Web/Css/Color/ColorType.hpp",
+                    "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp",
                 ],
             )
 
@@ -7372,7 +7373,7 @@ class GenerateDescriptors:
     def _qualified_parser_function(descriptor):
         # The descriptors have a `Parse` of their own.
         function = descriptor.codegen_properties.parser_function
-        return f"css::{function}" if re.match(r"Parse(List)?<", function) else f"parse_property::{function}"
+        return f"css::{function}" if function.startswith("Parse<") else f"parse_property::{function}"
 
     def _generate_descriptor_id_hpp(self):
         with open(self.generation_context.output_hpp_path("Krystal.Web/Css/Properties/DescriptorId.hpp"), "w") as output_file:
@@ -7484,6 +7485,7 @@ class GenerateDescriptors:
                 for_header="Krystal.Web/Css/Properties/Descriptors.hpp",
                 headers=[
                     "Krystal.Core/Strings/ASCII.hpp",
+                    "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp",
                     "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp",
                 ],
             )

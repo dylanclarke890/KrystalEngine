@@ -3,9 +3,13 @@
 #include "Krystal.Web/Css/Color/ChannelKeywordParsing.hpp"
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
+#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Internals/NoConversionDataRequiredTag.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Value.hpp"
-#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css::tests
 {
@@ -105,15 +109,52 @@ namespace krys::web::css::tests
 
     Tokens tokens {u8"r g"};
     auto range = tokens.Tokenizer.Tokens();
-    auto symbol =
-      css::Parse<css::specified::Number<All>, css::specified::ChannelKeyword>(range, state, {}, symbols);
+    auto symbol = css::Parse<css::specified::Number<All>, css::specified::ChannelKeyword>(
+      range, state, {.Symbols = &symbols});
     REQUIRE(symbol);
     REQUIRE(std::holds_alternative<css::specified::ChannelKeyword>(*symbol));
     CHECK(std::get<css::specified::ChannelKeyword>(*symbol).Value == ValueId::R);
 
     // Not in the table.
-    CHECK_FALSE(
-      css::Parse<css::specified::Number<All>, css::specified::ChannelKeyword>(range, state, {}, symbols));
+    CHECK_FALSE(css::Parse<css::specified::Number<All>, css::specified::ChannelKeyword>(
+      range, state, {.Symbols = &symbols}));
     CHECK(range.Peek().ValueId() == ValueId::G);
+  }
+
+  TEST_CASE("Parse(lists, functions and identifiers)", "[CSS][Properties][Consumers]")
+  {
+    ParserContext context {ParserMode::HTMLStandard};
+    PropertyParserState state {.Context = context};
+
+    Tokens list {u8"auto, foo, auto bar"};
+    auto range = list.Tokenizer.Tokens();
+    using Item = Variant<keywords::Auto, CustomIdentifier>;
+    auto items = css::Parse<CommaSeparatedList<Item>>(range, state);
+    REQUIRE(items);
+    CHECK(*items
+          == CommaSeparatedList<Item> {keywords::Auto {}, CustomIdentifier {u8"foo"}, keywords::Auto {}});
+    CHECK(range.Peek().IdentCodePoints() == u8"bar");
+
+    // A list that fails part of the way leaves the range where it was.
+    Tokens partial {u8"auto, 5"};
+    range = partial.Tokenizer.Tokens();
+    CHECK_FALSE(css::Parse<CommaSeparatedList<Item>>(range, state));
+    CHECK(range.Peek().ValueId() == ValueId::Auto);
+
+    Tokens functions {u8"add(5) add(5 6) calc(5)"};
+    range = functions.Tokenizer.Tokens();
+    using Add = FunctionNotation<ValueId::Add, css::specified::Integer<>>;
+    auto add = css::Parse<Add>(range, state);
+    REQUIRE(add);
+    CHECK((*add)->GetLiteral()->Value == 5);
+    CHECK_FALSE(css::Parse<Add>(range, state));
+    (void)range.ConsumeBlock();
+    range.DiscardWhitespace();
+    CHECK_FALSE(css::Parse<Add>(range, state));
+
+    Tokens strings {u8"'a' inherit"};
+    range = strings.Tokenizer.Tokens();
+    CHECK(css::Parse<CSSOMString>(range, state) == CSSOMString {u8"a"});
+    CHECK_FALSE(css::Parse<CustomIdentifier>(range, state));
   }
 }
