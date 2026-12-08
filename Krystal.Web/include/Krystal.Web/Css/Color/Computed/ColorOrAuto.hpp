@@ -32,9 +32,11 @@
 
 namespace krys::web::css::computed
 {
-  // <'accent-color'> = auto | <color>
+  /// @brief `accent-color`'s and `caret-color`'s value.
+  // auto | <color>
   // https://drafts.csswg.org/css-ui-4/#propdef-accent-color
-  struct AccentColor : css::ValueOrKeyword<css::computed::Color, css::keywords::Auto>
+  // https://drafts.csswg.org/css-ui-4/#propdef-caret-color
+  struct ColorOrAuto : css::ValueOrKeyword<css::computed::Color, css::keywords::Auto>
   {
     using Base::Base;
 
@@ -56,32 +58,32 @@ namespace krys::web::css::computed
       return TryValue();
     }
 
-    // Returns the color or a `currentColor` singleton if `auto`.
-    const css::computed::Color &ColorOrCurrentColor() const;
+    /// @brief The colour, or `currentcolor` for `auto`.
+    KRYS_NODISCARD const css::computed::Color &ColorOrCurrentColor() const noexcept;
   };
 }
 
 namespace krys::web::css
 {
   template <>
-  struct Blending<computed::AccentColor>
+  struct Blending<computed::ColorOrAuto>
   {
-    KRYS_NODISCARD static bool Equals(const computed::AccentColor &, const computed::AccentColor &,
+    KRYS_NODISCARD static bool Equals(const computed::ColorOrAuto &, const computed::ColorOrAuto &,
                                       const css::lerp::Context &) noexcept;
 
-    KRYS_NODISCARD static bool CanBlend(const computed::AccentColor &,
-                                        const computed::AccentColor &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::ColorOrAuto &,
+                                        const computed::ColorOrAuto &) noexcept;
 
     KRYS_NODISCARD static constexpr bool
-      RequiresInterpolationForAccumulativeIteration(const computed::AccentColor &,
-                                                    const computed::AccentColor &) noexcept
+      RequiresInterpolationForAccumulativeIteration(const computed::ColorOrAuto &,
+                                                    const computed::ColorOrAuto &) noexcept
     {
       return true;
     }
 
-    KRYS_NODISCARD computed::AccentColor Blend(const computed::AccentColor &, const computed::AccentColor &,
+    KRYS_NODISCARD computed::ColorOrAuto Blend(const computed::ColorOrAuto &, const computed::ColorOrAuto &,
                                                const css::lerp::Context &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::AccentColor);
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ColorOrAuto);

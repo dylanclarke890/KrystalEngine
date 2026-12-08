@@ -337,16 +337,4 @@ namespace krys::web
   // MARK: - Properties/descriptors that are not yet generated
 
   // FIXME: Support descriptors
-
-  // FIXME: Add a type that encapsulates both caretColor() and hasAutoCaretColor().
-
-  inline void RenderStyleBase::SetCaretColor(css::computed::Color &&color) noexcept
-  {
-    _computedStyle.SetCaretColor(krys::move(color));
-  }
-
-  inline void RenderStyleBase::SetHasAutoCaretColor() noexcept
-  {
-    _computedStyle.SetHasAutoCaretColor();
-  }
 }

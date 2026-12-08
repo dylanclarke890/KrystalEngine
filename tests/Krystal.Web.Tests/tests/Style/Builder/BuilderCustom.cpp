@@ -87,11 +87,14 @@ namespace krys::web::style::tests
     SECTION("caret-color: auto")
     {
       Apply(PropertyId::CaretColor, u8"red");
-      CHECK_FALSE(Style.HasAutoCaretColor());
       CHECK(Serialised(Style.CaretColor()) == "rgb(255, 0, 0)");
 
       Apply(PropertyId::CaretColor, u8"auto");
-      CHECK(Style.HasAutoCaretColor());
+      CHECK(Style.CaretColor().IsAuto());
+
+      ParentStyle.SetCaretColor(css::computed::Color {Colour {Colour::blue}});
+      ApplyInherit(PropertyId::CaretColor);
+      CHECK(Serialised(Style.CaretColor()) == "rgb(0, 0, 255)");
     }
 
     SECTION("stroke-color is explicitly set")

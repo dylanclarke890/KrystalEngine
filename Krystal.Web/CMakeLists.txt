@@ -523,6 +523,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Color/Computed/AbsoluteColor.hpp
   include/Krystal.Web/Css/Color/Computed/Color.hpp
   include/Krystal.Web/Css/Color/Computed/ColorMix.hpp
+  include/Krystal.Web/Css/Color/Computed/ColorOrAuto.hpp
   include/Krystal.Web/Css/Color/Computed/ContrastColor.hpp
   include/Krystal.Web/Css/Color/Computed/CurrentColor.hpp
   include/Krystal.Web/Css/Color/Computed/HexColor.hpp
@@ -1130,7 +1131,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/TypedOM/Transform/CSSTransformComponent.hpp
   include/Krystal.Web/Css/TypedOM/Transform/CSSTransformValue.hpp
   include/Krystal.Web/Css/TypedOM/Transform/CSSTranslate.hpp
-  include/Krystal.Web/Css/UI/Computed/AccentColor.hpp
   include/Krystal.Web/Css/UI/Computed/Appearance.hpp
   include/Krystal.Web/Css/UI/Computed/Cursor.hpp
   include/Krystal.Web/Css/UI/Computed/CursorType.hpp
@@ -1446,6 +1446,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Color/ColorParsing.cpp
   src/Css/Color/Computed/Color.cpp
   src/Css/Color/Computed/ColorMix.cpp
+  src/Css/Color/Computed/ColorOrAuto.cpp
   src/Css/Color/Computed/ContrastColor.cpp
   src/Css/Color/Computed/CurrentColor.cpp
   src/Css/Color/Computed/HexColor.cpp
@@ -1873,7 +1874,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/TypedOM/Transform/CSSTransformComponent.cpp
   src/Css/TypedOM/Transform/CSSTransformValue.cpp
   src/Css/TypedOM/Transform/CSSTranslate.cpp
-  src/Css/UI/Computed/AccentColor.cpp
   src/Css/UI/Computed/Appearance.cpp
   src/Css/UI/Computed/Cursor.cpp
   src/Css/UI/Computed/Resize.cpp

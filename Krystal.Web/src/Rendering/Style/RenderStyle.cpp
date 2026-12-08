@@ -267,7 +267,7 @@ namespace krys::web
       case css::PropertyId::ColumnRuleColor:     return ColumnRuleColor();
       case css::PropertyId::TextEmphasisColor:   return TextEmphasisColor();
       case css::PropertyId::TextDecorationColor: return TextDecorationColor();
-      case css::PropertyId::CaretColor:          return CaretColor();
+      case css::PropertyId::CaretColor:          return CaretColor().ColorOrCurrentColor();
       default:                                   krys_debug_assert_msg(false, "Unreachable"); break;
     }
 

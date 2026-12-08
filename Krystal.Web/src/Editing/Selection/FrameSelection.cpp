@@ -2387,8 +2387,7 @@ namespace krys::web
     auto *parentElement = node ? node->ParentElement() : nullptr;
     const RenderStyle *parentStyle =
       parentElement && parentElement->Renderer() ? &parentElement->Renderer()->Style() : nullptr;
-    // CSS value "auto" is treated as an invalid color.
-    if (elementStyle.HasAutoCaretColor() && parentStyle)
+    if (elementStyle.CaretColor().IsAuto() && parentStyle)
     {
       auto parentBackgroundColor = parentStyle->ColorResolvingCurrentColor(css::PropertyId::BackgroundColor);
       auto elementBackgroundColor = elementStyle.ColorResolvingCurrentColor(css::PropertyId::BackgroundColor);

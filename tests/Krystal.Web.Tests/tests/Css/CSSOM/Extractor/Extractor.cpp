@@ -294,6 +294,17 @@ namespace krys::web::style::tests
     CHECK(Computed(ea, css::PropertyId::Transform) == "matrix(1, 0, 0, 1, 11, 3)");
   }
 
+  TEST_CASE("Extractor: auto colours", "[Style][Extractor]")
+  {
+    ResolverFixture fixture {u8"<!DOCTYPE html><div id=a style='color: rgb(0, 0, 255)'></div>"
+                             u8"<div id=b style='caret-color: red'></div>",
+                             WithView::No};
+    Extractor automatic {&fixture.ById(u8"a")};
+    CHECK(Computed(automatic, css::PropertyId::CaretColor) == "rgb(0, 0, 255)");
+    CHECK(Computed(automatic, css::PropertyId::AccentColor) == "auto");
+    CHECK(Computed(Extractor {&fixture.ById(u8"b")}, css::PropertyId::CaretColor) == "rgb(255, 0, 0)");
+  }
+
   TEST_CASE("Extractor: counters are in the order they're written", "[Style][Extractor]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>

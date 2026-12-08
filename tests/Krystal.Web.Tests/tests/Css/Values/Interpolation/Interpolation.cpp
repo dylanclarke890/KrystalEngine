@@ -237,6 +237,23 @@ namespace krys::web::style::tests
     }
   }
 
+  TEST_CASE("Interpolation: caret-color", "[Style][Interpolation]")
+  {
+    SECTION("Colours blend")
+    {
+      InterpolationFixture fixture(
+        u8"#a { caret-color: rgb(0, 0, 0) } #b { caret-color: rgb(200, 100, 50) }");
+      CHECK(fixture.Blended(css::PropertyId::CaretColor, 0.5) == "rgb(100, 50, 25)");
+    }
+
+    SECTION("auto swaps halfway")
+    {
+      InterpolationFixture fixture(u8"#b { caret-color: rgb(200, 100, 50) }");
+      CHECK(fixture.Interpolated(css::PropertyId::CaretColor, 0.4)->CaretColor().IsAuto());
+      CHECK(fixture.Blended(css::PropertyId::CaretColor, 0.6) == "rgb(200, 100, 50)");
+    }
+  }
+
   TEST_CASE("Interpolation: counters", "[Style][Interpolation]")
   {
     InterpolationFixture fixture(u8R"(

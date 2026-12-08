@@ -30,7 +30,6 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderStateInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
-#include "Krystal.Web/Css/Color/Specified/ColorOrAuto.hpp"
 #include "Krystal.Web/Css/Fonts/FontSizeFunctions.hpp"
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontSize.hpp"
@@ -80,7 +79,6 @@ namespace krys::web::style
     KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(BorderBottomRightRadius);
     KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(BorderTopLeftRadius);
     KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(BorderTopRightRadius);
-    KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(CaretColor);
     KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(Color);
     KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(CounterIncrement);
     KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(CounterReset);
@@ -340,37 +338,6 @@ namespace krys::web::style
     builderState.Style().SetLetterSpacing(
       css::ConvertToComputed<css::computed::LetterSpacing>(value, builderState));
     builderState.SetFontDirty();
-  }
-
-  inline void BuilderCustom::ApplyInitialCaretColor(BuilderState &builderState) noexcept
-  {
-    builderState.Style().SetHasAutoCaretColor();
-  }
-
-  inline void BuilderCustom::ApplyInheritCaretColor(BuilderState &builderState) noexcept
-  {
-    auto &color = builderState.ParentStyle().CaretColor();
-    if (builderState.ParentStyle().HasAutoCaretColor())
-    {
-      builderState.Style().SetHasAutoCaretColor();
-    }
-    else
-    {
-      builderState.Style().SetCaretColor(ForwardInheritedValue(color));
-    }
-  }
-
-  inline void BuilderCustom::ApplyValueCaretColor(BuilderState &builderState,
-                                                  const css::specified::ColorOrAuto &value) noexcept
-  {
-    if (const auto *color = std::get_if<css::specified::Color>(&value))
-    {
-      builderState.Style().SetCaretColor(css::ConvertToComputed<css::computed::Color>(*color, builderState));
-    }
-    else
-    {
-      builderState.Style().SetHasAutoCaretColor();
-    }
   }
 
   inline void BuilderCustom::ApplyValueWritingMode(BuilderState &builderState,

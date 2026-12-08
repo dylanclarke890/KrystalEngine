@@ -23,14 +23,14 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/UI/Computed/AccentColor.hpp"
+#include "Krystal.Web/Css/Color/Computed/ColorOrAuto.hpp"
 
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::css::computed
 {
-  const css::computed::Color &AccentColor::ColorOrCurrentColor() const
+  const css::computed::Color &ColorOrAuto::ColorOrCurrentColor() const noexcept
   {
     if (_value)
     {
@@ -42,7 +42,7 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
-  bool Blending<computed::AccentColor>::Equals(const computed::AccentColor &a, const computed::AccentColor &b,
+  bool Blending<computed::ColorOrAuto>::Equals(const computed::ColorOrAuto &a, const computed::ColorOrAuto &b,
                                                const css::lerp::Context &context) noexcept
   {
     bool aAuto = a.IsAuto();
@@ -56,14 +56,14 @@ namespace krys::web::css
     return css::EqualsForBlending(*a.TryColor(), *b.TryColor(), context);
   }
 
-  bool Blending<computed::AccentColor>::CanBlend(const computed::AccentColor &a,
-                                                 const computed::AccentColor &b) noexcept
+  bool Blending<computed::ColorOrAuto>::CanBlend(const computed::ColorOrAuto &a,
+                                                 const computed::ColorOrAuto &b) noexcept
   {
     return !a.IsAuto() && !b.IsAuto() && css::CanBlend(*a.TryColor(), *b.TryColor());
   }
 
-  computed::AccentColor Blending<computed::AccentColor>::Blend(const computed::AccentColor &a,
-                                                               const computed::AccentColor &b,
+  computed::ColorOrAuto Blending<computed::ColorOrAuto>::Blend(const computed::ColorOrAuto &a,
+                                                               const computed::ColorOrAuto &b,
                                                                const css::lerp::Context &context) noexcept
   {
     krys_debug_assert(CanBlend(a, b));

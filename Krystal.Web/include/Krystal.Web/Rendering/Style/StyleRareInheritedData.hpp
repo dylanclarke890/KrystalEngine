@@ -31,6 +31,7 @@
 #include "Krystal.Web/Css/Break/Computed/Orphans.hpp"
 #include "Krystal.Web/Css/Break/Computed/Widows.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
+#include "Krystal.Web/Css/Color/Computed/ColorOrAuto.hpp"
 #include "Krystal.Web/Css/ColorHDR/Computed/DynamicRangeLimit.hpp"
 #include "Krystal.Web/Css/Content/Computed/Quotes.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
@@ -59,7 +60,6 @@
 #include "Krystal.Web/Css/TextDecoration/Computed/TextShadow.hpp"
 #include "Krystal.Web/Css/TextDecoration/Computed/TextUnderlineOffset.hpp"
 #include "Krystal.Web/Css/TextDecoration/Computed/TextUnderlinePosition.hpp"
-#include "Krystal.Web/Css/UI/Computed/AccentColor.hpp"
 #include "Krystal.Web/Css/UI/Computed/Cursor.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCustomPropertyData.hpp"
@@ -92,9 +92,9 @@ namespace krys::web
     float DeviceScaleFactor {1.0f};
 
     css::computed::Color TextEmphasisColor;
-    css::computed::Color CaretColor;
 
-    css::computed::AccentColor AccentColor;
+    css::computed::ColorOrAuto CaretColor;
+    css::computed::ColorOrAuto AccentColor;
 
     css::computed::ScrollbarColor ScrollbarColor;
 
@@ -165,7 +165,6 @@ namespace krys::web
     unsigned JoinStyle : 2;
     unsigned HasExplicitlySetStrokeWidth : 1 {false};
     unsigned HasExplicitlySetStrokeColor : 1 {false};
-    unsigned HasAutoCaretColor : 1 {true};
     unsigned EffectiveInert : 1 {false};
     unsigned EffectivelyTransparent : 1 {false};
     unsigned IsInSubtreeWithBlendMode : 1 {false};

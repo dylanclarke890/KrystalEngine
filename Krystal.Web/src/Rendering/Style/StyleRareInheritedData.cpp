@@ -32,7 +32,7 @@ namespace krys::web
   StyleRareInheritedData::StyleRareInheritedData() noexcept
       : UsedZoom(style::Evaluate<float>(style::ComputedStyle::InitialZoom())),
         TextEmphasisColor(style::ComputedStyle::InitialTextEmphasisColor()),
-        CaretColor(css::computed::Color::GetCurrentColor()),
+        CaretColor(style::ComputedStyle::InitialCaretColor()),
         AccentColor(style::ComputedStyle::InitialAccentColor()),
         ScrollbarColor(style::ComputedStyle::InitialScrollbarColor()),
         TextEmphasisStyle(style::ComputedStyle::InitialTextEmphasisStyle()),
@@ -114,8 +114,8 @@ namespace krys::web
         RubyPosition(o.RubyPosition), RubyAlign(o.RubyAlign), RubyOverhang(o.RubyOverhang),
         HangingPunctuation(o.HangingPunctuation), PaintOrder(o.PaintOrder), CapStyle(o.CapStyle),
         JoinStyle(o.JoinStyle), HasExplicitlySetStrokeWidth(o.HasExplicitlySetStrokeWidth),
-        HasExplicitlySetStrokeColor(o.HasExplicitlySetStrokeColor), HasAutoCaretColor(o.HasAutoCaretColor),
-        EffectiveInert(o.EffectiveInert), EffectivelyTransparent(o.EffectivelyTransparent),
+        HasExplicitlySetStrokeColor(o.HasExplicitlySetStrokeColor), EffectiveInert(o.EffectiveInert),
+        EffectivelyTransparent(o.EffectivelyTransparent),
         IsInSubtreeWithBlendMode(o.IsInSubtreeWithBlendMode), IsForceHidden(o.IsForceHidden),
         UsedContentVisibility(o.UsedContentVisibility), AutoRevealsWhenFound(o.AutoRevealsWhenFound),
         InsideSubmitButton(o.InsideSubmitButton), EvaluationTimeZoomEnabled(o.EvaluationTimeZoomEnabled)
@@ -154,11 +154,10 @@ namespace krys::web
            && CapStyle == o.CapStyle && JoinStyle == o.JoinStyle
            && HasExplicitlySetStrokeWidth == o.HasExplicitlySetStrokeWidth
            && HasExplicitlySetStrokeColor == o.HasExplicitlySetStrokeColor && MathShift == o.MathShift
-           && MathStyle == o.MathStyle && HasAutoCaretColor == o.HasAutoCaretColor
-           && IsInSubtreeWithBlendMode == o.IsInSubtreeWithBlendMode && IsForceHidden == o.IsForceHidden
-           && AutoRevealsWhenFound == o.AutoRevealsWhenFound && UsedTouchAction == o.UsedTouchAction
-           && EventListenerRegionTypes == o.EventListenerRegionTypes && EffectiveInert == o.EffectiveInert
-           && EffectivelyTransparent == o.EffectivelyTransparent
+           && MathStyle == o.MathStyle && IsInSubtreeWithBlendMode == o.IsInSubtreeWithBlendMode
+           && IsForceHidden == o.IsForceHidden && AutoRevealsWhenFound == o.AutoRevealsWhenFound
+           && UsedTouchAction == o.UsedTouchAction && EventListenerRegionTypes == o.EventListenerRegionTypes
+           && EffectiveInert == o.EffectiveInert && EffectivelyTransparent == o.EffectivelyTransparent
            && UsedContentVisibility == o.UsedContentVisibility && InsideSubmitButton == o.InsideSubmitButton
            && StrokeWidth == o.StrokeWidth && StrokeColor == o.StrokeColor
            && CustomProperties == o.CustomProperties && ListStyleImage == o.ListStyleImage

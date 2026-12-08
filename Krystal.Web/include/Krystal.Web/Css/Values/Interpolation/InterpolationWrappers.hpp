@@ -297,51 +297,6 @@ namespace krys::web::css::lerp
     }
   };
 
-  class CaretColorWrapper final
-      : public StyleTypeWrapper<css::computed::Color, const css::computed::Color &, css::computed::Color &&>
-  {
-    using Base =
-      StyleTypeWrapper<css::computed::Color, const css::computed::Color &, css::computed::Color &&>;
-
-  public:
-    CaretColorWrapper() noexcept
-        : Base(css::PropertyId::CaretColor, &RenderStyleProperties::CaretColor,
-               &RenderStyleProperties::SetCaretColor)
-    {
-    }
-
-    KRYS_NODISCARD bool Equals(const RenderStyle &a, const RenderStyle &b) const noexcept final
-    {
-      return a.HasAutoCaretColor() == b.HasAutoCaretColor() && Base::Equals(a, b);
-    }
-
-    KRYS_NODISCARD bool CanInterpolate(const RenderStyle &from, const RenderStyle &to,
-                                       CompositeOperation) const noexcept final
-    {
-      return !from.HasAutoCaretColor() && !to.HasAutoCaretColor();
-    }
-
-    void Interpolate(RenderStyle &destination, const RenderStyle &from, const RenderStyle &to,
-                     const Context &context) const noexcept final
-    {
-      if (CanInterpolate(from, to, CompositeOperation::Replace))
-      {
-        Base::Interpolate(destination, from, to, context);
-        return;
-      }
-
-      const auto &blendingRenderStyle = context.Progress < 0.5 ? from : to;
-      if (blendingRenderStyle.HasAutoCaretColor())
-      {
-        destination.SetHasAutoCaretColor();
-      }
-      else
-      {
-        destination.SetCaretColor(css::computed::Color {blendingRenderStyle.CaretColor()});
-      }
-    }
-  };
-
   // MARK: - Other Custom Wrappers
 
   class CounterWrapper final : public WrapperBase

@@ -75,6 +75,7 @@ namespace krys::web::style
     KRYS_DECLARE_EXTRACTOR_CUSTOM(WritingMode);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(Float);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(Content);
+    KRYS_DECLARE_EXTRACTOR_CUSTOM(CaretColor);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(LetterSpacing);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(WordSpacing);
     KRYS_DECLARE_EXTRACTOR_CUSTOM(LineHeight);
@@ -1962,6 +1963,14 @@ namespace krys::web::style
                                                                     StringBuilder &builder) noexcept
   {
     ExtractCounterSerialisation(state, builder, state.Style.GetCounterDirectives().Increment);
+  }
+
+  inline void ExtractorCustom::ExtractCaretColorSerialisation(ExtractorState &state,
+                                                              StringBuilder &builder) noexcept
+  {
+    // The resolved value is the used one, so `auto` is a colour.
+    // https://drafts.csswg.org/cssom-1/#resolved-values
+    css::Serialise(builder, state.Style.CaretColor().ColorOrCurrentColor(), state.Style);
   }
 
   inline void ExtractorCustom::ExtractCounterResetSerialisation(ExtractorState &state,

@@ -178,7 +178,6 @@ namespace krys::web
     template <typename>
     struct Shadows;
 
-    struct AccentColor;
     struct AlignContent;
     struct AlignItems;
     struct AlignSelf;
@@ -200,6 +199,7 @@ namespace krys::web
     struct Clip;
     struct ClipPath;
     struct Color;
+    struct ColorOrAuto;
     struct ColorScheme;
     struct ColumnCount;
     struct ColumnWidth;
@@ -771,15 +771,6 @@ namespace krys::web
       inline void SetTransformOrigin(css::computed::TransformOrigin &&) noexcept;
 
       // MARK: - Properties/descriptors that are not yet generated
-
-      // `caret-color`
-      inline const css::computed::Color &CaretColor() const;
-
-      KRYS_NODISCARD inline bool HasAutoCaretColor() const noexcept;
-
-      inline void SetCaretColor(css::computed::Color &&) noexcept;
-
-      inline void SetHasAutoCaretColor() noexcept;
 
       // `cursor`
       KRYS_NODISCARD inline css::computed::CursorType GetCursorType() const noexcept;

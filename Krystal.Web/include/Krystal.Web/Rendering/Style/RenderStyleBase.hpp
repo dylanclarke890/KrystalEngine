@@ -384,15 +384,6 @@ namespace krys::web
 
     // MARK: - Properties/descriptors that are not yet generated
 
-    // `caret-color`
-    KRYS_NODISCARD inline const css::computed::Color &CaretColor() const noexcept;
-
-    KRYS_NODISCARD inline bool HasAutoCaretColor() const noexcept;
-
-    inline void SetCaretColor(css::computed::Color &&) noexcept;
-
-    inline void SetHasAutoCaretColor() noexcept;
-
     // `cursor`
     KRYS_NODISCARD inline css::computed::CursorType GetCursorType() const noexcept;
 
