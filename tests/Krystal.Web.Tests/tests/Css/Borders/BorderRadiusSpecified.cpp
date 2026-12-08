@@ -1,7 +1,7 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderRadius.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 
 namespace krys::web::css::tests

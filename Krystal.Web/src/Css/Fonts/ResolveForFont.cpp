@@ -39,7 +39,6 @@
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueIdMappings.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberEvaluateCalc.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Page/Settings.hpp"

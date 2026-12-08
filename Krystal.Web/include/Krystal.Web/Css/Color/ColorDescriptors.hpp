@@ -31,11 +31,11 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/TypeList.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Web/Css/Color/Specified/ChannelKeyword.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberEvaluateCalc.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberSymbolReplacement.hpp"
+#include "Krystal.Web/Css/Values/Specified/UnevaluatedCalc.hpp"
 
 namespace krys::web::css
 {
@@ -185,20 +185,20 @@ namespace krys::web::css
 
   /// @brief e.g. for GetCSSColorParseTypeWithCalcAndSymbolsComponentTypeList<ColorRGBFunction<SRGB<float>>,
   /// 2>
-  /// -> TypeList<css::Percentage<>, css::Number<>, keywords::None, css::Symbol>
+  /// -> TypeList<css::Percentage<>, css::Number<>, keywords::None, css::ChannelKeyword>
   template <typename Descriptor, size_t Index>
   using GetCSSColorParseTypeWithCalcAndSymbolsComponentTypeList =
-    PlusSymbol<typename GetComponent<Descriptor, Index>::ResultTypeList>;
+    specified::PlusChannelKeyword<typename GetComponent<Descriptor, Index>::ResultTypeList>;
 
   // e.g. for GetCSSColorParseTypeWithCalcAndSymbolsComponentResult<ColorRGBFunction<SRGB<float>>, 2> ->
-  // Variant<css::Percentage<>, css::Number<>, keywords::None, css::Symbol>
+  // Variant<css::Percentage<>, css::Number<>, keywords::None, css::ChannelKeyword>
   template <typename Descriptor, size_t Index>
   using GetCSSColorParseTypeWithCalcAndSymbolsComponentResult =
     ApplyTypeList<GetCSSColorParseTypeWithCalcAndSymbolsComponentTypeList<Descriptor, Index>,
                   VariantOrSingle>;
 
   // e.g. for CSSColorParseTypeWithCalcAndSymbols<ColorRGBFunction<T>> ->
-  // std::tuple<Variant<css::Percentage<>, css::Number<>, keywords::None, css::Symbol>, ...>
+  // std::tuple<Variant<css::Percentage<>, css::Number<>, keywords::None, css::ChannelKeyword>, ...>
   template <typename Descriptor>
   using CSSColorParseTypeWithCalcAndSymbols =
     std::tuple<GetCSSColorParseTypeWithCalcAndSymbolsComponentResult<Descriptor, 0>,

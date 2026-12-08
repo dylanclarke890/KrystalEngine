@@ -34,7 +34,7 @@
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
 #include "Krystal.Web/Css/Variables/VariableReference.hpp"

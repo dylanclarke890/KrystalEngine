@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Css/Values/Specified/Url.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 #include <string>
 

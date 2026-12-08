@@ -24,40 +24,55 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Core/Types/TypeList.hpp"
+#include "Krystal.Core/TypeTraits.hpp"
 #include "Krystal.Web/Css/Values/Internals/Types.hpp"
+#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
 
 namespace krys::web::css::specified
 {
-  struct Symbol
+  /// @brief A keyword for a channel of a relative color's origin color, such as the `r` in
+  /// `rgb(from red r 0 0)`. One in a `calc()` is a `calc::Symbol` instead.
+  // https://drafts.csswg.org/css-color-5/#relative-colors
+  struct ChannelKeyword
   {
     ValueId Value;
 
-    constexpr explicit Symbol(ValueId value) noexcept : Value {value}
+    constexpr explicit ChannelKeyword(ValueId value) noexcept : Value {value}
     {
     }
 
-    constexpr bool operator==(const Symbol &) const = default;
+    KRYS_NODISCARD constexpr bool operator==(const ChannelKeyword &) const noexcept = default;
   };
 
   template <typename T>
-  struct IsSymbol : public IntegralConstant<bool, SameType<T, Symbol>>
+  struct IsChannelKeyword : IntegralConstant<bool, SameType<T, ChannelKeyword>>
   {
   };
+
+  /// @brief The types of @p TList and `ChannelKeyword`.
+  template <typename TList>
+  using PlusChannelKeyword = AppendToTypeList<TList, ChannelKeyword>;
+
+  /// @brief The types of @p TList other than `ChannelKeyword`.
+  template <typename TList>
+  using MinusChannelKeyword = RemoveTypesIf<TList, IsChannelKeyword>;
 }
 
 namespace krys::web::css
 {
   template <>
-  struct Serialiser<css::specified::Symbol>
+  struct Serialiser<specified::ChannelKeyword>
   {
-    void operator()(StringBuilder &builder, const css::specified::Symbol &value) noexcept;
+    void operator()(StringBuilder &builder, const specified::ChannelKeyword &value) noexcept;
   };
 
   template <>
-  struct ComputedStyleDependenciesCollector<css::specified::Symbol>
+  struct ComputedStyleDependenciesCollector<specified::ChannelKeyword>
   {
-    constexpr void operator()(ComputedStyleDependencies &, const css::specified::Symbol &) noexcept
+    constexpr void operator()(ComputedStyleDependencies &, const specified::ChannelKeyword &) noexcept
     {
     }
   };

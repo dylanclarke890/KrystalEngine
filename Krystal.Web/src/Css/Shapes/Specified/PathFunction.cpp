@@ -25,7 +25,7 @@
 #include "Krystal.Web/Css/Shapes/Specified/PathFunction.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathUtilities.hpp"
 

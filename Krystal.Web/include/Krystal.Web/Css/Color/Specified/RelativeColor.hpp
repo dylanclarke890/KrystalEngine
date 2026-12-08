@@ -32,8 +32,7 @@
 #include "Krystal.Web/Css/Color/PlatformColorResolutionState.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/Color/Specified/RelativeColorResolver.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberEvaluateCalc.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 
 namespace krys::web::css::specified

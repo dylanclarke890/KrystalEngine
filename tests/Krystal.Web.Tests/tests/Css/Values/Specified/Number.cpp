@@ -6,11 +6,7 @@
 #include "Krystal.Web/Css/Values/Internals/NoConversionDataRequiredTag.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Value.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberCanonicalization.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberEvaluateCalc.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberSymbolReplacement.hpp"
 #include "Krystal.Web/Css/Values/UnitType.hpp"
 #include <algorithm>
 
@@ -173,21 +169,9 @@ namespace krys::web::css::tests
     CHECK(Canonicalize(ResolutionLiteral<> {ResolutionUnit::Dpi, 96.0}) == 1.0);
   }
 
-  TEST_CASE("PrimitiveNumeric(symbol replacement)", "[CSS][Primitives][PrimitiveNumeric]")
-  {
-    SymbolTable symbols {{ValueId::R, UnitType::Number, 128.0}};
-
-    CHECK(ReplaceSymbol(css::specified::Symbol {ValueId::R}, symbols) == css::specified::Number<> {128.0});
-    CHECK(ReplaceSymbol(css::specified::Number<> {1.0}, symbols) == css::specified::Number<> {1.0});
-
-    using Component = Variant<css::specified::Number<>, css::specified::Symbol>;
-    auto replaced = ReplaceSymbol(Component {css::specified::Symbol {ValueId::R}}, symbols);
-    CHECK(replaced == css::specified::Number<> {128.0});
-  }
-
   TEST_CASE("PrimitiveNumeric(calc evaluation)", "[CSS][Primitives][PrimitiveNumeric]")
   {
-    // calc(1in + 4px) doesn't need conversion data, so it evaluates to a literal in the canonical unit.
+    // calc(1in + 4px) doesn't need conversion data, and evaluates to the canonical unit.
     auto absolute = css::specified::Length<>::Calc {css::specified::calc::Value::Create(
       Category::Length, All,
       css::specified::calc::Tree {
@@ -198,15 +182,6 @@ namespace krys::web::css::tests
         .Type = css::specified::calc::Type::CreateLength(),
         .Stage = css::specified::calc::Stage::Specified})};
     CHECK(absolute.Evaluate(Category::Length, NoConversionDataRequiredTag {}) == 100.0);
-    CHECK(EvaluateCalc(absolute, NoConversionDataRequiredTag {}, {})
-          == LengthLiteral<> {LengthUnit::Px, 100.0});
-
-    auto evaluated = EvaluateCalcIfNoConversionDataRequired(css::specified::Length<> {absolute}, {});
-    CHECK(evaluated == css::specified::Length<> {LengthLiteral<> {LengthUnit::Px, 100.0}});
-
-    // calc(5em) needs conversion data, so it stays a calc.
-    auto em = css::specified::Length<> {css::specified::Length<>::Calc {CreateEmLengthCalc()}};
-    CHECK(EvaluateCalcIfNoConversionDataRequired(em, {}).IsCalc());
 
     // Symbols are resolved from the table.
     SymbolTable symbols {{ValueId::R, UnitType::Number, 128.0}};
@@ -216,8 +191,7 @@ namespace krys::web::css::tests
                                     .Id = ValueId::R, .Unit = UnitType::Number}),
                                   .Type = css::specified::calc::Type::CreateNumber(),
                                   .Stage = css::specified::calc::Stage::Specified})};
-    CHECK(EvaluateCalcIfNoConversionDataRequired(css::specified::Number<> {symbol}, symbols)
-          == css::specified::Number<> {128.0});
+    CHECK(symbol.Evaluate(Category::Number, NoConversionDataRequiredTag {}, symbols) == 128.0);
   }
 
   TEST_CASE("NumericVariant: a number or a keyword", "[CSS][Primitives][PrimitiveNumeric]")

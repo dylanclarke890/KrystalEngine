@@ -2,11 +2,11 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
+#include "Krystal.Web/Css/Color/Specified/ChannelKeyword.hpp"
 #include "Krystal.Web/Css/Values/Generic/CommaSeparatedTuple.hpp"
 #include "Krystal.Web/Css/Values/Generic/MinimallySerialisingSpaceSeparatedPair.hpp"
 #include "Krystal.Web/Css/Values/Generic/SeparatedRectEdges.hpp"
 #include "Krystal.Web/Css/Values/Generic/SpaceSeparatedTuple.hpp"
-#include "Krystal.Web/Css/Values/Specified/Symbol.hpp"
 
 namespace krys::web::css::tests
 {
@@ -26,8 +26,8 @@ namespace krys::web::css::tests
     CHECK(SerialiseForTest(CSSOMString {u8"say \"hi\""}) == u8"\"say \\\"hi\\\"\"");
     CHECK(SerialiseForTest(CSSOMStringAtom {u8"atom"}) == u8"\"atom\"");
     CHECK(SerialiseForTest(keywords::Auto {}) == u8"auto");
-    CHECK(SerialiseForTest(css::specified::Symbol {ValueId::Pi}) == u8"pi");
-    CHECK(SerialiseForTest(css::specified::Symbol {ValueId::E}) == u8"e");
+    CHECK(SerialiseForTest(css::specified::ChannelKeyword {ValueId::Pi}) == u8"pi");
+    CHECK(SerialiseForTest(css::specified::ChannelKeyword {ValueId::E}) == u8"e");
 
     StringBuilder builder;
     builder.Append(u8"x: ");
@@ -84,7 +84,7 @@ namespace krys::web::css::tests
   TEST_CASE("Types(computed style dependencies)", "[CSS][Types]")
   {
     auto dependencies = CollectComputedStyleDependencies(
-      SpaceSeparatedTuple<keywords::Auto, CustomIdentifier, Maybe<css::specified::Symbol>> {
+      SpaceSeparatedTuple<keywords::Auto, CustomIdentifier, Maybe<css::specified::ChannelKeyword>> {
         keywords::Auto {}, Ident(u8"a"), null});
     CHECK(dependencies.IsComputationallyIndependent());
 

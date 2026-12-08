@@ -33,6 +33,7 @@
 #include "Krystal.Core/TypeTraits.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Maths/Extras.hpp"
+#include "Krystal.Web/Css/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Values/NumericLiteral.hpp"
 #include "Krystal.Web/Css/Values/Range.hpp"
 #include "Krystal.Web/Css/Values/Specified/Concepts.hpp"
@@ -224,6 +225,47 @@ namespace krys::web::css::specified
 
   template <Range R = All>
   using LengthPercentage = PrimitiveNumeric<LengthPercentageUnit, R>;
+}
+
+// What properties does this value rely on (eg, font-size for em units)?
+namespace krys::web::css
+{
+  // Most unit types have no dependencies.
+  template <UnitEnum Unit>
+  struct ComputedStyleDependenciesCollector<Unit>
+  {
+    constexpr void operator()(ComputedStyleDependencies &, Unit) noexcept
+    {
+      // Nothing to do.
+    }
+  };
+
+  // Let composite units dispatch to their component parts.
+  template <CompositeUnitEnum Unit>
+  struct ComputedStyleDependenciesCollector<Unit>
+  {
+    constexpr void operator()(ComputedStyleDependencies &dependencies, Unit unit) noexcept
+    {
+      SwitchOnUnitType(unit, [&](auto unit) { CollectComputedStyleDependencies(dependencies, unit); });
+    }
+  };
+
+  // The one leaf unit type that does need to do work is `LengthUnit`.
+  template <>
+  struct ComputedStyleDependenciesCollector<LengthUnit>
+  {
+    void operator()(ComputedStyleDependencies &, LengthUnit) noexcept;
+  };
+
+  // Dependencies are based only on the unit; primitives to dispatch to the unit type analysis.
+  template <IsNumericLiteral TLiteral>
+  struct ComputedStyleDependenciesCollector<TLiteral>
+  {
+    constexpr void operator()(ComputedStyleDependencies &dependencies, const TLiteral &value) noexcept
+    {
+      CollectComputedStyleDependencies(dependencies, value.Unit);
+    }
+  };
 }
 
 namespace krys

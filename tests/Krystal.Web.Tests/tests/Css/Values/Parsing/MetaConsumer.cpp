@@ -1,11 +1,11 @@
 ﻿#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
+#include "Krystal.Web/Css/Color/ChannelKeywordDefinitions.hpp"
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Values/Internals/NoConversionDataRequiredTag.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SymbolDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Value.hpp"
 
 namespace krys::web::css::tests
@@ -122,15 +122,15 @@ namespace krys::web::css::tests
 
     Tokens tokens {u8"r g"};
     auto range = tokens.Tokenizer.Tokens();
-    auto symbol =
-      MetaConsumer<css::specified::Number<All>, css::specified::Symbol>::Consume(range, state, symbols);
+    auto symbol = MetaConsumer<css::specified::Number<All>, css::specified::ChannelKeyword>::Consume(
+      range, state, symbols);
     REQUIRE(symbol);
-    REQUIRE(std::holds_alternative<css::specified::Symbol>(*symbol));
-    CHECK(std::get<css::specified::Symbol>(*symbol).Value == ValueId::R);
+    REQUIRE(std::holds_alternative<css::specified::ChannelKeyword>(*symbol));
+    CHECK(std::get<css::specified::ChannelKeyword>(*symbol).Value == ValueId::R);
 
     // Not in the table.
-    CHECK_FALSE(
-      MetaConsumer<css::specified::Number<All>, css::specified::Symbol>::Consume(range, state, symbols));
+    CHECK_FALSE(MetaConsumer<css::specified::Number<All>, css::specified::ChannelKeyword>::Consume(
+      range, state, symbols));
     CHECK(range.Peek().ValueId() == ValueId::G);
   }
 }

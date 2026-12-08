@@ -1,5 +1,5 @@
 ﻿/*
- * Copyright (C) 2024 Samuel Weinig <sam@webkit.org>
+ * Copyright (C) 2024 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -22,21 +22,25 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Values/Specified/NumberSymbolReplacement.hpp"
-#include "Krystal.Core/Assert.hpp"
-#include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
+#include "Krystal.Web/Css/Color/ChannelKeywordDefinitions.hpp"
 
 namespace krys::web::css
 {
-  // MARK: - Symbol replacement
-
-  css::specified::Number<> ReplaceSymbol(css::specified::Symbol symbol,
-                                         const SymbolTable &symbolTable) noexcept
+  Maybe<specified::ChannelKeyword>
+    ChannelKeywordKnownTokenTypeIdentConsumer::Consume(TokenRange &tokens, PropertyParserState &,
+                                                       const AllowedSymbols &symbolsAllowed,
+                                                       PropertyParserOptions) noexcept
   {
-    auto result = symbolTable.Get(symbol.Value);
+    krys_debug_assert(tokens.Peek().Type() == TokenType::Ident);
 
-    // We should only get here if the symbol was previously looked up in the symbol table.
-    krys_assert(result);
-    return NumberLiteral<> {result->Value};
+    auto symbol = tokens.Peek().ValueId();
+    if (symbolsAllowed.Contains(symbol))
+    {
+      tokens.Discard();
+      tokens.DiscardWhitespace();
+      return specified::ChannelKeyword {symbol};
+    }
+
+    return null;
   }
 }

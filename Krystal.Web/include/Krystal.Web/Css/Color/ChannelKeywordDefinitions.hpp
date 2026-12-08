@@ -22,25 +22,26 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Values/Parsing/SymbolDefinitions.hpp"
+#pragma once
+
+#include "Krystal.Web/Css/Color/Specified/ChannelKeyword.hpp"
+#include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
 
 namespace krys::web::css
 {
-  Maybe<css::specified::Symbol>
-    SymbolKnownTokenTypeIdentConsumer::Consume(TokenRange &tokens, PropertyParserState &,
-                                               const AllowedSymbols &symbolsAllowed,
-                                               PropertyParserOptions) noexcept
+  struct ChannelKeywordKnownTokenTypeIdentConsumer
   {
-    krys_debug_assert(tokens.Peek().Type() == TokenType::Ident);
+    constexpr static TokenType TokenType = TokenType::Ident;
 
-    auto symbol = tokens.Peek().ValueId();
-    if (symbolsAllowed.Contains(symbol))
-    {
-      tokens.Discard();
-      tokens.DiscardWhitespace();
-      return css::specified::Symbol {symbol};
-    }
+    KRYS_NODISCARD static Maybe<specified::ChannelKeyword> Consume(TokenRange &tokens,
+                                                                   PropertyParserState &state,
+                                                                   const AllowedSymbols &symbolsAllowed,
+                                                                   PropertyParserOptions options) noexcept;
+  };
 
-    return null;
-  }
+  template <>
+  struct ConsumerDefinition<specified::ChannelKeyword>
+  {
+    using IdentToken = ChannelKeywordKnownTokenTypeIdentConsumer;
+  };
 }

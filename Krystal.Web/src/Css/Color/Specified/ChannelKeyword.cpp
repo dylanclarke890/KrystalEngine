@@ -22,13 +22,13 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Values/Specified/Symbol.hpp"
+#include "Krystal.Web/Css/Color/Specified/ChannelKeyword.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 
 namespace krys::web::css
 {
-  void Serialiser<css::specified::Symbol>::operator()(StringBuilder &builder,
-                                                      const css::specified::Symbol &value) noexcept
+  void Serialiser<specified::ChannelKeyword>::operator()(StringBuilder &builder,
+                                                         const specified::ChannelKeyword &value) noexcept
   {
     builder.Append(ToLower(value.Value));
   }

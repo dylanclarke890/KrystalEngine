@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Web/Css/Values/Range.hpp"
 #include "Krystal.Web/Css/Values/Units.hpp"
 
@@ -191,4 +192,12 @@ namespace krys::web::css
 
   template <Range R = All>
   using LengthPercentageLiteral = NumericLiteral<LengthPercentageUnit, R>;
+
+  /// @brief @p literal's value in its canonical unit. Lengths need more than the unit for that.
+  template <typename U, Range R>
+  requires OneOf<U, AngleUnit, TimeUnit, FrequencyUnit, ResolutionUnit>
+  KRYS_NODISCARD double Canonicalize(NumericLiteral<U, R> literal) noexcept
+  {
+    return ConvertUnit<UnitTraits<U>::Canonical>(literal.Value, literal.Unit);
+  }
 }

@@ -513,6 +513,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Cascade/PropertyCascade.hpp
   include/Krystal.Web/Css/Cascade/PropertyInitialValues.hpp
   include/Krystal.Web/Css/Cascade/PropertyShorthand.hpp
+  include/Krystal.Web/Css/Color/ChannelKeywordDefinitions.hpp
   include/Krystal.Web/Css/Color/ColorDescriptors.hpp
   include/Krystal.Web/Css/Color/ColorInterpolationMethodParsing.hpp
   include/Krystal.Web/Css/Color/ColorOptions.hpp
@@ -538,6 +539,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Color/PlatformColorResolutionState.hpp
   include/Krystal.Web/Css/Color/Specified/AbsoluteColor.hpp
   include/Krystal.Web/Css/Color/Specified/AbsoluteColorResolver.hpp
+  include/Krystal.Web/Css/Color/Specified/ChannelKeyword.hpp
   include/Krystal.Web/Css/Color/Specified/Color.hpp
   include/Krystal.Web/Css/Color/Specified/ColorMix.hpp
   include/Krystal.Web/Css/Color/Specified/ColorMixResolver.hpp
@@ -1166,6 +1168,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp
   include/Krystal.Web/Css/Values/Computed/NumberForward.hpp
   include/Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp
+  include/Krystal.Web/Css/Values/Computed/PointAndSizeEvaluation.hpp
   include/Krystal.Web/Css/Values/Computed/Position.hpp
   include/Krystal.Web/Css/Values/Computed/Ratio.hpp
   include/Krystal.Web/Css/Values/Computed/UnevaluatedCalc.hpp
@@ -1236,7 +1239,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Parsing/SizesCalcParser.hpp
   include/Krystal.Web/Css/Values/Parsing/String.hpp
   include/Krystal.Web/Css/Values/Parsing/StringDefinitions.hpp
-  include/Krystal.Web/Css/Values/Parsing/SymbolDefinitions.hpp
   include/Krystal.Web/Css/Values/Parsing/Specified.hpp
   include/Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp
   include/Krystal.Web/Css/Values/Parsing/Url.hpp
@@ -1267,18 +1269,13 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Specified/Calc/Value.hpp
   include/Krystal.Web/Css/Values/Specified/Concepts.hpp
   include/Krystal.Web/Css/Values/Specified/Number.hpp
-  include/Krystal.Web/Css/Values/Specified/NumberCanonicalization.hpp
-  include/Krystal.Web/Css/Values/Specified/NumberComputedStyleDependencies.hpp
-  include/Krystal.Web/Css/Values/Specified/NumberEvaluateCalc.hpp
   include/Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp
-  include/Krystal.Web/Css/Values/Specified/NumberSymbolReplacement.hpp
   include/Krystal.Web/Css/Values/Specified/NumericStorage.hpp
   include/Krystal.Web/Css/Values/Specified/NumericVariant.hpp
   include/Krystal.Web/Css/Values/Specified/Position.hpp
   include/Krystal.Web/Css/Values/Specified/Ratio.hpp
   include/Krystal.Web/Css/Values/Specified/SharedNumbers.hpp
   include/Krystal.Web/Css/Values/Specified/StringOrAuto.hpp
-  include/Krystal.Web/Css/Values/Specified/Symbol.hpp
   include/Krystal.Web/Css/Values/Specified/UnevaluatedCalc.hpp
   include/Krystal.Web/Css/Values/Specified/Url.hpp
   include/Krystal.Web/Css/Values/Specified/UrlModifiers.hpp
@@ -1443,6 +1440,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Cascade/PropertyCascade.cpp
   src/Css/Cascade/PropertyInitialValues.cpp
   src/Css/Cascade/PropertyShorthand.cpp
+  src/Css/Color/ChannelKeywordDefinitions.cpp
   src/Css/Color/ColorInterpolationMethodParsing.cpp
   src/Css/Color/ColorParsing.cpp
   src/Css/Color/Computed/Color.cpp
@@ -1456,6 +1454,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Color/Computed/Opacity.cpp
   src/Css/Color/Computed/ResolvedColor.cpp
   src/Css/Color/PlatformColorResolutionState.cpp
+  src/Css/Color/Specified/ChannelKeyword.cpp
   src/Css/Color/Specified/Color.cpp
   src/Css/Color/Specified/ColorMix.cpp
   src/Css/Color/Specified/ColorMixResolver.cpp
@@ -1904,7 +1903,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/Parsing/Ratio.cpp
   src/Css/Values/Parsing/SizesCalcParser.cpp
   src/Css/Values/Parsing/String.cpp
-  src/Css/Values/Parsing/Symbol.cpp
   src/Css/Values/Parsing/Url.cpp
   src/Css/Values/PropertyParser.cpp
   src/Css/Values/PropertyParserResult.cpp
@@ -1919,13 +1917,11 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/Specified/Calc/Value.cpp
   src/Css/Values/Specified/Calc/ValueEvaluation.cpp
   src/Css/Values/Specified/Calc/ValueParsing.cpp
-  src/Css/Values/Specified/NumberComputedStyleDependencies.cpp
+  src/Css/Values/Specified/Number.cpp
   src/Css/Values/Specified/NumberSerialisation.cpp
-  src/Css/Values/Specified/NumberSymbolReplacement.cpp
   src/Css/Values/Specified/Position.cpp
   src/Css/Values/Specified/SharedNumbers.cpp
   src/Css/Values/Specified/StringOrAuto.cpp
-  src/Css/Values/Specified/Symbol.cpp
   src/Css/Values/Specified/UnevaluatedCalc.cpp
   src/Css/Values/Specified/UnevaluatedCalcEvaluation.cpp
   src/Css/Values/Specified/Url.cpp

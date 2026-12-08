@@ -23,6 +23,7 @@
  */
 
 #include "Krystal.Web/Css/Shapes/Computed/PolygonFunction.hpp"
+#include "Krystal.Web/Css/Values/Computed/PointAndSizeEvaluation.hpp"
 
 #include "Krystal.Core/Containers/TinyLRUCache.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"

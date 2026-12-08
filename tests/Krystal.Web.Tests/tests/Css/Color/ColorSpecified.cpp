@@ -333,8 +333,9 @@ namespace krys::web::css::tests
     {
       css::specified::Color color {
         RelativeRGB {.Origin = ColorKeyword(ValueId::Red),
-                     .Components = {css::specified::Symbol {ValueId::B}, css::specified::Symbol {ValueId::G},
-                                    css::specified::Symbol {ValueId::R}, null}}};
+                     .Components = {css::specified::ChannelKeyword {ValueId::B},
+                                    css::specified::ChannelKeyword {ValueId::G},
+                                    css::specified::ChannelKeyword {ValueId::R}, null}}};
       // Relative colours keep the extended (float) colour type.
       CHECK(ResolveColour(color).Space() == ColourSpace::ExtendedSRGB);
       CHECK(ResolveColour(color).ToColourTypeLossy<SRGBA<uint8>>() == SRGBA<uint8> {0, 0, 255});
@@ -345,8 +346,8 @@ namespace krys::web::css::tests
     {
       css::specified::Color color {
         RelativeRGB {.Origin = Hex(255, 0, 0, 0),
-                     .Components = {css::specified::Symbol {ValueId::R}, css::specified::Number<> {0.0},
-                                    css::specified::Number<> {0.0}, null}}};
+                     .Components = {css::specified::ChannelKeyword {ValueId::R},
+                                    css::specified::Number<> {0.0}, css::specified::Number<> {0.0}, null}}};
       CHECK(ResolveColour(color).AlphaByte() == 0);
     }
 
@@ -354,8 +355,9 @@ namespace krys::web::css::tests
     {
       css::specified::Color color {
         RelativeRGB {.Origin = ColorKeyword(ValueId::Currentcolor),
-                     .Components = {css::specified::Symbol {ValueId::R}, css::specified::Symbol {ValueId::G},
-                                    css::specified::Symbol {ValueId::B}, null}}};
+                     .Components = {css::specified::ChannelKeyword {ValueId::R},
+                                    css::specified::ChannelKeyword {ValueId::G},
+                                    css::specified::ChannelKeyword {ValueId::B}, null}}};
       CHECK_FALSE(ResolveColour(color).IsValid());
 
       PlatformColorResolutionState state;
@@ -367,8 +369,8 @@ namespace krys::web::css::tests
     {
       css::specified::Color color {css::specified::RelativeColor<ColorRGBFunction<ExtendedSRGBA<float>>> {
         .Origin = ColorKeyword(ValueId::Red),
-        .Components = {css::specified::Symbol {ValueId::R}, css::specified::Symbol {ValueId::G},
-                       css::specified::Number<> {1.0}, null}}};
+        .Components = {css::specified::ChannelKeyword {ValueId::R},
+                       css::specified::ChannelKeyword {ValueId::G}, css::specified::Number<> {1.0}, null}}};
       CHECK(SerialiseForTest(color) == u8"color(from red srgb r g 1)");
       CHECK(ResolveColour(color).ToColourTypeLossy<SRGBA<uint8>>() == SRGBA<uint8> {255, 0, 255});
     }
@@ -377,15 +379,17 @@ namespace krys::web::css::tests
     {
       css::specified::Color current {
         RelativeRGB {.Origin = ColorKeyword(ValueId::Currentcolor),
-                     .Components = {css::specified::Symbol {ValueId::R}, css::specified::Symbol {ValueId::G},
-                                    css::specified::Symbol {ValueId::B}, null}}};
+                     .Components = {css::specified::ChannelKeyword {ValueId::R},
+                                    css::specified::ChannelKeyword {ValueId::G},
+                                    css::specified::ChannelKeyword {ValueId::B}, null}}};
       CHECK(ContainsCurrentColor(current));
       CHECK_FALSE(ContainsColorSchemeDependentColor(current));
 
       css::specified::Color system {
         RelativeRGB {.Origin = ColorKeyword(ValueId::Canvas),
-                     .Components = {css::specified::Symbol {ValueId::R}, css::specified::Symbol {ValueId::G},
-                                    css::specified::Symbol {ValueId::B}, null}}};
+                     .Components = {css::specified::ChannelKeyword {ValueId::R},
+                                    css::specified::ChannelKeyword {ValueId::G},
+                                    css::specified::ChannelKeyword {ValueId::B}, null}}};
       CHECK_FALSE(ContainsCurrentColor(system));
       CHECK(ContainsColorSchemeDependentColor(system));
     }

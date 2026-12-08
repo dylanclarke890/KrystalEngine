@@ -56,9 +56,9 @@ namespace krys::web::css::computed
     }
   };
 
-  // Default implementation of `PrimitiveNumeric` for non-composite numeric types.
+  /// @brief What the computed numbers with a single value have in common.
   template <typename U, css::Range R, typename V>
-  struct PrimitiveNumeric
+  struct SingleValueNumeric
   {
     template <typename>
     friend struct PrimitiveNumericMarkableTraits;
@@ -74,24 +74,24 @@ namespace krys::web::css::computed
     constexpr static auto Unit = UnitTraits::Canonical;
     ResolvedValueType Value {0};
 
-    constexpr PrimitiveNumeric(ResolvedValueType value) noexcept : Value {value}
+    constexpr SingleValueNumeric(ResolvedValueType value) noexcept : Value {value}
     {
     }
 
-    constexpr PrimitiveNumeric(css::UnitConstant<UnitTraits::Canonical> constant) noexcept
+    constexpr SingleValueNumeric(css::UnitConstant<UnitTraits::Canonical> constant) noexcept
         : Value {ClampTo<ResolvedValueType>(constant.Value)}
     {
     }
 
     /// @brief An `<integer>` from a number constant.
-    constexpr PrimitiveNumeric(css::UnitConstant<css::NumberUnit::Number> constant) noexcept
+    constexpr SingleValueNumeric(css::UnitConstant<css::NumberUnit::Number> constant) noexcept
     requires SameType<U, IntegerUnit>
         : Value {ClampTo<ResolvedValueType>(constant.Value)}
     {
     }
 
     /// @brief A `<number>` from an integer constant.
-    constexpr PrimitiveNumeric(css::UnitConstant<css::IntegerUnit::Integer> constant) noexcept
+    constexpr SingleValueNumeric(css::UnitConstant<css::IntegerUnit::Integer> constant) noexcept
     requires SameType<U, NumberUnit>
         : Value {ClampTo<ResolvedValueType>(constant.Value)}
     {
@@ -127,14 +127,14 @@ namespace krys::web::css::computed
       return Value < 0;
     }
 
-    KRYS_NODISCARD constexpr bool operator==(const PrimitiveNumeric &) const noexcept = default;
+    KRYS_NODISCARD constexpr bool operator==(const SingleValueNumeric &) const noexcept = default;
 
     KRYS_NODISCARD constexpr bool operator==(ResolvedValueType other) const noexcept
     {
       return Value == other;
     }
 
-    KRYS_NODISCARD constexpr auto operator<=>(const PrimitiveNumeric &) const noexcept = default;
+    KRYS_NODISCARD constexpr auto operator<=>(const SingleValueNumeric &) const noexcept = default;
 
   private:
     // Markable is supported for numeric values that have free bits. These currently include:
@@ -171,119 +171,40 @@ namespace krys::web::css::computed
     }
   };
 
-  // Specialization of `PrimitiveNumeric` for `css::Length` types.
-  template <css::Range R, typename V>
-  struct PrimitiveNumeric<LengthUnit, R, V>
+  // Default implementation of `PrimitiveNumeric` for non-composite numeric types.
+  template <typename U, css::Range R, typename V>
+  struct PrimitiveNumeric : SingleValueNumeric<U, R, V>
   {
-    template <typename>
-    friend struct PrimitiveNumericMarkableTraits;
+    using SingleValueNumeric<U, R, V>::SingleValueNumeric;
+  };
 
-    using CSS = css::specified::PrimitiveNumeric<LengthUnit, R>;
-    using Literal = typename CSS::Literal;
-    using UnitType = typename CSS::UnitType;
-    using UnitTraits = typename CSS::UnitTraits;
-    using ResolvedValueType = V;
-    constexpr static auto Range = R;
-    constexpr static auto Category = CSS::Category;
-
-    constexpr static auto Unit = UnitTraits::Canonical;
-
+  /// @brief A length. Its value is only for `ResolveZoom` and `UnresolvedValue`, so that reading one takes
+  /// the zoom into account.
+  template <css::Range R, typename V>
+  struct PrimitiveNumeric<LengthUnit, R, V> : SingleValueNumeric<LengthUnit, R, V>
+  {
   private:
-    ResolvedValueType _value {0};
+    using Base = SingleValueNumeric<LengthUnit, R, V>;
+    using Base::Value;
 
   public:
-    constexpr PrimitiveNumeric(ResolvedValueType value) noexcept : _value {value}
-    {
-    }
-
-    constexpr PrimitiveNumeric(css::UnitConstant<UnitTraits::Canonical> constant) noexcept
-        : _value {ClampTo<ResolvedValueType>(constant.Value)}
-    {
-    }
+    using Base::Base;
 
     KRYS_NODISCARD constexpr auto ResolveZoom(style::ZoomNeeded) const noexcept
-    requires(Range.ZoomOptions == css::RangeZoomOptions::Default)
+    requires(R.ZoomOptions == css::RangeZoomOptions::Default)
     {
-      return _value;
+      return Value;
     }
 
     KRYS_NODISCARD constexpr auto ResolveZoom(style::ZoomFactor zoom) const noexcept
-    requires(Range.ZoomOptions == css::RangeZoomOptions::Unzoomed)
+    requires(R.ZoomOptions == css::RangeZoomOptions::Unzoomed)
     {
-      return _value * zoom.Value;
+      return Value * zoom.Value;
     }
 
     KRYS_NODISCARD constexpr auto UnresolvedValue() const noexcept
     {
-      return _value;
-    }
-
-    KRYS_NODISCARD constexpr bool IsZero() const noexcept
-    requires(Range.Min <= 0 && Range.Max >= 0)
-    {
-      return !_value;
-    }
-
-    KRYS_NODISCARD constexpr bool IsKnownZero() const noexcept
-    requires(Range.Min <= 0 && Range.Max >= 0)
-    {
-      return IsZero();
-    }
-
-    KRYS_NODISCARD constexpr bool IsPositive() const noexcept
-    requires(Range.Max > 0)
-    {
-      return _value > 0;
-    }
-
-    KRYS_NODISCARD constexpr bool IsPositiveOrZero() const noexcept
-    requires(Range.Max >= 0)
-    {
-      return _value >= 0;
-    }
-
-    KRYS_NODISCARD constexpr bool IsNegative() const noexcept
-    requires(Range.Min < 0)
-    {
-      return _value < 0;
-    }
-
-    KRYS_NODISCARD constexpr bool operator==(const PrimitiveNumeric &) const noexcept = default;
-
-    KRYS_NODISCARD constexpr auto operator<=>(const PrimitiveNumeric &) const noexcept = default;
-
-  private:
-    // Markable is supported for numeric values that have free bits. These currently include:
-    //  - any floating point value (using NaN).
-    //  - any numeric value where the minimum allowed value is greater than 0 (using 0).
-    //  - any numeric value where the minimum allowed value is equal to 0 and the minimum representable value
-    //    is not zero (using -1).
-    KRYS_NODISCARD consteval static ResolvedValueType EmptyValue() noexcept
-    {
-      if constexpr (FloatingPoint<ResolvedValueType>)
-      {
-        return Limits<ResolvedValueType>::quiet_NaN();
-      }
-      else if constexpr (Range.Min > 0)
-      {
-        return 0;
-      }
-      else if constexpr (Range.Min == 0 && Limits<ResolvedValueType>::min() != 0)
-      {
-        return -1;
-      }
-    }
-
-    KRYS_NODISCARD bool IsEmpty() const noexcept
-    {
-      if constexpr (FloatingPoint<ResolvedValueType>)
-      {
-        return std::isnan(_value);
-      }
-      else
-      {
-        return _value == EmptyValue();
-      }
+      return Value;
     }
   };
 

@@ -23,6 +23,7 @@
  */
 
 #include "Krystal.Web/Css/Shapes/Computed/ShapeFunction.hpp"
+#include "Krystal.Web/Css/Values/Computed/PointAndSizeEvaluation.hpp"
 
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"

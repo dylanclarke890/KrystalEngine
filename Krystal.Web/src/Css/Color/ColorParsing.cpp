@@ -27,6 +27,7 @@
 #include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Colour/ColourInterpolationMethod.hpp"
 #include "Krystal.Colour/ColourSerialisation.hpp"
+#include "Krystal.Web/Css/Color/ChannelKeywordDefinitions.hpp"
 #include "Krystal.Web/Css/Color/ColorDescriptors.hpp"
 #include "Krystal.Web/Css/Color/ColorInterpolationMethodParsing.hpp"
 #include "Krystal.Web/Css/Color/Convert/Normalise.hpp"
@@ -52,6 +53,7 @@
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Internals/NoConversionDataRequiredTag.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueIdMappings.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
@@ -60,11 +62,10 @@
 #include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SymbolDefinitions.hpp"
 #include "Krystal.Web/Css/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/AllowedSymbols.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumberEvaluateCalc.hpp"
+#include "Krystal.Web/Css/Values/Specified/UnevaluatedCalc.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include <string>
 
@@ -135,8 +136,7 @@ namespace krys::web::css::parse_property
       ConsumeRelativeComponent(TokenRange &tokens, ColorParserState &state,
                                AllowedSymbols symbolsAllowed) noexcept
     {
-      // Append `Symbol` to the TypeList to allow unadorned symbols from the symbol
-      // table to be consumed.
+      // These types include `ChannelKeyword`, so that a keyword can be a component on its own.
       using ComponentTypes = GetCSSColorParseTypeWithCalcAndSymbolsComponentTypeList<Descriptor, Index>;
       using Consumer = ApplyTypeList<ComponentTypes, MetaConsumerWrapper>;
 
@@ -199,6 +199,35 @@ namespace krys::web::css::parse_property
             std::get<3>(unresolved.Components))}};
     }
 
+    /// @brief @p channel, evaluated if it's a `calc()` that doesn't need an element, such as `calc(100 +
+    /// 50)`. Others, such as `calc(1em / 1px)`, are kept.
+    template <typename T>
+    KRYS_NODISCARD T EvaluateChannelIfPossible(const T &channel) noexcept
+    {
+      if constexpr (css::specified::Numeric<T>)
+      {
+        if (const auto calc = channel.GetCalc(); calc && !RequiresConversionData(*calc))
+        {
+          return typename T::Literal {T::UnitTraits::Canonical,
+                                      calc->Evaluate(T::Category, NoConversionDataRequiredTag {})};
+        }
+      }
+      return channel;
+    }
+
+    template <typename... Ts>
+    KRYS_NODISCARD Variant<Ts...> EvaluateChannelIfPossible(const Variant<Ts...> &channel) noexcept
+    {
+      return krys::SwitchOn(channel, [](const auto &alternative) -> Variant<Ts...>
+                            { return EvaluateChannelIfPossible(alternative); });
+    }
+
+    template <typename T>
+    KRYS_NODISCARD Maybe<T> EvaluateChannelIfPossible(const Maybe<T> &channel) noexcept
+    {
+      return channel ? Maybe<T> {EvaluateChannelIfPossible(*channel)} : null;
+    }
+
     template <typename Descriptor>
     KRYS_NODISCARD css::specified::AbsoluteColor<typename Descriptor::Canonical>
       NormaliseNonCalcRequiringConversionDataComponents(
@@ -209,10 +238,10 @@ namespace krys::web::css::parse_property
       // Evaluated any calc values that don't require conversion data.
       auto partiallyResolved =
         css::specified::AbsoluteColor<Descriptor> {CSSColorParseTypeWithCalc<Descriptor> {
-          EvaluateCalcIfNoConversionDataRequired(std::get<0>(unresolved.Components), SymbolTable {}),
-          EvaluateCalcIfNoConversionDataRequired(std::get<1>(unresolved.Components), SymbolTable {}),
-          EvaluateCalcIfNoConversionDataRequired(std::get<2>(unresolved.Components), SymbolTable {}),
-          EvaluateCalcIfNoConversionDataRequired(std::get<3>(unresolved.Components), SymbolTable {})}};
+          EvaluateChannelIfPossible(std::get<0>(unresolved.Components)),
+          EvaluateChannelIfPossible(std::get<1>(unresolved.Components)),
+          EvaluateChannelIfPossible(std::get<2>(unresolved.Components)),
+          EvaluateChannelIfPossible(std::get<3>(unresolved.Components))}};
 
       return NormaliseNonCalcComponents(partiallyResolved, state);
     }
