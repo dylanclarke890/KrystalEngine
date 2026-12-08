@@ -294,6 +294,60 @@ namespace krys::web::style::tests
     CHECK(Computed(ea, css::PropertyId::Transform) == "matrix(1, 0, 0, 1, 11, 3)");
   }
 
+  TEST_CASE("Extractor: every font property keeps its own value", "[Style][Extractor]")
+  {
+    struct FontProperty
+    {
+      css::PropertyId Id;
+      utf8_string Name;
+      std::string Value;
+    };
+    using enum css::PropertyId;
+    const List<FontProperty> properties {
+      {FontFeatureSettings, u8"font-feature-settings", "\"ss01\""},
+      {FontKerning, u8"font-kerning", "none"},
+      {FontOpticalSizing, u8"font-optical-sizing", "none"},
+      {FontPalette, u8"font-palette", "dark"},
+      {FontSizeAdjust, u8"font-size-adjust", "0.5"},
+      {FontStyle, u8"font-style", "italic"},
+      {FontSynthesisSmallCaps, u8"font-synthesis-small-caps", "none"},
+      {FontSynthesisStyle, u8"font-synthesis-style", "auto"},
+      {FontSynthesisWeight, u8"font-synthesis-weight", "none"},
+      {FontVariantAlternates, u8"font-variant-alternates", "historical-forms"},
+      {FontVariantCaps, u8"font-variant-caps", "small-caps"},
+      {FontVariantEastAsian, u8"font-variant-east-asian", "jis78 full-width ruby"},
+      {FontVariantEmoji, u8"font-variant-emoji", "text"},
+      {FontVariantLigatures, u8"font-variant-ligatures",
+       "no-common-ligatures discretionary-ligatures historical-ligatures no-contextual"},
+      {FontVariantNumeric, u8"font-variant-numeric",
+       "lining-nums tabular-nums diagonal-fractions ordinal slashed-zero"},
+      {FontVariantPosition, u8"font-variant-position", "super"},
+      {FontVariationSettings, u8"font-variation-settings", "\"wght\" 500"},
+      {FontWeight, u8"font-weight", "300"},
+      {FontWidth, u8"font-width", "75%"},
+      {TextAutospace, u8"text-autospace", "no-autospace"},
+      {TextRendering, u8"text-rendering", "geometricprecision"},
+      {TextSpacingTrim, u8"text-spacing-trim", "trim-all"},
+    };
+
+    utf8_string style;
+    for (const auto &property : properties)
+    {
+      style += property.Name + u8": " + utf8_string(property.Value.begin(), property.Value.end()) + u8"; ";
+    }
+    ResolverFixture fixture {u8"<!DOCTYPE html><style>#a { " + style
+                               + u8"}</style><div id=a><div id=child></div></div>",
+                             WithView::No};
+    Extractor parent {&fixture.ById(u8"a")};
+    Extractor child {&fixture.ById(u8"child")};
+    for (const auto &property : properties)
+    {
+      CAPTURE(property.Value);
+      CHECK(Computed(parent, property.Id) == property.Value);
+      CHECK(Computed(child, property.Id) == property.Value);
+    }
+  }
+
   TEST_CASE("Extractor: auto colours", "[Style][Extractor]")
   {
     ResolverFixture fixture {u8"<!DOCTYPE html><div id=a style='color: rgb(0, 0, 255)'></div>"

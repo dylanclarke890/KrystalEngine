@@ -317,35 +317,11 @@ namespace krys::web::style
 
     inline void SetFontDescriptionVariantEastAsian(css::computed::FontVariantEastAsian) noexcept;
 
-    inline void SetFontDescriptionVariantEastAsianVariant(FontVariantEastAsianVariant) noexcept;
-
-    inline void SetFontDescriptionVariantEastAsianWidth(FontVariantEastAsianWidth) noexcept;
-
-    inline void SetFontDescriptionVariantEastAsianRuby(FontVariantEastAsianRuby) noexcept;
-
     inline void SetFontDescriptionKeywordSize(uint32) noexcept;
 
     inline void SetFontDescriptionVariantLigatures(css::computed::FontVariantLigatures) noexcept;
 
-    inline void SetFontDescriptionVariantCommonLigatures(web::FontVariantLigatures) noexcept;
-
-    inline void SetFontDescriptionVariantDiscretionaryLigatures(web::FontVariantLigatures) noexcept;
-
-    inline void SetFontDescriptionVariantHistoricalLigatures(web::FontVariantLigatures) noexcept;
-
-    inline void SetFontDescriptionVariantContextualAlternates(web::FontVariantLigatures) noexcept;
-
     inline void SetFontDescriptionVariantNumeric(css::computed::FontVariantNumeric) noexcept;
-
-    inline void SetFontDescriptionVariantNumericFigure(FontVariantNumericFigure) noexcept;
-
-    inline void SetFontDescriptionVariantNumericSpacing(FontVariantNumericSpacing) noexcept;
-
-    inline void SetFontDescriptionVariantNumericFraction(FontVariantNumericFraction) noexcept;
-
-    inline void SetFontDescriptionVariantNumericOrdinal(FontVariantNumericOrdinal) noexcept;
-
-    inline void SetFontDescriptionVariantNumericSlashedZero(FontVariantNumericSlashedZero) noexcept;
 
     void DisableNativeAppearanceIfNeeded(css::PropertyId, PropertyCascade::Origin) noexcept;
 
@@ -353,6 +329,11 @@ namespace krys::web::style
     void AdjustStyleForInterCharacterRuby() noexcept;
 
     void UpdateFont() noexcept;
+
+    /// @brief Sets the member of the font description that @p member returns to @p value. If that changes it,
+    /// the font is dirty, and @p updates are called on the font cascade.
+    template <typename TMember, typename TValue, typename... TUpdates>
+    void SetFontDescriptionMember(TMember member, TValue value, TUpdates... updates) noexcept;
 
     void UpdateFontForZoomChange() noexcept;
 
