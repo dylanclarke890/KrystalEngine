@@ -98,7 +98,7 @@ namespace krys::web
       // The emphasis marks are suppressed only if there is a ruby annotation box on the same side and it is
       // not empty.
       if (annotation->HasContentfulInlineLine()
-          && isAbove == (annotation->Style().RubyPosition() == RubyPosition::Over))
+          && isAbove == (annotation->Style().RubyPosition() == css::computed::RubyPosition::Over))
       {
         return {};
       }

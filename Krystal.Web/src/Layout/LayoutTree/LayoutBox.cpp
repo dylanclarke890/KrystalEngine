@@ -240,12 +240,12 @@ namespace krys::web::layout
     {
       return false;
     }
-    return _style.Floating() != Float::None;
+    return _style.Floating() != css::computed::Float::None;
   }
 
   bool Box::HasFloatClear() const noexcept
   {
-    return _style.Clear() != Clear::None && (IsBlockLevelBox() || IsLineBreakBox());
+    return _style.Clear() != css::computed::Clear::None && (IsBlockLevelBox() || IsLineBreakBox());
   }
 
   bool Box::IsFloatAvoider() const noexcept

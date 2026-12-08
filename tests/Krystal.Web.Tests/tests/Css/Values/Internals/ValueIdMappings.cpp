@@ -36,7 +36,8 @@ namespace krys::web::css::tests
       CHECK(RoundTrips({css::computed::FlexDirection::Row, css::computed::FlexDirection::RowReverse,
                         css::computed::FlexDirection::Column, css::computed::FlexDirection::ColumnReverse}));
       CHECK(RoundTrips({TextOrientation::Mixed, TextOrientation::Upright, TextOrientation::Sideways}));
-      CHECK(RoundTrips({PointerEvents::Auto, PointerEvents::None, PointerEvents::Stroke}));
+      CHECK(RoundTrips({css::computed::PointerEvents::Auto, css::computed::PointerEvents::None,
+                        css::computed::PointerEvents::Stroke}));
       CHECK(RoundTrips({ScrollAxis::Block, ScrollAxis::Inline, ScrollAxis::X, ScrollAxis::Y}));
       CHECK(
         RoundTrips({CompositeOperation::Replace, CompositeOperation::Add, CompositeOperation::Accumulate}));
@@ -61,8 +62,9 @@ namespace krys::web::css::tests
                         css::computed::CursorType::None}));
       CHECK(RoundTrips({css::computed::Appearance::None, css::computed::Appearance::Auto,
                         css::computed::Appearance::Checkbox, css::computed::Appearance::TextField}));
-      CHECK(RoundTrips({UnicodeBidi::Normal, UnicodeBidi::Embed, UnicodeBidi::Override, UnicodeBidi::Isolate,
-                        UnicodeBidi::Plaintext, UnicodeBidi::IsolateOverride}));
+      CHECK(RoundTrips({css::computed::UnicodeBidi::Normal, css::computed::UnicodeBidi::Embed,
+                        css::computed::UnicodeBidi::Override, css::computed::UnicodeBidi::Isolate,
+                        css::computed::UnicodeBidi::Plaintext, css::computed::UnicodeBidi::IsolateOverride}));
       CHECK(RoundTrips({StyleWritingMode::HorizontalTb, StyleWritingMode::VerticalRl,
                         StyleWritingMode::VerticalLr, StyleWritingMode::SidewaysRl,
                         StyleWritingMode::SidewaysLr}));

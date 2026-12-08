@@ -1145,10 +1145,10 @@ namespace krys::web
     // We can skip matching the style if the selection is plain text.
     if ((selection.Start().DeprecatedNode()->Renderer()
          && selection.Start().DeprecatedNode()->Renderer()->Style().UsedUserModify()
-              == UserModify::ReadWritePlaintextOnly)
+              == css::computed::UserModify::ReadWritePlaintextOnly)
         && (selection.End().DeprecatedNode()->Renderer()
             && selection.End().DeprecatedNode()->Renderer()->Style().UsedUserModify()
-                 == UserModify::ReadWritePlaintextOnly))
+                 == css::computed::UserModify::ReadWritePlaintextOnly))
     {
       _matchStyle = false;
     }

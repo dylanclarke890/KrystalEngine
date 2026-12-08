@@ -103,7 +103,7 @@ namespace krys::web::html
     newStyle->SetDirection(text::TextDirection::LTR);
     // We don't want the shadow DOM to be editable, so we set this block to read-only in case the input itself
     // is editable.
-    newStyle->SetUserModify(UserModify::ReadOnly);
+    newStyle->SetUserModify(css::computed::UserModify::ReadOnly);
 
     // FIXME: Strong password fields' inner block (isStrongPasswordTextField), with autofill.
 
@@ -206,7 +206,7 @@ namespace krys::web::html
                                                                 : css::computed::Display::None);
     // The user agent sheet can't say this (`-webkit-text-security` isn't parsed), so a password field's mask
     // is turned off here.
-    styleStyle.SetTextSecurity(TextSecurity::None);
+    styleStyle.SetTextSecurity(css::computed::TextSecurity::None);
 
     if (auto *inputElement = DynamicDowncast<HTMLInputElement>(controlElement))
     {

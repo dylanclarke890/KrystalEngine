@@ -267,19 +267,20 @@ namespace krys::web::style
     }
 
     // https://drafts.csswg.org/css-ruby-1/#bidi
-    KRYS_NODISCARD UnicodeBidi ForceBidiIsolationForRuby(UnicodeBidi unicodeBidi) noexcept
+    KRYS_NODISCARD css::computed::UnicodeBidi
+      ForceBidiIsolationForRuby(css::computed::UnicodeBidi unicodeBidi) noexcept
     {
       switch (unicodeBidi)
       {
-        case UnicodeBidi::Normal:
-        case UnicodeBidi::Embed:
-        case UnicodeBidi::Isolate:         return UnicodeBidi::Isolate;
-        case UnicodeBidi::Override:
-        case UnicodeBidi::IsolateOverride: return UnicodeBidi::IsolateOverride;
-        case UnicodeBidi::Plaintext:       return UnicodeBidi::Plaintext;
+        case css::computed::UnicodeBidi::Normal:
+        case css::computed::UnicodeBidi::Embed:
+        case css::computed::UnicodeBidi::Isolate:         return css::computed::UnicodeBidi::Isolate;
+        case css::computed::UnicodeBidi::Override:
+        case css::computed::UnicodeBidi::IsolateOverride: return css::computed::UnicodeBidi::IsolateOverride;
+        case css::computed::UnicodeBidi::Plaintext:       return css::computed::UnicodeBidi::Plaintext;
       }
       krys_debug_assert(false);
-      return UnicodeBidi::Isolate;
+      return css::computed::UnicodeBidi::Isolate;
     }
 
     KRYS_NODISCARD bool ShouldTreatAutoZIndexAsZero(const RenderStyle &style) noexcept
@@ -444,7 +445,7 @@ namespace krys::web::style
     // https://drafts.csswg.org/css-position-4/#overlay
     auto *element = _element.get();
     bool inTopLayer = element && element->IsInTopLayer() && !_document->IsPendingTopLayerRemoval(*element);
-    style.SetOverlay(inTopLayer ? Overlay::Auto : Overlay::None);
+    style.SetOverlay(inTopLayer ? css::computed::Overlay::Auto : css::computed::Overlay::None);
 
     AdjustInternal(style);
   }
@@ -466,7 +467,7 @@ namespace krys::web::style
       // Framesets ignore display, position and float properties.
       style.SetPosition(css::computed::PositionType::Static);
       style.SetEffectiveDisplay(css::computed::Display::Block);
-      style.SetFloating(Float::None);
+      style.SetFloating(css::computed::Float::None);
     }
 
     auto documentElement = _document->DocumentElement();
@@ -490,7 +491,7 @@ namespace krys::web::style
         if (IsHTMLElement(element, TagName::rt))
         {
           style.SetPosition(css::computed::PositionType::Static);
-          style.SetFloating(Float::None);
+          style.SetFloating(css::computed::Float::None);
         }
 
         if (IsHTMLElement(element, TagName::legend))
@@ -588,7 +589,7 @@ namespace krys::web::style
       // "A parent with a grid or flex display value blockifies the box’s display type."
       if (_parentBoxStyle.IsDisplayFlexibleOrGridFormattingContextBox())
       {
-        style.SetFloating(Float::None);
+        style.SetFloating(css::computed::Float::None);
         style.SetEffectiveDisplay(EquivalentBlockDisplay(style));
       }
 
@@ -663,8 +664,8 @@ namespace krys::web::style
           input && input->IsPasswordField())
       {
         style.SetTextSecurity(style.InputSecurity() == css::computed::InputSecurity::Auto
-                                ? TextSecurity::Disc
-                                : TextSecurity::None);
+                                ? css::computed::TextSecurity::Disc
+                                : css::computed::TextSecurity::None);
       }
 
       // Disallow -internal-user-modify on ::pseudo elements, except if that pseudo-element targets a slot,
@@ -672,7 +673,7 @@ namespace krys::web::style
       if (element->IsInUserAgentShadowTree() && element->UserAgentPart() != null
           && !Is<HTMLSlotElement>(*element))
       {
-        style.SetUserModify(UserModify::ReadOnly);
+        style.SetUserModify(css::computed::UserModify::ReadOnly);
       }
 
       if (IsHTMLElement(element, TagName::marquee))

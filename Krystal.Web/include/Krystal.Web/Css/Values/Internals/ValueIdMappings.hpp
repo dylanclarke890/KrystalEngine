@@ -50,9 +50,12 @@
 #include "Krystal.Web/Css/Break/Computed/BreakBetween.hpp"
 #include "Krystal.Web/Css/Break/Computed/BreakInside.hpp"
 #include "Krystal.Web/Css/ColorAdjust/Computed/PrintColorAdjust.hpp"
+#include "Krystal.Web/Css/Compositing/Computed/Isolation.hpp"
 #include "Krystal.Web/Css/Contain/Computed/Contain.hpp"
 #include "Krystal.Web/Css/Contain/Computed/ContainerType.hpp"
 #include "Krystal.Web/Css/Contain/Computed/ContentVisibility.hpp"
+#include "Krystal.Web/Css/CSS2/Computed/Clear.hpp"
+#include "Krystal.Web/Css/CSS2/Computed/Float.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Display/Computed/Display.hpp"
 #include "Krystal.Web/Css/Display/Computed/Visibility.hpp"
@@ -75,10 +78,14 @@
 #include "Krystal.Web/Css/Overflow/Computed/OverflowContinue.hpp"
 #include "Krystal.Web/Css/Overflow/Computed/ScrollBehavior.hpp"
 #include "Krystal.Web/Css/Overflow/Computed/TextOverflow.hpp"
+#include "Krystal.Web/Css/Position/Computed/Overlay.hpp"
 #include "Krystal.Web/Css/Position/Computed/PositionType.hpp"
 #include "Krystal.Web/Css/Rhythm/Computed/BlockStepAlign.hpp"
 #include "Krystal.Web/Css/Rhythm/Computed/BlockStepInsert.hpp"
 #include "Krystal.Web/Css/Rhythm/Computed/BlockStepRound.hpp"
+#include "Krystal.Web/Css/Ruby/Computed/RubyAlign.hpp"
+#include "Krystal.Web/Css/Ruby/Computed/RubyOverhang.hpp"
+#include "Krystal.Web/Css/Ruby/Computed/RubyPosition.hpp"
 #include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarWidth.hpp"
 #include "Krystal.Web/Css/ScrollSnap/Computed/ScrollSnapAxis.hpp"
 #include "Krystal.Web/Css/ScrollSnap/Computed/ScrollSnapAxisAlignType.hpp"
@@ -86,6 +93,7 @@
 #include "Krystal.Web/Css/ScrollSnap/Computed/ScrollSnapStrictness.hpp"
 #include "Krystal.Web/Css/Sizing/Computed/BoxSizing.hpp"
 #include "Krystal.Web/Css/SVG/Computed/ColorInterpolation.hpp"
+#include "Krystal.Web/Css/SVG/Computed/PointerEvents.hpp"
 #include "Krystal.Web/Css/SVG/Computed/ShapeRendering.hpp"
 #include "Krystal.Web/Css/SVG/Computed/TextAnchor.hpp"
 #include "Krystal.Web/Css/SVG/Computed/VectorEffect.hpp"
@@ -101,6 +109,7 @@
 #include "Krystal.Web/Css/Text/Computed/TextAlignLast.hpp"
 #include "Krystal.Web/Css/Text/Computed/TextGroupAlign.hpp"
 #include "Krystal.Web/Css/Text/Computed/TextJustify.hpp"
+#include "Krystal.Web/Css/Text/Computed/TextSecurity.hpp"
 #include "Krystal.Web/Css/Text/Computed/TextTransform.hpp"
 #include "Krystal.Web/Css/Text/Computed/TextWrapMode.hpp"
 #include "Krystal.Web/Css/Text/Computed/TextWrapStyle.hpp"
@@ -121,9 +130,13 @@
 #include "Krystal.Web/Css/UI/Computed/InputSecurity.hpp"
 #include "Krystal.Web/Css/UI/Computed/OutlineStyle.hpp"
 #include "Krystal.Web/Css/UI/Computed/Resize.hpp"
+#include "Krystal.Web/Css/UI/Computed/UserDrag.hpp"
+#include "Krystal.Web/Css/UI/Computed/UserModify.hpp"
 #include "Krystal.Web/Css/UI/Computed/UserSelect.hpp"
 #include "Krystal.Web/Css/Values/Internals/KeywordMappings.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
+#include "Krystal.Web/Css/WritingModes/Computed/TextCombine.hpp"
+#include "Krystal.Web/Css/WritingModes/Computed/UnicodeBidi.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSizeAdjust.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
@@ -131,7 +144,6 @@
 #include "Krystal.Web/Style/Values/Types.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 #include "Krystal.Web/Text/TextSpacing.hpp"
-#include "Krystal.Web/Text/UnicodeBidi.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
 // FIXME: The mapping of `style::PositionTryOrder` is added with its type.
@@ -179,19 +191,6 @@ namespace krys::web
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
 
-#define KRYS_MAPPING_TYPE Clear
-#define KRYS_MAPPING_FOR_EACH(CASE)                                                                          \
-  CASE(None) CASE(Left) CASE(Right) CASE(InlineStart) CASE(InlineEnd) CASE(Both)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE Float
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(None) CASE(Left) CASE(Right) CASE(InlineStart) CASE(InlineEnd)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
 #define KRYS_MAPPING_TYPE OverscrollBehavior
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(Contain) CASE(None) CASE(Auto)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
@@ -200,56 +199,6 @@ namespace krys::web
 
 #define KRYS_MAPPING_TYPE OverflowAnchor
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(None) CASE(Auto)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE TextSecurity
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(None) CASE(Disc)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(UnicodeBidi e) noexcept
-  {
-    switch (e)
-    {
-      case UnicodeBidi::Normal:          return css::ValueId::Normal;
-      case UnicodeBidi::Embed:           return css::ValueId::Embed;
-      case UnicodeBidi::Override:        return css::ValueId::BidiOverride;
-      case UnicodeBidi::Isolate:         return css::ValueId::Isolate;
-      case UnicodeBidi::IsolateOverride: return css::ValueId::IsolateOverride;
-      case UnicodeBidi::Plaintext:       return css::ValueId::Plaintext;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
-  template <>
-  KRYS_NODISCARD constexpr UnicodeBidi FromValueId(css::ValueId valueID) noexcept
-  {
-    switch (valueID)
-    {
-      case css::ValueId::Normal:          return UnicodeBidi::Normal;
-      case css::ValueId::Embed:           return UnicodeBidi::Embed;
-      case css::ValueId::BidiOverride:    return UnicodeBidi::Override;
-      case css::ValueId::Isolate:         return UnicodeBidi::Isolate;
-      case css::ValueId::IsolateOverride: return UnicodeBidi::IsolateOverride;
-      case css::ValueId::Plaintext:       return UnicodeBidi::Plaintext;
-      default:                            break;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return UnicodeBidi::Normal;
-  }
-
-#define KRYS_MAPPING_TYPE UserDrag
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Auto) CASE(None) CASE(Element)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE UserModify
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(ReadOnly) CASE(ReadWrite) CASE(ReadWritePlaintextOnly)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
@@ -316,68 +265,6 @@ namespace krys::web
     return StyleWritingMode::HorizontalTb;
   }
 
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(TextCombine e) noexcept
-  {
-    switch (e)
-    {
-      case TextCombine::None: return css::ValueId::None;
-      case TextCombine::All:  return css::ValueId::All;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
-  template <>
-  KRYS_NODISCARD constexpr TextCombine FromValueId(css::ValueId valueID) noexcept
-  {
-    switch (valueID)
-    {
-      case css::ValueId::None: return TextCombine::None;
-      case css::ValueId::All:  return TextCombine::All;
-      default:                 break;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return TextCombine::None;
-  }
-
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(RubyPosition e) noexcept
-  {
-    switch (e)
-    {
-      case RubyPosition::Over:           return css::ValueId::Over;
-      case RubyPosition::Under:          return css::ValueId::Under;
-      case RubyPosition::InterCharacter: return css::ValueId::InterCharacter;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
-  template <>
-  KRYS_NODISCARD constexpr RubyPosition FromValueId(css::ValueId valueID) noexcept
-  {
-    switch (valueID)
-    {
-      case css::ValueId::Over:           return RubyPosition::Over;
-      case css::ValueId::Under:          return RubyPosition::Under;
-      case css::ValueId::InterCharacter: return RubyPosition::InterCharacter;
-      default:                           break;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return RubyPosition::Over;
-  }
-
-#define KRYS_MAPPING_TYPE RubyAlign
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Start) CASE(Center) CASE(SpaceBetween) CASE(SpaceAround)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE RubyOverhang
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Auto) CASE(None)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
 #define KRYS_MAPPING_TYPE TextEmphasisFill
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(Filled) CASE(Open)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
@@ -416,18 +303,6 @@ namespace krys::web
 
 #define KRYS_MAPPING_TYPE TextOrientation
 #define KRYS_MAPPING_FOR_EACH(CASE) CASE(Sideways) CASE(Mixed) CASE(Upright)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE PointerEvents
-#define KRYS_MAPPING_FOR_EACH(CASE)                                                                          \
-  CASE(None)                                                                                                 \
-  CASE(Stroke)                                                                                               \
-  CASE(Fill)                                                                                                 \
-  CASE(Painted)                                                                                              \
-  CASE(Visible)                                                                                              \
-  CASE(VisibleStroke) CASE(VisibleFill) CASE(VisiblePainted) CASE(BoundingBox) CASE(Auto) CASE(All)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH
@@ -479,18 +354,6 @@ namespace krys::web
   CASE(SoftLight)                                                                                            \
   CASE(Difference)                                                                                           \
   CASE(Exclusion) CASE(Hue) CASE(Saturation) CASE(Color) CASE(Luminosity) CASE(PlusDarker) CASE(PlusLighter)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE Isolation
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Auto) CASE(Isolate)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-
-#define KRYS_MAPPING_TYPE Overlay
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(None) CASE(Auto)
   KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
 #undef KRYS_MAPPING_TYPE
 #undef KRYS_MAPPING_FOR_EACH

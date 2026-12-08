@@ -468,7 +468,7 @@ namespace krys::web
 
     auto oldTransform =
       oldStyle ? oldStyle->TextTransform() : css::computed::TextTransform {css::keywords::None {}};
-    auto oldSecurity = oldStyle ? oldStyle->TextSecurity() : TextSecurity::None;
+    auto oldSecurity = oldStyle ? oldStyle->TextSecurity() : css::computed::TextSecurity::None;
     if (needsResetText || oldTransform != newStyle.TextTransform() || oldSecurity != newStyle.TextSecurity())
     {
       RenderText::SetText(OriginalText(), true);
@@ -578,7 +578,7 @@ namespace krys::web
 
     // At rendering time, if certain fonts are used, these characters get swapped out with higher-quality PUA
     // characters. See RenderBlock::updateSecurityDiscCharacters().
-    if (style.TextSecurity() == TextSecurity::Disc)
+    if (style.TextSecurity() == css::computed::TextSecurity::Disc)
     {
       SecureText(text::Bullet);
     }
@@ -684,7 +684,7 @@ namespace krys::web
 
   utf8_string RenderText::TextWithoutConvertingBackslashToYenSymbol() const noexcept
   {
-    if (!_useBackslashAsYenSymbol || Style().TextSecurity() != TextSecurity::None)
+    if (!_useBackslashAsYenSymbol || Style().TextSecurity() != css::computed::TextSecurity::None)
     {
       return _text;
     }

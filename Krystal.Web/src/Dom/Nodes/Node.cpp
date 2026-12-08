@@ -651,9 +651,9 @@ namespace krys::web
 
       switch (style.UsedUserModify())
       {
-        case UserModify::ReadOnly:               return Node::Editability::ReadOnly;
-        case UserModify::ReadWrite:              return Node::Editability::CanEditRichly;
-        case UserModify::ReadWritePlaintextOnly: return Node::Editability::CanEditPlainText;
+        case css::computed::UserModify::ReadOnly:               return Node::Editability::ReadOnly;
+        case css::computed::UserModify::ReadWrite:              return Node::Editability::CanEditRichly;
+        case css::computed::UserModify::ReadWritePlaintextOnly: return Node::Editability::CanEditPlainText;
       }
       krys_unreachable();
     }
@@ -753,7 +753,8 @@ namespace krys::web
       const RenderStyle &style = renderer->Style();
 
       // A selection can start in `user-select: none` content, but on a draggable element, dragging wins.
-      if (style.UserDrag() == UserDrag::Element && style.UsedUserSelect() == css::computed::UserSelect::None)
+      if (style.UserDrag() == css::computed::UserDrag::Element
+          && style.UsedUserSelect() == css::computed::UserSelect::None)
       {
         return false;
       }

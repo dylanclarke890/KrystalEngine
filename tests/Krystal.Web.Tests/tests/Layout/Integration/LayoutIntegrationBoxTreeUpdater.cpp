@@ -161,7 +161,7 @@ namespace krys::web::tests
       auto &wbr = BoxTreeBoxOf(fixture, u8"wbr");
       CHECK(wbr.IsLineBreakBox());
       CHECK(wbr.IsWordBreakOpportunity());
-      CHECK(wbr.Style().Clear() == Clear::None);
+      CHECK(wbr.Style().Clear() == css::computed::Clear::None);
       CHECK_FALSE(wbr.HasFloatClear());
 
       auto &inlineBlock = BoxTreeBoxOf(fixture, u8"ib");

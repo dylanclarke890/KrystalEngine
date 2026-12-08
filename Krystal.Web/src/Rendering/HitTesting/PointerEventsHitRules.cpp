@@ -24,50 +24,50 @@ namespace krys::web
 {
   PointerEventsHitRules::PointerEventsHitRules(HitTestingTargetType hitTestingTargetType,
                                                const HitTestRequest &request,
-                                               PointerEvents pointerEvents) noexcept
+                                               css::computed::PointerEvents pointerEvents) noexcept
   {
     if (request.SVGClipContent())
     {
-      pointerEvents = PointerEvents::Fill;
+      pointerEvents = css::computed::PointerEvents::Fill;
     }
 
     if (hitTestingTargetType == HitTestingTargetType::SVGPath)
     {
       switch (pointerEvents)
       {
-        case PointerEvents::VisiblePainted:
-        case PointerEvents::Auto: // "auto" is like "visiblePainted" when in SVG content
+        case css::computed::PointerEvents::VisiblePainted:
+        case css::computed::PointerEvents::Auto: // "auto" is like "visiblePainted" when in SVG content
           RequireFill = true;
           RequireStroke = true;
           [[fallthrough]];
-        case PointerEvents::Visible:
+        case css::computed::PointerEvents::Visible:
           RequireVisible = true;
           CanHitFill = true;
           CanHitStroke = true;
           break;
-        case PointerEvents::VisibleFill:
+        case css::computed::PointerEvents::VisibleFill:
           RequireVisible = true;
           CanHitFill = true;
           break;
-        case PointerEvents::VisibleStroke:
+        case css::computed::PointerEvents::VisibleStroke:
           RequireVisible = true;
           CanHitStroke = true;
           break;
-        case PointerEvents::Painted:
+        case css::computed::PointerEvents::Painted:
           RequireFill = true;
           RequireStroke = true;
           [[fallthrough]];
-        case PointerEvents::All:
+        case css::computed::PointerEvents::All:
           CanHitFill = true;
           CanHitStroke = true;
           break;
-        case PointerEvents::Fill:   CanHitFill = true; break;
-        case PointerEvents::Stroke: CanHitStroke = true; break;
-        case PointerEvents::BoundingBox:
+        case css::computed::PointerEvents::Fill:   CanHitFill = true; break;
+        case css::computed::PointerEvents::Stroke: CanHitStroke = true; break;
+        case css::computed::PointerEvents::BoundingBox:
           CanHitFill = true;
           CanHitBoundingBox = true;
           break;
-        case PointerEvents::None:
+        case css::computed::PointerEvents::None:
           // nothing to do here, defaults are all false.
           break;
       }
@@ -76,38 +76,38 @@ namespace krys::web
     {
       switch (pointerEvents)
       {
-        case PointerEvents::VisiblePainted:
-        case PointerEvents::Auto: // "auto" is like "visiblePainted" when in SVG content
+        case css::computed::PointerEvents::VisiblePainted:
+        case css::computed::PointerEvents::Auto: // "auto" is like "visiblePainted" when in SVG content
           RequireVisible = true;
           RequireFill = true;
           RequireStroke = true;
           CanHitFill = true;
           CanHitStroke = true;
           break;
-        case PointerEvents::VisibleFill:
-        case PointerEvents::VisibleStroke:
-        case PointerEvents::Visible:
+        case css::computed::PointerEvents::VisibleFill:
+        case css::computed::PointerEvents::VisibleStroke:
+        case css::computed::PointerEvents::Visible:
           RequireVisible = true;
           CanHitFill = true;
           CanHitStroke = true;
           break;
-        case PointerEvents::Painted:
+        case css::computed::PointerEvents::Painted:
           RequireFill = true;
           RequireStroke = true;
           CanHitFill = true;
           CanHitStroke = true;
           break;
-        case PointerEvents::Fill:
-        case PointerEvents::Stroke:
-        case PointerEvents::All:
+        case css::computed::PointerEvents::Fill:
+        case css::computed::PointerEvents::Stroke:
+        case css::computed::PointerEvents::All:
           CanHitFill = true;
           CanHitStroke = true;
           break;
-        case PointerEvents::BoundingBox:
+        case css::computed::PointerEvents::BoundingBox:
           CanHitFill = true;
           CanHitBoundingBox = true;
           break;
-        case PointerEvents::None:
+        case css::computed::PointerEvents::None:
           // nothing to do here, defaults are all false.
           break;
       }

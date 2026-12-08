@@ -411,7 +411,7 @@ namespace krys::web
     }
 
     auto value = UserSelect();
-    if (UserModify() != UserModify::ReadOnly && UserDrag() != UserDrag::Element)
+    if (UserModify() != css::computed::UserModify::ReadOnly && UserDrag() != css::computed::UserDrag::Element)
     {
       return value == css::computed::UserSelect::None ? css::computed::UserSelect::Text : value;
     }
@@ -565,13 +565,15 @@ namespace krys::web
     auto writingMode = renderer.ContainingBlock()->Style().GetWritingMode();
     switch (computedClear)
     {
-      case Clear::None:  return UsedClear::None;
-      case Clear::Both:  return UsedClear::Both;
-      case Clear::Left:  return writingMode.IsLogicalLeftLineLeft() ? UsedClear::Left : UsedClear::Right;
-      case Clear::Right: return writingMode.IsLogicalLeftLineLeft() ? UsedClear::Right : UsedClear::Left;
-      case Clear::InlineStart:
+      case css::computed::Clear::None: return UsedClear::None;
+      case css::computed::Clear::Both: return UsedClear::Both;
+      case css::computed::Clear::Left:
+        return writingMode.IsLogicalLeftLineLeft() ? UsedClear::Left : UsedClear::Right;
+      case css::computed::Clear::Right:
+        return writingMode.IsLogicalLeftLineLeft() ? UsedClear::Right : UsedClear::Left;
+      case css::computed::Clear::InlineStart:
         return writingMode.IsLogicalLeftInlineStart() ? UsedClear::Left : UsedClear::Right;
-      case Clear::InlineEnd:
+      case css::computed::Clear::InlineEnd:
         return writingMode.IsLogicalLeftInlineStart() ? UsedClear::Right : UsedClear::Left;
     }
 
@@ -584,12 +586,14 @@ namespace krys::web
     auto writingMode = renderer.ContainingBlock()->Style().GetWritingMode();
     switch (computedFloat)
     {
-      case Float::None:  return UsedFloat::None;
-      case Float::Left:  return writingMode.IsLogicalLeftLineLeft() ? UsedFloat::Left : UsedFloat::Right;
-      case Float::Right: return writingMode.IsLogicalLeftLineLeft() ? UsedFloat::Right : UsedFloat::Left;
-      case Float::InlineStart:
+      case css::computed::Float::None: return UsedFloat::None;
+      case css::computed::Float::Left:
+        return writingMode.IsLogicalLeftLineLeft() ? UsedFloat::Left : UsedFloat::Right;
+      case css::computed::Float::Right:
+        return writingMode.IsLogicalLeftLineLeft() ? UsedFloat::Right : UsedFloat::Left;
+      case css::computed::Float::InlineStart:
         return writingMode.IsLogicalLeftInlineStart() ? UsedFloat::Left : UsedFloat::Right;
-      case Float::InlineEnd:
+      case css::computed::Float::InlineEnd:
         return writingMode.IsLogicalLeftInlineStart() ? UsedFloat::Right : UsedFloat::Left;
     }
 

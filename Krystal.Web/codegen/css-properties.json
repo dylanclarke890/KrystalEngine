@@ -1625,7 +1625,7 @@
         "top-priority-reason": "This is a top priority property to ensure that its value can be checked when determining a smart default font size', (<https://trac.webkit.org/browser/trunk/Source/WebCore/ChangeLog?rev=172861>).",
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::RubyPosition",
+        "render-style-type": "css::computed::RubyPosition",
         "parser-grammar": "<<values>>",
         "parser-grammar-comment": "Current spec grammar is '[ alternate || [ over | under ] ] | inter-character'"
       },
@@ -4084,7 +4084,7 @@
         "render-style-storage-path": ["_nonInheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::Clear",
+        "render-style-type": "css::computed::Clear",
         "parser-grammar": "<<values>>"
       },
       "specification": {
@@ -4784,7 +4784,7 @@
         "render-style-storage-path": ["_nonInheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::Float",
+        "render-style-type": "css::computed::Float",
         "parser-grammar": "<<values>>"
       },
       "specification": {
@@ -7396,7 +7396,7 @@
         "render-style-storage-path": ["_inheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::PointerEvents",
+        "render-style-type": "css::computed::PointerEvents",
         "parser-grammar": "<<values>>"
       },
       "specification": {
@@ -7526,7 +7526,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::RubyAlign",
+        "render-style-type": "css::computed::RubyAlign",
         "parser-grammar": "<<values>>"
       },
       "specification": {
@@ -7544,7 +7544,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::RubyOverhang",
+        "render-style-type": "css::computed::RubyOverhang",
         "parser-grammar": "<<values>>"
       },
       "specification": {
@@ -8382,7 +8382,7 @@
         "render-style-storage-path": ["_nonInheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::UnicodeBidi",
+        "render-style-type": "css::computed::UnicodeBidi",
         "parser-grammar": "<<values>>"
       },
       "specification": {
@@ -8941,11 +8941,11 @@
       "initial": "none",
       "values": ["none", "auto"],
       "codegen-properties": {
-        "animation-wrapper": "NonNormalizedDiscreteWrapper<Overlay>",
+        "animation-wrapper": "NonNormalizedDiscreteWrapper<css::computed::Overlay>",
         "animation-wrapper-requires-non-normalized-discrete-interpolation": true,
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::Overlay",
+        "render-style-type": "css::computed::Overlay",
         "parser-grammar": "<<values>>"
       },
       "specification": {
@@ -9279,7 +9279,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::Isolation",
+        "render-style-type": "css::computed::Isolation",
         "parser-grammar": "<<values>>"
       },
       "specification": {
@@ -10271,7 +10271,7 @@
         "render-style-name-for-methods": "TextCombine",
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::TextCombine",
+        "render-style-type": "css::computed::TextCombine",
         "parser-grammar": "<<values>>"
       },
       "specification": {
@@ -10547,7 +10547,7 @@
         "internal-only": true,
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::TextSecurity",
+        "render-style-type": "css::computed::TextSecurity",
         "parser-grammar": "<<values>>"
       },
       "status": "non-standard"
@@ -10779,7 +10779,7 @@
         "internal-only": true,
         "render-style-storage-path": ["_nonInheritedData", "MiscData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::UserDrag",
+        "render-style-type": "css::computed::UserDrag",
         "parser-grammar": "<<values>>"
       },
       "status": "non-standard"
@@ -10793,7 +10793,7 @@
         "internal-only": true,
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "web::UserModify",
+        "render-style-type": "css::computed::UserModify",
         "parser-grammar": "<<values>>"
       },
       "status": "non-standard"

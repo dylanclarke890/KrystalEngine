@@ -54,7 +54,8 @@ namespace krys::web::style
     }
 
     // This overrides any -internal-user-modify inherited from the parent iframe.
-    documentStyle.SetUserModify(document.InDesignMode() ? UserModify::ReadWrite : UserModify::ReadOnly);
+    documentStyle.SetUserModify(document.InDesignMode() ? css::computed::UserModify::ReadWrite
+                                                        : css::computed::UserModify::ReadOnly);
 
     Adjuster::AdjustEventListenerRegionTypesForRootStyle(documentStyle, document);
 

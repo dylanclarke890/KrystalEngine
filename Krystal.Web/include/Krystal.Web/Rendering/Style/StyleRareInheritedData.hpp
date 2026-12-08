@@ -138,7 +138,7 @@ namespace krys::web
     css::computed::TouchAction UsedTouchAction;
 
     unsigned TextSecurity : 2;
-    unsigned UserModify : 2 {static_cast<unsigned>(web::UserModify::ReadOnly)};
+    unsigned UserModify : 2 {static_cast<unsigned>(css::computed::UserModify::ReadOnly)};
     unsigned WordBreak : 3;
     unsigned OverflowWrap : 2;
     unsigned LineBreak : 3 {static_cast<unsigned>(css::computed::LineBreak::Auto)};

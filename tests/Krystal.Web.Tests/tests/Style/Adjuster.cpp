@@ -103,7 +103,7 @@ namespace krys::web::style::tests
       auto flex = Adjusted(u8"display: flex");
       auto child = Adjusted(u8"display: inline; float: left", &div, flex.get());
       CHECK(child->Display() == css::computed::Display::Block);
-      CHECK(child->Floating() == Float::None);
+      CHECK(child->Floating() == css::computed::Float::None);
 
       // The parent box style is the one that blockifies, not the parent style.
       auto block = Adjusted(u8"display: block");
@@ -134,13 +134,13 @@ namespace krys::web::style::tests
             == css::computed::Display::Block);
 
       // Ruby boxes are isolated.
-      CHECK(ruby->UnicodeBidi() == UnicodeBidi::Isolate);
+      CHECK(ruby->UnicodeBidi() == css::computed::UnicodeBidi::Isolate);
       CHECK(Adjusted(u8"display: ruby; unicode-bidi: bidi-override", &ById(u8"ruby"))->UnicodeBidi()
-            == UnicodeBidi::IsolateOverride);
+            == css::computed::UnicodeBidi::IsolateOverride);
 
       // Ruby text doesn't float or position.
       auto rt = Adjusted(u8"float: left; position: relative", &ById(u8"rt"));
-      CHECK(rt->Floating() == Float::None);
+      CHECK(rt->Floating() == css::computed::Float::None);
       CHECK(rt->Position() == css::computed::PositionType::Static);
     }
 
@@ -322,8 +322,8 @@ namespace krys::web::style::tests
 
     SECTION("Password fields")
     {
-      CHECK(Adjusted(u8"", &ById(u8"password"))->TextSecurity() == TextSecurity::Disc);
-      CHECK(Adjusted(u8"", &div)->TextSecurity() == TextSecurity::None);
+      CHECK(Adjusted(u8"", &ById(u8"password"))->TextSecurity() == css::computed::TextSecurity::Disc);
+      CHECK(Adjusted(u8"", &div)->TextSecurity() == css::computed::TextSecurity::None);
     }
 
     SECTION("Marquees")

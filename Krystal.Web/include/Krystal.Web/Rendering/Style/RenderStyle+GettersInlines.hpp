@@ -178,14 +178,14 @@ namespace krys::web
 
   // MARK: Derived used values
 
-  inline UserModify RenderStyle::UsedUserModify() const noexcept
+  inline css::computed::UserModify RenderStyle::UsedUserModify() const noexcept
   {
-    return EffectiveInert() ? UserModify::ReadOnly : UserModify();
+    return EffectiveInert() ? css::computed::UserModify::ReadOnly : UserModify();
   }
 
-  inline PointerEvents RenderStyle::UsedPointerEvents() const noexcept
+  inline css::computed::PointerEvents RenderStyle::UsedPointerEvents() const noexcept
   {
-    return EffectiveInert() ? PointerEvents::None : PointerEvents();
+    return EffectiveInert() ? css::computed::PointerEvents::None : PointerEvents();
   }
 
   inline css::computed::TransformStyle3D RenderStyle::UsedTransformStyle3D() const noexcept
@@ -372,7 +372,7 @@ namespace krys::web
 
   inline bool RenderStyle::IsInterCharacterRubyPosition() const noexcept
   {
-    return RubyPosition() == RubyPosition::InterCharacter;
+    return RubyPosition() == css::computed::RubyPosition::InterCharacter;
   }
 
   KRYS_NODISCARD inline bool GeneratesBox(const RenderStyle &style) noexcept
@@ -508,7 +508,7 @@ namespace krys::web
 
   inline bool RenderStyle::HasIsolation() const noexcept
   {
-    return Isolation() != Isolation::Auto;
+    return Isolation() != css::computed::Isolation::Auto;
   }
 
   inline bool RenderStyle::HasMarkers() const noexcept
@@ -594,7 +594,7 @@ namespace krys::web
 
   inline bool RenderStyle::HasTextCombine() const noexcept
   {
-    return TextCombine() != TextCombine::None;
+    return TextCombine() != css::computed::TextCombine::None;
   }
 
   inline bool RenderStyle::HasTextShadow() const noexcept
@@ -754,7 +754,7 @@ namespace krys::web
 
   inline bool RenderStyle::IsFloating() const noexcept
   {
-    return Floating() != Float::None;
+    return Floating() != css::computed::Float::None;
   }
 
   constexpr bool RenderStyle::IsOriginalDisplayBlockType() const noexcept

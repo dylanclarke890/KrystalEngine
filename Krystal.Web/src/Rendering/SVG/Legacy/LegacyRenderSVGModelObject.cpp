@@ -231,7 +231,7 @@ namespace krys::web
 
   bool LegacyRenderSVGModelObject::CheckIntersection(RenderElement *renderer, const RectF &rect) noexcept
   {
-    if (!renderer || renderer->Style().UsedPointerEvents() == PointerEvents::None)
+    if (!renderer || renderer->Style().UsedPointerEvents() == css::computed::PointerEvents::None)
     {
       return false;
     }
@@ -251,7 +251,7 @@ namespace krys::web
 
   bool LegacyRenderSVGModelObject::CheckEnclosure(RenderElement *renderer, const RectF &rect) noexcept
   {
-    if (!renderer || renderer->Style().UsedPointerEvents() == PointerEvents::None)
+    if (!renderer || renderer->Style().UsedPointerEvents() == css::computed::PointerEvents::None)
     {
       return false;
     }

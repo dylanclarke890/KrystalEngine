@@ -31,6 +31,7 @@
 #include "Krystal.Core/Memory/CheckedPtr.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/CSS2/Computed/Clear.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Rendering/Shapes/LayoutShape.hpp"
@@ -190,7 +191,7 @@ namespace krys::web::layout
     KRYS_NODISCARD Maybe<LayoutUnit> HighestPositionOnBlockAxis() const noexcept;
 
     KRYS_NODISCARD Maybe<LayoutUnit>
-      LowestPositionOnBlockAxis(web::Clear type = web::Clear::Both) const noexcept;
+      LowestPositionOnBlockAxis(css::computed::Clear type = css::computed::Clear::Both) const noexcept;
 
     void ShrinkToFit() noexcept;
   };

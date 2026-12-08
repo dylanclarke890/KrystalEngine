@@ -707,7 +707,7 @@ namespace krys::web::style
     {
       return false;
     }
-    if (style.Floating() != Float::None)
+    if (style.Floating() != css::computed::Float::None)
     {
       return false;
     }

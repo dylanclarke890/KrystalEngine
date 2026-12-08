@@ -30,6 +30,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Position/Computed/Overlay.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
@@ -93,7 +94,8 @@ namespace krys::web::css::lerp
     return from == css::computed::ContentVisibility::Hidden ? to : from;
   }
 
-  KRYS_NODISCARD inline Overlay BlendFunc(Overlay from, Overlay to, const Context &context) noexcept
+  KRYS_NODISCARD inline css::computed::Overlay
+    BlendFunc(css::computed::Overlay from, css::computed::Overlay to, const Context &context) noexcept
   {
     // https://drafts.csswg.org/css-position-4/#overlay
     // auto is interpolated as a discrete step where values of p such that 0 < p < 1 map to auto and other
@@ -110,7 +112,7 @@ namespace krys::web::css::lerp
     {
       return to;
     }
-    return Overlay::Auto;
+    return css::computed::Overlay::Auto;
   }
 
   KRYS_NODISCARD inline css::computed::Visibility

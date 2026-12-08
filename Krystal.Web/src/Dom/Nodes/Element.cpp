@@ -586,7 +586,7 @@ namespace krys::web
   {
     // Elements in the top layer are rendered there while their overlay is auto.
     // https://drafts.csswg.org/css-position-4/#rendered-in-the-top-layer
-    return (element && element->IsInTopLayer() && style.Overlay() == Overlay::Auto)
+    return (element && element->IsInTopLayer() && style.Overlay() == css::computed::Overlay::Auto)
            || style.GetPseudoElementType() == PseudoElementType::Backdrop;
   }
 

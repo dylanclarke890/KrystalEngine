@@ -331,10 +331,12 @@ namespace krys::web::layout
       // The vertical position candidate needs to clear the existing floats in this context.
       switch (ClearInBlockFormattingContext(layoutBox))
       {
-        case web::Clear::Left:  return GetPlacedFloats().LowestPositionOnBlockAxis(web::Clear::InlineStart);
-        case web::Clear::Right: return GetPlacedFloats().LowestPositionOnBlockAxis(web::Clear::InlineEnd);
-        case web::Clear::Both:  return GetPlacedFloats().LowestPositionOnBlockAxis();
-        default:                krys_debug_assert(false);
+        case css::computed::Clear::Left:
+          return GetPlacedFloats().LowestPositionOnBlockAxis(css::computed::Clear::InlineStart);
+        case css::computed::Clear::Right:
+          return GetPlacedFloats().LowestPositionOnBlockAxis(css::computed::Clear::InlineEnd);
+        case css::computed::Clear::Both: return GetPlacedFloats().LowestPositionOnBlockAxis();
+        default:                         krys_debug_assert(false);
       }
       return null;
     };
@@ -463,15 +465,17 @@ namespace krys::web::layout
     };
 
     auto clear = ClearInBlockFormattingContext(layoutBox);
-    if (clear == web::Clear::Left)
+    if (clear == css::computed::Clear::Left)
     {
-      return lowestPositionOnBlockAxis(GetPlacedFloats().LowestPositionOnBlockAxis(web::Clear::InlineStart));
+      return lowestPositionOnBlockAxis(
+        GetPlacedFloats().LowestPositionOnBlockAxis(css::computed::Clear::InlineStart));
     }
-    if (clear == web::Clear::Right)
+    if (clear == css::computed::Clear::Right)
     {
-      return lowestPositionOnBlockAxis(GetPlacedFloats().LowestPositionOnBlockAxis(web::Clear::InlineEnd));
+      return lowestPositionOnBlockAxis(
+        GetPlacedFloats().LowestPositionOnBlockAxis(css::computed::Clear::InlineEnd));
     }
-    if (clear == web::Clear::Both)
+    if (clear == css::computed::Clear::Both)
     {
       return lowestPositionOnBlockAxis(GetPlacedFloats().LowestPositionOnBlockAxis());
     }
@@ -811,9 +815,9 @@ namespace krys::web::layout
     // inline direction.
     auto floatingBoxIsInLeftToRightDirection = Root().GetWritingMode().IsBidiLTR();
     auto floatingValue = floatBox.Style().Floating();
-    return floatingValue == Float::InlineStart
-           || (floatingBoxIsInLeftToRightDirection && floatingValue == Float::Left)
-           || (!floatingBoxIsInLeftToRightDirection && floatingValue == Float::Right);
+    return floatingValue == css::computed::Float::InlineStart
+           || (floatingBoxIsInLeftToRightDirection && floatingValue == css::computed::Float::Left)
+           || (!floatingBoxIsInLeftToRightDirection && floatingValue == css::computed::Float::Right);
   }
 
   bool FloatingContext::IsFloatingCandidateStartPositionedInBlockFormattingContext(
@@ -834,45 +838,47 @@ namespace krys::web::layout
     }
 
     auto floatingValue = floatBox.Style().Floating();
-    if (floatingValue == Float::InlineStart)
+    if (floatingValue == css::computed::Float::InlineStart)
     {
-      floatingValue = floatingContextIsLeftToRight ? Float::Left : Float::Right;
+      floatingValue = floatingContextIsLeftToRight ? css::computed::Float::Left : css::computed::Float::Right;
     }
-    else if (floatingValue == Float::InlineEnd)
+    else if (floatingValue == css::computed::Float::InlineEnd)
     {
-      floatingValue = floatingContextIsLeftToRight ? Float::Right : Float::Left;
+      floatingValue = floatingContextIsLeftToRight ? css::computed::Float::Right : css::computed::Float::Left;
     }
-    return (blockFormattingContextRootIsLeftToRight && floatingValue == Float::Left)
-           || (!blockFormattingContextRootIsLeftToRight && floatingValue == Float::Right);
+    return (blockFormattingContextRootIsLeftToRight && floatingValue == css::computed::Float::Left)
+           || (!blockFormattingContextRootIsLeftToRight && floatingValue == css::computed::Float::Right);
   }
 
-  web::Clear FloatingContext::ClearInBlockFormattingContext(const Box &clearBox) const noexcept
+  css::computed::Clear FloatingContext::ClearInBlockFormattingContext(const Box &clearBox) const noexcept
   {
     // See isFloatingCandidateStartPositionedInBlockFormattingContext for details.
     krys_debug_assert(clearBox.HasFloatClear());
 
     auto clearBoxIsInLeftToRightDirection = Root().GetWritingMode().IsBidiLTR();
     auto clearValue = clearBox.Style().Clear();
-    if (clearValue == web::Clear::Both)
+    if (clearValue == css::computed::Clear::Both)
     {
       return clearValue;
     }
 
-    if (clearValue == web::Clear::InlineStart)
+    if (clearValue == css::computed::Clear::InlineStart)
     {
-      clearValue = clearBoxIsInLeftToRightDirection ? web::Clear::Left : web::Clear::Right;
+      clearValue =
+        clearBoxIsInLeftToRightDirection ? css::computed::Clear::Left : css::computed::Clear::Right;
     }
-    else if (clearValue == web::Clear::InlineEnd)
+    else if (clearValue == css::computed::Clear::InlineEnd)
     {
-      clearValue = clearBoxIsInLeftToRightDirection ? web::Clear::Right : web::Clear::Left;
+      clearValue =
+        clearBoxIsInLeftToRightDirection ? css::computed::Clear::Right : css::computed::Clear::Left;
     }
 
     auto blockFormattingContextRootIsLeftToRight =
       _placedFloats.BlockFormattingContextRoot().Style().GetWritingMode().IsBidiLTR();
-    return (blockFormattingContextRootIsLeftToRight && clearValue == web::Clear::Left)
-               || (!blockFormattingContextRootIsLeftToRight && clearValue == web::Clear::Right)
-             ? web::Clear::Left
-             : web::Clear::Right;
+    return (blockFormattingContextRootIsLeftToRight && clearValue == css::computed::Clear::Left)
+               || (!blockFormattingContextRootIsLeftToRight && clearValue == css::computed::Clear::Right)
+             ? css::computed::Clear::Left
+             : css::computed::Clear::Right;
   }
 
   namespace
@@ -1003,17 +1009,19 @@ namespace krys::web::layout
       }
     }
 
-    KRYS_NODISCARD Maybe<size_t> PreviousFloatingIndex(Float floatingType, const PlacedFloats::List &floats,
+    KRYS_NODISCARD Maybe<size_t> PreviousFloatingIndex(css::computed::Float floatingType,
+                                                       const PlacedFloats::List &floats,
                                                        size_t currentIndex) noexcept
     {
-      krys_debug_assert(floatingType == Float::InlineStart || floatingType == Float::InlineEnd);
+      krys_debug_assert(floatingType == css::computed::Float::InlineStart
+                        || floatingType == css::computed::Float::InlineEnd);
       krys_assert(currentIndex <= floats.size());
 
       while (currentIndex)
       {
         auto &floating = floats[--currentIndex];
-        if ((floatingType == Float::InlineStart && floating.IsStartPositioned())
-            || (floatingType == Float::InlineEnd && !floating.IsStartPositioned()))
+        if ((floatingType == css::computed::Float::InlineStart && floating.IsStartPositioned())
+            || (floatingType == css::computed::Float::InlineEnd && !floating.IsStartPositioned()))
         {
           return currentIndex;
         }
@@ -1030,10 +1038,11 @@ namespace krys::web::layout
         return *this;
       }
 
-      auto findPreviousFloatingWithLowerOnBlockAxis = [&](Float floatingType,
+      auto findPreviousFloatingWithLowerOnBlockAxis = [&](css::computed::Float floatingType,
                                                           size_t currentIndex) -> Maybe<size_t>
       {
-        krys_debug_assert(floatingType == Float::InlineStart || floatingType == Float::InlineEnd);
+        krys_debug_assert(floatingType == css::computed::Float::InlineStart
+                          || floatingType == css::computed::Float::InlineEnd);
         krys_assert(currentIndex < _floats.size());
 
         // Last floating? There's certainly no previous floating at this point.
@@ -1090,16 +1099,16 @@ namespace krys::web::layout
       {
         krys_debug_assert(_current._floatPair.InlineStart);
         _current._highestBlockAxisPosition = *lowestBlockAxisPositionAtInlineStart;
-        _current._floatPair.InlineStart =
-          findPreviousFloatingWithLowerOnBlockAxis(Float::InlineStart, *_current._floatPair.InlineStart);
+        _current._floatPair.InlineStart = findPreviousFloatingWithLowerOnBlockAxis(
+          css::computed::Float::InlineStart, *_current._floatPair.InlineStart);
       }
 
       if (updateInlineEndSide)
       {
         krys_debug_assert(_current._floatPair.InlineEnd);
         _current._highestBlockAxisPosition = *lowestBlockAxisPositionAtInlineEnd;
-        _current._floatPair.InlineEnd =
-          findPreviousFloatingWithLowerOnBlockAxis(Float::InlineEnd, *_current._floatPair.InlineEnd);
+        _current._floatPair.InlineEnd = findPreviousFloatingWithLowerOnBlockAxis(
+          css::computed::Float::InlineEnd, *_current._floatPair.InlineEnd);
       }
 
       return *this;
@@ -1122,13 +1131,14 @@ namespace krys::web::layout
         return;
       }
 
-      auto findFloatingBelow = [&](Float floatingType) -> Maybe<size_t>
+      auto findFloatingBelow = [&](css::computed::Float floatingType) -> Maybe<size_t>
       {
-        krys_debug_assert(floatingType == Float::InlineStart || floatingType == Float::InlineEnd);
+        krys_debug_assert(floatingType == css::computed::Float::InlineStart
+                          || floatingType == css::computed::Float::InlineEnd);
         krys_debug_assert(!_floats.empty());
 
-        auto index = floatingType == Float::InlineStart ? _current._floatPair.InlineStart
-                                                        : _current._floatPair.InlineEnd;
+        auto index = floatingType == css::computed::Float::InlineStart ? _current._floatPair.InlineStart
+                                                                       : _current._floatPair.InlineEnd;
         // Start from the end if we don't have current yet.
         index = index.value_or(_floats.size());
         while (true)
@@ -1148,8 +1158,8 @@ namespace krys::web::layout
         }
       };
 
-      _current._floatPair.InlineStart = findFloatingBelow(Float::InlineStart);
-      _current._floatPair.InlineEnd = findFloatingBelow(Float::InlineEnd);
+      _current._floatPair.InlineStart = findFloatingBelow(css::computed::Float::InlineStart);
+      _current._floatPair.InlineEnd = findFloatingBelow(css::computed::Float::InlineEnd);
 
       krys_debug_assert(!_current._floatPair.InlineStart
                         || (*_current._floatPair.InlineStart < _floats.size()

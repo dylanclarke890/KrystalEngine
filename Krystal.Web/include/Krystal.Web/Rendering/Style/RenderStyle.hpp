@@ -256,11 +256,11 @@ namespace krys::web
 
     KRYS_NODISCARD Colour UsedStrokeColor() const noexcept;
 
-    KRYS_NODISCARD inline web::PointerEvents UsedPointerEvents() const noexcept;
+    KRYS_NODISCARD inline css::computed::PointerEvents UsedPointerEvents() const noexcept;
 
     KRYS_NODISCARD inline css::computed::Visibility UsedVisibility() const noexcept;
 
-    KRYS_NODISCARD inline web::UserModify UsedUserModify() const noexcept;
+    KRYS_NODISCARD inline css::computed::UserModify UsedUserModify() const noexcept;
 
     KRYS_NODISCARD css::computed::UserSelect UsedUserSelect() const noexcept;
 

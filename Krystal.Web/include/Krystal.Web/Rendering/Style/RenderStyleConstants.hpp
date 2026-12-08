@@ -103,32 +103,11 @@ namespace krys::web
     Cell,
   };
 
-  enum class Float : uint8
-  {
-    None,
-    Left,
-    Right,
-    InlineStart,
-    InlineEnd,
-  };
-
   enum class UsedFloat : uint8
   {
     None = 1 << 0,
     Left = 1 << 1,
     Right = 1 << 2,
-  };
-
-  // Box attributes. Not inherited.
-  // Random visual rendering model attributes. Not inherited.
-  enum class Clear : uint8
-  {
-    None,
-    Left,
-    Right,
-    InlineStart,
-    InlineEnd,
-    Both,
   };
 
   enum class UsedClear : uint8
@@ -137,12 +116,6 @@ namespace krys::web
     Left,
     Right,
     Both,
-  };
-
-  enum class TextCombine : bool
-  {
-    None,
-    All,
   };
 
   constexpr uint32 FillBoxBitWidth = 3;
@@ -229,28 +202,6 @@ namespace krys::web
     Stretch,
   };
 
-  enum class TextSecurity : bool
-  {
-    None,
-    Disc,
-  };
-
-  // CSS3 User Modify Properties
-  enum class UserModify : uint8
-  {
-    ReadOnly,
-    ReadWrite,
-    ReadWritePlaintextOnly,
-  };
-
-  // CSS3 User Drag Values
-  enum class UserDrag : uint8
-  {
-    Auto,
-    None,
-    Element,
-  };
-
   enum class QuoteType : uint8
   {
     OpenQuote,
@@ -288,21 +239,6 @@ namespace krys::web
 
   KRYS_NODISCARD bool AlwaysPageBreak(css::computed::BreakBetween) noexcept;
 
-  enum class PointerEvents : uint8
-  {
-    None,
-    Auto,
-    Stroke,
-    Fill,
-    Painted,
-    Visible,
-    VisibleStroke,
-    VisibleFill,
-    VisiblePainted,
-    BoundingBox,
-    All,
-  };
-
   enum class TextEmphasisFill : bool
   {
     Filled,
@@ -316,27 +252,6 @@ namespace krys::web
     DoubleCircle,
     Triangle,
     Sesame,
-  };
-
-  enum class RubyPosition : uint8
-  {
-    Over,
-    Under,
-    InterCharacter,
-  };
-
-  enum class RubyAlign : uint8
-  {
-    Start,
-    Center,
-    SpaceBetween,
-    SpaceAround,
-  };
-
-  enum class RubyOverhang : bool
-  {
-    Auto,
-    None,
   };
 
   enum class ColorScheme : uint8
@@ -356,19 +271,6 @@ namespace krys::web
 
   // Reasonable maximum to prevent insane font sizes from causing crashes on some platforms (such as Windows).
   constexpr float MaximumAllowedFontSize = 1000000.0f;
-
-  enum class Isolation : bool
-  {
-    Auto,
-    Isolate,
-  };
-
-  /// @see https://drafts.csswg.org/css-position-4/#overlay
-  enum class Overlay : bool
-  {
-    None,
-    Auto,
-  };
 
   // Fill, Stroke, ViewBox are just used for SVG.
   enum class CSSBoxType : uint8

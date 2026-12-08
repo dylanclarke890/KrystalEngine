@@ -4013,7 +4013,7 @@ namespace krys::web
       }
 
       auto *renderer = element->Renderer();
-      if (!renderer || renderer->Style().Overlay() == Overlay::None)
+      if (!renderer || renderer->Style().Overlay() == css::computed::Overlay::None)
       {
         element->RemoveFromTopLayer();
       }

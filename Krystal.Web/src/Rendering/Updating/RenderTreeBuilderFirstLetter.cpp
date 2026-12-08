@@ -58,8 +58,9 @@ namespace krys::web
       // If we have an initial letter drop that is >= 1, then we need to force floating to be on.
       if (firstLetterStyle.InitialLetter().Drop() >= 1 && !firstLetterStyle.IsFloating())
       {
-        firstLetterStyle.SetFloating(firstLetterStyle.GetWritingMode().IsBidiLTR() ? Float::Left
-                                                                                   : Float::Right);
+        firstLetterStyle.SetFloating(firstLetterStyle.GetWritingMode().IsBidiLTR()
+                                       ? css::computed::Float::Left
+                                       : css::computed::Float::Right);
       }
 
       // We have to compute the correct font-size for the first-letter if it has an initial letter height set.

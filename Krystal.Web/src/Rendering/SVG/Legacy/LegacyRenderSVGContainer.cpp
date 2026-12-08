@@ -325,7 +325,7 @@ namespace krys::web
     }
 
     // pointer-events=bounding-box makes it possible for containers to be direct targets.
-    if (Style().PointerEvents() == PointerEvents::BoundingBox)
+    if (Style().PointerEvents() == css::computed::PointerEvents::BoundingBox)
     {
       if (!IsObjectBoundingBoxValid())
       {

@@ -3232,6 +3232,6 @@ namespace krys::web
     auto visibility = !request || request->UserTriggered() ? Style().UsedVisibility() : Style().Visibility();
     return visibility == css::computed::Visibility::Visible && !IsSkippedContent()
            && ((request && request->IgnoreCSSPointerEventsProperty())
-               || Style().UsedPointerEvents() != PointerEvents::None);
+               || Style().UsedPointerEvents() != css::computed::PointerEvents::None);
   }
 }

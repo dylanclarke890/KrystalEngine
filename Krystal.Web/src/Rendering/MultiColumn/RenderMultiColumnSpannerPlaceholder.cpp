@@ -38,7 +38,7 @@ namespace krys::web
   {
     auto newStyle = RenderStyle::CreateAnonymousStyleWithDisplay(parentStyle, css::computed::Display::Block);
     // We don't want floats in the row preceding the spanner to continue on the other side.
-    newStyle.SetClear(Clear::Both);
+    newStyle.SetClear(css::computed::Clear::Both);
     auto placeholder =
       CreateRenderer<RenderMultiColumnSpannerPlaceholder>(fragmentedFlow, spanner, krys::move(newStyle));
     placeholder->InitializeStyle();

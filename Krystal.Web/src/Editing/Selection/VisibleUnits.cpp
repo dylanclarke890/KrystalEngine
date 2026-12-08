@@ -588,7 +588,8 @@ namespace krys::web
 
     KRYS_NODISCARD bool IsInTextSecurityMode(Node *node) noexcept
     {
-      return node && node->Renderer() && node->Renderer()->Style().TextSecurity() != TextSecurity::None;
+      return node && node->Renderer()
+             && node->Renderer()->Style().TextSecurity() != css::computed::TextSecurity::None;
     }
   }
 

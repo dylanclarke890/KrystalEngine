@@ -337,6 +337,9 @@ set(KRYSTAL_WEB_CLIPBOARDAPI_SOURCES
 )
 
 set(KRYSTAL_WEB_CSS_HEADERS
+  include/Krystal.Web/Css/Compositing/Computed/Isolation.hpp
+  include/Krystal.Web/Css/CSS2/Computed/Clear.hpp
+  include/Krystal.Web/Css/CSS2/Computed/Float.hpp
   include/Krystal.Web/Css/Internals/Change.hpp
   include/Krystal.Web/Css/Internals/Difference.hpp
   include/Krystal.Web/Css/Internals/Invalidation/AttributeChangeInvalidation.hpp
@@ -853,6 +856,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/PointerEvents/PointerEventsParsing.hpp
   include/Krystal.Web/Css/PointerEvents/Specified/TouchAction.hpp
   include/Krystal.Web/Css/Position/Computed/Inset.hpp
+  include/Krystal.Web/Css/Position/Computed/Overlay.hpp
   include/Krystal.Web/Css/Position/Computed/PositionType.hpp
   include/Krystal.Web/Css/Position/PositionParsing.hpp
   include/Krystal.Web/Css/Position/Specified/InsetEdge.hpp
@@ -869,6 +873,9 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Rhythm/Computed/BlockStepRound.hpp
   include/Krystal.Web/Css/Rhythm/Computed/BlockStepSize.hpp
   include/Krystal.Web/Css/Rhythm/RhythmParsing.hpp
+  include/Krystal.Web/Css/Ruby/Computed/RubyAlign.hpp
+  include/Krystal.Web/Css/Ruby/Computed/RubyOverhang.hpp
+  include/Krystal.Web/Css/Ruby/Computed/RubyPosition.hpp
   include/Krystal.Web/Css/Scoping/Computed/ScopedName.hpp
   include/Krystal.Web/Css/Scoping/ResolvedScopedName.hpp
   include/Krystal.Web/Css/Scoping/ScopeIdentifier.hpp
@@ -951,6 +958,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Speech/Specified/SpeakAs.hpp
   include/Krystal.Web/Css/Speech/SpeechParsing.hpp
   include/Krystal.Web/Css/SVG/Computed/ColorInterpolation.hpp
+  include/Krystal.Web/Css/SVG/Computed/PointerEvents.hpp
   include/Krystal.Web/Css/SVG/Computed/ShapeRendering.hpp
   include/Krystal.Web/Css/Inline/Computed/SVGBaselineShift.hpp
   include/Krystal.Web/Css/SVG/Computed/SVGCenterCoordinateComponent.hpp
@@ -1012,6 +1020,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Text/Computed/TextGroupAlign.hpp
   include/Krystal.Web/Css/Text/Computed/TextIndent.hpp
   include/Krystal.Web/Css/Text/Computed/TextJustify.hpp
+  include/Krystal.Web/Css/Text/Computed/TextSecurity.hpp
   include/Krystal.Web/Css/Text/Computed/TextSpacingTrim.hpp
   include/Krystal.Web/Css/Text/Computed/TextTransform.hpp
   include/Krystal.Web/Css/Text/Computed/TextWrapMode.hpp
@@ -1129,6 +1138,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/UI/Computed/InputSecurity.hpp
   include/Krystal.Web/Css/UI/Computed/OutlineStyle.hpp
   include/Krystal.Web/Css/UI/Computed/Resize.hpp
+  include/Krystal.Web/Css/UI/Computed/UserDrag.hpp
+  include/Krystal.Web/Css/UI/Computed/UserModify.hpp
   include/Krystal.Web/Css/UI/Computed/UserSelect.hpp
   include/Krystal.Web/Css/UI/InternalAutoBase.hpp
   include/Krystal.Web/Css/UI/Specified/Cursor.hpp
@@ -1281,6 +1292,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Viewport/Computed/Zoom.hpp
   include/Krystal.Web/Css/Viewport/Specified/Zoom.hpp
   include/Krystal.Web/Css/Viewport/ZoomPrimitives.hpp
+  include/Krystal.Web/Css/WritingModes/Computed/TextCombine.hpp
+  include/Krystal.Web/Css/WritingModes/Computed/UnicodeBidi.hpp
   include/Krystal.Web/Css/WritingModes/WritingModesParsing.hpp
   include/Krystal.Web/Css/WillChange/Computed/WillChange.hpp
   include/Krystal.Web/Css/WillChange/Specified/WillChange.hpp
@@ -4108,7 +4121,6 @@ set(KRYSTAL_WEB_TEXT_HEADERS
   include/Krystal.Web/Text/EncodingRegistry.hpp
   include/Krystal.Web/Text/TextFlags.hpp
   include/Krystal.Web/Text/TextSpacing.hpp
-  include/Krystal.Web/Text/UnicodeBidi.hpp
   include/Krystal.Web/Text/WritingMode.hpp
 )
 

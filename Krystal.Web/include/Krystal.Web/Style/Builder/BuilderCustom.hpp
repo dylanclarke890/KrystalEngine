@@ -1605,7 +1605,7 @@ namespace krys::web::style
     }
 
     auto rubyPosition = builderState.Style().RubyPosition();
-    if (rubyPosition == RubyPosition::InterCharacter)
+    if (rubyPosition == css::computed::RubyPosition::InterCharacter)
     {
       // If the writing mode of the enclosing ruby container is vertical, 'inter-character' value has the same
       // effect as over.

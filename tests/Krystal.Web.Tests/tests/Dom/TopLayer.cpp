@@ -148,12 +148,12 @@ namespace krys::web::tests
     };
 
     // Authors can't set overlay.
-    CHECK(overlayOf(u8"top") == Overlay::None);
+    CHECK(overlayOf(u8"top") == css::computed::Overlay::None);
 
     auto &top = fixture.ById(u8"top");
     top.AddToTopLayer();
     fixture.Frame();
-    CHECK(overlayOf(u8"top") == Overlay::Auto);
+    CHECK(overlayOf(u8"top") == css::computed::Overlay::Auto);
     CHECK(isRenderedInTopLayer(u8"top"));
 
     SECTION("An element leaves at the next rendering update")
@@ -164,7 +164,7 @@ namespace krys::web::tests
       fixture.Frame();
       CHECK_FALSE(top.IsInTopLayer());
       CHECK_FALSE(document.IsPendingTopLayerRemoval(top));
-      CHECK(overlayOf(u8"top") == Overlay::None);
+      CHECK(overlayOf(u8"top") == css::computed::Overlay::None);
       CHECK_FALSE(isRenderedInTopLayer(u8"top"));
     }
 
@@ -194,13 +194,13 @@ namespace krys::web::tests
       fixture.StartAnimations();
       fixture.Frame(500ms);
       CHECK(fade.IsInTopLayer());
-      CHECK(overlayOf(u8"fade") == Overlay::Auto);
+      CHECK(overlayOf(u8"fade") == css::computed::Overlay::Auto);
       CHECK(isRenderedInTopLayer(u8"fade"));
 
       fixture.Frame(600ms);
       fixture.Frame();
       CHECK_FALSE(fade.IsInTopLayer());
-      CHECK(overlayOf(u8"fade") == Overlay::None);
+      CHECK(overlayOf(u8"fade") == css::computed::Overlay::None);
       CHECK_FALSE(isRenderedInTopLayer(u8"fade"));
     }
   }

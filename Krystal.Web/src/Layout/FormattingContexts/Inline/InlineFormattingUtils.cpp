@@ -779,8 +779,8 @@ namespace krys::web::layout
         rubyBase && RubyFormattingContext::HasInterlinearAnnotation(*rubyBase))
     {
       auto annotationPosition = rubyBase->Style().RubyPosition();
-      if ((hasAboveTextEmphasis && annotationPosition == RubyPosition::Over)
-          || (hasUnderTextEmphasis && annotationPosition == RubyPosition::Under))
+      if ((hasAboveTextEmphasis && annotationPosition == css::computed::RubyPosition::Over)
+          || (hasUnderTextEmphasis && annotationPosition == css::computed::RubyPosition::Under))
       {
         // FIXME: Check if annotation box has content.
         return {};

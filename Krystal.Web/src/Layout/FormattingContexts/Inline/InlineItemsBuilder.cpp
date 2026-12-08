@@ -29,6 +29,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Strings/Unicode.hpp"
 #include "Krystal.Text/Bidi.hpp"
+#include "Krystal.Web/Css/WritingModes/Computed/UnicodeBidi.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineSoftLineBreakItem.hpp"
@@ -38,7 +39,6 @@
 #include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Text/TextSpacing.hpp"
-#include "Krystal.Web/Text/UnicodeBidi.hpp"
 
 namespace krys::web::layout
 {
@@ -133,7 +133,8 @@ namespace krys::web::layout
       if (layoutBox.IsInlineBox() && layoutBox.IsInFlow())
       {
         auto &style = layoutBox.Style();
-        return style.GetWritingMode().IsBidiRTL() || style.UnicodeBidi() != UnicodeBidi::Normal;
+        return style.GetWritingMode().IsBidiRTL()
+               || style.UnicodeBidi() != css::computed::UnicodeBidi::Normal;
       }
       return false;
     }
@@ -172,7 +173,7 @@ namespace krys::web::layout
 
     struct BidiContext
     {
-      web::UnicodeBidi UnicodeBidi;
+      css::computed::UnicodeBidi UnicodeBidi;
       bool IsLeftToRightDirection {false};
       bool IsBlockLevel {false};
     };
@@ -187,8 +188,9 @@ namespace krys::web::layout
       ExitingInlineBox,
     };
 
-    inline void HandleEnterExitBidiContext(StringBuilder &paragraphContentBuilder, UnicodeBidi unicodeBidi,
-                                           bool isLTR, EnterExitType enterExitType,
+    inline void HandleEnterExitBidiContext(StringBuilder &paragraphContentBuilder,
+                                           css::computed::UnicodeBidi unicodeBidi, bool isLTR,
+                                           EnterExitType enterExitType,
                                            BidiContextStack &bidiContextStack) noexcept
     {
       if (enterExitType == EnterExitType::ExitingInlineBox && bidiContextStack.size() == 1)
@@ -203,11 +205,11 @@ namespace krys::web::layout
         enterExitType == EnterExitType::EnteringBlock || enterExitType == EnterExitType::EnteringInlineBox;
       switch (unicodeBidi)
       {
-        case UnicodeBidi::Normal:
+        case css::computed::UnicodeBidi::Normal:
           // The box does not open an additional level of embedding with respect to the bidirectional
           // algorithm. For inline boxes, implicit reordering works across box boundaries.
           break;
-        case UnicodeBidi::Embed:
+        case css::computed::UnicodeBidi::Embed:
           // Isolate and embed values are enforced by default and redundant on the block level boxes.
           if (enterExitType == EnterExitType::EnteringBlock)
           {
@@ -217,12 +219,12 @@ namespace krys::web::layout
                                            ? (isLTR ? text::LeftToRightEmbed : text::RightToLeftEmbed)
                                            : text::PopDirectionalFormatting);
           break;
-        case UnicodeBidi::Override:
+        case css::computed::UnicodeBidi::Override:
           paragraphContentBuilder.Append(isEnteringBidi
                                            ? (isLTR ? text::LeftToRightOverride : text::RightToLeftOverride)
                                            : text::PopDirectionalFormatting);
           break;
-        case UnicodeBidi::Isolate:
+        case css::computed::UnicodeBidi::Isolate:
           // Isolate and embed values are enforced by default and redundant on the block level boxes.
           if (enterExitType == EnterExitType::EnteringBlock)
           {
@@ -232,11 +234,11 @@ namespace krys::web::layout
                                            ? (isLTR ? text::LeftToRightIsolate : text::RightToLeftIsolate)
                                            : text::PopDirectionalIsolate);
           break;
-        case UnicodeBidi::Plaintext:
+        case css::computed::UnicodeBidi::Plaintext:
           paragraphContentBuilder.Append(isEnteringBidi ? text::FirstStrongIsolate
                                                         : text::PopDirectionalIsolate);
           break;
-        case UnicodeBidi::IsolateOverride:
+        case css::computed::UnicodeBidi::IsolateOverride:
           if (isEnteringBidi)
           {
             paragraphContentBuilder.Append(text::FirstStrongIsolate);
@@ -399,7 +401,7 @@ namespace krys::web::layout
         {
           // https://drafts.csswg.org/css-writing-modes/#unicode-bidi
           auto &style = inlineItem.Style();
-          auto initiatesControlCharacter = style.UnicodeBidi() != UnicodeBidi::Normal;
+          auto initiatesControlCharacter = style.UnicodeBidi() != css::computed::UnicodeBidi::Normal;
           if (!initiatesControlCharacter)
           {
             // Opaque items do not have position in the bidi paragraph. They inherit their bidi level from the
@@ -852,7 +854,7 @@ namespace krys::web::layout
       // Let's not try to do bidi handling when there's no content to reorder.
       return;
     }
-    auto mayNotUseBlockDirection = Root().Style().UnicodeBidi() == UnicodeBidi::Plaintext;
+    auto mayNotUseBlockDirection = Root().Style().UnicodeBidi() == css::computed::UnicodeBidi::Plaintext;
     if (!ContentRequiresVisualReordering() && mayNotUseBlockDirection
         && TextUtil::DirectionForTextContent(paragraphContentBuilder.View()) == text::TextDirection::LTR)
     {
@@ -864,7 +866,7 @@ namespace krys::web::layout
     // Resolve the paragraph's bidi level runs, then set each run's level on its inline items, splitting them
     // at run boundaries as needed.
     text::BidiLevel rootBidiLevel = text::DefaultLeftToRightBidiLevel;
-    bool useHeuristicBaseDirection = Root().Style().UnicodeBidi() == UnicodeBidi::Plaintext;
+    bool useHeuristicBaseDirection = Root().Style().UnicodeBidi() == css::computed::UnicodeBidi::Plaintext;
     if (!useHeuristicBaseDirection)
     {
       rootBidiLevel = static_cast<text::BidiLevel>(
@@ -948,7 +950,7 @@ namespace krys::web::layout
       {
         auto &inlineItem = inlineItemList[index];
         auto &style = inlineItem.Style();
-        auto initiatesControlCharacter = style.UnicodeBidi() != UnicodeBidi::Normal;
+        auto initiatesControlCharacter = style.UnicodeBidi() != css::computed::UnicodeBidi::Normal;
 
         if (inlineItem.IsInlineBoxStart())
         {
@@ -1337,7 +1339,7 @@ namespace krys::web::layout
     inlineItemList.emplace_back(inlineBox, InlineItem::Type::InlineBoxEnd);
     // Inline box end item itself can not trigger bidi content.
     krys_debug_assert(ContentRequiresVisualReordering() || inlineBox.GetWritingMode().IsBidiLTR()
-                      || inlineBox.Style().UnicodeBidi() == UnicodeBidi::Normal);
+                      || inlineBox.Style().UnicodeBidi() == css::computed::UnicodeBidi::Normal);
   }
 
   void InlineItemsBuilder::HandleInlineLevelBox(const Box &layoutBox, InlineItemList &inlineItemList) noexcept
