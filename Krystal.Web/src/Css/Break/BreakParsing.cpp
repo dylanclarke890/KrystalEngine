@@ -28,8 +28,8 @@
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 
 namespace krys::web::css::parse_property

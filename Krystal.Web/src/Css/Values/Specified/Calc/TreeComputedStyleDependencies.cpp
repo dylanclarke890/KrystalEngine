@@ -27,7 +27,8 @@
 #include "Krystal.Web/Css/Values/Internals/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeTraversal.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
-#include "Krystal.Web/Css/Values/UnitType.hpp"
+#include "Krystal.Web/Css/Values/Units/LengthUnit.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitTraits.hpp"
 
 namespace krys::web::css::specified::calc
 {

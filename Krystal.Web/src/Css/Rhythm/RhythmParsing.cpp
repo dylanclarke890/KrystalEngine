@@ -27,9 +27,9 @@
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserResult.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Specified.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserResult.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 
 namespace krys::web::css::parse_property

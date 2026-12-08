@@ -4,7 +4,7 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 
 namespace krys::web::css::parse_property
 {

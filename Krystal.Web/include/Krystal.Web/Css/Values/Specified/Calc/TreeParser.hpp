@@ -26,7 +26,7 @@
 
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserOptions.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserOptions.hpp"
 #include "Krystal.Web/Css/Values/Range.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/AllowedSymbols.hpp"
 

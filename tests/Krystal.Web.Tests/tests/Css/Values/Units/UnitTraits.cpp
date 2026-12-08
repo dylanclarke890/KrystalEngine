@@ -1,11 +1,23 @@
-﻿#include "Krystal.Web/Css/Values/Units.hpp"
+﻿#include "Krystal.Web/Css/Values/Units/UnitTraits.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web/Css/Values/Units/AnglePercentageUnit.hpp"
+#include "Krystal.Web/Css/Values/Units/AngleUnit.hpp"
+#include "Krystal.Web/Css/Values/Units/FlexUnit.hpp"
+#include "Krystal.Web/Css/Values/Units/FrequencyUnit.hpp"
+#include "Krystal.Web/Css/Values/Units/IntegerUnit.hpp"
+#include "Krystal.Web/Css/Values/Units/LengthPercentageUnit.hpp"
+#include "Krystal.Web/Css/Values/Units/LengthUnit.hpp"
+#include "Krystal.Web/Css/Values/Units/NumberUnit.hpp"
+#include "Krystal.Web/Css/Values/Units/PercentageUnit.hpp"
+#include "Krystal.Web/Css/Values/Units/ResolutionUnit.hpp"
+#include "Krystal.Web/Css/Values/Units/TimeUnit.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitConversion.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitInfo.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 
 namespace krys::web::css::tests
 {
-  using Catch::Approx;
-
   TEST_CASE("PrimitiveUnits(concepts)", "[CSS][Primitives][Units]")
   {
     STATIC_CHECK(UnitEnum<IntegerUnit>);
@@ -137,22 +149,22 @@ namespace krys::web::css::tests
 
   TEST_CASE("PrimitiveUnits(conversions)", "[CSS][Primitives][Units]")
   {
-    CHECK(ConvertUnit<AngleUnit::Deg>(1.0, AngleUnit::Turn) == Approx(360.0));
-    CHECK(ConvertUnit<AngleUnit::Turn>(180.0, AngleUnit::Deg) == Approx(0.5));
-    CHECK(ConvertUnit<AngleUnit::Rad>(200.0, AngleUnit::Grad) == Approx(3.14159265358979));
-    CHECK(ConvertUnit<AngleUnit::Grad>(90.0, AngleUnit::Deg) == Approx(100.0));
+    CHECK(ConvertUnit<AngleUnit::Deg>(1.0, AngleUnit::Turn) == Catch::Approx(360.0));
+    CHECK(ConvertUnit<AngleUnit::Turn>(180.0, AngleUnit::Deg) == Catch::Approx(0.5));
+    CHECK(ConvertUnit<AngleUnit::Rad>(200.0, AngleUnit::Grad) == Catch::Approx(3.14159265358979));
+    CHECK(ConvertUnit<AngleUnit::Grad>(90.0, AngleUnit::Deg) == Catch::Approx(100.0));
     CHECK(ConvertUnit<AngleUnit::Deg>(1.0, AngleUnit::Deg) == 1.0);
-    CHECK(ConvertUnit<LengthUnit::Px>(1.0f, LengthUnit::In) == Approx(96.0f));
+    CHECK(ConvertUnit<LengthUnit::Px>(1.0f, LengthUnit::In) == Catch::Approx(96.0f));
 
-    CHECK(ConvertUnit<TimeUnit::Ms>(2.0, TimeUnit::S) == Approx(2000.0));
-    CHECK(ConvertUnit<TimeUnit::S>(250.0, TimeUnit::Ms) == Approx(0.25));
+    CHECK(ConvertUnit<TimeUnit::Ms>(2.0, TimeUnit::S) == Catch::Approx(2000.0));
+    CHECK(ConvertUnit<TimeUnit::S>(250.0, TimeUnit::Ms) == Catch::Approx(0.25));
 
-    CHECK(ConvertUnit<FrequencyUnit::Hz>(1.5, FrequencyUnit::Khz) == Approx(1500.0));
-    CHECK(ConvertUnit<FrequencyUnit::Khz>(500.0, FrequencyUnit::Hz) == Approx(0.5));
+    CHECK(ConvertUnit<FrequencyUnit::Hz>(1.5, FrequencyUnit::Khz) == Catch::Approx(1500.0));
+    CHECK(ConvertUnit<FrequencyUnit::Khz>(500.0, FrequencyUnit::Hz) == Catch::Approx(0.5));
 
-    CHECK(ConvertUnit<ResolutionUnit::Dpi>(1.0, ResolutionUnit::Dppx) == Approx(96.0));
-    CHECK(ConvertUnit<ResolutionUnit::Dppx>(2.0, ResolutionUnit::X) == Approx(2.0));
-    CHECK(ConvertUnit<ResolutionUnit::Dpcm>(96.0, ResolutionUnit::Dpi) == Approx(96.0 / 2.54));
+    CHECK(ConvertUnit<ResolutionUnit::Dpi>(1.0, ResolutionUnit::Dppx) == Catch::Approx(96.0));
+    CHECK(ConvertUnit<ResolutionUnit::Dppx>(2.0, ResolutionUnit::X) == Catch::Approx(2.0));
+    CHECK(ConvertUnit<ResolutionUnit::Dpcm>(96.0, ResolutionUnit::Dpi) == Catch::Approx(96.0 / 2.54));
   }
 
   TEST_CASE("PrimitiveUnits(unit strings)", "[CSS][Primitives][Units]")
@@ -167,29 +179,5 @@ namespace krys::web::css::tests
     CHECK(UnitString(FrequencyUnit::Khz) == u8"khz");
     CHECK(UnitString(ResolutionUnit::X) == u8"x");
     CHECK(UnitString(FlexUnit::Fr) == u8"fr");
-  }
-
-  TEST_CASE("PrimitiveUnits(literals)", "[CSS][Primitives][Units]")
-  {
-    using namespace css::literals;
-
-    constexpr auto length = 10_css_px;
-    STATIC_CHECK(length.Value == 10.0);
-    STATIC_CHECK(decltype(length)::Unit == LengthUnit::Px);
-    STATIC_CHECK(decltype(1.5_css_quirky_em)::Unit == LengthUnit::QuirkyEm);
-
-    STATIC_CHECK((10_css_px + 5).Value == 15.0);
-    STATIC_CHECK((10_css_px - 2_css_px).Value == 8.0);
-    STATIC_CHECK((2 * 3_css_deg).Value == 6.0);
-    STATIC_CHECK((9_css_deg / 3).Value == 3.0);
-    STATIC_CHECK(1_css_s < 2_css_s);
-    STATIC_CHECK(-(1_css_s) == UnitConstant<TimeUnit::S> {-1.0});
-
-    auto accumulated = 1_css_number;
-    accumulated += 2;
-    accumulated *= 3;
-    accumulated -= 1_css_number;
-    accumulated /= 2;
-    CHECK(accumulated.Value == 4.0);
   }
 }

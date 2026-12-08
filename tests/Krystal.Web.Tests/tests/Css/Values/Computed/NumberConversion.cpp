@@ -7,8 +7,8 @@
 #include "Krystal.Web/Css/Values/Computed/NumberCalc.hpp"
 #include "Krystal.Web/Css/Values/Internals/NoConversionDataRequiredTag.hpp"
 #include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserOptions.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserOptions.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/AllowedSymbols.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Value.hpp"
 

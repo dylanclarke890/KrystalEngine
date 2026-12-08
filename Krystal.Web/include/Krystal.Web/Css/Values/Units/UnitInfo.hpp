@@ -1,112 +1,18 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Assert.hpp"
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/Values/NumericCategory.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitRatios.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 
 namespace krys::web::css
 {
-  /// @brief The unit of a numeric CSS value. Each unit's facts are in `UnitInfoFor`, and everything else here
-  /// is derived from them.
-  /// @see https://drafts.csswg.org/css-values-4/#numeric-types
-  enum class UnitType : uint8
-  {
-    // An unrecognised unit, or none.
-    Unknown,
-
-    Number,
-    Integer,
-    Percentage,
-
-    // Absolute lengths.
-    px,
-    cm,
-    mm,
-    Q,
-    in,
-    pt,
-    pc,
-
-    // Font-relative lengths.
-    em,
-    ex,
-    cap,
-    ch,
-    ic,
-    lh,
-    // `em` in quirks mode, written `__qem` and only in the user agent style sheet.
-    QuirkyEm,
-
-    // Root-font-relative lengths.
-    rem,
-    rex,
-    rcap,
-    rch,
-    ric,
-    rlh,
-
-    // Viewport-relative lengths: the default, small, large and dynamic viewports.
-    vw,
-    vh,
-    vi,
-    vb,
-    vmin,
-    vmax,
-    svw,
-    svh,
-    svi,
-    svb,
-    svmin,
-    svmax,
-    lvw,
-    lvh,
-    lvi,
-    lvb,
-    lvmin,
-    lvmax,
-    dvw,
-    dvh,
-    dvi,
-    dvb,
-    dvmin,
-    dvmax,
-
-    // Container-relative lengths.
-    cqw,
-    cqh,
-    cqi,
-    cqb,
-    cqmin,
-    cqmax,
-
-    deg,
-    rad,
-    grad,
-    turn,
-
-    s,
-    ms,
-
-    hz,
-    khz,
-
-    dppx,
-    x,
-    dpi,
-    dpcm,
-
-    fr,
-  };
-
-  consteval UnitType MaxEnumValue(UnitType) noexcept
-  {
-    return UnitType::fr;
-  }
-
   /// @brief What a length is relative to.
   enum class LengthBasis : uint8
   {
@@ -122,32 +28,6 @@ namespace krys::web::css
   {
     return LengthBasis::Container;
   }
-
-#pragma region Fixed ratios between units
-
-  // A CSS inch is always 96 CSS pixels, whatever the device: a high-density screen scales the CSS pixel,
-  // which the absolute units follow. https://drafts.csswg.org/css-values-4/#absolute-lengths
-  constexpr double pxPerInch = 96;
-  constexpr double ptsPerInch = 72;
-  constexpr double picasPerInch = 6;
-  constexpr double mmPerInch = 25.4;
-  constexpr double cmPerInch = 2.54;
-  constexpr double qPerInch = mmPerInch * 4.0;
-  constexpr double pxPerCm = pxPerInch / cmPerInch;
-  constexpr double pxPerMm = pxPerInch / mmPerInch;
-  constexpr double pxPerQ = pxPerInch / qPerInch;
-  constexpr double pxPerPt = pxPerInch / ptsPerInch;
-  constexpr double pxPerPc = pxPerInch / picasPerInch;
-  // https://drafts.csswg.org/css-values-4/#resolution
-  constexpr double dppxPerX = 1.0;
-  constexpr double dppxPerDpi = 1.0 / pxPerInch;
-  constexpr double dppxPerDpcm = cmPerInch / pxPerInch;
-  // https://drafts.csswg.org/css-values-4/#time
-  constexpr double secsPerMs = 1.0 / 1000.0;
-  // https://drafts.csswg.org/css-values-4/#frequency
-  constexpr double hertzPerKilohertz = 1000.0;
-
-#pragma endregion
 
   /// @brief What's known about a unit.
   struct UnitInfo
@@ -255,8 +135,6 @@ namespace krys::web::css
     krys_unreachable();
   }
 
-#pragma region Names
-
   /// @brief The unit a dimension token's unit names, ignoring ASCII case.
   /// @return `UnitType::Unknown` if it names none.
   KRYS_NODISCARD constexpr UnitType ParseUnitType(utf8_stringview name) noexcept
@@ -301,10 +179,6 @@ namespace krys::web::css
     return UnitInfoFor(unit).Name;
   }
 
-#pragma endregion
-
-#pragma region Kinds of unit
-
   KRYS_NODISCARD constexpr bool IsLength(UnitType unit) noexcept
   {
     return UnitInfoFor(unit).Quantity == Category::Length;
@@ -335,74 +209,4 @@ namespace krys::web::css
   {
     return UnitInfoFor(unit).Quantity;
   }
-
-#pragma endregion
-
-#pragma region Conversion
-
-  /// @brief The unit that the units of @p category convert to: `UnitType::Number` for integers and numbers,
-  /// and `UnitType::Unknown` for the mixed categories.
-  KRYS_NODISCARD constexpr UnitType CanonicalUnitTypeForCategory(Category category) noexcept
-  {
-    switch (category)
-    {
-      case Category::Integer:
-      case Category::Number:           return UnitType::Number;
-      case Category::Percentage:       return UnitType::Percentage;
-      case Category::Length:           return UnitType::px;
-      case Category::Angle:            return UnitType::deg;
-      case Category::Time:             return UnitType::s;
-      case Category::Frequency:        return UnitType::hz;
-      case Category::Resolution:       return UnitType::dppx;
-      case Category::Flex:             return UnitType::fr;
-      case Category::LengthPercentage:
-      case Category::AnglePercentage:  return UnitType::Unknown;
-    }
-    krys_unreachable();
-  }
-
-  /// @brief The unit @p unit converts to; `UnitType::Unknown` for relative lengths, which only resolve with a
-  /// context, and for `UnitType::Unknown`.
-  KRYS_NODISCARD constexpr UnitType CanonicalUnitTypeForUnitType(UnitType unit) noexcept
-  {
-    auto info = UnitInfoFor(unit);
-    if (!info.Quantity || (info.Quantity == Category::Length && info.Basis != LengthBasis::Absolute))
-    {
-      return UnitType::Unknown;
-    }
-    return CanonicalUnitTypeForCategory(*info.Quantity);
-  }
-
-  /// @brief The fixed factor from @p unit to its canonical unit, if it has one.
-  KRYS_NODISCARD constexpr Maybe<double> ConversionToCanonicalUnitsScaleFactor(UnitType unit) noexcept
-  {
-    return UnitInfoFor(unit).ScaleToCanonical;
-  }
-
-  /// @brief Whether converting @p unit to its canonical unit needs a `ToLengthConversionData`: for the
-  /// lengths without a fixed factor to `px`, which are relative.
-  KRYS_NODISCARD constexpr bool ConversionToCanonicalUnitRequiresConversionData(UnitType unit) noexcept
-  {
-    return IsLength(unit) && !UnitInfoFor(unit).ScaleToCanonical;
-  }
-
-  /// @brief @p value in @p from converted to @p to, through their canonical unit.
-  /// @return Null unless both units measure the same quantity and have fixed factors.
-  KRYS_NODISCARD constexpr Maybe<double> ConvertUnit(double value, UnitType from, UnitType to) noexcept
-  {
-    if (from == to)
-    {
-      return value;
-    }
-    auto fromInfo = UnitInfoFor(from);
-    auto toInfo = UnitInfoFor(to);
-    if (!fromInfo.Quantity || fromInfo.Quantity != toInfo.Quantity || !fromInfo.ScaleToCanonical
-        || !toInfo.ScaleToCanonical)
-    {
-      return null;
-    }
-    return value * (*fromInfo.ScaleToCanonical / *toInfo.ScaleToCanonical);
-  }
-
-#pragma endregion
 }

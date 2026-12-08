@@ -26,7 +26,8 @@
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberForward.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
-#include "Krystal.Web/Css/Values/Units.hpp"
+#include "Krystal.Web/Css/Values/Units/LengthPercentageUnit.hpp"
+#include "Krystal.Web/Css/Values/Units/LengthUnit.hpp"
 #include "Krystal.Web/Svg/SVGLengthValue.hpp"
 #include "Krystal.Web/Svg/SVGUnitTypes.hpp"
 

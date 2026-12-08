@@ -2,7 +2,7 @@
 #include "Krystal.Web/Css/Cascade/PropertyInitialValues.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Values/PropertyParser.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParser.hpp"
 
 namespace krys::web::css::parse_property
 {

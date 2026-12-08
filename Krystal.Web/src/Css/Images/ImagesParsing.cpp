@@ -38,9 +38,9 @@
 #include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Position.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/String.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Url.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
 
 namespace krys::web::css

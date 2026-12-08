@@ -30,7 +30,7 @@
 #include "Krystal.Web/Css/CSSOM/ParsedPropertyList.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 
 namespace krys::web::css
 {

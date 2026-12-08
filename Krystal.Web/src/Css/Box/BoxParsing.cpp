@@ -34,7 +34,7 @@
 #include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserOptions.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserOptions.hpp"
 
 namespace krys::web::css::parse_property
 {

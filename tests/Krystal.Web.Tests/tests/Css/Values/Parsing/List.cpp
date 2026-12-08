@@ -8,7 +8,7 @@
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/PropertyParser.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParser.hpp"
 
 namespace krys::web::css::parse_property::tests
 {

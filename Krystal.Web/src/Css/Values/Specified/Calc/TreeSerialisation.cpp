@@ -31,7 +31,8 @@
 #include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeTraversal.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
-#include "Krystal.Web/Css/Values/UnitType.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitInfo.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 #include <algorithm>
 #include <cmath>
 #include <utility>

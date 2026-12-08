@@ -46,13 +46,14 @@
 #include "Krystal.Web/Css/TypedOM/Numeric/CSSMathProduct.hpp"
 #include "Krystal.Web/Css/TypedOM/Numeric/CSSMathSum.hpp"
 #include "Krystal.Web/Css/TypedOM/Numeric/CSSNumericArray.hpp"
-#include "Krystal.Web/Css/Values/PropertyParser.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParser.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeParser.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeSimplification.hpp"
-#include "Krystal.Web/Css/Values/UnitType.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitInfo.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 #include <algorithm>
 #include <functional>
 

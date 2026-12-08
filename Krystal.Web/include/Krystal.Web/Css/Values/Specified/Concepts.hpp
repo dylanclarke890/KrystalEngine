@@ -30,55 +30,11 @@
 #include "Krystal.Web/Css/Values/Internals/Concepts.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Range.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitConcepts.hpp"
 #include <tuple>
 
 namespace krys::web::css
 {
-  enum class Category : uint8;
-  enum class UnitType : uint8;
-
-  template <typename>
-  struct UnitTraits;
-
-  /// @brief Concept covering all unit types.
-  template <typename T>
-  concept UnitEnum = IsEnum<T> && requires {
-    requires Integral<decltype(UnitTraits<T>::Count)>;
-    requires SameType<decltype(UnitTraits<T>::Canonical), const T>;
-    requires SameType<decltype(UnitTraits<T>::Category), const css::Category>;
-    { UnitTraits<T>::UnitTypes[0] } -> ConvertibleTo<UnitType>;
-  };
-
-  /// @brief Concept covering unit types where the enumeration contains only a single value.
-  /// e.g. IntegerUnit, NumberUnit, PercentageUnit, FlexUnit
-  template <typename T>
-  concept SingleValueUnitEnum = UnitEnum<T> && requires { requires(UnitTraits<T>::Count == 1); };
-
-  /// @brief Concept covering unit types where the type is a composite of multiple other unit types.
-  /// e.g. AnglePercentageUnit, LengthPercentageUnit
-  template <typename T>
-  concept CompositeUnitEnum = UnitEnum<T> && requires { typename UnitTraits<T>::Composite; };
-
-  namespace detail
-  {
-    template <typename T, typename Tuple>
-    struct ContainsInTuple : std::false_type
-    {
-    };
-
-    template <typename T, typename... Ts>
-    struct ContainsInTuple<T, std::tuple<Ts...>> : std::bool_constant<(SameType<T, Ts> || ...)>
-    {
-    };
-  }
-
-  /// @brief Concept to check if a type, `T`, is one of the types `CompositeParent` composes over.
-  /// e.g. `NestedUnitEnumOf<LengthUnit, LengthPercentageUnit> == true`
-  template <typename T, typename CompositeParent>
-  concept NestedUnitEnumOf =
-    UnitEnum<T> && CompositeUnitEnum<CompositeParent>
-    && detail::ContainsInTuple<T, typename UnitTraits<CompositeParent>::Composite>::value;
-
   // Forward declaration of NumericLiteral needed to create a hard constraint for the IsNumericLiteral
   // concept below.
   template <typename, Range>

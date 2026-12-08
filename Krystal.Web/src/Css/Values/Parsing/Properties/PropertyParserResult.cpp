@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/Values/PropertyParserResult.hpp"
+﻿#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserResult.hpp"
 
 namespace krys::web::css
 {

@@ -28,8 +28,8 @@
 #include "Krystal.Web/Css/Values/Parsing/KeywordDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/String.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
 
 namespace krys::web::css::parse_property

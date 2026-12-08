@@ -29,8 +29,9 @@
 
 #include "Krystal.Web/Css/Values/Parsing/SizesCalcParser.hpp"
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Css/Values/Units.hpp"
-#include "Krystal.Web/Css/Values/UnitType.hpp"
+#include "Krystal.Web/Css/Values/Units/LengthUnit.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitInfo.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitTraits.hpp"
 #include "Krystal.Web/Html/Images/SizesAttributeParser.hpp"
 #include <algorithm>
 

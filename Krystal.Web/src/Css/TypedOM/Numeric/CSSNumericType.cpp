@@ -26,7 +26,8 @@
 #include "Krystal.Web/Css/TypedOM/Numeric/CSSNumericType.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSNumericValue.hpp"
-#include "Krystal.Web/Css/Values/UnitType.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitInfo.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 #include <utility>
 
 namespace krys::web

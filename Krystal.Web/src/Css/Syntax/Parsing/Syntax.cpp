@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Css/Syntax/Parsing/Syntax.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Css/Variables/VariableData.hpp"
 #include "Krystal.Web/Css/Variables/VariableParser.hpp"

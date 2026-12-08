@@ -39,8 +39,11 @@
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeMappings.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeNumericIdentity.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeTraversal.hpp"
-#include "Krystal.Web/Css/Values/Units.hpp"
-#include "Krystal.Web/Css/Values/UnitType.hpp"
+#include "Krystal.Web/Css/Values/Units/LengthUnit.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitInfo.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitRatios.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitTraits.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 #include <algorithm>
 #include <array>
 #include <utility>

@@ -404,12 +404,12 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Parsing/MetaConsumer.cpp
   tests/Css/Values/Parsing/Position.cpp
   tests/Css/Values/Parsing/Primitives.cpp
+  tests/Css/Values/Parsing/Properties/PropertyParser.cpp
+  tests/Css/Values/Parsing/Properties/PropertyParserCustom.cpp
+  tests/Css/Values/Parsing/Properties/PropertyParserResult.cpp
   tests/Css/Values/Parsing/Ratio.cpp
   tests/Css/Values/Parsing/String.cpp
   tests/Css/Values/Parsing/Url.cpp
-  tests/Css/Values/PropertyParser.cpp
-  tests/Css/Values/PropertyParserCustom.cpp
-  tests/Css/Values/PropertyParserResult.cpp
   tests/Css/Values/Specified/Calc/CalcType.cpp
   tests/Css/Values/Specified/Calc/Executor.cpp
   tests/Css/Values/Specified/Calc/SymbolTable.cpp
@@ -426,8 +426,10 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Specified/Ratio.cpp
   tests/Css/Values/Specified/Url.cpp
   tests/Css/Values/TypedProperties.cpp
-  tests/Css/Values/Units.cpp
-  tests/Css/Values/UnitType.cpp
+  tests/Css/Values/Units/UnitConstant.cpp
+  tests/Css/Values/Units/UnitConversion.cpp
+  tests/Css/Values/Units/UnitInfo.cpp
+  tests/Css/Values/Units/UnitTraits.cpp
   tests/Css/Variables/Computed/CustomProperty.cpp
   tests/Css/Variables/VariableData.cpp
   tests/Css/Variables/VariableParser.cpp
