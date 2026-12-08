@@ -217,9 +217,9 @@ namespace krys::web::css::tests
       CHECK_FALSE(ParseDeclaredProperty(PropertyId::ListStyleImage, u8"none").MayDependOnBaseUrl());
 
       ComputedStyleDependencies dependencies;
-      ParseDeclaredProperty(PropertyId::Width, u8"1px").CollectComputedStyleDependencies(dependencies);
+      ParseDeclaredProperty(PropertyId::Width, u8"1px").CollectDependencies(dependencies);
       CHECK(dependencies.Properties.empty());
-      ParseDeclaredProperty(PropertyId::Width, u8"1em").CollectComputedStyleDependencies(dependencies);
+      ParseDeclaredProperty(PropertyId::Width, u8"1em").CollectDependencies(dependencies);
       CHECK(dependencies.Properties == List<PropertyId> {PropertyId::FontSize});
     }
   }

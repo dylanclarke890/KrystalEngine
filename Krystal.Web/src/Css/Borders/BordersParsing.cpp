@@ -47,8 +47,8 @@
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Quads.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeParser.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -151,7 +151,7 @@ namespace krys::web::css::parse_property
     size_t i = 0uz;
     for (; i < 4uz && !tokens.IsAtEnd() && tokens.Peek().Type() != TokenType::Delim; ++i)
     {
-      horizontalRadii[i] = ConsumeSpecified<css::specified::LengthPercentage<NonNegative>>(tokens, state);
+      horizontalRadii[i] = Parse<css::specified::LengthPercentage<NonNegative>>(tokens, state);
       if (!horizontalRadii[i])
       {
         return {};
@@ -181,7 +181,7 @@ namespace krys::web::css::parse_property
     OptionalRadiiForAxis verticalRadii;
     for (size_t j = 0uz; j < 4uz && !tokens.IsAtEnd(); ++j)
     {
-      verticalRadii[j] = ConsumeSpecified<css::specified::LengthPercentage<NonNegative>>(tokens, state);
+      verticalRadii[j] = Parse<css::specified::LengthPercentage<NonNegative>>(tokens, state);
       if (!verticalRadii[j])
       {
         return {};
@@ -249,11 +249,11 @@ namespace krys::web::css::parse_property
     auto slices = ConsumeBorderImageEdges<BorderImageSliceValue>(
       [&] -> Maybe<BorderImageSliceValue>
       {
-        if (auto percentage = ConsumeSpecified<css::specified::Percentage<NonNegative>>(tokens, state))
+        if (auto percentage = Parse<css::specified::Percentage<NonNegative>>(tokens, state))
         {
           return BorderImageSliceValue {krys::move(*percentage)};
         }
-        if (auto number = ConsumeSpecified<css::specified::Number<NonNegative>>(tokens, state))
+        if (auto number = Parse<css::specified::Number<NonNegative>>(tokens, state))
         {
           return BorderImageSliceValue {krys::move(*number)};
         }
@@ -287,12 +287,12 @@ namespace krys::web::css::parse_property
       [&] -> Maybe<BorderImageWidthValue>
       {
         // A number comes first, so a unitless length is the number it's ambiguous with.
-        if (auto number = ConsumeSpecified<css::specified::Number<NonNegative>>(tokens, state))
+        if (auto number = Parse<css::specified::Number<NonNegative>>(tokens, state))
         {
           return BorderImageWidthValue {krys::move(*number)};
         }
         // FIXME: Figure out and document why the parser mode is overridden here, or remove it.
-        if (auto length = ConsumeSpecified<css::specified::LengthPercentage<NonNegative>>(
+        if (auto length = Parse<css::specified::LengthPercentage<NonNegative>>(
               tokens, state, {.OverrideParserMode = ParserMode::HTMLStandard}))
         {
           return BorderImageWidthValue {krys::move(*length)};
@@ -320,11 +320,11 @@ namespace krys::web::css::parse_property
     auto outsets = ConsumeBorderImageEdges<BorderImageOutsetValue>(
       [&] -> Maybe<BorderImageOutsetValue>
       {
-        if (auto number = ConsumeSpecified<css::specified::Number<NonNegative>>(tokens, state))
+        if (auto number = Parse<css::specified::Number<NonNegative>>(tokens, state))
         {
           return BorderImageOutsetValue {krys::move(*number)};
         }
-        if (auto length = ConsumeSpecified<css::specified::Length<NonNegative>>(tokens, state))
+        if (auto length = Parse<css::specified::Length<NonNegative>>(tokens, state))
         {
           return BorderImageOutsetValue {krys::move(*length)};
         }
@@ -514,13 +514,13 @@ namespace krys::web::css::parse_property
         return {};
       }
 
-      x = ConsumeSpecified<css::specified::Length<AllUnzoomed>>(rangeCopy, state);
+      x = Parse<css::specified::Length<AllUnzoomed>>(rangeCopy, state);
       if (!x)
       {
         return {};
       }
 
-      y = ConsumeSpecified<css::specified::Length<AllUnzoomed>>(rangeCopy, state);
+      y = Parse<css::specified::Length<AllUnzoomed>>(rangeCopy, state);
       if (!y)
       {
         return {};
@@ -534,7 +534,7 @@ namespace krys::web::css::parse_property
           || (token.Type() == TokenType::Function
               && css::specified::calc::IsCalcFunction(token.FunctionId())))
       {
-        blur = ConsumeSpecified<css::specified::Length<NonNegativeUnzoomed>>(rangeCopy, state);
+        blur = Parse<css::specified::Length<NonNegativeUnzoomed>>(rangeCopy, state);
         if (!blur)
         {
           return {};
@@ -543,7 +543,7 @@ namespace krys::web::css::parse_property
 
       if (blur)
       {
-        spread = ConsumeSpecified<css::specified::Length<AllUnzoomed>>(rangeCopy, state);
+        spread = Parse<css::specified::Length<AllUnzoomed>>(rangeCopy, state);
       }
     }
 
@@ -703,7 +703,7 @@ namespace krys::web::css::parse_property
     if (tokens.Peek().FunctionId() == ValueId::Superellipse)
     {
       auto args = ConsumeFunction(tokens);
-      auto parameter = ConsumeSpecified<keywords::Infinity, css::specified::Number<NonNegative>>(args, state);
+      auto parameter = Parse<keywords::Infinity, css::specified::Number<NonNegative>>(args, state);
       if (!parameter || !args.IsAtEnd())
       {
         return null;
@@ -712,8 +712,8 @@ namespace krys::web::css::parse_property
                             { return SuperellipseFunction {.Parameters = {value}}; });
     }
 
-    auto shape = ConsumeSpecified<keywords::Round, keywords::Scoop, keywords::Bevel, keywords::Notch,
-                                  keywords::Straight, keywords::Squircle>(tokens, state);
+    auto shape = Parse<keywords::Round, keywords::Scoop, keywords::Bevel, keywords::Notch, keywords::Straight,
+                       keywords::Squircle>(tokens, state);
     return shape ? krys::SwitchOn(*shape, [](auto keyword) -> Maybe<CornerShapeValue> { return keyword; })
                  : null;
   }

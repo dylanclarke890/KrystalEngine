@@ -31,8 +31,8 @@
 
 namespace krys::web::css
 {
-  computed::ScrollbarGutter
-    ToComputed<computed::ScrollbarGutter>::operator()(const specified::ScrollbarGutter &value) noexcept
+  computed::ScrollbarGutter traits::ToComputed<computed::ScrollbarGutter>::operator()(
+    const specified::ScrollbarGutter &value) noexcept
   {
     return krys::SwitchOn(
       value.Value, [](keywords::Auto) -> computed::ScrollbarGutter { return keywords::Auto {}; },

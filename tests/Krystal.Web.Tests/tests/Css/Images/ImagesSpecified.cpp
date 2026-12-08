@@ -212,19 +212,17 @@ namespace krys::web::css::tests
 
   TEST_CASE("Gradient(Dependencies)", "[CSS][Images][Gradient]")
   {
-    CHECK(CollectComputedStyleDependencies(Linear(css::specified::Angle<> {90_css_deg})).Properties.empty());
-    CHECK(CollectComputedStyleDependencies(
-            Linear(css::specified::Vertical {keywords::Bottom {}}, Standard(),
-                   {css::specified::GradientLinearColorStop {.Color = ColorKeyword(ValueId::Red),
-                                                             .Position = LP {1_css_em}},
-                    css::specified::GradientLinearColorStop {.Color = ColorKeyword(ValueId::Blue),
-                                                             .Position = {}}}))
+    CHECK(CollectDependencies(Linear(css::specified::Angle<> {90_css_deg})).Properties.empty());
+    CHECK(CollectDependencies(Linear(css::specified::Vertical {keywords::Bottom {}}, Standard(),
+                                     {css::specified::GradientLinearColorStop {
+                                        .Color = ColorKeyword(ValueId::Red), .Position = LP {1_css_em}},
+                                      css::specified::GradientLinearColorStop {
+                                        .Color = ColorKeyword(ValueId::Blue), .Position = {}}}))
             .Properties
           == List<PropertyId> {PropertyId::FontSize});
-    CHECK(
-      CollectComputedStyleDependencies(Radial(css::specified::RadialGradient::Circle {
-                                         .Size = css::specified::RadialGradient::Circle::Length {2_css_em}}))
-        .Properties
-      == List<PropertyId> {PropertyId::FontSize});
+    CHECK(CollectDependencies(Radial(css::specified::RadialGradient::Circle {
+                                .Size = css::specified::RadialGradient::Circle::Length {2_css_em}}))
+            .Properties
+          == List<PropertyId> {PropertyId::FontSize});
   }
 }

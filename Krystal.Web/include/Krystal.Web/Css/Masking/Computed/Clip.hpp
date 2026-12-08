@@ -130,7 +130,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const Clip &) const noexcept = default;
 
   private:
-    friend struct css::Blending<Clip>;
+    friend struct css::traits::Blend<Clip>;
 
     Maybe<ClipRect> _value;
   };
@@ -139,21 +139,21 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::Clip>
+  struct traits::ToComputed<computed::Clip>
   {
     KRYS_NODISCARD computed::Clip operator()(const specified::Clip &, const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Blending<computed::Clip>
+  struct traits::Blend<computed::Clip>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::Clip &, const computed::Clip &) noexcept;
 
     KRYS_NODISCARD static bool RequiresInterpolationForAccumulativeIteration(const computed::Clip &,
                                                                              const computed::Clip &) noexcept;
 
-    KRYS_NODISCARD static computed::Clip Blend(const computed::Clip &, const computed::Clip &,
-                                               const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::Clip operator()(const computed::Clip &, const computed::Clip &,
+                                             const BlendingContext &) noexcept;
   };
 }
 

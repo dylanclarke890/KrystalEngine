@@ -142,7 +142,7 @@ namespace krys::web::css::specified::calc
     KRYS_NODISCARD Ref<css::computed::calc::Value> CreateCalculationValue(const ToLengthConversionData &,
                                                                           const SymbolTable &) const noexcept;
 
-    void CollectComputedStyleDependencies(ComputedStyleDependencies &) const noexcept;
+    void CollectDependencies(ComputedStyleDependencies &) const noexcept;
 
     KRYS_NODISCARD CSSOMString CssText() const noexcept;
 

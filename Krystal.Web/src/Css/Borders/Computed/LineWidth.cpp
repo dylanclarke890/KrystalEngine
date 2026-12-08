@@ -60,8 +60,9 @@ namespace krys::web::style
 
 namespace krys::web::css
 {
-  computed::LineWidth ToComputed<computed::LineWidth>::operator()(const specified::LineWidth &value,
-                                                                  const style::BuilderState &state) noexcept
+  computed::LineWidth
+    traits::ToComputed<computed::LineWidth>::operator()(const specified::LineWidth &value,
+                                                        const style::BuilderState &state) noexcept
   {
     auto zoom = state.Style().UsedZoom();
     auto deviceScaleFactor = state.Style().DeviceScaleFactor();
@@ -77,12 +78,12 @@ namespace krys::web::css
       {
         specified::Length<NonNegative> length {number};
         const auto &conversionData = state.CssToLengthConversionData();
-        auto result = ConvertToComputed(length, conversionData).UnresolvedValue();
+        auto result = css::ToComputed(length, conversionData).UnresolvedValue();
 
         // Any original result that was >= 1 should not be allowed to fall below 1. This keeps border lines
         // from vanishing.
         if (zoom < 1.0f && result < 1.0f
-            && ConvertToComputed(length, conversionData.CopyWithAdjustedZoom(1.0f)).UnresolvedValue() >= 1.0f)
+            && css::ToComputed(length, conversionData.CopyWithAdjustedZoom(1.0f)).UnresolvedValue() >= 1.0f)
         {
           return computed::LineWidth::Length {1.0f};
         }

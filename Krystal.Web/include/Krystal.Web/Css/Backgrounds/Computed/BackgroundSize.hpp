@@ -155,27 +155,27 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::BackgroundSize>
+  struct traits::ToComputed<computed::BackgroundSize>
   {
     KRYS_NODISCARD computed::BackgroundSize operator()(const specified::BackgroundSize &,
                                                        const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Serialiser<computed::BackgroundSize>
+  struct traits::Serialise<computed::BackgroundSize>
   {
     void operator()(StringBuilder &, const computed::BackgroundSize &, const RenderStyle &) noexcept;
   };
 
   template <>
-  struct Blending<computed::BackgroundSize>
+  struct traits::Blend<computed::BackgroundSize>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::BackgroundSize &,
                                         const computed::BackgroundSize &) noexcept;
 
-    KRYS_NODISCARD static computed::BackgroundSize Blend(const computed::BackgroundSize &,
-                                                         const computed::BackgroundSize &,
-                                                         const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::BackgroundSize operator()(const computed::BackgroundSize &,
+                                                       const computed::BackgroundSize &,
+                                                       const BlendingContext &) noexcept;
   };
 }
 

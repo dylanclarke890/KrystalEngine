@@ -88,7 +88,7 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct css::Blending<BorderImageOutsetValue>;
+    friend struct css::traits::Blend<BorderImageOutsetValue>;
 
     Variant<Length, Number> _value {Number {0}};
   };
@@ -147,14 +147,14 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::BorderImageOutset>
+  struct traits::ToComputed<computed::BorderImageOutset>
   {
     KRYS_NODISCARD computed::BorderImageOutset operator()(const specified::BorderImageOutset &,
                                                           const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Blending<computed::BorderImageOutsetValue>
+  struct traits::Blend<computed::BorderImageOutsetValue>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::BorderImageOutsetValue &,
                                         const computed::BorderImageOutsetValue &) noexcept;
@@ -163,13 +163,13 @@ namespace krys::web::css
       RequiresInterpolationForAccumulativeIteration(const computed::BorderImageOutsetValue &,
                                                     const computed::BorderImageOutsetValue &) noexcept;
 
-    KRYS_NODISCARD static computed::BorderImageOutsetValue Blend(const computed::BorderImageOutsetValue &,
-                                                                 const computed::BorderImageOutsetValue &,
-                                                                 const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::BorderImageOutsetValue operator()(const computed::BorderImageOutsetValue &,
+                                                               const computed::BorderImageOutsetValue &,
+                                                               const BlendingContext &) noexcept;
   };
 
   template <>
-  struct Blending<computed::BorderImageOutset>
+  struct traits::Blend<computed::BorderImageOutset>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::BorderImageOutset &,
                                         const computed::BorderImageOutset &) noexcept;
@@ -178,9 +178,9 @@ namespace krys::web::css
       RequiresInterpolationForAccumulativeIteration(const computed::BorderImageOutset &,
                                                     const computed::BorderImageOutset &) noexcept;
 
-    KRYS_NODISCARD static computed::BorderImageOutset Blend(const computed::BorderImageOutset &,
-                                                            const computed::BorderImageOutset &,
-                                                            const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::BorderImageOutset operator()(const computed::BorderImageOutset &,
+                                                          const computed::BorderImageOutset &,
+                                                          const BlendingContext &) noexcept;
   };
 }
 

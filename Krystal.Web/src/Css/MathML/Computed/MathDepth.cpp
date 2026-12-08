@@ -31,16 +31,17 @@
 
 namespace krys::web::css
 {
-  computed::MathDepth ToComputed<computed::MathDepth>::operator()(const specified::MathDepth &value,
-                                                                  const style::BuilderState &state) noexcept
+  computed::MathDepth
+    traits::ToComputed<computed::MathDepth>::operator()(const specified::MathDepth &value,
+                                                        const style::BuilderState &state) noexcept
   {
     auto parentDepth = state.ParentStyle().MathDepth().Value;
     return krys::SwitchOn(
       value, [&](keywords::AutoAdd) -> computed::MathDepth
       { return {parentDepth + (state.ParentStyle().MathStyle() == computed::MathStyle::Compact)}; },
       [&](const specified::Integer<> &depth) -> computed::MathDepth
-      { return {ConvertToComputed(depth, state).Value}; },
+      { return {css::ToComputed(depth, state).Value}; },
       [&](const FunctionNotation<ValueId::Add, specified::Integer<>> &add) -> computed::MathDepth
-      { return {parentDepth + ConvertToComputed(*add, state).Value}; });
+      { return {parentDepth + css::ToComputed(*add, state).Value}; });
   }
 }

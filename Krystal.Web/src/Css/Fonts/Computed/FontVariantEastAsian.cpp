@@ -31,7 +31,7 @@
 
 namespace krys::web::css
 {
-  computed::FontVariantEastAsian ToComputed<computed::FontVariantEastAsian>::operator()(
+  computed::FontVariantEastAsian traits::ToComputed<computed::FontVariantEastAsian>::operator()(
     const specified::FontVariantEastAsian &value) noexcept
   {
     using Computed = computed::FontVariantEastAsian;

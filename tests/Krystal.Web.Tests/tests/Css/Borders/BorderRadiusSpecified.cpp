@@ -107,10 +107,9 @@ namespace krys::web::css::tests
 
   TEST_CASE("BorderRadius(Dependencies)", "[CSS][Borders][BorderRadius]")
   {
-    CHECK(CollectComputedStyleDependencies(css::specified::BorderRadius::DefaultValue()).Properties.empty());
-    CHECK(CollectComputedStyleDependencies(
-            css::specified::BorderRadius {.Horizontal = Axis(NonNegativeLP {1_css_em}),
-                                          .Vertical = Axis(NonNegativeLP {0_css_px})})
+    CHECK(CollectDependencies(css::specified::BorderRadius::DefaultValue()).Properties.empty());
+    CHECK(CollectDependencies(css::specified::BorderRadius {.Horizontal = Axis(NonNegativeLP {1_css_em}),
+                                                            .Vertical = Axis(NonNegativeLP {0_css_px})})
             .Properties
           == List<PropertyId> {PropertyId::FontSize});
   }

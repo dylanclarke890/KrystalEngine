@@ -84,7 +84,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::LineWidth>
+  struct traits::ToComputed<computed::LineWidth>
   {
     KRYS_NODISCARD computed::LineWidth operator()(const specified::LineWidth &,
                                                   const style::BuilderState &) noexcept;

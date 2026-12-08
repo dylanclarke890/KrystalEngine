@@ -84,7 +84,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::RepeatStyle>
+  struct traits::ToComputed<computed::RepeatStyle>
   {
     KRYS_NODISCARD computed::RepeatStyle operator()(const specified::RepeatStyle &) noexcept;
   };

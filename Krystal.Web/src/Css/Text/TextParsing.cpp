@@ -35,7 +35,7 @@
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -169,7 +169,7 @@ namespace krys::web::css::parse_property
                                                             PropertyParserState &state) noexcept
   {
     using css::specified::TextTransform;
-    if (auto keyword = ConsumeSpecified<keywords::None, keywords::MathAuto>(tokens, state))
+    if (auto keyword = Parse<keywords::None, keywords::MathAuto>(tokens, state))
     {
       return krys::SwitchOn(*keyword,
                             [](auto keyword) -> Maybe<TextTransform> { return TextTransform {keyword}; });
@@ -204,8 +204,7 @@ namespace krys::web::css::parse_property
                                                             PropertyParserState &state) noexcept
   {
     using css::specified::TextAutospace;
-    if (auto keyword =
-          ConsumeSpecified<keywords::Normal, keywords::Auto, keywords::NoAutospace>(tokens, state))
+    if (auto keyword = Parse<keywords::Normal, keywords::Auto, keywords::NoAutospace>(tokens, state))
     {
       return krys::SwitchOn(*keyword,
                             [](auto keyword) -> Maybe<TextAutospace> { return TextAutospace {keyword}; });
@@ -244,7 +243,7 @@ namespace krys::web::css::parse_property
       }
       if (!length)
       {
-        length = ConsumeSpecified<TextIndentLength>(tokens, state);
+        length = Parse<TextIndentLength>(tokens, state);
         if (length)
         {
           continue;
@@ -272,7 +271,7 @@ namespace krys::web::css::parse_property
 
     auto consumeEdge = [&]() -> Maybe<Edge>
     {
-      return ConsumeSpecified<Edge>(tokens, state);
+      return Parse<Edge>(tokens, state);
     };
 
     auto word = consumeEdge();

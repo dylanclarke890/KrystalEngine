@@ -39,8 +39,8 @@
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Specified.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -82,14 +82,14 @@ namespace krys::web::css::parse_property
     KRYS_NODISCARD Maybe<css::specified::ViewTimelineInsetItem>
       ConsumeInsetItem(TokenRange &tokens, PropertyParserState &state) noexcept
     {
-      auto start = ConsumeSpecified<keywords::Auto, css::specified::LengthPercentage<>>(tokens, state);
+      auto start = Parse<keywords::Auto, css::specified::LengthPercentage<>>(tokens, state);
       if (!start)
       {
         return null;
       }
 
       css::specified::ViewTimelineInsetItem item {.Start = krys::move(*start)};
-      if (auto end = ConsumeSpecified<keywords::Auto, css::specified::LengthPercentage<>>(tokens, state);
+      if (auto end = Parse<keywords::Auto, css::specified::LengthPercentage<>>(tokens, state);
           end && *end != item.Start)
       {
         item.End = krys::move(*end);
@@ -214,11 +214,11 @@ namespace krys::web::css::parse_property
       return SingleAnimationRange {keywords::Normal {}};
     }
 
-    if (auto name = ConsumeSpecified<keywords::Cover, keywords::Contain, keywords::Entry, keywords::Exit,
-                                     keywords::EntryCrossing, keywords::ExitCrossing>(tokens, state))
+    if (auto name = Parse<keywords::Cover, keywords::Contain, keywords::Entry, keywords::Exit,
+                          keywords::EntryCrossing, keywords::ExitCrossing>(tokens, state))
     {
       css::specified::NamedAnimationRange named {.Name = krys::move(*name)};
-      if (auto offset = ConsumeSpecified<LengthPercentage>(tokens, state))
+      if (auto offset = Parse<LengthPercentage>(tokens, state))
       {
         // The edge's default offset is left out.
         auto defaultOffset = type == css::computed::SingleAnimationRangeType::Start
@@ -232,7 +232,7 @@ namespace krys::web::css::parse_property
       return SingleAnimationRange {krys::move(named)};
     }
 
-    if (auto offset = ConsumeSpecified<LengthPercentage>(tokens, state))
+    if (auto offset = Parse<LengthPercentage>(tokens, state))
     {
       return SingleAnimationRange {krys::move(*offset)};
     }
@@ -300,7 +300,7 @@ namespace krys::web::css::parse_property
       {
         axesList.Value.push_back(DefaultTimelineAxis());
       }
-      else if (auto axis = ConsumeSpecified<css::specified::ScrollTimelineAxis>(tokens, state))
+      else if (auto axis = Parse<css::specified::ScrollTimelineAxis>(tokens, state))
       {
         axesList.Value.push_back(krys::move(*axis));
       }
@@ -351,14 +351,14 @@ namespace krys::web::css::parse_property
       // Both a view-timeline-axis and a view-timeline-inset are optional.
       if (tokens.Peek().Type() != TokenType::Comma && !tokens.IsAtEnd())
       {
-        auto axis = ConsumeSpecified<css::specified::ScrollTimelineAxis>(tokens, state);
+        auto axis = Parse<css::specified::ScrollTimelineAxis>(tokens, state);
         auto insets = ConsumeSingleViewTimelineInsetItem(tokens, state);
 
         // Since the order of view-timeline-axis and view-timeline-inset is not guaranteed, let's try
         // view-timeline-axis again.
         if (!axis)
         {
-          axis = ConsumeSpecified<css::specified::ScrollTimelineAxis>(tokens, state);
+          axis = Parse<css::specified::ScrollTimelineAxis>(tokens, state);
         }
 
         if (!axis && !insets)

@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/Values/Internals/Blending.hpp"
+﻿#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BorderImageOutset.hpp"

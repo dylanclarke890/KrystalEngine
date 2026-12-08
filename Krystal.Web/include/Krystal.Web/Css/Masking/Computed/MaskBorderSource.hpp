@@ -92,21 +92,21 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::MaskBorderSource>
+  struct traits::ToComputed<computed::MaskBorderSource>
   {
     KRYS_NODISCARD computed::MaskBorderSource operator()(const specified::ImageOrNone &,
                                                          const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Blending<computed::MaskBorderSource>
+  struct traits::Blend<computed::MaskBorderSource>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::MaskBorderSource &,
                                         const computed::MaskBorderSource &) noexcept;
 
-    KRYS_NODISCARD computed::MaskBorderSource Blend(const computed::MaskBorderSource &,
-                                                    const computed::MaskBorderSource &,
-                                                    const css::lerp::Context &) noexcept;
+    KRYS_NODISCARD computed::MaskBorderSource operator()(const computed::MaskBorderSource &,
+                                                         const computed::MaskBorderSource &,
+                                                         const css::lerp::Context &) noexcept;
   };
 }
 

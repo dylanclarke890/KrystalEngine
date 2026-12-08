@@ -36,10 +36,10 @@
 #include "Krystal.Web/Css/Values/Generic/Range.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedConsumer.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/AllowedSymbols.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Value.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitInfo.hpp"
 #include <algorithm>
 #include <cmath>
@@ -114,7 +114,7 @@ namespace krys::web::css
 
   /// @brief A number: written out, or as a `calc()` or another math function.
   template <specified::Numeric T>
-  struct SpecifiedConsumer<T>
+  struct traits::Parse<T>
   {
   private:
     using Unit = typename T::UnitType;
@@ -128,9 +128,9 @@ namespace krys::web::css
     constexpr static bool IsPercentage = SameType<Unit, PercentageUnit>;
 
   public:
-    KRYS_NODISCARD static Maybe<T> Consume(TokenRange &tokens, PropertyParserState &state,
-                                           const NumberParsingOptions &options,
-                                           const AllowedSymbols &symbols) noexcept
+    KRYS_NODISCARD Maybe<T> operator()(TokenRange &tokens, PropertyParserState &state,
+                                       const NumberParsingOptions &options,
+                                       const AllowedSymbols &symbols) noexcept
     {
       switch (tokens.Peek().Type())
       {

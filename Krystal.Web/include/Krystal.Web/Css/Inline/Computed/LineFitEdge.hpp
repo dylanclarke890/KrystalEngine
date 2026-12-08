@@ -49,7 +49,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::LineFitEdge>
+  struct traits::ToComputed<computed::LineFitEdge>
   {
     KRYS_NODISCARD computed::LineFitEdge operator()(const specified::LineFitEdge &) noexcept;
   };

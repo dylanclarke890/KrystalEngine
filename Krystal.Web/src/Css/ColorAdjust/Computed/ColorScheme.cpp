@@ -51,20 +51,20 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
-  void Serialiser<computed::ColorScheme>::operator()(StringBuilder &builder,
-                                                     const computed::ColorScheme &value) noexcept
+  void traits::Serialise<computed::ColorScheme>::operator()(StringBuilder &builder,
+                                                            const computed::ColorScheme &value) noexcept
   {
     if (value.IsNormal())
     {
-      Serialise(builder, keywords::Normal {});
+      css::Serialise(builder, keywords::Normal {});
       return;
     }
 
-    Serialise(builder, value.Schemes);
+    css::Serialise(builder, value.Schemes);
     if (value.Only)
     {
       builder.Append(u8" ");
-      Serialise(builder, *value.Only);
+      css::Serialise(builder, *value.Only);
     }
   }
 }

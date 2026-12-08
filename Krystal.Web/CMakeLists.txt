@@ -513,7 +513,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Cascade/PropertyCascade.hpp
   include/Krystal.Web/Css/Cascade/PropertyInitialValues.hpp
   include/Krystal.Web/Css/Cascade/PropertyShorthand.hpp
-  include/Krystal.Web/Css/Color/ChannelKeywordConsumer.hpp
+  include/Krystal.Web/Css/Color/ChannelKeywordParsing.hpp
   include/Krystal.Web/Css/Color/ColorDescriptors.hpp
   include/Krystal.Web/Css/Color/ColorInterpolationMethodParsing.hpp
   include/Krystal.Web/Css/Color/ColorOptions.hpp
@@ -1195,17 +1195,14 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Generic/SpaceSeparatedTuple.hpp
   include/Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp
   include/Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp
-  include/Krystal.Web/Css/Values/Internals/Blending.hpp
   include/Krystal.Web/Css/Values/Internals/ComputedStyleDependencies.hpp
   include/Krystal.Web/Css/Values/Internals/Concepts.hpp
-  include/Krystal.Web/Css/Values/Internals/Conversions.hpp
   include/Krystal.Web/Css/Values/Internals/Indirect.hpp
   include/Krystal.Web/Css/Values/Internals/NoConversionDataRequiredTag.hpp
   include/Krystal.Web/Css/Values/Internals/SideValues.hpp
   include/Krystal.Web/Css/Values/Internals/SpecifiedStorage.hpp
   include/Krystal.Web/Css/Values/Internals/SpecifiedType.hpp
   include/Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp
-  include/Krystal.Web/Css/Values/Internals/Types.hpp
   include/Krystal.Web/Css/Values/Internals/ValueNumber.hpp
   include/Krystal.Web/Css/Values/Internals/ValueSeparator.hpp
   include/Krystal.Web/Css/Values/Interpolation/Interpolation.hpp
@@ -1221,7 +1218,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Parsing/Attr.hpp
   include/Krystal.Web/Css/Values/Parsing/Ident.hpp
   include/Krystal.Web/Css/Values/Parsing/List.hpp
-  include/Krystal.Web/Css/Values/Parsing/NumberConsumer.hpp
+  include/Krystal.Web/Css/Values/Parsing/NumberParsing.hpp
   include/Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp
   include/Krystal.Web/Css/Values/Parsing/Pairs.hpp
   include/Krystal.Web/Css/Values/Parsing/Position.hpp
@@ -1232,10 +1229,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp
   include/Krystal.Web/Css/Values/Parsing/Quads.hpp
   include/Krystal.Web/Css/Values/Parsing/Ratio.hpp
-  include/Krystal.Web/Css/Values/Parsing/SpecifiedConsumer.hpp
   include/Krystal.Web/Css/Values/Parsing/String.hpp
-  include/Krystal.Web/Css/Values/Parsing/Specified.hpp
-  include/Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp
   include/Krystal.Web/Css/Values/Parsing/Url.hpp
   include/Krystal.Web/Css/Values/Specified/Attr.hpp
   include/Krystal.Web/Css/Values/Specified/Calc/AllowedSymbols.hpp
@@ -1270,6 +1264,14 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Specified/UnevaluatedCalc.hpp
   include/Krystal.Web/Css/Values/Specified/Url.hpp
   include/Krystal.Web/Css/Values/Specified/UrlModifiers.hpp
+  include/Krystal.Web/Css/Values/Traits/Blend.hpp
+  include/Krystal.Web/Css/Values/Traits/CollectDependencies.hpp
+  include/Krystal.Web/Css/Values/Traits/Conversions.hpp
+  include/Krystal.Web/Css/Values/Traits/MayDependOnBaseUrlIn.hpp
+  include/Krystal.Web/Css/Values/Traits/Parse.hpp
+  include/Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp
+  include/Krystal.Web/Css/Values/Traits/Serialise.hpp
+  include/Krystal.Web/Css/Values/Traits/TraverseSubresourcesIn.hpp
   include/Krystal.Web/Css/Values/Units/AnglePercentageUnit.hpp
   include/Krystal.Web/Css/Values/Units/AngleUnit.hpp
   include/Krystal.Web/Css/Values/Units/FlexUnit.hpp
@@ -1898,7 +1900,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/Internals/SideValues.cpp
   src/Css/Values/Internals/SpecifiedType.cpp
   src/Css/Values/Internals/ToLengthConversionData.cpp
-  src/Css/Values/Internals/Types.cpp
   src/Css/Values/Interpolation/Interpolation.cpp
   src/Css/Values/Parsing/Attr.cpp
   src/Css/Values/Parsing/List.cpp
@@ -1930,6 +1931,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/Specified/UnevaluatedCalcEvaluation.cpp
   src/Css/Values/Specified/Url.cpp
   src/Css/Values/Specified/UrlModifiers.cpp
+  src/Css/Values/Traits/Serialise.cpp
   src/Css/Variables/Computed/CustomProperty.cpp
   src/Css/Variables/PendingSubstitution.cpp
   src/Css/Variables/Specified/CustomProperty.cpp

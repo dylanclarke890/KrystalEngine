@@ -327,7 +327,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::AlignItems>
+  struct traits::ToComputed<computed::AlignItems>
   {
     KRYS_NODISCARD computed::AlignItems operator()(const specified::AlignItems &) noexcept;
   };

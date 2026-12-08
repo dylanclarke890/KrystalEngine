@@ -43,7 +43,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::BorderSpacing>
+  struct traits::ToComputed<computed::BorderSpacing>
   {
     KRYS_NODISCARD computed::BorderSpacing operator()(const specified::BorderSpacing &,
                                                       const style::BuilderState &) noexcept;

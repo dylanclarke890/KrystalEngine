@@ -141,27 +141,26 @@ namespace krys::web::css::tests
 
   TEST_CASE("PrimitiveNumeric(computed style dependencies)", "[CSS][Primitives][PrimitiveNumeric]")
   {
-    CHECK(
-      CollectComputedStyleDependencies(css::specified::Length<> {1_css_px}).IsComputationallyIndependent());
+    CHECK(CollectDependencies(css::specified::Length<> {1_css_px}).IsComputationallyIndependent());
 
-    auto em = CollectComputedStyleDependencies(css::specified::Length<> {1_css_em});
+    auto em = CollectDependencies(css::specified::Length<> {1_css_em});
     CHECK(em.Properties == List<PropertyId> {PropertyId::FontSize});
 
-    auto rlh = CollectComputedStyleDependencies(LengthLiteral<> {LengthUnit::Rlh, 1.0});
+    auto rlh = CollectDependencies(LengthLiteral<> {LengthUnit::Rlh, 1.0});
     CHECK(rlh.RootProperties == List<PropertyId> {PropertyId::FontSize, PropertyId::LineHeight});
 
     ComputedStyleDependencies dependencies;
-    CollectComputedStyleDependencies(dependencies, LengthLiteral<> {LengthUnit::Lh, 1.0});
-    CollectComputedStyleDependencies(dependencies, LengthLiteral<> {LengthUnit::Em, 1.0});
+    CollectDependencies(dependencies, LengthLiteral<> {LengthUnit::Lh, 1.0});
+    CollectDependencies(dependencies, LengthLiteral<> {LengthUnit::Em, 1.0});
     CHECK(dependencies.Properties == List<PropertyId> {PropertyId::FontSize, PropertyId::LineHeight});
 
-    CHECK(CollectComputedStyleDependencies(LengthLiteral<> {LengthUnit::Cqw, 1.0}).ContainerDimensions);
-    CHECK(CollectComputedStyleDependencies(LengthLiteral<> {LengthUnit::Svh, 1.0}).ViewportDimensions);
-    CHECK(CollectComputedStyleDependencies(css::specified::LengthPercentage<> {1_css_em}).Properties
+    CHECK(CollectDependencies(LengthLiteral<> {LengthUnit::Cqw, 1.0}).ContainerDimensions);
+    CHECK(CollectDependencies(LengthLiteral<> {LengthUnit::Svh, 1.0}).ViewportDimensions);
+    CHECK(CollectDependencies(css::specified::LengthPercentage<> {1_css_em}).Properties
           == List<PropertyId> {PropertyId::FontSize});
 
-    auto calc = CollectComputedStyleDependencies(
-      css::specified::Length<> {css::specified::Length<>::Calc {CreateEmLengthCalc()}});
+    auto calc =
+      CollectDependencies(css::specified::Length<> {css::specified::Length<>::Calc {CreateEmLengthCalc()}});
     CHECK(calc.Properties == List<PropertyId> {PropertyId::FontSize});
   }
 

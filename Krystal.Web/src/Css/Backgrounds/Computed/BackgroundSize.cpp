@@ -47,7 +47,7 @@ namespace krys::web::css
         length, [](keywords::Auto) -> computed::BackgroundSizeLength { return keywords::Auto {}; },
         [&](
           const specified::LengthPercentage<NonNegative> &lengthPercentage) -> computed::BackgroundSizeLength
-        { return {ConvertToComputed(lengthPercentage, state)}; });
+        { return {ToComputed(lengthPercentage, state)}; });
     }
 
     KRYS_NODISCARD specified::BackgroundSizeLength
@@ -56,15 +56,15 @@ namespace krys::web::css
     {
       if (auto lengthPercentage = length.TryLengthPercentage())
       {
-        return ConvertToSpecified(*lengthPercentage, style);
+        return ToSpecified(*lengthPercentage, style);
       }
       return keywords::Auto {};
     }
   }
 
   computed::BackgroundSize
-    ToComputed<computed::BackgroundSize>::operator()(const specified::BackgroundSize &value,
-                                                     const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::BackgroundSize>::operator()(const specified::BackgroundSize &value,
+                                                             const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value.Value, [](keywords::Cover) -> computed::BackgroundSize { return keywords::Cover {}; },
@@ -78,30 +78,30 @@ namespace krys::web::css
       });
   }
 
-  void Serialiser<computed::BackgroundSize>::operator()(StringBuilder &builder,
-                                                        const computed::BackgroundSize &value,
-                                                        const RenderStyle &style) noexcept
+  void traits::Serialise<computed::BackgroundSize>::operator()(StringBuilder &builder,
+                                                               const computed::BackgroundSize &value,
+                                                               const RenderStyle &style) noexcept
   {
     krys::SwitchOn(
-      value, [&](const keywords::Cover &keyword) { Serialise(builder, keyword, style); },
-      [&](const keywords::Contain &keyword) { Serialise(builder, keyword, style); },
+      value, [&](const keywords::Cover &keyword) { css::Serialise(builder, keyword, style); },
+      [&](const keywords::Contain &keyword) { css::Serialise(builder, keyword, style); },
       [&](const computed::BackgroundSize::LengthSize &lengthSize)
       {
         // FIXME: This should probably serialize just the first value if the second is `auto` but this
         // currently causes a WPT test to fail.
         if (lengthSize.Width().IsAuto() && lengthSize.Height().IsAuto())
         {
-          Serialise(builder, keywords::Auto {}, style);
+          css::Serialise(builder, keywords::Auto {}, style);
         }
         else
         {
-          Serialise(builder, lengthSize, style);
+          css::Serialise(builder, lengthSize, style);
         }
       });
   }
 
-  bool Blending<computed::BackgroundSize>::CanBlend(const computed::BackgroundSize &a,
-                                                    const computed::BackgroundSize &b) noexcept
+  bool traits::Blend<computed::BackgroundSize>::CanBlend(const computed::BackgroundSize &a,
+                                                         const computed::BackgroundSize &b) noexcept
   {
     if (!a.HasSameType(b))
     {
@@ -117,9 +117,10 @@ namespace krys::web::css
            && css::CanBlend(a.TryLengthSize()->Height(), b.TryLengthSize()->Height());
   }
 
-  computed::BackgroundSize Blending<computed::BackgroundSize>::Blend(const computed::BackgroundSize &a,
-                                                                     const computed::BackgroundSize &b,
-                                                                     const BlendingContext &context) noexcept
+  computed::BackgroundSize
+    traits::Blend<computed::BackgroundSize>::operator()(const computed::BackgroundSize &a,
+                                                        const computed::BackgroundSize &b,
+                                                        const BlendingContext &context) noexcept
   {
     krys_debug_assert(a.HasSameType(b));
 

@@ -31,8 +31,8 @@
 
 namespace krys::web::css
 {
-  computed::FontVariantNumeric
-    ToComputed<computed::FontVariantNumeric>::operator()(const specified::FontVariantNumeric &value) noexcept
+  computed::FontVariantNumeric traits::ToComputed<computed::FontVariantNumeric>::operator()(
+    const specified::FontVariantNumeric &value) noexcept
   {
     using Computed = computed::FontVariantNumeric;
     return krys::SwitchOn(

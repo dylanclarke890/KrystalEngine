@@ -66,7 +66,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct Blending<computed::ColorOrAuto>
+  struct traits::Blend<computed::ColorOrAuto>
   {
     KRYS_NODISCARD static bool Equals(const computed::ColorOrAuto &, const computed::ColorOrAuto &,
                                       const css::lerp::Context &) noexcept;
@@ -81,8 +81,9 @@ namespace krys::web::css
       return true;
     }
 
-    KRYS_NODISCARD computed::ColorOrAuto Blend(const computed::ColorOrAuto &, const computed::ColorOrAuto &,
-                                               const css::lerp::Context &) noexcept;
+    KRYS_NODISCARD computed::ColorOrAuto operator()(const computed::ColorOrAuto &,
+                                                    const computed::ColorOrAuto &,
+                                                    const css::lerp::Context &) noexcept;
   };
 }
 

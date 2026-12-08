@@ -27,10 +27,10 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/AnchorSizeDimension.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeTraversal.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitInfo.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 #include <algorithm>

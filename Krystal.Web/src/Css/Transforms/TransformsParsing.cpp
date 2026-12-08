@@ -40,9 +40,9 @@
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Specified.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
 namespace krys::web::css::parse_property
@@ -57,7 +57,7 @@ namespace krys::web::css::parse_property
     {
       if constexpr (SameType<T, ScaleFactor>)
       {
-        auto factor = ConsumeSpecified<css::specified::Number<>, css::specified::Percentage<>>(args, state);
+        auto factor = Parse<css::specified::Number<>, css::specified::Percentage<>>(args, state);
         if (!factor)
         {
           return null;
@@ -73,7 +73,7 @@ namespace krys::web::css::parse_property
       }
       else
       {
-        return ConsumeSpecified<T>(args, state, {.AllowUnitlessZeroAngle = true});
+        return Parse<T>(args, state, {.AllowUnitlessZeroAngle = true});
       }
     }
 
@@ -93,7 +93,7 @@ namespace krys::web::css::parse_property
       KRYS_NODISCARD static Maybe<Variant<Ts...>> Consume(TokenRange &args,
                                                           PropertyParserState &state) noexcept
       {
-        return ConsumeSpecified<Ts...>(args, state);
+        return Parse<Ts...>(args, state);
       }
     };
 
@@ -264,7 +264,7 @@ namespace krys::web::css::parse_property
     // this specifies a 3d translation, equivalent to the translate3d() function.
 
     using LengthPercentage = css::specified::LengthPercentage<>;
-    auto x = ConsumeSpecified<LengthPercentage>(tokens, state);
+    auto x = Parse<LengthPercentage>(tokens, state);
     if (!x)
     {
       return null;
@@ -274,7 +274,7 @@ namespace krys::web::css::parse_property
       return create(krys::move(*x));
     }
 
-    auto y = ConsumeSpecified<LengthPercentage>(tokens, state);
+    auto y = Parse<LengthPercentage>(tokens, state);
     if (!y)
     {
       return null;
@@ -284,7 +284,7 @@ namespace krys::web::css::parse_property
     bool yIsZero = yLiteral && yLiteral->Value == 0 && yLiteral->Unit != LengthPercentageUnit::Percentage;
     if (!tokens.IsAtEnd())
     {
-      auto z = ConsumeSpecified<css::specified::Length<>>(tokens, state);
+      auto z = Parse<css::specified::Length<>>(tokens, state);
       if (!z)
       {
         return null;
@@ -339,7 +339,7 @@ namespace krys::web::css::parse_property
       }
       while (vector.size() < 3uz)
       {
-        auto number = ConsumeSpecified<Number>(tokens, state);
+        auto number = Parse<Number>(tokens, state);
         if (!number)
         {
           // None, or too few.
@@ -354,7 +354,7 @@ namespace krys::web::css::parse_property
     {
       return null;
     }
-    auto angle = ConsumeSpecified<Angle>(tokens, state);
+    auto angle = Parse<Angle>(tokens, state);
     if (!angle)
     {
       return null;
@@ -500,13 +500,13 @@ namespace krys::web::css::parse_property
     auto dummyStyle = RenderStyle::Create();
     auto dummyState = CreateUnique<style::BuilderState>(dummyStyle);
 
-    if (!CollectComputedStyleDependencies(*parsedValue)
+    if (!CollectDependencies(*parsedValue)
            .CanResolveDependenciesWithConversionData(dummyState->CssToLengthConversionData()))
     {
       return null;
     }
 
-    return ConvertToComputed<css::computed::Transform>(*parsedValue, *dummyState);
+    return ToComputed<css::computed::Transform>(*parsedValue, *dummyState);
   }
 
   bool ConsumeTransformOriginShorthand(TokenRange &tokens, PropertyParserState &state,
@@ -514,7 +514,7 @@ namespace krys::web::css::parse_property
   {
     if (auto position = ConsumeOneOrTwoComponentPosition(tokens, state))
     {
-      auto resultZ = ConsumeSpecified<css::specified::Length<>>(tokens, state);
+      auto resultZ = Parse<css::specified::Length<>>(tokens, state);
 
       auto [positionX, positionY] = Split(krys::move(*position));
       result.Add(PropertyId::TransformOriginX, krys::move(positionX));

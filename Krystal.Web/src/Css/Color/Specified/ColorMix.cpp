@@ -148,16 +148,16 @@ namespace krys::web::css::specified
         return {};
       }
 
-      percentage1 = ConvertToComputed<Maybe<computed::Percentage<Range {0, 100}>>>(
+      percentage1 = ToComputed<Maybe<computed::Percentage<Range {0, 100}>>>(
         unresolved.MixComponents1.Percentage, *state.ConversionData);
-      percentage2 = ConvertToComputed<Maybe<computed::Percentage<Range {0, 100}>>>(
+      percentage2 = ToComputed<Maybe<computed::Percentage<Range {0, 100}>>>(
         unresolved.MixComponents2.Percentage, *state.ConversionData);
     }
     else
     {
-      percentage1 = ConvertToComputed<Maybe<computed::Percentage<Range {0, 100}>>>(
+      percentage1 = ToComputed<Maybe<computed::Percentage<Range {0, 100}>>>(
         unresolved.MixComponents1.Percentage, NoConversionDataRequiredTag {});
-      percentage2 = ConvertToComputed<Maybe<computed::Percentage<Range {0, 100}>>>(
+      percentage2 = ToComputed<Maybe<computed::Percentage<Range {0, 100}>>>(
         unresolved.MixComponents2.Percentage, NoConversionDataRequiredTag {});
     }
 
@@ -183,8 +183,8 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
-  void Serialiser<specified::ColorMix>::operator()(StringBuilder &builder,
-                                                   const specified::ColorMix &value) noexcept
+  void traits::Serialise<specified::ColorMix>::operator()(StringBuilder &builder,
+                                                          const specified::ColorMix &value) noexcept
   {
     builder.Append(u8"color-mix(");
     if (value.ColourInterpolationMethod != specified::DefaultInterpolationMethodForColorMix)
@@ -194,20 +194,20 @@ namespace krys::web::css
       builder.Append(u8", ");
     }
 
-    Serialise(builder, value.MixComponents1.Color);
+    css::Serialise(builder, value.MixComponents1.Color);
     SerialiseColorMixPercentage1(builder, value);
     builder.Append(u8", ");
-    Serialise(builder, value.MixComponents2.Color);
+    css::Serialise(builder, value.MixComponents2.Color);
     SerialiseColorMixPercentage2(builder, value);
     builder.Append(u8')');
   }
 
-  void ComputedStyleDependenciesCollector<specified::ColorMix>::operator()(
-    ComputedStyleDependencies &dependencies, const specified::ColorMix &value) noexcept
+  void traits::CollectDependencies<specified::ColorMix>::operator()(ComputedStyleDependencies &dependencies,
+                                                                    const specified::ColorMix &value) noexcept
   {
-    CollectComputedStyleDependencies(dependencies, value.MixComponents1.Color);
-    CollectComputedStyleDependencies(dependencies, value.MixComponents1.Percentage);
-    CollectComputedStyleDependencies(dependencies, value.MixComponents2.Color);
-    CollectComputedStyleDependencies(dependencies, value.MixComponents2.Percentage);
+    css::CollectDependencies(dependencies, value.MixComponents1.Color);
+    css::CollectDependencies(dependencies, value.MixComponents1.Percentage);
+    css::CollectDependencies(dependencies, value.MixComponents2.Color);
+    css::CollectDependencies(dependencies, value.MixComponents2.Percentage);
   }
 }

@@ -30,21 +30,22 @@
 
 namespace krys::web::css
 {
-  bool Blending<computed::BlockStepSize>::CanBlend(const computed::BlockStepSize &a,
-                                                   const computed::BlockStepSize &b) noexcept
+  bool traits::Blend<computed::BlockStepSize>::CanBlend(const computed::BlockStepSize &a,
+                                                        const computed::BlockStepSize &b) noexcept
   {
     return !a.IsNone() && !b.IsNone();
   }
 
-  bool Blending<computed::BlockStepSize>::RequiresInterpolationForAccumulativeIteration(
+  bool traits::Blend<computed::BlockStepSize>::RequiresInterpolationForAccumulativeIteration(
     const computed::BlockStepSize &a, const computed::BlockStepSize &b) noexcept
   {
     return a.IsNone() != b.IsNone();
   }
 
-  computed::BlockStepSize Blending<computed::BlockStepSize>::Blend(const computed::BlockStepSize &a,
-                                                                   const computed::BlockStepSize &b,
-                                                                   const BlendingContext &context) noexcept
+  computed::BlockStepSize
+    traits::Blend<computed::BlockStepSize>::operator()(const computed::BlockStepSize &a,
+                                                       const computed::BlockStepSize &b,
+                                                       const BlendingContext &context) noexcept
   {
     krys_debug_assert(!a.IsNone() && !b.IsNone());
     return css::Blend(*a.TryValue(), *b.TryValue(), context);

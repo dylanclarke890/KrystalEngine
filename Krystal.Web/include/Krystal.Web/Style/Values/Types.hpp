@@ -28,10 +28,13 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Values/Internals/Blending.hpp"
-#include "Krystal.Web/Css/Values/Internals/Conversions.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/MayDependOnBaseUrlIn.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/TraverseSubresourcesIn.hpp"
 #include <tuple>
 #include <utility>
 

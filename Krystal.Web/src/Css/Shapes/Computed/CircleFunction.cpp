@@ -104,7 +104,8 @@ namespace krys::web::style
 
 namespace krys::web::css
 {
-  bool Blending<computed::Circle>::CanBlend(const computed::Circle &a, const computed::Circle &b) noexcept
+  bool traits::Blend<computed::Circle>::CanBlend(const computed::Circle &a,
+                                                 const computed::Circle &b) noexcept
   {
     auto canBlendRadius = [](const auto &radiusA, const auto &radiusB)
     {
@@ -122,8 +123,9 @@ namespace krys::web::css
     return canBlendRadius(a.Radius, b.Radius) && css::CanBlend(a.Position, b.Position);
   }
 
-  computed::Circle Blending<computed::Circle>::Blend(const computed::Circle &a, const computed::Circle &b,
-                                                     const BlendingContext &context) noexcept
+  computed::Circle traits::Blend<computed::Circle>::operator()(const computed::Circle &a,
+                                                               const computed::Circle &b,
+                                                               const BlendingContext &context) noexcept
   {
     auto blendRadius = [](const auto &radiusA, const auto &radiusB,
                           const BlendingContext &context) -> computed::Circle::RadialSize

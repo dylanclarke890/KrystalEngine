@@ -7,7 +7,6 @@
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Generic/SeparatedList.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 
 namespace krys::web::css::specified

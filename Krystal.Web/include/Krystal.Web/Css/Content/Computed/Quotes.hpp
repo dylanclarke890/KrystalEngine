@@ -85,7 +85,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::Quotes>
+  struct traits::ToComputed<computed::Quotes>
   {
     KRYS_NODISCARD computed::Quotes operator()(const specified::Quotes &) noexcept;
   };

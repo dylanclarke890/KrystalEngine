@@ -91,8 +91,8 @@ namespace krys::web::css
   }
 
   computed::FontSizeAdjust
-    ToComputed<computed::FontSizeAdjust>::operator()(const specified::FontSizeAdjust &value,
-                                                     const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::FontSizeAdjust>::operator()(const specified::FontSizeAdjust &value,
+                                                             const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value.Value, [](keywords::None) -> computed::FontSizeAdjust { return keywords::None {}; },
@@ -109,17 +109,17 @@ namespace krys::web::css
             return {metric, keywords::FromFont {}};
           },
           [&](const specified::Number<NonNegative> &number) -> computed::FontSizeAdjust
-          { return {metric, ConvertToComputed<computed::FontSizeAdjust::Number>(number, state)}; });
+          { return {metric, css::ToComputed<computed::FontSizeAdjust::Number>(number, state)}; });
       });
   }
 
-  void Serialiser<computed::FontSizeAdjust>::operator()(StringBuilder &builder,
-                                                        const computed::FontSizeAdjust &value,
-                                                        const RenderStyle &style) noexcept
+  void traits::Serialise<computed::FontSizeAdjust>::operator()(StringBuilder &builder,
+                                                               const computed::FontSizeAdjust &value,
+                                                               const RenderStyle &style) noexcept
   {
     if (value.IsNone())
     {
-      Serialise(builder, keywords::None {}, style);
+      css::Serialise(builder, keywords::None {}, style);
       return;
     }
 
@@ -128,28 +128,30 @@ namespace krys::web::css
 
     if (!metricValue)
     {
-      Serialise(builder, keywords::None {}, style);
+      css::Serialise(builder, keywords::None {}, style);
       return;
     }
 
     if (metric == style::DefaultMetric)
     {
-      Serialise(builder, computed::FontSizeAdjust::Number {*metricValue}, style);
+      css::Serialise(builder, computed::FontSizeAdjust::Number {*metricValue}, style);
       return;
     }
 
-    Serialise(builder, SpaceSeparatedTuple {metric, computed::FontSizeAdjust::Number {*metricValue}}, style);
+    css::Serialise(builder, SpaceSeparatedTuple {metric, computed::FontSizeAdjust::Number {*metricValue}},
+                   style);
   }
 
-  bool Blending<computed::FontSizeAdjust>::CanBlend(const computed::FontSizeAdjust &a,
-                                                    const computed::FontSizeAdjust &b) noexcept
+  bool traits::Blend<computed::FontSizeAdjust>::CanBlend(const computed::FontSizeAdjust &a,
+                                                         const computed::FontSizeAdjust &b) noexcept
   {
     return a.GetMetric() == b.GetMetric() && a.MetricValue() && b.MetricValue();
   }
 
-  computed::FontSizeAdjust Blending<computed::FontSizeAdjust>::Blend(const computed::FontSizeAdjust &a,
-                                                                     const computed::FontSizeAdjust &b,
-                                                                     const BlendingContext &context) noexcept
+  computed::FontSizeAdjust
+    traits::Blend<computed::FontSizeAdjust>::operator()(const computed::FontSizeAdjust &a,
+                                                        const computed::FontSizeAdjust &b,
+                                                        const BlendingContext &context) noexcept
   {
     krys_debug_assert(CanBlend(a, b));
     return {a.GetMetric(), css::Blend(computed::FontSizeAdjust::Number {*a.MetricValue()},

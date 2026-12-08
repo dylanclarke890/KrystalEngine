@@ -107,7 +107,7 @@ namespace krys::web::style::tests
     {
       auto parsed = Parse(Property, value);
       ResetState();
-      return css::ConvertToComputed<T>(css::SpecifiedValue<Property>(parsed), *State);
+      return css::ToComputed<T>(css::SpecifiedValue<Property>(parsed), *State);
     }
 
     /// @brief Converts the first item of the parsed `value` of `Property`, which takes a list, to `T`.
@@ -116,7 +116,7 @@ namespace krys::web::style::tests
     {
       auto parsed = Parse(Property, value);
       ResetState();
-      return css::ConvertToComputed<T>(css::SpecifiedValue<Property>(parsed)[0], *State);
+      return css::ToComputed<T>(css::SpecifiedValue<Property>(parsed)[0], *State);
     }
 
     /// @brief Whether the last conversion made the current property invalid at computed-value time.

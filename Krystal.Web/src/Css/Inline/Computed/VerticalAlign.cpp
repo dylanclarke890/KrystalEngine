@@ -36,8 +36,8 @@
 namespace krys::web::css
 {
   computed::VerticalAlign
-    ToComputed<computed::VerticalAlign>::operator()(const specified::VerticalAlign &value,
-                                                    const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::VerticalAlign>::operator()(const specified::VerticalAlign &value,
+                                                            const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(value,
                           [&](const auto &value) -> computed::VerticalAlign
@@ -49,18 +49,18 @@ namespace krys::web::css
                             else
                             {
                               return computed::VerticalAlignLength {
-                                ConvertToComputed(specified::LengthPercentage<> {value}, state)};
+                                css::ToComputed(specified::LengthPercentage<> {value}, state)};
                             }
                           });
   }
 
-  bool Blending<computed::VerticalAlign>::CanBlend(const computed::VerticalAlign &a,
-                                                   const computed::VerticalAlign &b) noexcept
+  bool traits::Blend<computed::VerticalAlign>::CanBlend(const computed::VerticalAlign &a,
+                                                        const computed::VerticalAlign &b) noexcept
   {
     return a._value.index() == b._value.index();
   }
 
-  bool Blending<computed::VerticalAlign>::RequiresInterpolationForAccumulativeIteration(
+  bool traits::Blend<computed::VerticalAlign>::RequiresInterpolationForAccumulativeIteration(
     const computed::VerticalAlign &a, const computed::VerticalAlign &b) noexcept
   {
     if (a._value.index() != b._value.index())
@@ -74,9 +74,10 @@ namespace krys::web::css
     return css::RequiresInterpolationForAccumulativeIteration(*a.TryLength(), *b.TryLength());
   }
 
-  computed::VerticalAlign Blending<computed::VerticalAlign>::Blend(const computed::VerticalAlign &a,
-                                                                   const computed::VerticalAlign &b,
-                                                                   const BlendingContext &context) noexcept
+  computed::VerticalAlign
+    traits::Blend<computed::VerticalAlign>::operator()(const computed::VerticalAlign &a,
+                                                       const computed::VerticalAlign &b,
+                                                       const BlendingContext &context) noexcept
   {
     if (!a.IsLength() || !b.IsLength())
     {

@@ -10,9 +10,11 @@
 #include "Krystal.Web/Css/Values/Generic/SeparatedList.hpp"
 #include "Krystal.Web/Css/Values/Internals/Indirect.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
+#include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/MayDependOnBaseUrlIn.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 
 namespace krys::web::css::specified
 {
@@ -174,14 +176,14 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   template <>
-  struct Serialiser<specified::ImageUrl>
+  struct traits::Serialise<specified::ImageUrl>
   {
     void operator()(StringBuilder &builder, const specified::ImageUrl &value) noexcept;
   };
 
   /// @brief Depends on no computed style.
   template <>
-  struct ComputedStyleDependenciesCollector<specified::ImageUrl>
+  struct traits::CollectDependencies<specified::ImageUrl>
   {
     void operator()(ComputedStyleDependencies &, const specified::ImageUrl &) noexcept
     {
@@ -189,7 +191,7 @@ namespace krys::web::css
   };
 
   template <>
-  struct BaseUrlDependency<specified::ImageUrl>
+  struct traits::MayDependOnBaseUrlIn<specified::ImageUrl>
   {
     KRYS_NODISCARD bool operator()(const specified::ImageUrl &value) const noexcept
     {

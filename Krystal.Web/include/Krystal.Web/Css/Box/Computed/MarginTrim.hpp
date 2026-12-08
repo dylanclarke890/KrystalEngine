@@ -102,7 +102,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::MarginTrim>
+  struct traits::ToComputed<computed::MarginTrim>
   {
     KRYS_NODISCARD computed::MarginTrim operator()(const specified::MarginTrim &) noexcept;
   };

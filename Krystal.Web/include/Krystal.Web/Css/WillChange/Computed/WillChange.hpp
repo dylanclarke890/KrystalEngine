@@ -354,7 +354,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::WillChange>
+  struct traits::ToComputed<computed::WillChange>
   {
     KRYS_NODISCARD computed::WillChange operator()(const specified::WillChange &,
                                                    const style::BuilderState &) noexcept;

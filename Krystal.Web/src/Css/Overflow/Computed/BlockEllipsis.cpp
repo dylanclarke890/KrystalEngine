@@ -31,7 +31,7 @@
 namespace krys::web::css
 {
   computed::BlockEllipsis
-    ToComputed<computed::BlockEllipsis>::operator()(const specified::BlockEllipsis &value) noexcept
+    traits::ToComputed<computed::BlockEllipsis>::operator()(const specified::BlockEllipsis &value) noexcept
   {
     using Computed = computed::BlockEllipsis;
     return krys::SwitchOn(

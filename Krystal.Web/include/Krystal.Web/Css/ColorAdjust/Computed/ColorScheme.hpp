@@ -80,7 +80,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct Serialiser<computed::ColorScheme>
+  struct traits::Serialise<computed::ColorScheme>
   {
     void operator()(StringBuilder &, const computed::ColorScheme &) noexcept;
   };

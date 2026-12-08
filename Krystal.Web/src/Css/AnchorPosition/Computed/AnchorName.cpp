@@ -5,8 +5,8 @@
 namespace krys::web::css
 {
   computed::AnchorNames
-    ToComputed<computed::AnchorNames>::operator()(const specified::AnchorNames &value,
-                                                  const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::AnchorNames>::operator()(const specified::AnchorNames &value,
+                                                          const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value.Value, [](keywords::None) -> computed::AnchorNames { return keywords::None {}; },

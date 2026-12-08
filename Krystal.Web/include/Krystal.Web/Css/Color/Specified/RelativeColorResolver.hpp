@@ -117,8 +117,8 @@ namespace krys::web::css::specified
       detail_relative_color::ResolveChannelKeywords<Descriptor>(relative.Components, symbolTable);
 
     // Evaluated any calc values to their corresponding channel value.
-    auto components = ConvertToComputed<StyleColorParseType<Descriptor>>(componentsWithUnevaluatedCalc,
-                                                                         conversionData, symbolTable);
+    auto components =
+      ToComputed<StyleColorParseType<Descriptor>>(componentsWithUnevaluatedCalc, conversionData, symbolTable);
 
     // Normalize values into their numeric form, forming a validated typed color.
     auto typedColor = ConvertToTypedColor<Descriptor>(components, originColorAsColorType.Unresolved().Alpha);
@@ -144,7 +144,7 @@ namespace krys::web::css::specified
       detail_relative_color::ResolveChannelKeywords<Descriptor>(relative.Components, symbolTable);
 
     // Evaluated any calc values to their corresponding channel value.
-    auto components = ConvertToComputed<StyleColorParseType<Descriptor>>(
+    auto components = ToComputed<StyleColorParseType<Descriptor>>(
       componentsWithUnevaluatedCalc, NoConversionDataRequiredTag {}, symbolTable);
 
     // Normalize values into their numeric form, forming a validated typed color.

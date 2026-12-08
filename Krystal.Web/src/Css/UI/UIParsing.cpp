@@ -31,7 +31,7 @@
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -49,9 +49,9 @@ namespace krys::web::css::parse_property
              ConsumeImage(tokens, state, {AllowedImageType::UrlFunction, AllowedImageType::ImageSet}))
     {
       Maybe<SpaceSeparatedPair<css::specified::Number<>>> hotSpot;
-      if (auto x = ConsumeSpecified<css::specified::Number<>>(tokens, state))
+      if (auto x = Parse<css::specified::Number<>>(tokens, state))
       {
-        auto y = ConsumeSpecified<css::specified::Number<>>(tokens, state);
+        auto y = Parse<css::specified::Number<>>(tokens, state);
         if (!y)
         {
           return null;

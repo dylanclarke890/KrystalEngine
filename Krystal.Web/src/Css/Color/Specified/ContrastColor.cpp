@@ -50,17 +50,17 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
-  void Serialiser<specified::ContrastColor>::operator()(StringBuilder &builder,
-                                                        const specified::ContrastColor &value) noexcept
+  void traits::Serialise<specified::ContrastColor>::operator()(StringBuilder &builder,
+                                                               const specified::ContrastColor &value) noexcept
   {
     builder.Append(u8"contrast-color(");
-    Serialise(builder, value.Color);
+    css::Serialise(builder, value.Color);
     builder.Append(u8')');
   }
 
-  void ComputedStyleDependenciesCollector<specified::ContrastColor>::operator()(
+  void traits::CollectDependencies<specified::ContrastColor>::operator()(
     ComputedStyleDependencies &dependencies, const specified::ContrastColor &value) noexcept
   {
-    CollectComputedStyleDependencies(dependencies, value.Color);
+    css::CollectDependencies(dependencies, value.Color);
   }
 }

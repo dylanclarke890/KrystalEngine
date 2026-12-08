@@ -128,7 +128,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::SingleTransitionProperty>
+  struct traits::ToComputed<computed::SingleTransitionProperty>
   {
     KRYS_NODISCARD computed::SingleTransitionProperty
       operator()(const specified::SingleTransitionProperty &) noexcept;

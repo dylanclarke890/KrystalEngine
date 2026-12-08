@@ -153,7 +153,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const VerticalAlign &) const noexcept = default;
 
   private:
-    friend struct css::Blending<VerticalAlign>;
+    friend struct css::traits::Blend<VerticalAlign>;
 
     Variant<css::keywords::Baseline, css::keywords::Sub, css::keywords::Super, css::keywords::Top,
             css::keywords::TextTop, css::keywords::Middle, css::keywords::Bottom, css::keywords::TextBottom,
@@ -165,14 +165,14 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::VerticalAlign>
+  struct traits::ToComputed<computed::VerticalAlign>
   {
     KRYS_NODISCARD computed::VerticalAlign operator()(const specified::VerticalAlign &,
                                                       const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Blending<computed::VerticalAlign>
+  struct traits::Blend<computed::VerticalAlign>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::VerticalAlign &,
                                         const computed::VerticalAlign &) noexcept;
@@ -181,9 +181,9 @@ namespace krys::web::css
       RequiresInterpolationForAccumulativeIteration(const computed::VerticalAlign &,
                                                     const computed::VerticalAlign &) noexcept;
 
-    KRYS_NODISCARD computed::VerticalAlign Blend(const computed::VerticalAlign &,
-                                                 const computed::VerticalAlign &,
-                                                 const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::VerticalAlign operator()(const computed::VerticalAlign &,
+                                                      const computed::VerticalAlign &,
+                                                      const BlendingContext &) noexcept;
   };
 }
 

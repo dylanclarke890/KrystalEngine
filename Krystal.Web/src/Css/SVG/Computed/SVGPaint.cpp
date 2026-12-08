@@ -45,8 +45,8 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
-  computed::SVGPaint ToComputed<computed::SVGPaint>::operator()(const specified::SVGPaint &value,
-                                                                style::BuilderState &state) noexcept
+  computed::SVGPaint traits::ToComputed<computed::SVGPaint>::operator()(const specified::SVGPaint &value,
+                                                                        style::BuilderState &state) noexcept
   {
     auto toColor = [&](const specified::Color &color) -> computed::Color
     {
@@ -55,7 +55,7 @@ namespace krys::web::css
         state.Style().SetDisallowsFastPathInheritance();
         return computed::Color::GetCurrentColor();
       }
-      return ConvertToComputed<computed::Color>(color, state);
+      return css::ToComputed<computed::Color>(color, state);
     };
 
     return krys::SwitchOn(
@@ -63,7 +63,7 @@ namespace krys::web::css
       [&](const specified::Color &color) -> computed::SVGPaint { return toColor(color); },
       [&](const specified::SVGPaint::UrlAndFallback &paint) -> computed::SVGPaint
       {
-        auto url = ConvertToComputed<computed::Url>(paint.Location, state);
+        auto url = css::ToComputed<computed::Url>(paint.Location, state);
         if (!paint.Fallback)
         {
           return url;
@@ -76,8 +76,8 @@ namespace krys::web::css
       });
   }
 
-  bool Blending<computed::SVGPaint>::Equals(const computed::SVGPaint &a, const computed::SVGPaint &b,
-                                            const css::lerp::Context &context) noexcept
+  bool traits::Blend<computed::SVGPaint>::Equals(const computed::SVGPaint &a, const computed::SVGPaint &b,
+                                                 const css::lerp::Context &context) noexcept
   {
     if (!a.HasSameType(b))
     {
@@ -96,8 +96,8 @@ namespace krys::web::css
     return true;
   }
 
-  bool Blending<computed::SVGPaint>::CanBlend(const computed::SVGPaint &a,
-                                              const computed::SVGPaint &b) noexcept
+  bool traits::Blend<computed::SVGPaint>::CanBlend(const computed::SVGPaint &a,
+                                                   const computed::SVGPaint &b) noexcept
   {
     if (!a.IsColor() || !b.IsColor())
     {
@@ -106,9 +106,9 @@ namespace krys::web::css
     return css::CanBlend(a.ColorDisregardingType(), b.ColorDisregardingType());
   }
 
-  computed::SVGPaint Blending<computed::SVGPaint>::Blend(const computed::SVGPaint &a,
-                                                         const computed::SVGPaint &b,
-                                                         const css::lerp::Context &context) noexcept
+  computed::SVGPaint traits::Blend<computed::SVGPaint>::operator()(const computed::SVGPaint &a,
+                                                                   const computed::SVGPaint &b,
+                                                                   const css::lerp::Context &context) noexcept
   {
     return css::Blend(a.ColorDisregardingType(), b.ColorDisregardingType(), context);
   }

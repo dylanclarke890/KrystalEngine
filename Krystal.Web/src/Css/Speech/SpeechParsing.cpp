@@ -2,7 +2,7 @@
 #include "Krystal.Web/Css/Speech/Specified/SpeakAs.hpp"
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {

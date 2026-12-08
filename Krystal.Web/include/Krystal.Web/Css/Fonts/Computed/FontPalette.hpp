@@ -91,7 +91,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::FontPalette>
+  struct traits::ToComputed<computed::FontPalette>
   {
     KRYS_NODISCARD computed::FontPalette operator()(const specified::FontPalette &) noexcept;
   };

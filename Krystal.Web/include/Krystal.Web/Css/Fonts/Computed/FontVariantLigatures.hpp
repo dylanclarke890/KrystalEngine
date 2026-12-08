@@ -124,7 +124,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::FontVariantLigatures>
+  struct traits::ToComputed<computed::FontVariantLigatures>
   {
     KRYS_NODISCARD computed::FontVariantLigatures
       operator()(const specified::FontVariantLigatures &) noexcept;

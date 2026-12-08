@@ -76,14 +76,12 @@ namespace krys::web::css::tests
 
   TEST_CASE("BoxShadow(Dependencies)", "[CSS][Borders][BoxShadow]")
   {
-    CHECK(CollectComputedStyleDependencies(Full()).Properties.empty());
-    CHECK(CollectComputedStyleDependencies(css::specified::BoxShadowProperty {keywords::None {}})
-            .Properties.empty());
-    CHECK(CollectComputedStyleDependencies(Offset(L {1_css_em}, L {2_css_px})).Properties
+    CHECK(CollectDependencies(Full()).Properties.empty());
+    CHECK(CollectDependencies(css::specified::BoxShadowProperty {keywords::None {}}).Properties.empty());
+    CHECK(CollectDependencies(Offset(L {1_css_em}, L {2_css_px})).Properties
           == List<PropertyId> {PropertyId::FontSize});
-    CHECK(CollectComputedStyleDependencies(
-            css::specified::BoxShadowProperty {
-              css::specified::BoxShadowProperty::List {Full(), Offset(L {1_css_px}, L {2_css_em})}})
+    CHECK(CollectDependencies(css::specified::BoxShadowProperty {css::specified::BoxShadowProperty::List {
+                                Full(), Offset(L {1_css_px}, L {2_css_em})}})
             .Properties
           == List<PropertyId> {PropertyId::FontSize});
   }

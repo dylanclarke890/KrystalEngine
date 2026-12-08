@@ -582,8 +582,8 @@ namespace krys::web::css
   }
 
   computed::PositionArea
-    ToComputed<computed::PositionArea>::operator()(const specified::PositionArea &value,
-                                                   const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::PositionArea>::operator()(const specified::PositionArea &value,
+                                                           const style::BuilderState &state) noexcept
   {
     const auto *keywords = std::get_if<specified::PositionAreaKeywords>(&value.Value);
     if (!keywords)
@@ -650,8 +650,8 @@ namespace krys::web::css
     return area;
   }
 
-  void Serialiser<computed::PositionAreaValue>::operator()(StringBuilder &builder,
-                                                           const computed::PositionAreaValue &value) noexcept
+  void traits::Serialise<computed::PositionAreaValue>::operator()(
+    StringBuilder &builder, const computed::PositionAreaValue &value) noexcept
   {
     auto blockOrXAxisKeyword = style::KeywordForPositionAreaSpan(value.BlockOrXAxis());
     auto inlineOrYAxisKeyword = style::KeywordForPositionAreaSpan(value.InlineOrYAxis());
@@ -659,6 +659,6 @@ namespace krys::web::css
     auto keywords = parse_property::MinimalPositionAreaKeywords(
       blockOrXAxisKeyword, inlineOrYAxisKeyword, parse_property::PositionAreaValueType::Computed);
     krys_debug_assert(keywords);
-    Serialise(builder, *keywords);
+    css::Serialise(builder, *keywords);
   }
 }

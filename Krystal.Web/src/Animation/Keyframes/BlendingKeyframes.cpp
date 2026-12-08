@@ -441,7 +441,7 @@ namespace krys::web
             || style::AnchorPositionEvaluator::PropertyAllowsAnchorSizeFunction(propertyId))
         {
           css::ComputedStyleDependencies dependencies;
-          property.CollectComputedStyleDependencies(dependencies);
+          property.CollectDependencies(dependencies);
           if (dependencies.Anchors)
           {
             _usesAnchorFunctions = true;

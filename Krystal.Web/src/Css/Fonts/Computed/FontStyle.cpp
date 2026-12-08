@@ -34,24 +34,25 @@
 
 namespace krys::web::css
 {
-  computed::FontStyle ToComputed<computed::FontStyle>::operator()(const specified::FontStyle &value,
-                                                                  const style::BuilderState &state) noexcept
+  computed::FontStyle
+    traits::ToComputed<computed::FontStyle>::operator()(const specified::FontStyle &value,
+                                                        const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [&](const specified::FontObliqueWithAngle &oblique) -> computed::FontStyle
-      { return ConvertToComputed(get<1>(oblique), state); },
+      { return css::ToComputed(get<1>(oblique), state); },
       [](specified::PrimitiveKeyword auto keyword) -> computed::FontStyle { return keyword; });
   }
 
-  bool Blending<computed::FontStyle>::CanBlend(const computed::FontStyle &a,
-                                               const computed::FontStyle &b) noexcept
+  bool traits::Blend<computed::FontStyle>::CanBlend(const computed::FontStyle &a,
+                                                    const computed::FontStyle &b) noexcept
   {
     return a.PlatformAxis() == FontStyleAxis::slnt && b.PlatformAxis() == FontStyleAxis::slnt;
   }
 
-  computed::FontStyle Blending<computed::FontStyle>::Blend(const computed::FontStyle &a,
-                                                           const computed::FontStyle &b,
-                                                           const BlendingContext &context) noexcept
+  computed::FontStyle traits::Blend<computed::FontStyle>::operator()(const computed::FontStyle &a,
+                                                                     const computed::FontStyle &b,
+                                                                     const BlendingContext &context) noexcept
   {
     if (!a.PlatformSlope() && !b.PlatformSlope())
     {

@@ -36,7 +36,7 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-transforms-1/#propdef-transform
   struct Transform : css::ListOrNone<TransformList>
   {
-    friend struct css::Blending<Transform>;
+    friend struct css::traits::Blend<Transform>;
 
     using css::ListOrNone<TransformList>::ListOrNone;
 
@@ -113,14 +113,14 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::Transform>
+  struct traits::ToComputed<computed::Transform>
   {
     KRYS_NODISCARD computed::Transform operator()(const specified::Transform &,
                                                   const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Blending<computed::Transform>
+  struct traits::Blend<computed::Transform>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::Transform &, const computed::Transform &,
                                         const BlendingContext &) noexcept;
@@ -132,8 +132,8 @@ namespace krys::web::css
       return true;
     }
 
-    KRYS_NODISCARD static computed::Transform Blend(const computed::Transform &, const computed::Transform &,
-                                                    const css::lerp::Context &) noexcept;
+    KRYS_NODISCARD computed::Transform operator()(const computed::Transform &, const computed::Transform &,
+                                                  const css::lerp::Context &) noexcept;
   };
 }
 

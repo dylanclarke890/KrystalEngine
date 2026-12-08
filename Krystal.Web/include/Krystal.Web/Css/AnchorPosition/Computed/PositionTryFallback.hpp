@@ -113,14 +113,14 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::PositionTryFallback>
+  struct traits::ToComputed<computed::PositionTryFallback>
   {
     KRYS_NODISCARD computed::PositionTryFallback operator()(const specified::PositionTryFallback &,
                                                             const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Serialiser<computed::PositionTryFallback::PositionArea>
+  struct traits::Serialise<computed::PositionTryFallback::PositionArea>
   {
     void operator()(StringBuilder &, const computed::PositionTryFallback::PositionArea &) noexcept;
   };

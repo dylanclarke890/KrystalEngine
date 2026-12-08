@@ -1,13 +1,13 @@
 ﻿#include "Krystal.Web/Css/Grid/Specified/GridTemplateList.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css
 {
-  void Serialiser<specified::GridLineNames>::operator()(StringBuilder &builder,
-                                                        const specified::GridLineNames &value) noexcept
+  void traits::Serialise<specified::GridLineNames>::operator()(StringBuilder &builder,
+                                                               const specified::GridLineNames &value) noexcept
   {
     builder.Append(u8'[');
-    Serialise(builder, value.Names);
+    css::Serialise(builder, value.Names);
     builder.Append(u8']');
   }
 

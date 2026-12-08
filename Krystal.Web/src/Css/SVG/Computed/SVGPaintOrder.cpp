@@ -55,7 +55,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   computed::SVGPaintOrder
-    ToComputed<computed::SVGPaintOrder>::operator()(const specified::SVGPaintOrder &value) noexcept
+    traits::ToComputed<computed::SVGPaintOrder>::operator()(const specified::SVGPaintOrder &value) noexcept
   {
     using Computed = computed::SVGPaintOrder;
     return krys::SwitchOn(

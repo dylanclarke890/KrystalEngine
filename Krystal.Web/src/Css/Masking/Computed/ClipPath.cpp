@@ -32,8 +32,9 @@
 
 namespace krys::web::css
 {
-  computed::ClipPath ToComputed<computed::ClipPath>::operator()(const specified::ClipPath &clipPath,
-                                                                const style::BuilderState &state) noexcept
+  computed::ClipPath
+    traits::ToComputed<computed::ClipPath>::operator()(const specified::ClipPath &clipPath,
+                                                       const style::BuilderState &state) noexcept
   {
     auto clipPathOf = [](RefPtr<PathOperation> operation)
     {
@@ -50,14 +51,14 @@ namespace krys::web::css
         if (shapeAndBox.Shape)
         {
           return clipPathOf(ShapePathOperation::Create(
-            ConvertToComputed<computed::BasicShape>(*shapeAndBox.Shape, state, std::nullopt), box));
+            css::ToComputed<computed::BasicShape>(*shapeAndBox.Shape, state, std::nullopt), box));
         }
         return clipPathOf(BoxPathOperation::Create(box));
       });
   }
 
-  bool Blending<computed::ClipPath>::CanBlend(const computed::ClipPath &a,
-                                              const computed::ClipPath &b) noexcept
+  bool traits::Blend<computed::ClipPath>::CanBlend(const computed::ClipPath &a,
+                                                   const computed::ClipPath &b) noexcept
   {
     if (a.IsNone() || b.IsNone())
     {
@@ -67,9 +68,9 @@ namespace krys::web::css
     return a._operation->CanBlend(*b._operation);
   }
 
-  computed::ClipPath Blending<computed::ClipPath>::Blend(const computed::ClipPath &a,
-                                                         const computed::ClipPath &b,
-                                                         const BlendingContext &context) noexcept
+  computed::ClipPath traits::Blend<computed::ClipPath>::operator()(const computed::ClipPath &a,
+                                                                   const computed::ClipPath &b,
+                                                                   const BlendingContext &context) noexcept
   {
     krys_debug_assert(CanBlend(a, b));
     return computed::ClipPath {a._operation->Blend(b._operation.get(), context)};

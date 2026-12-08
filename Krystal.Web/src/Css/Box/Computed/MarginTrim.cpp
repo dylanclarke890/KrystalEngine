@@ -30,7 +30,7 @@
 namespace krys::web::css
 {
   computed::MarginTrim
-    ToComputed<computed::MarginTrim>::operator()(const specified::MarginTrim &value) noexcept
+    traits::ToComputed<computed::MarginTrim>::operator()(const specified::MarginTrim &value) noexcept
   {
     using computed::MarginTrimSide;
     return krys::SwitchOn(

@@ -34,14 +34,14 @@ namespace krys::web::style
     const auto &scroller = get<0>(value.Parameters);
     const auto &axis = get<1>(value.Parameters);
     return css::computed::ScrollFunction {css::computed::ScrollFunctionParameters {
-      scroller ? css::ConvertToComputed<Scroller>(*scroller) : Scroller::Nearest,
-      axis ? css::ConvertToComputed<ScrollAxis>(*axis) : ScrollAxis::Block}};
+      scroller ? css::ToComputed<Scroller>(*scroller) : Scroller::Nearest,
+      axis ? css::ToComputed<ScrollAxis>(*axis) : ScrollAxis::Block}};
   }
 }
 
 namespace krys::web::css
 {
-  void Serialiser<computed::ScrollFunctionParameters>::operator()(
+  void traits::Serialise<computed::ScrollFunctionParameters>::operator()(
     StringBuilder &builder, const computed::ScrollFunctionParameters &value) noexcept
   {
     auto hasScroller = value.Scroller != Scroller::Nearest;
@@ -50,7 +50,7 @@ namespace krys::web::css
     bool needsSpace = false;
     if (hasScroller)
     {
-      Serialise(builder, value.Scroller);
+      css::Serialise(builder, value.Scroller);
       needsSpace = true;
     }
 
@@ -60,7 +60,7 @@ namespace krys::web::css
       {
         builder.Append(u8' ');
       }
-      Serialise(builder, value.Axis);
+      css::Serialise(builder, value.Axis);
     }
   }
 }

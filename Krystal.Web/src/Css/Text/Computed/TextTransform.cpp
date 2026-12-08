@@ -30,7 +30,7 @@
 namespace krys::web::css
 {
   computed::TextTransform
-    ToComputed<computed::TextTransform>::operator()(const specified::TextTransform &value) noexcept
+    traits::ToComputed<computed::TextTransform>::operator()(const specified::TextTransform &value) noexcept
   {
     using computed::TextTransformValue;
     return krys::SwitchOn(

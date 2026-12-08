@@ -56,8 +56,8 @@ namespace krys::web::css::tests
 
   TEST_CASE("TextShadow(Dependencies)", "[CSS][TextDecoration][TextShadow]")
   {
-    CHECK(CollectComputedStyleDependencies(FullTextShadow()).Properties.empty());
-    CHECK(CollectComputedStyleDependencies(
+    CHECK(CollectDependencies(FullTextShadow()).Properties.empty());
+    CHECK(CollectDependencies(
             css::specified::TextShadow {.Location = {L {0_css_px}, L {0_css_px}}, .Blur = NL {1_css_em}})
             .Properties
           == List<PropertyId> {PropertyId::FontSize});

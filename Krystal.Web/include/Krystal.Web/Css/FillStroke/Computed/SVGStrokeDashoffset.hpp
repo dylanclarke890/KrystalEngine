@@ -75,7 +75,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::SVGStrokeDashoffset>
+  struct traits::ToComputed<computed::SVGStrokeDashoffset>
   {
     KRYS_NODISCARD computed::SVGStrokeDashoffset operator()(const specified::StrokeDashoffset &,
                                                             const style::BuilderState &) noexcept;

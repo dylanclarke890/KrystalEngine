@@ -180,8 +180,9 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
-  computed::WillChange ToComputed<computed::WillChange>::operator()(const specified::WillChange &value,
-                                                                    const style::BuilderState &state) noexcept
+  computed::WillChange
+    traits::ToComputed<computed::WillChange>::operator()(const specified::WillChange &value,
+                                                         const style::BuilderState &state) noexcept
   {
     // FIXME: This should also be storing <custom-ident> values that aren't valid PropertyIds for
     // computed value serialization.

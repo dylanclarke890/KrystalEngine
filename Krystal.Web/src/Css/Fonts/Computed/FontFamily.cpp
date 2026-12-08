@@ -35,7 +35,7 @@
 namespace krys::web::css
 {
   computed::FontFamilies
-    ToComputed<computed::FontFamilies>::operator()(const specified::FontFamilies &value) noexcept
+    traits::ToComputed<computed::FontFamilies>::operator()(const specified::FontFamilies &value) noexcept
   {
     using Kind = computed::FontFamilyKind;
     Maybe<Kind> firstFontKind;

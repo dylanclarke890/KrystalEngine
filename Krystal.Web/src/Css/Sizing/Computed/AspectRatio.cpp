@@ -34,14 +34,14 @@
 namespace krys::web::css
 {
   computed::AspectRatio
-    ToComputed<computed::AspectRatio>::operator()(const specified::AspectRatio &aspectRatio,
-                                                  const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::AspectRatio>::operator()(const specified::AspectRatio &aspectRatio,
+                                                          const style::BuilderState &state) noexcept
   {
     if (!aspectRatio.Ratio)
     {
       return keywords::Auto {};
     }
-    auto ratio = ConvertToComputed<computed::Ratio>(*aspectRatio.Ratio, state);
+    auto ratio = css::ToComputed<computed::Ratio>(*aspectRatio.Ratio, state);
     if (aspectRatio.Auto)
     {
       return {keywords::Auto {}, ratio};
@@ -49,15 +49,16 @@ namespace krys::web::css
     return ratio;
   }
 
-  bool Blending<computed::AspectRatio>::CanBlend(const computed::AspectRatio &a,
-                                                 const computed::AspectRatio &b) noexcept
+  bool traits::Blend<computed::AspectRatio>::CanBlend(const computed::AspectRatio &a,
+                                                      const computed::AspectRatio &b) noexcept
   {
     return (a.IsRatio() && b.IsRatio()) || (a.IsAutoAndRatio() && b.IsAutoAndRatio());
   }
 
-  computed::AspectRatio Blending<computed::AspectRatio>::Blend(const computed::AspectRatio &a,
-                                                               const computed::AspectRatio &b,
-                                                               const css::lerp::Context &context) noexcept
+  computed::AspectRatio
+    traits::Blend<computed::AspectRatio>::operator()(const computed::AspectRatio &a,
+                                                     const computed::AspectRatio &b,
+                                                     const css::lerp::Context &context) noexcept
   {
     krys_debug_assert(a._type == b._type);
     auto blendedRatio = web::Blend(std::log(context.FromStyle.LogicalAspectRatio()),

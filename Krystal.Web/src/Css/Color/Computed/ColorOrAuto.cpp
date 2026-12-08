@@ -42,8 +42,9 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
-  bool Blending<computed::ColorOrAuto>::Equals(const computed::ColorOrAuto &a, const computed::ColorOrAuto &b,
-                                               const css::lerp::Context &context) noexcept
+  bool traits::Blend<computed::ColorOrAuto>::Equals(const computed::ColorOrAuto &a,
+                                                    const computed::ColorOrAuto &b,
+                                                    const css::lerp::Context &context) noexcept
   {
     bool aAuto = a.IsAuto();
     bool bAuto = b.IsAuto();
@@ -56,15 +57,16 @@ namespace krys::web::css
     return css::EqualsForBlending(*a.TryColor(), *b.TryColor(), context);
   }
 
-  bool Blending<computed::ColorOrAuto>::CanBlend(const computed::ColorOrAuto &a,
-                                                 const computed::ColorOrAuto &b) noexcept
+  bool traits::Blend<computed::ColorOrAuto>::CanBlend(const computed::ColorOrAuto &a,
+                                                      const computed::ColorOrAuto &b) noexcept
   {
     return !a.IsAuto() && !b.IsAuto() && css::CanBlend(*a.TryColor(), *b.TryColor());
   }
 
-  computed::ColorOrAuto Blending<computed::ColorOrAuto>::Blend(const computed::ColorOrAuto &a,
-                                                               const computed::ColorOrAuto &b,
-                                                               const css::lerp::Context &context) noexcept
+  computed::ColorOrAuto
+    traits::Blend<computed::ColorOrAuto>::operator()(const computed::ColorOrAuto &a,
+                                                     const computed::ColorOrAuto &b,
+                                                     const css::lerp::Context &context) noexcept
   {
     krys_debug_assert(CanBlend(a, b));
     return css::Blend(*a.TryColor(), *b.TryColor(), context);

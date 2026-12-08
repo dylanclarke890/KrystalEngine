@@ -29,7 +29,7 @@
 
 namespace krys::web::css
 {
-  computed::TextUnderlinePosition ToComputed<computed::TextUnderlinePosition>::operator()(
+  computed::TextUnderlinePosition traits::ToComputed<computed::TextUnderlinePosition>::operator()(
     const specified::TextUnderlinePosition &value) noexcept
   {
     using computed::TextUnderlinePositionValue;

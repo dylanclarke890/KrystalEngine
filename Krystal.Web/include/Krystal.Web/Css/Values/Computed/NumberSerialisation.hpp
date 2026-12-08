@@ -33,27 +33,27 @@
 namespace krys::web::css
 {
   template <computed::Numeric T>
-  struct Serialiser<T>
+  struct traits::Serialise<T>
   {
     void operator()(StringBuilder &builder, const T &value) noexcept
     {
-      Serialise(builder, typename T::Literal {value.Unit, static_cast<double>(value.Value)});
+      css::Serialise(builder, typename T::Literal {value.Unit, static_cast<double>(value.Value)});
     }
   };
 
   // A computed length is zoomed, and its text isn't.
   template <auto R, typename V>
-  struct Serialiser<computed::Length<R, V>>
+  struct traits::Serialise<computed::Length<R, V>>
   {
     void operator()(StringBuilder &builder, const computed::Length<R, V> &value,
                     const RenderStyle &style) noexcept
     {
-      Serialise(builder, LengthLiteral<R> {value.Unit, style::UnzoomedLength(value, style)});
+      css::Serialise(builder, LengthLiteral<R> {value.Unit, style::UnzoomedLength(value, style)});
     }
   };
 
   template <computed::DimensionPercentageNumeric T>
-  struct Serialiser<T>
+  struct traits::Serialise<T>
   {
     void operator()(StringBuilder &builder, const T &value, const RenderStyle &style) noexcept
     {
@@ -62,22 +62,22 @@ namespace krys::web::css
   };
 
   template <computed::Calc T>
-  struct Serialiser<T>
+  struct traits::Serialise<T>
   {
     void operator()(StringBuilder &builder, const T &value, const RenderStyle &style) noexcept
     {
       // FIXME: Serialise the computed calculation without making a specified one of it.
-      Serialise(builder, ConvertToSpecified<typename T::CSS::Calc>(value, style));
+      css::Serialise(builder, css::ToSpecified<typename T::CSS::Calc>(value, style));
     }
   };
 
   template <auto nR, auto pR, typename V>
-  struct Serialiser<computed::NumberOrPercentageResolvedToNumber<nR, pR, V>>
+  struct traits::Serialise<computed::NumberOrPercentageResolvedToNumber<nR, pR, V>>
   {
     void operator()(StringBuilder &builder,
                     const computed::NumberOrPercentageResolvedToNumber<nR, pR, V> &value) noexcept
     {
-      Serialise(builder, value.Value);
+      css::Serialise(builder, value.Value);
     }
   };
 }

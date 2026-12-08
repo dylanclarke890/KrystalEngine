@@ -238,21 +238,21 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::SVGPaint>
+  struct traits::ToComputed<computed::SVGPaint>
   {
     KRYS_NODISCARD computed::SVGPaint operator()(const specified::SVGPaint &, style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Blending<computed::SVGPaint>
+  struct traits::Blend<computed::SVGPaint>
   {
     KRYS_NODISCARD static bool Equals(const computed::SVGPaint &, const computed::SVGPaint &,
                                       const css::lerp::Context &) noexcept;
 
     KRYS_NODISCARD static bool CanBlend(const computed::SVGPaint &, const computed::SVGPaint &) noexcept;
 
-    KRYS_NODISCARD static computed::SVGPaint Blend(const computed::SVGPaint &, const computed::SVGPaint &,
-                                                   const css::lerp::Context &) noexcept;
+    KRYS_NODISCARD computed::SVGPaint operator()(const computed::SVGPaint &, const computed::SVGPaint &,
+                                                 const css::lerp::Context &) noexcept;
   };
 }
 

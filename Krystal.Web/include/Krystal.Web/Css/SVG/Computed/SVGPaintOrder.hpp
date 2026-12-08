@@ -161,7 +161,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::SVGPaintOrder>
+  struct traits::ToComputed<computed::SVGPaintOrder>
   {
     KRYS_NODISCARD computed::SVGPaintOrder operator()(const specified::SVGPaintOrder &) noexcept;
   };

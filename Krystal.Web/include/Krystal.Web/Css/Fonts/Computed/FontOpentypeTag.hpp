@@ -44,7 +44,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct Serialiser<computed::FontOpentypeTag>
+  struct traits::Serialise<computed::FontOpentypeTag>
   {
     void operator()(StringBuilder &builder, const computed::FontOpentypeTag &tag) noexcept
     {

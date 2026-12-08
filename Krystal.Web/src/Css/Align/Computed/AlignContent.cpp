@@ -73,7 +73,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   computed::AlignContent
-    ToComputed<computed::AlignContent>::operator()(const specified::AlignContent &value) noexcept
+    traits::ToComputed<computed::AlignContent>::operator()(const specified::AlignContent &value) noexcept
   {
     return style::ComputedAlignment<computed::AlignContent>(value);
   }

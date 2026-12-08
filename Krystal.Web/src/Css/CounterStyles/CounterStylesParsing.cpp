@@ -34,8 +34,8 @@
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/List.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/String.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -43,7 +43,7 @@ namespace krys::web::css::parse_property
   template <auto R>
   KRYS_NODISCARD static int64 ParsedCounterStyleInteger(const css::specified::Integer<R> &integer) noexcept
   {
-    return ConvertToComputed(integer, ToLengthConversionData::WithoutElement()).Value;
+    return ToComputed(integer, ToLengthConversionData::WithoutElement()).Value;
   }
 
   KRYS_NODISCARD static bool IsPredefinedCounterStyle(ValueId valueId) noexcept
@@ -149,11 +149,11 @@ namespace krys::web::css::parse_property
   {
     using Integer = css::specified::Integer<NonNegative>;
 
-    auto integer = ConsumeSpecified<Integer>(tokens, state);
+    auto integer = Parse<Integer>(tokens, state);
     auto symbol = ConsumeCounterStyleSymbol(tokens, state);
     if (!integer && symbol)
     {
-      integer = ConsumeSpecified<Integer>(tokens, state);
+      integer = Parse<Integer>(tokens, state);
     }
     if (!integer || !symbol)
     {
@@ -221,8 +221,9 @@ namespace krys::web::css::parse_property
       return CounterStyleSpeakAs {krys::move(value)};
     };
 
-    if (auto keyword = ConsumeSpecified<keywords::Auto, keywords::Bullets, keywords::Numbers, keywords::Words,
-                                        keywords::SpellOut>(tokens, state))
+    if (auto keyword =
+          Parse<keywords::Auto, keywords::Bullets, keywords::Numbers, keywords::Words, keywords::SpellOut>(
+            tokens, state))
     {
       return krys::SwitchOn(*keyword, create);
     }
@@ -242,19 +243,19 @@ namespace krys::web::css::parse_property
       return CounterStyleSystemDescriptor {krys::move(system)};
     };
 
-    if (auto keyword = ConsumeSpecified<keywords::Cyclic, keywords::Numeric, keywords::Alphabetic,
-                                        keywords::Symbolic, keywords::Additive>(tokens, state))
+    if (auto keyword = Parse<keywords::Cyclic, keywords::Numeric, keywords::Alphabetic, keywords::Symbolic,
+                             keywords::Additive>(tokens, state))
     {
       return krys::SwitchOn(*keyword, create);
     }
 
     if (IsUASheetBehavior(state.Context.Mode))
     {
-      if (auto keyword = ConsumeSpecified<
-            keywords::InternalDisclosureClosed, keywords::InternalDisclosureOpen,
-            keywords::InternalSimplifiedChineseInformal, keywords::InternalSimplifiedChineseFormal,
-            keywords::InternalTraditionalChineseInformal, keywords::InternalTraditionalChineseFormal,
-            keywords::InternalEthiopicNumeric>(tokens, state))
+      if (auto keyword =
+            Parse<keywords::InternalDisclosureClosed, keywords::InternalDisclosureOpen,
+                  keywords::InternalSimplifiedChineseInformal, keywords::InternalSimplifiedChineseFormal,
+                  keywords::InternalTraditionalChineseInformal, keywords::InternalTraditionalChineseFormal,
+                  keywords::InternalEthiopicNumeric>(tokens, state))
       {
         return krys::SwitchOn(*keyword, create);
       }
@@ -270,7 +271,7 @@ namespace krys::web::css::parse_property
 
       // If we have the `fixed` keyword but the range is not at the end, the next token must be a integer.
       // If it's not, this value is invalid.
-      fixed.FirstSymbolValue = ConsumeSpecified<css::specified::Integer<>>(tokens, state);
+      fixed.FirstSymbolValue = Parse<css::specified::Integer<>>(tokens, state);
       if (!fixed.FirstSymbolValue)
       {
         return null;
@@ -306,12 +307,12 @@ namespace krys::web::css::parse_property
     CommaSeparatedList<css::specified::CounterStyleRange> ranges;
     do
     {
-      auto lower = ConsumeSpecified<keywords::Infinite, css::specified::Integer<>>(tokens, state);
+      auto lower = Parse<keywords::Infinite, css::specified::Integer<>>(tokens, state);
       if (!lower)
       {
         return null;
       }
-      auto upper = ConsumeSpecified<keywords::Infinite, css::specified::Integer<>>(tokens, state);
+      auto upper = Parse<keywords::Infinite, css::specified::Integer<>>(tokens, state);
       if (!upper)
       {
         return null;

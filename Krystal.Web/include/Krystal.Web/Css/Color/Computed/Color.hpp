@@ -232,25 +232,25 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToSpecified<specified::Color>
+  struct traits::ToSpecified<specified::Color>
   {
     KRYS_NODISCARD specified::Color operator()(const computed::Color &, const RenderStyle &) noexcept;
   };
 
   template <>
-  struct ToComputed<computed::Color>
+  struct traits::ToComputed<computed::Color>
   {
     KRYS_NODISCARD computed::Color operator()(const specified::Color &, const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Serialiser<computed::Color>
+  struct traits::Serialise<computed::Color>
   {
     void operator()(StringBuilder &builder, const computed::Color &value, const RenderStyle &style) noexcept;
   };
 
   template <>
-  struct Blending<computed::Color>
+  struct traits::Blend<computed::Color>
   {
     KRYS_NODISCARD static bool Equals(const computed::Color &a, const computed::Color &b,
                                       const css::lerp::Context &context) noexcept;
@@ -263,8 +263,8 @@ namespace krys::web::css
       return true;
     }
 
-    KRYS_NODISCARD static computed::Color Blend(const computed::Color &a, const computed::Color &b,
-                                                const css::lerp::Context &context) noexcept;
+    KRYS_NODISCARD computed::Color operator()(const computed::Color &a, const computed::Color &b,
+                                              const css::lerp::Context &context) noexcept;
   };
 }
 

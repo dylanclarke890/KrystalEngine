@@ -124,7 +124,7 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct css::Blending<ClipPath>;
+    friend struct css::traits::Blend<ClipPath>;
 
     friend CSSBoxType ReferenceBox(const ClipPath &) noexcept;
 
@@ -224,19 +224,19 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::ClipPath>
+  struct traits::ToComputed<computed::ClipPath>
   {
     KRYS_NODISCARD computed::ClipPath operator()(const specified::ClipPath &,
                                                  const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Blending<computed::ClipPath>
+  struct traits::Blend<computed::ClipPath>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::ClipPath &, const computed::ClipPath &) noexcept;
 
-    KRYS_NODISCARD computed::ClipPath Blend(const computed::ClipPath &, const computed::ClipPath &,
-                                            const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::ClipPath operator()(const computed::ClipPath &, const computed::ClipPath &,
+                                                 const BlendingContext &) noexcept;
   };
 }
 

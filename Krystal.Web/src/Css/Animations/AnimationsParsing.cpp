@@ -45,9 +45,9 @@
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Specified.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -69,10 +69,10 @@ namespace krys::web::css::parse_property
       // FIXME: The percentage resolves without an element, so a calc() with font-relative or viewport units
       // resolves against initial values. Keep the CSS value on the BlendingKeyframe and resolve it once the
       // keyframes have a target element.
-      if (auto percentage = ConsumeSpecified<css::specified::Percentage<>>(tokens, state))
+      if (auto percentage = Parse<css::specified::Percentage<>>(tokens, state))
       {
         auto resolvedPercentage =
-          ConvertToComputed(*percentage, css::ToLengthConversionData::WithoutElement()).Value;
+          ToComputed(*percentage, css::ToLengthConversionData::WithoutElement()).Value;
         if (restricted == RestrictedToZeroToHundredRange::No)
         {
           return resolvedPercentage / 100;
@@ -218,27 +218,24 @@ namespace krys::web::css::parse_property
       {
         case PropertyId::AnimationDelay:
         {
-          return CreateItemProperty(property, ConsumeSpecified<css::specified::Time<>>(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::Time<>>(tokens, state));
         }
         case PropertyId::AnimationDirection:
         {
-          return CreateItemProperty(
-            property, ConsumeSpecified<css::specified::SingleAnimationDirection>(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::SingleAnimationDirection>(tokens, state));
         }
         case PropertyId::AnimationDuration:
         {
-          return CreateItemProperty(property,
-                                    ConsumeSpecified<css::specified::SingleAnimationDuration>(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::SingleAnimationDuration>(tokens, state));
         }
         case PropertyId::AnimationFillMode:
         {
-          return CreateItemProperty(property,
-                                    ConsumeSpecified<css::specified::SingleAnimationFillMode>(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::SingleAnimationFillMode>(tokens, state));
         }
         case PropertyId::AnimationIterationCount:
         {
-          return CreateItemProperty(
-            property, ConsumeSpecified<css::specified::SingleAnimationIterationCount>(tokens, state));
+          return CreateItemProperty(property,
+                                    Parse<css::specified::SingleAnimationIterationCount>(tokens, state));
         }
         case PropertyId::AnimationName:
         {
@@ -246,13 +243,12 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::AnimationPlayState:
         {
-          return CreateItemProperty(
-            property, ConsumeSpecified<css::specified::SingleAnimationPlayState>(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::SingleAnimationPlayState>(tokens, state));
         }
         case PropertyId::AnimationComposition:
         {
-          return CreateItemProperty(
-            property, ConsumeSpecified<css::specified::SingleAnimationComposition>(tokens, state));
+          return CreateItemProperty(property,
+                                    Parse<css::specified::SingleAnimationComposition>(tokens, state));
         }
         case PropertyId::AnimationTimeline:
         case PropertyId::AnimationRangeStart:
@@ -266,8 +262,7 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::TransitionBehavior:
         {
-          return CreateItemProperty(property,
-                                    ConsumeSpecified<css::specified::TransitionBehavior>(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::TransitionBehavior>(tokens, state));
         }
         default:
         {

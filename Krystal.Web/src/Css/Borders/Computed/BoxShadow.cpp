@@ -40,22 +40,23 @@
 
 namespace krys::web::css
 {
-  computed::BoxShadow ToComputed<computed::BoxShadow>::operator()(const specified::BoxShadow &value,
-                                                                  const style::BuilderState &state) noexcept
+  computed::BoxShadow
+    traits::ToComputed<computed::BoxShadow>::operator()(const specified::BoxShadow &value,
+                                                        const style::BuilderState &state) noexcept
   {
     return {
-      .Color = value.Color ? ConvertToComputed<computed::Color>(*value.Color, state)
+      .Color = value.Color ? css::ToComputed<computed::Color>(*value.Color, state)
                            : computed::Color::GetCurrentColor(),
-      .Location =
-        ConvertToComputed<SpaceSeparatedPoint<computed::Length<AllUnzoomed>>>(value.Location, state),
-      .Blur = value.Blur ? ConvertToComputed(*value.Blur, state) : 0_css_px,
-      .Spread = value.Spread ? ConvertToComputed(*value.Spread, state) : 0_css_px,
+      .Location = css::ToComputed<SpaceSeparatedPoint<computed::Length<AllUnzoomed>>>(value.Location, state),
+      .Blur = value.Blur ? css::ToComputed(*value.Blur, state) : 0_css_px,
+      .Spread = value.Spread ? css::ToComputed(*value.Spread, state) : 0_css_px,
       .Inset = value.Inset,
     };
   }
 
-  computed::BoxShadows ToComputed<computed::BoxShadows>::operator()(const specified::BoxShadowProperty &value,
-                                                                    const style::BuilderState &state) noexcept
+  computed::BoxShadows
+    traits::ToComputed<computed::BoxShadows>::operator()(const specified::BoxShadowProperty &value,
+                                                         const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [&](const keywords::None &) -> computed::BoxShadows { return keywords::None {}; },
@@ -65,13 +66,13 @@ namespace krys::web::css
           std::from_range,
           (list | std::views::reverse)
             | std::views::transform([&](const specified::BoxShadow &element)
-                                    { return ConvertToComputed<computed::BoxShadow>(element, state); }));
+                                    { return css::ToComputed<computed::BoxShadow>(element, state); }));
       });
   }
 
-  void Serialiser<computed::BoxShadowList>::operator()(StringBuilder &builder,
-                                                       const computed::BoxShadowList &value,
-                                                       const RenderStyle &style) noexcept
+  void traits::Serialise<computed::BoxShadowList>::operator()(StringBuilder &builder,
+                                                              const computed::BoxShadowList &value,
+                                                              const RenderStyle &style) noexcept
   {
     SerialiseOnRangeLike(builder, value | std::views::reverse,
                          SerialisationSeparatorString<computed::BoxShadowList>, style);
@@ -92,9 +93,9 @@ namespace krys::web::css
     return result > 0 ? null : Maybe(keywords::Inset {});
   }
 
-  computed::BoxShadow Blending<computed::BoxShadow>::Blend(const computed::BoxShadow &a,
-                                                           const computed::BoxShadow &b,
-                                                           const css::lerp::Context &context) noexcept
+  computed::BoxShadow
+    traits::Blend<computed::BoxShadow>::operator()(const computed::BoxShadow &a, const computed::BoxShadow &b,
+                                                   const css::lerp::Context &context) noexcept
   {
     return {.Color = web::Blend(context.FromStyle.ColorResolvingCurrentColor(a.Color),
                                 context.ToStyle.ColorResolvingCurrentColor(b.Color), context),
@@ -125,17 +126,18 @@ namespace krys::web::css
     }
   };
 
-  bool Blending<computed::BoxShadows>::CanBlend(const computed::BoxShadows &from,
-                                                const computed::BoxShadows &to,
-                                                const BlendingContext &context) noexcept
+  bool traits::Blend<computed::BoxShadows>::CanBlend(const computed::BoxShadows &from,
+                                                     const computed::BoxShadows &to,
+                                                     const BlendingContext &context) noexcept
   {
     return ShadowInterpolation<computed::BoxShadows, MatchingBoxShadows>::CanInterpolate(
       from, to, context.CompositeOperation);
   }
 
-  computed::BoxShadows Blending<computed::BoxShadows>::Blend(const computed::BoxShadows &from,
-                                                             const computed::BoxShadows &to,
-                                                             const css::lerp::Context &context) noexcept
+  computed::BoxShadows
+    traits::Blend<computed::BoxShadows>::operator()(const computed::BoxShadows &from,
+                                                    const computed::BoxShadows &to,
+                                                    const css::lerp::Context &context) noexcept
   {
     return ShadowInterpolation<computed::BoxShadows, MatchingBoxShadows>::Interpolate(from, to, context);
   }

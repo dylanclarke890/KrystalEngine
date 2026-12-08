@@ -49,7 +49,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::TextBoxEdge>
+  struct traits::ToComputed<computed::TextBoxEdge>
   {
     KRYS_NODISCARD computed::TextBoxEdge operator()(const specified::TextBoxEdge &) noexcept;
   };

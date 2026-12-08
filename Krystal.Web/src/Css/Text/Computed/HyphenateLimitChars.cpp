@@ -8,15 +8,15 @@
 namespace krys::web::css
 {
   computed::HyphenateLimitChars
-    ToComputed<computed::HyphenateLimitChars>::operator()(const specified::HyphenateLimitChars &value,
-                                                          const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::HyphenateLimitChars>::operator()(const specified::HyphenateLimitChars &value,
+                                                                  const style::BuilderState &state) noexcept
   {
     using Edge = computed::HyphenateLimitEdge;
     auto convert = [&](const specified::HyphenateLimitEdge &edge)
     {
       return krys::SwitchOn(
         edge, [](keywords::Auto keyword) -> Edge { return keyword; },
-        [&](const auto &integer) -> Edge { return ConvertToComputed<Edge::Value>(integer, state); });
+        [&](const auto &integer) -> Edge { return css::ToComputed<Edge::Value>(integer, state); });
     };
     return krys::SwitchOn(
       value, [&](const specified::HyphenateLimitEdge &word) -> computed::HyphenateLimitChars

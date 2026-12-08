@@ -32,28 +32,28 @@
 
 namespace krys::web::css
 {
-  computed::TextIndent ToComputed<computed::TextIndent>::operator()(const specified::TextIndent &value,
-                                                                    const style::BuilderState &state) noexcept
+  computed::TextIndent
+    traits::ToComputed<computed::TextIndent>::operator()(const specified::TextIndent &value,
+                                                         const style::BuilderState &state) noexcept
   {
     using computed::TextIndentLength;
     return krys::SwitchOn(
       value, [&](const specified::TextIndentLength &length) -> computed::TextIndent
-      { return TextIndentLength {ConvertToComputed(length, state)}; },
+      { return TextIndentLength {css::ToComputed(length, state)}; },
       [&](const auto &indent) -> computed::TextIndent
       {
-        return {TextIndentLength {ConvertToComputed(get<0>(indent), state)}, get<1>(indent), get<2>(indent)};
+        return {TextIndentLength {css::ToComputed(get<0>(indent), state)}, get<1>(indent), get<2>(indent)};
       });
   }
 
-  bool Blending<computed::TextIndent>::CanBlend(const computed::TextIndent &a,
-                                                const computed::TextIndent &b) noexcept
+  bool traits::Blend<computed::TextIndent>::CanBlend(const computed::TextIndent &a,
+                                                     const computed::TextIndent &b) noexcept
   {
     return a.Hanging == b.Hanging && a.EachLine == b.EachLine && css::CanBlend(a.Length, b.Length);
   }
 
-  computed::TextIndent Blending<computed::TextIndent>::Blend(const computed::TextIndent &a,
-                                                             const computed::TextIndent &b,
-                                                             const BlendingContext &context) noexcept
+  computed::TextIndent traits::Blend<computed::TextIndent>::operator()(
+    const computed::TextIndent &a, const computed::TextIndent &b, const BlendingContext &context) noexcept
   {
     krys_debug_assert(a.Hanging == b.Hanging);
     krys_debug_assert(a.EachLine == b.EachLine);

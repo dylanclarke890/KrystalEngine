@@ -113,7 +113,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD TransformFunctionSizeDependencies ComputeSizeDependencies() const noexcept;
 
   private:
-    friend struct css::Blending<TransformList>;
+    friend struct css::traits::Blend<TransformList>;
     friend struct Transform;
 
     KRYS_NODISCARD bool IsInvertible(const LayoutSize &) const noexcept;
@@ -131,14 +131,14 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct Blending<computed::TransformList>
+  struct traits::Blend<computed::TransformList>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::TransformList &, const computed::TransformList &,
                                         const BlendingContext &) noexcept;
 
-    KRYS_NODISCARD static computed::TransformList Blend(const computed::TransformList &,
-                                                        const computed::TransformList &,
-                                                        const css::lerp::Context &) noexcept;
+    KRYS_NODISCARD computed::TransformList operator()(const computed::TransformList &,
+                                                      const computed::TransformList &,
+                                                      const css::lerp::Context &) noexcept;
 
   private:
     KRYS_NODISCARD static computed::TransformList

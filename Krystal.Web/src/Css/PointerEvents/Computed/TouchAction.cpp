@@ -57,7 +57,7 @@ namespace krys::web::style
 namespace krys::web::css
 {
   computed::TouchAction
-    ToComputed<computed::TouchAction>::operator()(const specified::TouchAction &value) noexcept
+    traits::ToComputed<computed::TouchAction>::operator()(const specified::TouchAction &value) noexcept
   {
     using computed::TouchActionValue;
     return krys::SwitchOn(

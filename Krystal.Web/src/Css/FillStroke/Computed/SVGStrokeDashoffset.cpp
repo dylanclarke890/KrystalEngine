@@ -32,17 +32,17 @@
 namespace krys::web::css
 {
   computed::SVGStrokeDashoffset
-    ToComputed<computed::SVGStrokeDashoffset>::operator()(const specified::StrokeDashoffset &value,
-                                                          const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::SVGStrokeDashoffset>::operator()(const specified::StrokeDashoffset &value,
+                                                                  const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [&](const specified::LengthPercentage<All> &length) -> computed::SVGStrokeDashoffset
-      { return computed::SVGStrokeDashoffsetLength {ConvertToComputed(length, state)}; },
+      { return computed::SVGStrokeDashoffsetLength {css::ToComputed(length, state)}; },
       // A number is in pixels.
       [&](const specified::Number<All> &number) -> computed::SVGStrokeDashoffset
       {
         return computed::SVGStrokeDashoffsetLength {computed::SVGStrokeDashoffsetLength::Fixed {
-          static_cast<float>(ConvertToComputed(number, state).Value)}};
+          static_cast<float>(css::ToComputed(number, state).Value)}};
       });
   }
 }

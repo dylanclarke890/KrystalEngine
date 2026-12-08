@@ -491,11 +491,11 @@ namespace krys::web::css::tests
     css::specified::Color color {
       ModernRGB {{css::specified::Number<> {CreateEmNumberCalc()}, css::specified::Number<> {0.0},
                   css::specified::Number<> {0.0}, null}}};
-    auto dependencies = CollectComputedStyleDependencies(
+    auto dependencies = CollectDependencies(
       css::specified::Color {css::specified::LightDarkColor {color, ColorKeyword(ValueId::Red)}});
     CHECK(std::ranges::find(dependencies.Properties, PropertyId::FontSize) != dependencies.Properties.end());
 
-    CHECK(CollectComputedStyleDependencies(ColorKeyword(ValueId::Red)).IsComputationallyIndependent());
+    CHECK(CollectDependencies(ColorKeyword(ValueId::Red)).IsComputationallyIndependent());
   }
 
   TEST_CASE("DynamicRangeLimit", "[CSS][Color][DynamicRangeLimit]")

@@ -32,8 +32,8 @@
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ratio.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Specified/Ratio.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Css/Variables/VariableParser.hpp"
 
@@ -309,21 +309,21 @@ namespace krys::web::css::mq
     {
       return FeatureValue {krys::move(*value)};
     }
-    if (auto value = ConsumeSpecified<specified::Integer<>>(tokens, state))
+    if (auto value = Parse<specified::Integer<>>(tokens, state))
     {
       return FeatureValue {krys::move(*value)};
     }
-    if (auto value = ConsumeSpecified<specified::Number<>>(tokens, state))
+    if (auto value = Parse<specified::Number<>>(tokens, state))
     {
       return FeatureValue {krys::move(*value)};
     }
     // FIXME: Figure out and document why overrideParserMode is explicitly set to HTMLStandardMode here.
-    if (auto value = ConsumeSpecified<specified::Length<>>(tokens, state,
-                                                           {.OverrideParserMode = ParserMode::HTMLStandard}))
+    if (auto value =
+          Parse<specified::Length<>>(tokens, state, {.OverrideParserMode = ParserMode::HTMLStandard}))
     {
       return FeatureValue {krys::move(*value)};
     }
-    if (auto value = ConsumeSpecified<specified::Resolution<>>(tokens, state))
+    if (auto value = Parse<specified::Resolution<>>(tokens, state))
     {
       return FeatureValue {krys::move(*value)};
     }
@@ -339,7 +339,7 @@ namespace krys::web::css::mq
       const auto *number = std::get_if<specified::Number<>>(&value);
       auto resolve = [](const auto &numeric)
       {
-        return ConvertToComputed(numeric, ToLengthConversionData::WithoutElement()).Value;
+        return ToComputed(numeric, ToLengthConversionData::WithoutElement()).Value;
       };
 
       switch (schema.FeatureValueType)

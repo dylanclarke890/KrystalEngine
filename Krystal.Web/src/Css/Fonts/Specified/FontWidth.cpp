@@ -1,14 +1,11 @@
 ﻿#include "Krystal.Web/Css/Fonts/Specified/FontWidth.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css
 {
   template struct SpecifiedType<specified::FontWidth>;
   static_assert(SpecifiedStorage::IsInline<specified::FontWidth>);
-}
 
-namespace krys::web::css::parse_property
-{
-  template Maybe<css::specified::FontWidth>
-    ConsumeSpecified<css::specified::FontWidth>(TokenRange &, PropertyParserState &) noexcept;
+  template Maybe<css::specified::FontWidth> Parse<css::specified::FontWidth>(TokenRange &,
+                                                                             PropertyParserState &) noexcept;
 }

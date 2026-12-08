@@ -69,7 +69,7 @@ namespace krys::web::css
 {
   // NOTE: Custom conversion is required to resolve `-internal-textarea-auto`.
   template <>
-  struct ToComputed<computed::Resize>
+  struct traits::ToComputed<computed::Resize>
   {
     KRYS_NODISCARD computed::Resize operator()(const specified::ResizeKeyword &,
                                                const style::BuilderState &) noexcept;

@@ -6772,11 +6772,11 @@ PROPERTY_PARSER_HEADERS = [
     "Krystal.Web/Css/Values/Parsing/List.hpp",
     "Krystal.Web/Css/Values/Parsing/Position.hpp",
     "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp",
-    "Krystal.Web/Css/Values/Parsing/Specified.hpp",
     "Krystal.Web/Css/Values/Specified/Number.hpp",
     "Krystal.Web/Css/Values/Specified/Position.hpp",
     "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp",
     "Krystal.Web/Css/Values/Specified/StringOrAuto.hpp",
+    "Krystal.Web/Css/Values/Traits/Parse.hpp",
     "Krystal.Web/Css/Viewport/Specified/Zoom.hpp",
     "Krystal.Web/Css/WillChange/Specified/WillChange.hpp",
     "Krystal.Web/Css/WillChange/WillChangeParsing.hpp",
@@ -6888,7 +6888,6 @@ class GeneratePropertyParsing:
                 headers=[
                     "Krystal.Core/Types/Variant.hpp",
                     "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp",
-                    "Krystal.Web/Css/Values/Internals/Types.hpp",
                     "Krystal.Web/Css/Values/Keywords/ValueId.hpp",
                 ],
             )
@@ -7369,6 +7368,12 @@ class GenerateDescriptors:
     def all_descriptors(self):
         return [descriptor for set in self.descriptor_sets for descriptor in set.all]
 
+    @staticmethod
+    def _qualified_parser_function(descriptor):
+        # The descriptors have a `Parse` of their own.
+        function = descriptor.codegen_properties.parser_function
+        return f"css::{function}" if re.match(r"Parse(List)?<", function) else f"parse_property::{function}"
+
     def _generate_descriptor_id_hpp(self):
         with open(self.generation_context.output_hpp_path("Krystal.Web/Css/Properties/DescriptorId.hpp"), "w") as output_file:
             writer = Writer(output_file)
@@ -7433,7 +7438,7 @@ class GenerateDescriptors:
                     "Krystal.Web/Css/Syntax/Parsing/Syntax.hpp",
                     "Krystal.Web/Css/Syntax/TokenRange.hpp",
                     "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp",
-                    "Krystal.Web/Css/Values/Parsing/Specified.hpp",
+                    "Krystal.Web/Css/Values/Traits/Parse.hpp",
                     "Krystal.Web/Css/Properties/DescriptorId.hpp",
                     "Krystal.Web/Css/Internals/Rules/RuleType.hpp",
                 ],
@@ -7445,9 +7450,9 @@ class GenerateDescriptors:
                         writer.write(f"constexpr static RuleType Rule {{RuleType::{set.rule_type}}};")
                         writer.newline()
                         for descriptor in set.all:
-                            parser = descriptor.codegen_properties.parser_function
+                            parser = self._qualified_parser_function(descriptor)
                             writer.write(
-                                f"decltype(parse_property::{parser}(std::declval<TokenRange &>(), std::declval<PropertyParserState &>())) {descriptor.member_name};"
+                                f"decltype({parser}(std::declval<TokenRange &>(), std::declval<PropertyParserState &>())) {descriptor.member_name};"
                             )
                         writer.newline()
                         writer.write("/// @brief The descriptors that are set, in the order they're declared in.")
@@ -7513,7 +7518,7 @@ class GenerateDescriptors:
                         with writer.switch_block(expr="id"):
                             for descriptor in set.all:
                                 writer.write(
-                                    f"case {descriptor.id}: return SetParsed({descriptor.member_name}, {descriptor.codegen_properties.parser_function}(tokens, state), tokens);"
+                                    f"case {descriptor.id}: return SetParsed({descriptor.member_name}, {self._qualified_parser_function(descriptor)}(tokens, state), tokens);"
                                 )
                             writer.write("default: return false;")
                     writer.newline()
@@ -7711,7 +7716,7 @@ class GenerateStyleBuilderGenerated:
 
     def _converted_value(self, property, additional_parameters=[]):
         parameters = ["value", "builderState"] + additional_parameters
-        return f"css::ConvertToComputed<{property.codegen_properties.render_style_type}>({', '.join(parameters)})"
+        return f"css::ToComputed<{property.codegen_properties.render_style_type}>({', '.join(parameters)})"
 
     def _inherited_value(self, property):
         return f"ForwardInheritedValue(builderState.ParentStyle().{property.codegen_properties.render_style_getter}())"

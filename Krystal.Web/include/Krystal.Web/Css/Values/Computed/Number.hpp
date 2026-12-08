@@ -255,17 +255,17 @@ namespace krys::web::css
 {
   // Defined in NumberConversion.hpp.
   template <computed::Numeric T>
-  struct ToComputed<T>;
+  struct traits::ToComputed<T>;
 
   template <specified::Numeric T>
-  struct ToSpecified<T>;
+  struct traits::ToSpecified<T>;
 
   // Defined in NumberBlending.hpp.
   template <computed::NonCompositeNumeric T>
-  struct Blending<T>;
+  struct traits::Blend<T>;
 
   template <computed::LengthPercentageNumeric T>
-  struct Blending<T>;
+  struct traits::Blend<T>;
 
   /// @brief The computed type of a specified number, and any other type itself.
   template <typename T>
@@ -289,16 +289,16 @@ namespace krys::web::css
 
   /// @brief What the specified number @p value computes to. Other values need their type given.
   template <HasComputedNumeric TValue, typename... TContext>
-  KRYS_NODISCARD auto ConvertToComputed(const TValue &value, TContext &&...context) noexcept
+  KRYS_NODISCARD auto ToComputed(const TValue &value, TContext &&...context) noexcept
   {
-    return ConvertToComputed<typename ComputedNumericMapping<TValue>::type>(value, context...);
+    return ToComputed<typename ComputedNumericMapping<TValue>::type>(value, context...);
   }
 
   /// @brief The specified number for the computed @p value.
   template <computed::Numeric TValue>
-  KRYS_NODISCARD auto ConvertToSpecified(const TValue &value, const RenderStyle &style) noexcept
+  KRYS_NODISCARD auto ToSpecified(const TValue &value, const RenderStyle &style) noexcept
   {
-    return ConvertToSpecified<typename TValue::CSS>(value, style);
+    return ToSpecified<typename TValue::CSS>(value, style);
   }
 
   // NOLINTEND(cppcoreguidelines-missing-std-forward)

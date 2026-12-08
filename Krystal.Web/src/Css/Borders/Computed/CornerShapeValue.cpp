@@ -32,8 +32,8 @@
 namespace krys::web::css
 {
   computed::CornerShapeValue
-    ToComputed<computed::CornerShapeValue>::operator()(const specified::CornerShapeValue &value,
-                                                       const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::CornerShapeValue>::operator()(const specified::CornerShapeValue &value,
+                                                               const style::BuilderState &state) noexcept
   {
     using Computed = computed::CornerShapeValue;
 
@@ -45,7 +45,7 @@ namespace krys::web::css
         return computed::SuperellipseFunction {krys::SwitchOn(
           superellipse.Parameters, [](keywords::Infinity)
           { return Number {std::numeric_limits<double>::infinity()}; }, [&](const auto &number) -> Number
-          { return ConvertToComputed(specified::Number<NonNegative> {number}, state); })};
+          { return css::ToComputed(specified::Number<NonNegative> {number}, state); })};
       },
       [](keywords::Round keyword) -> Computed { return keyword; }, [](keywords::Scoop keyword) -> Computed
       { return keyword; }, [](keywords::Bevel keyword) -> Computed { return keyword; },
@@ -95,9 +95,9 @@ namespace krys::web::css
   }
 
   computed::CornerShapeValue
-    Blending<computed::CornerShapeValue>::Blend(const computed::CornerShapeValue &a,
-                                                const computed::CornerShapeValue &b,
-                                                const BlendingContext &context) noexcept
+    traits::Blend<computed::CornerShapeValue>::operator()(const computed::CornerShapeValue &a,
+                                                          const computed::CornerShapeValue &b,
+                                                          const BlendingContext &context) noexcept
   {
     auto aInterpolationValue = ConvertExponentToInterpolationValue(a);
     auto bInterpolationValue = ConvertExponentToInterpolationValue(b);

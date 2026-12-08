@@ -38,7 +38,7 @@
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Quads.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathByteStream.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathUtilities.hpp"
 
@@ -105,12 +105,12 @@ namespace krys::web::css::parse_property
   {
     auto tokensCopy = tokens;
 
-    auto p1 = ConsumeSpecified<typename Container::value_type>(tokensCopy, state);
+    auto p1 = Parse<typename Container::value_type>(tokensCopy, state);
     if (!p1)
     {
       return null;
     }
-    auto p2 = ConsumeSpecified<typename Container::value_type>(tokensCopy, state);
+    auto p2 = Parse<typename Container::value_type>(tokensCopy, state);
     if (!p2)
     {
       return null;
@@ -267,7 +267,7 @@ namespace krys::web::css::parse_property
       return DefaultValue();
     }
 
-    auto length = ConsumeSpecified<css::specified::LengthPercentage<NonNegative>>(tokens, state);
+    auto length = Parse<css::specified::LengthPercentage<NonNegative>>(tokens, state);
     if (!length)
     {
       return DefaultValue();
@@ -320,7 +320,7 @@ namespace krys::web::css::parse_property
       return null;
     }
 
-    auto length = ConsumeSpecified<css::specified::LengthPercentage<NonNegative>>(tokens, state);
+    auto length = Parse<css::specified::LengthPercentage<NonNegative>>(tokens, state);
     if (!length)
     {
       return null;
@@ -585,7 +585,7 @@ namespace krys::web::css::parse_property
                         },
                         [&](keywords::By) -> Maybe<css::specified::HLineCommand>
                         {
-                          auto offset = ConsumeSpecified<css::specified::LengthPercentage<>>(tokens, state);
+                          auto offset = Parse<css::specified::LengthPercentage<>>(tokens, state);
                           if (!offset)
                           {
                             return null;
@@ -621,7 +621,7 @@ namespace krys::web::css::parse_property
                         },
                         [&](keywords::By) -> Maybe<css::specified::VLineCommand>
                         {
-                          auto offset = ConsumeSpecified<css::specified::LengthPercentage<>>(tokens, state);
+                          auto offset = Parse<css::specified::LengthPercentage<>>(tokens, state);
                           if (!offset)
                           {
                             return null;
@@ -825,12 +825,12 @@ namespace krys::web::css::parse_property
       return null;
     }
 
-    auto length1 = ConsumeSpecified<css::specified::LengthPercentage<>>(tokens, state);
+    auto length1 = Parse<css::specified::LengthPercentage<>>(tokens, state);
     if (!length1)
     {
       return null;
     }
-    auto length2 = ConsumeSpecified<css::specified::LengthPercentage<>>(tokens, state);
+    auto length2 = Parse<css::specified::LengthPercentage<>>(tokens, state);
     if (!length2)
     {
       length2 = length1; // Copy `length1` to `length2` if there is only one length consumed.
@@ -899,7 +899,7 @@ namespace krys::web::css::parse_property
             return null;
           }
 
-          angle = ConsumeSpecified<css::specified::Angle<>>(tokens, state);
+          angle = Parse<css::specified::Angle<>>(tokens, state);
           if (!angle)
           {
             return null;
@@ -1061,7 +1061,7 @@ namespace krys::web::css::parse_property
       return null;
     }
 
-    if (auto edge = ConsumeSpecified<css::specified::LengthPercentage<>>(args, state))
+    if (auto edge = Parse<css::specified::LengthPercentage<>>(args, state))
     {
       return css::specified::RectShape::Edge {krys::move(*edge)};
     }
@@ -1165,25 +1165,25 @@ namespace krys::web::css::parse_property
   {
     // <insets> = <length-percentage>{1,4}
 
-    auto inset1 = ConsumeSpecified<css::specified::LengthPercentage<>>(args, state);
+    auto inset1 = Parse<css::specified::LengthPercentage<>>(args, state);
     if (!inset1)
     {
       return null;
     }
 
-    auto inset2 = ConsumeSpecified<css::specified::LengthPercentage<>>(args, state);
+    auto inset2 = Parse<css::specified::LengthPercentage<>>(args, state);
     if (!inset2)
     {
       return CompleteQuad<css::specified::Inset::InsetsType>(krys::move(*inset1));
     }
 
-    auto inset3 = ConsumeSpecified<css::specified::LengthPercentage<>>(args, state);
+    auto inset3 = Parse<css::specified::LengthPercentage<>>(args, state);
     if (!inset3)
     {
       return CompleteQuad<css::specified::Inset::InsetsType>(krys::move(*inset1), krys::move(*inset2));
     }
 
-    auto inset4 = ConsumeSpecified<css::specified::LengthPercentage<>>(args, state);
+    auto inset4 = Parse<css::specified::LengthPercentage<>>(args, state);
     if (!inset4)
     {
       return CompleteQuad<css::specified::Inset::InsetsType>(krys::move(*inset1), krys::move(*inset2),

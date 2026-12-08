@@ -77,7 +77,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::Opacity>
+  struct traits::ToComputed<computed::Opacity>
   {
     KRYS_NODISCARD computed::Opacity operator()(const specified::OpacityValue &,
                                                 const style::BuilderState &) noexcept;

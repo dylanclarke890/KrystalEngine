@@ -37,10 +37,10 @@
 #include "Krystal.Web/Css/Values/Parsing/Position.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/String.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Url.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css
 {
@@ -223,8 +223,8 @@ namespace krys::web::css
       ConsumeLinearColorStopList(TokenRange &tokens, PropertyParserState &state) noexcept
     {
       return ConsumeColorStopList<TSupportsColorHints, css::specified::GradientLinearColorStop>(
-        tokens, state, [&](TokenRange &tokens)
-        { return ConsumeSpecified<css::specified::LengthPercentage<>>(tokens, state); });
+        tokens, state,
+        [&](TokenRange &tokens) { return Parse<css::specified::LengthPercentage<>>(tokens, state); });
     }
 
     template <SupportsColorHints TSupportsColorHints>
@@ -238,8 +238,7 @@ namespace krys::web::css
         tokens, state,
         [&](TokenRange &tokens)
         {
-          return ConsumeSpecified<css::specified::AnglePercentage<>>(tokens, state,
-                                                                     {.AllowUnitlessZeroAngle = true});
+          return Parse<css::specified::AnglePercentage<>>(tokens, state, {.AllowUnitlessZeroAngle = true});
         });
     }
 
@@ -396,8 +395,7 @@ namespace krys::web::css
       // NOTE: Linear gradient <angle> specifiers accept unitless zero values.
       // https://drafts.csswg.org/css-images-4/#typedef-linear-gradient-syntax
 
-      if (auto angle =
-            ConsumeSpecified<css::specified::Angle<>>(tokens, state, {.AllowUnitlessZeroAngle = true}))
+      if (auto angle = Parse<css::specified::Angle<>>(tokens, state, {.AllowUnitlessZeroAngle = true}))
       {
         gradientLine = GradientLine {krys::move(*angle)};
       }
@@ -516,7 +514,7 @@ namespace krys::web::css
         else
         {
           auto rangeCopy = tokens;
-          auto length1 = ConsumeSpecified<css::specified::LengthPercentage<NonNegative>>(rangeCopy, state);
+          auto length1 = Parse<css::specified::LengthPercentage<NonNegative>>(rangeCopy, state);
           if (!length1)
           {
             break;
@@ -527,8 +525,7 @@ namespace krys::web::css
             return null;
           }
 
-          if (auto length2 =
-                ConsumeSpecified<css::specified::LengthPercentage<NonNegative>>(rangeCopy, state))
+          if (auto length2 = Parse<css::specified::LengthPercentage<NonNegative>>(rangeCopy, state))
           {
             size = Size {EllipseSize {krys::move(*length1), krys::move(*length2)}};
             tokens = rangeCopy;
@@ -541,7 +538,7 @@ namespace krys::web::css
             // Reset to before the first length-percentage, and re-parse to make sure it is a valid
             // <length [0,∞]> production.
             rangeCopy = tokens;
-            auto length = ConsumeSpecified<css::specified::Length<NonNegative>>(rangeCopy, state);
+            auto length = Parse<css::specified::Length<NonNegative>>(rangeCopy, state);
             if (!length)
             {
               return null;
@@ -742,7 +739,7 @@ namespace krys::web::css
       Maybe<css::specified::Angle<>> angle;
       if (ConsumeIdent<ValueId::From>(tokens))
       {
-        angle = ConsumeSpecified<css::specified::Angle<>>(tokens, state, {.AllowUnitlessZeroAngle = true});
+        angle = Parse<css::specified::Angle<>>(tokens, state, {.AllowUnitlessZeroAngle = true});
         if (!angle)
         {
           return null;
@@ -811,7 +808,7 @@ namespace krys::web::css
       css::specified::CrossFade crossFade;
       do
       {
-        auto weight = ConsumeSpecified<Weight>(args, state);
+        auto weight = Parse<Weight>(args, state);
 
         Maybe<Source> source;
         if (auto image = ConsumeImage(args, state, AllImageTypes - AllowedImageType::RawStringAsUrl))
@@ -829,7 +826,7 @@ namespace krys::web::css
 
         if (!weight)
         {
-          weight = ConsumeSpecified<Weight>(args, state);
+          weight = Parse<Weight>(args, state);
         }
 
         crossFade.Images.Value.push_back(
@@ -904,7 +901,7 @@ namespace krys::web::css
       {
         if (!density)
         {
-          if (auto resolution = ConsumeSpecified<css::specified::Resolution<>>(tokens, state))
+          if (auto resolution = Parse<css::specified::Resolution<>>(tokens, state))
           {
             density = krys::move(*resolution);
             continue;

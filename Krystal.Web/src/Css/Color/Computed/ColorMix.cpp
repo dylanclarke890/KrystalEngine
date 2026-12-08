@@ -169,9 +169,9 @@ namespace krys::web::style
     auto component1Color = ToComputedColor(unresolved.MixComponents1.Color, state);
     auto component2Color = ToComputedColor(unresolved.MixComponents2.Color, state);
 
-    auto percentage1 = css::ConvertToComputed<Maybe<css::computed::ColorMix::Component::PercentageType>>(
+    auto percentage1 = css::ToComputed<Maybe<css::computed::ColorMix::Component::PercentageType>>(
       unresolved.MixComponents1.Percentage, state.ConversionData);
-    auto percentage2 = css::ConvertToComputed<Maybe<css::computed::ColorMix::Component::PercentageType>>(
+    auto percentage2 = css::ToComputed<Maybe<css::computed::ColorMix::Component::PercentageType>>(
       unresolved.MixComponents2.Percentage, state.ConversionData);
 
     if (!component1Color.IsResolvedColor() || !component2Color.IsResolvedColor())

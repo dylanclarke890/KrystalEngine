@@ -31,16 +31,17 @@
 
 namespace krys::web::css
 {
-  bool Blending<computed::ItemTolerance>::CanBlend(const computed::ItemTolerance &a,
-                                                   const computed::ItemTolerance &b) noexcept
+  bool traits::Blend<computed::ItemTolerance>::CanBlend(const computed::ItemTolerance &a,
+                                                        const computed::ItemTolerance &b) noexcept
   {
     // Can only blend if both are length-percentage values
     return !a.IsNormal() && !a.IsInfinite() && !b.IsNormal() && !b.IsInfinite();
   }
 
-  computed::ItemTolerance Blending<computed::ItemTolerance>::Blend(const computed::ItemTolerance &a,
-                                                                   const computed::ItemTolerance &b,
-                                                                   const BlendingContext &context) noexcept
+  computed::ItemTolerance
+    traits::Blend<computed::ItemTolerance>::operator()(const computed::ItemTolerance &a,
+                                                       const computed::ItemTolerance &b,
+                                                       const BlendingContext &context) noexcept
   {
     krys_debug_assert(!a.IsNormal());
     krys_debug_assert(!a.IsInfinite());

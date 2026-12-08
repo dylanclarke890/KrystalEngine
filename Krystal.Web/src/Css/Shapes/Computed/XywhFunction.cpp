@@ -32,10 +32,8 @@ namespace krys::web::css
 {
   computed::Inset ToComputedInset(const specified::Xywh &value, const style::BuilderState &state) noexcept
   {
-    auto location =
-      ConvertToComputed<SpaceSeparatedPoint<computed::LengthPercentage<>>>(value.Location, state);
-    auto size =
-      ConvertToComputed<SpaceSeparatedSize<computed::LengthPercentage<NonNegative>>>(value.Size, state);
+    auto location = ToComputed<SpaceSeparatedPoint<computed::LengthPercentage<>>>(value.Location, state);
+    auto size = ToComputed<SpaceSeparatedSize<computed::LengthPercentage<NonNegative>>>(value.Size, state);
 
     return {.Insets =
               {
@@ -44,6 +42,6 @@ namespace krys::web::css
                 style::ReflectSum(location.y(), size.Height()),
                 location.x(),
               },
-            .Radii = ConvertToComputed<computed::BorderRadius>(value.Radii, state)};
+            .Radii = ToComputed<computed::BorderRadius>(value.Radii, state)};
   }
 }

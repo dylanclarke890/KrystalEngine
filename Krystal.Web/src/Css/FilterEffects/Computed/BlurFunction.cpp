@@ -36,7 +36,7 @@ namespace krys::web::style
   KRYS_NODISCARD css::specified::Blur ToSpecifiedBlur(const krys::FilterFunction &function,
                                                       const RenderStyle &style) noexcept
   {
-    return {css::specified::Blur::Parameter {css::ConvertToSpecified(
+    return {css::specified::Blur::Parameter {css::ToSpecified(
       css::computed::Length<css::NonNegative> {static_cast<float>(function.Amount)}, style)}};
   }
 
@@ -46,7 +46,7 @@ namespace krys::web::style
     float stdDeviation = 0;
     if (auto parameter = filter.Value)
     {
-      stdDeviation = css::ConvertToComputed(*parameter, state).ResolveZoom(style::ZoomNeeded {});
+      stdDeviation = css::ToComputed(*parameter, state).ResolveZoom(style::ZoomNeeded {});
     }
     else
     {

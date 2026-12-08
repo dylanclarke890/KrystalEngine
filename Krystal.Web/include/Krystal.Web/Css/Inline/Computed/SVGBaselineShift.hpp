@@ -83,7 +83,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const SVGBaselineShift &) const noexcept = default;
 
   private:
-    friend struct css::Blending<SVGBaselineShift>;
+    friend struct css::traits::Blend<SVGBaselineShift>;
 
     Variant<css::keywords::Sub, css::keywords::Super, SVGBaselineShiftLength> _value;
   };
@@ -92,14 +92,14 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::SVGBaselineShift>
+  struct traits::ToComputed<computed::SVGBaselineShift>
   {
     KRYS_NODISCARD computed::SVGBaselineShift operator()(const specified::BaselineShift &,
                                                          const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Blending<computed::SVGBaselineShift>
+  struct traits::Blend<computed::SVGBaselineShift>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::SVGBaselineShift &,
                                         const computed::SVGBaselineShift &) noexcept;
@@ -108,9 +108,9 @@ namespace krys::web::css
       RequiresInterpolationForAccumulativeIteration(const computed::SVGBaselineShift &,
                                                     const computed::SVGBaselineShift &) noexcept;
 
-    KRYS_NODISCARD computed::SVGBaselineShift Blend(const computed::SVGBaselineShift &,
-                                                    const computed::SVGBaselineShift &,
-                                                    const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::SVGBaselineShift operator()(const computed::SVGBaselineShift &,
+                                                         const computed::SVGBaselineShift &,
+                                                         const BlendingContext &) noexcept;
   };
 }
 

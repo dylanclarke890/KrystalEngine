@@ -29,7 +29,7 @@
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -53,13 +53,13 @@ namespace krys::web::css::parse_property
       // FIXME: Figure out and document why overrideParserMode is explicitly set to HTMLStandardMode here or
       // remove the special case.
       Maybe<Dash> dash;
-      if (auto length = ConsumeSpecified<css::specified::LengthPercentage<NonNegative>>(
+      if (auto length = Parse<css::specified::LengthPercentage<NonNegative>>(
             tokens, state,
             {.AllowUnitlessZeroLength = false, .OverrideParserMode = ParserMode::HTMLStandard}))
       {
         dash = Dash {krys::move(*length)};
       }
-      else if (auto number = ConsumeSpecified<css::specified::Number<NonNegative>>(tokens, state))
+      else if (auto number = Parse<css::specified::Number<NonNegative>>(tokens, state))
       {
         dash = Dash {krys::move(*number)};
       }

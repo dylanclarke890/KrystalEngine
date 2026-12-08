@@ -70,8 +70,9 @@ namespace krys::web::style
 
 namespace krys::web::css
 {
-  computed::Translate ToComputed<computed::Translate>::operator()(const specified::Translate &value,
-                                                                  const style::BuilderState &state) noexcept
+  computed::Translate
+    traits::ToComputed<computed::Translate>::operator()(const specified::Translate &value,
+                                                        const style::BuilderState &state) noexcept
   {
     using computed::Translate;
     using computed::TranslateLengthPercentage;
@@ -85,7 +86,7 @@ namespace krys::web::css
     };
     auto toComputed = [&](const LengthPercentage &length)
     {
-      return TranslateLengthPercentage {ConvertToComputed(length, state)};
+      return TranslateLengthPercentage {css::ToComputed(length, state)};
     };
     return krys::SwitchOn(
       value, [](keywords::None keyword) -> Translate { return keyword; }, [&](const LengthPercentage &x)
@@ -98,13 +99,13 @@ namespace krys::web::css
       [&](const SpaceSeparatedTuple<LengthPercentage, LengthPercentage, specified::Length<>> &lengths)
       {
         return translation(toComputed(get<0>(lengths)), toComputed(get<1>(lengths)),
-                           ConvertToComputed(get<2>(lengths), state), Type::Translate3D);
+                           css::ToComputed(get<2>(lengths), state), Type::Translate3D);
       });
   }
 
-  computed::Translate Blending<computed::Translate>::Blend(const computed::Translate &from,
-                                                           const computed::Translate &to,
-                                                           const BlendingContext &context) noexcept
+  computed::Translate traits::Blend<computed::Translate>::operator()(const computed::Translate &from,
+                                                                     const computed::Translate &to,
+                                                                     const BlendingContext &context) noexcept
   {
     if (!from._value && !to._value)
     {
@@ -132,8 +133,8 @@ namespace krys::web::css
                         computed::TranslateFunction {translate.X, translate.Y, 0_css_px},
                         computed::TransformFunctionType::Translate);
       };
-      return Blend(computed::Translate {normalised(fromFunction)},
-                   computed::Translate {normalised(toFunction)}, context);
+      return css::Blend(computed::Translate {normalised(fromFunction)},
+                        computed::Translate {normalised(toFunction)}, context);
     }
 
     return style::BlendTransformFunctions(&fromFunction, toFunction, context);

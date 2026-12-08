@@ -25,16 +25,20 @@
 #pragma once
 
 #include "Krystal.Web/Css/Color/Specified/ChannelKeyword.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedConsumer.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Specified/Calc/AllowedSymbols.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
 namespace krys::web::css
 {
   template <>
-  struct SpecifiedConsumer<specified::ChannelKeyword>
+  struct traits::Parse<specified::ChannelKeyword>
   {
-    KRYS_NODISCARD static Maybe<specified::ChannelKeyword> Consume(TokenRange &tokens, PropertyParserState &,
-                                                                   const NumberParsingOptions &,
-                                                                   const AllowedSymbols &symbols) noexcept
+    KRYS_NODISCARD Maybe<specified::ChannelKeyword> operator()(TokenRange &tokens, PropertyParserState &,
+                                                               const NumberParsingOptions &,
+                                                               const AllowedSymbols &symbols) noexcept
     {
       const auto &token = tokens.Peek();
       if (token.Type() != TokenType::Ident || !symbols.Contains(token.ValueId()))

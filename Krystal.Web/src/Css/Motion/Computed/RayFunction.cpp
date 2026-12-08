@@ -30,30 +30,30 @@
 
 namespace krys::web::css
 {
-  void Serialiser<computed::Ray>::operator()(StringBuilder &builder, const computed::Ray &value,
-                                             const RenderStyle &style) noexcept
+  void traits::Serialise<computed::Ray>::operator()(StringBuilder &builder, const computed::Ray &value,
+                                                    const RenderStyle &style) noexcept
   {
     // ray() = ray( <angle> && <ray-size>? && contain? && [at <position>]? )
     // https://drafts.csswg.org/motion-1/#ray-function
 
-    Serialise(builder, value.Angle, style);
+    css::Serialise(builder, value.Angle, style);
 
     if (!std::holds_alternative<keywords::ClosestSide>(value.Size))
     {
       builder.Append(u8' ');
-      Serialise(builder, value.Size, style);
+      css::Serialise(builder, value.Size, style);
     }
 
     if (value.Contain)
     {
       builder.Append(u8' ');
-      Serialise(builder, *value.Contain, style);
+      css::Serialise(builder, *value.Contain, style);
     }
 
     if (value.Position)
     {
       builder.Append(u8" at ");
-      Serialise(builder, *value.Position, style);
+      css::Serialise(builder, *value.Position, style);
     }
   }
 }

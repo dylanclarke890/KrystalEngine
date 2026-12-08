@@ -30,7 +30,7 @@
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 #include "Krystal.Web/Css/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -326,10 +326,8 @@ namespace krys::web::css::cq
           tokens.DiscardWhitespace();
           auto state = PropertyParserState {.Context = StrictParserContext()};
           auto value =
-            css::parse_property::ConsumeSpecified<specified::Number<>, specified::Percentage<>,
-                                                  specified::Length<>, specified::Angle<>, specified::Time<>,
-                                                  specified::Frequency<>, specified::Resolution<>>(tokens,
-                                                                                                   state);
+            css::Parse<specified::Number<>, specified::Percentage<>, specified::Length<>, specified::Angle<>,
+                       specified::Time<>, specified::Frequency<>, specified::Resolution<>>(tokens, state);
           tokens.DiscardWhitespace();
           if (!value || !tokens.IsAtEnd())
           {
@@ -338,8 +336,7 @@ namespace krys::web::css::cq
           values.push_back(krys::SwitchOn(*value,
                                           [&]<typename T>(const T &numeric) -> Pair<NumericKind, double>
                                           {
-                                            auto computed =
-                                              ConvertToComputed(numeric, context.ConversionData);
+                                            auto computed = ToComputed(numeric, context.ConversionData);
                                             if constexpr (SameType<T, specified::Length<>>)
                                             {
                                               return {T::Kind, computed.UnresolvedValue()};

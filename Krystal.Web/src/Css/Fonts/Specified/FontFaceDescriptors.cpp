@@ -1,14 +1,14 @@
 ﻿#include "Krystal.Web/Css/Fonts/Specified/FontFaceDescriptors.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
-namespace krys::web::css::parse_property
+namespace krys::web::css
 {
   template Maybe<css::specified::FontDisplay>
-    ConsumeSpecified<css::specified::FontDisplay>(TokenRange &, PropertyParserState &) noexcept;
+    Parse<css::specified::FontDisplay>(TokenRange &, PropertyParserState &) noexcept;
 
   template Maybe<css::specified::FontSizeAdjustPercentage>
-    ConsumeSpecified<css::specified::FontSizeAdjustPercentage>(TokenRange &, PropertyParserState &) noexcept;
+    Parse<css::specified::FontSizeAdjustPercentage>(TokenRange &, PropertyParserState &) noexcept;
 
   template Maybe<css::specified::BasePalette>
-    ConsumeSpecified<css::specified::BasePalette>(TokenRange &, PropertyParserState &) noexcept;
+    Parse<css::specified::BasePalette>(TokenRange &, PropertyParserState &) noexcept;
 }

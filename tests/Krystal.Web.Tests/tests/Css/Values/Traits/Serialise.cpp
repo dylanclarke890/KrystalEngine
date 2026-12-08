@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/Values/Internals/Types.hpp"
+﻿#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
@@ -18,7 +18,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE("Types(serialising leaves)", "[CSS][Types]")
+  TEST_CASE("Serialise: leaves", "[CSS][Types]")
   {
     CHECK(SerialiseForTest(Ident(u8"foo")) == u8"foo");
     CHECK(SerialiseForTest(Ident(u8"1st")) == u8"\\31 st");
@@ -35,7 +35,7 @@ namespace krys::web::css::tests
     CHECK(builder == u8"x: none");
   }
 
-  TEST_CASE("Types(serialising aggregates)", "[CSS][Types]")
+  TEST_CASE("Serialise: aggregates", "[CSS][Types]")
   {
     CHECK(SerialiseForTest(
             SpaceSeparatedTuple<keywords::Auto, CustomIdentifier> {keywords::Auto {}, Ident(u8"a")})
@@ -68,7 +68,7 @@ namespace krys::web::css::tests
           == u8"calc(x y)");
   }
 
-  TEST_CASE("Types(serialising coalescing tuples)", "[CSS][Types]")
+  TEST_CASE("Serialise: coalescing tuples", "[CSS][Types]")
   {
     using Pair = MinimallySerialisingSpaceSeparatedPair<CustomIdentifier>;
     CHECK(SerialiseForTest(Pair {Ident(u8"a"), Ident(u8"a")}) == u8"a");
@@ -79,26 +79,5 @@ namespace krys::web::css::tests
     CHECK(SerialiseForTest(Edges {Ident(u8"a"), Ident(u8"b"), Ident(u8"a"), Ident(u8"b")}) == u8"a b");
     CHECK(SerialiseForTest(Edges {Ident(u8"a"), Ident(u8"b"), Ident(u8"c"), Ident(u8"b")}) == u8"a b c");
     CHECK(SerialiseForTest(Edges {Ident(u8"a"), Ident(u8"b"), Ident(u8"c"), Ident(u8"d")}) == u8"a b c d");
-  }
-
-  TEST_CASE("Types(computed style dependencies)", "[CSS][Types]")
-  {
-    auto dependencies = CollectComputedStyleDependencies(
-      SpaceSeparatedTuple<keywords::Auto, CustomIdentifier, Maybe<css::specified::ChannelKeyword>> {
-        keywords::Auto {}, Ident(u8"a"), null});
-    CHECK(dependencies.IsComputationallyIndependent());
-
-    ComputedStyleDependencies withProperty;
-    withProperty.Properties.push_back(PropertyId::FontSize);
-    CollectComputedStyleDependencies(withProperty, CommaSeparatedList<CustomIdentifier> {Ident(u8"a")});
-    CHECK_FALSE(withProperty.IsComputationallyIndependent());
-
-    ComputedStyleDependencies withContainer;
-    withContainer.ContainerDimensions = true;
-    CHECK_FALSE(withContainer.IsComputationallyIndependent());
-
-    ComputedStyleDependencies withViewport;
-    withViewport.ViewportDimensions = true;
-    CHECK(withViewport.IsComputationallyIndependent());
   }
 }

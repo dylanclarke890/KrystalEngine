@@ -112,17 +112,17 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::FontWidth>
+  struct traits::ToComputed<computed::FontWidth>
   {
     KRYS_NODISCARD computed::FontWidth operator()(const specified::FontWidth &,
                                                   const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Blending<computed::FontWidth>
+  struct traits::Blend<computed::FontWidth>
   {
-    KRYS_NODISCARD static computed::FontWidth Blend(const computed::FontWidth &, const computed::FontWidth &,
-                                                    const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::FontWidth operator()(const computed::FontWidth &, const computed::FontWidth &,
+                                                  const BlendingContext &) noexcept;
   };
 }
 

@@ -389,25 +389,21 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Generic/SpaceSeparatedSize.cpp
   tests/Css/Values/Generic/SpaceSeparatedTuple.cpp
   tests/Css/Values/Generic/ValueOrKeyword.cpp
-  tests/Css/Values/Internals/Blending.cpp
-  tests/Css/Values/Internals/Conversions.cpp
   tests/Css/Values/Internals/Indirect.cpp
   tests/Css/Values/Internals/SideValues.cpp
   tests/Css/Values/Internals/SpecifiedType.cpp
-  tests/Css/Values/Internals/Types.cpp
   tests/Css/Values/Interpolation/Interpolation.cpp
   tests/Css/Values/Keywords/KeywordEnum.cpp
   tests/Css/Values/Parsing/Attr.cpp
   tests/Css/Values/Parsing/Ident.cpp
   tests/Css/Values/Parsing/List.cpp
-  tests/Css/Values/Parsing/NumberConsumer.cpp
+  tests/Css/Values/Parsing/NumberParsing.cpp
   tests/Css/Values/Parsing/Position.cpp
   tests/Css/Values/Parsing/Primitives.cpp
   tests/Css/Values/Parsing/Properties/PropertyParser.cpp
   tests/Css/Values/Parsing/Properties/ShorthandParsing.cpp
   tests/Css/Values/Parsing/Properties/ShorthandResult.cpp
   tests/Css/Values/Parsing/Ratio.cpp
-  tests/Css/Values/Parsing/SpecifiedConsumer.cpp
   tests/Css/Values/Parsing/String.cpp
   tests/Css/Values/Parsing/Url.cpp
   tests/Css/Values/Specified/Calc/CalcType.cpp
@@ -426,6 +422,11 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Specified/Position.cpp
   tests/Css/Values/Specified/Ratio.cpp
   tests/Css/Values/Specified/Url.cpp
+  tests/Css/Values/Traits/Blend.cpp
+  tests/Css/Values/Traits/CollectDependencies.cpp
+  tests/Css/Values/Traits/Conversions.cpp
+  tests/Css/Values/Traits/Parse.cpp
+  tests/Css/Values/Traits/Serialise.cpp
   tests/Css/Values/TypedProperties.cpp
   tests/Css/Values/Units/UnitConstant.cpp
   tests/Css/Values/Units/UnitConversion.cpp

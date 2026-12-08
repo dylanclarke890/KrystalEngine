@@ -35,7 +35,7 @@ namespace krys::web::style
     ToSpecifiedFilterReference(const css::computed::FilterReference &reference,
                                const RenderStyle &style) noexcept
   {
-    return {.Url = css::ConvertToSpecified<css::specified::Url>(reference.Url, style)};
+    return {.Url = css::ToSpecified<css::specified::Url>(reference.Url, style)};
   }
 
   css::computed::FilterValue CreateFilterValue(const css::specified::FilterReference &filter,

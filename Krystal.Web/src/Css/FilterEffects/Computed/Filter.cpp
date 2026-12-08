@@ -176,8 +176,9 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
-  specified::FilterData ToSpecified<specified::FilterData>::operator()(const computed::FilterValue &value,
-                                                                       const RenderStyle &style) noexcept
+  specified::FilterData
+    traits::ToSpecified<specified::FilterData>::operator()(const computed::FilterValue &value,
+                                                           const RenderStyle &style) noexcept
   {
     using Kind = krys::FilterFunction::Kind;
     return krys::SwitchOn(
@@ -229,15 +230,15 @@ namespace krys::web::css
   }
 
   computed::FilterValue
-    ToComputed<computed::FilterValue>::operator()(const specified::FilterData &value,
-                                                  const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::FilterValue>::operator()(const specified::FilterData &value,
+                                                          const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(value, [&](const auto &function) -> computed::FilterValue
                           { return style::CreateFilterValue(function, state); });
   }
 
-  specified::Filter ToSpecified<specified::Filter>::operator()(const computed::Filter &value,
-                                                               const RenderStyle &style) noexcept
+  specified::Filter traits::ToSpecified<specified::Filter>::operator()(const computed::Filter &value,
+                                                                       const RenderStyle &style) noexcept
   {
     return krys::SwitchOn(
       value, [&](keywords::None keyword) -> specified::Filter { return keyword; },
@@ -247,12 +248,12 @@ namespace krys::web::css
           std::from_range,
           list
             | std::views::transform([&](const computed::FilterValue &value)
-                                    { return ConvertToSpecified<specified::FilterData>(value, style); }));
+                                    { return css::ToSpecified<specified::FilterData>(value, style); }));
       });
   }
 
-  computed::Filter ToComputed<computed::Filter>::operator()(const specified::Filter &value,
-                                                            const style::BuilderState &state) noexcept
+  computed::Filter traits::ToComputed<computed::Filter>::operator()(const specified::Filter &value,
+                                                                    const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [&](keywords::None keyword) -> computed::Filter { return keyword; },
@@ -262,14 +263,14 @@ namespace krys::web::css
           std::from_range,
           list
             | std::views::transform([&](const specified::FilterData &value)
-                                    { return ConvertToComputed<computed::FilterValue>(value, state); }));
+                                    { return css::ToComputed<computed::FilterValue>(value, state); }));
       });
   }
 
-  void Serialiser<computed::Filter>::operator()(StringBuilder &builder, const computed::Filter &value,
-                                                const RenderStyle &style) noexcept
+  void traits::Serialise<computed::Filter>::operator()(StringBuilder &builder, const computed::Filter &value,
+                                                       const RenderStyle &style) noexcept
   {
-    Serialise(builder, ConvertToSpecified<specified::Filter>(value, style));
+    css::Serialise(builder, css::ToSpecified<specified::Filter>(value, style));
   }
 
   namespace
@@ -316,8 +317,8 @@ namespace krys::web::css
   }
 
   // https://drafts.csswg.org/filter-effects-1/#interpolation-of-filters
-  bool Blending<computed::Filter>::CanBlend(const computed::Filter &from, const computed::Filter &to,
-                                            const BlendingContext &context) noexcept
+  bool traits::Blend<computed::Filter>::CanBlend(const computed::Filter &from, const computed::Filter &to,
+                                                 const BlendingContext &context) noexcept
   {
     // We can't interpolate between lists if a reference filter is involved.
     if (from.HasReferenceFilter() || to.HasReferenceFilter())
@@ -344,8 +345,9 @@ namespace krys::web::css
     return true;
   }
 
-  computed::Filter Blending<computed::Filter>::Blend(const computed::Filter &from, const computed::Filter &to,
-                                                     const css::lerp::Context &context) noexcept
+  computed::Filter traits::Blend<computed::Filter>::operator()(const computed::Filter &from,
+                                                               const computed::Filter &to,
+                                                               const css::lerp::Context &context) noexcept
   {
     using FilterList = std::remove_cvref_t<decltype(from._value)>;
     const auto &fromList = from._value;

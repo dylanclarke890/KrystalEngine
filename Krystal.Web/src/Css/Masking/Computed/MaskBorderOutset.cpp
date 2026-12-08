@@ -34,39 +34,38 @@
 namespace krys::web::css
 {
   computed::MaskBorderOutset
-    ToComputed<computed::MaskBorderOutset>::operator()(const specified::BorderImageOutset &outset,
-                                                       const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::MaskBorderOutset>::operator()(const specified::BorderImageOutset &outset,
+                                                               const style::BuilderState &state) noexcept
   {
     auto convert = [&](const specified::BorderImageOutsetValue &edge) -> computed::MaskBorderOutsetValue
     {
       return krys::SwitchOn(
         edge,
         [&](const computed::MaskBorderOutsetValue::Length::CSS &numeric) -> computed::MaskBorderOutsetValue
-        { return ConvertToComputed<computed::MaskBorderOutsetValue::Length>(numeric, state); },
+        { return css::ToComputed<computed::MaskBorderOutsetValue::Length>(numeric, state); },
         [&](const computed::MaskBorderOutsetValue::Number::CSS &numeric) -> computed::MaskBorderOutsetValue
-        { return ConvertToComputed<computed::MaskBorderOutsetValue::Number>(numeric, state); });
+        { return css::ToComputed<computed::MaskBorderOutsetValue::Number>(numeric, state); });
     };
     return computed::MaskBorderOutset {convert(outset.Values.Top()), convert(outset.Values.Right()),
                                        convert(outset.Values.Bottom()), convert(outset.Values.Left())};
   }
 
-  inline bool
-    Blending<computed::MaskBorderOutsetValue>::CanBlend(const computed::MaskBorderOutsetValue &a,
-                                                        const computed::MaskBorderOutsetValue &b) noexcept
+  inline bool traits::Blend<computed::MaskBorderOutsetValue>::CanBlend(
+    const computed::MaskBorderOutsetValue &a, const computed::MaskBorderOutsetValue &b) noexcept
   {
     return a.HasSameType(b);
   }
 
-  inline bool Blending<computed::MaskBorderOutsetValue>::RequiresInterpolationForAccumulativeIteration(
+  inline bool traits::Blend<computed::MaskBorderOutsetValue>::RequiresInterpolationForAccumulativeIteration(
     const computed::MaskBorderOutsetValue &a, const computed::MaskBorderOutsetValue &b) noexcept
   {
     return !a.HasSameType(b);
   }
 
   inline computed::MaskBorderOutsetValue
-    Blending<computed::MaskBorderOutsetValue>::Blend(const computed::MaskBorderOutsetValue &a,
-                                                     const computed::MaskBorderOutsetValue &b,
-                                                     const BlendingContext &context) noexcept
+    traits::Blend<computed::MaskBorderOutsetValue>::operator()(const computed::MaskBorderOutsetValue &a,
+                                                               const computed::MaskBorderOutsetValue &b,
+                                                               const BlendingContext &context) noexcept
   {
     if (!a.HasSameType(b))
     {
@@ -90,22 +89,22 @@ namespace krys::web::css
       a._value, b._value);
   }
 
-  bool Blending<computed::MaskBorderOutset>::CanBlend(const computed::MaskBorderOutset &a,
-                                                      const computed::MaskBorderOutset &b) noexcept
+  bool traits::Blend<computed::MaskBorderOutset>::CanBlend(const computed::MaskBorderOutset &a,
+                                                           const computed::MaskBorderOutset &b) noexcept
   {
     return css::CanBlend(a.Values, b.Values);
   }
 
-  bool Blending<computed::MaskBorderOutset>::RequiresInterpolationForAccumulativeIteration(
+  bool traits::Blend<computed::MaskBorderOutset>::RequiresInterpolationForAccumulativeIteration(
     const computed::MaskBorderOutset &a, const computed::MaskBorderOutset &b) noexcept
   {
     return css::RequiresInterpolationForAccumulativeIteration(a.Values, b.Values);
   }
 
   computed::MaskBorderOutset
-    Blending<computed::MaskBorderOutset>::Blend(const computed::MaskBorderOutset &a,
-                                                const computed::MaskBorderOutset &b,
-                                                const BlendingContext &context) noexcept
+    traits::Blend<computed::MaskBorderOutset>::operator()(const computed::MaskBorderOutset &a,
+                                                          const computed::MaskBorderOutset &b,
+                                                          const BlendingContext &context) noexcept
   {
     return computed::MaskBorderOutset {css::Blend(a.Values, b.Values, context)};
   }

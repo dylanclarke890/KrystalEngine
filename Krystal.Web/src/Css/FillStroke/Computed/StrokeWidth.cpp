@@ -33,17 +33,17 @@
 namespace krys::web::css
 {
   computed::StrokeWidth
-    ToComputed<computed::StrokeWidth>::operator()(const specified::StrokeWidth &value,
-                                                  const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::StrokeWidth>::operator()(const specified::StrokeWidth &value,
+                                                          const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [&](const specified::LengthPercentage<NonNegative> &length) -> computed::StrokeWidth
-      { return computed::StrokeWidthLength {ConvertToComputed(length, state)}; },
+      { return computed::StrokeWidthLength {css::ToComputed(length, state)}; },
       // A number is in pixels.
       [&](const specified::Number<NonNegative> &number) -> computed::StrokeWidth
       {
         return computed::StrokeWidthLength {
-          computed::StrokeWidthLength::Fixed {static_cast<float>(ConvertToComputed(number, state).Value)}};
+          computed::StrokeWidthLength::Fixed {static_cast<float>(css::ToComputed(number, state).Value)}};
       });
   }
 }

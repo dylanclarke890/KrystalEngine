@@ -2,11 +2,14 @@
 
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedStorage.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueNumber.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Concepts.hpp"
 #include "Krystal.Web/Css/Values/Specified/ListItem.hpp"
+#include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/MayDependOnBaseUrlIn.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/TraverseSubresourcesIn.hpp"
 #include <memory>
 #include <tuple>
 
@@ -191,10 +194,10 @@ namespace krys::web::css
   }
 
   template <typename T>
-  void SpecifiedType<T>::CollectComputedStyleDependencies(const std::byte *payload,
-                                                          ComputedStyleDependencies &dependencies) noexcept
+  void SpecifiedType<T>::CollectDependencies(const std::byte *payload,
+                                             ComputedStyleDependencies &dependencies) noexcept
   {
-    css::CollectComputedStyleDependencies(dependencies, Of(payload));
+    css::CollectDependencies(dependencies, Of(payload));
   }
 
   template <typename T>
@@ -209,7 +212,7 @@ namespace krys::web::css
     .Number = &SpecifiedType::Number,
     .MayDependOnBaseUrl = &SpecifiedType::MayDependOnBaseUrl,
     .TraverseSubresources = &SpecifiedType::TraverseSubresources,
-    .CollectComputedStyleDependencies = &SpecifiedType::CollectComputedStyleDependencies,
+    .CollectDependencies = &SpecifiedType::CollectDependencies,
     .ItemCount = detail::ListOperations<T>::ItemCount,
     .ConstructItem = detail::ListOperations<T>::ConstructItem,
     .ConstructJoined = detail::ListOperations<T>::ConstructJoined,

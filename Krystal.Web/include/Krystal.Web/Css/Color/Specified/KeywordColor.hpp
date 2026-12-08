@@ -29,8 +29,9 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Color/ColorOptions.hpp"
 #include "Krystal.Web/Css/Color/ColorType.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 
 namespace krys::web::css
 {
@@ -72,13 +73,13 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   template <>
-  struct Serialiser<specified::KeywordColor>
+  struct traits::Serialise<specified::KeywordColor>
   {
     void operator()(StringBuilder &builder, const specified::KeywordColor &value) noexcept;
   };
 
   template <>
-  struct ComputedStyleDependenciesCollector<specified::KeywordColor>
+  struct traits::CollectDependencies<specified::KeywordColor>
   {
     constexpr void operator()(ComputedStyleDependencies &, const specified::KeywordColor &) noexcept
     {

@@ -208,14 +208,14 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::SingleAnimationRangeStart>
+  struct traits::ToComputed<computed::SingleAnimationRangeStart>
   {
     KRYS_NODISCARD computed::SingleAnimationRangeStart operator()(const specified::SingleAnimationRange &,
                                                                   const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct ToComputed<computed::SingleAnimationRangeEnd>
+  struct traits::ToComputed<computed::SingleAnimationRangeEnd>
   {
     KRYS_NODISCARD computed::SingleAnimationRangeEnd operator()(const specified::SingleAnimationRange &,
                                                                 const style::BuilderState &) noexcept;

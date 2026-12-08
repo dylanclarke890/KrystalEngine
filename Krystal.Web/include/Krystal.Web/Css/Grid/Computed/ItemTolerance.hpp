@@ -55,14 +55,14 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct Blending<computed::ItemTolerance>
+  struct traits::Blend<computed::ItemTolerance>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::ItemTolerance &,
                                         const computed::ItemTolerance &) noexcept;
 
-    KRYS_NODISCARD static computed::ItemTolerance Blend(const computed::ItemTolerance &,
-                                                        const computed::ItemTolerance &,
-                                                        const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::ItemTolerance operator()(const computed::ItemTolerance &,
+                                                      const computed::ItemTolerance &,
+                                                      const BlendingContext &) noexcept;
   };
 }
 

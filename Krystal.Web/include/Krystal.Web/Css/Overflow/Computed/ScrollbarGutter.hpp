@@ -100,7 +100,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::ScrollbarGutter>
+  struct traits::ToComputed<computed::ScrollbarGutter>
   {
     KRYS_NODISCARD computed::ScrollbarGutter operator()(const specified::ScrollbarGutter &) noexcept;
   };

@@ -350,7 +350,7 @@ namespace krys::web::style::tests
     CHECK(ToString(css::Serialise(css::computed::Color {}, style)) == "rgb(0, 128, 0)");
     CHECK(ToString(css::Serialise(css::computed::Color {SRGBRed}, style)) == "rgb(255, 0, 0)");
 
-    auto cssColor = css::ConvertToSpecified<css::specified::Color>(css::computed::Color {}, style);
+    auto cssColor = css::ToSpecified<css::specified::Color>(css::computed::Color {}, style);
     REQUIRE(cssColor.Resolved());
     CHECK(cssColor.Resolved()->Value == Colour {Green});
   }

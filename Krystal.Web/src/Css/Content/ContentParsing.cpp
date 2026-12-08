@@ -34,8 +34,8 @@
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/String.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -46,7 +46,7 @@ namespace krys::web::css::parse_property
 
     // FIXME: Support `match-parent`.
     using css::specified::Quotes;
-    if (auto keyword = ConsumeSpecified<keywords::Auto, keywords::None>(tokens, state))
+    if (auto keyword = Parse<keywords::Auto, keywords::None>(tokens, state))
     {
       return krys::SwitchOn(*keyword, [](auto keyword) -> Maybe<Quotes> { return Quotes {keyword}; });
     }
@@ -154,8 +154,9 @@ namespace krys::web::css::parse_property
       {
         return ConsumeTextItem<ContentItem>(tokens, state);
       }
-      if (auto quote = ConsumeSpecified<keywords::OpenQuote, keywords::CloseQuote, keywords::NoOpenQuote,
-                                        keywords::NoCloseQuote>(tokens, state))
+      if (auto quote =
+            Parse<keywords::OpenQuote, keywords::CloseQuote, keywords::NoOpenQuote, keywords::NoCloseQuote>(
+              tokens, state))
       {
         return krys::SwitchOn(*quote, [](auto keyword) { return ContentItem {keyword}; });
       }

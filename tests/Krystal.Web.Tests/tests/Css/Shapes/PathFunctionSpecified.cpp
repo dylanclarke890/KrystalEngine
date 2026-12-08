@@ -43,8 +43,7 @@ namespace krys::web::css::tests
 
   TEST_CASE("PathFunction(Dependencies)", "[CSS][Shapes][PathFunction]")
   {
-    CHECK(
-      CollectComputedStyleDependencies(MakePath(u8"M 0 0", css::specified::FillRule {keywords::Evenodd {}}))
-        .Properties.empty());
+    CHECK(CollectDependencies(MakePath(u8"M 0 0", css::specified::FillRule {keywords::Evenodd {}}))
+            .Properties.empty());
   }
 }

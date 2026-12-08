@@ -57,15 +57,15 @@ namespace krys::web::style
 
 namespace krys::web::css
 {
-  computed::Rotate ToComputed<computed::Rotate>::operator()(const specified::Rotate &value,
-                                                            const style::BuilderState &state) noexcept
+  computed::Rotate traits::ToComputed<computed::Rotate>::operator()(const specified::Rotate &value,
+                                                                    const style::BuilderState &state) noexcept
   {
     using computed::Rotate;
     using Type = computed::TransformFunctionType;
     auto rotation = [&](computed::Number<> x, computed::Number<> y, computed::Number<> z,
                         const specified::Angle<> &angle, Type type) -> Rotate
     {
-      return computed::TransformFunction(computed::RotateFunction {x, y, z, ConvertToComputed(angle, state)},
+      return computed::TransformFunction(computed::RotateFunction {x, y, z, css::ToComputed(angle, state)},
                                          type);
     };
     return krys::SwitchOn(
@@ -78,13 +78,14 @@ namespace krys::web::css
       { return rotation(0_css_number, 1_css_number, 0_css_number, get<1>(y), Type::RotateY); },
       [&](const auto &vector) -> Rotate
       {
-        return rotation(ConvertToComputed(get<0>(vector), state), ConvertToComputed(get<1>(vector), state),
-                        ConvertToComputed(get<2>(vector), state), get<3>(vector), Type::Rotate3D);
+        return rotation(css::ToComputed(get<0>(vector), state), css::ToComputed(get<1>(vector), state),
+                        css::ToComputed(get<2>(vector), state), get<3>(vector), Type::Rotate3D);
       });
   }
 
-  computed::Rotate Blending<computed::Rotate>::Blend(const computed::Rotate &from, const computed::Rotate &to,
-                                                     const BlendingContext &context) noexcept
+  computed::Rotate traits::Blend<computed::Rotate>::operator()(const computed::Rotate &from,
+                                                               const computed::Rotate &to,
+                                                               const BlendingContext &context) noexcept
   {
     if (!from._value && !to._value)
     {
@@ -110,8 +111,8 @@ namespace krys::web::css
                     : computed::TransformFunction(computed::RotateFunction {0, 0, 1, rotate.Angle},
                                                   computed::TransformFunctionType::Rotate);
       };
-      return Blend(computed::Rotate {normalised(fromFunction)}, computed::Rotate {normalised(toFunction)},
-                   context);
+      return css::Blend(computed::Rotate {normalised(fromFunction)},
+                        computed::Rotate {normalised(toFunction)}, context);
     }
 
     return style::BlendTransformFunctions(&fromFunction, toFunction, context);

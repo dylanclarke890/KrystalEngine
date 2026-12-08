@@ -29,7 +29,8 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
+#include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Rendering/Style/GridArea.hpp"
 
 namespace krys::web::css::specified
@@ -60,7 +61,7 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   template <>
-  struct Serialiser<specified::GridNamedAreaMap>
+  struct traits::Serialise<specified::GridNamedAreaMap>
   {
     void operator()(StringBuilder &builder, const specified::GridNamedAreaMap &value) noexcept;
   };
@@ -68,7 +69,7 @@ namespace krys::web::css
   /// @brief Area names hold no `Value`s.
   /// @brief Depends on no computed style.
   template <>
-  struct ComputedStyleDependenciesCollector<specified::GridNamedAreaMap>
+  struct traits::CollectDependencies<specified::GridNamedAreaMap>
   {
     void operator()(ComputedStyleDependencies &, const specified::GridNamedAreaMap &) noexcept
     {

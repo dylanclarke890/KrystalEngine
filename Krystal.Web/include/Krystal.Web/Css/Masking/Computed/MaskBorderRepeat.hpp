@@ -94,7 +94,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::MaskBorderRepeat>
+  struct traits::ToComputed<computed::MaskBorderRepeat>
   {
     KRYS_NODISCARD computed::MaskBorderRepeat operator()(const specified::BorderImageRepeat &) noexcept;
   };

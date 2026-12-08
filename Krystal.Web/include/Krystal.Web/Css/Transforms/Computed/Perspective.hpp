@@ -61,13 +61,14 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct Blending<computed::Perspective>
+  struct traits::Blend<computed::Perspective>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::Perspective &,
                                         const computed::Perspective &) noexcept;
 
-    KRYS_NODISCARD static computed::Perspective
-      Blend(const computed::Perspective &, const computed::Perspective &, const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::Perspective operator()(const computed::Perspective &,
+                                                    const computed::Perspective &,
+                                                    const BlendingContext &) noexcept;
   };
 }
 

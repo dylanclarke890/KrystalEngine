@@ -56,14 +56,14 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::LineHeight>
+  struct traits::ToComputed<computed::LineHeight>
   {
     KRYS_NODISCARD computed::LineHeight operator()(const specified::LineHeight &,
                                                    const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Blending<computed::LineHeight>
+  struct traits::Blend<computed::LineHeight>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::LineHeight &, const computed::LineHeight &) noexcept;
 
@@ -71,8 +71,8 @@ namespace krys::web::css
       RequiresInterpolationForAccumulativeIteration(const computed::LineHeight &,
                                                     const computed::LineHeight &) noexcept;
 
-    KRYS_NODISCARD static computed::LineHeight
-      Blend(const computed::LineHeight &, const computed::LineHeight &, const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::LineHeight operator()(const computed::LineHeight &, const computed::LineHeight &,
+                                                   const BlendingContext &) noexcept;
   };
 }
 

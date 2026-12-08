@@ -34,7 +34,7 @@
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Specified.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -94,12 +94,12 @@ namespace krys::web::css::parse_property
 
     for (size_t propertiesParsed = 0uz; propertiesParsed < 2uz && !tokens.IsAtEnd(); ++propertiesParsed)
     {
-      if (!maxLines && (maxLines = ConsumeSpecified<css::specified::MaximumLines>(tokens, state)))
+      if (!maxLines && (maxLines = Parse<css::specified::MaximumLines>(tokens, state)))
       {
         continue;
       }
 
-      if (!blockEllipsis && (blockEllipsis = ConsumeSpecified<css::specified::BlockEllipsis>(tokens, state)))
+      if (!blockEllipsis && (blockEllipsis = Parse<css::specified::BlockEllipsis>(tokens, state)))
       {
         continue;
       }

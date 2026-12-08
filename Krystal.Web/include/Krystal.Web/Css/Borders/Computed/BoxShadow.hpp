@@ -100,34 +100,34 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::BoxShadow>
+  struct traits::ToComputed<computed::BoxShadow>
   {
     KRYS_NODISCARD computed::BoxShadow operator()(const specified::BoxShadow &,
                                                   const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct ToComputed<computed::BoxShadows>
+  struct traits::ToComputed<computed::BoxShadows>
   {
     KRYS_NODISCARD computed::BoxShadows operator()(const specified::BoxShadowProperty &,
                                                    const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Serialiser<computed::BoxShadowList>
+  struct traits::Serialise<computed::BoxShadowList>
   {
     void operator()(StringBuilder &, const computed::BoxShadowList &, const RenderStyle &) noexcept;
   };
 
   template <>
-  struct Blending<computed::BoxShadow>
+  struct traits::Blend<computed::BoxShadow>
   {
-    KRYS_NODISCARD static computed::BoxShadow Blend(const computed::BoxShadow &, const computed::BoxShadow &,
-                                                    const css::lerp::Context &) noexcept;
+    KRYS_NODISCARD computed::BoxShadow operator()(const computed::BoxShadow &, const computed::BoxShadow &,
+                                                  const css::lerp::Context &) noexcept;
   };
 
   template <>
-  struct Blending<computed::BoxShadows>
+  struct traits::Blend<computed::BoxShadows>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::BoxShadows &, const computed::BoxShadows &,
                                         const BlendingContext &) noexcept;
@@ -139,8 +139,8 @@ namespace krys::web::css
       return true;
     }
 
-    KRYS_NODISCARD static computed::BoxShadows
-      Blend(const computed::BoxShadows &, const computed::BoxShadows &, const css::lerp::Context &) noexcept;
+    KRYS_NODISCARD computed::BoxShadows operator()(const computed::BoxShadows &, const computed::BoxShadows &,
+                                                   const css::lerp::Context &) noexcept;
   };
 }
 

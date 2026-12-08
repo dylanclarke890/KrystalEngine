@@ -34,10 +34,10 @@
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/Values/Generic/Range.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Values/Specified/Concepts.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericLiteral.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericStorage.hpp"
+#include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
 
 namespace krys::web::css
 {
@@ -232,7 +232,7 @@ namespace krys::web::css
 {
   // Most unit types have no dependencies.
   template <UnitEnum Unit>
-  struct ComputedStyleDependenciesCollector<Unit>
+  struct traits::CollectDependencies<Unit>
   {
     constexpr void operator()(ComputedStyleDependencies &, Unit) noexcept
     {
@@ -242,28 +242,28 @@ namespace krys::web::css
 
   // Let composite units dispatch to their component parts.
   template <CompositeUnitEnum Unit>
-  struct ComputedStyleDependenciesCollector<Unit>
+  struct traits::CollectDependencies<Unit>
   {
     constexpr void operator()(ComputedStyleDependencies &dependencies, Unit unit) noexcept
     {
-      SwitchOnUnitType(unit, [&](auto unit) { CollectComputedStyleDependencies(dependencies, unit); });
+      SwitchOnUnitType(unit, [&](auto unit) { css::CollectDependencies(dependencies, unit); });
     }
   };
 
   // The one leaf unit type that does need to do work is `LengthUnit`.
   template <>
-  struct ComputedStyleDependenciesCollector<LengthUnit>
+  struct traits::CollectDependencies<LengthUnit>
   {
     void operator()(ComputedStyleDependencies &, LengthUnit) noexcept;
   };
 
   // Dependencies are based only on the unit; primitives to dispatch to the unit type analysis.
   template <IsNumericLiteral TLiteral>
-  struct ComputedStyleDependenciesCollector<TLiteral>
+  struct traits::CollectDependencies<TLiteral>
   {
     constexpr void operator()(ComputedStyleDependencies &dependencies, const TLiteral &value) noexcept
     {
-      CollectComputedStyleDependencies(dependencies, value.Unit);
+      css::CollectDependencies(dependencies, value.Unit);
     }
   };
 }

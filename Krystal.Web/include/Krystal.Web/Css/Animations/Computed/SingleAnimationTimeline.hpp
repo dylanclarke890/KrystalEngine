@@ -122,7 +122,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::SingleAnimationTimeline>
+  struct traits::ToComputed<computed::SingleAnimationTimeline>
   {
     KRYS_NODISCARD computed::SingleAnimationTimeline operator()(const specified::SingleAnimationTimeline &,
                                                                 const style::BuilderState &) noexcept;

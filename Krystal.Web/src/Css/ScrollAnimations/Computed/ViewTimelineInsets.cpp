@@ -52,7 +52,7 @@ namespace krys::web::style
         { return css::keywords::Auto {}; },
         [&](const css::specified::LengthPercentage<> &lengthPercentage)
           -> css::computed::ViewTimelineInsetItem::Length
-        { return {css::ConvertToComputed(lengthPercentage, state)}; });
+        { return {css::ToComputed(lengthPercentage, state)}; });
     }
 
     KRYS_NODISCARD css::specified::ViewTimelineInset
@@ -61,7 +61,7 @@ namespace krys::web::style
     {
       if (auto lengthPercentage = inset.TryLengthPercentage())
       {
-        return css::ConvertToSpecified(*lengthPercentage, style);
+        return css::ToSpecified(*lengthPercentage, style);
       }
       return css::keywords::Auto {};
     }
@@ -93,14 +93,13 @@ namespace krys::web::style
 
 namespace krys::web::css
 {
-  computed::ViewTimelineInsetItem
-    ToComputed<computed::ViewTimelineInsetItem>::operator()(const specified::ViewTimelineInsetItem &value,
-                                                            const style::BuilderState &state) noexcept
+  computed::ViewTimelineInsetItem traits::ToComputed<computed::ViewTimelineInsetItem>::operator()(
+    const specified::ViewTimelineInsetItem &value, const style::BuilderState &state) noexcept
   {
     return style::ToComputedInsetItem(value, state);
   }
 
-  computed::ViewTimelineInsets ToComputed<computed::ViewTimelineInsets>::operator()(
+  computed::ViewTimelineInsets traits::ToComputed<computed::ViewTimelineInsets>::operator()(
     const CommaSeparatedList<specified::ViewTimelineInsetItem> &value,
     const style::BuilderState &state) noexcept
   {

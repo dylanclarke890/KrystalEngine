@@ -60,10 +60,10 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct Blending<computed::Orphans>
+  struct traits::Blend<computed::Orphans>
   {
-    KRYS_NODISCARD static computed::Orphans Blend(const computed::Orphans &, const computed::Orphans &,
-                                                  const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::Orphans operator()(const computed::Orphans &, const computed::Orphans &,
+                                                const BlendingContext &) noexcept;
   };
 }
 

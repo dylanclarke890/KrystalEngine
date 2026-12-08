@@ -139,15 +139,14 @@ namespace krys::web::css::tests
 
   TEST_CASE("Filter(Dependencies)", "[CSS][FilterEffects][Filter]")
   {
-    CHECK(CollectComputedStyleDependencies(css::specified::Filter {keywords::None {}}).Properties.empty());
-    CHECK(CollectComputedStyleDependencies(Filters({Shadow(), UrlReference(u8"#a")})).Properties.empty());
-    CHECK(
-      CollectComputedStyleDependencies(
-        Filters({css::specified::SepiaFunction {},
-                 css::specified::BlurFunction {.Parameters = {css::specified::Blur::Parameter {1_css_em}}}}))
-        .Properties
-      == List<PropertyId> {PropertyId::FontSize});
-    CHECK(CollectComputedStyleDependencies(
+    CHECK(CollectDependencies(css::specified::Filter {keywords::None {}}).Properties.empty());
+    CHECK(CollectDependencies(Filters({Shadow(), UrlReference(u8"#a")})).Properties.empty());
+    CHECK(CollectDependencies(Filters({css::specified::SepiaFunction {},
+                                       css::specified::BlurFunction {
+                                         .Parameters = {css::specified::Blur::Parameter {1_css_em}}}}))
+            .Properties
+          == List<PropertyId> {PropertyId::FontSize});
+    CHECK(CollectDependencies(
             css::specified::DropShadowFunction {.Parameters = {.Location = {L {1_css_px}, L {2_css_em}}}})
             .Properties
           == List<PropertyId> {PropertyId::FontSize});

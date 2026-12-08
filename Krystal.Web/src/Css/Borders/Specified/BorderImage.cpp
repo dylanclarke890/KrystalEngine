@@ -4,8 +4,8 @@
 
 namespace krys::web::css
 {
-  void Serialiser<specified::BorderImage>::operator()(StringBuilder &builder,
-                                                      const specified::BorderImage &value) noexcept
+  void traits::Serialise<specified::BorderImage>::operator()(StringBuilder &builder,
+                                                             const specified::BorderImage &value) noexcept
   {
     auto separator = [&, first = true]() mutable
     {
@@ -19,31 +19,31 @@ namespace krys::web::css
     if (value.Source)
     {
       separator();
-      Serialise(builder, *value.Source);
+      css::Serialise(builder, *value.Source);
     }
     if (value.Slice)
     {
       separator();
-      Serialise(builder, *value.Slice);
+      css::Serialise(builder, *value.Slice);
       if (value.Width || value.Outset)
       {
         builder.Append(u8" /");
         if (value.Width)
         {
           builder.Append(u8' ');
-          Serialise(builder, *value.Width);
+          css::Serialise(builder, *value.Width);
         }
         if (value.Outset)
         {
           builder.Append(u8" / ");
-          Serialise(builder, *value.Outset);
+          css::Serialise(builder, *value.Outset);
         }
       }
     }
     if (value.Repeat)
     {
       separator();
-      Serialise(builder, *value.Repeat);
+      css::Serialise(builder, *value.Repeat);
     }
   }
 }

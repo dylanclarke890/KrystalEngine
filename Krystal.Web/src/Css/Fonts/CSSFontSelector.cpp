@@ -64,7 +64,7 @@ namespace krys::web::css
     /// @brief The value of a descriptor's number, which has no element to be relative to.
     KRYS_NODISCARD double ResolveDescriptor(const specified::Numeric auto &value) noexcept
     {
-      return ConvertToComputed(value, ToLengthConversionData::WithoutElement()).Value;
+      return ToComputed(value, ToLengthConversionData::WithoutElement()).Value;
     }
 
     KRYS_NODISCARD FontSelectionRange WeightRange(const specified::FontFaceWeight &weight) noexcept
@@ -119,10 +119,9 @@ namespace krys::web::css
       {
         for (const auto &feature : *features)
         {
-          result.insert({feature.Tag.Value,
-                         feature.Value
-                           ? ConvertToComputed(*feature.Value, ToLengthConversionData::WithoutElement()).Value
-                           : 1});
+          result.insert(
+            {feature.Tag.Value,
+             feature.Value ? ToComputed(*feature.Value, ToLengthConversionData::WithoutElement()).Value : 1});
         }
       }
       return result;
@@ -289,7 +288,7 @@ namespace krys::web::css
     }
     if (descriptors.FontDisplay)
     {
-      fontFace->SetDisplay(css::ConvertToComputed<FontLoadingBehavior>(*descriptors.FontDisplay));
+      fontFace->SetDisplay(css::ToComputed<FontLoadingBehavior>(*descriptors.FontDisplay));
     }
     if (descriptors.SizeAdjust)
     {

@@ -31,8 +31,8 @@ namespace krys::web::css
 {
   // MARK: - Serialisation
 
-  void Serialiser<css::specified::Url>::operator()(StringBuilder &builder,
-                                                   const css::specified::Url &value) noexcept
+  void traits::Serialise<css::specified::Url>::operator()(StringBuilder &builder,
+                                                          const css::specified::Url &value) noexcept
   {
     // https://drafts.csswg.org/cssom/#serialize-a-url
 
@@ -44,17 +44,17 @@ namespace krys::web::css
     if (value.Modifiers.CrossOrigin)
     {
       builder.Append(u8' ');
-      Serialise(builder, *value.Modifiers.CrossOrigin);
+      css::Serialise(builder, *value.Modifiers.CrossOrigin);
     }
     if (value.Modifiers.Integrity)
     {
       builder.Append(u8' ');
-      Serialise(builder, *value.Modifiers.Integrity);
+      css::Serialise(builder, *value.Modifiers.Integrity);
     }
     if (value.Modifiers.ReferrerPolicy)
     {
       builder.Append(u8' ');
-      Serialise(builder, *value.Modifiers.ReferrerPolicy);
+      css::Serialise(builder, *value.Modifiers.ReferrerPolicy);
     }
 
     builder.Append(u8')');

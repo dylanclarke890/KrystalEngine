@@ -101,14 +101,14 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::FontSizeAdjust>
+  struct traits::ToComputed<computed::FontSizeAdjust>
   {
     KRYS_NODISCARD computed::FontSizeAdjust operator()(const specified::FontSizeAdjust &,
                                                        const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Serialiser<computed::FontSizeAdjust>
+  struct traits::Serialise<computed::FontSizeAdjust>
   {
     void operator()(StringBuilder &, const computed::FontSizeAdjust &, const RenderStyle &) noexcept;
   };
@@ -116,13 +116,13 @@ namespace krys::web::css
   // NOTE: `FontSizeAdjust` is special-cased to allow resolution of `from-font`.
 
   template <>
-  struct Blending<computed::FontSizeAdjust>
+  struct traits::Blend<computed::FontSizeAdjust>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::FontSizeAdjust &,
                                         const computed::FontSizeAdjust &) noexcept;
 
-    KRYS_NODISCARD computed::FontSizeAdjust Blend(const computed::FontSizeAdjust &,
-                                                  const computed::FontSizeAdjust &,
-                                                  const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::FontSizeAdjust operator()(const computed::FontSizeAdjust &,
+                                                       const computed::FontSizeAdjust &,
+                                                       const BlendingContext &) noexcept;
   };
 }

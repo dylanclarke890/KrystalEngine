@@ -48,7 +48,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct Serialiser<computed::ViewFunctionParameters>
+  struct traits::Serialise<computed::ViewFunctionParameters>
   {
     void operator()(StringBuilder &, const computed::ViewFunctionParameters &, const RenderStyle &) noexcept;
   };

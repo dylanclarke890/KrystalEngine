@@ -31,7 +31,7 @@
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Pairs.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -46,8 +46,8 @@ namespace krys::web::css::parse_property
       return ScrollSnapType {keywords::None {}};
     }
 
-    auto axis = ConsumeSpecified<keywords::X, keywords::Y, keywords::Block, keywords::Inline, keywords::Both>(
-      tokens, state);
+    auto axis =
+      Parse<keywords::X, keywords::Y, keywords::Block, keywords::Inline, keywords::Both>(tokens, state);
     if (!axis)
     {
       return null;

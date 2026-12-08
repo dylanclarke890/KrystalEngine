@@ -108,7 +108,7 @@ namespace krys::web::css
 {
   // Defined in LengthPercentageBlending.hpp.
   template <computed::LengthPercentageOrKeywordDerived T>
-  struct Blending<T>;
+  struct traits::Blend<T>;
 }
 
 namespace krys::web::style

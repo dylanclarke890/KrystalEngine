@@ -35,8 +35,8 @@
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Url.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 
@@ -48,13 +48,12 @@ namespace krys::web::css::parse_property
   {
     if constexpr (FilterFunctionAllowsValuesGreaterThanOne<FilterFunction>())
     {
-      return ConsumeSpecified<css::specified::Number<NonNegative>, css::specified::Percentage<NonNegative>>(
-        args, state);
+      return Parse<css::specified::Number<NonNegative>, css::specified::Percentage<NonNegative>>(args, state);
     }
     else
     {
-      return ConsumeSpecified<css::specified::Number<ClosedUnitRangeClampUpper>,
-                              css::specified::Percentage<ClosedPercentageRangeClampUpper>>(args, state);
+      return Parse<css::specified::Number<ClosedUnitRangeClampUpper>,
+                   css::specified::Percentage<ClosedPercentageRangeClampUpper>>(args, state);
     }
   }
 
@@ -70,7 +69,7 @@ namespace krys::web::css::parse_property
       return {css::specified::BlurFunction {.Parameters = {}}};
     }
 
-    auto parsedValue = ConsumeSpecified<css::specified::Length<NonNegative>>(args, state);
+    auto parsedValue = Parse<css::specified::Length<NonNegative>>(args, state);
     if (!parsedValue || !args.IsAtEnd())
     {
       return {};
@@ -163,19 +162,19 @@ namespace krys::web::css::parse_property
         return false;
       }
 
-      x = ConsumeSpecified<css::specified::Length<AllUnzoomed>>(args, state);
+      x = Parse<css::specified::Length<AllUnzoomed>>(args, state);
       if (!x)
       {
         return false;
       }
 
-      y = ConsumeSpecified<css::specified::Length<AllUnzoomed>>(args, state);
+      y = Parse<css::specified::Length<AllUnzoomed>>(args, state);
       if (!y)
       {
         return false;
       }
 
-      stdDeviation = ConsumeSpecified<css::specified::Length<NonNegativeUnzoomed>>(args, state);
+      stdDeviation = Parse<css::specified::Length<NonNegativeUnzoomed>>(args, state);
       return true;
     };
 
@@ -234,8 +233,7 @@ namespace krys::web::css::parse_property
       return css::specified::HueRotateFunction {.Parameters = {}};
     }
 
-    auto parsedValue =
-      ConsumeSpecified<css::specified::Angle<>>(args, state, {.AllowUnitlessZeroAngle = true});
+    auto parsedValue = Parse<css::specified::Angle<>>(args, state, {.AllowUnitlessZeroAngle = true});
     if (!parsedValue || !args.IsAtEnd())
     {
       return {};
@@ -521,6 +519,6 @@ namespace krys::web::css::parse_property
     // A builder state can't live on the stack.
     auto builderState =
       CreateUnique<style::BuilderState>(style, style::BuilderContext {.Document = ShareRefPtr(&document)});
-    return ConvertToComputed<css::computed::Filter>(*filter, *builderState);
+    return ToComputed<css::computed::Filter>(*filter, *builderState);
   }
 }

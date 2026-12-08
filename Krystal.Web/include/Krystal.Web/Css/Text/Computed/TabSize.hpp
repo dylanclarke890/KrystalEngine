@@ -100,7 +100,7 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct css::Blending<TabSize>;
+    friend struct css::traits::Blend<TabSize>;
 
     Variant<Spaces, Length> _value;
   };
@@ -109,19 +109,19 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::TabSize>
+  struct traits::ToComputed<computed::TabSize>
   {
     KRYS_NODISCARD computed::TabSize operator()(const specified::TabSize &,
                                                 const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Blending<computed::TabSize>
+  struct traits::Blend<computed::TabSize>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::TabSize &, const computed::TabSize &) noexcept;
 
-    KRYS_NODISCARD computed::TabSize Blend(const computed::TabSize &, const computed::TabSize &,
-                                           const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::TabSize operator()(const computed::TabSize &, const computed::TabSize &,
+                                                const BlendingContext &) noexcept;
   };
 }
 

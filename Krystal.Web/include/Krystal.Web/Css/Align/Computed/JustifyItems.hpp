@@ -419,7 +419,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::JustifyItems>
+  struct traits::ToComputed<computed::JustifyItems>
   {
     KRYS_NODISCARD computed::JustifyItems operator()(const specified::JustifyItems &) noexcept;
   };

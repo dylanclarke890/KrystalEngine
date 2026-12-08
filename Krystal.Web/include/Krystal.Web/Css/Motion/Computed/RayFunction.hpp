@@ -76,7 +76,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct Serialiser<computed::Ray>
+  struct traits::Serialise<computed::Ray>
   {
     void operator()(StringBuilder &, const computed::Ray &, const RenderStyle &) noexcept;
   };

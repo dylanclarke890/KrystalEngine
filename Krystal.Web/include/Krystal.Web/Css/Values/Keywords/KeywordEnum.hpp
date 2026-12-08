@@ -60,11 +60,14 @@
 
 namespace krys::web::css
 {
-  template <typename T>
-  struct Serialiser;
+  namespace traits
+  {
+    template <typename T>
+    struct Serialise;
 
-  template <typename T>
-  struct ToComputed;
+    template <typename T>
+    struct ToComputed;
+  }
 
   template <IsEnum T>
   struct EnumKeyword
@@ -140,7 +143,7 @@ namespace krys::web::css
   }
 
   template <IsEnum T>
-  struct Serialiser<T>
+  struct traits::Serialise<T>
   {
     void operator()(StringBuilder &builder, T value) noexcept
     {
@@ -151,7 +154,7 @@ namespace krys::web::css
   /// @brief Converts a specified keyword, or a variant or wrapper of them. They must all be in the enum's
   /// table.
   template <IsEnum T>
-  struct ToComputed<T>
+  struct traits::ToComputed<T>
   {
     template <ValueId C>
     KRYS_NODISCARD T operator()(const KeywordValueConstant<C> &keyword) noexcept

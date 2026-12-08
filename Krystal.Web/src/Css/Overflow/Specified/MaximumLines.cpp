@@ -1,13 +1,10 @@
 ﻿#include "Krystal.Web/Css/Overflow/Specified/MaximumLines.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css
 {
   template struct SpecifiedType<specified::MaximumLines>;
-}
 
-namespace krys::web::css::parse_property
-{
   template Maybe<css::specified::MaximumLines>
-    ConsumeSpecified<css::specified::MaximumLines>(TokenRange &, PropertyParserState &) noexcept;
+    Parse<css::specified::MaximumLines>(TokenRange &, PropertyParserState &) noexcept;
 }

@@ -37,8 +37,8 @@ namespace krys::web::style
   KRYS_NODISCARD css::specified::Opacity ToSpecifiedOpacity(const krys::FilterFunction &function,
                                                             const RenderStyle &style) noexcept
   {
-    return {css::specified::Opacity::Parameter {css::ConvertToSpecified(
-      css::computed::Number<css::ClosedUnitRangeClampUpper> {function.Amount}, style)}};
+    return {css::specified::Opacity::Parameter {
+      css::ToSpecified(css::computed::Number<css::ClosedUnitRangeClampUpper> {function.Amount}, style)}};
   }
 
   KRYS_NODISCARD css::computed::FilterValue CreateFilterValue(const css::specified::Opacity &filter,
@@ -47,7 +47,7 @@ namespace krys::web::style
     double value;
     if (auto parameter = filter.Value)
     {
-      value = Evaluate<double>(css::ConvertToComputed(*parameter, state));
+      value = Evaluate<double>(css::ToComputed(*parameter, state));
     }
     else
     {

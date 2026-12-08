@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/Values/Internals/Conversions.hpp"
+﻿#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Sizing/Computed/PreferredSize.hpp"
@@ -33,39 +33,38 @@ namespace krys::web::style::tests
 
   TEST_CASE("Css conversions: member by member", "[Css][Conversions]")
   {
-    using css::ConvertToComputed;
+    using css::ToComputed;
     using SpecifiedNumber = css::specified::Number<>;
     using ComputedNumber = css::computed::Number<>;
     constexpr css::NoConversionDataRequiredTag context {};
 
-    auto size = ConvertToComputed<css::SpaceSeparatedSize<ComputedNumber>>(
+    auto size = ToComputed<css::SpaceSeparatedSize<ComputedNumber>>(
       css::SpaceSeparatedSize<SpecifiedNumber> {SpecifiedNumber {1}, SpecifiedNumber {2}}, context);
     CHECK(size.Width() == ComputedNumber {1});
     CHECK(size.Height() == ComputedNumber {2});
 
-    CHECK(ConvertToComputed<Maybe<ComputedNumber>>(Maybe<SpecifiedNumber> {SpecifiedNumber {3}}, context)
+    CHECK(ToComputed<Maybe<ComputedNumber>>(Maybe<SpecifiedNumber> {SpecifiedNumber {3}}, context)
           == ComputedNumber {3});
-    CHECK_FALSE(ConvertToComputed<Maybe<ComputedNumber>>(Maybe<SpecifiedNumber> {}, context));
+    CHECK_FALSE(ToComputed<Maybe<ComputedNumber>>(Maybe<SpecifiedNumber> {}, context));
 
     // Alternatives convert to the ones in the same place.
     using Specified = Variant<SpecifiedNumber, css::keywords::Auto>;
     using Computed = Variant<ComputedNumber, css::keywords::Auto>;
-    CHECK(ConvertToComputed<Computed>(Specified {css::keywords::Auto {}}, context)
+    CHECK(ToComputed<Computed>(Specified {css::keywords::Auto {}}, context)
           == Computed {css::keywords::Auto {}});
-    CHECK(ConvertToComputed<Computed>(Specified {SpecifiedNumber {4}}, context)
-          == Computed {ComputedNumber {4}});
+    CHECK(ToComputed<Computed>(Specified {SpecifiedNumber {4}}, context) == Computed {ComputedNumber {4}});
 
     css::CommaSeparatedList<SpecifiedNumber> specifiedList {SpecifiedNumber {1}, SpecifiedNumber {2}};
-    auto list = ConvertToComputed<css::CommaSeparatedList<ComputedNumber>>(specifiedList, context);
+    auto list = ToComputed<css::CommaSeparatedList<ComputedNumber>>(specifiedList, context);
     REQUIRE(list.size() == 2);
     CHECK(list[1] == ComputedNumber {2});
 
     // Types that are the same either way don't convert.
-    CHECK(ConvertToComputed<css::keywords::Auto>(css::keywords::Auto {}, context) == css::keywords::Auto {});
+    CHECK(ToComputed<css::keywords::Auto>(css::keywords::Auto {}, context) == css::keywords::Auto {});
 
     // And back.
     auto style = RenderStyle::Create();
-    auto specified = css::ConvertToSpecified<css::SpaceSeparatedSize<SpecifiedNumber>>(size, style);
+    auto specified = css::ToSpecified<css::SpaceSeparatedSize<SpecifiedNumber>>(size, style);
     CHECK(specified.Width() == SpecifiedNumber {1});
     CHECK(specified.Height() == SpecifiedNumber {2});
   }
@@ -123,8 +122,7 @@ namespace krys::web::style::tests
 
     SECTION("Times")
     {
-      CHECK(css::ConvertToComputed<css::computed::Time<>>(css::specified::Time<> {css::TimeUnit::Ms, 500.0},
-                                                          *State)
+      CHECK(css::ToComputed<css::computed::Time<>>(css::specified::Time<> {css::TimeUnit::Ms, 500.0}, *State)
               .Value
             == 0.5);
     }

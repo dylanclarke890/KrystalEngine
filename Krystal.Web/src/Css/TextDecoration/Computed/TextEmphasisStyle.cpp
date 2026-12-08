@@ -123,8 +123,8 @@ namespace krys::web::css
   }
 
   computed::TextEmphasisStyle
-    ToComputed<computed::TextEmphasisStyle>::operator()(const specified::TextEmphasisStyle &value,
-                                                        const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::TextEmphasisStyle>::operator()(const specified::TextEmphasisStyle &value,
+                                                                const style::BuilderState &state) noexcept
   {
     using Computed = computed::TextEmphasisStyle;
 
@@ -133,15 +133,15 @@ namespace krys::web::css
       [&](const specified::TextEmphasisFill &fill) -> Computed
       {
         return DefaultTextEmphasisShape(state.Style().GetWritingMode(),
-                                        ConvertToComputed<TextEmphasisFill>(fill));
+                                        css::ToComputed<TextEmphasisFill>(fill));
       },
       [&](const specified::TextEmphasisMark &mark) -> Computed
-      { return Computed::Shape {.Mark = ConvertToComputed<TextEmphasisMark>(mark)}; },
+      { return Computed::Shape {.Mark = css::ToComputed<TextEmphasisMark>(mark)}; },
       [&](const SpaceSeparatedTuple<specified::TextEmphasisFill, specified::TextEmphasisMark> &shape)
         -> Computed
       {
-        return Computed::Shape {.Fill = ConvertToComputed<TextEmphasisFill>(get<0>(shape)),
-                                .Mark = ConvertToComputed<TextEmphasisMark>(get<1>(shape))};
+        return Computed::Shape {.Fill = css::ToComputed<TextEmphasisFill>(get<0>(shape)),
+                                .Mark = css::ToComputed<TextEmphasisMark>(get<1>(shape))};
       },
       [](const CSSOMStringAtom &string) -> Computed { return CSSOMStringAtom {string}; });
   }

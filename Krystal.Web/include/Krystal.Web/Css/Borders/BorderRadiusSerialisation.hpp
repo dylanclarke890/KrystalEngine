@@ -26,8 +26,8 @@
 
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include <tuple>
 
 namespace krys::web::css::specified
@@ -46,7 +46,7 @@ namespace krys::web::css
   /// differs.
   template <TupleLike T>
   requires OneOf<T, specified::BorderRadius, computed::BorderRadius>
-  struct Serialiser<T>
+  struct traits::Serialise<T>
   {
     template <typename... TContext>
     void operator()(StringBuilder &builder, const T &value, const TContext &...context) noexcept

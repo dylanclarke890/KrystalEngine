@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/Css/Animations/Specified/SingleAnimationKeywords.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css
 {
@@ -7,36 +7,28 @@ namespace krys::web::css
   template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationDirection>>;
   template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationFillMode>>;
   template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationPlayState>>;
-}
 
-namespace krys::web::css::parse_property
-{
   template Maybe<css::specified::SingleAnimationComposition>
-    ConsumeSpecified<css::specified::SingleAnimationComposition>(TokenRange &,
-                                                                 PropertyParserState &) noexcept;
+    Parse<css::specified::SingleAnimationComposition>(TokenRange &, PropertyParserState &) noexcept;
 
   template Maybe<css::specified::SingleAnimationDirection>
-    ConsumeSpecified<css::specified::SingleAnimationDirection>(TokenRange &, PropertyParserState &) noexcept;
+    Parse<css::specified::SingleAnimationDirection>(TokenRange &, PropertyParserState &) noexcept;
 
   template Maybe<css::specified::SingleAnimationFillMode>
-    ConsumeSpecified<css::specified::SingleAnimationFillMode>(TokenRange &, PropertyParserState &) noexcept;
+    Parse<css::specified::SingleAnimationFillMode>(TokenRange &, PropertyParserState &) noexcept;
 
   template Maybe<css::specified::SingleAnimationPlayState>
-    ConsumeSpecified<css::specified::SingleAnimationPlayState>(TokenRange &, PropertyParserState &) noexcept;
+    Parse<css::specified::SingleAnimationPlayState>(TokenRange &, PropertyParserState &) noexcept;
 
   template Maybe<CommaSeparatedList<css::specified::SingleAnimationComposition>>
-    ConsumeSpecifiedList<css::specified::SingleAnimationComposition>(TokenRange &,
-                                                                     PropertyParserState &) noexcept;
+    ParseList<css::specified::SingleAnimationComposition>(TokenRange &, PropertyParserState &) noexcept;
 
   template Maybe<CommaSeparatedList<css::specified::SingleAnimationDirection>>
-    ConsumeSpecifiedList<css::specified::SingleAnimationDirection>(TokenRange &,
-                                                                   PropertyParserState &) noexcept;
+    ParseList<css::specified::SingleAnimationDirection>(TokenRange &, PropertyParserState &) noexcept;
 
   template Maybe<CommaSeparatedList<css::specified::SingleAnimationFillMode>>
-    ConsumeSpecifiedList<css::specified::SingleAnimationFillMode>(TokenRange &,
-                                                                  PropertyParserState &) noexcept;
+    ParseList<css::specified::SingleAnimationFillMode>(TokenRange &, PropertyParserState &) noexcept;
 
   template Maybe<CommaSeparatedList<css::specified::SingleAnimationPlayState>>
-    ConsumeSpecifiedList<css::specified::SingleAnimationPlayState>(TokenRange &,
-                                                                   PropertyParserState &) noexcept;
+    ParseList<css::specified::SingleAnimationPlayState>(TokenRange &, PropertyParserState &) noexcept;
 }

@@ -334,7 +334,7 @@ namespace krys::web::css
 
     /// @brief Adds the properties and environment the value needs to be computed, such as `font-size` for
     /// `em`.
-    void CollectComputedStyleDependencies(ComputedStyleDependencies &dependencies) const noexcept;
+    void CollectDependencies(ComputedStyleDependencies &dependencies) const noexcept;
 
     /// @brief Whether the value holds a URL that would resolve differently against another base URL.
     KRYS_NODISCARD bool MayDependOnBaseUrl() const noexcept;

@@ -40,13 +40,13 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   computed::OffsetRotate
-    ToComputed<computed::OffsetRotate>::operator()(const specified::OffsetRotate &rotate,
-                                                   const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::OffsetRotate>::operator()(const specified::OffsetRotate &rotate,
+                                                           const style::BuilderState &state) noexcept
   {
     auto angleInDegrees = 0.0f;
     if (rotate.Angle)
     {
-      angleInDegrees = static_cast<float>(ConvertToComputed(*rotate.Angle, state).Value);
+      angleInDegrees = static_cast<float>(css::ToComputed(*rotate.Angle, state).Value);
     }
 
     Maybe<keywords::Auto> autoKeyword;
@@ -63,15 +63,16 @@ namespace krys::web::css
     return computed::OffsetRotate {autoKeyword, computed::OffsetRotate::Angle {angleInDegrees}};
   }
 
-  bool Blending<computed::OffsetRotate>::CanBlend(const computed::OffsetRotate &from,
-                                                  const computed::OffsetRotate &to) noexcept
+  bool traits::Blend<computed::OffsetRotate>::CanBlend(const computed::OffsetRotate &from,
+                                                       const computed::OffsetRotate &to) noexcept
   {
     return from.HasAuto() == to.HasAuto();
   }
 
-  computed::OffsetRotate Blending<computed::OffsetRotate>::Blend(const computed::OffsetRotate &from,
-                                                                 const computed::OffsetRotate &to,
-                                                                 const BlendingContext &context) noexcept
+  computed::OffsetRotate
+    traits::Blend<computed::OffsetRotate>::operator()(const computed::OffsetRotate &from,
+                                                      const computed::OffsetRotate &to,
+                                                      const BlendingContext &context) noexcept
   {
     krys_debug_assert(CanBlend(from, to));
     return computed::OffsetRotate {from.AutoKeyword(), css::Blend(from.GetAngle(), to.GetAngle(), context)};

@@ -79,8 +79,8 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
-  computed::GridTemplateAreas
-    ToComputed<computed::GridTemplateAreas>::operator()(const specified::GridTemplateAreas &areas) noexcept
+  computed::GridTemplateAreas traits::ToComputed<computed::GridTemplateAreas>::operator()(
+    const specified::GridTemplateAreas &areas) noexcept
   {
     if (areas.IsNone())
     {
@@ -89,11 +89,11 @@ namespace krys::web::css
     return computed::GridTemplateAreas {areas.Map};
   }
 
-  void Serialiser<computed::GridTemplateAreas>::operator()(StringBuilder &builder,
-                                                           const computed::GridTemplateAreas &value) noexcept
+  void traits::Serialise<computed::GridTemplateAreas>::operator()(
+    StringBuilder &builder, const computed::GridTemplateAreas &value) noexcept
   {
     krys::SwitchOn(
-      value, [&](const keywords::None &keyword) { Serialise(builder, keyword); },
-      [&](const computed::GridNamedAreaMap &map) { Serialise(builder, map); });
+      value, [&](const keywords::None &keyword) { css::Serialise(builder, keyword); },
+      [&](const computed::GridNamedAreaMap &map) { css::Serialise(builder, map); });
   }
 }

@@ -86,7 +86,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::BorderRadius>
+  struct traits::ToComputed<computed::BorderRadius>
   {
     KRYS_NODISCARD computed::BorderRadius operator()(const specified::BorderRadius &,
                                                      const style::BuilderState &) noexcept;

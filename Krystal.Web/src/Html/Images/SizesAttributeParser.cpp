@@ -39,7 +39,7 @@
 #include "Krystal.Web/Css/Values/Internals/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Units/LengthUnit.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
@@ -69,8 +69,7 @@ namespace krys::web::html
                                                              const css::ParserContext &context) const noexcept
   {
     css::PropertyParserState state {.Context = context};
-    auto length =
-      css::parse_property::ConsumeSpecified<css::specified::Length<css::NonNegative>>(range, state);
+    auto length = css::Parse<css::specified::Length<css::NonNegative>>(range, state);
     if (!length || !range.IsAtEnd())
     {
       return null;
@@ -86,10 +85,10 @@ namespace krys::web::html
     css::ToLengthConversionData conversionData(style, &style, renderer->ParentStyle(), renderer);
     auto compute = [&]
     {
-      return ClampTo<float>(css::ConvertToComputed(*length, conversionData).UnresolvedValue());
+      return ClampTo<float>(css::ToComputed(*length, conversionData).UnresolvedValue());
     };
 
-    auto dependencies = css::CollectComputedStyleDependencies(*length);
+    auto dependencies = css::CollectDependencies(*length);
     if (dependencies.Properties.empty() && dependencies.RootProperties.empty())
     {
       return compute();

@@ -30,13 +30,14 @@
 
 namespace krys::web::css
 {
-  computed::Opacity ToComputed<computed::Opacity>::operator()(const specified::OpacityValue &value,
-                                                              const style::BuilderState &state) noexcept
+  computed::Opacity
+    traits::ToComputed<computed::Opacity>::operator()(const specified::OpacityValue &value,
+                                                      const style::BuilderState &state) noexcept
   {
     auto opacity = krys::SwitchOn(
-      value, [&](const specified::Number<> &number) { return ConvertToComputed(number, state).Value; },
+      value, [&](const specified::Number<> &number) { return css::ToComputed(number, state).Value; },
       [&](const specified::Percentage<> &percentage)
-      { return ConvertToComputed(percentage, state).Value / 100.0; });
+      { return css::ToComputed(percentage, state).Value / 100.0; });
     return ClampToRange<computed::Opacity::Number::Range, computed::Opacity::Number::ResolvedValueType>(
       opacity);
   }

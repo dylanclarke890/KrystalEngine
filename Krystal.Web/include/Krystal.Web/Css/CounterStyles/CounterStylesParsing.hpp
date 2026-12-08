@@ -30,7 +30,7 @@
 #include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleDescriptors.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Syntax/ParserMode.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
+#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 
 namespace krys::web::css::specified
 {

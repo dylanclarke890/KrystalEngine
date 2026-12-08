@@ -185,17 +185,17 @@ namespace krys::web::css::tests
 
   TEST_CASE("BasicShape(Dependencies)", "[CSS][Shapes][BasicShape]")
   {
-    CHECK(CollectComputedStyleDependencies(css::specified::BasicShape {css::specified::CircleFunction {
-                                             css::specified::Circle {.Radius = NLP {1_css_px}}}})
+    CHECK(CollectDependencies(css::specified::BasicShape {css::specified::CircleFunction {
+                                css::specified::Circle {.Radius = NLP {1_css_px}}}})
             .Properties.empty());
-    CHECK(CollectComputedStyleDependencies(css::specified::BasicShape {css::specified::CircleFunction {
-                                             css::specified::Circle {.Radius = NLP {1_css_em}}}})
+    CHECK(CollectDependencies(css::specified::BasicShape {css::specified::CircleFunction {
+                                css::specified::Circle {.Radius = NLP {1_css_em}}}})
             .Properties
           == List<PropertyId> {PropertyId::FontSize});
-    CHECK(CollectComputedStyleDependencies(css::specified::BasicShape {css::specified::XywhFunction {
-                                             css::specified::Xywh {.Location = {LP {1_css_px}, LP {1_css_px}},
-                                                                   .Size = {NLP {1_css_px}, NLP {1_css_px}},
-                                                                   .Radii = Radii(NLP {1_css_em})}}})
+    CHECK(CollectDependencies(css::specified::BasicShape {css::specified::XywhFunction {
+                                css::specified::Xywh {.Location = {LP {1_css_px}, LP {1_css_px}},
+                                                      .Size = {NLP {1_css_px}, NLP {1_css_px}},
+                                                      .Radii = Radii(NLP {1_css_em})}}})
             .Properties
           == List<PropertyId> {PropertyId::FontSize});
   }

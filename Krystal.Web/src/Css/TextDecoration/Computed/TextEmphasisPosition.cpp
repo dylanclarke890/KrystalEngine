@@ -29,7 +29,7 @@
 
 namespace krys::web::css
 {
-  computed::TextEmphasisPosition ToComputed<computed::TextEmphasisPosition>::operator()(
+  computed::TextEmphasisPosition traits::ToComputed<computed::TextEmphasisPosition>::operator()(
     const specified::TextEmphasisPosition &value) noexcept
   {
     using computed::TextEmphasisPositionValue;

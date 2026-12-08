@@ -2,8 +2,8 @@
 
 namespace krys::web::css
 {
-  void Serialiser<specified::FontOpentypeTag>::operator()(StringBuilder &builder,
-                                                          const specified::FontOpentypeTag &value) noexcept
+  void traits::Serialise<specified::FontOpentypeTag>::operator()(
+    StringBuilder &builder, const specified::FontOpentypeTag &value) noexcept
   {
     builder.Append(u8'"');
     for (auto character : value.Value)

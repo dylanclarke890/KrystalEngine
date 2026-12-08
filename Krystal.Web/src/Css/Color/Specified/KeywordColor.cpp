@@ -137,8 +137,8 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
-  void Serialiser<specified::KeywordColor>::operator()(StringBuilder &builder,
-                                                       const specified::KeywordColor &value) noexcept
+  void traits::Serialise<specified::KeywordColor>::operator()(StringBuilder &builder,
+                                                              const specified::KeywordColor &value) noexcept
   {
     builder.Append(ToLower(value.Value));
   }

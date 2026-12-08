@@ -52,41 +52,41 @@ namespace krys::web::style
 
 namespace krys::web::css
 {
-  computed::BasicShape ToComputed<computed::BasicShape>::operator()(const specified::BasicShape &value,
-                                                                    const style::BuilderState &state,
-                                                                    Maybe<float> zoom) noexcept
+  computed::BasicShape traits::ToComputed<computed::BasicShape>::operator()(
+    const specified::BasicShape &value, const style::BuilderState &state, Maybe<float> zoom) noexcept
   {
     using computed::BasicShape;
     return krys::SwitchOn(
       value, [&](const specified::PathFunction &path) -> BasicShape
-      { return ConvertToComputed<computed::PathFunction>(path, state, zoom); },
+      { return css::ToComputed<computed::PathFunction>(path, state, zoom); },
       [&](const specified::RectFunction &rect) -> BasicShape
       { return computed::InsetFunction {ToComputedInset(rect.Parameters, state)}; },
       [&](const specified::XywhFunction &xywh) -> BasicShape
       { return computed::InsetFunction {ToComputedInset(xywh.Parameters, state)}; },
       [&](const specified::CircleFunction &circle) -> BasicShape
-      { return ConvertToComputed<computed::CircleFunction>(circle, state); },
+      { return css::ToComputed<computed::CircleFunction>(circle, state); },
       [&](const specified::EllipseFunction &ellipse) -> BasicShape
-      { return ConvertToComputed<computed::EllipseFunction>(ellipse, state); },
+      { return css::ToComputed<computed::EllipseFunction>(ellipse, state); },
       [&](const specified::InsetFunction &inset) -> BasicShape
-      { return ConvertToComputed<computed::InsetFunction>(inset, state); },
+      { return css::ToComputed<computed::InsetFunction>(inset, state); },
       [&](const specified::PolygonFunction &polygon) -> BasicShape
-      { return ConvertToComputed<computed::PolygonFunction>(polygon, state); },
+      { return css::ToComputed<computed::PolygonFunction>(polygon, state); },
       [&](const specified::ShapeFunction &shape) -> BasicShape
-      { return ConvertToComputed<computed::ShapeFunction>(shape, state); });
+      { return css::ToComputed<computed::ShapeFunction>(shape, state); });
   }
 
-  void Serialiser<computed::BasicShape>::operator()(StringBuilder &builder, const computed::BasicShape &value,
-                                                    const RenderStyle &style,
-                                                    computed::PathConversion conversion) noexcept
+  void traits::Serialise<computed::BasicShape>::operator()(StringBuilder &builder,
+                                                           const computed::BasicShape &value,
+                                                           const RenderStyle &style,
+                                                           computed::PathConversion conversion) noexcept
   {
     krys::SwitchOn(
-      value, [&](const computed::PathFunction &path) { Serialise(builder, path, style, conversion); },
-      [&](const auto &shape) { Serialise(builder, shape, style); });
+      value, [&](const computed::PathFunction &path) { css::Serialise(builder, path, style, conversion); },
+      [&](const auto &shape) { css::Serialise(builder, shape, style); });
   }
 
-  bool Blending<computed::BasicShape>::CanBlend(const computed::BasicShape &a,
-                                                const computed::BasicShape &b) noexcept
+  bool traits::Blend<computed::BasicShape>::CanBlend(const computed::BasicShape &a,
+                                                     const computed::BasicShape &b) noexcept
   {
     return std::visit(
       krys::CreateVisitor([]<typename T>(const T &a, const T &b) { return css::CanBlend(a, b); },
@@ -98,9 +98,8 @@ namespace krys::web::css
       a, b);
   }
 
-  computed::BasicShape Blending<computed::BasicShape>::Blend(const computed::BasicShape &a,
-                                                             const computed::BasicShape &b,
-                                                             const BlendingContext &context) noexcept
+  computed::BasicShape traits::Blend<computed::BasicShape>::operator()(
+    const computed::BasicShape &a, const computed::BasicShape &b, const BlendingContext &context) noexcept
   {
     return std::visit(
       krys::CreateVisitor(

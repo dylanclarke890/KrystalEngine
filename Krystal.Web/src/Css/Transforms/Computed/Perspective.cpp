@@ -28,15 +28,16 @@
 
 namespace krys::web::css
 {
-  bool Blending<computed::Perspective>::CanBlend(const computed::Perspective &from,
-                                                 const computed::Perspective &to) noexcept
+  bool traits::Blend<computed::Perspective>::CanBlend(const computed::Perspective &from,
+                                                      const computed::Perspective &to) noexcept
   {
     return !from.IsNone() && !to.IsNone();
   }
 
-  computed::Perspective Blending<computed::Perspective>::Blend(const computed::Perspective &from,
-                                                               const computed::Perspective &to,
-                                                               const BlendingContext &context) noexcept
+  computed::Perspective
+    traits::Blend<computed::Perspective>::operator()(const computed::Perspective &from,
+                                                     const computed::Perspective &to,
+                                                     const BlendingContext &context) noexcept
   {
     krys_debug_assert(!from.IsNone());
     krys_debug_assert(!to.IsNone());

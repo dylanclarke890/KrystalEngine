@@ -26,8 +26,8 @@
 
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionVisibility.hpp"
 #include "Krystal.Web/Css/Values/Generic/EnumSetOrKeyword.hpp"
-#include "Krystal.Web/Css/Values/Internals/Conversions.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
@@ -65,7 +65,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::PositionVisibility>
+  struct traits::ToComputed<computed::PositionVisibility>
   {
     KRYS_NODISCARD computed::PositionVisibility operator()(const specified::PositionVisibility &) noexcept;
   };

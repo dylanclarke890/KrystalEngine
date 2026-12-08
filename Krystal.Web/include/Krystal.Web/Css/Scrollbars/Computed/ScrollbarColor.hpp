@@ -96,14 +96,14 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::ScrollbarColor>
+  struct traits::ToComputed<computed::ScrollbarColor>
   {
     KRYS_NODISCARD computed::ScrollbarColor operator()(const specified::ScrollbarColor &,
                                                        const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Blending<computed::ScrollbarColor>
+  struct traits::Blend<computed::ScrollbarColor>
   {
     static bool Equals(const computed::ScrollbarColor &, const computed::ScrollbarColor &,
                        const css::lerp::Context &) noexcept;
@@ -111,8 +111,8 @@ namespace krys::web::css
     KRYS_NODISCARD static bool CanBlend(const computed::ScrollbarColor &,
                                         const computed::ScrollbarColor &) noexcept;
 
-    static computed::ScrollbarColor Blend(const computed::ScrollbarColor &, const computed::ScrollbarColor &,
-                                          const css::lerp::Context &) noexcept;
+    computed::ScrollbarColor operator()(const computed::ScrollbarColor &, const computed::ScrollbarColor &,
+                                        const css::lerp::Context &) noexcept;
   };
 }
 

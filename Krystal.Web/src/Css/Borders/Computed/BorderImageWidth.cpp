@@ -36,25 +36,24 @@
 namespace krys::web::css
 {
   computed::BorderImageWidth
-    ToComputed<computed::BorderImageWidth>::operator()(const specified::BorderImageWidth &width,
-                                                       const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::BorderImageWidth>::operator()(const specified::BorderImageWidth &width,
+                                                               const style::BuilderState &state) noexcept
   {
     auto convert = [&](const specified::BorderImageWidthValue &edge) -> computed::BorderImageWidthValue
     {
       return krys::SwitchOn(
         edge, [](const keywords::Auto &keyword) -> computed::BorderImageWidthValue { return keyword; },
         [&](const specified::LengthPercentage<NonNegative> &length) -> computed::BorderImageWidthValue
-        { return computed::BorderImageWidthValue::LengthPercentage {ConvertToComputed(length, state)}; },
+        { return computed::BorderImageWidthValue::LengthPercentage {css::ToComputed(length, state)}; },
         [&](const specified::Number<NonNegative> &number) -> computed::BorderImageWidthValue
-        { return ConvertToComputed<computed::BorderImageWidthValue::Number>(number, state); });
+        { return css::ToComputed<computed::BorderImageWidthValue::Number>(number, state); });
     };
     return computed::BorderImageWidth {convert(width.Values.Top()), convert(width.Values.Right()),
                                        convert(width.Values.Bottom()), convert(width.Values.Left())};
   }
 
-  inline bool
-    Blending<computed::BorderImageWidthValue>::CanBlend(const computed::BorderImageWidthValue &a,
-                                                        const computed::BorderImageWidthValue &b) noexcept
+  inline bool traits::Blend<computed::BorderImageWidthValue>::CanBlend(
+    const computed::BorderImageWidthValue &a, const computed::BorderImageWidthValue &b) noexcept
   {
     if (a.HasSameType(b))
     {
@@ -65,16 +64,16 @@ namespace krys::web::css
            && a.IsNumber() == b.IsNumber();
   }
 
-  inline bool Blending<computed::BorderImageWidthValue>::RequiresInterpolationForAccumulativeIteration(
+  inline bool traits::Blend<computed::BorderImageWidthValue>::RequiresInterpolationForAccumulativeIteration(
     const computed::BorderImageWidthValue &a, const computed::BorderImageWidthValue &b) noexcept
   {
     return a.IsCalculated() || b.IsCalculated() || !a.HasSameType(b);
   }
 
   inline computed::BorderImageWidthValue
-    Blending<computed::BorderImageWidthValue>::Blend(const computed::BorderImageWidthValue &a,
-                                                     const computed::BorderImageWidthValue &b,
-                                                     const BlendingContext &context) noexcept
+    traits::Blend<computed::BorderImageWidthValue>::operator()(const computed::BorderImageWidthValue &a,
+                                                               const computed::BorderImageWidthValue &b,
+                                                               const BlendingContext &context) noexcept
   {
     return std::visit(
       krys::CreateVisitor([&]<typename T>(const T &a, const T &b) -> computed::BorderImageWidthValue
@@ -84,22 +83,22 @@ namespace krys::web::css
       a._value, b._value);
   }
 
-  bool Blending<computed::BorderImageWidth>::CanBlend(const computed::BorderImageWidth &a,
-                                                      const computed::BorderImageWidth &b) noexcept
+  bool traits::Blend<computed::BorderImageWidth>::CanBlend(const computed::BorderImageWidth &a,
+                                                           const computed::BorderImageWidth &b) noexcept
   {
     return css::CanBlend(a.Values, b.Values);
   }
 
-  bool Blending<computed::BorderImageWidth>::RequiresInterpolationForAccumulativeIteration(
+  bool traits::Blend<computed::BorderImageWidth>::RequiresInterpolationForAccumulativeIteration(
     const computed::BorderImageWidth &a, const computed::BorderImageWidth &b) noexcept
   {
     return css::RequiresInterpolationForAccumulativeIteration(a.Values, b.Values);
   }
 
   computed::BorderImageWidth
-    Blending<computed::BorderImageWidth>::Blend(const computed::BorderImageWidth &a,
-                                                const computed::BorderImageWidth &b,
-                                                const BlendingContext &context) noexcept
+    traits::Blend<computed::BorderImageWidth>::operator()(const computed::BorderImageWidth &a,
+                                                          const computed::BorderImageWidth &b,
+                                                          const BlendingContext &context) noexcept
   {
     return computed::BorderImageWidth {css::Blend(a.Values, b.Values, context)};
   }

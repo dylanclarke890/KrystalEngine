@@ -43,7 +43,7 @@
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -152,11 +152,11 @@ namespace krys::web::css::parse_property
     }
 
     bool hasSpan = ConsumeIdent<ValueId::Span>(tokens).has_value();
-    auto number = ConsumeSpecified<css::specified::Integer<>>(tokens, state);
+    auto number = Parse<css::specified::Integer<>>(tokens, state);
     auto name = ConsumeGridLineName(tokens);
     if (!number && name)
     {
-      number = ConsumeSpecified<css::specified::Integer<>>(tokens, state);
+      number = Parse<css::specified::Integer<>>(tokens, state);
     }
     if (!number && !name)
     {
@@ -219,8 +219,8 @@ namespace krys::web::css::parse_property
     using css::specified::GridTrackSize;
     auto consumeBreadth = [&](TokenRange &range)
     {
-      return ConsumeSpecified<LengthPercentage, css::specified::Flex<NonNegative>, keywords::MinContent,
-                              keywords::MaxContent, keywords::Auto>(range, state);
+      return Parse<LengthPercentage, css::specified::Flex<NonNegative>, keywords::MinContent,
+                   keywords::MaxContent, keywords::Auto>(range, state);
     };
 
     if (tokens.Peek().FunctionId() == ValueId::Minmax)
@@ -228,8 +228,7 @@ namespace krys::web::css::parse_property
       TokenRange rangeCopy = tokens;
       TokenRange args = ConsumeFunction(rangeCopy);
       auto min =
-        ConsumeSpecified<LengthPercentage, keywords::MinContent, keywords::MaxContent, keywords::Auto>(args,
-                                                                                                       state);
+        Parse<LengthPercentage, keywords::MinContent, keywords::MaxContent, keywords::Auto>(args, state);
       if (!min || !ConsumeComma(args))
       {
         return null;
@@ -248,7 +247,7 @@ namespace krys::web::css::parse_property
     {
       TokenRange rangeCopy = tokens;
       TokenRange args = ConsumeFunction(rangeCopy);
-      auto length = ConsumeSpecified<LengthPercentage>(args, state);
+      auto length = Parse<LengthPercentage>(args, state);
       if (!length || !args.IsAtEnd())
       {
         return null;
@@ -309,7 +308,7 @@ namespace krys::web::css::parse_property
                               GridTrackListState &list) noexcept
   {
     TokenRange args = ConsumeFunction(tokens);
-    auto count = ConsumeSpecified<GridRepeatInteger, keywords::AutoFill, keywords::AutoFit>(args, state);
+    auto count = Parse<GridRepeatInteger, keywords::AutoFill, keywords::AutoFit>(args, state);
     if (!count || !ConsumeComma(args) || (isSubgrid && krys::HoldsAlternative<keywords::AutoFit>(*count)))
     {
       return null;

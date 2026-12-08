@@ -34,8 +34,8 @@
 
 namespace krys::web::css
 {
-  computed::Content ToComputed<computed::Content>::operator()(const specified::Content &value,
-                                                              style::BuilderState &state) noexcept
+  computed::Content traits::ToComputed<computed::Content>::operator()(const specified::Content &value,
+                                                                      style::BuilderState &state) noexcept
   {
     using Computed = computed::Content;
 

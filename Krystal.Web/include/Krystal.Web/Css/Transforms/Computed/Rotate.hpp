@@ -95,7 +95,7 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct css::Blending<Rotate>;
+    friend struct css::traits::Blend<Rotate>;
     friend struct style::ToPlatform<Rotate>;
 
     Maybe<TransformFunction> _value;
@@ -161,17 +161,17 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::Rotate>
+  struct traits::ToComputed<computed::Rotate>
   {
     KRYS_NODISCARD computed::Rotate operator()(const specified::Rotate &,
                                                const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Blending<computed::Rotate>
+  struct traits::Blend<computed::Rotate>
   {
-    KRYS_NODISCARD computed::Rotate Blend(const computed::Rotate &, const computed::Rotate &,
-                                          const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::Rotate operator()(const computed::Rotate &, const computed::Rotate &,
+                                               const BlendingContext &) noexcept;
   };
 }
 

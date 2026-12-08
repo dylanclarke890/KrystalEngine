@@ -32,8 +32,8 @@
 namespace krys::web::css
 {
   computed::TextAlignLast
-    ToComputed<computed::TextAlignLast>::operator()(const specified::TextAlignLastKeyword &value,
-                                                    const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::TextAlignLast>::operator()(const specified::TextAlignLastKeyword &value,
+                                                            const style::BuilderState &state) noexcept
   {
     auto matchParent = [&]
     {

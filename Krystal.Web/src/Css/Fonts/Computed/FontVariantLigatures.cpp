@@ -31,7 +31,7 @@
 
 namespace krys::web::css
 {
-  computed::FontVariantLigatures ToComputed<computed::FontVariantLigatures>::operator()(
+  computed::FontVariantLigatures traits::ToComputed<computed::FontVariantLigatures>::operator()(
     const specified::FontVariantLigatures &value) noexcept
   {
     using Computed = computed::FontVariantLigatures;

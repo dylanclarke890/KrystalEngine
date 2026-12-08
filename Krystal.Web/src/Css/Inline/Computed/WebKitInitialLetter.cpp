@@ -32,16 +32,16 @@
 namespace krys::web::css
 {
   computed::WebkitInitialLetter
-    ToComputed<computed::WebkitInitialLetter>::operator()(const specified::InitialLetter &value,
-                                                          const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::WebkitInitialLetter>::operator()(const specified::InitialLetter &value,
+                                                                  const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value.Value, [](keywords::Normal) -> computed::WebkitInitialLetter { return keywords::Normal {}; },
       [&](const auto &sizeAndSink) -> computed::WebkitInitialLetter
       {
         using Number = computed::Number<NonNegative, float>;
-        return {ConvertToComputed<Number>(sizeAndSink.first(), state),
-                ConvertToComputed<Number>(sizeAndSink.second(), state)};
+        return {css::ToComputed<Number>(sizeAndSink.first(), state),
+                css::ToComputed<Number>(sizeAndSink.second(), state)};
       });
   }
 }

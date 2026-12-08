@@ -73,7 +73,7 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
-  computed::Quotes ToComputed<computed::Quotes>::operator()(const specified::Quotes &value) noexcept
+  computed::Quotes traits::ToComputed<computed::Quotes>::operator()(const specified::Quotes &value) noexcept
   {
     return krys::SwitchOn(
       value.Value,

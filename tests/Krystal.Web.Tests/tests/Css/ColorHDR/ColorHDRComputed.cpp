@@ -36,8 +36,7 @@ namespace krys::web::style::tests
       auto result = css::parse_property::ConsumeDynamicRangeLimit(tokens, state);
       REQUIRE(result);
       REQUIRE(tokens.IsAtEnd());
-      return css::ConvertToComputed<css::computed::DynamicRangeLimit>(*result,
-                                                                      css::ToLengthConversionData {});
+      return css::ToComputed<css::computed::DynamicRangeLimit>(*result, css::ToLengthConversionData {});
     }
 
     /// @brief The computed value, serialised as a std::string, which Catch2 can print.

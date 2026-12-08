@@ -30,8 +30,8 @@
 
 namespace krys::web::css
 {
-  void Serialiser<computed::FontFamilyName>::operator()(StringBuilder &builder,
-                                                        const computed::FontFamilyName &value) noexcept
+  void traits::Serialise<computed::FontFamilyName>::operator()(StringBuilder &builder,
+                                                               const computed::FontFamilyName &value) noexcept
   {
     builder.Append(SerialiseFontFamily(value.Value.ToString()));
   }

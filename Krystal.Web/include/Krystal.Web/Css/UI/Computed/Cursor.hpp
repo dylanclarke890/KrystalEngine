@@ -99,13 +99,13 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::Cursor>
+  struct traits::ToComputed<computed::Cursor>
   {
     KRYS_NODISCARD computed::Cursor operator()(const specified::Cursor &, style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Serialiser<computed::CursorImage>
+  struct traits::Serialise<computed::CursorImage>
   {
     void operator()(StringBuilder &, const computed::CursorImage &, const RenderStyle &) noexcept;
   };

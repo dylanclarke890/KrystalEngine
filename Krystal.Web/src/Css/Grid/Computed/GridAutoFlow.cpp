@@ -31,7 +31,7 @@
 namespace krys::web::css
 {
   computed::GridAutoFlow
-    ToComputed<computed::GridAutoFlow>::operator()(const specified::GridAutoFlow &value) noexcept
+    traits::ToComputed<computed::GridAutoFlow>::operator()(const specified::GridAutoFlow &value) noexcept
   {
     using Computed = computed::GridAutoFlow;
     return krys::SwitchOn(

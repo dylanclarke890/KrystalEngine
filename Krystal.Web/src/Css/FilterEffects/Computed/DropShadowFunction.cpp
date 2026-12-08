@@ -40,14 +40,13 @@ namespace krys::web::style
     ToSpecifiedDropShadow(const css::computed::DropShadowFilter &shadow, const RenderStyle &style) noexcept
   {
     return {
-      .Color = css::ConvertToSpecified<css::specified::Color>(shadow.Colour, style),
-      .Location = {css::ConvertToSpecified(
-                     css::computed::Length<css::AllUnzoomed> {static_cast<float>(shadow.Location.X())},
-                     style),
-                   css::ConvertToSpecified(
-                     css::computed::Length<css::AllUnzoomed> {static_cast<float>(shadow.Location.Y())},
-                     style)},
-      .StdDeviation = css::ConvertToSpecified(
+      .Color = css::ToSpecified<css::specified::Color>(shadow.Colour, style),
+      .Location =
+        {css::ToSpecified(css::computed::Length<css::AllUnzoomed> {static_cast<float>(shadow.Location.X())},
+                          style),
+         css::ToSpecified(css::computed::Length<css::AllUnzoomed> {static_cast<float>(shadow.Location.Y())},
+                          style)},
+      .StdDeviation = css::ToSpecified(
         css::computed::Length<css::NonNegativeUnzoomed> {static_cast<float>(shadow.StdDeviation)}, style),
     };
   }
@@ -57,12 +56,12 @@ namespace krys::web::style
   {
     const auto &zoomFactor = state.Style().UsedZoomForLength();
     int x = style::RoundForImpreciseConversion<int>(
-      css::ConvertToComputed(get<0>(filter.Location), state).ResolveZoom(zoomFactor));
+      css::ToComputed(get<0>(filter.Location), state).ResolveZoom(zoomFactor));
     int y = style::RoundForImpreciseConversion<int>(
-      css::ConvertToComputed(get<1>(filter.Location), state).ResolveZoom(zoomFactor));
+      css::ToComputed(get<1>(filter.Location), state).ResolveZoom(zoomFactor));
     int stdDeviation = filter.StdDeviation
                          ? style::RoundForImpreciseConversion<int>(
-                             css::ConvertToComputed(*filter.StdDeviation, state).ResolveZoom(zoomFactor))
+                             css::ToComputed(*filter.StdDeviation, state).ResolveZoom(zoomFactor))
                          : 0;
     auto color = filter.Color ? ToComputedColor(*filter.Color, state)
                               : css::computed::Color {css::computed::CurrentColor {}};

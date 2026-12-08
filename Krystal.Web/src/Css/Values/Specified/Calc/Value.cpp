@@ -131,9 +131,9 @@ namespace krys::web::css::specified::calc
     krys_unreachable();
   }
 
-  void Value::CollectComputedStyleDependencies(ComputedStyleDependencies &dependencies) const noexcept
+  void Value::CollectDependencies(ComputedStyleDependencies &dependencies) const noexcept
   {
-    calc::CollectComputedStyleDependencies(_tree, dependencies);
+    calc::CollectDependencies(_tree, dependencies);
   }
 
   CSSOMString Value::CssText() const noexcept

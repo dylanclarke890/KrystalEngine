@@ -54,9 +54,9 @@ namespace krys::web::css::tests
 
   TEST_CASE("RayFunction(Dependencies)", "[CSS][Motion][RayFunction]")
   {
-    CHECK(CollectComputedStyleDependencies(MakeRay(45_css_deg)).Properties.empty());
-    CHECK(CollectComputedStyleDependencies(MakeRay(45_css_deg, keywords::ClosestSide {}, {},
-                                                   PositionAt({LP {1_css_em}}, {keywords::Center {}})))
+    CHECK(CollectDependencies(MakeRay(45_css_deg)).Properties.empty());
+    CHECK(CollectDependencies(MakeRay(45_css_deg, keywords::ClosestSide {}, {},
+                                      PositionAt({LP {1_css_em}}, {keywords::Center {}})))
             .Properties
           == List<PropertyId> {PropertyId::FontSize});
   }

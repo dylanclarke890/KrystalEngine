@@ -51,10 +51,10 @@
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParser.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/String.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Url.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 #include "Krystal.Web/Css/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/Css/Variables/VariableData.hpp"
 #include "Krystal.Web/Css/Variables/VariableParser.hpp"
@@ -101,12 +101,11 @@ namespace krys::web::css
         {
           case CustomPropertySyntax::Type::Length:
           {
-            return toComponent(parse_property::ConsumeSpecified<css::specified::Length<>>(range, state));
+            return toComponent(Parse<css::specified::Length<>>(range, state));
           }
           case CustomPropertySyntax::Type::LengthPercentage:
           {
-            return toComponent(
-              parse_property::ConsumeSpecified<css::specified::LengthPercentage<>>(range, state));
+            return toComponent(Parse<css::specified::LengthPercentage<>>(range, state));
           }
           case CustomPropertySyntax::Type::CustomIdent:
           {
@@ -122,27 +121,27 @@ namespace krys::web::css
           }
           case CustomPropertySyntax::Type::Percentage:
           {
-            return toComponent(parse_property::ConsumeSpecified<css::specified::Percentage<>>(range, state));
+            return toComponent(Parse<css::specified::Percentage<>>(range, state));
           }
           case CustomPropertySyntax::Type::Integer:
           {
-            return toComponent(parse_property::ConsumeSpecified<css::specified::Integer<>>(range, state));
+            return toComponent(Parse<css::specified::Integer<>>(range, state));
           }
           case CustomPropertySyntax::Type::Number:
           {
-            return toComponent(parse_property::ConsumeSpecified<css::specified::Number<>>(range, state));
+            return toComponent(Parse<css::specified::Number<>>(range, state));
           }
           case CustomPropertySyntax::Type::Angle:
           {
-            return toComponent(parse_property::ConsumeSpecified<css::specified::Angle<>>(range, state));
+            return toComponent(Parse<css::specified::Angle<>>(range, state));
           }
           case CustomPropertySyntax::Type::Time:
           {
-            return toComponent(parse_property::ConsumeSpecified<css::specified::Time<>>(range, state));
+            return toComponent(Parse<css::specified::Time<>>(range, state));
           }
           case CustomPropertySyntax::Type::Resolution:
           {
-            return toComponent(parse_property::ConsumeSpecified<css::specified::Resolution<>>(range, state));
+            return toComponent(Parse<css::specified::Resolution<>>(range, state));
           }
           case CustomPropertySyntax::Type::Color:
           {
@@ -225,10 +224,7 @@ namespace krys::web::css
           { return identifier; },
           [](const CSSOMString &string) -> Maybe<css::computed::CustomProperty::Value> { return string; },
           [&](const css::specified::Integer<> &integer) -> Maybe<css::computed::CustomProperty::Value>
-          {
-            return css::computed::Number<> {
-              static_cast<double>(ConvertToComputed(integer, builderState).Value)};
-          },
+          { return css::computed::Number<> {static_cast<double>(ToComputed(integer, builderState).Value)}; },
           [&](const css::specified::Image &image) -> Maybe<css::computed::CustomProperty::Value>
           {
             auto styleImage = builderState.CreateStyleImage(image);
@@ -242,14 +238,14 @@ namespace krys::web::css
           [](const css::specified::TransformList &) -> Maybe<css::computed::CustomProperty::Value>
           { return null; },
           [&](const css::specified::Color &color) -> Maybe<css::computed::CustomProperty::Value>
-          { return ConvertToComputed<css::computed::Color>(color, builderState); },
+          { return ToComputed<css::computed::Color>(color, builderState); },
           [&](const css::specified::Url &url) -> Maybe<css::computed::CustomProperty::Value>
-          { return ConvertToComputed<css::computed::Url>(url, builderState); },
+          { return ToComputed<css::computed::Url>(url, builderState); },
           [&](
             const css::specified::TransformFunction &function) -> Maybe<css::computed::CustomProperty::Value>
-          { return ConvertToComputed<css::computed::TransformFunction>(function, builderState); },
+          { return ToComputed<css::computed::TransformFunction>(function, builderState); },
           [&](const auto &typed) -> Maybe<css::computed::CustomProperty::Value>
-          { return ConvertToComputed(typed, builderState); });
+          { return ToComputed(typed, builderState); });
       };
 
       if (const auto *transformList = std::get_if<css::specified::TransformList>(&components.Values[0]))
@@ -258,7 +254,7 @@ namespace krys::web::css
         for (const auto &function : *transformList)
         {
           syntaxValueList.Values.push_back(
-            ConvertToComputed<css::computed::TransformFunction>(function, builderState));
+            ToComputed<css::computed::TransformFunction>(function, builderState));
         }
         return css::computed::CustomProperty::CreateForValueList(name, krys::move(syntaxValueList));
       }
@@ -351,7 +347,7 @@ namespace krys::web::css
     {
       for (const auto &value : components->Values)
       {
-        CollectComputedStyleDependencies(dependencies, value);
+        CollectDependencies(dependencies, value);
       }
     }
     return dependencies;

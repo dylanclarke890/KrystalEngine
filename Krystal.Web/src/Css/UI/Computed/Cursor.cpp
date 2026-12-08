@@ -51,8 +51,8 @@ namespace krys::web::style
 
 namespace krys::web::css
 {
-  computed::Cursor ToComputed<computed::Cursor>::operator()(const specified::Cursor &cursor,
-                                                            style::BuilderState &state) noexcept
+  computed::Cursor traits::ToComputed<computed::Cursor>::operator()(const specified::Cursor &cursor,
+                                                                    style::BuilderState &state) noexcept
   {
     auto predefined = *FromValueId<computed::CursorType>(cursor.Predefined.Value);
     if (cursor.Images.Value.empty())
@@ -80,16 +80,15 @@ namespace krys::web::css
               // truncating may not match other engines.
               auto resolve = [&](const specified::Number<> &coordinate)
               {
-                return static_cast<int>(ConvertToComputed(coordinate, state).Value);
+                return static_cast<int>(css::ToComputed(coordinate, state).Value);
               };
               hotSpot = PointI {resolve(image.HotSpot->Value[0uz]), resolve(image.HotSpot->Value[1uz])};
             }
 
             const auto *imageUrl = std::get_if<specified::ImageUrl>(&image.Source.Value);
-            auto cursorImage =
-              StyleCursorImage::Create(Ref<StyleImage> {krys::move(styleImage)}, hotSpot,
-                                       ConvertToComputed<computed::Url>(
-                                         imageUrl ? imageUrl->Location : specified::Url::None(), state));
+            auto cursorImage = StyleCursorImage::Create(
+              Ref<StyleImage> {krys::move(styleImage)}, hotSpot,
+              css::ToComputed<computed::Url>(imageUrl ? imageUrl->Location : specified::Url::None(), state));
 
             // Point outside the image is how we tell the cursor machinery there is no hot spot, and it should
             // generate one (done in the Cursor class).
@@ -102,10 +101,10 @@ namespace krys::web::css
     return {krys::move(images), predefined};
   }
 
-  void Serialiser<computed::CursorImage>::operator()(StringBuilder &builder,
-                                                     const computed::CursorImage &value,
-                                                     const RenderStyle &style) noexcept
+  void traits::Serialise<computed::CursorImage>::operator()(StringBuilder &builder,
+                                                            const computed::CursorImage &value,
+                                                            const RenderStyle &style) noexcept
   {
-    Serialise(builder, style::SpecifiedCursorImage(value, style));
+    css::Serialise(builder, style::SpecifiedCursorImage(value, style));
   }
 }

@@ -41,13 +41,13 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   computed::GridTrackSizes
-    ToComputed<computed::GridTrackSizes>::operator()(const specified::GridTrackSizes &value,
-                                                     const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::GridTrackSizes>::operator()(const specified::GridTrackSizes &value,
+                                                             const style::BuilderState &state) noexcept
   {
     return computed::GridTrackSizeList(
       std::from_range,
       value
         | std::views::transform([&](const specified::GridTrackSize &size)
-                                { return ConvertToComputed<computed::GridTrackSize>(size, state); }));
+                                { return css::ToComputed<computed::GridTrackSize>(size, state); }));
   }
 }

@@ -110,18 +110,18 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::CornerShapeValue>
+  struct traits::ToComputed<computed::CornerShapeValue>
   {
     KRYS_NODISCARD computed::CornerShapeValue operator()(const specified::CornerShapeValue &,
                                                          const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Blending<computed::CornerShapeValue>
+  struct traits::Blend<computed::CornerShapeValue>
   {
-    KRYS_NODISCARD static computed::CornerShapeValue Blend(const computed::CornerShapeValue &,
-                                                           const computed::CornerShapeValue &,
-                                                           const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::CornerShapeValue operator()(const computed::CornerShapeValue &,
+                                                         const computed::CornerShapeValue &,
+                                                         const BlendingContext &) noexcept;
   };
 }
 

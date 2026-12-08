@@ -78,7 +78,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::ScrollSnapAlign>
+  struct traits::ToComputed<computed::ScrollSnapAlign>
   {
     KRYS_NODISCARD computed::ScrollSnapAlign operator()(const specified::ScrollSnapAlign &) noexcept;
   };

@@ -28,8 +28,9 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/TypeList.hpp"
 #include "Krystal.Core/TypeTraits.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 
 namespace krys::web::css::specified
 {
@@ -64,13 +65,13 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   template <>
-  struct Serialiser<specified::ChannelKeyword>
+  struct traits::Serialise<specified::ChannelKeyword>
   {
     void operator()(StringBuilder &builder, const specified::ChannelKeyword &value) noexcept;
   };
 
   template <>
-  struct ComputedStyleDependenciesCollector<specified::ChannelKeyword>
+  struct traits::CollectDependencies<specified::ChannelKeyword>
   {
     constexpr void operator()(ComputedStyleDependencies &, const specified::ChannelKeyword &) noexcept
     {

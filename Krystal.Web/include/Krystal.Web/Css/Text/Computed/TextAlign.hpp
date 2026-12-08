@@ -73,7 +73,7 @@ namespace krys::web::css
 {
   // NOTE: Custom conversion is required to resolve `match-parent` and `-internal-th-center`.
   template <>
-  struct ToComputed<computed::TextAlign>
+  struct traits::ToComputed<computed::TextAlign>
   {
     KRYS_NODISCARD computed::TextAlign operator()(const specified::TextAlignKeyword &,
                                                   const style::BuilderState &) noexcept;

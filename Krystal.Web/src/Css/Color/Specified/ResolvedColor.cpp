@@ -29,8 +29,8 @@
 
 namespace krys::web::css
 {
-  void Serialiser<specified::ResolvedColor>::operator()(StringBuilder &builder,
-                                                        const specified::ResolvedColor &value) noexcept
+  void traits::Serialise<specified::ResolvedColor>::operator()(StringBuilder &builder,
+                                                               const specified::ResolvedColor &value) noexcept
   {
     builder.Append(SerialisationForCss(value.Value));
   }

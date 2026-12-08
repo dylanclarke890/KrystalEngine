@@ -145,7 +145,7 @@ namespace krys::web::css
     {
 #if KRYS_DEBUG
       ComputedStyleDependencies dependencies;
-      CollectComputedStyleDependencies(dependencies, value);
+      CollectDependencies(dependencies, value);
       // Only the element's own style is needed: without a root style (as for the root itself), a view or a
       // container, the units that use them resolve to fallbacks.
       krys_debug_assert(dependencies.Properties.empty() || conversionData.Style());
@@ -176,20 +176,20 @@ namespace krys::web::css
       if (kind == T::Dimension::CSS::Kind
           || (kind != NumericKind::Percentage && !calc->GetTree().Type.PercentHint))
       {
-        return ToComputed<Dimension> {}(
+        return traits::ToComputed<Dimension> {}(
           typename Dimension::Literal {Dimension::Unit, calc->DoubleValue(context...)}, context...);
       }
       if (isPercentage)
       {
-        return ToComputed<Percentage> {}(typename Percentage::Literal {calc->DoubleValue(context...)},
-                                         context...);
+        return traits::ToComputed<Percentage> {}(typename Percentage::Literal {calc->DoubleValue(context...)},
+                                                 context...);
       }
       return typename T::Calc {calc->CreateCalculationValue(context...)};
     }
   }
 
   template <computed::Numeric T>
-  struct ToComputed<T>
+  struct traits::ToComputed<T>
   {
     using Specified = typename T::CSS;
     using Literal = typename Specified::Literal;
@@ -211,7 +211,10 @@ namespace krys::web::css
         return SwitchOnUnitType(
           value.Unit, [&](PercentageUnit) -> T { return Percentage {static_cast<V>(value.Value)}; },
           [&](typename Dimension::UnitType unit) -> T
-          { return ToComputed<Dimension> {}(typename Dimension::Literal {unit, value.Value}, context...); });
+          {
+            return traits::ToComputed<Dimension> {}(typename Dimension::Literal {unit, value.Value},
+                                                    context...);
+          });
       }
       else if constexpr (Specified::Kind == NumericKind::Length)
       {
@@ -260,12 +263,12 @@ namespace krys::web::css
     requires IsClampedNumber
     {
       return {ClampToRange<T::Range, typename T::ResolvedValueType>(
-        ToComputed<computed::Number<>> {}(value, state).Value)};
+        traits::ToComputed<computed::Number<>> {}(value, state).Value)};
     }
   };
 
   template <auto nR, auto pR, typename V>
-  struct ToComputed<computed::NumberOrPercentageResolvedToNumber<nR, pR, V>>
+  struct traits::ToComputed<computed::NumberOrPercentageResolvedToNumber<nR, pR, V>>
   {
     using T = computed::NumberOrPercentageResolvedToNumber<nR, pR, V>;
 
@@ -275,9 +278,9 @@ namespace krys::web::css
     {
       return krys::SwitchOn(
         value, [&](const typename T::Number::CSS &number) -> T
-        { return ConvertToComputed<typename T::Number>(number, context...); },
+        { return css::ToComputed<typename T::Number>(number, context...); },
         [&](const typename T::Percentage::CSS &percentage) -> T
-        { return ConvertToComputed<typename T::Percentage>(percentage, context...); });
+        { return css::ToComputed<typename T::Percentage>(percentage, context...); });
     }
   };
 
@@ -286,7 +289,7 @@ namespace krys::web::css
 #pragma region Computed to specified
 
   template <specified::Calc T>
-  struct ToSpecified<T>
+  struct traits::ToSpecified<T>
   {
     template <computed::Calc TValue>
     requires SameType<typename TValue::CSS::Calc, T>
@@ -297,7 +300,7 @@ namespace krys::web::css
   };
 
   template <specified::Numeric T>
-  struct ToSpecified<T>
+  struct traits::ToSpecified<T>
   {
     template <computed::Numeric TValue>
     requires SameType<typename TValue::CSS, T>
@@ -307,7 +310,7 @@ namespace krys::web::css
       {
         return krys::SwitchOn(
           value, [&](const typename TValue::Calc &calc) -> T
-          { return ConvertToSpecified<typename T::Calc>(calc, style); },
+          { return css::ToSpecified<typename T::Calc>(calc, style); },
           [&](const auto &numeric) -> T { return ToLiteral(numeric, style); });
       }
       else

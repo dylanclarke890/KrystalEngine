@@ -51,11 +51,14 @@ namespace krys::web::css
 {
   class ToLengthConversionData;
 
-  template <typename T>
-  struct ToComputed;
+  namespace traits
+  {
+    template <typename T>
+    struct ToComputed;
 
-  template <typename T>
-  struct ToSpecified;
+    template <typename T>
+    struct ToSpecified;
+  }
 
   namespace detail
   {
@@ -164,31 +167,31 @@ namespace krys::web::css
   /// with the same structure; other types specialise it:
   ///
   /// template <>
-  /// struct ToComputed<computed::X>
+  /// struct traits::ToComputed<computed::X>
   /// {
   ///   computed::X operator()(const specified::X &, const style::BuilderState &) noexcept;
   /// };
   ///
   /// The state is left out if it isn't needed.
   template <typename T>
-  struct ToComputed
+  struct traits::ToComputed
   {
     template <typename TValue, typename... TContext>
     KRYS_NODISCARD T operator()(const TValue &value, TContext &...context) noexcept
     {
-      return css::detail::ConvertMembers<css::ToComputed, T>(value, context...);
+      return css::detail::ConvertMembers<css::traits::ToComputed, T>(value, context...);
     }
   };
 
   /// @brief Converts a computed value back to the specified type @p T, as `ToComputed` does the other way,
   /// with the `RenderStyle` the value is from.
   template <typename T>
-  struct ToSpecified
+  struct traits::ToSpecified
   {
     template <typename TValue, typename... TContext>
     KRYS_NODISCARD T operator()(const TValue &value, TContext &...context) noexcept
     {
-      return css::detail::ConvertMembers<css::ToSpecified, T>(value, context...);
+      return css::detail::ConvertMembers<css::traits::ToSpecified, T>(value, context...);
     }
   };
 
@@ -198,16 +201,16 @@ namespace krys::web::css
   // The context is for every member, so it's never forwarded.
   // NOLINTBEGIN(cppcoreguidelines-missing-std-forward)
   template <typename T, typename TValue, typename... TContext>
-  KRYS_NODISCARD T ConvertToComputed(const TValue &value, TContext &&...context) noexcept
+  KRYS_NODISCARD T ToComputed(const TValue &value, TContext &&...context) noexcept
   {
-    return css::detail::Convert<css::ToComputed, T>(value, context...);
+    return css::detail::Convert<css::traits::ToComputed, T>(value, context...);
   }
 
   /// @brief The specified @p T for the computed @p value.
   template <typename T, typename TValue, typename... TContext>
-  KRYS_NODISCARD T ConvertToSpecified(const TValue &value, TContext &&...context) noexcept
+  KRYS_NODISCARD T ToSpecified(const TValue &value, TContext &&...context) noexcept
   {
-    return css::detail::Convert<css::ToSpecified, T>(value, context...);
+    return css::detail::Convert<css::traits::ToSpecified, T>(value, context...);
   }
 
   // NOLINTEND(cppcoreguidelines-missing-std-forward)

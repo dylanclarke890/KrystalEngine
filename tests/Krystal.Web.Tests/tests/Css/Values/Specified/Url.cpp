@@ -122,6 +122,6 @@ namespace krys::web::css::tests
       css::specified::UrlReferrerPolicyFunction {.Parameters = {keywords::Origin {}}};
     CHECK_FALSE(a == withModifier);
 
-    CHECK(CollectComputedStyleDependencies(a).Properties.empty());
+    CHECK(CollectDependencies(a).Properties.empty());
   }
 }

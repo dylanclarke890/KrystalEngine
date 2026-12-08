@@ -169,18 +169,18 @@ namespace krys::web::style
                                       const css::specified::LinearEasingFunction &function) noexcept
   {
     return CreateTimingFunctionWithResolver(function, [&](const auto &value) -> double
-                                            { return css::ConvertToComputed(value, state).Value; });
+                                            { return css::ToComputed(value, state).Value; });
   }
 
   TimingFunction CreateTimingFunctionDeprecated(const css::specified::LinearEasingFunction &function) noexcept
   {
-    if (!css::CollectComputedStyleDependencies(function).CanResolveDependenciesWithConversionData({}))
+    if (!css::CollectDependencies(function).CanResolveDependenciesWithConversionData({}))
     {
       return TimingFunction {};
     }
 
     return CreateTimingFunctionWithResolver(
       function, [&](const auto &value) -> double
-      { return css::ConvertToComputed(value, css::NoConversionDataRequiredTag {}).Value; });
+      { return css::ToComputed(value, css::NoConversionDataRequiredTag {}).Value; });
   }
 }

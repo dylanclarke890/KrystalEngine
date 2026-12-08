@@ -125,7 +125,7 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct css::Blending<css::computed::ShapeOutside>;
+    friend struct css::traits::Blend<css::computed::ShapeOutside>;
 
     class Value : public RefCounted<Value>
     {
@@ -213,20 +213,21 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::ShapeOutside>
+  struct traits::ToComputed<computed::ShapeOutside>
   {
     KRYS_NODISCARD computed::ShapeOutside operator()(const specified::ShapeOutside &,
                                                      const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Blending<computed::ShapeOutside>
+  struct traits::Blend<computed::ShapeOutside>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::ShapeOutside &,
                                         const computed::ShapeOutside &) noexcept;
 
-    KRYS_NODISCARD computed::ShapeOutside
-      Blend(const computed::ShapeOutside &, const computed::ShapeOutside &, const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::ShapeOutside operator()(const computed::ShapeOutside &,
+                                                     const computed::ShapeOutside &,
+                                                     const BlendingContext &) noexcept;
   };
 }
 

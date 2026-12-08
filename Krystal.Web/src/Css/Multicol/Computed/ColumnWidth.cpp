@@ -28,15 +28,14 @@
 
 namespace krys::web::css
 {
-  bool Blending<computed::ColumnWidth>::CanBlend(const computed::ColumnWidth &a,
-                                                 const computed::ColumnWidth &b) noexcept
+  bool traits::Blend<computed::ColumnWidth>::CanBlend(const computed::ColumnWidth &a,
+                                                      const computed::ColumnWidth &b) noexcept
   {
     return !a.IsAuto() && !b.IsAuto();
   }
 
-  computed::ColumnWidth Blending<computed::ColumnWidth>::Blend(const computed::ColumnWidth &a,
-                                                               const computed::ColumnWidth &b,
-                                                               const BlendingContext &context) noexcept
+  computed::ColumnWidth traits::Blend<computed::ColumnWidth>::operator()(
+    const computed::ColumnWidth &a, const computed::ColumnWidth &b, const BlendingContext &context) noexcept
   {
     krys_debug_assert(!a.IsAuto());
     krys_debug_assert(!b.IsAuto());

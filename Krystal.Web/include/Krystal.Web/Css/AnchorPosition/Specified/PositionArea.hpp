@@ -4,8 +4,9 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 
 namespace krys::web::css::specified
 {
@@ -54,7 +55,7 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   template <>
-  struct Serialiser<specified::PositionAreaKeyword>
+  struct traits::Serialise<specified::PositionAreaKeyword>
   {
     void operator()(StringBuilder &builder, const specified::PositionAreaKeyword &value) noexcept
     {
@@ -64,7 +65,7 @@ namespace krys::web::css
 
   /// @brief Depends on no computed style.
   template <>
-  struct ComputedStyleDependenciesCollector<specified::PositionAreaKeyword>
+  struct traits::CollectDependencies<specified::PositionAreaKeyword>
   {
     void operator()(ComputedStyleDependencies &, const specified::PositionAreaKeyword &) noexcept
     {

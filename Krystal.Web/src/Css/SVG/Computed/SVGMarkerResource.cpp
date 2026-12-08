@@ -5,12 +5,12 @@
 namespace krys::web::css
 {
   computed::SVGMarkerResource
-    ToComputed<computed::SVGMarkerResource>::operator()(const specified::SVGMarkerResource &value,
-                                                        const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::SVGMarkerResource>::operator()(const specified::SVGMarkerResource &value,
+                                                                const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value.Value, [](const keywords::None &keyword) -> computed::SVGMarkerResource { return keyword; },
       [&](const specified::Url &url) -> computed::SVGMarkerResource
-      { return ConvertToComputed<computed::Url>(url, state); });
+      { return css::ToComputed<computed::Url>(url, state); });
   }
 }

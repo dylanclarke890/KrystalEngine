@@ -5,7 +5,6 @@
 #include "Krystal.Web/Css/Values/Generic/Conformance.hpp"
 #include "Krystal.Web/Css/Values/Generic/SeparatedList.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 

@@ -31,11 +31,11 @@
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Operator.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeSimplification.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitConversion.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitInfo.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitType.hpp"
@@ -604,8 +604,7 @@ namespace krys::web::css::specified::calc
     auto numberParsingState = css::PropertyParserState {
       .Context = state.PropertyParserState.Context,
     };
-    auto number = css::parse_property::ConsumeSpecified<css::specified::Number<ClosedUnitRange>>(
-      tokens, numberParsingState);
+    auto number = css::Parse<css::specified::Number<ClosedUnitRange>>(tokens, numberParsingState);
     if (!number)
     {
       return null;

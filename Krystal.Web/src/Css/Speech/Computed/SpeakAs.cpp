@@ -29,7 +29,8 @@
 
 namespace krys::web::css
 {
-  computed::SpeakAs ToComputed<computed::SpeakAs>::operator()(const specified::SpeakAs &value) noexcept
+  computed::SpeakAs
+    traits::ToComputed<computed::SpeakAs>::operator()(const specified::SpeakAs &value) noexcept
   {
     using computed::SpeakAsValue;
     return krys::SwitchOn(

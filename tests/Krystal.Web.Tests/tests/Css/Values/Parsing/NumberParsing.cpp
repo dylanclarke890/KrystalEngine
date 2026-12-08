@@ -2,12 +2,10 @@
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css::tests
 {
-  using parse_property::ConsumeSpecified;
-
   namespace
   {
     /// @brief Consumes a single `T` from `css`, requiring the whole input to be consumed on success.
@@ -19,7 +17,7 @@ namespace krys::web::css::tests
       PropertyParserState state {.Context = context, .CurrentProperty = property};
       Tokens tokens {css};
       auto range = tokens.Tokenizer.Tokens();
-      auto result = ConsumeSpecified<T>(range, state, options);
+      auto result = css::Parse<T>(range, state, options);
       if (result)
       {
         CHECK(range.IsAtEnd());
@@ -28,7 +26,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE("SpecifiedConsumer(Integer)", "[CSS][Properties][Consumers]")
+  TEST_CASE("Parse(Integer)", "[CSS][Properties][Consumers]")
   {
     auto integer = ConsumeAll<css::specified::Integer<>>(u8"7");
     REQUIRE(integer);
@@ -43,7 +41,7 @@ namespace krys::web::css::tests
     CHECK(calc->IsCalc());
   }
 
-  TEST_CASE("SpecifiedConsumer(Length)", "[CSS][Properties][Consumers]")
+  TEST_CASE("Parse(Length)", "[CSS][Properties][Consumers]")
   {
     auto length = ConsumeAll<css::specified::Length<>>(u8"5px");
     REQUIRE(length);
@@ -75,7 +73,7 @@ namespace krys::web::css::tests
                                                {.OverrideParserMode = ParserMode::UASheet}));
   }
 
-  TEST_CASE("SpecifiedConsumer(LengthPercentage)", "[CSS][Properties][Consumers]")
+  TEST_CASE("Parse(LengthPercentage)", "[CSS][Properties][Consumers]")
   {
     CHECK(ConsumeAll<css::specified::LengthPercentage<>>(u8"5px").value().GetLiteral()->Unit
           == LengthPercentageUnit::Px);
@@ -94,7 +92,7 @@ namespace krys::web::css::tests
     CHECK(ConsumeAll<css::specified::LengthPercentage<>>(u8"calc(50% - 1px)").value().IsCalc());
   }
 
-  TEST_CASE("SpecifiedConsumer(AnglePercentage)", "[CSS][Properties][Consumers]")
+  TEST_CASE("Parse(AnglePercentage)", "[CSS][Properties][Consumers]")
   {
     CHECK(ConsumeAll<css::specified::AnglePercentage<>>(u8"1turn").value().GetLiteral()->Unit
           == AnglePercentageUnit::Turn);
@@ -111,7 +109,7 @@ namespace krys::web::css::tests
     CHECK_FALSE(ConsumeAll<css::specified::AnglePercentage<>>(u8"0"));
   }
 
-  TEST_CASE("SpecifiedConsumer(Time)", "[CSS][Properties][Consumers]")
+  TEST_CASE("Parse(Time)", "[CSS][Properties][Consumers]")
   {
     CHECK(ConsumeAll<css::specified::Time<>>(u8"2s").value().GetLiteral()->Unit == TimeUnit::S);
     CHECK(ConsumeAll<css::specified::Time<>>(u8"200ms").value().GetLiteral()->Unit == TimeUnit::Ms);
@@ -120,7 +118,7 @@ namespace krys::web::css::tests
     CHECK(ConsumeAll<css::specified::Time<>>(u8"calc(1s + 5ms)").value().IsCalc());
   }
 
-  TEST_CASE("SpecifiedConsumer(Resolution)", "[CSS][Properties][Consumers]")
+  TEST_CASE("Parse(Resolution)", "[CSS][Properties][Consumers]")
   {
     CHECK(ConsumeAll<css::specified::Resolution<>>(u8"2dppx").value().GetLiteral()->Unit
           == ResolutionUnit::Dppx);
@@ -130,14 +128,14 @@ namespace krys::web::css::tests
     CHECK_FALSE(ConsumeAll<css::specified::Resolution<>>(u8"1"));
   }
 
-  TEST_CASE("SpecifiedConsumer(Flex)", "[CSS][Properties][Consumers]")
+  TEST_CASE("Parse(Flex)", "[CSS][Properties][Consumers]")
   {
     CHECK(ConsumeAll<css::specified::Flex<>>(u8"1fr").value().GetLiteral()->Value == 1.0);
     CHECK_FALSE(ConsumeAll<css::specified::Flex<NonNegative>>(u8"-1fr"));
     CHECK_FALSE(ConsumeAll<css::specified::Flex<>>(u8"1px"));
   }
 
-  TEST_CASE("SpecifiedConsumer(Frequency)", "[CSS][Properties][Consumers]")
+  TEST_CASE("Parse(Frequency)", "[CSS][Properties][Consumers]")
   {
     CHECK(ConsumeAll<css::specified::Frequency<>>(u8"440hz").value().GetLiteral()->Unit == FrequencyUnit::Hz);
     CHECK(ConsumeAll<css::specified::Frequency<>>(u8"1khz").value().GetLiteral()->Unit == FrequencyUnit::Khz);

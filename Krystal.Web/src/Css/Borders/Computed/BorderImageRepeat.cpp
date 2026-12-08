@@ -31,8 +31,8 @@
 
 namespace krys::web::css
 {
-  computed::BorderImageRepeat
-    ToComputed<computed::BorderImageRepeat>::operator()(const specified::BorderImageRepeat &repeat) noexcept
+  computed::BorderImageRepeat traits::ToComputed<computed::BorderImageRepeat>::operator()(
+    const specified::BorderImageRepeat &repeat) noexcept
   {
     auto convert = [](const specified::BorderImageRepeatRule &rule)
     {

@@ -51,25 +51,25 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
-  void Serialiser<computed::BorderImage>::operator()(StringBuilder &builder,
-                                                     const computed::BorderImage &value,
-                                                     const RenderStyle &style) noexcept
+  void traits::Serialise<computed::BorderImage>::operator()(StringBuilder &builder,
+                                                            const computed::BorderImage &value,
+                                                            const RenderStyle &style) noexcept
   {
     if (value.Source.IsNone())
     {
-      Serialise(builder, value.Source, style);
+      css::Serialise(builder, value.Source, style);
       return;
     }
 
     // FIXME: Omit values that have their initial value.
-    Serialise(builder, value.Source, style);
+    css::Serialise(builder, value.Source, style);
     builder.Append(u8' ');
-    Serialise(builder, value.Slice, style);
+    css::Serialise(builder, value.Slice, style);
     builder.Append(u8" / ");
-    Serialise(builder, value.Width, style);
+    css::Serialise(builder, value.Width, style);
     builder.Append(u8" / ");
-    Serialise(builder, value.Outset, style);
+    css::Serialise(builder, value.Outset, style);
     builder.Append(u8' ');
-    Serialise(builder, value.Repeat, style);
+    css::Serialise(builder, value.Repeat, style);
   }
 }

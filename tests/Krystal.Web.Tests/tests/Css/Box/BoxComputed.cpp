@@ -51,8 +51,8 @@ namespace krys::web::style::tests
         auto value = declarations->GetProperty(property);
         REQUIRE(value);
         CHECK(value->HasSpecified());
-        return css::ConvertToComputed<css::computed::MarginEdge>(
-          css::SpecifiedValue<PropertyId::MarginTop>(*value), *State);
+        return css::ToComputed<css::computed::MarginEdge>(css::SpecifiedValue<PropertyId::MarginTop>(*value),
+                                                          *State);
       };
       auto quirky = convert(PropertyId::MarginTop);
       CHECK(quirky.HasQuirk());

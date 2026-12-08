@@ -71,9 +71,8 @@ namespace krys::web::css::specified
     builder.Append(_calc->CssText());
   }
 
-  void UnevaluatedCalcBase::CollectComputedStyleDependencies(
-    ComputedStyleDependencies &dependencies) const noexcept
+  void UnevaluatedCalcBase::CollectDependencies(ComputedStyleDependencies &dependencies) const noexcept
   {
-    _calc->CollectComputedStyleDependencies(dependencies);
+    _calc->CollectDependencies(dependencies);
   }
 }

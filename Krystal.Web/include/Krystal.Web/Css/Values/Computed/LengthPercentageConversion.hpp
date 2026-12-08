@@ -41,7 +41,7 @@ namespace krys::web::css
   }
 
   template <computed::LengthPercentageOrKeywordDerived T>
-  struct ToComputed<T>
+  struct traits::ToComputed<T>
   {
     using Specified = decltype(detail_length_percentage::SpecifiedOf(std::declval<const T *>()));
 
@@ -49,7 +49,7 @@ namespace krys::web::css
     {
       return krys::SwitchOn(
         value, [](const specified::PrimitiveKeyword auto &keyword) -> T { return T {keyword}; },
-        [&](const auto &number) -> T { return T {ConvertToComputed(number, state)}; });
+        [&](const auto &number) -> T { return T {css::ToComputed(number, state)}; });
     }
   };
 }

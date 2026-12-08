@@ -148,7 +148,7 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/filter-effects-1/#propdef-filter
   struct Filter : css::ListOrNone<FilterValueList>
   {
-    friend struct css::Blending<Filter>;
+    friend struct css::traits::Blend<Filter>;
 
     using css::ListOrNone<FilterValueList>::ListOrNone;
 
@@ -172,40 +172,40 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToSpecified<specified::FilterData>
+  struct traits::ToSpecified<specified::FilterData>
   {
     KRYS_NODISCARD specified::FilterData operator()(const computed::FilterValue &,
                                                     const RenderStyle &) noexcept;
   };
 
   template <>
-  struct ToComputed<computed::FilterValue>
+  struct traits::ToComputed<computed::FilterValue>
   {
     KRYS_NODISCARD computed::FilterValue operator()(const specified::FilterData &,
                                                     const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct ToSpecified<specified::Filter>
+  struct traits::ToSpecified<specified::Filter>
   {
     KRYS_NODISCARD specified::Filter operator()(const computed::Filter &, const RenderStyle &) noexcept;
   };
 
   template <>
-  struct ToComputed<computed::Filter>
+  struct traits::ToComputed<computed::Filter>
   {
     KRYS_NODISCARD computed::Filter operator()(const specified::Filter &,
                                                const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Serialiser<computed::Filter>
+  struct traits::Serialise<computed::Filter>
   {
     void operator()(StringBuilder &, const computed::Filter &, const RenderStyle &) noexcept;
   };
 
   template <>
-  struct Blending<computed::Filter>
+  struct traits::Blend<computed::Filter>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::Filter &, const computed::Filter &,
                                         const BlendingContext &) noexcept;
@@ -217,8 +217,8 @@ namespace krys::web::css
       return true;
     }
 
-    KRYS_NODISCARD static computed::Filter Blend(const computed::Filter &, const computed::Filter &,
-                                                 const css::lerp::Context &) noexcept;
+    KRYS_NODISCARD computed::Filter operator()(const computed::Filter &, const computed::Filter &,
+                                               const css::lerp::Context &) noexcept;
   };
 }
 

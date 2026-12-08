@@ -58,8 +58,9 @@ namespace krys::web::css
       usedZoom, computed::MarginEdge::Fixed::Range.ZoomOptions);
   }
 
-  computed::MarginEdge ToComputed<computed::MarginEdge>::operator()(const specified::MarginEdge &value,
-                                                                    const style::BuilderState &state) noexcept
+  computed::MarginEdge
+    traits::ToComputed<computed::MarginEdge>::operator()(const specified::MarginEdge &value,
+                                                         const style::BuilderState &state) noexcept
   {
     using computed::MarginEdge;
     using SpecifiedNumeric = MarginEdge::LengthPercentage::CSS;
@@ -73,7 +74,7 @@ namespace krys::web::css
           {
             auto conversionData =
               MarginConversionData(state, IsFontIndependentLength(ToUnitType(literal.Unit)));
-            auto computed = ConvertToComputed(SpecifiedNumeric {literal}, conversionData);
+            auto computed = css::ToComputed(SpecifiedNumeric {literal}, conversionData);
             if (literal.Unit == LengthUnit::QuirkyEm)
             {
               return krys::SwitchOn(
@@ -85,13 +86,13 @@ namespace krys::web::css
           [&](const SpecifiedNumeric::Calc &calc) -> MarginEdge
           {
             ComputedStyleDependencies dependencies;
-            calc.Calc().CollectComputedStyleDependencies(dependencies);
+            calc.Calc().CollectDependencies(dependencies);
             bool isFontIndependent = IsLength(calc.Calc().PrimitiveType()) && dependencies.Properties.empty()
                                      && dependencies.RootProperties.empty()
                                      && !dependencies.ViewportDimensions && !dependencies.ContainerDimensions
                                      && !dependencies.Anchors;
             return MarginEdge {
-              ConvertToComputed(SpecifiedNumeric {calc}, MarginConversionData(state, isFontIndependent))};
+              css::ToComputed(SpecifiedNumeric {calc}, MarginConversionData(state, isFontIndependent))};
           });
       },
       [](keywords::Auto keyword) -> MarginEdge { return keyword; });

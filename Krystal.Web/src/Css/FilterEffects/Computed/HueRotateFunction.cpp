@@ -37,7 +37,7 @@ namespace krys::web::style
                                                                 const RenderStyle &style) noexcept
   {
     return {css::specified::HueRotate::Parameter {
-      css::ConvertToSpecified(css::computed::Angle<> {function.Amount}, style)}};
+      css::ToSpecified(css::computed::Angle<> {function.Amount}, style)}};
   }
 
   KRYS_NODISCARD css::computed::FilterValue CreateFilterValue(const css::specified::HueRotate &filter,
@@ -46,7 +46,7 @@ namespace krys::web::style
     double value;
     if (auto parameter = filter.Value)
     {
-      value = css::ConvertToComputed(*parameter, state).Value;
+      value = css::ToComputed(*parameter, state).Value;
     }
     else
     {

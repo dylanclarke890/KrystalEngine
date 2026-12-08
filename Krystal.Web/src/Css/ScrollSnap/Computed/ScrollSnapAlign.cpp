@@ -54,8 +54,8 @@ namespace krys::web::css
     }
   }
 
-  computed::ScrollSnapAlign
-    ToComputed<computed::ScrollSnapAlign>::operator()(const specified::ScrollSnapAlign &value) noexcept
+  computed::ScrollSnapAlign traits::ToComputed<computed::ScrollSnapAlign>::operator()(
+    const specified::ScrollSnapAlign &value) noexcept
   {
     return {ScrollSnapAxisAlignOf(value.first()), ScrollSnapAxisAlignOf(value.second())};
   }

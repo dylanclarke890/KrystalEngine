@@ -33,8 +33,11 @@
 #include "Krystal.Web/Css/Fonts/FontTechnology.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Generic/SeparatedList.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
+#include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/MayDependOnBaseUrlIn.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/TraverseSubresourcesIn.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceHandle.hpp"
 
 namespace krys::web
@@ -112,13 +115,13 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   template <>
-  struct Serialiser<specified::FontFaceSrcUrl>
+  struct traits::Serialise<specified::FontFaceSrcUrl>
   {
     void operator()(StringBuilder &builder, const specified::FontFaceSrcUrl &value) noexcept;
   };
 
   template <>
-  struct ComputedStyleDependenciesCollector<specified::FontFaceSrcUrl>
+  struct traits::CollectDependencies<specified::FontFaceSrcUrl>
   {
     constexpr void operator()(ComputedStyleDependencies &, const specified::FontFaceSrcUrl &) noexcept
     {
@@ -126,7 +129,7 @@ namespace krys::web::css
   };
 
   template <>
-  struct BaseUrlDependency<specified::FontFaceSrcUrl>
+  struct traits::MayDependOnBaseUrlIn<specified::FontFaceSrcUrl>
   {
     KRYS_NODISCARD bool operator()(const specified::FontFaceSrcUrl &value) const noexcept
     {
@@ -135,7 +138,7 @@ namespace krys::web::css
   };
 
   template <>
-  struct SubresourceTraversal<specified::FontFaceSrcUrl>
+  struct traits::TraverseSubresourcesIn<specified::FontFaceSrcUrl>
   {
     KRYS_NODISCARD bool operator()(const Func<bool(const CachedResource &)> &handler,
                                    const specified::FontFaceSrcUrl &value) const noexcept;

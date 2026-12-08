@@ -71,7 +71,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::SpeakAs>
+  struct traits::ToComputed<computed::SpeakAs>
   {
     KRYS_NODISCARD computed::SpeakAs operator()(const specified::SpeakAs &) noexcept;
   };

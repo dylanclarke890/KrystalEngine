@@ -38,8 +38,9 @@
 
 namespace krys::web::css
 {
-  computed::FontWeight ToComputed<computed::FontWeight>::operator()(const specified::FontWeight &value,
-                                                                    const style::BuilderState &state) noexcept
+  computed::FontWeight
+    traits::ToComputed<computed::FontWeight>::operator()(const specified::FontWeight &value,
+                                                         const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [](keywords::Normal keyword) -> computed::FontWeight { return keyword; },
@@ -55,12 +56,11 @@ namespace krys::web::css
           state.ParentStyle().GetFontDescription().Selection.Weight);
       },
       [&](const specified::FontWeightNumber &number) -> computed::FontWeight
-      { return ConvertToComputed(number, state); });
+      { return css::ToComputed(number, state); });
   }
 
-  computed::FontWeight Blending<computed::FontWeight>::Blend(const computed::FontWeight &a,
-                                                             const computed::FontWeight &b,
-                                                             const BlendingContext &context) noexcept
+  computed::FontWeight traits::Blend<computed::FontWeight>::operator()(
+    const computed::FontWeight &a, const computed::FontWeight &b, const BlendingContext &context) noexcept
   {
     return css::Blend(a.GetNumber(), b.GetNumber(), context);
   }

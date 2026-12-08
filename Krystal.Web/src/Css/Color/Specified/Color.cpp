@@ -338,16 +338,15 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
-  void Serialiser<specified::Color>::operator()(StringBuilder &builder,
-                                                const specified::Color &value) noexcept
+  void traits::Serialise<specified::Color>::operator()(StringBuilder &builder,
+                                                       const specified::Color &value) noexcept
   {
-    krys::SwitchOn(value, [&](const auto &color) { Serialise(builder, color); });
+    krys::SwitchOn(value, [&](const auto &color) { css::Serialise(builder, color); });
   }
 
-  void
-    ComputedStyleDependenciesCollector<specified::Color>::operator()(ComputedStyleDependencies &dependencies,
-                                                                     const specified::Color &value) noexcept
+  void traits::CollectDependencies<specified::Color>::operator()(ComputedStyleDependencies &dependencies,
+                                                                 const specified::Color &value) noexcept
   {
-    krys::SwitchOn(value, [&](const auto &color) { CollectComputedStyleDependencies(dependencies, color); });
+    krys::SwitchOn(value, [&](const auto &color) { css::CollectDependencies(dependencies, color); });
   }
 }

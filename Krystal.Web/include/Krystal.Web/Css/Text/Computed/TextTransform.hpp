@@ -78,7 +78,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::TextTransform>
+  struct traits::ToComputed<computed::TextTransform>
   {
     KRYS_NODISCARD computed::TextTransform operator()(const specified::TextTransform &) noexcept;
   };

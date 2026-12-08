@@ -25,8 +25,8 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 
 namespace krys::web::css::specified
 {
@@ -87,17 +87,17 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   template <typename T, typename TKeyword, auto TShouldSerialiseKeyword>
-  struct Serialiser<specified::StepsEasingParameters::Kind<T, TKeyword, TShouldSerialiseKeyword>>
+  struct traits::Serialise<specified::StepsEasingParameters::Kind<T, TKeyword, TShouldSerialiseKeyword>>
   {
     void operator()(
       StringBuilder &builder,
       const specified::StepsEasingParameters::Kind<T, TKeyword, TShouldSerialiseKeyword> &value) noexcept
     {
-      Serialise(builder, value.Steps);
+      css::Serialise(builder, value.Steps);
       if constexpr (TShouldSerialiseKeyword == specified::StepsEasingParameters::ShouldSerialiseKeyword::Yes)
       {
         builder.Append(u8", ");
-        Serialise(builder, value.Keyword);
+        css::Serialise(builder, value.Keyword);
       }
     }
   };

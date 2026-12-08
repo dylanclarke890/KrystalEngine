@@ -67,7 +67,7 @@
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParser.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Css/Variables/VariableData.hpp"
 #include "Krystal.Web/Css/Variables/VariableParser.hpp"
@@ -902,14 +902,13 @@ namespace krys::web::css
       List<uint32> values;
       while (!tokens.IsAtEnd())
       {
-        auto value =
-          css::parse_property::ConsumeSpecified<css::specified::Integer<NonNegative>>(tokens, state);
+        auto value = css::Parse<css::specified::Integer<NonNegative>>(tokens, state);
         if (!value)
         {
           return null;
         }
-        values.push_back(static_cast<uint32>(
-          ConvertToComputed(*value, css::ToLengthConversionData::WithoutElement()).Value));
+        values.push_back(
+          static_cast<uint32>(ToComputed(*value, css::ToLengthConversionData::WithoutElement()).Value));
         if (maxValues && values.size() > *maxValues)
         {
           return null;
@@ -1016,8 +1015,8 @@ namespace krys::web::css
         [](keywords::Dark) { return FontPaletteIndex(FontPaletteIndex::Type::Dark); },
         [](const css::specified::Integer<NonNegative> &index)
         {
-          return FontPaletteIndex(static_cast<uint32>(
-            ConvertToComputed(index, css::ToLengthConversionData::WithoutElement()).Value));
+          return FontPaletteIndex(
+            static_cast<uint32>(ToComputed(index, css::ToLengthConversionData::WithoutElement()).Value));
         });
     }
 
@@ -1026,8 +1025,8 @@ namespace krys::web::css
     {
       for (const auto &item : descriptors.OverrideColors->Value)
       {
-        auto key = static_cast<uint32>(
-          ConvertToComputed(item.Index, css::ToLengthConversionData::WithoutElement()).Value);
+        auto key =
+          static_cast<uint32>(ToComputed(item.Index, css::ToLengthConversionData::WithoutElement()).Value);
         auto color = item.Color.GetAbsoluteColor();
         if (!color.IsValid())
         {

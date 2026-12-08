@@ -1,14 +1,11 @@
 ﻿#include "Krystal.Web/Css/Fonts/Specified/FontWeight.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css
 {
   template struct SpecifiedType<specified::FontWeight>;
   static_assert(SpecifiedStorage::IsInline<specified::FontWeight>);
-}
 
-namespace krys::web::css::parse_property
-{
   template Maybe<css::specified::FontWeight>
-    ConsumeSpecified<css::specified::FontWeight>(TokenRange &, PropertyParserState &) noexcept;
+    Parse<css::specified::FontWeight>(TokenRange &, PropertyParserState &) noexcept;
 }

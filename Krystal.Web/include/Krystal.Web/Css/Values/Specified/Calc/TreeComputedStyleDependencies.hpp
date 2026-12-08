@@ -33,5 +33,5 @@ namespace krys::web::css::specified::calc
 {
   struct Tree;
 
-  void CollectComputedStyleDependencies(const Tree &tree, ComputedStyleDependencies &dependencies) noexcept;
+  void CollectDependencies(const Tree &tree, ComputedStyleDependencies &dependencies) noexcept;
 }

@@ -4,7 +4,7 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -22,7 +22,7 @@ namespace krys::web::css::parse_property
       {
         return;
       }
-      if (auto value = ConsumeSpecified<T>(tokens, state))
+      if (auto value = Parse<T>(tokens, state))
       {
         component = krys::move(*value);
         consumed = true;

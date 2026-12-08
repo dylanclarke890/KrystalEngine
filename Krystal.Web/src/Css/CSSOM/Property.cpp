@@ -317,16 +317,16 @@ namespace krys::web::css
     }
   }
 
-  void Property::CollectComputedStyleDependencies(ComputedStyleDependencies &dependencies) const noexcept
+  void Property::CollectDependencies(ComputedStyleDependencies &dependencies) const noexcept
   {
     if (HasSpecified())
     {
-      Operations().CollectComputedStyleDependencies(Specified(), dependencies);
+      Operations().CollectDependencies(Specified(), dependencies);
     }
     else if (const auto *autoBase = TryInternalAutoBase())
     {
-      autoBase->Auto().CollectComputedStyleDependencies(dependencies);
-      autoBase->Base().CollectComputedStyleDependencies(dependencies);
+      autoBase->Auto().CollectDependencies(dependencies);
+      autoBase->Base().CollectDependencies(dependencies);
     }
   }
 

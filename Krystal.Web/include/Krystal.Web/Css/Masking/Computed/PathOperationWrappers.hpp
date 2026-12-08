@@ -258,7 +258,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct Serialiser<computed::BasicShapePath>
+  struct traits::Serialise<computed::BasicShapePath>
   {
     void operator()(StringBuilder &, const computed::BasicShapePath &, const RenderStyle &,
                     computed::PathConversion = computed::PathConversion::None) noexcept;

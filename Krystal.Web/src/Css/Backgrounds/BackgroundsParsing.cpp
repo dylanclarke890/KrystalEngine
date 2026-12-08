@@ -42,10 +42,10 @@
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Specified.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeParser.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -69,8 +69,7 @@ namespace krys::web::css::parse_property
       return BackgroundSize {keywords::Contain {}};
     }
 
-    auto width =
-      ConsumeSpecified<keywords::Auto, css::specified::LengthPercentage<NonNegative>>(tokens, state);
+    auto width = Parse<keywords::Auto, css::specified::LengthPercentage<NonNegative>>(tokens, state);
     if (!width)
     {
       return null;
@@ -78,8 +77,7 @@ namespace krys::web::css::parse_property
 
     css::specified::BackgroundSizeLengths lengths {.Width = krys::move(*width)};
     bool widthIsAuto = krys::HoldsAlternative<keywords::Auto>(lengths.Width);
-    if (auto height =
-          ConsumeSpecified<keywords::Auto, css::specified::LengthPercentage<NonNegative>>(tokens, state))
+    if (auto height = Parse<keywords::Auto, css::specified::LengthPercentage<NonNegative>>(tokens, state))
     {
       // `auto auto` is `auto`.
       if (!widthIsAuto || !krys::HoldsAlternative<keywords::Auto>(*height))
@@ -171,7 +169,7 @@ namespace krys::web::css::parse_property
                                                                  PropertyParserState &state) noexcept
     {
       using css::specified::FillBox;
-      auto box = ConsumeSpecified<Keywords...>(tokens, state);
+      auto box = Parse<Keywords...>(tokens, state);
       return box ? krys::SwitchOn(*box, [](auto keyword) -> Maybe<FillBox> { return FillBox {keyword}; })
                  : null;
     }
@@ -212,13 +210,11 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::BackgroundBlendMode:
         {
-          return CreateItemProperty(property,
-                                    ConsumeSpecified<css::specified::BackgroundBlendMode>(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::BackgroundBlendMode>(tokens, state));
         }
         case PropertyId::BackgroundAttachment:
         {
-          return CreateItemProperty(property,
-                                    ConsumeSpecified<css::specified::BackgroundAttachment>(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::BackgroundAttachment>(tokens, state));
         }
         case PropertyId::BackgroundOrigin:
         {
@@ -252,7 +248,7 @@ namespace krys::web::css::parse_property
         // mask-*
         case PropertyId::MaskComposite:
         {
-          return CreateItemProperty(property, ConsumeSpecified<css::specified::MaskComposite>(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::MaskComposite>(tokens, state));
         }
         case PropertyId::MaskOrigin:
         {
@@ -268,7 +264,7 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::MaskMode:
         {
-          return CreateItemProperty(property, ConsumeSpecified<css::specified::MaskMode>(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::MaskMode>(tokens, state));
         }
         case PropertyId::MaskRepeat:
         {

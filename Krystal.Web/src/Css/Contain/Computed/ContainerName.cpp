@@ -6,8 +6,8 @@
 namespace krys::web::css
 {
   computed::ContainerNames
-    ToComputed<computed::ContainerNames>::operator()(const specified::ContainerNames &value,
-                                                     const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::ContainerNames>::operator()(const specified::ContainerNames &value,
+                                                             const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value.Value, [](keywords::None) -> computed::ContainerNames { return keywords::None {}; },

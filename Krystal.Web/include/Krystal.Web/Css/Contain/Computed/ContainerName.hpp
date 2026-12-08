@@ -54,7 +54,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::ContainerNames>
+  struct traits::ToComputed<computed::ContainerNames>
   {
     KRYS_NODISCARD computed::ContainerNames operator()(const specified::ContainerNames &,
                                                        const style::BuilderState &) noexcept;

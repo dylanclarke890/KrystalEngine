@@ -61,7 +61,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::PositionAnchor>
+  struct traits::ToComputed<computed::PositionAnchor>
   {
     KRYS_NODISCARD computed::PositionAnchor operator()(const specified::PositionAnchor &,
                                                        const style::BuilderState &) noexcept;

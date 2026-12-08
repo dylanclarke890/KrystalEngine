@@ -7,9 +7,9 @@
 namespace krys::web::css
 {
   computed::BorderSpacing
-    ToComputed<computed::BorderSpacing>::operator()(const specified::BorderSpacing &value,
-                                                    const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::BorderSpacing>::operator()(const specified::BorderSpacing &value,
+                                                            const style::BuilderState &state) noexcept
   {
-    return {ConvertToComputed(value.Width(), state), ConvertToComputed(value.Height(), state)};
+    return {css::ToComputed(value.Width(), state), css::ToComputed(value.Height(), state)};
   }
 }

@@ -5,8 +5,8 @@
 namespace krys::web::css
 {
   computed::PositionAnchor
-    ToComputed<computed::PositionAnchor>::operator()(const specified::PositionAnchor &value,
-                                                     const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::PositionAnchor>::operator()(const specified::PositionAnchor &value,
+                                                             const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value.Value, [](keywords::Auto) -> computed::PositionAnchor { return keywords::Auto {}; },

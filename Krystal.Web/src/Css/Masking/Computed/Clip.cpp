@@ -34,7 +34,7 @@
 namespace krys::web::css
 {
   template <>
-  struct Blending<computed::ClipEdge>
+  struct traits::Blend<computed::ClipEdge>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::ClipEdge &, const computed::ClipEdge &) noexcept;
 
@@ -42,12 +42,12 @@ namespace krys::web::css
       RequiresInterpolationForAccumulativeIteration(const computed::ClipEdge &,
                                                     const computed::ClipEdge &) noexcept;
 
-    KRYS_NODISCARD computed::ClipEdge Blend(const computed::ClipEdge &, const computed::ClipEdge &,
-                                            const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::ClipEdge operator()(const computed::ClipEdge &, const computed::ClipEdge &,
+                                                 const BlendingContext &) noexcept;
   };
 
   template <>
-  struct Blending<computed::ClipRect>
+  struct traits::Blend<computed::ClipRect>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::ClipRect &, const computed::ClipRect &) noexcept;
 
@@ -55,19 +55,19 @@ namespace krys::web::css
       RequiresInterpolationForAccumulativeIteration(const computed::ClipRect &,
                                                     const computed::ClipRect &) noexcept;
 
-    KRYS_NODISCARD static computed::ClipRect Blend(const computed::ClipRect &, const computed::ClipRect &,
-                                                   const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::ClipRect operator()(const computed::ClipRect &, const computed::ClipRect &,
+                                                 const BlendingContext &) noexcept;
   };
 
-  computed::Clip ToComputed<computed::Clip>::operator()(const specified::Clip &value,
-                                                        const style::BuilderState &state) noexcept
+  computed::Clip traits::ToComputed<computed::Clip>::operator()(const specified::Clip &value,
+                                                                const style::BuilderState &state) noexcept
   {
     auto convertEdge = [&](const specified::ClipEdge &edge) -> computed::ClipEdge
     {
       return krys::SwitchOn(
         edge, [](const keywords::Auto &keyword) -> computed::ClipEdge { return keyword; },
         [&](const specified::Length<> &length) -> computed::ClipEdge
-        { return ConvertToComputed(length, state); });
+        { return css::ToComputed(length, state); });
     };
 
     return krys::SwitchOn(
@@ -79,21 +79,21 @@ namespace krys::web::css
       });
   }
 
-  bool Blending<computed::ClipEdge>::CanBlend(const computed::ClipEdge &a,
-                                              const computed::ClipEdge &b) noexcept
+  bool traits::Blend<computed::ClipEdge>::CanBlend(const computed::ClipEdge &a,
+                                                   const computed::ClipEdge &b) noexcept
   {
     return a.IsAuto() == b.IsAuto();
   }
 
-  bool Blending<computed::ClipEdge>::RequiresInterpolationForAccumulativeIteration(
+  bool traits::Blend<computed::ClipEdge>::RequiresInterpolationForAccumulativeIteration(
     const computed::ClipEdge &a, const computed::ClipEdge &b) noexcept
   {
     return a.IsAuto() != b.IsAuto();
   }
 
-  computed::ClipEdge Blending<computed::ClipEdge>::Blend(const computed::ClipEdge &a,
-                                                         const computed::ClipEdge &b,
-                                                         const BlendingContext &context) noexcept
+  computed::ClipEdge traits::Blend<computed::ClipEdge>::operator()(const computed::ClipEdge &a,
+                                                                   const computed::ClipEdge &b,
+                                                                   const BlendingContext &context) noexcept
   {
     if (a.IsAuto() || b.IsAuto())
     {
@@ -104,42 +104,41 @@ namespace krys::web::css
     return css::Blend(*a.TryValue(), *b.TryValue(), context);
   }
 
-  bool Blending<computed::ClipRect>::CanBlend(const computed::ClipRect &a,
-                                              const computed::ClipRect &b) noexcept
+  bool traits::Blend<computed::ClipRect>::CanBlend(const computed::ClipRect &a,
+                                                   const computed::ClipRect &b) noexcept
   {
     return css::CanBlend(*a.Value, *b.Value);
   }
 
-  bool Blending<computed::ClipRect>::RequiresInterpolationForAccumulativeIteration(
+  bool traits::Blend<computed::ClipRect>::RequiresInterpolationForAccumulativeIteration(
     const computed::ClipRect &a, const computed::ClipRect &b) noexcept
   {
     return css::RequiresInterpolationForAccumulativeIteration(*a.Value, *b.Value);
   }
 
-  computed::ClipRect Blending<computed::ClipRect>::Blend(const computed::ClipRect &a,
-                                                         const computed::ClipRect &b,
-                                                         const BlendingContext &context) noexcept
+  computed::ClipRect traits::Blend<computed::ClipRect>::operator()(const computed::ClipRect &a,
+                                                                   const computed::ClipRect &b,
+                                                                   const BlendingContext &context) noexcept
   {
     auto edges = css::Blend(*a.Value, *b.Value, context);
     return computed::ClipRect {edges.Top(), edges.Right(), edges.Bottom(), edges.Left()};
   }
 
-  bool Blending<computed::Clip>::CanBlend(const computed::Clip &a, const computed::Clip &b) noexcept
+  bool traits::Blend<computed::Clip>::CanBlend(const computed::Clip &a, const computed::Clip &b) noexcept
   {
     return !a.IsAuto() && !b.IsAuto() && css::CanBlend(*a._value, *b._value);
   }
 
-  bool
-    Blending<computed::Clip>::RequiresInterpolationForAccumulativeIteration(const computed::Clip &a,
-                                                                            const computed::Clip &b) noexcept
+  bool traits::Blend<computed::Clip>::RequiresInterpolationForAccumulativeIteration(
+    const computed::Clip &a, const computed::Clip &b) noexcept
   {
     return css::RequiresInterpolationForAccumulativeIteration(
       a._value.value_or(computed::ClipRect {keywords::Auto {}}),
       b._value.value_or(computed::ClipRect {keywords::Auto {}}));
   }
 
-  computed::Clip Blending<computed::Clip>::Blend(const computed::Clip &a, const computed::Clip &b,
-                                                 const BlendingContext &context) noexcept
+  computed::Clip traits::Blend<computed::Clip>::operator()(const computed::Clip &a, const computed::Clip &b,
+                                                           const BlendingContext &context) noexcept
   {
     return css::Blend(a._value.value_or(computed::ClipRect {keywords::Auto {}}),
                       b._value.value_or(computed::ClipRect {keywords::Auto {}}), context);

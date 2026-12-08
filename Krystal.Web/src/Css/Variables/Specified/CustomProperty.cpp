@@ -87,8 +87,9 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
-  void Serialiser<specified::CustomProperty>::operator()(StringBuilder &builder,
-                                                         const specified::CustomProperty &value) noexcept
+  void
+    traits::Serialise<specified::CustomProperty>::operator()(StringBuilder &builder,
+                                                             const specified::CustomProperty &value) noexcept
   {
     krys::SwitchOn(
       value.Value, [&](const Ref<VariableReference> &reference) { builder.Append(reference->CssText()); },

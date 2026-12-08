@@ -27,7 +27,7 @@
 #include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Colour/ColourInterpolationMethod.hpp"
 #include "Krystal.Colour/ColourSerialisation.hpp"
-#include "Krystal.Web/Css/Color/ChannelKeywordConsumer.hpp"
+#include "Krystal.Web/Css/Color/ChannelKeywordParsing.hpp"
 #include "Krystal.Web/Css/Color/ColorDescriptors.hpp"
 #include "Krystal.Web/Css/Color/ColorInterpolationMethodParsing.hpp"
 #include "Krystal.Web/Css/Color/Convert/Normalise.hpp"
@@ -57,10 +57,10 @@
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/AllowedSymbols.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Values/Specified/UnevaluatedCalc.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include <string>
 
@@ -115,8 +115,8 @@ namespace krys::web::css::parse_property
     KRYS_NODISCARD Maybe<css::specified::AbsoluteColorComponent<Descriptor, Index>>
       ConsumeAbsoluteComponent(TokenRange &tokens, ColorParserState &state) noexcept
     {
-      return ConsumeSpecified<css::specified::AbsoluteColorComponent<Descriptor, Index>>(
-        tokens, state.PropertyParserState);
+      return Parse<css::specified::AbsoluteColorComponent<Descriptor, Index>>(tokens,
+                                                                              state.PropertyParserState);
     }
 
     template <typename Descriptor, size_t Index>
@@ -125,7 +125,7 @@ namespace krys::web::css::parse_property
                                const AllowedSymbols &symbolsAllowed) noexcept
     {
       // These types include `ChannelKeyword`, so that a keyword can be a component on its own.
-      return ConsumeSpecified<css::specified::RelativeColorComponent<Descriptor, Index>>(
+      return Parse<css::specified::RelativeColorComponent<Descriptor, Index>>(
         tokens, state.PropertyParserState, {}, symbolsAllowed);
     }
 
@@ -637,8 +637,8 @@ namespace krys::web::css::parse_property
     {
       // [ <color> && <percentage [0,100]>? ]
 
-      auto percentage = ConsumeSpecified<css::specified::ColorMix::Component::PercentageType>(
-        args, state.PropertyParserState);
+      auto percentage =
+        Parse<css::specified::ColorMix::Component::PercentageType>(args, state.PropertyParserState);
 
       auto originColor = ConsumeColor(args, state);
       if (!originColor)
@@ -648,8 +648,8 @@ namespace krys::web::css::parse_property
 
       if (!percentage)
       {
-        if (auto percent = ConsumeSpecified<css::specified::ColorMix::Component::PercentageType>(
-              args, state.PropertyParserState))
+        if (auto percent =
+              Parse<css::specified::ColorMix::Component::PercentageType>(args, state.PropertyParserState))
         {
           percentage = percent;
         }
@@ -996,7 +996,7 @@ namespace krys::web::css::parse_property
 
       auto rangeCopy = tokens;
 
-      auto percentage = ConsumeSpecified<css::specified::DynamicRangeLimitMixPercentage>(rangeCopy, state);
+      auto percentage = Parse<css::specified::DynamicRangeLimitMixPercentage>(rangeCopy, state);
       auto limit = ConsumeDynamicRangeLimit(rangeCopy, state);
       if (!limit)
       {
@@ -1005,7 +1005,7 @@ namespace krys::web::css::parse_property
 
       if (!percentage)
       {
-        percentage = ConsumeSpecified<css::specified::DynamicRangeLimitMixPercentage>(rangeCopy, state);
+        percentage = Parse<css::specified::DynamicRangeLimitMixPercentage>(rangeCopy, state);
         if (!percentage)
         {
           return null;
@@ -1244,7 +1244,7 @@ namespace krys::web::css::parse_property
     using css::specified::Number;
     using css::specified::OpacityValue;
     using css::specified::Percentage;
-    auto opacity = ConsumeSpecified<OpacityValue>(tokens, state);
+    auto opacity = Parse<OpacityValue>(tokens, state);
     if (opacity)
     {
       if (auto percentage = opacity->TryGet<Percentage<>>())

@@ -30,7 +30,7 @@
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/List.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -74,8 +74,8 @@ namespace krys::web::css::parse_property
 
       // The tactics keep their order, which they're applied in.
       css::SpaceSeparatedList<css::specified::TryTactic> tactics;
-      while (auto tactic = ConsumeSpecified<keywords::FlipBlock, keywords::FlipInline, keywords::FlipStart,
-                                            keywords::FlipX, keywords::FlipY>(tokens, state))
+      while (auto tactic = Parse<keywords::FlipBlock, keywords::FlipInline, keywords::FlipStart,
+                                 keywords::FlipX, keywords::FlipY>(tokens, state))
       {
         for (const auto &seen : tactics)
         {

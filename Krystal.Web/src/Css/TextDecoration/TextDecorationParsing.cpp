@@ -38,8 +38,8 @@
 #include "Krystal.Web/Css/Values/Parsing/List.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/String.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -84,19 +84,19 @@ namespace krys::web::css::parse_property
         return false;
       }
 
-      x = ConsumeSpecified<css::specified::Length<AllUnzoomed>>(rangeCopy, state);
+      x = Parse<css::specified::Length<AllUnzoomed>>(rangeCopy, state);
       if (!x)
       {
         return false;
       }
 
-      y = ConsumeSpecified<css::specified::Length<AllUnzoomed>>(rangeCopy, state);
+      y = Parse<css::specified::Length<AllUnzoomed>>(rangeCopy, state);
       if (!y)
       {
         return false;
       }
 
-      blur = ConsumeSpecified<css::specified::Length<NonNegativeUnzoomed>>(rangeCopy, state);
+      blur = Parse<css::specified::Length<NonNegativeUnzoomed>>(rangeCopy, state);
 
       return true;
     };
@@ -201,8 +201,7 @@ namespace krys::web::css::parse_property
                                                                       PropertyParserState &state) noexcept
   {
     using css::specified::TextDecorationLine;
-    if (auto keyword =
-          ConsumeSpecified<keywords::None, keywords::SpellingError, keywords::GrammarError>(tokens, state))
+    if (auto keyword = Parse<keywords::None, keywords::SpellingError, keywords::GrammarError>(tokens, state))
     {
       return krys::SwitchOn(*keyword, [](auto keyword) -> Maybe<TextDecorationLine>
                             { return TextDecorationLine {keyword}; });

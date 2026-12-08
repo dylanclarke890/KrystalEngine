@@ -47,13 +47,14 @@ namespace krys::web::css
     SerialiseString(pathString, builder);
   }
 
-  void Serialiser<specified::Path>::operator()(StringBuilder &builder, const specified::Path &value) noexcept
+  void traits::Serialise<specified::Path>::operator()(StringBuilder &builder,
+                                                      const specified::Path &value) noexcept
   {
     SerialisePath(builder, value.FillRule && std::holds_alternative<keywords::Evenodd>(*value.FillRule),
                   value.Data.ByteStream);
   }
 
-  void ComputedStyleDependenciesCollector<specified::Path::PathData>::operator()(
+  void traits::CollectDependencies<specified::Path::PathData>::operator()(
     ComputedStyleDependencies &, const specified::Path::PathData &) noexcept
   {
   }

@@ -116,7 +116,7 @@ namespace krys::web::css
     Maybe<ValueNumber> (*Number)(const std::byte *) noexcept;
     bool (*MayDependOnBaseUrl)(const std::byte *) noexcept;
     bool (*TraverseSubresources)(const std::byte *, const Func<bool(const CachedResource &)> &) noexcept;
-    void (*CollectComputedStyleDependencies)(const std::byte *, ComputedStyleDependencies &) noexcept;
+    void (*CollectDependencies)(const std::byte *, ComputedStyleDependencies &) noexcept;
 
     // The rest are null unless the type is a list that is read an item at a time.
 
@@ -160,8 +160,8 @@ namespace krys::web::css
       TraverseSubresources(const std::byte *payload,
                            const Func<bool(const CachedResource &)> &handler) noexcept;
 
-    static void CollectComputedStyleDependencies(const std::byte *payload,
-                                                 ComputedStyleDependencies &dependencies) noexcept;
+    static void CollectDependencies(const std::byte *payload,
+                                    ComputedStyleDependencies &dependencies) noexcept;
   };
 
   /// @brief The operations of longhand @p id's specified type. Defined in the generated

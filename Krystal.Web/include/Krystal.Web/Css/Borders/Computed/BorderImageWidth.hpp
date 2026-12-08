@@ -126,7 +126,7 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct css::Blending<BorderImageWidthValue>;
+    friend struct css::traits::Blend<BorderImageWidthValue>;
 
     Variant<css::keywords::Auto, LengthPercentage, Number> _value {Number {1}};
   };
@@ -187,14 +187,14 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::BorderImageWidth>
+  struct traits::ToComputed<computed::BorderImageWidth>
   {
     KRYS_NODISCARD computed::BorderImageWidth operator()(const specified::BorderImageWidth &,
                                                          const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Blending<computed::BorderImageWidthValue>
+  struct traits::Blend<computed::BorderImageWidthValue>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::BorderImageWidthValue &,
                                         const computed::BorderImageWidthValue &) noexcept;
@@ -203,13 +203,13 @@ namespace krys::web::css
       RequiresInterpolationForAccumulativeIteration(const computed::BorderImageWidthValue &,
                                                     const computed::BorderImageWidthValue &) noexcept;
 
-    KRYS_NODISCARD static computed::BorderImageWidthValue Blend(const computed::BorderImageWidthValue &,
-                                                                const computed::BorderImageWidthValue &,
-                                                                const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::BorderImageWidthValue operator()(const computed::BorderImageWidthValue &,
+                                                              const computed::BorderImageWidthValue &,
+                                                              const BlendingContext &) noexcept;
   };
 
   template <>
-  struct Blending<computed::BorderImageWidth>
+  struct traits::Blend<computed::BorderImageWidth>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::BorderImageWidth &,
                                         const computed::BorderImageWidth &) noexcept;
@@ -218,9 +218,9 @@ namespace krys::web::css
       RequiresInterpolationForAccumulativeIteration(const computed::BorderImageWidth &,
                                                     const computed::BorderImageWidth &) noexcept;
 
-    KRYS_NODISCARD static computed::BorderImageWidth Blend(const computed::BorderImageWidth &,
-                                                           const computed::BorderImageWidth &,
-                                                           const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::BorderImageWidth operator()(const computed::BorderImageWidth &,
+                                                         const computed::BorderImageWidth &,
+                                                         const BlendingContext &) noexcept;
   };
 }
 

@@ -33,8 +33,9 @@
 
 namespace krys::web::css
 {
-  computed::TextAlign ToComputed<computed::TextAlign>::operator()(const specified::TextAlignKeyword &value,
-                                                                  const style::BuilderState &state) noexcept
+  computed::TextAlign
+    traits::ToComputed<computed::TextAlign>::operator()(const specified::TextAlignKeyword &value,
+                                                        const style::BuilderState &state) noexcept
   {
     auto &parentStyle = state.ParentStyle();
 

@@ -31,13 +31,13 @@
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
   Maybe<css::specified::MarginEdge> ConsumeMarginEdge(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    return ConsumeSpecified<css::specified::MarginEdge>(tokens, state, {.AllowAnchorSize = true});
+    return Parse<css::specified::MarginEdge>(tokens, state, {.AllowAnchorSize = true});
   }
 
   Maybe<css::specified::MarginTrim> ConsumeMarginTrim(TokenRange &tokens, PropertyParserState &state) noexcept

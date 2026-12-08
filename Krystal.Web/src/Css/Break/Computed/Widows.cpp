@@ -29,8 +29,9 @@
 
 namespace krys::web::css
 {
-  computed::Widows Blending<computed::Widows>::Blend(const computed::Widows &a, const computed::Widows &b,
-                                                     const BlendingContext &context) noexcept
+  computed::Widows traits::Blend<computed::Widows>::operator()(const computed::Widows &a,
+                                                               const computed::Widows &b,
+                                                               const BlendingContext &context) noexcept
   {
     return css::Blend(a.TryValue().value_or(2), b.TryValue().value_or(2), context);
   }

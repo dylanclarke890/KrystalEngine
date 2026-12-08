@@ -32,8 +32,8 @@
 namespace krys::web::css
 {
   computed::LetterSpacing
-    ToComputed<computed::LetterSpacing>::operator()(const specified::TextSpacing &value,
-                                                    const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::LetterSpacing>::operator()(const specified::TextSpacing &value,
+                                                            const style::BuilderState &state) noexcept
   {
     auto conversionData = [&]() -> ToLengthConversionData
     {
@@ -55,7 +55,7 @@ namespace krys::web::css
       [&](const auto &length) -> computed::LetterSpacing
       {
         return computed::LetterSpacing {
-          ConvertToComputed(specified::LengthPercentage<AllUnzoomed> {length}, conversionData)};
+          css::ToComputed(specified::LengthPercentage<AllUnzoomed> {length}, conversionData)};
       });
   }
 }

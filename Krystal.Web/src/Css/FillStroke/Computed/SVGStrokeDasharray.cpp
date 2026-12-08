@@ -42,18 +42,18 @@ namespace krys::web::css
     using Length = computed::SVGStrokeDasharrayValueLength;
     return krys::SwitchOn(
       dash, [&](const specified::LengthPercentage<NonNegative> &length)
-      { return computed::SVGStrokeDasharrayValue {Length {ConvertToComputed(length, state)}}; },
+      { return computed::SVGStrokeDasharrayValue {Length {ToComputed(length, state)}}; },
       // A number is in pixels.
       [&](const specified::Number<NonNegative> &number)
       {
         return computed::SVGStrokeDasharrayValue {
-          Length {Length::Fixed {static_cast<float>(ConvertToComputed(number, state).Value)}}};
+          Length {Length::Fixed {static_cast<float>(ToComputed(number, state).Value)}}};
       });
   }
 
   computed::SVGStrokeDasharray
-    ToComputed<computed::SVGStrokeDasharray>::operator()(const specified::StrokeDasharray &value,
-                                                         const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::SVGStrokeDasharray>::operator()(const specified::StrokeDasharray &value,
+                                                                 const style::BuilderState &state) noexcept
   {
     using Dashes = CommaSeparatedList<specified::StrokeLength<NonNegative>>;
     const auto *dashes = std::get_if<Dashes>(&value);
@@ -67,9 +67,9 @@ namespace krys::web::css
   }
 
   computed::SVGStrokeDasharray
-    Blending<computed::SVGStrokeDasharray>::Blend(const computed::SVGStrokeDasharray &a,
-                                                  const computed::SVGStrokeDasharray &b,
-                                                  const BlendingContext &context) noexcept
+    traits::Blend<computed::SVGStrokeDasharray>::operator()(const computed::SVGStrokeDasharray &a,
+                                                            const computed::SVGStrokeDasharray &b,
+                                                            const BlendingContext &context) noexcept
   {
     auto aLength = a.size();
     auto bLength = b.size();

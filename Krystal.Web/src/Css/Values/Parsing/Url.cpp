@@ -27,9 +27,9 @@
 #include "Krystal.Web/Css/Syntax/TokenRangeGuard.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/String.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -103,7 +103,7 @@ namespace krys::web::css::parse_property
 
               auto crossOriginArgs = ConsumeFunction(args);
               auto crossOriginValue =
-                ConsumeSpecified<keywords::Anonymous, keywords::UseCredentials>(crossOriginArgs, state);
+                Parse<keywords::Anonymous, keywords::UseCredentials>(crossOriginArgs, state);
 
               if (!crossOriginValue || !crossOriginArgs.IsAtEnd())
               {
@@ -153,10 +153,9 @@ namespace krys::web::css::parse_property
 
               auto referrerPolicyArgs = ConsumeFunction(args);
               auto referrerPolicyValue =
-                ConsumeSpecified<keywords::NoReferrer, keywords::NoReferrerWhenDowngrade,
-                                 keywords::SameOrigin, keywords::Origin, keywords::StrictOrigin,
-                                 keywords::OriginWhenCrossOrigin, keywords::StrictOriginWhenCrossOrigin,
-                                 keywords::UnsafeUrl>(referrerPolicyArgs, state);
+                Parse<keywords::NoReferrer, keywords::NoReferrerWhenDowngrade, keywords::SameOrigin,
+                      keywords::Origin, keywords::StrictOrigin, keywords::OriginWhenCrossOrigin,
+                      keywords::StrictOriginWhenCrossOrigin, keywords::UnsafeUrl>(referrerPolicyArgs, state);
 
               if (!referrerPolicyValue || !referrerPolicyArgs.IsAtEnd())
               {

@@ -51,7 +51,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::HyphenateLimitChars>
+  struct traits::ToComputed<computed::HyphenateLimitChars>
   {
     KRYS_NODISCARD computed::HyphenateLimitChars operator()(const specified::HyphenateLimitChars &,
                                                             const style::BuilderState &) noexcept;

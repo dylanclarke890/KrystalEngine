@@ -92,20 +92,21 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::ImageOrNone>
+  struct traits::ToComputed<computed::ImageOrNone>
   {
     KRYS_NODISCARD computed::ImageOrNone operator()(const specified::ImageOrNone &,
                                                     const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Blending<computed::ImageOrNone>
+  struct traits::Blend<computed::ImageOrNone>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::ImageOrNone &,
                                         const computed::ImageOrNone &) noexcept;
 
-    KRYS_NODISCARD computed::ImageOrNone Blend(const computed::ImageOrNone &, const computed::ImageOrNone &,
-                                               const css::lerp::Context &) noexcept;
+    KRYS_NODISCARD computed::ImageOrNone operator()(const computed::ImageOrNone &,
+                                                    const computed::ImageOrNone &,
+                                                    const css::lerp::Context &) noexcept;
   };
 }
 

@@ -127,6 +127,6 @@ namespace krys::web::css::tests
   TEST_CASE("Position(dependencies)", "[CSS][Primitives][Position]")
   {
     auto position = TwoComponent({css::specified::LengthPercentage<> {1_css_em}}, {keywords::Center {}});
-    CHECK(CollectComputedStyleDependencies(position).Properties == List<PropertyId> {PropertyId::FontSize});
+    CHECK(CollectDependencies(position).Properties == List<PropertyId> {PropertyId::FontSize});
   }
 }

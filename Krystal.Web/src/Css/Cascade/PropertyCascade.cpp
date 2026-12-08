@@ -423,7 +423,7 @@ namespace krys::web::style
     if (_animationLayer->HasFontSize || _animationLayer->HasLineHeight)
     {
       css::ComputedStyleDependencies dependencies;
-      property.CollectComputedStyleDependencies(dependencies);
+      property.CollectDependencies(dependencies);
       if (_animationLayer->HasFontSize
           && std::ranges::contains(dependencies.Properties, css::PropertyId::FontSize))
       {

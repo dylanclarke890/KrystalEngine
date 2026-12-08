@@ -33,18 +33,19 @@
 
 namespace krys::web::css
 {
-  computed::FontWidth ToComputed<computed::FontWidth>::operator()(const specified::FontWidth &value,
-                                                                  const style::BuilderState &state) noexcept
+  computed::FontWidth
+    traits::ToComputed<computed::FontWidth>::operator()(const specified::FontWidth &value,
+                                                        const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [&](const specified::Percentage<NonNegative> &percentage) -> computed::FontWidth
-      { return ConvertToComputed(percentage, state); },
+      { return css::ToComputed(percentage, state); },
       [](specified::PrimitiveKeyword auto keyword) -> computed::FontWidth { return keyword; });
   }
 
-  computed::FontWidth Blending<computed::FontWidth>::Blend(const computed::FontWidth &a,
-                                                           const computed::FontWidth &b,
-                                                           const BlendingContext &context) noexcept
+  computed::FontWidth traits::Blend<computed::FontWidth>::operator()(const computed::FontWidth &a,
+                                                                     const computed::FontWidth &b,
+                                                                     const BlendingContext &context) noexcept
   {
     return css::Blend(a.GetPercentage(), b.GetPercentage(), context);
   }

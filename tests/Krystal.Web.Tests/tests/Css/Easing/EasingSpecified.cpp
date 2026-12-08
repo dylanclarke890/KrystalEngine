@@ -118,6 +118,6 @@ namespace krys::web::css::tests
 
   TEST_CASE("EasingFunction(Dependencies)", "[CSS][Easing][EasingFunction]")
   {
-    CHECK(CollectComputedStyleDependencies(Linear()).Properties.empty());
+    CHECK(CollectDependencies(Linear()).Properties.empty());
   }
 }

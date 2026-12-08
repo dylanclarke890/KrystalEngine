@@ -29,7 +29,7 @@
 
 namespace krys::web::css
 {
-  computed::ProgressTimelineName ToComputed<computed::ProgressTimelineName>::operator()(
+  computed::ProgressTimelineName traits::ToComputed<computed::ProgressTimelineName>::operator()(
     const specified::SingleScrollTimelineName &value) noexcept
   {
     // FIXME: `none` should be modelled by `ProgressTimelineName` rather than named "none".

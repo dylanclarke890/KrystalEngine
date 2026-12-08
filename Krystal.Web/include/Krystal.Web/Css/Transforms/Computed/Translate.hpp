@@ -92,7 +92,7 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct css::Blending<Translate>;
+    friend struct css::traits::Blend<Translate>;
     friend struct style::ToPlatform<Translate>;
 
     Maybe<TransformFunction> _value;
@@ -148,17 +148,17 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::Translate>
+  struct traits::ToComputed<computed::Translate>
   {
     KRYS_NODISCARD computed::Translate operator()(const specified::Translate &,
                                                   const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Blending<computed::Translate>
+  struct traits::Blend<computed::Translate>
   {
-    KRYS_NODISCARD computed::Translate Blend(const computed::Translate &, const computed::Translate &,
-                                             const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::Translate operator()(const computed::Translate &, const computed::Translate &,
+                                                  const BlendingContext &) noexcept;
   };
 }
 

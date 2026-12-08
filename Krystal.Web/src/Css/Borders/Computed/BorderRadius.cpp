@@ -59,14 +59,14 @@ namespace krys::web::style
 namespace krys::web::css
 {
   computed::BorderRadius
-    ToComputed<computed::BorderRadius>::operator()(const specified::BorderRadius &value,
-                                                   const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::BorderRadius>::operator()(const specified::BorderRadius &value,
+                                                           const style::BuilderState &state) noexcept
   {
     return {
-      ConvertToComputed<computed::BorderRadiusValue>(value.TopLeft(), state),
-      ConvertToComputed<computed::BorderRadiusValue>(value.TopRight(), state),
-      ConvertToComputed<computed::BorderRadiusValue>(value.BottomLeft(), state),
-      ConvertToComputed<computed::BorderRadiusValue>(value.BottomRight(), state),
+      css::ToComputed<computed::BorderRadiusValue>(value.TopLeft(), state),
+      css::ToComputed<computed::BorderRadiusValue>(value.TopRight(), state),
+      css::ToComputed<computed::BorderRadiusValue>(value.BottomLeft(), state),
+      css::ToComputed<computed::BorderRadiusValue>(value.BottomRight(), state),
     };
   }
 }

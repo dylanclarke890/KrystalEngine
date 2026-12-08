@@ -27,8 +27,8 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 
 namespace krys::web::css
 {
@@ -53,7 +53,7 @@ namespace krys::web::css
   KRYS_NODISCARD CSSOMString FormatCSSNumberValue(const SerialisableNumber &number) noexcept;
 
   template <>
-  struct Serialiser<SerialisableNumber>
+  struct traits::Serialise<SerialisableNumber>
   {
     void operator()(StringBuilder &builder, const SerialisableNumber &number) noexcept
     {
@@ -62,11 +62,11 @@ namespace krys::web::css
   };
 
   template <IsNumericLiteral TLiteral>
-  struct Serialiser<TLiteral>
+  struct traits::Serialise<TLiteral>
   {
     void operator()(StringBuilder &builder, const TLiteral &value) noexcept
     {
-      Serialise(builder, SerialisableNumber {value.Value, UnitString(value.Unit)});
+      css::Serialise(builder, SerialisableNumber {value.Value, UnitString(value.Unit)});
     }
   };
 }

@@ -36,8 +36,8 @@
 namespace krys::web::css
 {
   computed::GridTrackSize
-    ToComputed<computed::GridTrackSize>::operator()(const specified::GridTrackSize &value,
-                                                    const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::GridTrackSize>::operator()(const specified::GridTrackSize &value,
+                                                            const style::BuilderState &state) noexcept
   {
     using computed::GridTrackBreadth;
     using computed::GridTrackSize;
@@ -45,9 +45,9 @@ namespace krys::web::css
     {
       return krys::SwitchOn(
         breadth, [&](const specified::LengthPercentage<NonNegative> &length) -> GridTrackBreadth
-        { return computed::GridTrackBreadthLength {ConvertToComputed(length, state)}; },
+        { return computed::GridTrackBreadthLength {css::ToComputed(length, state)}; },
         [&](const specified::Flex<NonNegative> &flex) -> GridTrackBreadth
-        { return ConvertToComputed(flex, state); },
+        { return css::ToComputed(flex, state); },
         [](specified::PrimitiveKeyword auto keyword) -> GridTrackBreadth { return keyword; });
     };
     return krys::SwitchOn(
@@ -61,14 +61,15 @@ namespace krys::web::css
       },
       [&](const specified::GridTrackFitContent &fitContent) -> GridTrackSize
       {
-        return GridTrackSize::FitContent {.Parameters = computed::GridTrackFitContentLength {
-                                            ConvertToComputed(fitContent.Parameters, state)}};
+        return GridTrackSize::FitContent {
+          .Parameters = computed::GridTrackFitContentLength {css::ToComputed(fitContent.Parameters, state)}};
       });
   }
 
-  computed::GridTrackSize Blending<computed::GridTrackSize>::Blend(const computed::GridTrackSize &from,
-                                                                   const computed::GridTrackSize &to,
-                                                                   const BlendingContext &context) noexcept
+  computed::GridTrackSize
+    traits::Blend<computed::GridTrackSize>::operator()(const computed::GridTrackSize &from,
+                                                       const computed::GridTrackSize &to,
+                                                       const BlendingContext &context) noexcept
   {
     if (from.GetType() != to.GetType())
     {

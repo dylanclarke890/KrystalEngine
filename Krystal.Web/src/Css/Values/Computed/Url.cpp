@@ -67,7 +67,7 @@ namespace krys::web::style
 
 namespace krys::web::css
 {
-  specified::Url ToSpecified<specified::Url>::operator()(const computed::Url &url) noexcept
+  specified::Url traits::ToSpecified<specified::Url>::operator()(const computed::Url &url) noexcept
   {
     return {
       .Specified = url.Resolved.String(),
@@ -76,15 +76,15 @@ namespace krys::web::css
     };
   }
 
-  computed::Url ToComputed<computed::Url>::operator()(const specified::Url &url,
-                                                      const style::BuilderState &state) noexcept
+  computed::Url traits::ToComputed<computed::Url>::operator()(const specified::Url &url,
+                                                              const style::BuilderState &state) noexcept
   {
     return style::ToComputedUrl(url, state.GetDocument());
   }
 
-  void Serialiser<computed::Url>::operator()(StringBuilder &builder, const computed::Url &value,
-                                             const RenderStyle &style) noexcept
+  void traits::Serialise<computed::Url>::operator()(StringBuilder &builder, const computed::Url &value,
+                                                    const RenderStyle &style) noexcept
   {
-    Serialise(builder, ConvertToSpecified<specified::Url>(value, style));
+    css::Serialise(builder, css::ToSpecified<specified::Url>(value, style));
   }
 }

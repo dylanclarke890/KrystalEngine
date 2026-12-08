@@ -39,31 +39,31 @@
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::TransformFunction>
+  struct traits::ToComputed<computed::TransformFunction>
   {
     KRYS_NODISCARD computed::TransformFunction operator()(const specified::TransformFunction &,
                                                           const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Serialiser<computed::TransformFunction>
+  struct traits::Serialise<computed::TransformFunction>
   {
     void operator()(StringBuilder &, const computed::TransformFunction &, const RenderStyle &) noexcept;
   };
 
   template <>
-  struct Serialiser<TransformationMatrix>
+  struct traits::Serialise<TransformationMatrix>
   {
     void operator()(StringBuilder &, const TransformationMatrix &, const RenderStyle &) noexcept;
   };
 
   /// @brief A `matrix()`, or a `matrix3d()` if it isn't affine.
   template <>
-  struct Blending<computed::TransformFunction>
+  struct traits::Blend<computed::TransformFunction>
   {
-    KRYS_NODISCARD static computed::TransformFunction Blend(const computed::TransformFunction &,
-                                                            const computed::TransformFunction &,
-                                                            const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::TransformFunction operator()(const computed::TransformFunction &,
+                                                          const computed::TransformFunction &,
+                                                          const BlendingContext &) noexcept;
   };
 }
 

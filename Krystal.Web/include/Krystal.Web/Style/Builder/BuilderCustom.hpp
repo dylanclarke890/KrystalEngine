@@ -187,7 +187,7 @@ namespace krys::web::style
         list.Append(typename ListType::value_type {});
       }
 
-      PropertyAccessor {list[i]}.Set(css::ConvertToComputed<ItemType>(item, builderState));
+      PropertyAccessor {list[i]}.Set(css::ToComputed<ItemType>(item, builderState));
       ++i;
     }
 
@@ -202,7 +202,7 @@ namespace krys::web::style
   inline void BuilderCustom::ApplyValueDirection(BuilderState &builderState,
                                                  const css::specified::DirectionKeyword &value) noexcept
   {
-    builderState.Style().SetDirection(css::ConvertToComputed<text::TextDirection>(value));
+    builderState.Style().SetDirection(css::ToComputed<text::TextDirection>(value));
     builderState.Style().SetHasExplicitlySetDirection(true);
   }
 
@@ -231,9 +231,9 @@ namespace krys::web::style
 
     auto zoom = krys::SwitchOn(
       value, [&](const css::computed::Zoom::Number::CSS &number) -> css::computed::Zoom
-      { return css::ConvertToComputed<css::computed::Zoom::Number>(number, builderState); },
+      { return css::ToComputed<css::computed::Zoom::Number>(number, builderState); },
       [&](const css::computed::Zoom::Percentage::CSS &percentage) -> css::computed::Zoom
-      { return css::ConvertToComputed<css::computed::Zoom::Percentage>(percentage, builderState); });
+      { return css::ToComputed<css::computed::Zoom::Percentage>(percentage, builderState); });
     // FIXME: The spec says that zoom values of 0 should be treated as 1, not ignored entirely.
     // https://drafts.csswg.org/css-viewport/#valdef-zoom-number
     if (!zoom.IsZero())
@@ -288,9 +288,8 @@ namespace krys::web::style
   inline void BuilderCustom::ApplyValueWordSpacing(BuilderState &builderState,
                                                    const css::specified::TextSpacing &value) noexcept
   {
-    MaybeUpdateFontForLetterSpacingOrWordSpacing(builderState, css::CollectComputedStyleDependencies(value));
-    builderState.Style().SetWordSpacing(
-      css::ConvertToComputed<css::computed::WordSpacing>(value, builderState));
+    MaybeUpdateFontForLetterSpacingOrWordSpacing(builderState, css::CollectDependencies(value));
+    builderState.Style().SetWordSpacing(css::ToComputed<css::computed::WordSpacing>(value, builderState));
     builderState.SetFontDirty();
   }
 
@@ -310,16 +309,15 @@ namespace krys::web::style
   inline void BuilderCustom::ApplyValueLetterSpacing(BuilderState &builderState,
                                                      const css::specified::TextSpacing &value) noexcept
   {
-    MaybeUpdateFontForLetterSpacingOrWordSpacing(builderState, css::CollectComputedStyleDependencies(value));
-    builderState.Style().SetLetterSpacing(
-      css::ConvertToComputed<css::computed::LetterSpacing>(value, builderState));
+    MaybeUpdateFontForLetterSpacingOrWordSpacing(builderState, css::CollectDependencies(value));
+    builderState.Style().SetLetterSpacing(css::ToComputed<css::computed::LetterSpacing>(value, builderState));
     builderState.SetFontDirty();
   }
 
   inline void BuilderCustom::ApplyValueWritingMode(BuilderState &builderState,
                                                    const css::specified::WritingModeKeyword &value) noexcept
   {
-    builderState.SetWritingMode(css::ConvertToComputed<StyleWritingMode>(value));
+    builderState.SetWritingMode(css::ToComputed<StyleWritingMode>(value));
     builderState.Style().SetHasExplicitlySetWritingMode(true);
   }
 
@@ -327,7 +325,7 @@ namespace krys::web::style
     BuilderCustom::ApplyValueTextOrientation(BuilderState &builderState,
                                              const css::specified::TextOrientationKeyword &value) noexcept
   {
-    builderState.SetTextOrientation(css::ConvertToComputed<TextOrientation>(value));
+    builderState.SetTextOrientation(css::ToComputed<TextOrientation>(value));
   }
 
   inline void BuilderCustom::ApplyInitialFontFamily(BuilderState &builderState) noexcept
@@ -382,7 +380,7 @@ namespace krys::web::style
   inline void BuilderCustom::ApplyValueFontFamily(BuilderState &builderState,
                                                   const css::specified::FontFamilies &value) noexcept
   {
-    SetFontFamilies(builderState, css::ConvertToComputed<css::computed::FontFamilies>(value, builderState));
+    SetFontFamilies(builderState, css::ToComputed<css::computed::FontFamilies>(value, builderState));
   }
 
   inline bool BuilderCustom::ApplySystemFont(css::PropertyId id, BuilderState &builderState,
@@ -449,7 +447,7 @@ namespace krys::web::style
     for (const auto &directive : specified->Value)
     {
       const auto &name = directive.Name.Value;
-      auto counterValue = static_cast<int32>(css::ConvertToComputed(directive.Value, builderState).Value);
+      auto counterValue = static_cast<int32>(css::ToComputed(directive.Value, builderState).Value);
       auto existing = std::ranges::find(directives, name, &CounterDirective::Name);
       if (existing == directives.end())
       {
@@ -643,7 +641,7 @@ namespace krys::web::style
         });
     }
     return size.GetCalc()->Calc().GetKind() != css::NumericKind::Length
-           || !css::CollectComputedStyleDependencies(size).Properties.empty();
+           || !css::CollectDependencies(size).Properties.empty();
   }
 
   inline void BuilderCustom::ApplyValueFontSize(BuilderState &builderState,
@@ -679,8 +677,8 @@ namespace krys::web::style
         builderState.SetFontDescriptionIsAbsoluteSize(parentIsAbsoluteSize
                                                       || !IsRelativeToParentFontSize(length));
         return Evaluate<float>(
-          css::ConvertToComputed(length, builderState.CssToLengthConversionData().CopyForFontSize()),
-          parentSize, style::ZoomNeeded {});
+          css::ToComputed(length, builderState.CssToLengthConversionData().CopyForFontSize()), parentSize,
+          style::ZoomNeeded {});
       });
 
     if (size < 0)
@@ -695,7 +693,7 @@ namespace krys::web::style
   inline void BuilderCustom::ApplyValueColor(BuilderState &builderState,
                                              const css::specified::Color &value) noexcept
   {
-    auto color = css::ConvertToComputed<css::computed::Color>(value, builderState);
+    auto color = css::ToComputed<css::computed::Color>(value, builderState);
     builderState.Style().SetColor(color.ResolveColor(builderState.ParentStyle().Color()));
 
     builderState.Style().SetDisallowsFastPathInheritance();

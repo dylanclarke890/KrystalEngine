@@ -36,8 +36,8 @@
 #include "Krystal.Web/Css/Values/Parsing/Pairs.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Specified.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -48,17 +48,17 @@ namespace krys::web::css::parse_property
     //               [ text | alphabetic | ideographic | ideographic-ink ]?
     // https://drafts.csswg.org/css-inline-3/#typedef-text-edge
 
-    auto over = ConsumeSpecified<keywords::Text, keywords::Cap, keywords::Ex, keywords::Ideographic,
-                                 keywords::IdeographicInk>(tokens, state);
+    auto over =
+      Parse<keywords::Text, keywords::Cap, keywords::Ex, keywords::Ideographic, keywords::IdeographicInk>(
+        tokens, state);
     if (!over)
     {
       return null;
     }
 
     css::specified::TextEdge edge {.Over = krys::move(*over)};
-    auto under =
-      ConsumeSpecified<keywords::Text, keywords::Alphabetic, keywords::Ideographic, keywords::IdeographicInk>(
-        tokens, state);
+    auto under = Parse<keywords::Text, keywords::Alphabetic, keywords::Ideographic, keywords::IdeographicInk>(
+      tokens, state);
     if (!under)
     {
       return edge;
@@ -189,7 +189,7 @@ namespace krys::web::css::parse_property
     {
       return null;
     }
-    return ConsumeSpecified<css::specified::VerticalAlign>(tokens, state);
+    return Parse<css::specified::VerticalAlign>(tokens, state);
   }
 }
 

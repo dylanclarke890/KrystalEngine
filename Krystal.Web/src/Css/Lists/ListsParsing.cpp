@@ -33,8 +33,8 @@
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/String.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -56,7 +56,7 @@ namespace krys::web::css::parse_property
         return null;
       }
 
-      auto value = ConsumeSpecified<css::specified::Integer<>>(range, state);
+      auto value = Parse<css::specified::Integer<>>(range, state);
       directives.Value.push_back(css::specified::CounterDirective {
         .Name = CustomIdentifier {CSSOMStringAtom {*name}},
         .Value =

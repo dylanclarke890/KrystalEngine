@@ -2,7 +2,7 @@
 
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -11,12 +11,12 @@ namespace krys::web::css::parse_property
   template <typename Container, typename T, typename... Ts>
   KRYS_NODISCARD Maybe<Container> ConsumeOneOrTwo(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    auto first = ConsumeSpecified<T, Ts...>(tokens, state);
+    auto first = Parse<T, Ts...>(tokens, state);
     if (!first)
     {
       return null;
     }
-    auto second = ConsumeSpecified<T, Ts...>(tokens, state);
+    auto second = Parse<T, Ts...>(tokens, state);
     if (!second)
     {
       return Container {*first, *first};

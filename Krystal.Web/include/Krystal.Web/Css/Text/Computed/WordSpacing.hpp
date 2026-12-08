@@ -51,7 +51,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::WordSpacing>
+  struct traits::ToComputed<computed::WordSpacing>
   {
     KRYS_NODISCARD computed::WordSpacing operator()(const specified::TextSpacing &,
                                                     const style::BuilderState &) noexcept;

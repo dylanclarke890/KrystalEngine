@@ -27,8 +27,9 @@
 
 namespace krys::web::css
 {
-  void Serialiser<specified::ChannelKeyword>::operator()(StringBuilder &builder,
-                                                         const specified::ChannelKeyword &value) noexcept
+  void
+    traits::Serialise<specified::ChannelKeyword>::operator()(StringBuilder &builder,
+                                                             const specified::ChannelKeyword &value) noexcept
   {
     builder.Append(ToLower(value.Value));
   }

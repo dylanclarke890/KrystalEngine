@@ -88,34 +88,34 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::TextShadow>
+  struct traits::ToComputed<computed::TextShadow>
   {
     KRYS_NODISCARD computed::TextShadow operator()(const specified::TextShadow &,
                                                    const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct ToComputed<computed::TextShadows>
+  struct traits::ToComputed<computed::TextShadows>
   {
     KRYS_NODISCARD computed::TextShadows operator()(const specified::TextShadowProperty &,
                                                     const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Serialiser<computed::TextShadowList>
+  struct traits::Serialise<computed::TextShadowList>
   {
     void operator()(StringBuilder &, const computed::TextShadowList &, const RenderStyle &) noexcept;
   };
 
   template <>
-  struct Blending<computed::TextShadow>
+  struct traits::Blend<computed::TextShadow>
   {
-    KRYS_NODISCARD static computed::TextShadow
-      Blend(const computed::TextShadow &, const computed::TextShadow &, const css::lerp::Context &) noexcept;
+    KRYS_NODISCARD computed::TextShadow operator()(const computed::TextShadow &, const computed::TextShadow &,
+                                                   const css::lerp::Context &) noexcept;
   };
 
   template <>
-  struct Blending<computed::TextShadows>
+  struct traits::Blend<computed::TextShadows>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::TextShadows &, const computed::TextShadows &,
                                         const BlendingContext &) noexcept;
@@ -127,9 +127,9 @@ namespace krys::web::css
       return true;
     }
 
-    KRYS_NODISCARD static computed::TextShadows Blend(const computed::TextShadows &,
-                                                      const computed::TextShadows &,
-                                                      const css::lerp::Context &) noexcept;
+    KRYS_NODISCARD computed::TextShadows operator()(const computed::TextShadows &,
+                                                    const computed::TextShadows &,
+                                                    const css::lerp::Context &) noexcept;
   };
 }
 

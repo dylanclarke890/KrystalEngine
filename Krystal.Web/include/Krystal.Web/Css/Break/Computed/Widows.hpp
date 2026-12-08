@@ -60,10 +60,10 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct Blending<computed::Widows>
+  struct traits::Blend<computed::Widows>
   {
-    KRYS_NODISCARD static computed::Widows Blend(const computed::Widows &, const computed::Widows &,
-                                                 const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::Widows operator()(const computed::Widows &, const computed::Widows &,
+                                               const BlendingContext &) noexcept;
   };
 }
 

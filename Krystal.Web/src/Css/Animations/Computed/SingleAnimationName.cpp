@@ -31,8 +31,8 @@
 namespace krys::web::css
 {
   computed::SingleAnimationName
-    ToComputed<computed::SingleAnimationName>::operator()(const specified::SingleAnimationName &value,
-                                                          const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::SingleAnimationName>::operator()(const specified::SingleAnimationName &value,
+                                                                  const style::BuilderState &state) noexcept
   {
     using computed::SingleAnimationName;
     return krys::SwitchOn(

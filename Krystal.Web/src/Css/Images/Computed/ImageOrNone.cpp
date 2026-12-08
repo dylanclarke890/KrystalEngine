@@ -34,8 +34,8 @@
 namespace krys::web::css
 {
   computed::ImageOrNone
-    ToComputed<computed::ImageOrNone>::operator()(const specified::ImageOrNone &value,
-                                                  const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::ImageOrNone>::operator()(const specified::ImageOrNone &value,
+                                                          const style::BuilderState &state) noexcept
   {
     const auto *specified = std::get_if<specified::Image>(&value.Value);
     if (!specified)
@@ -52,15 +52,16 @@ namespace krys::web::css
     return computed::ImageWrapper {Ref<StyleImage> {krys::move(image)}};
   }
 
-  bool Blending<computed::ImageOrNone>::CanBlend(const computed::ImageOrNone &a,
-                                                 const computed::ImageOrNone &b) noexcept
+  bool traits::Blend<computed::ImageOrNone>::CanBlend(const computed::ImageOrNone &a,
+                                                      const computed::ImageOrNone &b) noexcept
   {
     return !a.IsNone() && !b.IsNone();
   }
 
-  computed::ImageOrNone Blending<computed::ImageOrNone>::Blend(const computed::ImageOrNone &a,
-                                                               const computed::ImageOrNone &b,
-                                                               const css::lerp::Context &context) noexcept
+  computed::ImageOrNone
+    traits::Blend<computed::ImageOrNone>::operator()(const computed::ImageOrNone &a,
+                                                     const computed::ImageOrNone &b,
+                                                     const css::lerp::Context &context) noexcept
   {
     krys_debug_assert(CanBlend(a, b));
     return css::Blend(*a.TryImage(), *b.TryImage(), context);

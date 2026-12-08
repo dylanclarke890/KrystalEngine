@@ -2,7 +2,7 @@
 #include "Krystal.Web/Css/PointerEvents/Specified/TouchAction.hpp"
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -10,8 +10,7 @@ namespace krys::web::css::parse_property
                                                         PropertyParserState &state) noexcept
   {
     using css::specified::TouchAction;
-    if (auto keyword =
-          ConsumeSpecified<keywords::Auto, keywords::None, keywords::Manipulation>(tokens, state))
+    if (auto keyword = Parse<keywords::Auto, keywords::None, keywords::Manipulation>(tokens, state))
     {
       return krys::SwitchOn(*keyword,
                             [](auto keyword) -> Maybe<TouchAction> { return TouchAction {keyword}; });

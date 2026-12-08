@@ -153,7 +153,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::TextAutospace>
+  struct traits::ToComputed<computed::TextAutospace>
   {
     KRYS_NODISCARD computed::TextAutospace operator()(const specified::TextAutospace &) noexcept;
   };

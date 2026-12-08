@@ -30,7 +30,7 @@
 namespace krys::web::css
 {
   computed::TextAutospace
-    ToComputed<computed::TextAutospace>::operator()(const specified::TextAutospace &value) noexcept
+    traits::ToComputed<computed::TextAutospace>::operator()(const specified::TextAutospace &value) noexcept
   {
     return krys::SwitchOn(
       value.Value,

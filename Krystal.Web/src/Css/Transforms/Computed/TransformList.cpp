@@ -100,9 +100,9 @@ namespace krys::web::css
     return from.ContainsNonInvertibleMatrix(boxSize) || to.ContainsNonInvertibleMatrix(boxSize);
   }
 
-  bool Blending<computed::TransformList>::CanBlend(const computed::TransformList &from,
-                                                   const computed::TransformList &to,
-                                                   const BlendingContext &context) noexcept
+  bool traits::Blend<computed::TransformList>::CanBlend(const computed::TransformList &from,
+                                                        const computed::TransformList &to,
+                                                        const BlendingContext &context) noexcept
   {
     if (context.CompositeOperation == CompositeOperation::Replace)
     {
@@ -111,9 +111,10 @@ namespace krys::web::css
     return true;
   }
 
-  computed::TransformList Blending<computed::TransformList>::Blend(const computed::TransformList &from,
-                                                                   const computed::TransformList &to,
-                                                                   const css::lerp::Context &context) noexcept
+  computed::TransformList
+    traits::Blend<computed::TransformList>::operator()(const computed::TransformList &from,
+                                                       const computed::TransformList &to,
+                                                       const css::lerp::Context &context) noexcept
   {
     auto *renderBox = context.Client ? DynamicDowncast<RenderBox>(context.Client->Renderer()) : nullptr;
     auto boxSize = renderBox ? renderBox->BorderBoxRect().Size() : LayoutSize();
@@ -130,7 +131,7 @@ namespace krys::web::css
     return BlendTransformLists(from, to, context, boxSize, prefixLengthFromContext);
   }
 
-  computed::TransformList Blending<computed::TransformList>::BlendTransformLists(
+  computed::TransformList traits::Blend<computed::TransformList>::BlendTransformLists(
     const computed::TransformList &from, const computed::TransformList &to, const BlendingContext &context,
     LayoutSize boxSize, Maybe<uint32> prefixLengthFromContext) noexcept
   {

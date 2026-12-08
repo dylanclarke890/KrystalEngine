@@ -15,12 +15,12 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
-  void Serialiser<specified::ImageUrl>::operator()(StringBuilder &builder,
-                                                   const specified::ImageUrl &value) noexcept
+  void traits::Serialise<specified::ImageUrl>::operator()(StringBuilder &builder,
+                                                          const specified::ImageUrl &value) noexcept
   {
     if (!value.IsInvalid())
     {
-      Serialise(builder, value.Location);
+      css::Serialise(builder, value.Location);
     }
   }
 }

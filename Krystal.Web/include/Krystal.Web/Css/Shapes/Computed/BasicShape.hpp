@@ -53,26 +53,26 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::BasicShape>
+  struct traits::ToComputed<computed::BasicShape>
   {
     KRYS_NODISCARD computed::BasicShape operator()(const specified::BasicShape &, const style::BuilderState &,
                                                    Maybe<float> zoom = 1.0f) noexcept;
   };
 
   template <>
-  struct Serialiser<computed::BasicShape>
+  struct traits::Serialise<computed::BasicShape>
   {
     void operator()(StringBuilder &, const computed::BasicShape &, const RenderStyle &,
                     computed::PathConversion = computed::PathConversion::None) noexcept;
   };
 
   template <>
-  struct Blending<computed::BasicShape>
+  struct traits::Blend<computed::BasicShape>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::BasicShape &, const computed::BasicShape &) noexcept;
 
-    KRYS_NODISCARD static computed::BasicShape
-      Blend(const computed::BasicShape &, const computed::BasicShape &, const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::BasicShape operator()(const computed::BasicShape &, const computed::BasicShape &,
+                                                   const BlendingContext &) noexcept;
   };
 }
 

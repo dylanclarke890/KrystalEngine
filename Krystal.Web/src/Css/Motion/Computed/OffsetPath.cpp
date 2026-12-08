@@ -43,8 +43,9 @@ namespace krys::web::style
 
 namespace krys::web::css
 {
-  computed::OffsetPath ToComputed<computed::OffsetPath>::operator()(const specified::OffsetPath &offsetPath,
-                                                                    const style::BuilderState &state) noexcept
+  computed::OffsetPath
+    traits::ToComputed<computed::OffsetPath>::operator()(const specified::OffsetPath &offsetPath,
+                                                         const style::BuilderState &state) noexcept
   {
     auto offsetPathOf = [](RefPtr<PathOperation> operation)
     {
@@ -65,29 +66,30 @@ namespace krys::web::css
           [&](const specified::RayFunction &ray) -> computed::OffsetPath
           {
             return offsetPathOf(
-              RayPathOperation::Create(ConvertToComputed<computed::RayFunction>(ray, state), box));
+              RayPathOperation::Create(css::ToComputed<computed::RayFunction>(ray, state), box));
           },
           [&](const specified::Url &url) -> computed::OffsetPath
           { return offsetPathOf(style::ReferencePathOperationFor(state, url)); },
           [&](const specified::BasicShape &shape) -> computed::OffsetPath
           {
             return offsetPathOf(ShapePathOperation::Create(
-              ConvertToComputed<computed::BasicShape>(shape, state, std::nullopt), box));
+              css::ToComputed<computed::BasicShape>(shape, state, std::nullopt), box));
           });
       });
   }
 
-  void Serialiser<computed::OffsetPath>::operator()(StringBuilder &builder, const computed::OffsetPath &value,
-                                                    const RenderStyle &style) noexcept
+  void traits::Serialise<computed::OffsetPath>::operator()(StringBuilder &builder,
+                                                           const computed::OffsetPath &value,
+                                                           const RenderStyle &style) noexcept
   {
     return krys::SwitchOn(
       value, [&](const computed::BasicShapePath &path)
-      { Serialise(builder, path, style, computed::PathConversion::ForceAbsolute); },
-      [&](const auto &path) { Serialise(builder, path, style); });
+      { css::Serialise(builder, path, style, computed::PathConversion::ForceAbsolute); },
+      [&](const auto &path) { css::Serialise(builder, path, style); });
   }
 
-  bool Blending<computed::OffsetPath>::CanBlend(const computed::OffsetPath &a,
-                                                const computed::OffsetPath &b) noexcept
+  bool traits::Blend<computed::OffsetPath>::CanBlend(const computed::OffsetPath &a,
+                                                     const computed::OffsetPath &b) noexcept
   {
     if (a.IsNone() || b.IsNone())
     {
@@ -97,9 +99,8 @@ namespace krys::web::css
     return a._operation->CanBlend(*b._operation);
   }
 
-  computed::OffsetPath Blending<computed::OffsetPath>::Blend(const computed::OffsetPath &a,
-                                                             const computed::OffsetPath &b,
-                                                             const BlendingContext &context) noexcept
+  computed::OffsetPath traits::Blend<computed::OffsetPath>::operator()(
+    const computed::OffsetPath &a, const computed::OffsetPath &b, const BlendingContext &context) noexcept
   {
     krys_debug_assert(CanBlend(a, b));
     return computed::OffsetPath {a._operation->Blend(b._operation.get(), context)};

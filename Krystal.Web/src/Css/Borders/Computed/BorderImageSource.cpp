@@ -34,8 +34,8 @@
 namespace krys::web::css
 {
   computed::BorderImageSource
-    ToComputed<computed::BorderImageSource>::operator()(const specified::ImageOrNone &value,
-                                                        const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::BorderImageSource>::operator()(const specified::ImageOrNone &value,
+                                                                const style::BuilderState &state) noexcept
   {
     const auto *specified = std::get_if<specified::Image>(&value.Value);
     if (!specified)
@@ -52,16 +52,16 @@ namespace krys::web::css
     return computed::ImageWrapper {Ref<StyleImage> {krys::move(image)}};
   }
 
-  bool Blending<computed::BorderImageSource>::CanBlend(const computed::BorderImageSource &a,
-                                                       const computed::BorderImageSource &b) noexcept
+  bool traits::Blend<computed::BorderImageSource>::CanBlend(const computed::BorderImageSource &a,
+                                                            const computed::BorderImageSource &b) noexcept
   {
     return !a.IsNone() && !b.IsNone();
   }
 
   computed::BorderImageSource
-    Blending<computed::BorderImageSource>::Blend(const computed::BorderImageSource &a,
-                                                 const computed::BorderImageSource &b,
-                                                 const css::lerp::Context &context) noexcept
+    traits::Blend<computed::BorderImageSource>::operator()(const computed::BorderImageSource &a,
+                                                           const computed::BorderImageSource &b,
+                                                           const css::lerp::Context &context) noexcept
   {
     krys_debug_assert(CanBlend(a, b));
     return css::Blend(*a.TryImage(), *b.TryImage(), context);

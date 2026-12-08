@@ -1,16 +1,13 @@
 ﻿#include "Krystal.Web/Css/Backgrounds/Specified/BackgroundAttachment.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css
 {
   template struct SpecifiedType<CommaSeparatedList<specified::BackgroundAttachment>>;
-}
 
-namespace krys::web::css::parse_property
-{
   template Maybe<css::specified::BackgroundAttachment>
-    ConsumeSpecified<css::specified::BackgroundAttachment>(TokenRange &, PropertyParserState &) noexcept;
+    Parse<css::specified::BackgroundAttachment>(TokenRange &, PropertyParserState &) noexcept;
 
   template Maybe<CommaSeparatedList<css::specified::BackgroundAttachment>>
-    ConsumeSpecifiedList<css::specified::BackgroundAttachment>(TokenRange &, PropertyParserState &) noexcept;
+    ParseList<css::specified::BackgroundAttachment>(TokenRange &, PropertyParserState &) noexcept;
 }

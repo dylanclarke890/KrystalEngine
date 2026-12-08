@@ -92,19 +92,19 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::TextIndent>
+  struct traits::ToComputed<computed::TextIndent>
   {
     KRYS_NODISCARD computed::TextIndent operator()(const specified::TextIndent &,
                                                    const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Blending<computed::TextIndent>
+  struct traits::Blend<computed::TextIndent>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::TextIndent &, const computed::TextIndent &) noexcept;
 
-    KRYS_NODISCARD static computed::TextIndent
-      Blend(const computed::TextIndent &, const computed::TextIndent &, const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::TextIndent operator()(const computed::TextIndent &, const computed::TextIndent &,
+                                                   const BlendingContext &) noexcept;
   };
 }
 

@@ -35,8 +35,8 @@
 namespace krys::web::css
 {
   computed::FontFeatureSettings
-    ToComputed<computed::FontFeatureSettings>::operator()(const specified::FontFeatureSettings &value,
-                                                          const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::FontFeatureSettings>::operator()(const specified::FontFeatureSettings &value,
+                                                                  const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [](keywords::Normal keyword) -> computed::FontFeatureSettings { return keyword; },
@@ -46,19 +46,18 @@ namespace krys::web::css
         for (const auto &feature : features)
         {
           platformSettings.insert(
-            {feature.Tag.Value, feature.Value ? ConvertToComputed(*feature.Value, state).Value : 1});
+            {feature.Tag.Value, feature.Value ? css::ToComputed(*feature.Value, state).Value : 1});
         }
         return {krys::move(platformSettings)};
       });
   }
 
-  void
-    Serialiser<computed::FontFeatureSettings>::operator()(StringBuilder &builder,
-                                                          const computed::FontFeatureSettings &value) noexcept
+  void traits::Serialise<computed::FontFeatureSettings>::operator()(
+    StringBuilder &builder, const computed::FontFeatureSettings &value) noexcept
   {
     if (value.Platform().empty())
     {
-      Serialise(builder, keywords::Normal {});
+      css::Serialise(builder, keywords::Normal {});
       return;
     }
 
@@ -70,11 +69,11 @@ namespace krys::web::css
         builder.Append(u8", ");
       }
       first = false;
-      Serialise(builder, computed::FontOpentypeTag {setting.Tag()});
+      css::Serialise(builder, computed::FontOpentypeTag {setting.Tag()});
       if (setting.Value() != 1)
       {
         builder.Append(u8' ');
-        Serialise(builder, computed::FontFeatureSettings::Value {setting.Value()});
+        css::Serialise(builder, computed::FontFeatureSettings::Value {setting.Value()});
       }
     }
   }

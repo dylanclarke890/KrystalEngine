@@ -60,7 +60,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct Blending<computed::BlockStepSize>
+  struct traits::Blend<computed::BlockStepSize>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::BlockStepSize &,
                                         const computed::BlockStepSize &) noexcept;
@@ -69,9 +69,9 @@ namespace krys::web::css
       RequiresInterpolationForAccumulativeIteration(const computed::BlockStepSize &,
                                                     const computed::BlockStepSize &) noexcept;
 
-    KRYS_NODISCARD static computed::BlockStepSize Blend(const computed::BlockStepSize &,
-                                                        const computed::BlockStepSize &,
-                                                        const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::BlockStepSize operator()(const computed::BlockStepSize &,
+                                                      const computed::BlockStepSize &,
+                                                      const BlendingContext &) noexcept;
   };
 }
 

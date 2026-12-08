@@ -38,7 +38,7 @@
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -83,7 +83,7 @@ namespace krys::web::css::parse_property
   Maybe<css::specified::Contain> ConsumeContain(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     using css::specified::Contain;
-    if (auto keyword = ConsumeSpecified<keywords::None, keywords::Strict, keywords::Content>(tokens, state))
+    if (auto keyword = Parse<keywords::None, keywords::Strict, keywords::Content>(tokens, state))
     {
       return krys::SwitchOn(*keyword, [](auto keyword) -> Maybe<Contain> { return Contain {keyword}; });
     }

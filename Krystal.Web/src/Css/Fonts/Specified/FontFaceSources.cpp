@@ -26,7 +26,7 @@
 #include "Krystal.Web/Css/Fonts/Specified/FontFaceSources.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Fonts/WebFonts/WebFontData.hpp"
 #include "Krystal.Web/Loader/Cache/CachedFont.hpp"
@@ -106,10 +106,11 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
-  void Serialiser<specified::FontFaceSrcUrl>::operator()(StringBuilder &builder,
-                                                         const specified::FontFaceSrcUrl &value) noexcept
+  void
+    traits::Serialise<specified::FontFaceSrcUrl>::operator()(StringBuilder &builder,
+                                                             const specified::FontFaceSrcUrl &value) noexcept
   {
-    Serialise(builder, value.Location());
+    css::Serialise(builder, value.Location());
 
     if (!value.Format().empty())
     {
@@ -133,7 +134,7 @@ namespace krys::web::css
     }
   }
 
-  bool SubresourceTraversal<specified::FontFaceSrcUrl>::operator()(
+  bool traits::TraverseSubresourcesIn<specified::FontFaceSrcUrl>::operator()(
     const Func<bool(const CachedResource &)> &handler, const specified::FontFaceSrcUrl &value) const noexcept
   {
     const auto *font = value.LoadedFont();

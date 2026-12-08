@@ -1,13 +1,10 @@
 ﻿#include "Krystal.Web/Css/Grid/Specified/ItemTolerance.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css
 {
   template struct SpecifiedType<specified::ItemTolerance>;
-}
 
-namespace krys::web::css::parse_property
-{
   template Maybe<css::specified::ItemTolerance>
-    ConsumeSpecified<css::specified::ItemTolerance>(TokenRange &, PropertyParserState &) noexcept;
+    Parse<css::specified::ItemTolerance>(TokenRange &, PropertyParserState &) noexcept;
 }

@@ -109,14 +109,14 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   template <typename D>
-  struct Serialiser<specified::RelativeColor<D>>
+  struct traits::Serialise<specified::RelativeColor<D>>
   {
     void operator()(StringBuilder &builder, const specified::RelativeColor<D> &value) noexcept
     {
       if constexpr (D::UsesColorFunctionForSerialisation)
       {
         builder.Append(u8"color(from ");
-        Serialise(builder, value.Origin);
+        css::Serialise(builder, value.Origin);
         builder.Append(u8' ');
         builder.Append(CssName(ColourSpaceFor<typename D::ColorType>));
       }
@@ -124,22 +124,22 @@ namespace krys::web::css
       {
         builder.Append(D::SerialisationFunctionName);
         builder.Append(u8"(from ");
-        Serialise(builder, value.Origin);
+        css::Serialise(builder, value.Origin);
       }
 
       const auto &[c1, c2, c3, alpha] = value.Components;
 
       builder.Append(u8' ');
-      Serialise(builder, c1);
+      css::Serialise(builder, c1);
       builder.Append(u8' ');
-      Serialise(builder, c2);
+      css::Serialise(builder, c2);
       builder.Append(u8' ');
-      Serialise(builder, c3);
+      css::Serialise(builder, c3);
 
       if (alpha)
       {
         builder.Append(u8" / ");
-        Serialise(builder, *alpha);
+        css::Serialise(builder, *alpha);
       }
 
       builder.Append(u8')');
@@ -147,16 +147,16 @@ namespace krys::web::css
   };
 
   template <typename D>
-  struct ComputedStyleDependenciesCollector<specified::RelativeColor<D>>
+  struct traits::CollectDependencies<specified::RelativeColor<D>>
   {
     void operator()(ComputedStyleDependencies &dependencies,
                     const specified::RelativeColor<D> &value) noexcept
     {
-      CollectComputedStyleDependencies(dependencies, value.Origin);
-      CollectComputedStyleDependencies(dependencies, std::get<0>(value.Components));
-      CollectComputedStyleDependencies(dependencies, std::get<1>(value.Components));
-      CollectComputedStyleDependencies(dependencies, std::get<2>(value.Components));
-      CollectComputedStyleDependencies(dependencies, std::get<3>(value.Components));
+      css::CollectDependencies(dependencies, value.Origin);
+      css::CollectDependencies(dependencies, std::get<0>(value.Components));
+      css::CollectDependencies(dependencies, std::get<1>(value.Components));
+      css::CollectDependencies(dependencies, std::get<2>(value.Components));
+      css::CollectDependencies(dependencies, std::get<3>(value.Components));
     }
   };
 }

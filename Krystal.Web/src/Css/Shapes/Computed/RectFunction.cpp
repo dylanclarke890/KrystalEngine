@@ -46,7 +46,7 @@ namespace krys::web::css
     {
       return krys::SwitchOn(
         edge, [&](const specified::LengthPercentage<> &value) -> computed::LengthPercentage<>
-        { return ConvertToComputed(value, state); },
+        { return ToComputed(value, state); },
         [&](const keywords::Auto &) -> computed::LengthPercentage<> { return 0_css_percentage; });
     };
 
@@ -55,7 +55,7 @@ namespace krys::web::css
     {
       return krys::SwitchOn(
         edge, [&](const specified::LengthPercentage<> &value) -> computed::LengthPercentage<>
-        { return style::Reflect(ConvertToComputed(value, state)); },
+        { return style::Reflect(ToComputed(value, state)); },
         [&](const keywords::Auto &) -> computed::LengthPercentage<> { return 0_css_percentage; });
     };
 
@@ -66,6 +66,6 @@ namespace krys::web::css
                 convertTrailingEdge(value.Edges.Bottom()),
                 convertLeadingEdge(value.Edges.Left()),
               },
-            .Radii = ConvertToComputed<computed::BorderRadius>(value.Radii, state)};
+            .Radii = ToComputed<computed::BorderRadius>(value.Radii, state)};
   }
 }

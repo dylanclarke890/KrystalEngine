@@ -28,7 +28,7 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 
 namespace krys::web::css::specified
 {
@@ -66,7 +66,7 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   template <>
-  struct Serialiser<specified::ColorScheme>
+  struct traits::Serialise<specified::ColorScheme>
   {
     void operator()(StringBuilder &builder, const specified::ColorScheme &value) noexcept;
   };

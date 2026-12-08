@@ -58,20 +58,21 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
-  void Serialiser<specified::LightDarkColor>::operator()(StringBuilder &builder,
-                                                         const specified::LightDarkColor &value) noexcept
+  void
+    traits::Serialise<specified::LightDarkColor>::operator()(StringBuilder &builder,
+                                                             const specified::LightDarkColor &value) noexcept
   {
     builder.Append(u8"light-dark(");
-    Serialise(builder, value.LightColor);
+    css::Serialise(builder, value.LightColor);
     builder.Append(u8", ");
-    Serialise(builder, value.DarkColor);
+    css::Serialise(builder, value.DarkColor);
     builder.Append(u8')');
   }
 
-  void ComputedStyleDependenciesCollector<specified::LightDarkColor>::operator()(
+  void traits::CollectDependencies<specified::LightDarkColor>::operator()(
     ComputedStyleDependencies &dependencies, const specified::LightDarkColor &value) noexcept
   {
-    CollectComputedStyleDependencies(dependencies, value.LightColor);
-    CollectComputedStyleDependencies(dependencies, value.DarkColor);
+    css::CollectDependencies(dependencies, value.LightColor);
+    css::CollectDependencies(dependencies, value.DarkColor);
   }
 }

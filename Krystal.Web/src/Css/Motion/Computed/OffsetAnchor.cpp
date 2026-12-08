@@ -32,31 +32,30 @@
 namespace krys::web::css
 {
   computed::OffsetAnchor
-    ToComputed<computed::OffsetAnchor>::operator()(const specified::OffsetAnchor &value,
-                                                   const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::OffsetAnchor>::operator()(const specified::OffsetAnchor &value,
+                                                           const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value.Value, [&](const specified::Position &position) -> computed::OffsetAnchor
-      { return computed::OffsetAnchor {ConvertToComputed<computed::Position>(position, state)}; },
+      { return computed::OffsetAnchor {css::ToComputed<computed::Position>(position, state)}; },
       [](const auto &keyword) -> computed::OffsetAnchor { return computed::OffsetAnchor {keyword}; });
   }
 
-  bool Blending<computed::OffsetAnchor>::CanBlend(const computed::OffsetAnchor &a,
-                                                  const computed::OffsetAnchor &b) noexcept
+  bool traits::Blend<computed::OffsetAnchor>::CanBlend(const computed::OffsetAnchor &a,
+                                                       const computed::OffsetAnchor &b) noexcept
   {
     return a.IsPosition() && b.IsPosition();
   }
 
-  bool Blending<computed::OffsetAnchor>::RequiresInterpolationForAccumulativeIteration(
+  bool traits::Blend<computed::OffsetAnchor>::RequiresInterpolationForAccumulativeIteration(
     const computed::OffsetAnchor &a, const computed::OffsetAnchor &b) noexcept
   {
     krys_debug_assert(CanBlend(a, b));
     return css::RequiresInterpolationForAccumulativeIteration(*a.TryPosition(), *b.TryPosition());
   }
 
-  computed::OffsetAnchor Blending<computed::OffsetAnchor>::Blend(const computed::OffsetAnchor &a,
-                                                                 const computed::OffsetAnchor &b,
-                                                                 const BlendingContext &context) noexcept
+  computed::OffsetAnchor traits::Blend<computed::OffsetAnchor>::operator()(
+    const computed::OffsetAnchor &a, const computed::OffsetAnchor &b, const BlendingContext &context) noexcept
   {
     krys_debug_assert(CanBlend(a, b));
     return computed::OffsetAnchor {css::Blend(*a.TryPosition(), *b.TryPosition(), context)};

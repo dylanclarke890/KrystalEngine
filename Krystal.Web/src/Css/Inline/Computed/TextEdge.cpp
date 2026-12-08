@@ -56,13 +56,13 @@ namespace krys::web::css
   }
 
   computed::TextBoxEdge
-    ToComputed<computed::TextBoxEdge>::operator()(const specified::TextBoxEdge &value) noexcept
+    traits::ToComputed<computed::TextBoxEdge>::operator()(const specified::TextBoxEdge &value) noexcept
   {
     return ConvertTextEdge<computed::TextBoxEdge>(value);
   }
 
   computed::LineFitEdge
-    ToComputed<computed::LineFitEdge>::operator()(const specified::LineFitEdge &value) noexcept
+    traits::ToComputed<computed::LineFitEdge>::operator()(const specified::LineFitEdge &value) noexcept
   {
     return ConvertTextEdge<computed::LineFitEdge>(value);
   }

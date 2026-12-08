@@ -109,8 +109,8 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   computed::GridPosition
-    ToComputed<computed::GridPosition>::operator()(const specified::GridLine &value,
-                                                   const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::GridPosition>::operator()(const specified::GridLine &value,
+                                                           const style::BuilderState &state) noexcept
   {
     using computed::GridPosition;
 
@@ -123,12 +123,12 @@ namespace krys::web::css
       [](const CustomIdentifier &name) -> GridPosition { return name; },
       [&](const specified::GridLineNumber &number) -> GridPosition
       {
-        return GridPosition::Explicit {{ConvertToComputed(number.Number, state).Value},
+        return GridPosition::Explicit {{css::ToComputed(number.Number, state).Value},
                                        nameOrNull(number.Name)};
       },
       [&](const specified::GridLineSpan &span) -> GridPosition
       {
-        auto number = span.Number ? ConvertToComputed(*span.Number, state).Value : 1;
+        auto number = span.Number ? css::ToComputed(*span.Number, state).Value : 1;
         return GridPosition::Span {{number > 0 ? number : 1}, nameOrNull(span.Name)};
       });
   }

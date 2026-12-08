@@ -39,8 +39,9 @@
 
 namespace krys::web::css
 {
-  computed::LineHeight ToComputed<computed::LineHeight>::operator()(const specified::LineHeight &value,
-                                                                    const style::BuilderState &state) noexcept
+  computed::LineHeight
+    traits::ToComputed<computed::LineHeight>::operator()(const specified::LineHeight &value,
+                                                         const style::BuilderState &state) noexcept
   {
     auto conversionData = state.CssToLengthConversionData().CopyForLineHeight(state.ZoomWithTextZoomFactor());
     auto fontSize =
@@ -62,11 +63,11 @@ namespace krys::web::css
       [&](const specified::Number<NonNegative> &number) -> computed::LineHeight
       {
         return computed::LineHeight::Percentage {ClampToRange<computed::LineHeight::Percentage::Range, float>(
-          ConvertToComputed(number, conversionData).Value * 100.0)};
+          css::ToComputed(number, conversionData).Value * 100.0)};
       },
       [&](const specified::LengthPercentage<NonNegativeUnzoomed> &length) -> computed::LineHeight
       {
-        auto computed = computed::LineHeight {ConvertToComputed(length, conversionData)};
+        auto computed = computed::LineHeight {css::ToComputed(length, conversionData)};
         return computed.SwitchOn(
           [](keywords::Normal keyword) -> computed::LineHeight { return keyword; },
           [&](const computed::LineHeight::Fixed &value) -> computed::LineHeight
@@ -87,21 +88,20 @@ namespace krys::web::css
       });
   }
 
-  bool Blending<computed::LineHeight>::CanBlend(const computed::LineHeight &a,
-                                                const computed::LineHeight &b) noexcept
+  bool traits::Blend<computed::LineHeight>::CanBlend(const computed::LineHeight &a,
+                                                     const computed::LineHeight &b) noexcept
   {
     return a.HasSameType(b) || (a.IsCalculated() && b.IsSpecified()) || (b.IsCalculated() && a.IsSpecified());
   }
 
-  bool Blending<computed::LineHeight>::RequiresInterpolationForAccumulativeIteration(
+  bool traits::Blend<computed::LineHeight>::RequiresInterpolationForAccumulativeIteration(
     const computed::LineHeight &a, const computed::LineHeight &b) noexcept
   {
     return !a.HasSameType(b) || a.IsCalculated() || b.IsCalculated();
   }
 
-  computed::LineHeight Blending<computed::LineHeight>::Blend(const computed::LineHeight &a,
-                                                             const computed::LineHeight &b,
-                                                             const BlendingContext &context) noexcept
+  computed::LineHeight traits::Blend<computed::LineHeight>::operator()(
+    const computed::LineHeight &a, const computed::LineHeight &b, const BlendingContext &context) noexcept
   {
     return BlendLengthPercentageOrKeyword(a, b, context);
   }

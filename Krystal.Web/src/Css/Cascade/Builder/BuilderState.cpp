@@ -123,7 +123,7 @@ namespace krys::web::style
         }
 
         // An image the document has already requested starts out loaded, so it isn't requested again.
-        auto location = css::ConvertToComputed<css::computed::Url>(imageUrl.Location, *this);
+        auto location = css::ToComputed<css::computed::Url>(imageUrl.Location, *this);
         CachedResourceHandle<CachedImage> cachedImage;
         auto resourceUrl = MemoryCache::RemoveFragmentIdentifierIfNeeded(location.Resolved);
         if (auto *resource = GetDocument().GetCachedResourceLoader().GetCachedResource(resourceUrl))
@@ -137,9 +137,7 @@ namespace krys::web::style
                                         krys::move(cachedImage));
       },
       [&](const css::specified::Gradient &gradient) -> RefPtr<StyleImage>
-      {
-        return StyleGradientImage::Create(css::ConvertToComputed<css::computed::Gradient>(gradient, *this));
-      },
+      { return StyleGradientImage::Create(css::ToComputed<css::computed::Gradient>(gradient, *this)); },
       [&](const css::Indirect<css::specified::ImageSetFunction> &imageSet) -> RefPtr<StyleImage>
       {
         const auto &options = (*imageSet)->Options.Value;
@@ -152,9 +150,9 @@ namespace krys::web::style
           {
             type = option.Type->Parameters;
           }
-          images.push_back(ImageWithScale {
-            CreateStyleImage(option.Source),
-            static_cast<float>(css::ConvertToComputed(option.Density, *this).Value), krys::move(type)});
+          images.push_back(ImageWithScale {CreateStyleImage(option.Source),
+                                           static_cast<float>(css::ToComputed(option.Density, *this).Value),
+                                           krys::move(type)});
         }
 
         // The images are kept in authored order for serialisation, with their indices sorted from the lowest
@@ -180,7 +178,7 @@ namespace krys::web::style
           {
             return null;
           }
-          return css::ConvertToComputed(*image.Weight, *this).Value / 100.0;
+          return css::ToComputed(*image.Weight, *this).Value / 100.0;
         };
 
         if (images.size() == 1uz)
@@ -216,9 +214,8 @@ namespace krys::web::style
       },
       [&](const css::Indirect<css::specified::FilterImageFunction> &filter) -> RefPtr<StyleImage>
       {
-        return StyleFilterImage::Create(
-          CreateStyleImage((*filter)->Source),
-          css::ConvertToComputed<css::computed::Filter>((*filter)->Effects, *this));
+        return StyleFilterImage::Create(CreateStyleImage((*filter)->Source),
+                                        css::ToComputed<css::computed::Filter>((*filter)->Effects, *this));
       });
   }
 

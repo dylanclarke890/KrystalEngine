@@ -1,25 +1,19 @@
 ﻿#include "Krystal.Web/Css/Animations/Specified/SingleAnimationTiming.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css
 {
   template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationDuration>>;
   template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationIterationCount>>;
-}
 
-namespace krys::web::css::parse_property
-{
   template Maybe<css::specified::SingleAnimationDuration>
-    ConsumeSpecified<css::specified::SingleAnimationDuration>(TokenRange &, PropertyParserState &) noexcept;
+    Parse<css::specified::SingleAnimationDuration>(TokenRange &, PropertyParserState &) noexcept;
 
   template Maybe<css::specified::SingleAnimationIterationCount>
-    ConsumeSpecified<css::specified::SingleAnimationIterationCount>(TokenRange &,
-                                                                    PropertyParserState &) noexcept;
+    Parse<css::specified::SingleAnimationIterationCount>(TokenRange &, PropertyParserState &) noexcept;
   template Maybe<CommaSeparatedList<css::specified::SingleAnimationDuration>>
-    ConsumeSpecifiedList<css::specified::SingleAnimationDuration>(TokenRange &,
-                                                                  PropertyParserState &) noexcept;
+    ParseList<css::specified::SingleAnimationDuration>(TokenRange &, PropertyParserState &) noexcept;
 
   template Maybe<CommaSeparatedList<css::specified::SingleAnimationIterationCount>>
-    ConsumeSpecifiedList<css::specified::SingleAnimationIterationCount>(TokenRange &,
-                                                                        PropertyParserState &) noexcept;
+    ParseList<css::specified::SingleAnimationIterationCount>(TokenRange &, PropertyParserState &) noexcept;
 }

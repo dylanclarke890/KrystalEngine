@@ -32,22 +32,24 @@
 
 namespace krys::web::css
 {
-  computed::ZIndex ToComputed<computed::ZIndex>::operator()(const specified::ZIndex &value,
-                                                            const style::BuilderState &state) noexcept
+  computed::ZIndex traits::ToComputed<computed::ZIndex>::operator()(const specified::ZIndex &value,
+                                                                    const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [](keywords::Auto keyword) -> computed::ZIndex { return keyword; },
       [&](const auto &integer) -> computed::ZIndex
-      { return ConvertToComputed(specified::Integer<> {integer}, state); });
+      { return css::ToComputed(specified::Integer<> {integer}, state); });
   }
 
-  bool Blending<computed::ZIndex>::CanBlend(const computed::ZIndex &a, const computed::ZIndex &b) noexcept
+  bool traits::Blend<computed::ZIndex>::CanBlend(const computed::ZIndex &a,
+                                                 const computed::ZIndex &b) noexcept
   {
     return !a.IsAuto() && !b.IsAuto();
   }
 
-  computed::ZIndex Blending<computed::ZIndex>::Blend(const computed::ZIndex &a, const computed::ZIndex &b,
-                                                     const BlendingContext &context) noexcept
+  computed::ZIndex traits::Blend<computed::ZIndex>::operator()(const computed::ZIndex &a,
+                                                               const computed::ZIndex &b,
+                                                               const BlendingContext &context) noexcept
   {
     krys_debug_assert(!a.IsAuto());
     krys_debug_assert(!b.IsAuto());

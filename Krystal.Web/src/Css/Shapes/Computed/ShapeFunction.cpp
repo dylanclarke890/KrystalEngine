@@ -641,8 +641,9 @@ namespace krys::web::style
 namespace krys::web::css
 {
   // MARK: - RelativeControlPoint (blending)
-  bool Blending<computed::RelativeControlPoint>::CanBlend(const computed::RelativeControlPoint &a,
-                                                          const computed::RelativeControlPoint &b) noexcept
+  bool
+    traits::Blend<computed::RelativeControlPoint>::CanBlend(const computed::RelativeControlPoint &a,
+                                                            const computed::RelativeControlPoint &b) noexcept
   {
     return css::CanBlend(a.Offset, b.Offset)
            && a.Anchor.value_or(computed::RelativeControlPoint::DefaultAnchor)
@@ -650,17 +651,18 @@ namespace krys::web::css
   }
 
   computed::RelativeControlPoint
-    Blending<computed::RelativeControlPoint>::Blend(const computed::RelativeControlPoint &a,
-                                                    const computed::RelativeControlPoint &b,
-                                                    const BlendingContext &context) noexcept
+    traits::Blend<computed::RelativeControlPoint>::operator()(const computed::RelativeControlPoint &a,
+                                                              const computed::RelativeControlPoint &b,
+                                                              const BlendingContext &context) noexcept
   {
     return {.Offset = css::Blend(a.Offset, b.Offset, context),
             .Anchor = a.Anchor.has_value() && b.Anchor.has_value() ? a.Anchor : null};
   }
 
   // MARK: - AbsoluteControlPoint (blending)
-  bool Blending<computed::AbsoluteControlPoint>::CanBlend(const computed::AbsoluteControlPoint &a,
-                                                          const computed::AbsoluteControlPoint &b) noexcept
+  bool
+    traits::Blend<computed::AbsoluteControlPoint>::CanBlend(const computed::AbsoluteControlPoint &a,
+                                                            const computed::AbsoluteControlPoint &b) noexcept
   {
     return css::CanBlend(a.Offset, b.Offset)
            && a.Anchor.value_or(computed::AbsoluteControlPoint::DefaultAnchor)
@@ -668,24 +670,23 @@ namespace krys::web::css
   }
 
   computed::AbsoluteControlPoint
-    Blending<computed::AbsoluteControlPoint>::Blend(const computed::AbsoluteControlPoint &a,
-                                                    const computed::AbsoluteControlPoint &b,
-                                                    const BlendingContext &context) noexcept
+    traits::Blend<computed::AbsoluteControlPoint>::operator()(const computed::AbsoluteControlPoint &a,
+                                                              const computed::AbsoluteControlPoint &b,
+                                                              const BlendingContext &context) noexcept
   {
     return {.Offset = css::Blend(a.Offset, b.Offset, context),
             .Anchor = a.Anchor.has_value() && b.Anchor.has_value() ? a.Anchor : null};
   }
 
   // MARK: - ArcCommand (blending)
-  bool Blending<computed::ArcCommand>::CanBlend(const computed::ArcCommand &a,
-                                                const computed::ArcCommand &b) noexcept
+  bool traits::Blend<computed::ArcCommand>::CanBlend(const computed::ArcCommand &a,
+                                                     const computed::ArcCommand &b) noexcept
   {
     return css::CanBlend(a.ToBy, b.ToBy);
   }
 
-  computed::ArcCommand Blending<computed::ArcCommand>::Blend(const computed::ArcCommand &a,
-                                                             const computed::ArcCommand &b,
-                                                             const BlendingContext &context) noexcept
+  computed::ArcCommand traits::Blend<computed::ArcCommand>::operator()(
+    const computed::ArcCommand &a, const computed::ArcCommand &b, const BlendingContext &context) noexcept
   {
     return {
       .ToBy = css::Blend(a.ToBy, b.ToBy, context),
@@ -699,13 +700,14 @@ namespace krys::web::css
   }
 
   // MARK: - Shape (blending)
-  bool Blending<computed::Shape>::CanBlend(const computed::Shape &a, const computed::Shape &b) noexcept
+  bool traits::Blend<computed::Shape>::CanBlend(const computed::Shape &a, const computed::Shape &b) noexcept
   {
     return style::ComputeWindRule(a) == style::ComputeWindRule(b) && css::CanBlend(a.Commands, b.Commands);
   }
 
-  computed::Shape Blending<computed::Shape>::Blend(const computed::Shape &a, const computed::Shape &b,
-                                                   const BlendingContext &context) noexcept
+  computed::Shape traits::Blend<computed::Shape>::operator()(const computed::Shape &a,
+                                                             const computed::Shape &b,
+                                                             const BlendingContext &context) noexcept
   {
     return {.FillRule = a.FillRule,
             .StartingPoint = css::Blend(a.StartingPoint, b.StartingPoint, context),

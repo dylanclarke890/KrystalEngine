@@ -40,9 +40,9 @@
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Url.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -71,7 +71,7 @@ namespace krys::web::css::parse_property
       {
         return css::specified::ClipEdge {keywords::Auto {}};
       }
-      if (auto length = ConsumeSpecified<css::specified::Length<>>(args, state))
+      if (auto length = Parse<css::specified::Length<>>(args, state))
       {
         return css::specified::ClipEdge {krys::move(*length)};
       }

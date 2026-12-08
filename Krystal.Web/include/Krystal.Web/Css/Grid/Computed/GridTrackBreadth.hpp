@@ -191,11 +191,11 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct Blending<computed::GridTrackBreadth>
+  struct traits::Blend<computed::GridTrackBreadth>
   {
-    KRYS_NODISCARD static computed::GridTrackBreadth Blend(const computed::GridTrackBreadth &,
-                                                           const computed::GridTrackBreadth &,
-                                                           const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::GridTrackBreadth operator()(const computed::GridTrackBreadth &,
+                                                         const computed::GridTrackBreadth &,
+                                                         const BlendingContext &) noexcept;
   };
 }
 

@@ -61,13 +61,13 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   template <>
-  struct Serialiser<specified::CustomProperty>
+  struct traits::Serialise<specified::CustomProperty>
   {
     void operator()(StringBuilder &builder, const specified::CustomProperty &value) noexcept;
   };
 
   template <>
-  struct ComputedStyleDependenciesCollector<specified::CustomProperty>
+  struct traits::CollectDependencies<specified::CustomProperty>
   {
     void operator()(ComputedStyleDependencies &, const specified::CustomProperty &) noexcept
     {

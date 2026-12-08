@@ -30,8 +30,8 @@
 namespace krys::web::css
 {
   css::computed::NameScope
-    ToComputed<css::computed::NameScope>::operator()(const specified::NameScope &value,
-                                                     const style::BuilderState &state) noexcept
+    traits::ToComputed<css::computed::NameScope>::operator()(const specified::NameScope &value,
+                                                             const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value.Value, [](keywords::None) -> css::computed::NameScope { return keywords::None {}; },

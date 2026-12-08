@@ -472,43 +472,43 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct Blending<computed::RelativeControlPoint>
+  struct traits::Blend<computed::RelativeControlPoint>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::RelativeControlPoint &,
                                         const computed::RelativeControlPoint &) noexcept;
 
-    KRYS_NODISCARD static computed::RelativeControlPoint Blend(const computed::RelativeControlPoint &,
-                                                               const computed::RelativeControlPoint &,
-                                                               const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::RelativeControlPoint operator()(const computed::RelativeControlPoint &,
+                                                             const computed::RelativeControlPoint &,
+                                                             const BlendingContext &) noexcept;
   };
 
   template <>
-  struct Blending<computed::AbsoluteControlPoint>
+  struct traits::Blend<computed::AbsoluteControlPoint>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::AbsoluteControlPoint &,
                                         const computed::AbsoluteControlPoint &) noexcept;
 
-    KRYS_NODISCARD static computed::AbsoluteControlPoint Blend(const computed::AbsoluteControlPoint &,
-                                                               const computed::AbsoluteControlPoint &,
-                                                               const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::AbsoluteControlPoint operator()(const computed::AbsoluteControlPoint &,
+                                                             const computed::AbsoluteControlPoint &,
+                                                             const BlendingContext &) noexcept;
   };
 
   template <>
-  struct Blending<computed::ArcCommand>
+  struct traits::Blend<computed::ArcCommand>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::ArcCommand &, const computed::ArcCommand &) noexcept;
 
-    KRYS_NODISCARD static computed::ArcCommand
-      Blend(const computed::ArcCommand &, const computed::ArcCommand &, const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::ArcCommand operator()(const computed::ArcCommand &, const computed::ArcCommand &,
+                                                   const BlendingContext &) noexcept;
   };
 
   template <>
-  struct Blending<computed::Shape>
+  struct traits::Blend<computed::Shape>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::Shape &, const computed::Shape &) noexcept;
 
-    KRYS_NODISCARD static computed::Shape Blend(const computed::Shape &, const computed::Shape &,
-                                                const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::Shape operator()(const computed::Shape &, const computed::Shape &,
+                                              const BlendingContext &) noexcept;
   };
 }
 

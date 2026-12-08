@@ -30,8 +30,9 @@
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Values/Specified/Concepts.hpp"
+#include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 
 namespace krys::web::style
 {
@@ -95,7 +96,7 @@ namespace krys::web::css::specified
 
     void SerialisationForCss(StringBuilder &) const noexcept;
 
-    void CollectComputedStyleDependencies(ComputedStyleDependencies &) const noexcept;
+    void CollectDependencies(ComputedStyleDependencies &) const noexcept;
 
     KRYS_NODISCARD UnevaluatedCalcBase SimplifyBase(const ToLengthConversionData &,
                                                     const SymbolTable &) const noexcept;
@@ -254,7 +255,7 @@ namespace krys::web::css
   // MARK: - Serialisation
 
   template <css::specified::Calc T>
-  struct Serialiser<T>
+  struct traits::Serialise<T>
   {
     void operator()(StringBuilder &builder, const T &value) noexcept
     {
@@ -268,11 +269,11 @@ namespace krys::web::css
   // MARK: - Computed Style Dependencies
 
   template <css::specified::Calc T>
-  struct ComputedStyleDependenciesCollector<T>
+  struct traits::CollectDependencies<T>
   {
     void operator()(ComputedStyleDependencies &dependencies, const T &value) noexcept
     {
-      value.CollectComputedStyleDependencies(dependencies);
+      value.CollectDependencies(dependencies);
     }
   };
 }

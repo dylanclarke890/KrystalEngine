@@ -27,8 +27,8 @@
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 #include <tuple>
 
 namespace krys::web::css::parse_property
@@ -213,7 +213,7 @@ namespace krys::web::css::parse_property
       SmallList<Component, 4uz> components;
       while (components.size() < maximum)
       {
-        auto component = ConsumeSpecified<Component>(rangeCopy, state);
+        auto component = Parse<Component>(rangeCopy, state);
         if (!component)
         {
           break;
@@ -247,14 +247,14 @@ namespace krys::web::css::parse_property
     template <typename T, typename TTwoComponent, typename TFourComponent>
     KRYS_NODISCARD Maybe<T> ConsumeAxis(TokenRange &tokens, PropertyParserState &state) noexcept
     {
-      auto position = ConsumeSpecified<decltype(TTwoComponent::Offset)>(tokens, state);
+      auto position = Parse<decltype(TTwoComponent::Offset)>(tokens, state);
       if (!position)
       {
         return null;
       }
       if (auto edge = ComponentAs<std::tuple_element_t<0, decltype(TFourComponent::Offset)>>(*position))
       {
-        if (auto offset = ConsumeSpecified<LengthPercentage<>>(tokens, state))
+        if (auto offset = Parse<LengthPercentage<>>(tokens, state))
         {
           return T {TFourComponent {{*edge, krys::move(*offset)}}};
         }
@@ -295,14 +295,14 @@ namespace krys::web::css::parse_property
   Maybe<css::specified::TwoComponentPositionHorizontal>
     ConsumeTwoComponentPositionHorizontal(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    auto offset = ConsumeSpecified<decltype(TwoComponentPositionHorizontal::Offset)>(tokens, state);
+    auto offset = Parse<decltype(TwoComponentPositionHorizontal::Offset)>(tokens, state);
     return offset ? Maybe<TwoComponentPositionHorizontal> {{krys::move(*offset)}} : null;
   }
 
   Maybe<css::specified::TwoComponentPositionVertical>
     ConsumeTwoComponentPositionVertical(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    auto offset = ConsumeSpecified<decltype(TwoComponentPositionVertical::Offset)>(tokens, state);
+    auto offset = Parse<decltype(TwoComponentPositionVertical::Offset)>(tokens, state);
     return offset ? Maybe<TwoComponentPositionVertical> {{krys::move(*offset)}} : null;
   }
 }

@@ -57,8 +57,8 @@ namespace krys::web::style
 
 namespace krys::web::css
 {
-  computed::Scale ToComputed<computed::Scale>::operator()(const specified::Scale &value,
-                                                          const style::BuilderState &state) noexcept
+  computed::Scale traits::ToComputed<computed::Scale>::operator()(const specified::Scale &value,
+                                                                  const style::BuilderState &state) noexcept
   {
     using computed::Scale;
     using specified::ScaleFactor;
@@ -66,8 +66,8 @@ namespace krys::web::css
     {
       using Factor = computed::NumberOrPercentageResolvedToNumber<>;
       return computed::TransformFunction(
-        computed::ScaleFunction {ConvertToComputed(x, state), ConvertToComputed(y, state),
-                                 z ? ConvertToComputed(*z, state) : Factor {1_css_number}},
+        computed::ScaleFunction {css::ToComputed(x, state), css::ToComputed(y, state),
+                                 z ? css::ToComputed(*z, state) : Factor {1_css_number}},
         computed::TransformFunctionType::Scale);
     };
     return krys::SwitchOn(
@@ -79,8 +79,9 @@ namespace krys::web::css
       { return scaling(get<0>(factors), get<1>(factors), &get<2>(factors)); });
   }
 
-  computed::Scale Blending<computed::Scale>::Blend(const computed::Scale &from, const computed::Scale &to,
-                                                   const BlendingContext &context) noexcept
+  computed::Scale traits::Blend<computed::Scale>::operator()(const computed::Scale &from,
+                                                             const computed::Scale &to,
+                                                             const BlendingContext &context) noexcept
   {
     if (!from._value && !to._value)
     {
@@ -106,8 +107,8 @@ namespace krys::web::css
                     : computed::TransformFunction(computed::ScaleFunction {scale.X, scale.Y, 1_css_number},
                                                   computed::TransformFunctionType::Scale);
       };
-      return Blend(computed::Scale {normalised(fromFunction)}, computed::Scale {normalised(toFunction)},
-                   context);
+      return css::Blend(computed::Scale {normalised(fromFunction)}, computed::Scale {normalised(toFunction)},
+                        context);
     }
 
     return style::BlendTransformFunctions(&fromFunction, toFunction, context);

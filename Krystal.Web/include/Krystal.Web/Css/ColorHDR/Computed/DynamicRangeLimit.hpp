@@ -144,7 +144,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::DynamicRangeLimit>
+  struct traits::ToComputed<computed::DynamicRangeLimit>
   {
     KRYS_NODISCARD computed::DynamicRangeLimit operator()(const specified::DynamicRangeLimit &,
                                                           const style::BuilderState &) noexcept;
@@ -154,11 +154,11 @@ namespace krys::web::css
   };
 
   template <>
-  struct Blending<computed::DynamicRangeLimit>
+  struct traits::Blend<computed::DynamicRangeLimit>
   {
-    KRYS_NODISCARD static computed::DynamicRangeLimit Blend(const computed::DynamicRangeLimit &from,
-                                                            const computed::DynamicRangeLimit &to,
-                                                            const BlendingContext &context) noexcept;
+    KRYS_NODISCARD computed::DynamicRangeLimit operator()(const computed::DynamicRangeLimit &from,
+                                                          const computed::DynamicRangeLimit &to,
+                                                          const BlendingContext &context) noexcept;
   };
 }
 

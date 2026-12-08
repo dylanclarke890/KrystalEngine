@@ -59,7 +59,7 @@ namespace krys::web::css
   }
 
   template <computed::LengthPercentageOrKeywordDerived T>
-  struct Blending<T>
+  struct traits::Blend<T>
   {
     KRYS_NODISCARD bool CanBlend(const T &a, const T &b) noexcept
     {
@@ -71,7 +71,7 @@ namespace krys::web::css
       return !a.HasSameType(b) || a.IsCalculated() || b.IsCalculated();
     }
 
-    KRYS_NODISCARD T Blend(const T &a, const T &b, const BlendingContext &context) noexcept
+    KRYS_NODISCARD T operator()(const T &a, const T &b, const BlendingContext &context) noexcept
     {
       return BlendLengthPercentageOrKeyword(a, b, context);
     }

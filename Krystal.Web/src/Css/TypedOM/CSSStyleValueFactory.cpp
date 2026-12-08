@@ -358,7 +358,7 @@ namespace krys::web
         value,
         [&]<css::computed::Numeric TNumeric>(const TNumeric &numeric) -> RefPtr<CSSStyleValue>
         {
-          auto number = css::detail::TypedNumber(css::ConvertToSpecified(numeric, style));
+          auto number = css::detail::TypedNumber(css::ToSpecified(numeric, style));
           auto reified = number ? ReifyNumber(*number) : RefPtr<CSSNumericValue> {};
           auto numericValue = reified.HasException() ? nullptr : reified.ReleaseValue();
           return numericValue ? RefPtr<CSSStyleValue> {krys::move(numericValue)}

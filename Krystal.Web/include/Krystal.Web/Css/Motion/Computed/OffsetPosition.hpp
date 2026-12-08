@@ -102,14 +102,14 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::OffsetPosition>
+  struct traits::ToComputed<computed::OffsetPosition>
   {
     KRYS_NODISCARD computed::OffsetPosition operator()(const specified::OffsetPosition &,
                                                        const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Blending<computed::OffsetPosition>
+  struct traits::Blend<computed::OffsetPosition>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::OffsetPosition &,
                                         const computed::OffsetPosition &) noexcept;
@@ -118,9 +118,9 @@ namespace krys::web::css
       RequiresInterpolationForAccumulativeIteration(const computed::OffsetPosition &,
                                                     const computed::OffsetPosition &) noexcept;
 
-    KRYS_NODISCARD computed::OffsetPosition Blend(const computed::OffsetPosition &,
-                                                  const computed::OffsetPosition &,
-                                                  const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::OffsetPosition operator()(const computed::OffsetPosition &,
+                                                       const computed::OffsetPosition &,
+                                                       const BlendingContext &) noexcept;
   };
 }
 

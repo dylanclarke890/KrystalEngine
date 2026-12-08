@@ -139,7 +139,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::TextEmphasisPosition>
+  struct traits::ToComputed<computed::TextEmphasisPosition>
   {
     KRYS_NODISCARD computed::TextEmphasisPosition
       operator()(const specified::TextEmphasisPosition &) noexcept;

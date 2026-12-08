@@ -95,7 +95,7 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct css::Blending<Scale>;
+    friend struct css::traits::Blend<Scale>;
     friend struct style::ToPlatform<Scale>;
 
     Maybe<TransformFunction> _value;
@@ -151,16 +151,16 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::Scale>
+  struct traits::ToComputed<computed::Scale>
   {
     KRYS_NODISCARD computed::Scale operator()(const specified::Scale &, const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Blending<computed::Scale>
+  struct traits::Blend<computed::Scale>
   {
-    KRYS_NODISCARD computed::Scale Blend(const computed::Scale &, const computed::Scale &,
-                                         const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::Scale operator()(const computed::Scale &, const computed::Scale &,
+                                              const BlendingContext &) noexcept;
   };
 }
 

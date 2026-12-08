@@ -91,7 +91,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::WebkitInitialLetter>
+  struct traits::ToComputed<computed::WebkitInitialLetter>
   {
     KRYS_NODISCARD computed::WebkitInitialLetter operator()(const specified::InitialLetter &,
                                                             const style::BuilderState &) noexcept;

@@ -30,27 +30,26 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Syntax/Token.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Values/Parsing/List.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/String.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/AllowedSymbols.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
 namespace krys::web::css
 {
-  /// @brief How `ConsumeSpecified` parses a @p T. `Consume` gives null, and leaves the tokens as they were,
-  /// if the next one doesn't start a @p T.
-  /// @note The numbers' are in NumberConsumer.hpp.
-  template <typename T>
-  struct SpecifiedConsumer;
-
   template <ValueId Id>
-  struct SpecifiedConsumer<KeywordValueConstant<Id>>
+  struct traits::Parse<KeywordValueConstant<Id>>
   {
-    KRYS_NODISCARD static Maybe<KeywordValueConstant<Id>> Consume(TokenRange &tokens, PropertyParserState &,
-                                                                  const NumberParsingOptions &,
-                                                                  const AllowedSymbols &) noexcept
+    KRYS_NODISCARD Maybe<KeywordValueConstant<Id>> operator()(TokenRange &tokens, PropertyParserState &,
+                                                              const NumberParsingOptions &,
+                                                              const AllowedSymbols &) noexcept
     {
       if (tokens.Peek().Type() != TokenType::Ident || tokens.Peek().ValueId() != Id)
       {
@@ -63,11 +62,11 @@ namespace krys::web::css
   };
 
   template <>
-  struct SpecifiedConsumer<CSSOMStringAtom>
+  struct traits::Parse<CSSOMStringAtom>
   {
-    KRYS_NODISCARD static Maybe<CSSOMStringAtom> Consume(TokenRange &tokens, PropertyParserState &,
-                                                         const NumberParsingOptions &,
-                                                         const AllowedSymbols &) noexcept
+    KRYS_NODISCARD Maybe<CSSOMStringAtom> operator()(TokenRange &tokens, PropertyParserState &,
+                                                     const NumberParsingOptions &,
+                                                     const AllowedSymbols &) noexcept
     {
       auto string = parse_property::ConsumeString(tokens);
       return string ? Maybe<CSSOMStringAtom> {CSSOMStringAtom {*string}} : null;
@@ -78,16 +77,16 @@ namespace krys::web::css
   {
     /// @brief The first of @p Ts that the tokens start with, as the variant @p TResult.
     template <typename TResult, typename... Ts>
-    struct FirstOfConsumer
+    struct ParseFirstOf
     {
-      KRYS_NODISCARD static Maybe<TResult> Consume(TokenRange &tokens, PropertyParserState &state,
-                                                   const NumberParsingOptions &options,
-                                                   const AllowedSymbols &symbols) noexcept
+      KRYS_NODISCARD Maybe<TResult> operator()(TokenRange &tokens, PropertyParserState &state,
+                                               const NumberParsingOptions &options,
+                                               const AllowedSymbols &symbols) noexcept
       {
         Maybe<TResult> result;
         auto tryConsume = [&]<typename T>(std::type_identity<T>)
         {
-          if (auto value = SpecifiedConsumer<T>::Consume(tokens, state, options, symbols))
+          if (auto value = traits::Parse<T> {}(tokens, state, options, symbols))
           {
             result = TResult {krys::move(*value)};
           }
@@ -100,13 +99,45 @@ namespace krys::web::css
   }
 
   template <typename... Ts>
-  struct SpecifiedConsumer<Variant<Ts...>> : detail::FirstOfConsumer<Variant<Ts...>, Ts...>
+  struct traits::Parse<Variant<Ts...>> : detail::ParseFirstOf<Variant<Ts...>, Ts...>
   {
   };
 
   template <typename... Ts>
-  struct SpecifiedConsumer<specified::NumericVariant<Ts...>>
-      : detail::FirstOfConsumer<specified::NumericVariant<Ts...>, Ts...>
+  struct traits::Parse<specified::NumericVariant<Ts...>>
+      : detail::ParseFirstOf<specified::NumericVariant<Ts...>, Ts...>
   {
   };
+
+  template <typename T>
+  Maybe<T> Parse(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    return traits::Parse<T> {}(tokens, state, {}, {});
+  }
+
+  /// @brief As above, with @p options for its numbers, and the keywords that a relative colour allows in
+  /// them.
+  template <typename T>
+  KRYS_NODISCARD Maybe<T> Parse(TokenRange &tokens, PropertyParserState &state,
+                                const NumberParsingOptions &options,
+                                const AllowedSymbols &symbols = {}) noexcept
+  {
+    return traits::Parse<T> {}(tokens, state, options, symbols);
+  }
+
+  /// @brief One of several types, tried in order.
+  template <typename T, typename U, typename... Ts>
+  KRYS_NODISCARD Maybe<Variant<T, U, Ts...>> Parse(TokenRange &tokens, PropertyParserState &state,
+                                                   const NumberParsingOptions &options = {},
+                                                   const AllowedSymbols &symbols = {}) noexcept
+  {
+    return traits::Parse<Variant<T, U, Ts...>> {}(tokens, state, options, symbols);
+  }
+
+  template <typename T>
+  Maybe<CommaSeparatedList<T>> ParseList(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    return parse_property::ConsumeCommaSeparatedList(tokens, [&](TokenRange &range)
+                                                     { return Parse<T>(range, state); });
+  }
 }

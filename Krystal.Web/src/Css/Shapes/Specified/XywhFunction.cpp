@@ -28,13 +28,14 @@
 
 namespace krys::web::css
 {
-  void Serialiser<specified::Xywh>::operator()(StringBuilder &builder, const specified::Xywh &value) noexcept
+  void traits::Serialise<specified::Xywh>::operator()(StringBuilder &builder,
+                                                      const specified::Xywh &value) noexcept
   {
     // <xywh()> = xywh( <length-percentage>{2} <length-percentage [0,∞]>{2} [ round <'border-radius'> ]? )
 
-    Serialise(builder, value.Location);
+    css::Serialise(builder, value.Location);
     builder.Append(u8" ");
-    Serialise(builder, value.Size);
+    css::Serialise(builder, value.Size);
     SerialiseRound(builder, value.Radii);
   }
 }

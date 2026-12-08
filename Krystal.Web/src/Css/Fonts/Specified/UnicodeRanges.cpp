@@ -25,12 +25,12 @@
 
 #include "Krystal.Web/Css/Fonts/Specified/UnicodeRanges.hpp"
 #include "Krystal.Core/Strings/HexNumber.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css
 {
-  void Serialiser<specified::UnicodeRange>::operator()(StringBuilder &builder,
-                                                       const specified::UnicodeRange &value) noexcept
+  void traits::Serialise<specified::UnicodeRange>::operator()(StringBuilder &builder,
+                                                              const specified::UnicodeRange &value) noexcept
   {
     builder.Append(u8"U+", Hex(value.From, HexConversionMode::Lowercase));
     if (value.From != value.To)

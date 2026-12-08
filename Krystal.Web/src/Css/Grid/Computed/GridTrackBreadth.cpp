@@ -35,9 +35,9 @@
 namespace krys::web::css
 {
   computed::GridTrackBreadth
-    Blending<computed::GridTrackBreadth>::Blend(const computed::GridTrackBreadth &from,
-                                                const computed::GridTrackBreadth &to,
-                                                const BlendingContext &context) noexcept
+    traits::Blend<computed::GridTrackBreadth>::operator()(const computed::GridTrackBreadth &from,
+                                                          const computed::GridTrackBreadth &to,
+                                                          const BlendingContext &context) noexcept
   {
     if (from.IsFlex() != to.IsFlex())
     {

@@ -47,15 +47,15 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct Blending<computed::TextUnderlineOffset>
+  struct traits::Blend<computed::TextUnderlineOffset>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::TextUnderlineOffset &,
                                         const computed::TextUnderlineOffset &,
                                         const css::lerp::Context &) noexcept;
 
-    KRYS_NODISCARD static computed::TextUnderlineOffset Blend(const computed::TextUnderlineOffset &,
-                                                              const computed::TextUnderlineOffset &,
-                                                              const css::lerp::Context &) noexcept;
+    KRYS_NODISCARD computed::TextUnderlineOffset operator()(const computed::TextUnderlineOffset &,
+                                                            const computed::TextUnderlineOffset &,
+                                                            const css::lerp::Context &) noexcept;
   };
 }
 

@@ -29,20 +29,20 @@
 
 namespace krys::web::css
 {
-  void Serialiser<specified::ColorScheme>::operator()(StringBuilder &builder,
-                                                      const specified::ColorScheme &value) noexcept
+  void traits::Serialise<specified::ColorScheme>::operator()(StringBuilder &builder,
+                                                             const specified::ColorScheme &value) noexcept
   {
     if (value.IsNormal())
     {
-      Serialise(builder, keywords::Normal {});
+      css::Serialise(builder, keywords::Normal {});
       return;
     }
 
-    Serialise(builder, value.Schemes);
+    css::Serialise(builder, value.Schemes);
     if (value.Only)
     {
       builder.Append(u8' ');
-      Serialise(builder, *value.Only);
+      css::Serialise(builder, *value.Only);
     }
   }
 

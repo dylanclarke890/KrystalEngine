@@ -60,7 +60,7 @@ namespace krys::web::css
   namespace
   {
     /// @brief @p value in pixels or as a percentage.
-    // FIXME: This should use `ConvertToComputed`, but that clamps lengths between `MinValueForCssLength` and
+    // FIXME: This should use `ToComputed`, but that clamps lengths between `MinValueForCssLength` and
     // `MaxValueForCssLength`, which breaks translating content off to infinity and back.
     KRYS_NODISCARD computed::TranslateLengthPercentage
       ToTranslateLengthPercentage(const specified::LengthPercentage<> &value,
@@ -78,7 +78,7 @@ namespace krys::web::css
               style::CanonicalizeLength(literal->Value, unit, state.CssToLengthConversionData()))};
           });
       }
-      return Result {ConvertToComputed(value, state)};
+      return Result {ToComputed(value, state)};
     }
 
     KRYS_NODISCARD computed::Length<> ToTranslateLength(const specified::Length<> &value,
@@ -89,20 +89,20 @@ namespace krys::web::css
         return computed::Length<> {static_cast<float>(
           style::CanonicalizeLength(literal->Value, literal->Unit, state.CssToLengthConversionData()))};
       }
-      return ConvertToComputed(value, state);
+      return ToComputed(value, state);
     }
   }
 
   computed::TransformFunction
-    ToComputed<computed::TransformFunction>::operator()(const specified::TransformFunction &value,
-                                                        const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::TransformFunction>::operator()(const specified::TransformFunction &value,
+                                                                const style::BuilderState &state) noexcept
   {
     using Type = computed::TransformFunctionType;
     using Function = computed::TransformFunction;
 
     auto toComputed = [&](const auto &argument)
     {
-      return ConvertToComputed(argument, state);
+      return css::ToComputed(argument, state);
     };
     auto translation = [](computed::TranslateLengthPercentage x, computed::TranslateLengthPercentage y,
                           computed::Length<> z, Type type)
@@ -238,9 +238,9 @@ namespace krys::web::css
     }
   }
 
-  void Serialiser<computed::TransformFunction>::operator()(StringBuilder &builder,
-                                                           const computed::TransformFunction &value,
-                                                           const RenderStyle &style) noexcept
+  void traits::Serialise<computed::TransformFunction>::operator()(StringBuilder &builder,
+                                                                  const computed::TransformFunction &value,
+                                                                  const RenderStyle &style) noexcept
   {
     using Type = computed::TransformFunctionType;
 
@@ -335,7 +335,7 @@ namespace krys::web::css
       {
         TransformationMatrix transform;
         value.Apply(transform, {});
-        Serialise(builder, transform, style);
+        css::Serialise(builder, transform, style);
         return;
       }
     }
@@ -343,9 +343,9 @@ namespace krys::web::css
     krys_unreachable();
   }
 
-  void Serialiser<TransformationMatrix>::operator()(StringBuilder &builder,
-                                                    const TransformationMatrix &transform,
-                                                    const RenderStyle &style) noexcept
+  void traits::Serialise<TransformationMatrix>::operator()(StringBuilder &builder,
+                                                           const TransformationMatrix &transform,
+                                                           const RenderStyle &style) noexcept
   {
     auto append = [&](ValueId name, auto... numbers)
     {
@@ -365,9 +365,9 @@ namespace krys::web::css
   }
 
   computed::TransformFunction
-    Blending<computed::TransformFunction>::Blend(const computed::TransformFunction &from,
-                                                 const computed::TransformFunction &to,
-                                                 const BlendingContext &context) noexcept
+    traits::Blend<computed::TransformFunction>::operator()(const computed::TransformFunction &from,
+                                                           const computed::TransformFunction &to,
+                                                           const BlendingContext &context) noexcept
   {
     return style::BlendTransformFunctions(&from, to, context);
   }

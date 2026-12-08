@@ -88,7 +88,7 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct css::Blending<MaskBorderOutsetValue>;
+    friend struct css::traits::Blend<MaskBorderOutsetValue>;
 
     Variant<Length, Number> _value {Number {0}};
   };
@@ -147,14 +147,14 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::MaskBorderOutset>
+  struct traits::ToComputed<computed::MaskBorderOutset>
   {
     KRYS_NODISCARD computed::MaskBorderOutset operator()(const specified::BorderImageOutset &,
                                                          const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Blending<computed::MaskBorderOutsetValue>
+  struct traits::Blend<computed::MaskBorderOutsetValue>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::MaskBorderOutsetValue &,
                                         const computed::MaskBorderOutsetValue &) noexcept;
@@ -163,13 +163,13 @@ namespace krys::web::css
       RequiresInterpolationForAccumulativeIteration(const computed::MaskBorderOutsetValue &,
                                                     const computed::MaskBorderOutsetValue &) noexcept;
 
-    KRYS_NODISCARD static computed::MaskBorderOutsetValue Blend(const computed::MaskBorderOutsetValue &,
-                                                                const computed::MaskBorderOutsetValue &,
-                                                                const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::MaskBorderOutsetValue operator()(const computed::MaskBorderOutsetValue &,
+                                                              const computed::MaskBorderOutsetValue &,
+                                                              const BlendingContext &) noexcept;
   };
 
   template <>
-  struct Blending<computed::MaskBorderOutset>
+  struct traits::Blend<computed::MaskBorderOutset>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::MaskBorderOutset &,
                                         const computed::MaskBorderOutset &) noexcept;
@@ -178,9 +178,9 @@ namespace krys::web::css
       RequiresInterpolationForAccumulativeIteration(const computed::MaskBorderOutset &,
                                                     const computed::MaskBorderOutset &) noexcept;
 
-    KRYS_NODISCARD static computed::MaskBorderOutset Blend(const computed::MaskBorderOutset &,
-                                                           const computed::MaskBorderOutset &,
-                                                           const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::MaskBorderOutset operator()(const computed::MaskBorderOutset &,
+                                                         const computed::MaskBorderOutset &,
+                                                         const BlendingContext &) noexcept;
   };
 }
 

@@ -38,7 +38,7 @@ namespace krys::web::style
                                                               const RenderStyle &style) noexcept
   {
     return {css::specified::Contrast::Parameter {
-      css::ConvertToSpecified(css::computed::Number<css::NonNegative> {function.Amount}, style)}};
+      css::ToSpecified(css::computed::Number<css::NonNegative> {function.Amount}, style)}};
   }
 
   KRYS_NODISCARD css::computed::FilterValue CreateFilterValue(const css::specified::Contrast &filter,
@@ -47,7 +47,7 @@ namespace krys::web::style
     double value;
     if (auto parameter = filter.Value)
     {
-      value = Evaluate<double>(css::ConvertToComputed(*parameter, state));
+      value = Evaluate<double>(css::ToComputed(*parameter, state));
     }
     else
     {

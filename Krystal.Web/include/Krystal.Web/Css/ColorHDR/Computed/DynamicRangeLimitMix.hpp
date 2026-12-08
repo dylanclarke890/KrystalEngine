@@ -89,7 +89,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::DynamicRangeLimitMixFunction>
+  struct traits::ToComputed<computed::DynamicRangeLimitMixFunction>
   {
     KRYS_NODISCARD computed::DynamicRangeLimitMixFunction
       operator()(const specified::DynamicRangeLimitMixFunction &, const style::BuilderState &) noexcept;
@@ -100,7 +100,7 @@ namespace krys::web::css
 
   /// @brief The keywords with a percentage, and their percentages.
   template <>
-  struct Serialiser<computed::DynamicRangeLimitMixParameters>
+  struct traits::Serialise<computed::DynamicRangeLimitMixParameters>
   {
     void operator()(StringBuilder &, const computed::DynamicRangeLimitMixParameters &) noexcept;
   };

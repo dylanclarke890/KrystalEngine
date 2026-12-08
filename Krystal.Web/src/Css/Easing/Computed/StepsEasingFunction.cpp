@@ -66,14 +66,14 @@ namespace krys::web::style
     return krys::SwitchOn(function->Value,
                           [&](const auto &value) -> TimingFunction
                           {
-                            return StepsTimingFunction {css::ConvertToComputed(value.Steps, state).Value,
+                            return StepsTimingFunction {css::ToComputed(value.Steps, state).Value,
                                                         ToStepPosition(value.Keyword)};
                           });
   }
 
   TimingFunction CreateTimingFunctionDeprecated(const css::specified::StepsEasingFunction &function) noexcept
   {
-    if (!css::CollectComputedStyleDependencies(function).CanResolveDependenciesWithConversionData({}))
+    if (!css::CollectDependencies(function).CanResolveDependenciesWithConversionData({}))
     {
       return StepsTimingFunction {};
     }
@@ -82,7 +82,7 @@ namespace krys::web::style
                           [&](const auto &value) -> TimingFunction
                           {
                             return StepsTimingFunction {
-                              css::ConvertToComputed(value.Steps, css::NoConversionDataRequiredTag {}).Value,
+                              css::ToComputed(value.Steps, css::NoConversionDataRequiredTag {}).Value,
                               ToStepPosition(value.Keyword)};
                           });
   }

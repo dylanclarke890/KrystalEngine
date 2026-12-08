@@ -194,17 +194,17 @@ namespace krys::web::css::specified::calc::tests
   TEST_CASE("Tree(computed style dependencies)", "[CSS][Calc][Tree]")
   {
     ComputedStyleDependencies dependencies;
-    CollectComputedStyleDependencies(CreateTree(Px(1.0), Type::CreateLength()), dependencies);
+    CollectDependencies(CreateTree(Px(1.0), Type::CreateLength()), dependencies);
     CHECK(dependencies.IsComputationallyIndependent());
 
     auto tree = CreateTree(CreateChild(Add(Em(1.0), CreateNumeric(1.0, UnitType::rem)), Type::CreateLength()),
                            Type::CreateLength());
-    CollectComputedStyleDependencies(tree, dependencies);
+    CollectDependencies(tree, dependencies);
     CHECK(dependencies.Properties == List<PropertyId> {PropertyId::FontSize});
     CHECK(dependencies.RootProperties == List<PropertyId> {PropertyId::FontSize});
 
     ComputedStyleDependencies symbolDependencies;
-    CollectComputedStyleDependencies(
+    CollectDependencies(
       CreateTree(Child {Symbol {.Id = ValueId::R, .Unit = UnitType::vw}}, Type::CreateLength()),
       symbolDependencies);
     CHECK(symbolDependencies.ViewportDimensions);
@@ -215,7 +215,7 @@ namespace krys::web::css::specified::calc::tests
                                                      .Fallback = Em(1.0)},
                                          Type::CreateLength()),
                              Type::CreateLength());
-    CollectComputedStyleDependencies(anchor, anchorDependencies);
+    CollectDependencies(anchor, anchorDependencies);
     CHECK(anchorDependencies.Anchors);
     CHECK(anchorDependencies.Properties == List<PropertyId> {PropertyId::FontSize});
   }
@@ -262,7 +262,7 @@ namespace krys::web::css::specified::calc::tests
     CHECK(value->CssText() == u8"calc(2em + 1px)");
 
     ComputedStyleDependencies dependencies;
-    value->CollectComputedStyleDependencies(dependencies);
+    value->CollectDependencies(dependencies);
     CHECK(dependencies.Properties == List<PropertyId> {PropertyId::FontSize});
 
     Type hinted = Type::CreateLength();

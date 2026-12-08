@@ -63,7 +63,7 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   template <>
-  struct Serialiser<specified::RectShape>
+  struct traits::Serialise<specified::RectShape>
   {
     void operator()(StringBuilder &builder, const specified::RectShape &value) noexcept;
   };

@@ -84,7 +84,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::SingleAnimationName>
+  struct traits::ToComputed<computed::SingleAnimationName>
   {
     KRYS_NODISCARD computed::SingleAnimationName operator()(const specified::SingleAnimationName &,
                                                             const style::BuilderState &) noexcept;

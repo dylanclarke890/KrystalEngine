@@ -162,19 +162,17 @@ namespace krys::web::css
   {
     return *style::ComputedSingleAnimationRangeEdge<Edge>(
       value, [&](const specified::LengthPercentage<> &offset) -> Maybe<computed::SingleAnimationRangeLength>
-      { return computed::SingleAnimationRangeLength {ConvertToComputed(offset, state)}; });
+      { return computed::SingleAnimationRangeLength {ToComputed(offset, state)}; });
   }
 
-  computed::SingleAnimationRangeStart
-    ToComputed<computed::SingleAnimationRangeStart>::operator()(const specified::SingleAnimationRange &value,
-                                                                const style::BuilderState &state) noexcept
+  computed::SingleAnimationRangeStart traits::ToComputed<computed::SingleAnimationRangeStart>::operator()(
+    const specified::SingleAnimationRange &value, const style::BuilderState &state) noexcept
   {
     return ConvertSingleAnimationRangeEdge<computed::SingleAnimationRangeStart>(state, value);
   }
 
-  computed::SingleAnimationRangeEnd
-    ToComputed<computed::SingleAnimationRangeEnd>::operator()(const specified::SingleAnimationRange &value,
-                                                              const style::BuilderState &state) noexcept
+  computed::SingleAnimationRangeEnd traits::ToComputed<computed::SingleAnimationRangeEnd>::operator()(
+    const specified::SingleAnimationRange &value, const style::BuilderState &state) noexcept
   {
     return ConvertSingleAnimationRangeEdge<computed::SingleAnimationRangeEnd>(state, value);
   }

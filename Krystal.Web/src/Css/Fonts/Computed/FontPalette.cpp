@@ -33,7 +33,7 @@
 namespace krys::web::css
 {
   computed::FontPalette
-    ToComputed<computed::FontPalette>::operator()(const specified::FontPalette &value) noexcept
+    traits::ToComputed<computed::FontPalette>::operator()(const specified::FontPalette &value) noexcept
   {
     return krys::SwitchOn(value, [](auto alternative) -> computed::FontPalette { return alternative; });
   }

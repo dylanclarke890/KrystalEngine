@@ -86,19 +86,19 @@ namespace krys::web::style
 
 namespace krys::web::css
 {
-  void Serialiser<computed::BasicShapePath>::operator()(StringBuilder &builder,
-                                                        const computed::BasicShapePath &shape,
-                                                        const RenderStyle &style,
-                                                        computed::PathConversion conversion) noexcept
+  void traits::Serialise<computed::BasicShapePath>::operator()(StringBuilder &builder,
+                                                               const computed::BasicShapePath &shape,
+                                                               const RenderStyle &style,
+                                                               computed::PathConversion conversion) noexcept
   {
     if (shape.ReferenceBox() == CSSBoxType::BoxMissing)
     {
-      Serialise(builder, shape.GetShape(), style, conversion);
+      css::Serialise(builder, shape.GetShape(), style, conversion);
       return;
     }
 
-    Serialise(builder, shape.GetShape(), style, conversion);
+    css::Serialise(builder, shape.GetShape(), style, conversion);
     builder.Append(u8' ');
-    Serialise(builder, shape.ReferenceBox(), style);
+    css::Serialise(builder, shape.ReferenceBox(), style);
   }
 }

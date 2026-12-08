@@ -31,9 +31,8 @@
 
 namespace krys::web::css
 {
-  computed::ContainIntrinsicSize
-    ToComputed<computed::ContainIntrinsicSize>::operator()(const specified::ContainIntrinsicSize &value,
-                                                           const style::BuilderState &state) noexcept
+  computed::ContainIntrinsicSize traits::ToComputed<computed::ContainIntrinsicSize>::operator()(
+    const specified::ContainIntrinsicSize &value, const style::BuilderState &state) noexcept
   {
     using Computed = computed::ContainIntrinsicSize;
 
@@ -52,7 +51,7 @@ namespace krys::web::css
       {
         // The length isn't zoomed.
         auto computed = Computed::Length {
-          ConvertToComputed(length, state.CssToLengthConversionData().CopyWithAdjustedZoom(1.0f))};
+          css::ToComputed(length, state.CssToLengthConversionData().CopyWithAdjustedZoom(1.0f))};
         if (specified.Auto)
         {
           return {keywords::Auto {}, computed};
@@ -61,16 +60,17 @@ namespace krys::web::css
       });
   }
 
-  bool Blending<computed::ContainIntrinsicSize>::CanBlend(const computed::ContainIntrinsicSize &a,
-                                                          const computed::ContainIntrinsicSize &b) noexcept
+  bool
+    traits::Blend<computed::ContainIntrinsicSize>::CanBlend(const computed::ContainIntrinsicSize &a,
+                                                            const computed::ContainIntrinsicSize &b) noexcept
   {
     return a._type == b._type && a.HasLength();
   }
 
   computed::ContainIntrinsicSize
-    Blending<computed::ContainIntrinsicSize>::Blend(const computed::ContainIntrinsicSize &a,
-                                                    const computed::ContainIntrinsicSize &b,
-                                                    const BlendingContext &context) noexcept
+    traits::Blend<computed::ContainIntrinsicSize>::operator()(const computed::ContainIntrinsicSize &a,
+                                                              const computed::ContainIntrinsicSize &b,
+                                                              const BlendingContext &context) noexcept
   {
     krys_debug_assert(a._type == b._type);
     krys_debug_assert(a.HasLength());

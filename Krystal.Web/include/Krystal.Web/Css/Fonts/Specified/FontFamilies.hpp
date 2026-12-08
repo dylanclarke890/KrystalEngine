@@ -5,8 +5,8 @@
 #include "Krystal.Web/Css/Values/Generic/Conformance.hpp"
 #include "Krystal.Web/Css/Values/Generic/SeparatedList.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 
 namespace krys::web::css::specified
 {
@@ -37,7 +37,7 @@ KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::F
 namespace krys::web::css
 {
   template <>
-  struct Serialiser<specified::FontFamilyName>
+  struct traits::Serialise<specified::FontFamilyName>
   {
     void operator()(StringBuilder &builder, const specified::FontFamilyName &value) noexcept;
   };

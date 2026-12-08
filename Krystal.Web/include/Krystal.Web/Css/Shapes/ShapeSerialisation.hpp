@@ -27,8 +27,8 @@
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Borders/BorderRadiusSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include <tuple>
 
 /// @file
@@ -88,7 +88,7 @@ namespace krys::web::css
 
   template <TupleLike T>
   requires OneOf<T, specified::Circle, computed::Circle>
-  struct Serialiser<T>
+  struct traits::Serialise<T>
   {
     template <typename... TContext>
     void operator()(StringBuilder &builder, const T &value, const TContext &...context) noexcept
@@ -97,7 +97,7 @@ namespace krys::web::css
       const bool hasRadius = !detail::IsDefaultShapeRadius<typename T::Extent>(value.Radius);
       if (hasRadius)
       {
-        Serialise(builder, value.Radius, context...);
+        css::Serialise(builder, value.Radius, context...);
       }
       detail::SerialiseShapePosition(builder, value.Position, hasRadius, context...);
     }
@@ -105,7 +105,7 @@ namespace krys::web::css
 
   template <TupleLike T>
   requires OneOf<T, specified::Ellipse, computed::Ellipse>
-  struct Serialiser<T>
+  struct traits::Serialise<T>
   {
     template <typename... TContext>
     void operator()(StringBuilder &builder, const T &value, const TContext &...context) noexcept
@@ -115,7 +115,7 @@ namespace krys::web::css
                             || !detail::IsDefaultShapeRadius<typename T::Extent>(get<1>(value.Radii));
       if (hasRadii)
       {
-        Serialise(builder, value.Radii, context...);
+        css::Serialise(builder, value.Radii, context...);
       }
       detail::SerialiseShapePosition(builder, value.Position, hasRadii, context...);
     }
@@ -123,20 +123,20 @@ namespace krys::web::css
 
   template <TupleLike T>
   requires OneOf<T, specified::Inset, computed::Inset>
-  struct Serialiser<T>
+  struct traits::Serialise<T>
   {
     template <typename... TContext>
     void operator()(StringBuilder &builder, const T &value, const TContext &...context) noexcept
     {
       // <inset()> = inset( <length-percentage>{1,4} [ round <'border-radius'> ]? )
-      Serialise(builder, value.Insets, context...);
+      css::Serialise(builder, value.Insets, context...);
       SerialiseRound(builder, value.Radii, context...);
     }
   };
 
   template <TupleLike T>
   requires OneOf<T, specified::Polygon, computed::Polygon>
-  struct Serialiser<T>
+  struct traits::Serialise<T>
   {
     template <typename... TContext>
     void operator()(StringBuilder &builder, const T &value, const TContext &...context) noexcept
@@ -148,16 +148,16 @@ namespace krys::web::css
 
       if (value.FillRule && std::holds_alternative<keywords::Evenodd>(*value.FillRule))
       {
-        Serialise(builder, *value.FillRule);
+        css::Serialise(builder, *value.FillRule);
         builder.Append(u8", ");
       }
-      Serialise(builder, value.Vertices, context...);
+      css::Serialise(builder, value.Vertices, context...);
     }
   };
 
   template <TupleLike T>
   requires OneOf<T, specified::Shape, computed::Shape>
-  struct Serialiser<T>
+  struct traits::Serialise<T>
   {
     template <typename... TContext>
     void operator()(StringBuilder &builder, const T &value, const TContext &...context) noexcept
@@ -165,13 +165,13 @@ namespace krys::web::css
       // shape() = shape( <'fill-rule'>? from <coordinate-pair>, <shape-command>#)
       if (value.FillRule && !std::holds_alternative<keywords::Nonzero>(*value.FillRule))
       {
-        Serialise(builder, *value.FillRule);
+        css::Serialise(builder, *value.FillRule);
         builder.Append(u8" ");
       }
       builder.Append(u8"from ");
-      Serialise(builder, value.StartingPoint, context...);
+      css::Serialise(builder, value.StartingPoint, context...);
       builder.Append(u8", ");
-      Serialise(builder, value.Commands, context...);
+      css::Serialise(builder, value.Commands, context...);
     }
   };
 
@@ -182,14 +182,14 @@ namespace krys::web::css
     T::Name;
     value.ToBy;
   }
-  struct Serialiser<T>
+  struct traits::Serialise<T>
   {
     template <typename... TContext>
     void operator()(StringBuilder &builder, const T &value, const TContext &...context) noexcept
     {
       builder.Append(ToLower(T::Name));
       builder.Append(u8" ");
-      Serialise(builder, value.ToBy, context...);
+      css::Serialise(builder, value.ToBy, context...);
 
       // <arc-command> = arc [to <position>] | [by <coordinate-pair>] of <length-percentage>{1,2}
       //                     [<arc-sweep>? || <arc-size>? || [rotate <angle>]?]
@@ -201,17 +201,17 @@ namespace krys::web::css
         if (!std::holds_alternative<keywords::Ccw>(value.ArcSweep))
         {
           builder.Append(u8" ");
-          Serialise(builder, value.ArcSweep);
+          css::Serialise(builder, value.ArcSweep);
         }
         if (!std::holds_alternative<keywords::Small>(value.ArcSize))
         {
           builder.Append(u8" ");
-          Serialise(builder, value.ArcSize);
+          css::Serialise(builder, value.ArcSize);
         }
         if (value.Rotation != 0_css_deg)
         {
           builder.Append(u8" rotate ");
-          Serialise(builder, value.Rotation, context...);
+          css::Serialise(builder, value.Rotation, context...);
         }
       }
     }
@@ -223,23 +223,23 @@ namespace krys::web::css
     T::Affinity;
     value.Offset;
   }
-  struct Serialiser<T>
+  struct traits::Serialise<T>
   {
     template <typename... TContext>
     void operator()(StringBuilder &builder, const T &value, const TContext &...context) noexcept
     {
-      Serialise(builder, T::Affinity);
+      css::Serialise(builder, T::Affinity);
       builder.Append(u8" ");
-      Serialise(builder, value.Offset, context...);
+      css::Serialise(builder, value.Offset, context...);
 
       if constexpr (requires { value.ControlPoint1; })
       {
         builder.Append(u8" with ");
-        Serialise(builder, value.ControlPoint1, context...);
+        css::Serialise(builder, value.ControlPoint1, context...);
         if (value.ControlPoint2)
         {
           builder.Append(u8" / ");
-          Serialise(builder, *value.ControlPoint2, context...);
+          css::Serialise(builder, *value.ControlPoint2, context...);
         }
       }
       else if constexpr (requires { value.ControlPoint; })
@@ -247,7 +247,7 @@ namespace krys::web::css
         if (value.ControlPoint)
         {
           builder.Append(u8" with ");
-          Serialise(builder, *value.ControlPoint, context...);
+          css::Serialise(builder, *value.ControlPoint, context...);
         }
       }
     }
@@ -257,16 +257,16 @@ namespace krys::web::css
   template <TupleLike T>
   requires OneOf<T, specified::RelativeControlPoint, specified::AbsoluteControlPoint,
                  computed::RelativeControlPoint, computed::AbsoluteControlPoint>
-  struct Serialiser<T>
+  struct traits::Serialise<T>
   {
     template <typename... TContext>
     void operator()(StringBuilder &builder, const T &value, const TContext &...context) noexcept
     {
-      Serialise(builder, value.Offset, context...);
+      css::Serialise(builder, value.Offset, context...);
       if (value.Anchor)
       {
         builder.Append(u8" from ");
-        Serialise(builder, *value.Anchor);
+        css::Serialise(builder, *value.Anchor);
       }
     }
   };

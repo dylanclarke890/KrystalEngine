@@ -37,10 +37,10 @@ namespace krys::web::css
   // MARK: Interpolation of base numeric types
   // https://drafts.csswg.org/css-values/#combining-values
   template <computed::NonCompositeNumeric StyleType>
-  struct Blending<StyleType>
+  struct traits::Blend<StyleType>
   {
-    KRYS_NODISCARD StyleType Blend(const StyleType &from, const StyleType &to,
-                                   const BlendingContext &context) noexcept
+    KRYS_NODISCARD StyleType operator()(const StyleType &from, const StyleType &to,
+                                        const BlendingContext &context) noexcept
     {
       if (!context.Progress && context.IsReplace())
       {
@@ -79,7 +79,7 @@ namespace krys::web::css
   // MARK: Interpolation of mixed numeric types
   // https://drafts.csswg.org/css-values/#combine-mixed
   template <computed::LengthPercentageNumeric T>
-  struct Blending<T>
+  struct traits::Blend<T>
   {
     using Length = typename T::Dimension;
     using Percentage = typename T::Percentage;
@@ -94,7 +94,7 @@ namespace krys::web::css
       return !from.HasSameType(to) || from.IsCalculated();
     }
 
-    KRYS_NODISCARD T Blend(const T &from, const T &to, const BlendingContext &context) noexcept
+    KRYS_NODISCARD T operator()(const T &from, const T &to, const BlendingContext &context) noexcept
     {
       // Interpolation of dimension-percentage value combinations (e.g. <length-percentage>,
       // <frequency-percentage>, <angle-percentage>, <time-percentage> or equivalent notations) is defined as:
@@ -167,7 +167,7 @@ namespace krys::web::css
 
   // `NumberOrPercentageResolvedToNumber<nR, pR, V>` forwards to `Number<nR, V>`.
   template <auto nR, auto pR, typename V>
-  struct Blending<computed::NumberOrPercentageResolvedToNumber<nR, pR, V>>
+  struct traits::Blend<computed::NumberOrPercentageResolvedToNumber<nR, pR, V>>
   {
     using StyleType = computed::NumberOrPercentageResolvedToNumber<nR, pR, V>;
 
@@ -176,8 +176,8 @@ namespace krys::web::css
       return css::CanBlend(a.Value, b.Value);
     }
 
-    KRYS_NODISCARD StyleType Blend(const StyleType &a, const StyleType &b,
-                                   const BlendingContext &context) noexcept
+    KRYS_NODISCARD StyleType operator()(const StyleType &a, const StyleType &b,
+                                        const BlendingContext &context) noexcept
     {
       return css::Blend(a.Value, b.Value, context);
     }

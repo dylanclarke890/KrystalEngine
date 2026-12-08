@@ -42,7 +42,7 @@ namespace krys::web::css::computed
     {
       // https://drafts.csswg.org/css-color-hdr/#computing-dynamic-range-limit
       // This function implements steps 5 and 6 of the algorithm for computing the dynamic
-      // range limit value. The first 4 steps are in `ToComputed<DynamicRangeLimitMixFunction>`.
+      // range limit value. The first 4 steps are in `traits::ToComputed<DynamicRangeLimitMixFunction>`.
 
       if (mix->Standard == 100_css_percentage)
       {
@@ -94,15 +94,14 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   computed::DynamicRangeLimit
-    ToComputed<computed::DynamicRangeLimit>::operator()(const specified::DynamicRangeLimit &limit,
-                                                        const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::DynamicRangeLimit>::operator()(const specified::DynamicRangeLimit &limit,
+                                                                const style::BuilderState &state) noexcept
   {
     return this->operator()(limit, state.CssToLengthConversionData());
   }
 
-  computed::DynamicRangeLimit
-    ToComputed<computed::DynamicRangeLimit>::operator()(const specified::DynamicRangeLimit &limit,
-                                                        const ToLengthConversionData &conversionData) noexcept
+  computed::DynamicRangeLimit traits::ToComputed<computed::DynamicRangeLimit>::operator()(
+    const specified::DynamicRangeLimit &limit, const ToLengthConversionData &conversionData) noexcept
   {
     return krys::SwitchOn(
       limit, [&]<ValueId Id>(const KeywordValueConstant<Id> &keyword) -> computed::DynamicRangeLimit
@@ -110,14 +109,14 @@ namespace krys::web::css
       [&](const specified::DynamicRangeLimitMixFunction &mix) -> computed::DynamicRangeLimit
       {
         return computed::Resolve(
-          ConvertToComputed<computed::DynamicRangeLimitMixFunction>(mix, conversionData));
+          css::ToComputed<computed::DynamicRangeLimitMixFunction>(mix, conversionData));
       });
   }
 
   computed::DynamicRangeLimit
-    Blending<computed::DynamicRangeLimit>::Blend(const computed::DynamicRangeLimit &from,
-                                                 const computed::DynamicRangeLimit &to,
-                                                 const BlendingContext &context) noexcept
+    traits::Blend<computed::DynamicRangeLimit>::operator()(const computed::DynamicRangeLimit &from,
+                                                           const computed::DynamicRangeLimit &to,
+                                                           const BlendingContext &context) noexcept
   {
     // Blending is defined as "by dynamic-range-limit-mix()". This requires computing the equivalent of:
     //

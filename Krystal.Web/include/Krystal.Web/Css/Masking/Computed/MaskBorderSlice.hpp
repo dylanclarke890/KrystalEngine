@@ -83,7 +83,7 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct css::Blending<MaskBorderSliceValue>;
+    friend struct css::traits::Blend<MaskBorderSliceValue>;
 
     Variant<Number, Percentage> _value {Number {0}};
   };
@@ -155,14 +155,14 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::MaskBorderSlice>
+  struct traits::ToComputed<computed::MaskBorderSlice>
   {
     KRYS_NODISCARD computed::MaskBorderSlice operator()(const specified::BorderImageSlice &,
                                                         const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Blending<computed::MaskBorderSliceValue>
+  struct traits::Blend<computed::MaskBorderSliceValue>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::MaskBorderSliceValue &,
                                         const computed::MaskBorderSliceValue &) noexcept;
@@ -171,13 +171,13 @@ namespace krys::web::css
       RequiresInterpolationForAccumulativeIteration(const computed::MaskBorderSliceValue &,
                                                     const computed::MaskBorderSliceValue &) noexcept;
 
-    KRYS_NODISCARD static computed::MaskBorderSliceValue Blend(const computed::MaskBorderSliceValue &,
-                                                               const computed::MaskBorderSliceValue &,
-                                                               const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::MaskBorderSliceValue operator()(const computed::MaskBorderSliceValue &,
+                                                             const computed::MaskBorderSliceValue &,
+                                                             const BlendingContext &) noexcept;
   };
 
   template <>
-  struct Blending<computed::MaskBorderSlice>
+  struct traits::Blend<computed::MaskBorderSlice>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::MaskBorderSlice &,
                                         const computed::MaskBorderSlice &) noexcept;
@@ -186,9 +186,9 @@ namespace krys::web::css
       RequiresInterpolationForAccumulativeIteration(const computed::MaskBorderSlice &,
                                                     const computed::MaskBorderSlice &) noexcept;
 
-    KRYS_NODISCARD static computed::MaskBorderSlice Blend(const computed::MaskBorderSlice &,
-                                                          const computed::MaskBorderSlice &,
-                                                          const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::MaskBorderSlice operator()(const computed::MaskBorderSlice &,
+                                                        const computed::MaskBorderSlice &,
+                                                        const BlendingContext &) noexcept;
   };
 }
 

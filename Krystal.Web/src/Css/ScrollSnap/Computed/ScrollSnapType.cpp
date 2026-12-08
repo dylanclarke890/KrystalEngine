@@ -30,7 +30,7 @@
 namespace krys::web::css
 {
   computed::ScrollSnapType
-    ToComputed<computed::ScrollSnapType>::operator()(const specified::ScrollSnapType &value) noexcept
+    traits::ToComputed<computed::ScrollSnapType>::operator()(const specified::ScrollSnapType &value) noexcept
   {
     using computed::ScrollSnapAxis;
     return krys::SwitchOn(

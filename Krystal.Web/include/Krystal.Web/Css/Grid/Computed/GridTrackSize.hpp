@@ -284,7 +284,7 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct css::Blending<GridTrackSize>;
+    friend struct css::traits::Blend<GridTrackSize>;
 
     enum class Type : uint8
     {
@@ -344,18 +344,18 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::GridTrackSize>
+  struct traits::ToComputed<computed::GridTrackSize>
   {
     KRYS_NODISCARD computed::GridTrackSize operator()(const specified::GridTrackSize &,
                                                       const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Blending<computed::GridTrackSize>
+  struct traits::Blend<computed::GridTrackSize>
   {
-    KRYS_NODISCARD static computed::GridTrackSize Blend(const computed::GridTrackSize &,
-                                                        const computed::GridTrackSize &,
-                                                        const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::GridTrackSize operator()(const computed::GridTrackSize &,
+                                                      const computed::GridTrackSize &,
+                                                      const BlendingContext &) noexcept;
   };
 }
 

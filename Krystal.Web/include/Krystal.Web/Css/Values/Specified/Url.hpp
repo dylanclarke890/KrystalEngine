@@ -27,8 +27,9 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Net/Url.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Values/Specified/UrlModifiers.hpp"
+#include "Krystal.Web/Css/Values/Traits/MayDependOnBaseUrlIn.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 
 namespace krys::web::css
 {
@@ -81,7 +82,7 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   template <>
-  struct Serialiser<css::specified::Url>
+  struct traits::Serialise<css::specified::Url>
   {
     void operator()(StringBuilder &builder, const css::specified::Url &value) noexcept;
   };
@@ -102,7 +103,7 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   template <>
-  struct BaseUrlDependency<specified::Url>
+  struct traits::MayDependOnBaseUrlIn<specified::Url>
   {
     KRYS_NODISCARD bool operator()(const specified::Url &url) const noexcept
     {

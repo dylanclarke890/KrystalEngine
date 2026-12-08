@@ -105,20 +105,20 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::GridTemplateList>
+  struct traits::ToComputed<computed::GridTemplateList>
   {
     KRYS_NODISCARD computed::GridTemplateList operator()(const specified::GridTemplateList &,
                                                          const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Blending<computed::GridTemplateList>
+  struct traits::Blend<computed::GridTemplateList>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::GridTemplateList &,
                                         const computed::GridTemplateList &) noexcept;
 
-    KRYS_NODISCARD computed::GridTemplateList Blend(const computed::GridTemplateList &,
-                                                    const computed::GridTemplateList &,
-                                                    const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::GridTemplateList operator()(const computed::GridTemplateList &,
+                                                         const computed::GridTemplateList &,
+                                                         const BlendingContext &) noexcept;
   };
 }

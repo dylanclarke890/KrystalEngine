@@ -33,24 +33,24 @@ namespace krys::web::style
   TimingFunction CreateTimingFunction(const BuilderState &state,
                                       const css::specified::CubicBezierEasingFunction &function) noexcept
   {
-    return CubicBezierTimingFunction {css::ConvertToComputed(get<0>(get<0>(function->Value)), state).Value,
-                                      css::ConvertToComputed(get<1>(get<0>(function->Value)), state).Value,
-                                      css::ConvertToComputed(get<0>(get<1>(function->Value)), state).Value,
-                                      css::ConvertToComputed(get<1>(get<1>(function->Value)), state).Value};
+    return CubicBezierTimingFunction {css::ToComputed(get<0>(get<0>(function->Value)), state).Value,
+                                      css::ToComputed(get<1>(get<0>(function->Value)), state).Value,
+                                      css::ToComputed(get<0>(get<1>(function->Value)), state).Value,
+                                      css::ToComputed(get<1>(get<1>(function->Value)), state).Value};
   }
 
   TimingFunction
     CreateTimingFunctionDeprecated(const css::specified::CubicBezierEasingFunction &function) noexcept
   {
-    if (!css::CollectComputedStyleDependencies(function).CanResolveDependenciesWithConversionData({}))
+    if (!css::CollectDependencies(function).CanResolveDependenciesWithConversionData({}))
     {
       return CubicBezierTimingFunction::Ease();
     }
 
     return CubicBezierTimingFunction {
-      css::ConvertToComputed(get<0>(get<0>(function->Value)), css::NoConversionDataRequiredTag {}).Value,
-      css::ConvertToComputed(get<1>(get<0>(function->Value)), css::NoConversionDataRequiredTag {}).Value,
-      css::ConvertToComputed(get<0>(get<1>(function->Value)), css::NoConversionDataRequiredTag {}).Value,
-      css::ConvertToComputed(get<1>(get<1>(function->Value)), css::NoConversionDataRequiredTag {}).Value};
+      css::ToComputed(get<0>(get<0>(function->Value)), css::NoConversionDataRequiredTag {}).Value,
+      css::ToComputed(get<1>(get<0>(function->Value)), css::NoConversionDataRequiredTag {}).Value,
+      css::ToComputed(get<0>(get<1>(function->Value)), css::NoConversionDataRequiredTag {}).Value,
+      css::ToComputed(get<1>(get<1>(function->Value)), css::NoConversionDataRequiredTag {}).Value};
   }
 }

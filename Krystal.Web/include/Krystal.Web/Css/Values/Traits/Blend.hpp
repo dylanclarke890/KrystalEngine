@@ -28,8 +28,8 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Web/Css/Values/Internals/Conversions.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include <algorithm>
 #include <ranges>
@@ -51,8 +51,11 @@ namespace krys::web::css::lerp
 
 namespace krys::web::css
 {
-  template <typename T>
-  struct Blending;
+  namespace traits
+  {
+    template <typename T>
+    struct Blend;
+  }
 
   namespace detail
   {
@@ -91,18 +94,18 @@ namespace krys::web::css
     template <typename T, typename... TContext>
     KRYS_NODISCARD bool operator()(const T &from, const T &to, const TContext &...context) const noexcept
     {
-      static_assert(sizeof(Blending<T>), "The header with its blending is missing");
-      if constexpr (requires { Blending<T> {}.Equals(from, to, context...); })
+      static_assert(sizeof(traits::Blend<T>), "The header with its blending is missing");
+      if constexpr (requires { traits::Blend<T> {}.Equals(from, to, context...); })
       {
-        return Blending<T> {}.Equals(from, to, context...);
+        return traits::Blend<T> {}.Equals(from, to, context...);
       }
-      else if constexpr (requires { Blending<T> {}.Equals(from, to); })
+      else if constexpr (requires { traits::Blend<T> {}.Equals(from, to); })
       {
-        return Blending<T> {}.Equals(from, to);
+        return traits::Blend<T> {}.Equals(from, to);
       }
       else
       {
-        static_assert(!requires { &Blending<T>::Equals; }, "Equals needs a context");
+        static_assert(!requires { &traits::Blend<T>::Equals; }, "Equals needs a context");
         return from == to;
       }
     }
@@ -116,18 +119,18 @@ namespace krys::web::css
     template <typename T, typename... TContext>
     KRYS_NODISCARD bool operator()(const T &from, const T &to, const TContext &...context) const noexcept
     {
-      static_assert(sizeof(Blending<T>), "The header with its blending is missing");
-      if constexpr (requires { Blending<T> {}.CanBlend(from, to, context...); })
+      static_assert(sizeof(traits::Blend<T>), "The header with its blending is missing");
+      if constexpr (requires { traits::Blend<T> {}.CanBlend(from, to, context...); })
       {
-        return Blending<T> {}.CanBlend(from, to, context...);
+        return traits::Blend<T> {}.CanBlend(from, to, context...);
       }
-      else if constexpr (requires { Blending<T> {}.CanBlend(from, to); })
+      else if constexpr (requires { traits::Blend<T> {}.CanBlend(from, to); })
       {
-        return Blending<T> {}.CanBlend(from, to);
+        return traits::Blend<T> {}.CanBlend(from, to);
       }
       else
       {
-        static_assert(!requires { &Blending<T>::CanBlend; }, "CanBlend needs a context");
+        static_assert(!requires { &traits::Blend<T>::CanBlend; }, "CanBlend needs a context");
         return true;
       }
     }
@@ -141,21 +144,23 @@ namespace krys::web::css
     template <typename T, typename... TContext>
     KRYS_NODISCARD bool operator()(const T &from, const T &to, const TContext &...context) const noexcept
     {
-      static_assert(sizeof(Blending<T>), "The header with its blending is missing");
+      static_assert(sizeof(traits::Blend<T>), "The header with its blending is missing");
       if constexpr (requires {
-                      Blending<T> {}.RequiresInterpolationForAccumulativeIteration(from, to, context...);
+                      traits::Blend<T> {}.RequiresInterpolationForAccumulativeIteration(from, to, context...);
                     })
       {
-        return Blending<T> {}.RequiresInterpolationForAccumulativeIteration(from, to, context...);
+        return traits::Blend<T> {}.RequiresInterpolationForAccumulativeIteration(from, to, context...);
       }
-      else if constexpr (requires { Blending<T> {}.RequiresInterpolationForAccumulativeIteration(from, to); })
+      else if constexpr (requires {
+                           traits::Blend<T> {}.RequiresInterpolationForAccumulativeIteration(from, to);
+                         })
       {
-        return Blending<T> {}.RequiresInterpolationForAccumulativeIteration(from, to);
+        return traits::Blend<T> {}.RequiresInterpolationForAccumulativeIteration(from, to);
       }
       else
       {
         static_assert(
-          !requires { &Blending<T>::RequiresInterpolationForAccumulativeIteration; },
+          !requires { &traits::Blend<T>::RequiresInterpolationForAccumulativeIteration; },
           "RequiresInterpolationForAccumulativeIteration needs a context");
         return false;
       }
@@ -171,13 +176,13 @@ namespace krys::web::css
     template <typename T, typename TContext>
     KRYS_NODISCARD T operator()(const T &from, const T &to, const TContext &context) const noexcept
     {
-      static_assert(sizeof(Blending<T>), "The header with its blending is missing");
+      static_assert(sizeof(traits::Blend<T>), "The header with its blending is missing");
       // Nothing is between them, so it's whichever is nearer.
       if (context.IsDiscrete)
       {
         return context.Progress < 0.5 ? from : to;
       }
-      return Blending<T> {}.Blend(from, to, context);
+      return traits::Blend<T> {}(from, to, context);
     }
   };
 
@@ -187,19 +192,19 @@ namespace krys::web::css
   /// specialise it:
   ///
   /// template <>
-  /// struct Blending<computed::X>
+  /// struct traits::Blend<computed::X>
   /// {
   ///   static bool Equals(const computed::X &, const computed::X &) noexcept;   // Or operator==.
   ///   static bool CanBlend(const computed::X &, const computed::X &) noexcept; // Or true.
   ///   static bool RequiresInterpolationForAccumulativeIteration(const computed::X &,
   ///                                                             const computed::X &) noexcept; // Or false.
-  ///   static computed::X Blend(const computed::X &, const computed::X &, const BlendingContext &) noexcept;
+  ///   computed::X operator()(const computed::X &, const computed::X &, const BlendingContext &) noexcept;
   /// };
   ///
   /// The first three take the context too if they need it. Types that need the styles the values are from, or
   /// the animation, take a `const css::lerp::Context &`.
   template <typename T>
-  struct Blending
+  struct traits::Blend
   {
     template <typename... TContext>
     KRYS_NODISCARD static bool Equals(const T &from, const T &to, const TContext &...context) noexcept
@@ -303,7 +308,7 @@ namespace krys::web::css
     }
 
     template <typename TContext>
-    KRYS_NODISCARD static T Blend(const T &from, const T &to, const TContext &context) noexcept
+    KRYS_NODISCARD T operator()(const T &from, const T &to, const TContext &context) noexcept
     {
       if constexpr (OptionalLike<T>)
       {
@@ -343,10 +348,10 @@ namespace krys::web::css
   };
 
   template <ValueId C>
-  struct Blending<KeywordValueConstant<C>>
+  struct traits::Blend<KeywordValueConstant<C>>
   {
-    KRYS_NODISCARD static KeywordValueConstant<C> Blend(KeywordValueConstant<C>, KeywordValueConstant<C>,
-                                                        const BlendingContext &) noexcept
+    KRYS_NODISCARD KeywordValueConstant<C> operator()(KeywordValueConstant<C>, KeywordValueConstant<C>,
+                                                      const BlendingContext &) noexcept
     {
       return {};
     }

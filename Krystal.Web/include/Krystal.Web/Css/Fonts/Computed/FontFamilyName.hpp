@@ -45,7 +45,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct Serialiser<computed::FontFamilyName>
+  struct traits::Serialise<computed::FontFamilyName>
   {
     void operator()(StringBuilder &, const computed::FontFamilyName &) noexcept;
   };

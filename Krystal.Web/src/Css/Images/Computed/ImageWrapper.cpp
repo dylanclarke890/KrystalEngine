@@ -36,11 +36,11 @@
 
 namespace krys::web::css
 {
-  void Serialiser<computed::ImageWrapper>::operator()(StringBuilder &builder,
-                                                      const computed::ImageWrapper &value,
-                                                      const RenderStyle &style) noexcept
+  void traits::Serialise<computed::ImageWrapper>::operator()(StringBuilder &builder,
+                                                             const computed::ImageWrapper &value,
+                                                             const RenderStyle &style) noexcept
   {
-    Serialise(builder, value.Value->ToSpecified(style));
+    css::Serialise(builder, value.Value->ToSpecified(style));
   }
 
   namespace
@@ -77,9 +77,10 @@ namespace krys::web::css
     }
   }
 
-  computed::ImageWrapper Blending<computed::ImageWrapper>::Blend(const computed::ImageWrapper &a,
-                                                                 const computed::ImageWrapper &b,
-                                                                 const css::lerp::Context &context) noexcept
+  computed::ImageWrapper
+    traits::Blend<computed::ImageWrapper>::operator()(const computed::ImageWrapper &a,
+                                                      const computed::ImageWrapper &b,
+                                                      const css::lerp::Context &context) noexcept
   {
     if (!context.Progress)
     {

@@ -29,8 +29,8 @@
 
 namespace krys::web::css
 {
-  computed::HangingPunctuation
-    ToComputed<computed::HangingPunctuation>::operator()(const specified::HangingPunctuation &value) noexcept
+  computed::HangingPunctuation traits::ToComputed<computed::HangingPunctuation>::operator()(
+    const specified::HangingPunctuation &value) noexcept
   {
     using computed::HangingPunctuationValue;
     return krys::SwitchOn(

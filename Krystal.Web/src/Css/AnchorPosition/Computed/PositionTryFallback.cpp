@@ -76,8 +76,8 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   computed::PositionTryFallback
-    ToComputed<computed::PositionTryFallback>::operator()(const specified::PositionTryFallback &value,
-                                                          const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::PositionTryFallback>::operator()(const specified::PositionTryFallback &value,
+                                                                  const style::BuilderState &state) noexcept
   {
     using Tactic = computed::PositionTryFallbackTactic;
     return krys::SwitchOn(
@@ -116,7 +116,7 @@ namespace krys::web::css
       });
   }
 
-  void Serialiser<computed::PositionTryFallback::PositionArea>::operator()(
+  void traits::Serialise<computed::PositionTryFallback::PositionArea>::operator()(
     StringBuilder &builder, const computed::PositionTryFallback::PositionArea &value) noexcept
   {
     builder.Append(value.Properties->GetProperty(PropertyId::PositionArea)->CssText());

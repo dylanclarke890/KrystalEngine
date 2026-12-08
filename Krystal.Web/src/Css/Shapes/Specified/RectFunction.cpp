@@ -28,12 +28,12 @@
 
 namespace krys::web::css
 {
-  void Serialiser<specified::RectShape>::operator()(StringBuilder &builder,
-                                                    const specified::RectShape &value) noexcept
+  void traits::Serialise<specified::RectShape>::operator()(StringBuilder &builder,
+                                                           const specified::RectShape &value) noexcept
   {
     // <rect()> = rect( [ <length-percentage> | auto ]{4} [ round <'border-radius'> ]? )
 
-    Serialise(builder, value.Edges);
+    css::Serialise(builder, value.Edges);
     SerialiseRound(builder, value.Radii);
   }
 }

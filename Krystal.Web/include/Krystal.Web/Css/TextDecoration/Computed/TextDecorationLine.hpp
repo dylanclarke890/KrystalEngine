@@ -353,13 +353,13 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::TextDecorationLine>
+  struct traits::ToComputed<computed::TextDecorationLine>
   {
     KRYS_NODISCARD computed::TextDecorationLine operator()(const specified::TextDecorationLine &) noexcept;
   };
 
   template <>
-  struct Serialiser<EnumSet<computed::TextDecorationLine::Flag>>
+  struct traits::Serialise<EnumSet<computed::TextDecorationLine::Flag>>
   {
     void operator()(StringBuilder &, const EnumSet<computed::TextDecorationLine::Flag> &) noexcept;
   };

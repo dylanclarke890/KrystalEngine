@@ -31,7 +31,7 @@
 namespace krys::web::css
 {
   computed::ContentLanguage
-    ToComputed<computed::ContentLanguage>::operator()(const specified::StringOrAuto &value) noexcept
+    traits::ToComputed<computed::ContentLanguage>::operator()(const specified::StringOrAuto &value) noexcept
   {
     return krys::SwitchOn(
       value, [](keywords::Auto keyword) -> computed::ContentLanguage { return keyword; },

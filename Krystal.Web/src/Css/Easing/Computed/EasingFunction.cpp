@@ -208,14 +208,14 @@ namespace krys::web::css
   }
 
   computed::EasingFunction
-    ToComputed<computed::EasingFunction>::operator()(const specified::EasingFunction &value,
-                                                     const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::EasingFunction>::operator()(const specified::EasingFunction &value,
+                                                             const style::BuilderState &state) noexcept
   {
     return CreateEasingFunction(state, value);
   }
 
-  void Serialiser<computed::EasingFunction>::operator()(StringBuilder &builder,
-                                                        const computed::EasingFunction &value) noexcept
+  void traits::Serialise<computed::EasingFunction>::operator()(StringBuilder &builder,
+                                                               const computed::EasingFunction &value) noexcept
   {
     if (value.Keyword)
     {

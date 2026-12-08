@@ -151,7 +151,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::ListStyleType>
+  struct traits::ToComputed<computed::ListStyleType>
   {
     KRYS_NODISCARD computed::ListStyleType operator()(const specified::ListStyleType &) noexcept;
   };

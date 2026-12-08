@@ -48,7 +48,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct Serialiser<computed::ScrollFunctionParameters>
+  struct traits::Serialise<computed::ScrollFunctionParameters>
   {
     void operator()(StringBuilder &, const computed::ScrollFunctionParameters &) noexcept;
   };

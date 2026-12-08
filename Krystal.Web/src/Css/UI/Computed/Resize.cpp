@@ -31,8 +31,8 @@
 
 namespace krys::web::css
 {
-  computed::Resize ToComputed<computed::Resize>::operator()(const specified::ResizeKeyword &value,
-                                                            const style::BuilderState &state) noexcept
+  computed::Resize traits::ToComputed<computed::Resize>::operator()(const specified::ResizeKeyword &value,
+                                                                    const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value.Value,

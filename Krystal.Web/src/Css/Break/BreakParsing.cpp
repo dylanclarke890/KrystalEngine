@@ -29,8 +29,8 @@
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -131,7 +131,7 @@ namespace krys::web::css::parse_property
   Maybe<css::specified::CountOrAuto> ConsumeCount(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     using css::specified::CountOrAuto;
-    auto count = ConsumeSpecified<css::specified::Integer<Positive>>(tokens, state);
+    auto count = Parse<css::specified::Integer<Positive>>(tokens, state);
     if (!count)
     {
       return null;

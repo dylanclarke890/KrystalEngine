@@ -70,7 +70,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::HangingPunctuation>
+  struct traits::ToComputed<computed::HangingPunctuation>
   {
     KRYS_NODISCARD computed::HangingPunctuation operator()(const specified::HangingPunctuation &) noexcept;
   };

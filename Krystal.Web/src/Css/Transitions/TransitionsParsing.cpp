@@ -37,9 +37,9 @@
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Specified.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 #include <algorithm>
 
 namespace krys::web::css::parse_property
@@ -149,12 +149,11 @@ namespace krys::web::css::parse_property
       {
         case PropertyId::TransitionDelay:
         {
-          return CreateItemProperty(property, ConsumeSpecified<css::specified::Time<>>(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::Time<>>(tokens, state));
         }
         case PropertyId::TransitionDuration:
         {
-          return CreateItemProperty(property,
-                                    ConsumeSpecified<css::specified::Time<NonNegative>>(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::Time<NonNegative>>(tokens, state));
         }
         case PropertyId::TransitionProperty:
         {
@@ -166,8 +165,7 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::TransitionBehavior:
         {
-          return CreateItemProperty(property,
-                                    ConsumeSpecified<css::specified::TransitionBehavior>(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::TransitionBehavior>(tokens, state));
         }
         default:
         {

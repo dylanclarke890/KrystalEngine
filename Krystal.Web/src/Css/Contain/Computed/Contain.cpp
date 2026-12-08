@@ -29,7 +29,8 @@
 
 namespace krys::web::css
 {
-  computed::Contain ToComputed<computed::Contain>::operator()(const specified::Contain &value) noexcept
+  computed::Contain
+    traits::ToComputed<computed::Contain>::operator()(const specified::Contain &value) noexcept
   {
     using computed::ContainValue;
     return krys::SwitchOn(

@@ -2,7 +2,7 @@
 #include "Krystal.Web/Css/MathML/Specified/MathDepth.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -10,7 +10,7 @@ namespace krys::web::css::parse_property
   {
     using css::specified::Integer;
     using css::specified::MathDepth;
-    if (auto depth = ConsumeSpecified<keywords::AutoAdd, Integer<>>(tokens, state))
+    if (auto depth = Parse<keywords::AutoAdd, Integer<>>(tokens, state))
     {
       return krys::SwitchOn(*depth, [](const auto &value) { return MathDepth {value}; });
     }
@@ -21,7 +21,7 @@ namespace krys::web::css::parse_property
     }
     auto tokensCopy = tokens;
     auto arguments = ConsumeFunction(tokensCopy);
-    auto addend = ConsumeSpecified<Integer<>>(arguments, state);
+    auto addend = Parse<Integer<>>(arguments, state);
     if (!addend || !arguments.IsAtEnd())
     {
       return null;

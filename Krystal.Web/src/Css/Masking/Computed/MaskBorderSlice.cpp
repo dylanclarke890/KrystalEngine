@@ -34,17 +34,17 @@
 namespace krys::web::css
 {
   computed::MaskBorderSlice
-    ToComputed<computed::MaskBorderSlice>::operator()(const specified::BorderImageSlice &slice,
-                                                      const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::MaskBorderSlice>::operator()(const specified::BorderImageSlice &slice,
+                                                              const style::BuilderState &state) noexcept
   {
     auto convert = [&](const specified::BorderImageSliceValue &edge) -> computed::MaskBorderSliceValue
     {
       return krys::SwitchOn(
         edge,
         [&](const computed::MaskBorderSliceValue::Number::CSS &numeric) -> computed::MaskBorderSliceValue
-        { return ConvertToComputed<computed::MaskBorderSliceValue::Number>(numeric, state); },
+        { return css::ToComputed<computed::MaskBorderSliceValue::Number>(numeric, state); },
         [&](const computed::MaskBorderSliceValue::Percentage::CSS &numeric) -> computed::MaskBorderSliceValue
-        { return ConvertToComputed<computed::MaskBorderSliceValue::Percentage>(numeric, state); });
+        { return css::ToComputed<computed::MaskBorderSliceValue::Percentage>(numeric, state); });
     };
     return computed::MaskBorderSlice {convert(slice.Values.Top()), convert(slice.Values.Right()),
                                       convert(slice.Values.Bottom()), convert(slice.Values.Left()),
@@ -52,22 +52,22 @@ namespace krys::web::css
   }
 
   inline bool
-    Blending<computed::MaskBorderSliceValue>::CanBlend(const computed::MaskBorderSliceValue &a,
-                                                       const computed::MaskBorderSliceValue &b) noexcept
+    traits::Blend<computed::MaskBorderSliceValue>::CanBlend(const computed::MaskBorderSliceValue &a,
+                                                            const computed::MaskBorderSliceValue &b) noexcept
   {
     return a.HasSameType(b);
   }
 
-  inline bool Blending<computed::MaskBorderSliceValue>::RequiresInterpolationForAccumulativeIteration(
+  inline bool traits::Blend<computed::MaskBorderSliceValue>::RequiresInterpolationForAccumulativeIteration(
     const computed::MaskBorderSliceValue &a, const computed::MaskBorderSliceValue &b) noexcept
   {
     return !a.HasSameType(b);
   }
 
   inline computed::MaskBorderSliceValue
-    Blending<computed::MaskBorderSliceValue>::Blend(const computed::MaskBorderSliceValue &a,
-                                                    const computed::MaskBorderSliceValue &b,
-                                                    const BlendingContext &context) noexcept
+    traits::Blend<computed::MaskBorderSliceValue>::operator()(const computed::MaskBorderSliceValue &a,
+                                                              const computed::MaskBorderSliceValue &b,
+                                                              const BlendingContext &context) noexcept
   {
     return std::visit(
       krys::CreateVisitor([&]<typename T>(const T &a, const T &b) -> computed::MaskBorderSliceValue
@@ -77,22 +77,22 @@ namespace krys::web::css
       a._value, b._value);
   }
 
-  bool Blending<computed::MaskBorderSlice>::CanBlend(const computed::MaskBorderSlice &a,
-                                                     const computed::MaskBorderSlice &b) noexcept
+  bool traits::Blend<computed::MaskBorderSlice>::CanBlend(const computed::MaskBorderSlice &a,
+                                                          const computed::MaskBorderSlice &b) noexcept
   {
     return a.Fill == b.Fill && css::CanBlend(a.Values, b.Values);
   }
 
-  bool Blending<computed::MaskBorderSlice>::RequiresInterpolationForAccumulativeIteration(
+  bool traits::Blend<computed::MaskBorderSlice>::RequiresInterpolationForAccumulativeIteration(
     const computed::MaskBorderSlice &a, const computed::MaskBorderSlice &b) noexcept
   {
     return css::RequiresInterpolationForAccumulativeIteration(a.Values, b.Values);
   }
 
   computed::MaskBorderSlice
-    Blending<computed::MaskBorderSlice>::Blend(const computed::MaskBorderSlice &a,
-                                               const computed::MaskBorderSlice &b,
-                                               const BlendingContext &context) noexcept
+    traits::Blend<computed::MaskBorderSlice>::operator()(const computed::MaskBorderSlice &a,
+                                                         const computed::MaskBorderSlice &b,
+                                                         const BlendingContext &context) noexcept
   {
     return computed::MaskBorderSlice {css::Blend(a.Values, b.Values, context), a.Fill};
   }

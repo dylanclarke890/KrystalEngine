@@ -27,8 +27,8 @@
 
 namespace krys::web::css
 {
-  computed::PositionVisibility
-    ToComputed<computed::PositionVisibility>::operator()(const specified::PositionVisibility &value) noexcept
+  computed::PositionVisibility traits::ToComputed<computed::PositionVisibility>::operator()(
+    const specified::PositionVisibility &value) noexcept
   {
     return krys::SwitchOn(
       value.Value, [](keywords::Always keyword) -> computed::PositionVisibility { return keyword; },
@@ -39,7 +39,7 @@ namespace krys::web::css
         {
           if (keyword)
           {
-            result.Value.Add(ConvertToComputed<computed::PositionVisibilityValue>(*keyword));
+            result.Value.Add(css::ToComputed<computed::PositionVisibilityValue>(*keyword));
           }
         };
         krys::apply([&](const auto &...keyword) { (add(keyword), ...); }, keywords);

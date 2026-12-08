@@ -27,8 +27,8 @@
 #include "Krystal.Web/Css/Values/Generic/ListOrDefault.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
-#include "Krystal.Web/Css/Values/Internals/Conversions.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 
 /// @file
 /// @brief The conversions of types derived from `ValueOrKeyword` and the like.
@@ -36,7 +36,7 @@
 namespace krys::web::css
 {
   template <ValueOrKeywordDerived T>
-  struct ToComputed<T>
+  struct traits::ToComputed<T>
   {
     KRYS_NODISCARD T operator()(const typename T::Specified &value, const style::BuilderState &state) noexcept
     {
@@ -46,18 +46,18 @@ namespace krys::web::css
         {
           if constexpr (requires { typename T::Value::CSS; })
           {
-            return ConvertToComputed<typename T::Value>(typename T::Value::CSS {other}, state);
+            return css::ToComputed<typename T::Value>(typename T::Value::CSS {other}, state);
           }
           else
           {
-            return ConvertToComputed<typename T::Value>(other, state);
+            return css::ToComputed<typename T::Value>(other, state);
           }
         });
     }
   };
 
   template <ListOrNoneDerived T>
-  struct ToComputed<T>
+  struct traits::ToComputed<T>
   {
     template <typename TValue>
     KRYS_NODISCARD T operator()(const CommaSeparatedList<TValue> &value, style::BuilderState &state) noexcept
@@ -66,17 +66,17 @@ namespace krys::web::css
       {
         return keywords::None {};
       }
-      return ConvertToComputed<typename T::List>(value, state);
+      return css::ToComputed<typename T::List>(value, state);
     }
   };
 
   template <ListOrDefaultDerived T>
-  struct ToComputed<T>
+  struct traits::ToComputed<T>
   {
     template <typename TValue>
     KRYS_NODISCARD T operator()(const CommaSeparatedList<TValue> &value, style::BuilderState &state) noexcept
     {
-      return ConvertToComputed<typename T::List>(value, state);
+      return css::ToComputed<typename T::List>(value, state);
     }
   };
 }

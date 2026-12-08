@@ -41,9 +41,9 @@
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Url.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -104,7 +104,7 @@ namespace krys::web::css::parse_property
         return false;
       }
 
-      angle = ConsumeSpecified<css::specified::Angle<>>(args, state);
+      angle = Parse<css::specified::Angle<>>(args, state);
       return angle.has_value();
     };
 
@@ -220,7 +220,7 @@ namespace krys::web::css::parse_property
       }
       if (!rotate.Angle)
       {
-        if ((rotate.Angle = ConsumeSpecified<css::specified::Angle<>>(tokens, state)))
+        if ((rotate.Angle = Parse<css::specified::Angle<>>(tokens, state)))
         {
           continue;
         }

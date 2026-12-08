@@ -87,22 +87,22 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::TextDecorationThickness>
+  struct traits::ToComputed<computed::TextDecorationThickness>
   {
     KRYS_NODISCARD computed::TextDecorationThickness operator()(const specified::TextDecorationThickness &,
                                                                 const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Blending<computed::TextDecorationThickness>
+  struct traits::Blend<computed::TextDecorationThickness>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::TextDecorationThickness &,
                                         const computed::TextDecorationThickness &,
                                         const css::lerp::Context &) noexcept;
 
-    KRYS_NODISCARD static computed::TextDecorationThickness Blend(const computed::TextDecorationThickness &,
-                                                                  const computed::TextDecorationThickness &,
-                                                                  const css::lerp::Context &) noexcept;
+    KRYS_NODISCARD computed::TextDecorationThickness operator()(const computed::TextDecorationThickness &,
+                                                                const computed::TextDecorationThickness &,
+                                                                const css::lerp::Context &) noexcept;
   };
 }
 

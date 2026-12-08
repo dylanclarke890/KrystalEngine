@@ -73,7 +73,7 @@ namespace krys::web
       css::specified::FilterImageFunction {css::specified::FilterImage {
         .Source =
           _image ? _image->ToSpecified(style) : css::specified::Image {css::specified::ImageUrl::Invalid()},
-        .Effects = css::ConvertToSpecified<css::specified::Filter>(_filter, style)}}}};
+        .Effects = css::ToSpecified<css::specified::Filter>(_filter, style)}}}};
   }
 
   void StyleFilterImage::Load(CachedResourceLoader &cachedResourceLoader,

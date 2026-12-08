@@ -8,20 +8,20 @@
 #include "Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ratio.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ParseDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
   Maybe<css::specified::PreferredSize> ConsumePreferredSize(TokenRange &tokens,
                                                             PropertyParserState &state) noexcept
   {
-    return ConsumeSpecified<css::specified::PreferredSize>(tokens, state, {.AllowAnchorSize = true});
+    return Parse<css::specified::PreferredSize>(tokens, state, {.AllowAnchorSize = true});
   }
 
   Maybe<css::specified::MaximumSize> ConsumeMaximumSize(TokenRange &tokens,
                                                         PropertyParserState &state) noexcept
   {
-    return ConsumeSpecified<css::specified::MaximumSize>(tokens, state, {.AllowAnchorSize = true});
+    return Parse<css::specified::MaximumSize>(tokens, state, {.AllowAnchorSize = true});
   }
 
   Maybe<css::specified::AspectRatio> ConsumeAspectRatio(TokenRange &tokens,
@@ -57,7 +57,7 @@ namespace krys::web::css::parse_property
     {
       autoKeyword = keywords::Auto {};
     }
-    auto size = ConsumeSpecified<keywords::None, css::specified::Length<NonNegative>>(tokens, state);
+    auto size = Parse<keywords::None, css::specified::Length<NonNegative>>(tokens, state);
     if (!size)
     {
       return null;

@@ -92,7 +92,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::ScrollMarginEdge>
+  struct traits::ToComputed<computed::ScrollMarginEdge>
   {
     KRYS_NODISCARD computed::ScrollMarginEdge operator()(const specified::Length<> &,
                                                          const style::BuilderState &) noexcept;

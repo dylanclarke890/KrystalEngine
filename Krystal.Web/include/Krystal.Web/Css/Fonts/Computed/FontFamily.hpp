@@ -210,7 +210,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::FontFamilies>
+  struct traits::ToComputed<computed::FontFamilies>
   {
     KRYS_NODISCARD computed::FontFamilies operator()(const specified::FontFamilies &) noexcept;
   };

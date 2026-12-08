@@ -87,7 +87,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::ContentLanguage>
+  struct traits::ToComputed<computed::ContentLanguage>
   {
     KRYS_NODISCARD computed::ContentLanguage operator()(const specified::StringOrAuto &) noexcept;
   };

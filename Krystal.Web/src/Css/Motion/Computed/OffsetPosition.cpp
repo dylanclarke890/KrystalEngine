@@ -33,31 +33,32 @@
 namespace krys::web::css
 {
   computed::OffsetPosition
-    ToComputed<computed::OffsetPosition>::operator()(const specified::OffsetPosition &value,
-                                                     const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::OffsetPosition>::operator()(const specified::OffsetPosition &value,
+                                                             const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value.Value, [&](const specified::Position &position) -> computed::OffsetPosition
-      { return computed::OffsetPosition {ConvertToComputed<computed::Position>(position, state)}; },
+      { return computed::OffsetPosition {css::ToComputed<computed::Position>(position, state)}; },
       [](const auto &keyword) -> computed::OffsetPosition { return computed::OffsetPosition {keyword}; });
   }
 
-  bool Blending<computed::OffsetPosition>::CanBlend(const computed::OffsetPosition &a,
-                                                    const computed::OffsetPosition &b) noexcept
+  bool traits::Blend<computed::OffsetPosition>::CanBlend(const computed::OffsetPosition &a,
+                                                         const computed::OffsetPosition &b) noexcept
   {
     return a.IsPosition() && b.IsPosition();
   }
 
-  bool Blending<computed::OffsetPosition>::RequiresInterpolationForAccumulativeIteration(
+  bool traits::Blend<computed::OffsetPosition>::RequiresInterpolationForAccumulativeIteration(
     const computed::OffsetPosition &a, const computed::OffsetPosition &b) noexcept
   {
     krys_debug_assert(CanBlend(a, b));
     return css::RequiresInterpolationForAccumulativeIteration(*a.TryPosition(), *b.TryPosition());
   }
 
-  computed::OffsetPosition Blending<computed::OffsetPosition>::Blend(const computed::OffsetPosition &a,
-                                                                     const computed::OffsetPosition &b,
-                                                                     const BlendingContext &context) noexcept
+  computed::OffsetPosition
+    traits::Blend<computed::OffsetPosition>::operator()(const computed::OffsetPosition &a,
+                                                        const computed::OffsetPosition &b,
+                                                        const BlendingContext &context) noexcept
   {
     krys_debug_assert(CanBlend(a, b));
     return computed::OffsetPosition {css::Blend(*a.TryPosition(), *b.TryPosition(), context)};

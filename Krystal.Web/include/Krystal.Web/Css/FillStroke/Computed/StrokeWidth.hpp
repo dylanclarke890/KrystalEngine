@@ -74,7 +74,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
-  struct ToComputed<computed::StrokeWidth>
+  struct traits::ToComputed<computed::StrokeWidth>
   {
     KRYS_NODISCARD computed::StrokeWidth operator()(const specified::StrokeWidth &,
                                                     const style::BuilderState &) noexcept;

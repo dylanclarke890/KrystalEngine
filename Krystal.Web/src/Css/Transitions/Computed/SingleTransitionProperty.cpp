@@ -30,7 +30,7 @@
 
 namespace krys::web::css
 {
-  computed::SingleTransitionProperty ToComputed<computed::SingleTransitionProperty>::operator()(
+  computed::SingleTransitionProperty traits::ToComputed<computed::SingleTransitionProperty>::operator()(
     const specified::SingleTransitionProperty &value) noexcept
   {
     using Computed = computed::SingleTransitionProperty;

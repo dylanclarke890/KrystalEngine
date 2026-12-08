@@ -135,8 +135,8 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   computed::GridTemplateList
-    ToComputed<computed::GridTemplateList>::operator()(const specified::GridTemplateList &value,
-                                                       const style::BuilderState &state) noexcept
+    traits::ToComputed<computed::GridTemplateList>::operator()(const specified::GridTemplateList &value,
+                                                               const style::BuilderState &state) noexcept
   {
     using computed::GridTrackList;
 
@@ -174,7 +174,7 @@ namespace krys::web::css
             [&](const specified::GridTrackSize &size)
             {
               ensureLineNames(repeatList);
-              repeatList.emplace_back(ConvertToComputed<computed::GridTrackSize>(size, state));
+              repeatList.emplace_back(css::ToComputed<computed::GridTrackSize>(size, state));
             });
         }
         ensureLineNames(repeatList);
@@ -193,7 +193,7 @@ namespace krys::web::css
           [&](const specified::GridTrackSize &size)
           {
             ensureLineNames(trackList);
-            trackList.emplace_back(ConvertToComputed<computed::GridTrackSize>(size, state));
+            trackList.emplace_back(css::ToComputed<computed::GridTrackSize>(size, state));
           },
           [&](const specified::GridRepeatFunction &repeat)
           {
@@ -213,9 +213,9 @@ namespace krys::web::css
               },
               [&](const auto &count)
               {
-                auto repetitions = std::clamp<uint32>(
-                  ConvertToComputed<computed::Integer<Positive, uint32>>(count, state).Value, 1u,
-                  static_cast<uint32>(computed::GridPosition::Max()));
+                auto repetitions =
+                  std::clamp<uint32>(css::ToComputed<computed::Integer<Positive, uint32>>(count, state).Value,
+                                     1u, static_cast<uint32>(computed::GridPosition::Max()));
                 trackList.emplace_back(
                   computed::GridTrackEntryRepeat {.Repeats = repetitions, .Tracks = krys::move(tracks)});
               });
@@ -261,8 +261,8 @@ namespace krys::web::css
     return result;
   }
 
-  bool Blending<computed::GridTemplateList>::CanBlend(const computed::GridTemplateList &from,
-                                                      const computed::GridTemplateList &to) noexcept
+  bool traits::Blend<computed::GridTemplateList>::CanBlend(const computed::GridTemplateList &from,
+                                                           const computed::GridTemplateList &to) noexcept
   {
     if (from.Tracks.size() != to.Tracks.size())
     {
@@ -294,9 +294,9 @@ namespace krys::web::css
   }
 
   computed::GridTemplateList
-    Blending<computed::GridTemplateList>::Blend(const computed::GridTemplateList &from,
-                                                const computed::GridTemplateList &to,
-                                                const BlendingContext &context) noexcept
+    traits::Blend<computed::GridTemplateList>::operator()(const computed::GridTemplateList &from,
+                                                          const computed::GridTemplateList &to,
+                                                          const BlendingContext &context) noexcept
   {
     if (!CanBlend(from, to))
     {

@@ -71,13 +71,13 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   template <>
-  struct Serialiser<specified::ColorMix>
+  struct traits::Serialise<specified::ColorMix>
   {
     void operator()(StringBuilder &builder, const specified::ColorMix &value) noexcept;
   };
 
   template <>
-  struct ComputedStyleDependenciesCollector<specified::ColorMix>
+  struct traits::CollectDependencies<specified::ColorMix>
   {
     void operator()(ComputedStyleDependencies &dependencies, const specified::ColorMix &value) noexcept;
   };
