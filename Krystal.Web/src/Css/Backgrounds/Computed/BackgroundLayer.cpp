@@ -80,12 +80,3 @@ namespace krys::web::css::computed
       });
   }
 }
-
-namespace krys::web::css
-{
-  bool Blending<computed::BackgroundLayer>::CanBlend(const computed::BackgroundLayer &a,
-                                                     const computed::BackgroundLayer &b) noexcept
-  {
-    return a.GetSize().HasSameType(b.GetSize());
-  }
-}

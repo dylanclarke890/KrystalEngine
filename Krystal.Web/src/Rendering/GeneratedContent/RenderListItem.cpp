@@ -38,9 +38,7 @@ namespace krys::web
   {
     KRYS_NODISCARD CounterDirectives ListItemDirectives(const RenderStyle &style) noexcept
     {
-      auto &map = style.GetCounterDirectives().Map;
-      auto it = map.find(u8"list-item");
-      return it != map.end() ? it->second : CounterDirectives {};
+      return style.GetCounterDirectives().DirectivesFor(u8"list-item");
     }
 
     KRYS_NODISCARD HTMLOListElement *AsOrderedList(Element *element) noexcept

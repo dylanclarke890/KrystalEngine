@@ -397,9 +397,9 @@ namespace krys::web
     KRYS_NODISCARD inline css::computed::CursorType GetCursorType() const noexcept;
 
     // `counter-*`
-    KRYS_NODISCARD inline const CounterDirectiveMap &GetCounterDirectives() const noexcept;
+    KRYS_NODISCARD inline const CounterDirectiveLists &GetCounterDirectives() const noexcept;
 
-    inline CounterDirectiveMap &AccessCounterDirectives() noexcept;
+    inline CounterDirectiveLists &AccessCounterDirectives() noexcept;
 
     using NonInheritedFlags = style::ComputedStyle::NonInheritedFlags;
     using InheritedFlags = style::ComputedStyle::InheritedFlags;

@@ -112,9 +112,9 @@ namespace krys::web::css::computed::calc
     return null;
   }
 
-  double Evaluate(const Number &number, double, const style::ZoomFactor &usedZoom) noexcept
+  double Evaluate(const Number &number, double, const style::ZoomFactor &) noexcept
   {
-    return number.Value * usedZoom.Value;
+    return number.Value;
   }
 
   double Evaluate(const Percentage &percentage, double percentResolutionLength,

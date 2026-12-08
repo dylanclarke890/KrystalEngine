@@ -8035,7 +8035,7 @@ class GenerateStyleInterpolationWrapperMap:
             or property.animation_type == "see prose"
         ):
             if property.codegen_properties.coordinated_value_list_property:
-                property_wrapper_type = "CoordinatedValueListPropertyStyleTypeWrapper"
+                property_wrapper_type = "CoordinatedValueListPropertyWrapper"
             else:
                 property_wrapper_type = "StyleTypeWrapper"
         elif property.animation_type == "discrete":
@@ -8060,16 +8060,14 @@ class GenerateStyleInterpolationWrapperMap:
             setter = property.codegen_properties.render_style_setter
 
             if property.codegen_properties.coordinated_value_list_property and property_wrapper_type is not None:
-                list_name = property.codegen_properties.coordinated_value_list_property_name_for_methods
                 list_type = property.type_name_for_coordinated_value_list
-                list_value_type = f"{list_type if '::' in list_type else 'style::' + list_type}::value_type"
-                property_wrapper_parameters += [
+                if "::" not in list_type:
+                    list_type = f"style::{list_type}"
+                property_wrapper_parameters = [
                     f"&{style_type}::{property.method_name_for_get_coordinated_value_list}",
                     f"&{style_type}::{property.method_name_for_ensure_coordinated_value_list}",
-                    f"&{style_type}::{property.method_name_for_set_coordinated_value_list}",
-                    f"{property_wrapper_type}(css::{property.id}, &{list_value_type}::Get{list_name}, &{list_value_type}::Set{list_name})",
                 ]
-                property_wrapper_type = "CoordinatedValueListPropertyWrapper"
+                property_wrapper_type = f"{property_wrapper_type}<css::{property.id}, {list_type}>"
             else:
                 # Add getter
                 if property.codegen_properties.animation_wrapper_requires_getter is not None:

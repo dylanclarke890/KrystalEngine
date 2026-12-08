@@ -20,7 +20,9 @@
 
 #pragma once
 
-#include "Krystal.Core/Containers/HashMap.hpp"
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 
 namespace krys::web
@@ -35,11 +37,34 @@ namespace krys::web
     KRYS_NODISCARD constexpr bool operator==(const CounterDirectives &) const noexcept = default;
   };
 
-  /// @brief The counter directives of an element, by counter name.
-  struct CounterDirectiveMap
+  /// @brief A counter and the value that a property gives it.
+  struct CounterDirective
   {
-    HashMap<CSSOMStringAtom, CounterDirectives> Map;
+    CSSOMStringAtom Name;
+    int32 Value {0};
 
-    KRYS_NODISCARD bool operator==(const CounterDirectiveMap &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const CounterDirective &) const noexcept = default;
+  };
+
+  /// @brief The counters of an element's `counter-reset`, `counter-increment` and `counter-set`, in the order
+  /// they're written. Each names a counter once.
+  struct CounterDirectiveLists
+  {
+    List<CounterDirective> Reset;
+    List<CounterDirective> Increment;
+    List<CounterDirective> Set;
+
+    KRYS_NODISCARD bool IsEmpty() const noexcept
+    {
+      return Reset.empty() && Increment.empty() && Set.empty();
+    }
+
+    /// @brief What the properties do to the counter called @p name.
+    KRYS_NODISCARD CounterDirectives DirectivesFor(CSSOMStringView name) const noexcept;
+
+    /// @brief The counters that the properties name, once each.
+    KRYS_NODISCARD List<CSSOMStringAtom> CounterNames() const noexcept;
+
+    KRYS_NODISCARD bool operator==(const CounterDirectiveLists &) const noexcept = default;
   };
 }

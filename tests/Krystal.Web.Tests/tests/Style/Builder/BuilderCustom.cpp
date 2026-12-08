@@ -48,12 +48,9 @@ namespace krys::web::style::tests
         builder.ApplyAllProperties();
       }
 
-      KRYS_NODISCARD const CounterDirectives &Counter(utf8_stringview name) const noexcept
+      KRYS_NODISCARD CounterDirectives Counter(utf8_stringview name) const noexcept
       {
-        static const CounterDirectives none {};
-        const auto &map = Style.GetCounterDirectives().Map;
-        auto it = map.find(CSSOMStringAtom {name});
-        return it == map.end() ? none : it->second;
+        return Style.GetCounterDirectives().DirectivesFor(name);
       }
     };
   }
@@ -178,6 +175,11 @@ namespace krys::web::style::tests
       Apply(PropertyId::CounterReset, u8"b");
       CHECK_FALSE(Counter(u8"a").ResetValue);
       CHECK(Counter(u8"b").ResetValue == 0);
+      Apply(PropertyId::CounterReset, u8"none");
+      CHECK_FALSE(Counter(u8"b").ResetValue);
+      Apply(PropertyId::CounterSet, u8"c 3");
+      ApplyInitial(PropertyId::CounterSet);
+      CHECK_FALSE(Counter(u8"c").SetValue);
     }
 
     SECTION("Each property keeps its own value")
@@ -192,8 +194,9 @@ namespace krys::web::style::tests
 
     SECTION("Inherited")
     {
-      auto &parentMap = ParentStyle.AccessCounterDirectives().Map;
-      parentMap[CSSOMStringAtom {u8"c"}] = CounterDirectives {.ResetValue = 1, .SetValue = 4};
+      auto &parentDirectives = ParentStyle.AccessCounterDirectives();
+      parentDirectives.Reset = {{.Name = CSSOMStringAtom {u8"c"}, .Value = 1}};
+      parentDirectives.Set = {{.Name = CSSOMStringAtom {u8"c"}, .Value = 4}};
       ApplyInherit(PropertyId::CounterSet);
       CHECK(Counter(u8"c").SetValue == 4);
       CHECK_FALSE(Counter(u8"c").ResetValue);

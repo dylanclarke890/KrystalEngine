@@ -164,6 +164,100 @@ namespace krys::web::style::tests
     CHECK(tokens->CustomPropertyValue(tokensName) == fixture.To->CustomPropertyValue(tokensName));
   }
 
+  TEST_CASE("Interpolation: layer lists of different lengths", "[Style][Interpolation]")
+  {
+    auto equals = [](InterpolationFixture &fixture, css::PropertyId property)
+    {
+      return css::lerp::Equals(property, *fixture.From, *fixture.To, *fixture.Document);
+    };
+    auto canInterpolate = [](InterpolationFixture &fixture, css::PropertyId property)
+    {
+      return css::lerp::CanInterpolate(property, *fixture.From, *fixture.To, *fixture.Document);
+    };
+
+    SECTION("Another layer is a difference")
+    {
+      InterpolationFixture fixture(u8R"(
+        #a { background-image: linear-gradient(red, red), linear-gradient(blue, blue);
+             background-size: 10px, 30px; background-clip: border-box }
+        #b { background-image: linear-gradient(red, red); background-size: 10px;
+             background-clip: border-box, border-box }
+      )");
+      CHECK_FALSE(equals(fixture, css::PropertyId::BackgroundImage));
+      CHECK_FALSE(equals(fixture, css::PropertyId::BackgroundSize));
+      // Lists that repeat to the same values have nothing to animate.
+      CHECK(equals(fixture, css::PropertyId::BackgroundClip));
+      CHECK(equals(fixture, css::PropertyId::BackgroundPositionX));
+
+      // The number of layers can't be interpolated, so the images are swapped, all of them.
+      CHECK_FALSE(canInterpolate(fixture, css::PropertyId::BackgroundImage));
+      CHECK(fixture.Blended(css::PropertyId::BackgroundImage, 0.4)
+            == fixture.Value(*fixture.From, css::PropertyId::BackgroundImage));
+      CHECK(fixture.Blended(css::PropertyId::BackgroundImage, 0.6)
+            == fixture.Value(*fixture.To, css::PropertyId::BackgroundImage));
+
+      // The other lists repeat until they're as long as each other.
+      CHECK(canInterpolate(fixture, css::PropertyId::BackgroundSize));
+      CHECK(fixture.Blended(css::PropertyId::BackgroundSize, 0.5) == "10px auto, 20px auto");
+    }
+
+    SECTION("A list that the other starts with is a difference")
+    {
+      InterpolationFixture fixture(u8R"(
+        #a { background-image: linear-gradient(red, red); background-size: 10px }
+        #b { background-image: linear-gradient(red, red), linear-gradient(blue, blue);
+             background-size: 10px, 30px }
+      )");
+      CHECK_FALSE(equals(fixture, css::PropertyId::BackgroundImage));
+      CHECK_FALSE(equals(fixture, css::PropertyId::BackgroundSize));
+    }
+
+    SECTION("Lists repeat to their least common multiple")
+    {
+      InterpolationFixture fixture(u8R"(
+        div { background-image: linear-gradient(red, red), linear-gradient(red, red),
+                                linear-gradient(red, red), linear-gradient(red, red),
+                                linear-gradient(red, red), linear-gradient(red, red) }
+        #a { background-position-x: 0px, 10px }
+        #b { background-position-x: 0px, 30px, 60px }
+      )");
+      CHECK(fixture.Blended(css::PropertyId::BackgroundPositionX, 0.5) == "0px, 20px, 30px, 5px, 15px, 35px");
+    }
+
+    SECTION("Other properties don't decide whether one can be interpolated")
+    {
+      InterpolationFixture fixture(u8R"(
+        div { background-image: linear-gradient(red, red) }
+        #a { background-position-x: 0px; background-size: cover }
+        #b { background-position-x: 10px; background-size: 20px }
+      )");
+      CHECK(canInterpolate(fixture, css::PropertyId::BackgroundPositionX));
+      CHECK_FALSE(canInterpolate(fixture, css::PropertyId::BackgroundSize));
+      CHECK(fixture.Blended(css::PropertyId::BackgroundPositionX, 0.5) == "5px");
+    }
+  }
+
+  TEST_CASE("Interpolation: counters", "[Style][Interpolation]")
+  {
+    InterpolationFixture fixture(u8R"(
+      #a { counter-reset: z 1 a 2; counter-increment: y }
+      #b { counter-reset: m 3 b 4 k 5; counter-increment: y }
+    )");
+    auto equals = [&](css::PropertyId property)
+    {
+      return css::lerp::Equals(property, *fixture.From, *fixture.To, *fixture.Document);
+    };
+    CHECK_FALSE(equals(css::PropertyId::CounterReset));
+    // The counters that other properties name don't matter.
+    CHECK(equals(css::PropertyId::CounterIncrement));
+
+    CHECK(fixture.Blended(css::PropertyId::CounterReset, 0.4) == "z 1 a 2");
+    CHECK(fixture.Blended(css::PropertyId::CounterReset, 0.6) == "m 3 b 4 k 5");
+    CHECK(fixture.Value(*fixture.Interpolated(css::PropertyId::CounterReset, 0.6),
+                        css::PropertyId::CounterIncrement)
+          == "y 1");
+  }
+
   TEST_CASE("Interpolation: what can be interpolated and added", "[Style][Interpolation]")
   {
     CHECK(css::lerp::CanInterpolate(css::PropertyId::Opacity));

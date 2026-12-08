@@ -311,15 +311,6 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
-{
-  template <>
-  struct Blending<computed::MaskLayer>
-  {
-    KRYS_NODISCARD static bool CanBlend(const computed::MaskLayer &, const computed::MaskLayer &) noexcept;
-  };
-}
-
 namespace krys::web::style
 {
   KRYS_FOR_EACH_MASK_LAYER_REFERENCE(KRYS_DECLARE_COORDINATED_VALUE_LIST_PROPERTY_ACCESSOR_REFERENCE)

@@ -308,16 +308,6 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
-{
-  template <>
-  struct Blending<computed::BackgroundLayer>
-  {
-    KRYS_NODISCARD static bool CanBlend(const computed::BackgroundLayer &,
-                                        const computed::BackgroundLayer &) noexcept;
-  };
-}
-
 namespace krys::web::style
 {
   KRYS_FOR_EACH_BACKGROUND_LAYER_REFERENCE(KRYS_DECLARE_COORDINATED_VALUE_LIST_PROPERTY_ACCESSOR_REFERENCE)

@@ -48,9 +48,11 @@
 #include "Krystal.Web/Css/Viewport/Specified/Zoom.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
+#include "Krystal.Web/Rendering/Style/CounterDirectives.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Text/TextSpacing.hpp"
+#include <algorithm>
 #include <cmath>
 
 namespace krys::web::style
@@ -132,18 +134,14 @@ namespace krys::web::style
 
     static void SetFontFamilies(BuilderState &, css::computed::FontFamilies) noexcept;
 
-    enum CounterBehavior
-    {
-      Increment,
-      Reset,
-      Set,
-    };
+    using CounterList = List<CounterDirective> CounterDirectiveLists::*;
 
-    template <CounterBehavior>
-    static void ApplyInheritCounter(BuilderState &) noexcept;
+    static void ApplyInitialCounter(BuilderState &, CounterList) noexcept;
 
-    template <CounterBehavior>
-    static void ApplyValueCounter(BuilderState &, const css::specified::CounterDirectives &) noexcept;
+    static void ApplyInheritCounter(BuilderState &, CounterList) noexcept;
+
+    static void ApplyValueCounter(BuilderState &, CounterList,
+                                  const css::specified::CounterDirectives &) noexcept;
 
     KRYS_NODISCARD static float LargerFontSize(float size) noexcept;
 
@@ -618,125 +616,102 @@ namespace krys::web::style
     builderState.Style().SetHasExplicitlySetBorderTopRightRadius(true);
   }
 
-  template <BuilderCustom::CounterBehavior counterBehavior>
-  inline void BuilderCustom::ApplyInheritCounter(BuilderState &builderState) noexcept
+  inline void BuilderCustom::ApplyInitialCounter(BuilderState &builderState, CounterList list) noexcept
   {
-    auto &map = builderState.Style().AccessCounterDirectives().Map;
-    for (const auto &[key, value] : builderState.ParentStyle().GetCounterDirectives().Map)
+    if (!(builderState.Style().GetCounterDirectives().*list).empty())
     {
-      auto &directives = map.try_emplace(key).first->second;
-      if constexpr (counterBehavior == Reset)
-      {
-        directives.ResetValue = value.ResetValue;
-      }
-      else if constexpr (counterBehavior == Increment)
-      {
-        directives.IncrementValue = value.IncrementValue;
-      }
-      else
-      {
-        directives.SetValue = value.SetValue;
-      }
+      (builderState.Style().AccessCounterDirectives().*list).clear();
     }
   }
 
-  template <BuilderCustom::CounterBehavior counterBehavior>
-  inline void BuilderCustom::ApplyValueCounter(BuilderState &builderState,
+  inline void BuilderCustom::ApplyInheritCounter(BuilderState &builderState, CounterList list) noexcept
+  {
+    builderState.Style().AccessCounterDirectives().*list =
+      builderState.ParentStyle().GetCounterDirectives().*list;
+  }
+
+  inline void BuilderCustom::ApplyValueCounter(BuilderState &builderState, CounterList list,
                                                const css::specified::CounterDirectives &value) noexcept
   {
-    using DirectiveList = css::SpaceSeparatedList<css::specified::CounterDirective>;
-    const auto *list = std::get_if<DirectiveList>(&value.Value);
-    if (!list && counterBehavior != Increment)
+    const auto *specified =
+      std::get_if<css::SpaceSeparatedList<css::specified::CounterDirective>>(&value.Value);
+    if (!specified)
     {
+      ApplyInitialCounter(builderState, list);
       return;
     }
 
-    auto &map = builderState.Style().AccessCounterDirectives().Map;
-    for (auto &[key, directives] : map)
+    List<CounterDirective> directives;
+    for (const auto &directive : specified->Value)
     {
-      if constexpr (counterBehavior == Reset)
-      {
-        directives.ResetValue = std::nullopt;
-      }
-      else if constexpr (counterBehavior == Increment)
-      {
-        directives.IncrementValue = std::nullopt;
-      }
-      else
-      {
-        directives.SetValue = std::nullopt;
-      }
-    }
-
-    if (!list)
-    {
-      return;
-    }
-
-    for (const auto &directive : list->Value)
-    {
-      const auto &identifier = directive.Name.Value;
+      const auto &name = directive.Name.Value;
       auto counterValue = static_cast<int32>(css::ConvertToComputed(directive.Value, builderState).Value);
-      auto &directives = map.try_emplace(identifier).first->second;
-      if constexpr (counterBehavior == Reset)
+      auto existing = std::ranges::find(directives, name, &CounterDirective::Name);
+      if (existing == directives.end())
       {
-        directives.ResetValue = counterValue;
+        directives.push_back({.Name = name, .Value = counterValue});
       }
-      else if constexpr (counterBehavior == Increment)
+      else if (list == &CounterDirectiveLists::Increment)
       {
-        directives.IncrementValue = SaturatedSum(directives.IncrementValue.value_or(0), counterValue);
+        existing->Value = SaturatedSum(existing->Value, counterValue);
       }
       else
       {
-        directives.SetValue = counterValue;
+        // https://drafts.csswg.org/css-lists-3/#propdef-counter-reset
+        // Only the last value of a counter is used.
+        existing->Value = counterValue;
       }
     }
+    builderState.Style().AccessCounterDirectives().*list = krys::move(directives);
   }
 
-  inline void BuilderCustom::ApplyInitialCounterIncrement(BuilderState &) noexcept
+  inline void BuilderCustom::ApplyInitialCounterIncrement(BuilderState &builderState) noexcept
   {
+    ApplyInitialCounter(builderState, &CounterDirectiveLists::Increment);
   }
 
   inline void BuilderCustom::ApplyInheritCounterIncrement(BuilderState &builderState) noexcept
   {
-    ApplyInheritCounter<Increment>(builderState);
+    ApplyInheritCounter(builderState, &CounterDirectiveLists::Increment);
   }
 
   inline void
     BuilderCustom::ApplyValueCounterIncrement(BuilderState &builderState,
                                               const css::specified::CounterDirectives &value) noexcept
   {
-    ApplyValueCounter<Increment>(builderState, value);
+    ApplyValueCounter(builderState, &CounterDirectiveLists::Increment, value);
   }
 
-  inline void BuilderCustom::ApplyInitialCounterReset(BuilderState &) noexcept
+  inline void BuilderCustom::ApplyInitialCounterReset(BuilderState &builderState) noexcept
   {
+    ApplyInitialCounter(builderState, &CounterDirectiveLists::Reset);
   }
 
   inline void BuilderCustom::ApplyInheritCounterReset(BuilderState &builderState) noexcept
   {
-    ApplyInheritCounter<Reset>(builderState);
+    ApplyInheritCounter(builderState, &CounterDirectiveLists::Reset);
   }
 
   inline void BuilderCustom::ApplyValueCounterReset(BuilderState &builderState,
                                                     const css::specified::CounterDirectives &value) noexcept
   {
-    ApplyValueCounter<Reset>(builderState, value);
+    ApplyValueCounter(builderState, &CounterDirectiveLists::Reset, value);
   }
 
-  inline void BuilderCustom::ApplyInitialCounterSet(BuilderState &) noexcept
+  inline void BuilderCustom::ApplyInitialCounterSet(BuilderState &builderState) noexcept
   {
+    ApplyInitialCounter(builderState, &CounterDirectiveLists::Set);
   }
 
   inline void BuilderCustom::ApplyInheritCounterSet(BuilderState &builderState) noexcept
   {
-    ApplyInheritCounter<Set>(builderState);
+    ApplyInheritCounter(builderState, &CounterDirectiveLists::Set);
   }
 
   inline void BuilderCustom::ApplyValueCounterSet(BuilderState &builderState,
                                                   const css::specified::CounterDirectives &value) noexcept
   {
-    ApplyValueCounter<Set>(builderState, value);
+    ApplyValueCounter(builderState, &CounterDirectiveLists::Set, value);
   }
 
   inline void BuilderCustom::ApplyInitialFill(BuilderState &builderState) noexcept

@@ -58,6 +58,8 @@ namespace krys::web::style
     }
   };
 
+  // FIXME: This is needed for `LengthPercentageRaw` too: with `EvaluationTimeZoomEnabled`, a `width` is
+  // zoomed both here and in layout.
   template <auto R>
   struct ConversionDataSpecializer<css::LengthRaw<R>>
   {

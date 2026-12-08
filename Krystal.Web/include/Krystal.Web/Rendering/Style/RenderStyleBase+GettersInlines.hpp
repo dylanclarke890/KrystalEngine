@@ -525,12 +525,12 @@ namespace krys::web
 
   // MARK: - Properties/descriptors that are not yet generated
 
-  inline const CounterDirectiveMap &RenderStyleBase::GetCounterDirectives() const noexcept
+  inline const CounterDirectiveLists &RenderStyleBase::GetCounterDirectives() const noexcept
   {
     return _computedStyle.GetCounterDirectives();
   }
 
-  inline CounterDirectiveMap &RenderStyleBase::AccessCounterDirectives() noexcept
+  inline CounterDirectiveLists &RenderStyleBase::AccessCounterDirectives() noexcept
   {
     return _computedStyle.AccessCounterDirectives();
   }

@@ -92,14 +92,23 @@ namespace krys::web::tests
 
   TEST_CASE("Counter directives", "[Rendering][Style]")
   {
-    CounterDirectiveMap map;
-    map.Map[CSSOMStringAtom {u8"chapter"}] = CounterDirectives {.ResetValue = 1};
-    CHECK_FALSE(map == CounterDirectiveMap {});
+    CounterDirectiveLists lists;
+    CHECK(lists.IsEmpty());
+    lists.Reset = {{.Name = CSSOMStringAtom {u8"b"}, .Value = 1},
+                   {.Name = CSSOMStringAtom {u8"a"}, .Value = 2}};
+    lists.Increment = {{.Name = CSSOMStringAtom {u8"a"}, .Value = 3},
+                       {.Name = CSSOMStringAtom {u8"c"}, .Value = 4}};
+    CHECK_FALSE(lists.IsEmpty());
+    CHECK(lists.DirectivesFor(u8"a") == CounterDirectives {.ResetValue = 2, .IncrementValue = 3});
+    CHECK(lists.DirectivesFor(u8"d") == CounterDirectives {});
+    CHECK(
+      lists.CounterNames()
+      == List<CSSOMStringAtom> {CSSOMStringAtom {u8"b"}, CSSOMStringAtom {u8"a"}, CSSOMStringAtom {u8"c"}});
 
-    auto copy = map;
-    CHECK(copy == map);
-    copy.Map[CSSOMStringAtom {u8"chapter"}].IncrementValue = 2;
-    CHECK_FALSE(copy == map);
+    auto copy = lists;
+    CHECK(copy == lists);
+    copy.Set.push_back({.Name = CSSOMStringAtom {u8"a"}});
+    CHECK_FALSE(copy == lists);
   }
 
   TEST_CASE("Position try order axes", "[Rendering][Style]")

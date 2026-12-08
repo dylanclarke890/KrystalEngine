@@ -1300,55 +1300,22 @@ namespace krys::web::style
     }
   }
 
-  template <css::PropertyId propertyID>
-  KRYS_NODISCARD Maybe<int32> CounterDirectiveValue(const CounterDirectives &directives) noexcept
+  inline void ExtractCounterSerialisation(ExtractorState &state, StringBuilder &builder,
+                                          const List<CounterDirective> &directives) noexcept
   {
-    if constexpr (propertyID == css::PropertyId::CounterIncrement)
-    {
-      return directives.IncrementValue;
-    }
-    else if constexpr (propertyID == css::PropertyId::CounterReset)
-    {
-      return directives.ResetValue;
-    }
-    else if constexpr (propertyID == css::PropertyId::CounterSet)
-    {
-      return directives.SetValue;
-    }
-  }
-
-  template <css::PropertyId propertyID>
-  void ExtractCounterSerialisation(ExtractorState &state, StringBuilder &builder) noexcept
-  {
-    auto &map = state.Style.GetCounterDirectives().Map;
-    if (map.empty())
+    if (directives.empty())
     {
       css::Serialise(builder, css::keywords::None {}, state.Style);
       return;
     }
 
-    bool listEmpty = true;
-
-    for (auto &[key, value] : map)
+    CSSOMStringView separator = u8"";
+    for (const auto &directive : directives)
     {
-      if (auto number = CounterDirectiveValue<propertyID>(value))
-      {
-        if (!listEmpty)
-        {
-          builder.Append(u8' ');
-        }
-
-        css::Serialise(builder, css::CustomIdentifier {key}, state.Style);
-        builder.Append(u8' ');
-        css::Serialise(builder, css::computed::Integer<> {*number}, state.Style);
-
-        listEmpty = false;
-      }
-    }
-
-    if (listEmpty)
-    {
-      css::Serialise(builder, css::keywords::None {}, state.Style);
+      builder.Append(std::exchange(separator, u8" "));
+      css::Serialise(builder, css::CustomIdentifier {directive.Name}, state.Style);
+      builder.Append(u8' ');
+      css::Serialise(builder, css::computed::Integer<> {directive.Value}, state.Style);
     }
   }
 
@@ -1993,19 +1960,19 @@ namespace krys::web::style
   inline void ExtractorCustom::ExtractCounterIncrementSerialisation(ExtractorState &state,
                                                                     StringBuilder &builder) noexcept
   {
-    ExtractCounterSerialisation<css::PropertyId::CounterIncrement>(state, builder);
+    ExtractCounterSerialisation(state, builder, state.Style.GetCounterDirectives().Increment);
   }
 
   inline void ExtractorCustom::ExtractCounterResetSerialisation(ExtractorState &state,
                                                                 StringBuilder &builder) noexcept
   {
-    ExtractCounterSerialisation<css::PropertyId::CounterReset>(state, builder);
+    ExtractCounterSerialisation(state, builder, state.Style.GetCounterDirectives().Reset);
   }
 
   inline void ExtractorCustom::ExtractCounterSetSerialisation(ExtractorState &state,
                                                               StringBuilder &builder) noexcept
   {
-    ExtractCounterSerialisation<css::PropertyId::CounterSet>(state, builder);
+    ExtractCounterSerialisation(state, builder, state.Style.GetCounterDirectives().Set);
   }
 
   inline void ExtractorCustom::ExtractBorderImageWidthSerialisation(ExtractorState &state,

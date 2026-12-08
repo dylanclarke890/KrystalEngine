@@ -142,7 +142,7 @@ namespace krys::web
     css::computed::ScrollMarginBox ScrollMargin {0_css_px};
     css::computed::ScrollPaddingBox ScrollPadding {css::keywords::Auto {}};
 
-    CounterDirectiveMap CounterDirectives;
+    CounterDirectiveLists CounterDirectives;
 
     css::computed::WillChange WillChange;
 

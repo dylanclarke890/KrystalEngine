@@ -3759,6 +3759,7 @@ set(KRYSTAL_WEB_RENDERING_SOURCES
   src/Rendering/Shapes/ShapeOutsideInfo.cpp
   src/Rendering/Style/BorderData.cpp
   src/Rendering/Style/BorderValue.cpp
+  src/Rendering/Style/CounterDirectives.cpp
   src/Rendering/Style/GridSpan.cpp
   src/Rendering/Style/OutlineValue.cpp
   src/Css/AnchorPosition/Computed/PositionTryOrder.cpp

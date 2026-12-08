@@ -155,7 +155,7 @@ namespace krys::web
 
   struct BorderData;
   struct BorderValue;
-  struct CounterDirectiveMap;
+  struct CounterDirectiveLists;
   struct CSSPropertiesBitSet;
   struct GridTrackList;
   struct OutlineValue;
@@ -784,9 +784,9 @@ namespace krys::web
       KRYS_NODISCARD inline css::computed::CursorType GetCursorType() const noexcept;
 
       // `counter-*`
-      KRYS_NODISCARD const CounterDirectiveMap &GetCounterDirectives() const noexcept;
+      KRYS_NODISCARD const CounterDirectiveLists &GetCounterDirectives() const noexcept;
 
-      KRYS_NODISCARD CounterDirectiveMap &AccessCounterDirectives() noexcept;
+      KRYS_NODISCARD CounterDirectiveLists &AccessCounterDirectives() noexcept;
 
       struct NonInheritedFlags
       {

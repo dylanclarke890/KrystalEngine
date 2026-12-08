@@ -79,12 +79,3 @@ namespace krys::web::css::computed
       });
   }
 }
-
-namespace krys::web::css
-{
-  bool Blending<computed::MaskLayer>::CanBlend(const computed::MaskLayer &a,
-                                               const computed::MaskLayer &b) noexcept
-  {
-    return a.GetSize().HasSameType(b.GetSize());
-  }
-}

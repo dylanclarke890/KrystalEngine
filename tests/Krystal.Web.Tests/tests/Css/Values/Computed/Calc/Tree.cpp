@@ -75,7 +75,13 @@ namespace krys::web::css::computed::calc::tests
 
     // Dimensions are scaled by the zoom, percentages aren't (the resolution length is already zoomed).
     CHECK(Evaluate(Add(CreateDimension(10.0), CreatePercentage(50.0)), 200.0, 2.0f) == 120.0);
-    CHECK(Evaluate(CreateNumber(3.0), 0.0, 2.0f) == 6.0);
+    // Numbers aren't lengths, so they aren't scaled either.
+    CHECK(Evaluate(CreateNumber(3.0), 0.0, 2.0f) == 3.0);
+    CHECK(Evaluate(
+            Multiply(CreateNumber(2.0),
+                     CreateChild(Min {.Children = ChildList(CreatePercentage(50.0), CreateDimension(10.0))})),
+            1000.0, 2.0f)
+          == 40.0);
 
     CHECK(Evaluate(Subtract(CreatePercentage(100.0), CreateDimension(20.0)), 50.0) == 30.0);
     CHECK(Evaluate(Multiply(CreateNumber(2.0), CreatePercentage(10.0)), 100.0) == 20.0);

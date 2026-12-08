@@ -2200,8 +2200,8 @@
       "initial": "none",
       "values": ["none"],
       "codegen-properties": {
-        "animation-wrapper": "CoordinatedValueListPropertyStyleTypeWrapper",
-        "animation-wrapper-comment": "Explicitly set to CoordinatedValueListPropertyStyleTypeWrapper to override 'discrete' animation-type.",
+        "animation-wrapper": "CoordinatedValueListPropertyWrapper",
+        "animation-wrapper-comment": "Explicitly set to CoordinatedValueListPropertyWrapper to override 'discrete' animation-type.",
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "Image",
         "coordinated-value-list-property-item-type": "css::computed::ImageOrNone",
@@ -4429,7 +4429,8 @@
       "codegen-properties": {
         "animation-wrapper": "CounterWrapper",
         "animation-wrapper-requires-override-parameters": [
-          "css::PropertyId::CounterIncrement"
+          "css::PropertyId::CounterIncrement",
+          "&CounterDirectiveLists::Increment"
         ],
         "style-builder-custom": "All",
         "style-extractor-custom": true,
@@ -4459,7 +4460,8 @@
       "codegen-properties": {
         "animation-wrapper": "CounterWrapper",
         "animation-wrapper-requires-override-parameters": [
-          "css::PropertyId::CounterReset"
+          "css::PropertyId::CounterReset",
+          "&CounterDirectiveLists::Reset"
         ],
         "style-builder-custom": "All",
         "style-extractor-custom": true,
@@ -4490,7 +4492,8 @@
       "codegen-properties": {
         "animation-wrapper": "CounterWrapper",
         "animation-wrapper-requires-override-parameters": [
-          "css::PropertyId::CounterSet"
+          "css::PropertyId::CounterSet",
+          "&CounterDirectiveLists::Set"
         ],
         "style-builder-custom": "All",
         "style-extractor-custom": true,

@@ -294,6 +294,18 @@ namespace krys::web::style::tests
     CHECK(Computed(ea, css::PropertyId::Transform) == "matrix(1, 0, 0, 1, 11, 3)");
   }
 
+  TEST_CASE("Extractor: counters are in the order they're written", "[Style][Extractor]")
+  {
+    ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
+      #a { counter-reset: zeta 1 alpha 2 mid 3 beta 4 a 5; counter-increment: a mid 2 zeta a 3;
+           counter-set: none }
+    </style><div id=a></div>)"};
+    Extractor ea {&fixture.ById(u8"a")};
+    CHECK(Computed(ea, css::PropertyId::CounterReset) == "zeta 1 alpha 2 mid 3 beta 4 a 5");
+    CHECK(Computed(ea, css::PropertyId::CounterIncrement) == "a 4 mid 2 zeta 1");
+    CHECK(Computed(ea, css::PropertyId::CounterSet) == "none");
+  }
+
   TEST_CASE("Extractor: the text of computed values parses back into them", "[Style][Extractor]")
   {
     ResolverFixture fixture {u8R"(<!DOCTYPE html><style>

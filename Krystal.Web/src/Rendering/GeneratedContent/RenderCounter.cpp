@@ -37,6 +37,7 @@
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListItem.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
+#include <algorithm>
 
 namespace krys::web
 {
@@ -66,14 +67,6 @@ namespace krys::web
       }
       auto node = map->second->find(identifier);
       return node != map->second->end() ? node->second.get() : nullptr;
-    }
-
-    KRYS_NODISCARD CounterDirectives DirectivesFor(const RenderStyle &style,
-                                                   const CSSOMStringAtom &identifier) noexcept
-    {
-      auto &map = style.GetCounterDirectives().Map;
-      auto it = map.find(identifier);
-      return it != map.end() ? it->second : CounterDirectives {};
     }
 
     KRYS_NODISCARD Element *AncestorStyleContainmentObject(const Element &element) noexcept
@@ -286,7 +279,7 @@ namespace krys::web
         }
       }
 
-      auto directives = DirectivesFor(style, identifier);
+      auto directives = style.GetCounterDirectives().DirectivesFor(identifier.View());
 
       if (identifier == u8"list-item")
       {
@@ -379,7 +372,7 @@ namespace krys::web
         RenderElement *current = currentRenderer;
         while (current && !current->HasCounterNodeMap())
         {
-          if (!current->Style().GetCounterDirectives().Map.empty())
+          if (!current->Style().GetCounterDirectives().IsEmpty())
           {
             previousRenderers.push_back(current);
           }
@@ -736,8 +729,8 @@ namespace krys::web
   void RenderCounter::RendererStyleChanged(RenderElement &renderer, const RenderStyle *oldStyle,
                                            const RenderStyle &newStyle) noexcept
   {
-    if ((!oldStyle || oldStyle->GetCounterDirectives().Map.empty())
-        && newStyle.GetCounterDirectives().Map.empty())
+    if ((!oldStyle || oldStyle->GetCounterDirectives().IsEmpty())
+        && newStyle.GetCounterDirectives().IsEmpty())
     {
       return;
     }
@@ -754,57 +747,44 @@ namespace krys::web
       return; // cannot have generated content or if it can have, it will be handled during attaching
     }
 
-    const CounterDirectiveMap *oldCounterDirectives;
-    if (oldStyle && !(oldCounterDirectives = &oldStyle->GetCounterDirectives())->Map.empty())
-    {
-      if (auto &newCounterDirectives = newStyle.GetCounterDirectives().Map; !newCounterDirectives.empty())
-      {
-        for (auto &[key, value] : newCounterDirectives)
-        {
-          auto existingEntry = oldCounterDirectives->Map.find(key);
-          if (existingEntry != oldCounterDirectives->Map.end())
-          {
-            if (existingEntry->second == value)
-            {
-              continue;
-            }
-            RenderCounter::DestroyCounterNode(renderer, key);
-          }
-          // We must create this node here, because the changed node may be a node with no display such as
-          // as those created by the increment or reset directives and the re-layout that will happen will
-          // not catch the change if the node had no children.
-          (void)MakeCounterNode(renderer, key, false);
-        }
-        // Destroying old counters that do not exist in the new counterDirective map.
-        for (auto &[key, value] : oldCounterDirectives->Map)
-        {
-          if (!newCounterDirectives.contains(key))
-          {
-            RenderCounter::DestroyCounterNode(renderer, key);
-          }
-        }
-      }
-      else
-      {
-        if (renderer.HasCounterNodeMap())
-        {
-          RenderCounter::DestroyCounterNodes(renderer);
-        }
-      }
-    }
-    else
+    const auto &newDirectives = newStyle.GetCounterDirectives();
+    if (!oldStyle || oldStyle->GetCounterDirectives().IsEmpty() || newDirectives.IsEmpty())
     {
       if (renderer.HasCounterNodeMap())
       {
         RenderCounter::DestroyCounterNodes(renderer);
       }
-
-      for (auto &[key, value] : newStyle.GetCounterDirectives().Map)
+      for (const auto &name : newDirectives.CounterNames())
       {
         // We must create this node here, because the added node may be a node with no display such as
         // as those created by the increment or reset directives and the re-layout that will happen will
         // not catch the change if the node had no children.
-        (void)MakeCounterNode(renderer, key, false);
+        (void)MakeCounterNode(renderer, name, false);
+      }
+      return;
+    }
+
+    const auto &oldDirectives = oldStyle->GetCounterDirectives();
+    const auto oldNames = oldDirectives.CounterNames();
+    const auto newNames = newDirectives.CounterNames();
+    for (const auto &name : newNames)
+    {
+      if (std::ranges::contains(oldNames, name))
+      {
+        if (oldDirectives.DirectivesFor(name.View()) == newDirectives.DirectivesFor(name.View()))
+        {
+          continue;
+        }
+        RenderCounter::DestroyCounterNode(renderer, name);
+      }
+      // As above, the changed node may have no display.
+      (void)MakeCounterNode(renderer, name, false);
+    }
+    for (const auto &name : oldNames)
+    {
+      if (!std::ranges::contains(newNames, name))
+      {
+        RenderCounter::DestroyCounterNode(renderer, name);
       }
     }
   }
