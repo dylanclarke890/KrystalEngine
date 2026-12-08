@@ -27,12 +27,11 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Properties/KeywordValues.hpp"
 
 namespace krys::web::css::traits
 {
   computed::TextAlignLast
-    ToComputed<computed::TextAlignLast>::operator()(const specified::TextAlignLastKeyword &value,
+    ToComputed<computed::TextAlignLast>::operator()(const specified::TextAlignLast &value,
                                                     const style::BuilderState &state) noexcept
   {
     auto matchParent = [&]
@@ -53,7 +52,7 @@ namespace krys::web::css::traits
     };
 
     return krys::SwitchOn(
-      value.Value, [&](keywords::MatchParent) { return matchParent(); },
+      value, [&](keywords::MatchParent) { return matchParent(); },
       [](auto keyword) { return FromKeyword<computed::TextAlignLast>(keyword); });
   }
 }

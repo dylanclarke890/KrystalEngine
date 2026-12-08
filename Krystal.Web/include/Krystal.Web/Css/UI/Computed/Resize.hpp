@@ -24,13 +24,9 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/UI/Specified/Resize.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
-
-namespace krys::web::css::specified
-{
-  struct ResizeKeyword;
-}
 
 namespace krys::web::css::computed
 {
@@ -71,7 +67,7 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::Resize>
   {
-    KRYS_NODISCARD computed::Resize operator()(const specified::ResizeKeyword &,
+    KRYS_NODISCARD computed::Resize operator()(const specified::Resize &,
                                                const style::BuilderState &) noexcept;
   };
 }

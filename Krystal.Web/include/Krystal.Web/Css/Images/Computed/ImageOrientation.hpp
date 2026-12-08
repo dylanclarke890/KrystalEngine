@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Images/Generic/ImageOrientation.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -37,19 +38,7 @@ namespace krys::web::css::computed
   // <'image-orientation'> = from-image | none | [ <angle> || flip ]
   // FIXME: Add support for `[ <angle> || flip ]`.
   // https://drafts.csswg.org/css-images-3/#propdef-image-orientation
-  enum class ImageOrientation : bool
-  {
-    FromImage,
-    None,
-  };
-
-  consteval auto EnumKeywords(ImageOrientation) noexcept
-  {
-    return KeywordTable<ImageOrientation>({
-      {ImageOrientation::FromImage, ValueId::FromImage},
-      {ImageOrientation::None, ValueId::None},
-    });
-  }
+  using ImageOrientation = css::ImageOrientation;
 }
 
 namespace krys::web::style

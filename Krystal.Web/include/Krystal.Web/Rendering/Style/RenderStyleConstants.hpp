@@ -37,13 +37,20 @@ namespace krys
   class TextStream;
 }
 
-namespace krys::web::css::computed
+namespace krys::web::css
 {
   enum class BreakBetween : uint8;
   enum class ImageRendering : uint8;
   enum class TransformBox : uint8;
 
   TextStream &operator<<(TextStream &ts, ImageRendering imageRendering) noexcept;
+
+  namespace computed
+  {
+    using BreakBetween = css::BreakBetween;
+    using ImageRendering = css::ImageRendering;
+    using TransformBox = css::TransformBox;
+  }
 }
 
 namespace krys::web

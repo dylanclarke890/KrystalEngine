@@ -24,13 +24,9 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Text/Specified/TextAlign.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
-
-namespace krys::web::css::specified
-{
-  struct TextAlignKeyword;
-}
 
 namespace krys::web::css::computed
 {
@@ -75,7 +71,7 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::TextAlign>
   {
-    KRYS_NODISCARD computed::TextAlign operator()(const specified::TextAlignKeyword &,
+    KRYS_NODISCARD computed::TextAlign operator()(const specified::TextAlign &,
                                                   const style::BuilderState &) noexcept;
   };
 }

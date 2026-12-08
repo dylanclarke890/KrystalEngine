@@ -20,7 +20,7 @@ namespace krys::web::css
   /// @brief The alternative of the keyword variant @p V that is @p keyword, if it has one.
   template <typename V>
   requires IsKeywordVariant<V>
-  KRYS_NODISCARD constexpr Maybe<V> KeywordAlternative(ValueId keyword) noexcept
+  KRYS_NODISCARD constexpr Maybe<V> FromValueId(ValueId keyword) noexcept
   {
     Maybe<V> result;
     [&]<size_t... I>(std::index_sequence<I...>)
@@ -36,7 +36,7 @@ namespace krys::web::css
   /// @brief The keyword @p value holds.
   template <typename V>
   requires IsKeywordVariant<V>
-  KRYS_NODISCARD constexpr ValueId KeywordOf(const V &value) noexcept
+  KRYS_NODISCARD constexpr ValueId ToValueId(const V &value) noexcept
   {
     return krys::SwitchOn(value, [](auto keyword) { return keyword.Value; });
   }

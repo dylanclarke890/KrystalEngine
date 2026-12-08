@@ -683,7 +683,7 @@ class StylePropertyCodeGenProperties:
     render_style_storage_name: str | None
     render_style_storage_path: list | None
     render_style_type: str | None
-    # The specified type of a property that only takes keywords. One is generated if there isn't one.
+    # The specified type of a property that only takes keywords: an enum of them, or a variant.
     specified_type: str | None
 
     style_builder_custom: str | None
@@ -3756,6 +3756,8 @@ class PropertyConsumer(object):
 
         if property.codegen_properties.parser_grammar:
             if property.codegen_properties.parser_grammar.has_only_fast_path_keyword_terms:
+                if not property.codegen_properties.specified_type:
+                    raise Exception(f"'{property.id}' only takes keywords, so it needs a 'specified-type'.")
                 return FastPathKeywordOnlyPropertyConsumer(property)
             raise Exception(
                 f"'{property.id}' takes more than keywords, so it needs a 'parser-function' that gives its typed value."
@@ -6626,6 +6628,7 @@ PROPERTY_PARSER_HEADERS = [
     "Krystal.Web/Css/AnchorPosition/Specified/PositionAnchor.hpp",
     "Krystal.Web/Css/AnchorPosition/Specified/PositionArea.hpp",
     "Krystal.Web/Css/AnchorPosition/Specified/PositionTryFallback.hpp",
+    "Krystal.Web/Css/AnchorPosition/Specified/PositionTryOrder.hpp",
     "Krystal.Web/Css/AnchorPosition/Specified/PositionVisibility.hpp",
     "Krystal.Web/Css/Animations/AnimationsParsing.hpp",
     "Krystal.Web/Css/Animations/Specified/SingleAnimationKeywords.hpp",
@@ -6644,6 +6647,7 @@ PROPERTY_PARSER_HEADERS = [
     "Krystal.Web/Css/Borders/Specified/BorderImageSlice.hpp",
     "Krystal.Web/Css/Borders/Specified/BorderImageWidth.hpp",
     "Krystal.Web/Css/Borders/Specified/BorderRadius.hpp",
+    "Krystal.Web/Css/Borders/Specified/BorderStyle.hpp",
     "Krystal.Web/Css/Borders/Specified/BoxShadowProperty.hpp",
     "Krystal.Web/Css/Borders/Specified/CornerShapeValue.hpp",
     "Krystal.Web/Css/Borders/Specified/LineWidth.hpp",
@@ -6651,42 +6655,65 @@ PROPERTY_PARSER_HEADERS = [
     "Krystal.Web/Css/Box/Specified/MarginEdge.hpp",
     "Krystal.Web/Css/Box/Specified/MarginTrim.hpp",
     "Krystal.Web/Css/Break/BreakParsing.hpp",
+    "Krystal.Web/Css/Break/Specified/BoxDecorationBreak.hpp",
+    "Krystal.Web/Css/Break/Specified/BreakBetween.hpp",
+    "Krystal.Web/Css/Break/Specified/BreakInside.hpp",
     "Krystal.Web/Css/Color/ColorParsing.hpp",
     "Krystal.Web/Css/Color/Specified/Color.hpp",
     "Krystal.Web/Css/Color/Specified/ColorOrAuto.hpp",
     "Krystal.Web/Css/Color/Specified/OpacityValue.hpp",
     "Krystal.Web/Css/ColorAdjust/ColorAdjustParsing.hpp",
     "Krystal.Web/Css/ColorAdjust/Specified/ColorScheme.hpp",
+    "Krystal.Web/Css/ColorAdjust/Specified/PrintColorAdjust.hpp",
     "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimit.hpp",
     "Krystal.Web/Css/Compositing/Specified/BackgroundBlendMode.hpp",
+    "Krystal.Web/Css/Compositing/Specified/Isolation.hpp",
+    "Krystal.Web/Css/Compositing/Specified/MixBlendMode.hpp",
     "Krystal.Web/Css/Contain/ContainParsing.hpp",
     "Krystal.Web/Css/Contain/Specified/Contain.hpp",
     "Krystal.Web/Css/Contain/Specified/ContainerNames.hpp",
+    "Krystal.Web/Css/Contain/Specified/ContainerType.hpp",
+    "Krystal.Web/Css/Contain/Specified/ContentVisibility.hpp",
     "Krystal.Web/Css/Content/ContentParsing.hpp",
     "Krystal.Web/Css/Content/Specified/Content.hpp",
     "Krystal.Web/Css/Content/Specified/Quotes.hpp",
+    "Krystal.Web/Css/CSS2/Specified/Clear.hpp",
+    "Krystal.Web/Css/CSS2/Specified/Float.hpp",
     "Krystal.Web/Css/CSS2/Specified/ZIndex.hpp",
     "Krystal.Web/Css/Display/DisplayParsing.hpp",
     "Krystal.Web/Css/Display/Specified/Display.hpp",
+    "Krystal.Web/Css/Display/Specified/Visibility.hpp",
     "Krystal.Web/Css/Easing/EasingParsing.hpp",
     "Krystal.Web/Css/Easing/Specified/EasingFunction.hpp",
     "Krystal.Web/Css/FillStroke/FillStrokeParsing.hpp",
     "Krystal.Web/Css/FillStroke/Specified/StrokeLength.hpp",
+    "Krystal.Web/Css/FillStroke/Specified/StrokeLinecap.hpp",
+    "Krystal.Web/Css/FillStroke/Specified/StrokeLinejoin.hpp",
     "Krystal.Web/Css/FilterEffects/FilterEffectsParsing.hpp",
     "Krystal.Web/Css/FilterEffects/Specified/Filter.hpp",
     "Krystal.Web/Css/Flexbox/FlexboxParsing.hpp",
     "Krystal.Web/Css/Flexbox/Specified/FlexBasis.hpp",
+    "Krystal.Web/Css/Flexbox/Specified/FlexDirection.hpp",
+    "Krystal.Web/Css/Flexbox/Specified/FlexWrap.hpp",
     "Krystal.Web/Css/Fonts/FontsParsing.hpp",
     "Krystal.Web/Css/Fonts/Specified/FontFamilies.hpp",
     "Krystal.Web/Css/Fonts/Specified/FontFeatureSettings.hpp",
+    "Krystal.Web/Css/Fonts/Specified/FontKerning.hpp",
+    "Krystal.Web/Css/Fonts/Specified/FontOpticalSizing.hpp",
     "Krystal.Web/Css/Fonts/Specified/FontPalette.hpp",
     "Krystal.Web/Css/Fonts/Specified/FontSize.hpp",
     "Krystal.Web/Css/Fonts/Specified/FontSizeAdjust.hpp",
     "Krystal.Web/Css/Fonts/Specified/FontStyle.hpp",
+    "Krystal.Web/Css/Fonts/Specified/FontSynthesisSmallCaps.hpp",
+    "Krystal.Web/Css/Fonts/Specified/FontSynthesisStyle.hpp",
+    "Krystal.Web/Css/Fonts/Specified/FontSynthesisWeight.hpp",
     "Krystal.Web/Css/Fonts/Specified/FontVariantAlternates.hpp",
+    "Krystal.Web/Css/Fonts/Specified/FontVariantCaps.hpp",
     "Krystal.Web/Css/Fonts/Specified/FontVariantEastAsian.hpp",
+    "Krystal.Web/Css/Fonts/Specified/FontVariantEmoji.hpp",
     "Krystal.Web/Css/Fonts/Specified/FontVariantLigatures.hpp",
     "Krystal.Web/Css/Fonts/Specified/FontVariantNumeric.hpp",
+    "Krystal.Web/Css/Fonts/Specified/FontVariantPosition.hpp",
     "Krystal.Web/Css/Fonts/Specified/FontVariationSettings.hpp",
     "Krystal.Web/Css/Fonts/Specified/FontWeight.hpp",
     "Krystal.Web/Css/Fonts/Specified/FontWidth.hpp",
@@ -6698,37 +6725,64 @@ PROPERTY_PARSER_HEADERS = [
     "Krystal.Web/Css/Grid/Specified/GridTrackSizes.hpp",
     "Krystal.Web/Css/Grid/Specified/ItemTolerance.hpp",
     "Krystal.Web/Css/Images/ImagesParsing.hpp",
+    "Krystal.Web/Css/Images/Specified/ImageOrientation.hpp",
     "Krystal.Web/Css/Images/Specified/ImageOrNone.hpp",
+    "Krystal.Web/Css/Images/Specified/ImageRendering.hpp",
+    "Krystal.Web/Css/Images/Specified/ObjectFit.hpp",
     "Krystal.Web/Css/Inline/InlineParsing.hpp",
+    "Krystal.Web/Css/Inline/Specified/AlignmentBaseline.hpp",
     "Krystal.Web/Css/Inline/Specified/BaselineShift.hpp",
+    "Krystal.Web/Css/Inline/Specified/DominantBaseline.hpp",
     "Krystal.Web/Css/Inline/Specified/InitialLetter.hpp",
     "Krystal.Web/Css/Inline/Specified/LineHeight.hpp",
+    "Krystal.Web/Css/Inline/Specified/TextBoxTrim.hpp",
     "Krystal.Web/Css/Inline/Specified/TextEdge.hpp",
     "Krystal.Web/Css/Inline/Specified/VerticalAlign.hpp",
     "Krystal.Web/Css/Lists/ListsParsing.hpp",
     "Krystal.Web/Css/Lists/Specified/CounterDirectives.hpp",
+    "Krystal.Web/Css/Lists/Specified/ListStylePosition.hpp",
     "Krystal.Web/Css/Lists/Specified/ListStyleType.hpp",
     "Krystal.Web/Css/Masking/MaskingParsing.hpp",
     "Krystal.Web/Css/Masking/Specified/Clip.hpp",
     "Krystal.Web/Css/Masking/Specified/ClipPath.hpp",
+    "Krystal.Web/Css/Masking/Specified/ClipRule.hpp",
     "Krystal.Web/Css/Masking/Specified/MaskLayerKeywords.hpp",
+    "Krystal.Web/Css/Masking/Specified/MaskType.hpp",
     "Krystal.Web/Css/MathML/MathMLParsing.hpp",
     "Krystal.Web/Css/MathML/Specified/MathDepth.hpp",
+    "Krystal.Web/Css/MathML/Specified/MathShift.hpp",
+    "Krystal.Web/Css/MathML/Specified/MathStyle.hpp",
     "Krystal.Web/Css/Motion/MotionParsing.hpp",
     "Krystal.Web/Css/Motion/Specified/OffsetAnchor.hpp",
     "Krystal.Web/Css/Motion/Specified/OffsetPath.hpp",
     "Krystal.Web/Css/Motion/Specified/OffsetPosition.hpp",
     "Krystal.Web/Css/Motion/Specified/OffsetRotate.hpp",
     "Krystal.Web/Css/Multicol/MulticolParsing.hpp",
+    "Krystal.Web/Css/Multicol/Specified/ColumnFill.hpp",
+    "Krystal.Web/Css/Multicol/Specified/ColumnSpan.hpp",
     "Krystal.Web/Css/Overflow/OverflowParsing.hpp",
     "Krystal.Web/Css/Overflow/Specified/BlockEllipsis.hpp",
     "Krystal.Web/Css/Overflow/Specified/MaximumLines.hpp",
+    "Krystal.Web/Css/Overflow/Specified/Overflow.hpp",
+    "Krystal.Web/Css/Overflow/Specified/OverflowContinue.hpp",
     "Krystal.Web/Css/Overflow/Specified/ScrollbarGutter.hpp",
+    "Krystal.Web/Css/Overflow/Specified/ScrollBehavior.hpp",
+    "Krystal.Web/Css/Overflow/Specified/TextOverflow.hpp",
+    "Krystal.Web/Css/Overscroll/Specified/OverscrollBehavior.hpp",
     "Krystal.Web/Css/PointerEvents/PointerEventsParsing.hpp",
     "Krystal.Web/Css/PointerEvents/Specified/TouchAction.hpp",
     "Krystal.Web/Css/Position/PositionParsing.hpp",
     "Krystal.Web/Css/Position/Specified/InsetEdge.hpp",
+    "Krystal.Web/Css/Position/Specified/Overlay.hpp",
+    "Krystal.Web/Css/Position/Specified/PositionType.hpp",
     "Krystal.Web/Css/Rhythm/RhythmParsing.hpp",
+    "Krystal.Web/Css/Rhythm/Specified/BlockStepAlign.hpp",
+    "Krystal.Web/Css/Rhythm/Specified/BlockStepInsert.hpp",
+    "Krystal.Web/Css/Rhythm/Specified/BlockStepRound.hpp",
+    "Krystal.Web/Css/Ruby/Specified/RubyAlign.hpp",
+    "Krystal.Web/Css/Ruby/Specified/RubyOverhang.hpp",
+    "Krystal.Web/Css/Ruby/Specified/RubyPosition.hpp",
+    "Krystal.Web/Css/ScrollAnchoring/Specified/OverflowAnchor.hpp",
     "Krystal.Web/Css/ScrollAnimations/ScrollAnimationsParsing.hpp",
     "Krystal.Web/Css/ScrollAnimations/Specified/ScrollTimelineAxis.hpp",
     "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRange.hpp",
@@ -6736,22 +6790,32 @@ PROPERTY_PARSER_HEADERS = [
     "Krystal.Web/Css/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp",
     "Krystal.Web/Css/Scrollbars/ScrollbarsParsing.hpp",
     "Krystal.Web/Css/Scrollbars/Specified/ScrollbarColor.hpp",
+    "Krystal.Web/Css/Scrollbars/Specified/ScrollbarWidth.hpp",
     "Krystal.Web/Css/ScrollSnap/ScrollSnapParsing.hpp",
     "Krystal.Web/Css/ScrollSnap/Specified/ScrollSnapAlign.hpp",
+    "Krystal.Web/Css/ScrollSnap/Specified/ScrollSnapStop.hpp",
     "Krystal.Web/Css/ScrollSnap/Specified/ScrollSnapType.hpp",
     "Krystal.Web/Css/Shapes/ShapesParsing.hpp",
+    "Krystal.Web/Css/Shapes/Specified/FillRule.hpp",
     "Krystal.Web/Css/Shapes/Specified/ShapeOutside.hpp",
     "Krystal.Web/Css/Sizing/SizingParsing.hpp",
     "Krystal.Web/Css/Sizing/Specified/AspectRatio.hpp",
+    "Krystal.Web/Css/Sizing/Specified/BoxSizing.hpp",
     "Krystal.Web/Css/Sizing/Specified/ContainIntrinsicSize.hpp",
     "Krystal.Web/Css/Sizing/Specified/MaximumSize.hpp",
     "Krystal.Web/Css/Sizing/Specified/PreferredSize.hpp",
     "Krystal.Web/Css/Speech/Specified/SpeakAs.hpp",
     "Krystal.Web/Css/Speech/SpeechParsing.hpp",
+    "Krystal.Web/Css/SVG/Specified/ColorInterpolation.hpp",
+    "Krystal.Web/Css/SVG/Specified/PointerEvents.hpp",
+    "Krystal.Web/Css/SVG/Specified/ShapeRendering.hpp",
     "Krystal.Web/Css/SVG/Specified/SVGMarkerResource.hpp",
     "Krystal.Web/Css/SVG/Specified/SVGPaint.hpp",
     "Krystal.Web/Css/SVG/Specified/SVGPaintOrder.hpp",
     "Krystal.Web/Css/SVG/Specified/SVGPathData.hpp",
+    "Krystal.Web/Css/SVG/Specified/TextAnchor.hpp",
+    "Krystal.Web/Css/SVG/Specified/TextRendering.hpp",
+    "Krystal.Web/Css/SVG/Specified/VectorEffect.hpp",
     "Krystal.Web/Css/SVG/SVGParsing.hpp",
     "Krystal.Web/Css/Syntax/TokenRange.hpp",
     "Krystal.Web/Css/Tables/Specified/BorderCollapse.hpp",
@@ -6761,28 +6825,54 @@ PROPERTY_PARSER_HEADERS = [
     "Krystal.Web/Css/Tables/Specified/TableLayout.hpp",
     "Krystal.Web/Css/Text/Specified/HangingPunctuation.hpp",
     "Krystal.Web/Css/Text/Specified/HyphenateLimits.hpp",
+    "Krystal.Web/Css/Text/Specified/Hyphens.hpp",
+    "Krystal.Web/Css/Text/Specified/LineBreak.hpp",
+    "Krystal.Web/Css/Text/Specified/OverflowWrap.hpp",
     "Krystal.Web/Css/Text/Specified/TabSize.hpp",
+    "Krystal.Web/Css/Text/Specified/TextAlign.hpp",
+    "Krystal.Web/Css/Text/Specified/TextAlignLast.hpp",
     "Krystal.Web/Css/Text/Specified/TextAutospace.hpp",
+    "Krystal.Web/Css/Text/Specified/TextGroupAlign.hpp",
     "Krystal.Web/Css/Text/Specified/TextIndent.hpp",
+    "Krystal.Web/Css/Text/Specified/TextJustify.hpp",
+    "Krystal.Web/Css/Text/Specified/TextSecurity.hpp",
     "Krystal.Web/Css/Text/Specified/TextSpacing.hpp",
+    "Krystal.Web/Css/Text/Specified/TextSpacingTrim.hpp",
     "Krystal.Web/Css/Text/Specified/TextTransform.hpp",
+    "Krystal.Web/Css/Text/Specified/TextWrapMode.hpp",
+    "Krystal.Web/Css/Text/Specified/TextWrapStyle.hpp",
+    "Krystal.Web/Css/Text/Specified/WhiteSpaceCollapse.hpp",
+    "Krystal.Web/Css/Text/Specified/WordBreak.hpp",
     "Krystal.Web/Css/Text/TextParsing.hpp",
     "Krystal.Web/Css/TextDecoration/Specified/TextDecorationLine.hpp",
+    "Krystal.Web/Css/TextDecoration/Specified/TextDecorationSkipInk.hpp",
+    "Krystal.Web/Css/TextDecoration/Specified/TextDecorationStyle.hpp",
     "Krystal.Web/Css/TextDecoration/Specified/TextDecorationThickness.hpp",
     "Krystal.Web/Css/TextDecoration/Specified/TextEmphasisPosition.hpp",
     "Krystal.Web/Css/TextDecoration/Specified/TextEmphasisStyle.hpp",
     "Krystal.Web/Css/TextDecoration/Specified/TextShadowProperty.hpp",
     "Krystal.Web/Css/TextDecoration/Specified/TextUnderlinePosition.hpp",
     "Krystal.Web/Css/TextDecoration/TextDecorationParsing.hpp",
+    "Krystal.Web/Css/Transforms/Specified/BackfaceVisibility.hpp",
     "Krystal.Web/Css/Transforms/Specified/Rotate.hpp",
     "Krystal.Web/Css/Transforms/Specified/Scale.hpp",
     "Krystal.Web/Css/Transforms/Specified/Transform.hpp",
+    "Krystal.Web/Css/Transforms/Specified/TransformBox.hpp",
+    "Krystal.Web/Css/Transforms/Specified/TransformStyle3D.hpp",
     "Krystal.Web/Css/Transforms/Specified/Translate.hpp",
     "Krystal.Web/Css/Transforms/TransformsParsing.hpp",
     "Krystal.Web/Css/Transitions/Specified/SingleTransitionProperty.hpp",
     "Krystal.Web/Css/Transitions/Specified/TransitionBehavior.hpp",
     "Krystal.Web/Css/Transitions/TransitionsParsing.hpp",
+    "Krystal.Web/Css/UI/Specified/Appearance.hpp",
     "Krystal.Web/Css/UI/Specified/Cursor.hpp",
+    "Krystal.Web/Css/UI/Specified/FieldSizing.hpp",
+    "Krystal.Web/Css/UI/Specified/InputSecurity.hpp",
+    "Krystal.Web/Css/UI/Specified/OutlineStyle.hpp",
+    "Krystal.Web/Css/UI/Specified/Resize.hpp",
+    "Krystal.Web/Css/UI/Specified/UserDrag.hpp",
+    "Krystal.Web/Css/UI/Specified/UserModify.hpp",
+    "Krystal.Web/Css/UI/Specified/UserSelect.hpp",
     "Krystal.Web/Css/UI/UIParsing.hpp",
     "Krystal.Web/Css/Values/Parsing/Ident.hpp",
     "Krystal.Web/Css/Values/Parsing/List.hpp",
@@ -6796,6 +6886,11 @@ PROPERTY_PARSER_HEADERS = [
     "Krystal.Web/Css/Viewport/Specified/Zoom.hpp",
     "Krystal.Web/Css/WillChange/Specified/WillChange.hpp",
     "Krystal.Web/Css/WillChange/WillChangeParsing.hpp",
+    "Krystal.Web/Css/WritingModes/Specified/Direction.hpp",
+    "Krystal.Web/Css/WritingModes/Specified/TextCombine.hpp",
+    "Krystal.Web/Css/WritingModes/Specified/TextOrientation.hpp",
+    "Krystal.Web/Css/WritingModes/Specified/UnicodeBidi.hpp",
+    "Krystal.Web/Css/WritingModes/Specified/WritingMode.hpp",
     "Krystal.Web/Css/WritingModes/WritingModesParsing.hpp",
 ]
 
@@ -6860,8 +6955,7 @@ class GeneratePropertyParsing:
     def generate(self):
         self._generate_property_parsing_hpp()
         self._generate_property_parsing_cpp()
-        self._generate_keyword_values_hpp()
-        self._generate_keyword_values_cpp()
+        self._generate_keyword_properties_cpp()
         self._generate_property_specified_hpp()
         self._generate_property_specified_cpp()
 
@@ -6873,88 +6967,20 @@ class GeneratePropertyParsing:
             if isinstance(consumer, FastPathKeywordOnlyPropertyConsumer)
         ]
 
-    # The properties of a logical property group share a type, as their values are applied to one another.
-    @staticmethod
-    def _keyword_value_type_name(property):
-        group = property.codegen_properties.logical_property_group
-        if group:
-            return f"{Name(group.name).id_without_prefix}Keyword"
-        return f"{property.property_name.id_without_prefix}Keyword"
-
-    # A consumer for each type of keyword value, the one that takes the most keywords if properties share it.
-    @property
-    def keyword_value_type_consumers(self):
-        def keywords(consumer):
-            return {term.value.id for term in consumer.keyword_fast_path_generator.keyword_terms}
-
-        consumers = {}
-        for consumer in self.keyword_only_style_property_consumers:
-            if consumer.property.codegen_properties.specified_type:
-                continue
-            name = self._keyword_value_type_name(consumer.property)
-            widest = max(consumers.get(name, consumer), consumer, key=lambda consumer: len(keywords(consumer)))
-            if not keywords(widest) >= keywords(consumer) | keywords(consumers.get(name, consumer)):
-                raise Exception(f"'{consumer.property}' takes keywords that the type it shares with '{widest.property}' lacks")
-            consumers[name] = widest
-        return list(consumers.values())
-
-    def _generate_keyword_values_hpp(self):
-        with open(self.generation_context.output_hpp_path("Krystal.Web/Css/Properties/KeywordValues.hpp"), "w") as output_file:
-            writer = Writer(output_file)
-            writer.hpp_prelude(
-                generator_name=GENERATOR_NAME,
-                headers=[
-                    "Krystal.Core/Attributes.hpp",
-                    "Krystal.Core/Types/Variant.hpp",
-                    "Krystal.Web/Css/Values/Traits/TupleLike.hpp",
-                    "Krystal.Web/Css/Values/Traits/VariantLike.hpp",
-                    "Krystal.Web/Css/Values/Keywords/ValueId.hpp",
-                ],
-            )
-
-            consumers = self.keyword_value_type_consumers
-            with writer.namespace(namespace="krys::web::css::specified"):
-                for consumer in consumers:
-                    name = self._keyword_value_type_name(consumer.property)
-                    keywords = ", ".join(
-                        f"keywords::{term.value.id_without_prefix}"
-                        for term in consumer.keyword_fast_path_generator.keyword_terms
-                    )
-                    group = consumer.property.codegen_properties.logical_property_group
-                    writer.write(
-                        f"/// @brief A keyword of the `{group.name}` properties."
-                        if group
-                        else f"/// @brief A keyword of `{consumer.property.name}`."
-                    )
-                    with writer.struct_block(name=name):
-                        writer.write(f"Variant<{keywords}> Value;")
-                        writer.newline()
-                        writer.write(f"KRYS_NODISCARD bool operator==(const {name} &) const noexcept = default;")
-                    writer.newline()
-                    writer.write(f"KRYS_DEFINE_TYPE_WRAPPER_GET({name}, Value);")
-                    writer.newline()
-
-            for consumer in consumers:
-                writer.write(
-                    f"KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::{self._keyword_value_type_name(consumer.property)});"
-                )
-
-    def _generate_keyword_values_cpp(self):
-        with open(self.generation_context.output_cpp_path("Css/Properties/KeywordValues.cpp"), "w") as output_file:
+    def _generate_keyword_properties_cpp(self):
+        with open(self.generation_context.output_cpp_path("Css/Properties/KeywordProperties.cpp"), "w") as output_file:
             writer = Writer(output_file)
             writer.cpp_prelude(
                 generator_name=GENERATOR_NAME,
-                for_header="Krystal.Web/Css/Properties/KeywordValues.hpp",
+                for_header="Krystal.Web/Css/Properties/PropertyParsing.hpp",
                 headers=[
-                    "Krystal.Web/Css/Properties/PropertyParsing.hpp",
                     "Krystal.Web/Css/Properties/PropertySpecified.hpp",
                     "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp",
+                    "Krystal.Web/Css/Values/Keywords/KeywordVariant.hpp",
                 ],
             )
 
-            consumers = self.keyword_only_style_property_consumers
             with writer.namespace(namespace="krys::web::css"):
-
                 with writer.function_block(
                     signature="Maybe<Property> PropertyParsing::CreateKeywordProperty(PropertyId id, Maybe<ValueId> keyword) noexcept"
                 ):
@@ -6962,23 +6988,13 @@ class GeneratePropertyParsing:
                     writer.write("{")
                     writer.write("  return null;")
                     writer.write("}")
+                    ids = collections.defaultdict(list)
+                    for consumer in self.keyword_only_style_property_consumers:
+                        ids[consumer.property.codegen_properties.specified_type].append(consumer.property.id)
                     with writer.switch_block(expr="id"):
-                        for consumer in consumers:
-                            specified_type = consumer.property.codegen_properties.specified_type
-                            if specified_type:
-                                with writer.multi_case_block(cases=[consumer.property.id]):
-                                    writer.write(f"return Property::Create(id, FromValueId<{specified_type}>(*keyword));")
-                                continue
-                            name = self._keyword_value_type_name(consumer.property)
-                            with writer.multi_case_block(cases=[consumer.property.id]):
-                                with writer.switch_block(expr="*keyword"):
-                                    for term in consumer.keyword_fast_path_generator.keyword_terms:
-                                        with writer.multi_case_block(cases=[term.value.id]):
-                                            writer.write(
-                                                f"return Property(id, specified::{name} {{keywords::{term.value.id_without_prefix} {{}}}});"
-                                            )
-                                    with writer.default_case_block():
-                                        writer.write("return null;")
+                        for specified_type, cases in ids.items():
+                            with writer.multi_case_block(cases=cases):
+                                writer.write(f"return Property::Create(id, FromValueId<{specified_type}>(*keyword));")
                         with writer.default_case_block():
                             writer.write("return null;")
 
@@ -6991,7 +7007,6 @@ class GeneratePropertyParsing:
                     "Krystal.Web/Css/CSSOM/Property.hpp",
                     *PROPERTY_PARSER_HEADERS,
                     "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp",
-                    "Krystal.Web/Css/Properties/KeywordValues.hpp",
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
                 ],
             )
@@ -7010,7 +7025,7 @@ class GeneratePropertyParsing:
                     for consumer in self.all_property_consumers:
                         property = consumer.property
                         if isinstance(consumer, FastPathKeywordOnlyPropertyConsumer):
-                            type = property.codegen_properties.specified_type or f"specified::{self._keyword_value_type_name(property)}"
+                            type = property.codegen_properties.specified_type
                         elif isinstance(consumer, CustomPropertyConsumer):
                             type = f"typename decltype({property.codegen_properties.parser_function}(std::declval<TokenRange &>(), std::declval<PropertyParserState &>()))::value_type"
                         else:

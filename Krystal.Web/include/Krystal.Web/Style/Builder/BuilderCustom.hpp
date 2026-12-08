@@ -46,6 +46,9 @@
 #include "Krystal.Web/Css/Values/Traits/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitInfo.hpp"
 #include "Krystal.Web/Css/Viewport/Specified/Zoom.hpp"
+#include "Krystal.Web/Css/WritingModes/Specified/Direction.hpp"
+#include "Krystal.Web/Css/WritingModes/Specified/TextOrientation.hpp"
+#include "Krystal.Web/Css/WritingModes/Specified/WritingMode.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Rendering/Style/CounterDirectives.hpp"
@@ -93,12 +96,11 @@ namespace krys::web::style
     KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(Zoom);
 
     // Custom handling of value setting only.
-    static void ApplyValueDirection(BuilderState &, const css::specified::DirectionKeyword &) noexcept;
+    static void ApplyValueDirection(BuilderState &, const css::specified::Direction &) noexcept;
 
-    static void ApplyValueTextOrientation(BuilderState &,
-                                          const css::specified::TextOrientationKeyword &) noexcept;
+    static void ApplyValueTextOrientation(BuilderState &, const css::specified::TextOrientation &) noexcept;
 
-    static void ApplyValueWritingMode(BuilderState &, const css::specified::WritingModeKeyword &) noexcept;
+    static void ApplyValueWritingMode(BuilderState &, const css::specified::WritingMode &) noexcept;
 
     /// @brief Applies what the system font @p keyword, set by a `font` shorthand such as `font: caption`,
     /// sets the longhand @p id to; returns false for the longhands it leaves at their initial value.
@@ -203,7 +205,7 @@ namespace krys::web::style
   // MARK: - Custom conversions
 
   inline void BuilderCustom::ApplyValueDirection(BuilderState &builderState,
-                                                 const css::specified::DirectionKeyword &value) noexcept
+                                                 const css::specified::Direction &value) noexcept
   {
     builderState.Style().SetDirection(css::ToComputed<text::TextDirection>(value));
     builderState.Style().SetHasExplicitlySetDirection(true);
@@ -318,15 +320,14 @@ namespace krys::web::style
   }
 
   inline void BuilderCustom::ApplyValueWritingMode(BuilderState &builderState,
-                                                   const css::specified::WritingModeKeyword &value) noexcept
+                                                   const css::specified::WritingMode &value) noexcept
   {
     builderState.SetWritingMode(css::ToComputed<StyleWritingMode>(value));
     builderState.Style().SetHasExplicitlySetWritingMode(true);
   }
 
-  inline void
-    BuilderCustom::ApplyValueTextOrientation(BuilderState &builderState,
-                                             const css::specified::TextOrientationKeyword &value) noexcept
+  inline void BuilderCustom::ApplyValueTextOrientation(BuilderState &builderState,
+                                                       const css::specified::TextOrientation &value) noexcept
   {
     builderState.SetTextOrientation(css::ToComputed<TextOrientation>(value));
   }

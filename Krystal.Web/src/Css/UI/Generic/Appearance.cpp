@@ -23,10 +23,10 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/UI/Computed/Appearance.hpp"
+#include "Krystal.Web/Css/UI/Generic/Appearance.hpp"
 #include "Krystal.Core/Strings/TextStream.hpp"
 
-namespace krys::web::css::computed
+namespace krys::web::css
 {
   TextStream &operator<<(TextStream &ts, Appearance appearance) noexcept
   {

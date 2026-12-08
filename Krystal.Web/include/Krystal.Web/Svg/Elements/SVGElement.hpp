@@ -38,9 +38,14 @@ namespace krys
   class AffineTransform;
 }
 
-namespace krys::web::css::computed
+namespace krys::web::css
 {
   enum class ColorInterpolation : uint8;
+
+  namespace computed
+  {
+    using ColorInterpolation = css::ColorInterpolation;
+  }
 }
 
 namespace krys::web

@@ -25,17 +25,16 @@
 #include "Krystal.Web/Css/UI/Computed/Resize.hpp"
 
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Properties/KeywordValues.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 
 namespace krys::web::css::traits
 {
-  computed::Resize ToComputed<computed::Resize>::operator()(const specified::ResizeKeyword &value,
+  computed::Resize ToComputed<computed::Resize>::operator()(const specified::Resize &value,
                                                             const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value.Value,
+      value,
       [&](keywords::InternalTextareaAuto)
       {
         return state.GetDocument().GetSettings().TextAreasAreResizable ? computed::Resize::Both

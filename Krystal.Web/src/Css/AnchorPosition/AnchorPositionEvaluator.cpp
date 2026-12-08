@@ -1904,7 +1904,7 @@ namespace krys::web::style
         using A = remove_cvref_t<decltype(alternative)>;
         if constexpr (css::specified::IsPositionWithOverflow<A>)
         {
-          auto position = css::KeywordAlternative<Position>(flip(css::KeywordOf(alternative.Position)));
+          auto position = css::FromValueId<Position>(flip(css::ToValueId(alternative.Position)));
           if (!position)
           {
             return null;

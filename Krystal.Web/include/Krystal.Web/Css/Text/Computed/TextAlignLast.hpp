@@ -24,13 +24,9 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Text/Specified/TextAlignLast.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
-
-namespace krys::web::css::specified
-{
-  struct TextAlignLastKeyword;
-}
 
 namespace krys::web::css::computed
 {
@@ -68,7 +64,7 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::TextAlignLast>
   {
-    KRYS_NODISCARD computed::TextAlignLast operator()(const specified::TextAlignLastKeyword &,
+    KRYS_NODISCARD computed::TextAlignLast operator()(const specified::TextAlignLast &,
                                                       const style::BuilderState &) noexcept;
   };
 }

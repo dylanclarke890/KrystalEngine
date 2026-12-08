@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/AnchorPosition/Generic/PositionTryOrder.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
@@ -32,25 +33,7 @@
 namespace krys::web::css::computed
 {
   // https://drafts.csswg.org/css-anchor-position-1/#position-try-order-property
-  enum class PositionTryOrder : uint8
-  {
-    Normal,
-    MostWidth,
-    MostHeight,
-    MostBlockSize,
-    MostInlineSize,
-  };
-
-  consteval auto EnumKeywords(PositionTryOrder) noexcept
-  {
-    return KeywordTable<PositionTryOrder>({
-      {PositionTryOrder::Normal, ValueId::Normal},
-      {PositionTryOrder::MostWidth, ValueId::MostWidth},
-      {PositionTryOrder::MostHeight, ValueId::MostHeight},
-      {PositionTryOrder::MostBlockSize, ValueId::MostBlockSize},
-      {PositionTryOrder::MostInlineSize, ValueId::MostInlineSize},
-    });
-  }
+  using PositionTryOrder = css::PositionTryOrder;
 }
 
 namespace krys::web::style

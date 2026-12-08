@@ -1,35 +1,10 @@
 ﻿#pragma once
 
-#include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
+#include "Krystal.Web/Css/CSS2/Generic/Float.hpp"
 
 namespace krys::web::css::computed
 {
-  /// @brief The side a box floats to.
   // <'float'> = none | left | right | inline-start | inline-end
   // https://www.w3.org/TR/CSS22/visuren.html#float-position
-  enum class Float : uint8
-  {
-    None,
-    Left,
-    Right,
-    InlineStart,
-    InlineEnd,
-  };
-
-  consteval Float MaxEnumValue(Float) noexcept
-  {
-    return Float::InlineEnd;
-  }
-
-  consteval auto EnumKeywords(Float) noexcept
-  {
-    return KeywordTable<Float>({
-      {Float::None, ValueId::None},
-      {Float::Left, ValueId::Left},
-      {Float::Right, ValueId::Right},
-      {Float::InlineStart, ValueId::InlineStart},
-      {Float::InlineEnd, ValueId::InlineEnd},
-    });
-  }
+  using Float = css::Float;
 }
