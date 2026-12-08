@@ -7,13 +7,13 @@
 #include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Range.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumericOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
 
 namespace krys::web::css::specified
 {
   // <'row-gap'> = normal | <length-percentage [0,∞]>
   // https://drafts.csswg.org/css-align/#column-row-gap
-  using GapGutter = PrimitiveNumericOrKeyword<LengthPercentage<NonNegative>, keywords::Normal>;
+  using GapGutter = NumericVariant<LengthPercentage<NonNegative>, keywords::Normal>;
 }
 
 namespace krys::web::css

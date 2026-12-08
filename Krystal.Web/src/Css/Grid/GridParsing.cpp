@@ -307,7 +307,7 @@ namespace krys::web::css::parse_property
       bool AllTracksAreFixedSized = true;
     };
 
-    using GridRepeatInteger = css::specified::Integer<Range {1, Range::Inf}, uint32>;
+    using GridRepeatInteger = css::specified::Integer<Positive>;
   }
 
   /// @brief Consumes `repeat()`: of tracks and their lines' names, or in a subgrid only of lines' names.

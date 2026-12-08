@@ -24,50 +24,67 @@
 
 #pragma once
 
+#include "Krystal.Core/Concepts.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Core/TypeTraits.hpp"
 #include "Krystal.Web/Css/Values/Range.hpp"
+
+namespace krys::web::css
+{
+  enum class AngleUnit : uint8;
+  enum class AnglePercentageUnit : uint8;
+  enum class FlexUnit : uint8;
+  enum class FrequencyUnit : uint8;
+  enum class IntegerUnit : uint8;
+  enum class LengthUnit : uint8;
+  enum class LengthPercentageUnit : uint8;
+  enum class NumberUnit : uint8;
+  enum class PercentageUnit : uint8;
+  enum class ResolutionUnit : uint8;
+  enum class TimeUnit : uint8;
+}
 
 namespace krys::web::css::computed
 {
-  // MARK: Integer Primitive
+  template <typename U, Range R, typename V>
+  struct PrimitiveNumeric;
 
-  template <css::Range = css::All, typename = int>
-  struct Integer;
+  /// @brief What a computed number in @p U is stored as, unless its property says otherwise.
+  template <typename U>
+  using DefaultValueType = conditional_t<
+    SameType<U, IntegerUnit>, int,
+    conditional_t<OneOf<U, LengthUnit, LengthPercentageUnit, AnglePercentageUnit>, float, double>>;
 
-  // MARK: Number Primitive
+  template <Range R = All, typename V = DefaultValueType<IntegerUnit>>
+  using Integer = PrimitiveNumeric<IntegerUnit, R, V>;
 
-  template <css::Range = css::All, typename = double>
-  struct Number;
+  template <Range R = All, typename V = DefaultValueType<NumberUnit>>
+  using Number = PrimitiveNumeric<NumberUnit, R, V>;
 
-  // MARK: Percentage Primitive
+  template <Range R = All, typename V = DefaultValueType<PercentageUnit>>
+  using Percentage = PrimitiveNumeric<PercentageUnit, R, V>;
 
-  template <css::Range = css::All, typename = double>
-  struct Percentage;
+  template <Range R = All, typename V = DefaultValueType<AngleUnit>>
+  using Angle = PrimitiveNumeric<AngleUnit, R, V>;
 
-  // MARK: Dimension Primitives
+  template <Range R = All, typename V = DefaultValueType<LengthUnit>>
+  using Length = PrimitiveNumeric<LengthUnit, R, V>;
 
-  template <css::Range = css::All, typename = double>
-  struct Angle;
+  template <Range R = All, typename V = DefaultValueType<TimeUnit>>
+  using Time = PrimitiveNumeric<TimeUnit, R, V>;
 
-  template <css::Range = css::All, typename = float>
-  struct Length;
+  template <Range R = All, typename V = DefaultValueType<FrequencyUnit>>
+  using Frequency = PrimitiveNumeric<FrequencyUnit, R, V>;
 
-  template <css::Range = css::All, typename = double>
-  struct Time;
+  template <Range R = NonNegative, typename V = DefaultValueType<ResolutionUnit>>
+  using Resolution = PrimitiveNumeric<ResolutionUnit, R, V>;
 
-  template <css::Range = css::All, typename = double>
-  struct Frequency;
+  template <Range R = All, typename V = DefaultValueType<FlexUnit>>
+  using Flex = PrimitiveNumeric<FlexUnit, R, V>;
 
-  template <css::Range = css::NonNegative, typename = double>
-  struct Resolution;
+  template <Range R = All, typename V = DefaultValueType<AnglePercentageUnit>>
+  using AnglePercentage = PrimitiveNumeric<AnglePercentageUnit, R, V>;
 
-  template <css::Range = css::All, typename = double>
-  struct Flex;
-
-  // MARK: Dimension + Percentage Primitives
-
-  template <css::Range = css::All, typename = float>
-  struct AnglePercentage;
-
-  template <css::Range = css::All, typename = float>
-  struct LengthPercentage;
+  template <Range R = All, typename V = DefaultValueType<LengthPercentageUnit>>
+  using LengthPercentage = PrimitiveNumeric<LengthPercentageUnit, R, V>;
 }

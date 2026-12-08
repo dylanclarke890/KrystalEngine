@@ -14,7 +14,7 @@ namespace krys::web::css::specified
   /// @brief `normal`, or the letter's size in lines and how many it sinks (its size when left out).
   struct InitialLetter
   {
-    Variant<keywords::Normal, MinimallySerialisingSpaceSeparatedPair<Number<NonNegative, float>>> Value;
+    Variant<keywords::Normal, MinimallySerialisingSpaceSeparatedPair<Number<NonNegative>>> Value;
 
     KRYS_NODISCARD bool operator==(const InitialLetter &) const noexcept = default;
   };

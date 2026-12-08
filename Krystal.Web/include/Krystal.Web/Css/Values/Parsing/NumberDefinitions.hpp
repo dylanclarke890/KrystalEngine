@@ -36,17 +36,17 @@ namespace krys::web::css
       return ToUnit<NumberUnit>(unitType);
     }
 
-    template <auto R, typename V>
-    KRYS_NODISCARD static bool IsValid(NumberRaw<R, V> raw, PropertyParserOptions) noexcept
+    template <auto R>
+    KRYS_NODISCARD static bool IsValid(NumberRaw<R> raw, PropertyParserOptions) noexcept
     {
       return IsValidCanonicalValue(raw);
     }
   };
 
-  template <Range R, typename V>
-  struct ConsumerDefinition<css::specified::Number<R, V>>
+  template <Range R>
+  struct ConsumerDefinition<css::specified::Number<R>>
   {
-    using FunctionToken = FunctionConsumerForCalcValues<css::specified::Number<R, V>>;
-    using NumberToken = NumberConsumer<css::specified::Number<R, V>, NumberValidator>;
+    using FunctionToken = FunctionConsumerForCalcValues<css::specified::Number<R>>;
+    using NumberToken = NumberConsumer<css::specified::Number<R>, NumberValidator>;
   };
 }

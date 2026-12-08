@@ -44,7 +44,6 @@ namespace krys::web::css::tests
     STATIC_CHECK(LengthRaw<>::Category == Category::Length);
     STATIC_CHECK(LengthRaw<>::Range == All);
     STATIC_CHECK(ResolutionRaw<>::Range == NonNegative);
-    STATIC_CHECK(SameType<LengthRaw<>::ResolvedValueType, float>);
 
     constexpr LengthRaw<> fromLiteral {10_css_px};
     STATIC_CHECK(fromLiteral == LengthRaw<> {LengthUnit::Px, 10});
@@ -87,7 +86,6 @@ namespace krys::web::css::tests
 
     constexpr IntegerRaw<> integer {7};
     STATIC_CHECK(integer.Value == 7.0);
-    STATIC_CHECK(SameType<IntegerRaw<>::ResolvedValueType, int>);
 
     STATIC_CHECK(PercentageRaw<> {PercentageUnit::Percentage, 10} == PercentageRaw<> {10});
     STATIC_CHECK(FlexRaw<> {1_css_fr}.Value == 1.0);

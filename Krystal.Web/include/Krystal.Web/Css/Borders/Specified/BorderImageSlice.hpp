@@ -10,7 +10,7 @@
 namespace krys::web::css::specified
 {
   // <border-image-slice-value> = <number [0,∞]> | <percentage [0,∞]>
-  using BorderImageSliceValue = Variant<Number<NonNegative, float>, Percentage<NonNegative, float>>;
+  using BorderImageSliceValue = Variant<Number<NonNegative>, Percentage<NonNegative>>;
 
   // <'border-image-slice'> = [<number [0,∞]> | <percentage [0,∞]>]{1,4} && fill?
   // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-slice

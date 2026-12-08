@@ -46,33 +46,48 @@ namespace krys::web::style::tests
 
   TEST_CASE("Style conversions: raw canonicalization", "[Style][NumericTypesConversions]")
   {
-    CHECK(Canonicalize(css::IntegerRaw<css::All, int> {2.996}, Token) == css::computed::Integer<> {3});
-    CHECK(Canonicalize(css::NumberRaw<> {2.5}, Token) == css::computed::Number<> {2.5});
-    CHECK(Canonicalize(css::PercentageRaw<> {50}, Token) == css::computed::Percentage<> {50});
-    CHECK(Canonicalize(css::AngleRaw<> {css::AngleUnit::Turn, 0.5}, Token) == css::computed::Angle<> {180});
-    CHECK(Canonicalize(css::TimeRaw<> {css::TimeUnit::Ms, 1'500}, Token) == css::computed::Time<> {1.5});
-    CHECK(Canonicalize(css::FrequencyRaw<> {css::FrequencyUnit::Khz, 2}, Token)
+    CHECK(css::ConvertToComputed<css::computed::Integer<>>(css::IntegerRaw<> {2.996}, Token)
+          == css::computed::Integer<> {3});
+    CHECK(css::ConvertToComputed<css::computed::Number<>>(css::NumberRaw<> {2.5}, Token)
+          == css::computed::Number<> {2.5});
+    CHECK(css::ConvertToComputed<css::computed::Percentage<>>(css::PercentageRaw<> {50}, Token)
+          == css::computed::Percentage<> {50});
+    CHECK(css::ConvertToComputed<css::computed::Angle<>>(css::AngleRaw<> {css::AngleUnit::Turn, 0.5}, Token)
+          == css::computed::Angle<> {180});
+    CHECK(css::ConvertToComputed<css::computed::Time<>>(css::TimeRaw<> {css::TimeUnit::Ms, 1'500}, Token)
+          == css::computed::Time<> {1.5});
+    CHECK(css::ConvertToComputed<css::computed::Frequency<>>(css::FrequencyRaw<> {css::FrequencyUnit::Khz, 2},
+                                                             Token)
           == css::computed::Frequency<> {2'000});
-    CHECK(Canonicalize(css::ResolutionRaw<> {css::ResolutionUnit::Dpi, 192}, Token)
+    CHECK(css::ConvertToComputed<css::computed::Resolution<>>(
+            css::ResolutionRaw<> {css::ResolutionUnit::Dpi, 192}, Token)
           == css::computed::Resolution<> {2});
-    CHECK(Canonicalize(css::FlexRaw<> {2}, Token) == css::computed::Flex<> {2});
-    CHECK(Canonicalize(css::LengthRaw<> {css::LengthUnit::In, 1}, Token) == css::computed::Length<> {96.0f});
-    CHECK(Canonicalize(css::LengthRaw<> {css::LengthUnit::Px, 1e20}, Token)
+    CHECK(css::ConvertToComputed<css::computed::Flex<>>(css::FlexRaw<> {2}, Token)
+          == css::computed::Flex<> {2});
+    CHECK(css::ConvertToComputed<css::computed::Length<>>(css::LengthRaw<> {css::LengthUnit::In, 1}, Token)
+          == css::computed::Length<> {96.0f});
+    CHECK(css::ConvertToComputed<css::computed::Length<>>(css::LengthRaw<> {css::LengthUnit::Px, 1e20}, Token)
           == css::computed::Length<> {style::MaxValueForCssLength});
-    CHECK(Canonicalize(css::LengthRaw<> {css::LengthUnit::Px, -1e20}, Token)
-          == css::computed::Length<> {style::MinValueForCssLength});
+    CHECK(
+      css::ConvertToComputed<css::computed::Length<>>(css::LengthRaw<> {css::LengthUnit::Px, -1e20}, Token)
+      == css::computed::Length<> {style::MinValueForCssLength});
 
     const css::ToLengthConversionData conversionData;
-    CHECK(Canonicalize(css::LengthRaw<> {css::LengthUnit::Cm, 2.54}, conversionData).UnresolvedValue()
+    CHECK(css::ConvertToComputed<css::computed::Length<>>(css::LengthRaw<> {css::LengthUnit::Cm, 2.54},
+                                                          conversionData)
+            .UnresolvedValue()
           == 96.0f);
-    CHECK(Canonicalize(css::NumberRaw<> {2.5}, conversionData) == css::computed::Number<> {2.5});
+    CHECK(css::ConvertToComputed<css::computed::Number<>>(css::NumberRaw<> {2.5}, conversionData)
+          == css::computed::Number<> {2.5});
 
-    auto lengthPercentage = Canonicalize(css::LengthPercentageRaw<> {css::LengthUnit::Px, 4}, Token);
+    auto lengthPercentage = css::ConvertToComputed<css::computed::LengthPercentage<>>(
+      css::LengthPercentageRaw<> {css::LengthUnit::Px, 4}, Token);
     CHECK(lengthPercentage.HoldsAlternative<css::computed::Length<>>());
-    auto percentage =
-      Canonicalize(css::LengthPercentageRaw<> {css::PercentageUnit::Percentage, 25}, conversionData);
+    auto percentage = css::ConvertToComputed<css::computed::LengthPercentage<>>(
+      css::LengthPercentageRaw<> {css::PercentageUnit::Percentage, 25}, conversionData);
     CHECK(percentage.HoldsAlternative<css::computed::Percentage<css::All, float>>());
-    auto angle = Canonicalize(css::AnglePercentageRaw<> {css::AngleUnit::Rad, 0}, Token);
+    auto angle = css::ConvertToComputed<css::computed::AnglePercentage<>>(
+      css::AnglePercentageRaw<> {css::AngleUnit::Rad, 0}, Token);
     CHECK(angle.HoldsAlternative<css::computed::Angle<css::All, float>>());
   }
 

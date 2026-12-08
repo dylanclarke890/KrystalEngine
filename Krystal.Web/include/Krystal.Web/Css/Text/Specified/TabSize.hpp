@@ -8,13 +8,12 @@
 #include "Krystal.Web/Css/Values/Range.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumericOrKeyword.hpp"
 
 namespace krys::web::css::specified
 {
   // <'tab-size'> = <number [0,∞]> | <length [0,∞]>
   // https://drafts.csswg.org/css-text-3/#propdef-tab-size
-  using TabSize = NumericVariant<Number<NonNegative, float>, Length<NonNegative>>;
+  using TabSize = NumericVariant<Number<NonNegative>, Length<NonNegative>>;
 }
 
 namespace krys::web::css

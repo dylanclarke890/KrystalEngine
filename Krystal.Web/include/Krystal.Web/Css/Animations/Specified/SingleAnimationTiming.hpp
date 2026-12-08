@@ -7,17 +7,17 @@
 #include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Range.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumericOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
 
 namespace krys::web::css::specified
 {
   // <single-animation-duration> = auto | <time [0,∞]>
   // https://drafts.csswg.org/css-animations-2/#animation-duration
-  using SingleAnimationDuration = PrimitiveNumericOrKeyword<Time<NonNegative>, keywords::Auto>;
+  using SingleAnimationDuration = NumericVariant<Time<NonNegative>, keywords::Auto>;
 
   // <single-animation-iteration-count> = infinite | <number [0,∞]>
   // https://drafts.csswg.org/css-animations-1/#typedef-single-animation-iteration-count
-  using SingleAnimationIterationCount = PrimitiveNumericOrKeyword<Number<NonNegative>, keywords::Infinite>;
+  using SingleAnimationIterationCount = NumericVariant<Number<NonNegative>, keywords::Infinite>;
 }
 
 namespace krys::web::css

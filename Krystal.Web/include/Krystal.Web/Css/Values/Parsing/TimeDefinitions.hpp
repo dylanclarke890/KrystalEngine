@@ -37,8 +37,8 @@ namespace krys::web::css
       return ToUnit<TimeUnit>(unitType);
     }
 
-    template <auto R, typename V>
-    KRYS_NODISCARD static bool IsValid(TimeRaw<R, V> raw, PropertyParserOptions) noexcept
+    template <auto R>
+    KRYS_NODISCARD static bool IsValid(TimeRaw<R> raw, PropertyParserOptions) noexcept
     {
       return IsValidDimensionValue(raw,
                                    [&]
@@ -50,10 +50,10 @@ namespace krys::web::css
     }
   };
 
-  template <Range R, typename V>
-  struct ConsumerDefinition<css::specified::Time<R, V>>
+  template <Range R>
+  struct ConsumerDefinition<css::specified::Time<R>>
   {
-    using FunctionToken = FunctionConsumerForCalcValues<css::specified::Time<R, V>>;
-    using DimensionToken = DimensionConsumer<css::specified::Time<R, V>, TimeValidator>;
+    using FunctionToken = FunctionConsumerForCalcValues<css::specified::Time<R>>;
+    using DimensionToken = DimensionConsumer<css::specified::Time<R>, TimeValidator>;
   };
 }

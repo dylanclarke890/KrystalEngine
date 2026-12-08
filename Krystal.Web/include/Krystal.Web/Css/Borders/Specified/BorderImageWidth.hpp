@@ -10,8 +10,7 @@
 namespace krys::web::css::specified
 {
   // <border-image-width-value> = <length-percentage [0,∞]> | <number [0,∞]> | auto
-  using BorderImageWidthValue =
-    Variant<keywords::Auto, LengthPercentage<NonNegative, float>, Number<NonNegative, float>>;
+  using BorderImageWidthValue = Variant<keywords::Auto, LengthPercentage<NonNegative>, Number<NonNegative>>;
 
   // <'border-image-width'> = [ <length-percentage [0,∞]> | <number [0,∞]> | auto ]{1,4}
   // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-width

@@ -3,7 +3,7 @@
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumericOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
 
 namespace krys::web::css::specified
 {
@@ -11,8 +11,8 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-sizing-3/#max-size-properties
   // FIXME: Support contain, fit-content() and calc-size().
   using MaximumSize =
-    PrimitiveNumericOrKeyword<LengthPercentage<NonNegativeUnzoomed>, keywords::None, keywords::MinContent,
-                              keywords::MaxContent, keywords::FitContent, keywords::Stretch>;
+    NumericVariant<LengthPercentage<NonNegativeUnzoomed>, keywords::None, keywords::MinContent,
+                   keywords::MaxContent, keywords::FitContent, keywords::Stretch>;
 }
 
 namespace krys::web::css

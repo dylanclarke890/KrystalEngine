@@ -55,7 +55,7 @@ namespace krys::web::style
 
 namespace krys::web::css::computed
 {
-  // Transitionary type acting as a `style::PrimitiveNumericOrKeyword<...>` but implemented by wrapping a
+  // Transitionary type acting as a `style::NumericVariant<...>` but implemented by wrapping a
   // `LengthWrapperData`.
   template <typename Numeric, css::specified::PrimitiveKeyword... Ks>
   struct LengthWrapperBase

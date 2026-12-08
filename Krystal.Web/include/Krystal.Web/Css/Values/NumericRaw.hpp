@@ -24,21 +24,24 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/Css/Values/Range.hpp"
 #include "Krystal.Web/Css/Values/Units.hpp"
 
 namespace krys::web::css
 {
-  // NOTE: `ResolvedValueType` only affects the type the CSS value gets resolved to. Unresolved CSS
-  // primitive numeric types always use a `double` as its internal representation.
+  /// @brief The value of an empty `Markable` number.
+  struct NumericEmptyToken
+  {
+    KRYS_NODISCARD constexpr bool operator==(const NumericEmptyToken &) const noexcept = default;
+  };
 
   /// @brief Default implementation of `PrimitiveNumericRaw` for numeric types with a unit specifier.
-  template <Range R, UnitEnum U, typename V>
+  template <typename U, Range R>
   struct PrimitiveNumericRaw
   {
     using UnitType = U;
     using UnitTraits = css::UnitTraits<UnitType>;
-    using ResolvedValueType = V;
 
     constexpr static auto Range = R;
     constexpr static auto Category = UnitTraits::Category;
@@ -118,10 +121,9 @@ namespace krys::web::css
 
   /// @brief Specialization of `PrimitiveNumericRaw` for numeric types with only a single possible
   /// unit type (e.g. IntegerUnit, NumberUnit, PercentageUnit, FlexUnit).
-  template <Range R, SingleValueUnitEnum U, typename V>
-  struct PrimitiveNumericRaw<R, U, V>
+  template <SingleValueUnitEnum U, Range R>
+  struct PrimitiveNumericRaw<U, R>
   {
-    using ResolvedValueType = V;
     using UnitType = U;
     using UnitTraits = css::UnitTraits<UnitType>;
 
@@ -163,100 +165,36 @@ namespace krys::web::css
     }
   };
 
-#pragma region Integer Primitive Raw
+  template <Range R = All>
+  using IntegerRaw = PrimitiveNumericRaw<IntegerUnit, R>;
 
-  template <Range R = All, typename V = int>
-  struct IntegerRaw : PrimitiveNumericRaw<R, IntegerUnit, V>
-  {
-    using Base = PrimitiveNumericRaw<R, IntegerUnit, V>;
-    using Base::Base;
-  };
+  template <Range R = All>
+  using NumberRaw = PrimitiveNumericRaw<NumberUnit, R>;
 
-#pragma endregion
+  template <Range R = All>
+  using PercentageRaw = PrimitiveNumericRaw<PercentageUnit, R>;
 
-#pragma region Number Primitive Raw
+  template <Range R = All>
+  using AngleRaw = PrimitiveNumericRaw<AngleUnit, R>;
 
-  template <Range R = All, typename V = double>
-  struct NumberRaw : PrimitiveNumericRaw<R, NumberUnit, V>
-  {
-    using Base = PrimitiveNumericRaw<R, NumberUnit, V>;
-    using Base::Base;
-  };
+  template <Range R = All>
+  using LengthRaw = PrimitiveNumericRaw<LengthUnit, R>;
 
-#pragma endregion
+  template <Range R = All>
+  using TimeRaw = PrimitiveNumericRaw<TimeUnit, R>;
 
-#pragma region Percentage Primitive Raw
+  template <Range R = All>
+  using FrequencyRaw = PrimitiveNumericRaw<FrequencyUnit, R>;
 
-  template <Range R = All, typename V = double>
-  struct PercentageRaw : PrimitiveNumericRaw<R, PercentageUnit, V>
-  {
-    using Base = PrimitiveNumericRaw<R, PercentageUnit, V>;
-    using Base::Base;
-  };
+  template <Range R = NonNegative>
+  using ResolutionRaw = PrimitiveNumericRaw<ResolutionUnit, R>;
 
-#pragma endregion
+  template <Range R = All>
+  using FlexRaw = PrimitiveNumericRaw<FlexUnit, R>;
 
-#pragma region Dimension Primitives Raw
+  template <Range R = All>
+  using AnglePercentageRaw = PrimitiveNumericRaw<AnglePercentageUnit, R>;
 
-  template <Range R = All, typename V = double>
-  struct AngleRaw : PrimitiveNumericRaw<R, AngleUnit, V>
-  {
-    using Base = PrimitiveNumericRaw<R, AngleUnit, V>;
-    using Base::Base;
-  };
-
-  template <Range R = All, typename V = float>
-  struct LengthRaw : PrimitiveNumericRaw<R, LengthUnit, V>
-  {
-    using Base = PrimitiveNumericRaw<R, LengthUnit, V>;
-    using Base::Base;
-  };
-
-  template <Range R = All, typename V = double>
-  struct TimeRaw : PrimitiveNumericRaw<R, TimeUnit, V>
-  {
-    using Base = PrimitiveNumericRaw<R, TimeUnit, V>;
-    using Base::Base;
-  };
-
-  template <Range R = All, typename V = double>
-  struct FrequencyRaw : PrimitiveNumericRaw<R, FrequencyUnit, V>
-  {
-    using Base = PrimitiveNumericRaw<R, FrequencyUnit, V>;
-    using Base::Base;
-  };
-
-  template <Range R = NonNegative, typename V = double>
-  struct ResolutionRaw : PrimitiveNumericRaw<R, ResolutionUnit, V>
-  {
-    using Base = PrimitiveNumericRaw<R, ResolutionUnit, V>;
-    using Base::Base;
-  };
-
-  template <Range R = All, typename V = double>
-  struct FlexRaw : PrimitiveNumericRaw<R, FlexUnit, V>
-  {
-    using Base = PrimitiveNumericRaw<R, FlexUnit, V>;
-    using Base::Base;
-  };
-
-#pragma endregion
-
-#pragma region Dimension + Percentage Primitives Raw
-
-  template <Range R = All, typename V = float>
-  struct AnglePercentageRaw : PrimitiveNumericRaw<R, AnglePercentageUnit, V>
-  {
-    using Base = PrimitiveNumericRaw<R, AnglePercentageUnit, V>;
-    using Base::Base;
-  };
-
-  template <Range R = All, typename V = float>
-  struct LengthPercentageRaw : PrimitiveNumericRaw<R, LengthPercentageUnit, V>
-  {
-    using Base = PrimitiveNumericRaw<R, LengthPercentageUnit, V>;
-    using Base::Base;
-  };
-
-#pragma endregion
+  template <Range R = All>
+  using LengthPercentageRaw = PrimitiveNumericRaw<LengthPercentageUnit, R>;
 }

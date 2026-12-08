@@ -35,8 +35,8 @@ namespace krys::web::css
     return ConvertUnit<AngleUnit::Deg>(value, unit);
   }
 
-  template <auto R, typename V>
-  KRYS_NODISCARD double Canonicalize(AngleRaw<R, V> raw)
+  template <auto R>
+  KRYS_NODISCARD double Canonicalize(AngleRaw<R> raw)
   {
     return CanonicalizeAngle(raw.Value, raw.Unit);
   }
@@ -50,8 +50,8 @@ namespace krys::web::css
     return ConvertUnit<TimeUnit::S>(value, unit);
   }
 
-  template <auto R, typename V>
-  KRYS_NODISCARD double Canonicalize(TimeRaw<R, V> raw)
+  template <auto R>
+  KRYS_NODISCARD double Canonicalize(TimeRaw<R> raw)
   {
     return CanonicalizeTime(raw.Value, raw.Unit);
   }
@@ -65,8 +65,8 @@ namespace krys::web::css
     return ConvertUnit<FrequencyUnit::Hz>(value, unit);
   }
 
-  template <auto R, typename V>
-  KRYS_NODISCARD double Canonicalize(FrequencyRaw<R, V> raw)
+  template <auto R>
+  KRYS_NODISCARD double Canonicalize(FrequencyRaw<R> raw)
   {
     return CanonicalizeFrequency(raw.Value, raw.Unit);
   }
@@ -80,8 +80,8 @@ namespace krys::web::css
     return ConvertUnit<ResolutionUnit::Dppx>(value, unit);
   }
 
-  template <auto R, typename V>
-  KRYS_NODISCARD double Canonicalize(ResolutionRaw<R, V> raw)
+  template <auto R>
+  KRYS_NODISCARD double Canonicalize(ResolutionRaw<R> raw)
   {
     return CanonicalizeResolution(raw.Value, raw.Unit);
   }

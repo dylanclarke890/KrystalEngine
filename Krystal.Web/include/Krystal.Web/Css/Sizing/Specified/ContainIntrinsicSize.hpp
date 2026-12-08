@@ -15,7 +15,7 @@ namespace krys::web::css::specified
   struct ContainIntrinsicSize
   {
     Maybe<keywords::Auto> Auto;
-    Variant<keywords::None, Length<NonNegative, float>> Size;
+    Variant<keywords::None, Length<NonNegative>> Size;
 
     KRYS_NODISCARD bool operator==(const ContainIntrinsicSize &) const noexcept = default;
   };

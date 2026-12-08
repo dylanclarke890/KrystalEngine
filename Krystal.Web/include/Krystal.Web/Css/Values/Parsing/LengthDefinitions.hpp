@@ -45,8 +45,8 @@ namespace krys::web::css
       return ToUnit<LengthUnit>(unitType);
     }
 
-    template <auto R, typename V>
-    KRYS_NODISCARD static bool IsValid(LengthRaw<R, V> raw, PropertyParserOptions) noexcept
+    template <auto R>
+    KRYS_NODISCARD static bool IsValid(LengthRaw<R> raw, PropertyParserOptions) noexcept
     {
       // Values other than 0 and +/-∞ are not supported for <length> numeric ranges currently.
       return IsValidNonCanonicalizableDimensionValue(raw);
@@ -70,12 +70,12 @@ namespace krys::web::css
     }
   };
 
-  template <Range R, typename V>
-  struct ConsumerDefinition<css::specified::Length<R, V>>
+  template <Range R>
+  struct ConsumerDefinition<css::specified::Length<R>>
   {
-    using FunctionToken = FunctionConsumerForCalcValues<css::specified::Length<R, V>>;
-    using DimensionToken = DimensionConsumer<css::specified::Length<R, V>, LengthValidator>;
+    using FunctionToken = FunctionConsumerForCalcValues<css::specified::Length<R>>;
+    using DimensionToken = DimensionConsumer<css::specified::Length<R>, LengthValidator>;
     using NumberToken =
-      NumberConsumerForUnitlessValues<css::specified::Length<R, V>, LengthValidator, LengthUnit::Px>;
+      NumberConsumerForUnitlessValues<css::specified::Length<R>, LengthValidator, LengthUnit::Px>;
   };
 }

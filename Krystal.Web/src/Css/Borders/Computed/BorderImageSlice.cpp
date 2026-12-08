@@ -39,8 +39,13 @@ namespace krys::web::css
   {
     auto convert = [&](const specified::BorderImageSliceValue &edge) -> computed::BorderImageSliceValue
     {
-      return krys::SwitchOn(edge, [&](const auto &numeric) -> computed::BorderImageSliceValue
-                            { return ConvertToComputed(numeric, state); });
+      return krys::SwitchOn(
+        edge,
+        [&](const computed::BorderImageSliceValue::Number::CSS &numeric) -> computed::BorderImageSliceValue
+        { return ConvertToComputed<computed::BorderImageSliceValue::Number>(numeric, state); },
+        [&](
+          const computed::BorderImageSliceValue::Percentage::CSS &numeric) -> computed::BorderImageSliceValue
+        { return ConvertToComputed<computed::BorderImageSliceValue::Percentage>(numeric, state); });
     };
     return computed::BorderImageSlice {convert(slice.Values.Top()), convert(slice.Values.Right()),
                                        convert(slice.Values.Bottom()), convert(slice.Values.Left()),

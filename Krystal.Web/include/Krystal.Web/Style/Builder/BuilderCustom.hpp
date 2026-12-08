@@ -1029,8 +1029,11 @@ namespace krys::web::style
   {
     ResetUsedZoom(builderState);
 
-    auto zoom = krys::SwitchOn(value, [&](const auto &number) -> css::computed::Zoom
-                               { return css::ConvertToComputed(number, builderState); });
+    auto zoom = krys::SwitchOn(
+      value, [&](const css::computed::Zoom::Number::CSS &number) -> css::computed::Zoom
+      { return css::ConvertToComputed<css::computed::Zoom::Number>(number, builderState); },
+      [&](const css::computed::Zoom::Percentage::CSS &percentage) -> css::computed::Zoom
+      { return css::ConvertToComputed<css::computed::Zoom::Percentage>(percentage, builderState); });
     // FIXME: The spec says that zoom values of 0 should be treated as 1, not ignored entirely.
     // https://drafts.csswg.org/css-viewport/#valdef-zoom-number
     if (!zoom.IsZero())

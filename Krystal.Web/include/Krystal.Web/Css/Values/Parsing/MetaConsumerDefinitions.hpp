@@ -175,15 +175,15 @@ namespace krys::web::css
 
     if constexpr (raw.Range.ClampOptions == RangeClampOptions::ClampLower)
     {
-      return {std::max<typename Raw::ResolvedValueType>(raw.Value, raw.Range.Min)};
+      return {std::max<double>(raw.Value, raw.Range.Min)};
     }
     else if constexpr (raw.Range.ClampOptions == RangeClampOptions::ClampUpper)
     {
-      return {std::min<typename Raw::ResolvedValueType>(raw.Value, raw.Range.Max)};
+      return {std::min<double>(raw.Value, raw.Range.Max)};
     }
     else if constexpr (raw.Range.ClampOptions == RangeClampOptions::ClampBoth)
     {
-      return {std::clamp<typename Raw::ResolvedValueType>(raw.Value, raw.Range.Min, raw.Range.Max)};
+      return {std::clamp<double>(raw.Value, raw.Range.Min, raw.Range.Max)};
     }
   }
 

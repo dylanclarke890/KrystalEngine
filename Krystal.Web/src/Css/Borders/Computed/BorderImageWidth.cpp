@@ -43,10 +43,10 @@ namespace krys::web::css
     {
       return krys::SwitchOn(
         edge, [](const keywords::Auto &keyword) -> computed::BorderImageWidthValue { return keyword; },
-        [&](const specified::LengthPercentage<NonNegative, float> &length) -> computed::BorderImageWidthValue
+        [&](const specified::LengthPercentage<NonNegative> &length) -> computed::BorderImageWidthValue
         { return computed::BorderImageWidthValue::LengthPercentage {ConvertToComputed(length, state)}; },
-        [&](const specified::Number<NonNegative, float> &number) -> computed::BorderImageWidthValue
-        { return ConvertToComputed(number, state); });
+        [&](const specified::Number<NonNegative> &number) -> computed::BorderImageWidthValue
+        { return ConvertToComputed<computed::BorderImageWidthValue::Number>(number, state); });
     };
     return computed::BorderImageWidth {convert(width.Values.Top()), convert(width.Values.Right()),
                                        convert(width.Values.Bottom()), convert(width.Values.Left())};

@@ -4,7 +4,7 @@
 namespace krys::web::css
 {
   template struct SpecifiedType<specified::Number<>>;
-  template struct SpecifiedType<specified::Number<NonNegative, float>>;
+  template struct SpecifiedType<specified::Number<NonNegative>>;
   template struct SpecifiedType<specified::Integer<>>;
   template struct SpecifiedType<CommaSeparatedList<specified::Time<>>>;
   template struct SpecifiedType<CommaSeparatedList<specified::Time<NonNegative>>>;
@@ -16,9 +16,8 @@ namespace krys::web::css::parse_property
   template Maybe<css::specified::Number<>>
     ConsumeSpecified<css::specified::Number<>>(TokenRange &, PropertyParserState &) noexcept;
 
-  template Maybe<css::specified::Number<NonNegative, float>>
-    ConsumeSpecified<css::specified::Number<NonNegative, float>>(TokenRange &,
-                                                                 PropertyParserState &) noexcept;
+  template Maybe<css::specified::Number<NonNegative>>
+    ConsumeSpecified<css::specified::Number<NonNegative>>(TokenRange &, PropertyParserState &) noexcept;
 
   template Maybe<css::specified::Integer<>>
     ConsumeSpecified<css::specified::Integer<>>(TokenRange &, PropertyParserState &) noexcept;

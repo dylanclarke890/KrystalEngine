@@ -7,13 +7,13 @@
 #include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Range.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumericOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
 
 namespace krys::web::css::specified
 {
   // <'max-lines'> = none | <integer [1,∞]>
   // https://drafts.csswg.org/css-overflow-4/#propdef-max-lines
-  using MaximumLines = PrimitiveNumericOrKeyword<Integer<Positive>, keywords::None>;
+  using MaximumLines = NumericVariant<Integer<Positive>, keywords::None>;
 }
 
 namespace krys::web::css

@@ -15,7 +15,7 @@ namespace krys::web::css::specified
   struct FontVariationTagValue
   {
     FontOpentypeTag Tag;
-    Number<All, float> Value;
+    Number<All> Value;
 
     KRYS_NODISCARD bool operator==(const FontVariationTagValue &) const noexcept = default;
   };

@@ -36,17 +36,17 @@ namespace krys::web::css
       return ToUnit<FlexUnit>(unitType);
     }
 
-    template <auto R, typename V>
-    KRYS_NODISCARD static bool IsValid(FlexRaw<R, V> raw, PropertyParserOptions) noexcept
+    template <auto R>
+    KRYS_NODISCARD static bool IsValid(FlexRaw<R> raw, PropertyParserOptions) noexcept
     {
       return IsValidCanonicalValue(raw);
     }
   };
 
-  template <Range R, typename V>
-  struct ConsumerDefinition<css::specified::Flex<R, V>>
+  template <Range R>
+  struct ConsumerDefinition<css::specified::Flex<R>>
   {
-    using FunctionToken = FunctionConsumerForCalcValues<css::specified::Flex<R, V>>;
-    using DimensionToken = DimensionConsumer<css::specified::Flex<R, V>, FlexValidator>;
+    using FunctionToken = FunctionConsumerForCalcValues<css::specified::Flex<R>>;
+    using DimensionToken = DimensionConsumer<css::specified::Flex<R>, FlexValidator>;
   };
 }

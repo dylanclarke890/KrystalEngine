@@ -17,7 +17,7 @@ namespace krys::web::css::specified
   struct FontSizeAdjustValue
   {
     Maybe<FontSizeAdjustMetric> Metric;
-    Variant<keywords::FromFont, Number<NonNegative, float>> Value;
+    Variant<keywords::FromFont, Number<NonNegative>> Value;
 
     KRYS_NODISCARD bool operator==(const FontSizeAdjustValue &) const noexcept = default;
   };

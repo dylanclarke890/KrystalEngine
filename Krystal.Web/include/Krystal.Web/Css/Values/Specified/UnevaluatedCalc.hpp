@@ -125,7 +125,6 @@ namespace krys::web::css::specified
     using Raw = RawType;
     using UnitType = typename Raw::UnitType;
     using UnitTraits = typename Raw::UnitTraits;
-    using ResolvedValueType = typename Raw::ResolvedValueType;
     constexpr static auto Range = Raw::Range;
     constexpr static auto Category = Raw::Category;
 

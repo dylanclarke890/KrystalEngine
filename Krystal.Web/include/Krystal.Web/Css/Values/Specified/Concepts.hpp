@@ -80,25 +80,24 @@ namespace krys::web::css
 
   // Forward declaration of PrimitiveNumericRaw needed to create a hard constraint for the NumericRaw
   // concept below.
-  template <Range, UnitEnum, typename>
+  template <typename, Range>
   struct PrimitiveNumericRaw;
 
   /// @brief Concept for use in generic contexts to filter on raw numeric CSS types.
   template <typename T>
-  concept NumericRaw =
-    DerivedFrom<T, PrimitiveNumericRaw<T::Range, typename T::UnitType, typename T::ResolvedValueType>>;
+  concept NumericRaw = DerivedFrom<T, PrimitiveNumericRaw<typename T::UnitType, T::Range>>;
 }
 
 namespace krys::web::css::specified
 {
   // Forward declaration of PrimitiveNumeric needed to create a hard constraint for the Numeric concept
   // below.
-  template <NumericRaw>
+  template <typename, Range>
   struct PrimitiveNumeric;
 
   /// @brief Concept for use in generic contexts to filter on all numeric CSS types.
   template <typename T>
-  concept Numeric = VariantLike<T> && DerivedFrom<T, PrimitiveNumeric<typename T::Raw>>;
+  concept Numeric = VariantLike<T> && DerivedFrom<T, PrimitiveNumeric<typename T::UnitType, T::Range>>;
 
   /// @brief Concept for use in generic contexts to filter on non-composite numeric CSS types.
   template <typename T>

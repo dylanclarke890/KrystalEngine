@@ -37,8 +37,8 @@ namespace krys::web::css
       return ToUnit<ResolutionUnit>(unitType);
     }
 
-    template <auto R, typename V>
-    KRYS_NODISCARD static bool IsValid(ResolutionRaw<R, V> raw, PropertyParserOptions) noexcept
+    template <auto R>
+    KRYS_NODISCARD static bool IsValid(ResolutionRaw<R> raw, PropertyParserOptions) noexcept
     {
       return IsValidDimensionValue(raw,
                                    [&]
@@ -50,10 +50,10 @@ namespace krys::web::css
     }
   };
 
-  template <Range R, typename V>
-  struct ConsumerDefinition<css::specified::Resolution<R, V>>
+  template <Range R>
+  struct ConsumerDefinition<css::specified::Resolution<R>>
   {
-    using FunctionToken = FunctionConsumerForCalcValues<css::specified::Resolution<R, V>>;
-    using DimensionToken = DimensionConsumer<css::specified::Resolution<R, V>, ResolutionValidator>;
+    using FunctionToken = FunctionConsumerForCalcValues<css::specified::Resolution<R>>;
+    using DimensionToken = DimensionConsumer<css::specified::Resolution<R>, ResolutionValidator>;
   };
 }

@@ -109,8 +109,8 @@ namespace krys::web::css
             // See FontCascade::PrimaryFont().
             return {metric, keywords::FromFont {}};
           },
-          [&](const specified::Number<NonNegative, float> &number) -> computed::FontSizeAdjust
-          { return {metric, ConvertToComputed(number, state)}; });
+          [&](const specified::Number<NonNegative> &number) -> computed::FontSizeAdjust
+          { return {metric, ConvertToComputed<computed::FontSizeAdjust::Number>(number, state)}; });
       });
   }
 

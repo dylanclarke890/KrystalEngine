@@ -58,17 +58,13 @@ namespace krys::web::css::computed
     using Percentage = Percentage<pR, V>;
 
   private:
-    Variant<css::specified::PrimitiveDataEmptyToken, Number, Percentage> _value;
+    Variant<css::NumericEmptyToken, Number, Percentage> _value;
 
   public:
     NumberOrPercentage(Variant<Number, Percentage> &&value) noexcept
-        : _value {
-            krys::SwitchOn(krys::move(value),
-                           [](auto &&alternative)
-                           {
-                             return Variant<css::specified::PrimitiveDataEmptyToken, Number, Percentage> {
-                               krys::move(alternative)};
-                           })}
+        : _value {krys::SwitchOn(
+            krys::move(value), [](auto &&alternative)
+            { return Variant<css::NumericEmptyToken, Number, Percentage> {krys::move(alternative)}; })}
     {
     }
 
@@ -89,20 +85,19 @@ namespace krys::web::css::computed
       using ResultType = decltype(visitor(std::declval<Number>()));
 
       return krys::SwitchOn(
-        _value, [](css::specified::PrimitiveDataEmptyToken) -> ResultType { krys_unreachable(); },
+        _value, [](css::NumericEmptyToken) -> ResultType { krys_unreachable(); },
         [&](const Number &number) -> ResultType { return visitor(number); },
         [&](const Percentage &percentage) -> ResultType { return visitor(percentage); });
     }
 
   private:
-    explicit NumberOrPercentage(css::specified::PrimitiveDataEmptyToken token) noexcept
-        : _value {krys::move(token)}
+    explicit NumberOrPercentage(css::NumericEmptyToken token) noexcept : _value {krys::move(token)}
     {
     }
 
     KRYS_NODISCARD bool IsEmpty() const noexcept
     {
-      return std::holds_alternative<css::specified::PrimitiveDataEmptyToken>(_value);
+      return std::holds_alternative<css::NumericEmptyToken>(_value);
     }
   };
 
@@ -156,16 +151,16 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
-  template <auto nR, auto pR, typename V>
-  struct ComputedNumericMapping<specified::NumberOrPercentage<nR, pR, V>>
+  template <auto nR, auto pR>
+  struct ComputedNumericMapping<specified::NumberOrPercentage<nR, pR>>
   {
-    using type = computed::NumberOrPercentage<nR, pR, V>;
+    using type = computed::NumberOrPercentage<nR, pR>;
   };
 
-  template <auto nR, auto pR, typename V>
-  struct ComputedNumericMapping<specified::NumberOrPercentageResolvedToNumber<nR, pR, V>>
+  template <auto nR, auto pR>
+  struct ComputedNumericMapping<specified::NumberOrPercentageResolvedToNumber<nR, pR>>
   {
-    using type = computed::NumberOrPercentageResolvedToNumber<nR, pR, V>;
+    using type = computed::NumberOrPercentageResolvedToNumber<nR, pR>;
   };
 }
 
@@ -182,8 +177,7 @@ namespace krys
 
     KRYS_NODISCARD static web::css::computed::NumberOrPercentage<nR, pR, V> EmptyValue() noexcept
     {
-      return web::css::computed::NumberOrPercentage<nR, pR, V>(
-        web::css::specified::PrimitiveDataEmptyToken {});
+      return web::css::computed::NumberOrPercentage<nR, pR, V>(web::css::NumericEmptyToken {});
     }
   };
 }

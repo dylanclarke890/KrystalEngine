@@ -48,7 +48,7 @@ namespace krys::web::css
         }
         return keywords::None {};
       },
-      [&](const specified::Length<NonNegative, float> &length) -> Computed
+      [&](const specified::Length<NonNegative> &length) -> Computed
       {
         // The length isn't zoomed.
         auto computed = Computed::Length {

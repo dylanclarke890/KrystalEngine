@@ -10,7 +10,7 @@
 namespace krys::web::css::specified
 {
   // <border-image-outset-value> = <length [0,∞]> | <number [0,∞]>
-  using BorderImageOutsetValue = Variant<Length<NonNegative, float>, Number<NonNegative, float>>;
+  using BorderImageOutsetValue = Variant<Length<NonNegative>, Number<NonNegative>>;
 
   // <'border-image-outset'> = [ <length [0,∞]> | <number [0,∞]> ]{1,4}
   // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-outset

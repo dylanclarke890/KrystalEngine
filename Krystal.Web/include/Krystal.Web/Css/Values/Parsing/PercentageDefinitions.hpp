@@ -36,18 +36,18 @@ namespace krys::web::css
       return ToUnit<PercentageUnit>(unitType);
     }
 
-    template <auto R, typename V>
-    KRYS_NODISCARD static bool IsValid(PercentageRaw<R, V> raw, PropertyParserOptions) noexcept
+    template <auto R>
+    KRYS_NODISCARD static bool IsValid(PercentageRaw<R> raw, PropertyParserOptions) noexcept
     {
       return IsValidCanonicalValue(raw);
     }
   };
 
-  template <Range R, typename V>
-  struct ConsumerDefinition<css::specified::Percentage<R, V>>
+  template <Range R>
+  struct ConsumerDefinition<css::specified::Percentage<R>>
   {
-    using FunctionToken = FunctionConsumerForCalcValues<css::specified::Percentage<R, V>>;
+    using FunctionToken = FunctionConsumerForCalcValues<css::specified::Percentage<R>>;
     using PercentageToken =
-      PercentageConsumer<css::specified::Percentage<R, V>, PercentageValidator, PercentageUnit::Percentage>;
+      PercentageConsumer<css::specified::Percentage<R>, PercentageValidator, PercentageUnit::Percentage>;
   };
 }

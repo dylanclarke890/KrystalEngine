@@ -7,14 +7,13 @@
 #include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Range.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumericOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
 
 namespace krys::web::css::specified
 {
   // <line-width> = <length [0,∞]> | thin | medium | thick
   // https://drafts.csswg.org/css-backgrounds/#typedef-line-width
-  using LineWidth =
-    PrimitiveNumericOrKeyword<Length<NonNegative>, keywords::Thin, keywords::Medium, keywords::Thick>;
+  using LineWidth = NumericVariant<Length<NonNegative>, keywords::Thin, keywords::Medium, keywords::Thick>;
 }
 
 namespace krys::web::css

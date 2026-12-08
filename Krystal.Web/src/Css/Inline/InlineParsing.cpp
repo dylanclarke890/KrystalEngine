@@ -179,7 +179,7 @@ namespace krys::web::css::parse_property
     {
       return InitialLetter {keywords::Normal {}};
     }
-    using Number = css::specified::Number<NonNegative, float>;
+    using Number = css::specified::Number<NonNegative>;
     auto sizeAndSink = ConsumeOneOrTwo<MinimallySerialisingSpaceSeparatedPair<Number>, Number>(tokens, state);
     if (!sizeAndSink)
     {

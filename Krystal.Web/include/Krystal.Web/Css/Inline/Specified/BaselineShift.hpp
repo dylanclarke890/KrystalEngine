@@ -7,13 +7,13 @@
 #include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Range.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumericOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
 
 namespace krys::web::css::specified
 {
   // <'baseline-shift'> = sub | super | <length-percentage>
   // https://drafts.csswg.org/css-inline-3/#propdef-baseline-shift
-  using BaselineShift = PrimitiveNumericOrKeyword<LengthPercentage<>, keywords::Sub, keywords::Super>;
+  using BaselineShift = NumericVariant<LengthPercentage<>, keywords::Sub, keywords::Super>;
 }
 
 namespace krys::web::css

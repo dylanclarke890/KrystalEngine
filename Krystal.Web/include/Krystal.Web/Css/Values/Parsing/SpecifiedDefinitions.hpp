@@ -20,7 +20,6 @@
 #include "Krystal.Web/Css/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumericOrKeyword.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -31,12 +30,6 @@ namespace krys::web::css::parse_property
     struct SpecifiedConsumer
     {
       using type = MetaConsumer<T>;
-    };
-
-    template <typename N, typename... Ks>
-    struct SpecifiedConsumer<css::specified::PrimitiveNumericOrKeyword<N, Ks...>>
-    {
-      using type = MetaConsumer<Ks..., N>;
     };
 
     template <typename... Ts>

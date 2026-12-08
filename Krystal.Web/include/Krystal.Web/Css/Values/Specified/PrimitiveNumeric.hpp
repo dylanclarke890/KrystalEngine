@@ -24,439 +24,225 @@
 
 #pragma once
 
+#include "Krystal.Core/Assert.hpp"
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Concepts.hpp"
+#include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/TypeTraits.hpp"
+#include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/Values/NumericRaw.hpp"
 #include "Krystal.Web/Css/Values/Range.hpp"
 #include "Krystal.Web/Css/Values/Specified/Concepts.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveData.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericStorage.hpp"
 #include "Krystal.Web/Css/Values/Specified/PrimitiveKeywordList.hpp"
+
+namespace krys::web::css
+{
+  template <typename U, Range R>
+  constexpr inline auto TreatAsVariantLike<specified::PrimitiveNumeric<U, R>> = true;
+}
 
 namespace krys::web::css::specified
 {
-  template <NumericRaw>
-  struct PrimitiveNumeric;
-
-  template <Numeric, PrimitiveKeyword...>
-  struct PrimitiveNumericOrKeyword;
-
-#pragma region Primitive Numeric(Raw + UnevaluatedCalc)
-
-  // NOTE: As is the case for `PrimitiveNumericRaw`, `ResolvedValueType` here only affects the type
-  // the CSS value gets resolved to. Unresolved CSS primitive numeric types always use a `double` as
-  // its internal representation.
-
-  template <NumericRaw RawType>
+  /// @brief A number in the units @p U and the range @p R: one that was written out, or a `calc()`.
+  template <typename U, Range R>
   struct PrimitiveNumeric
   {
-    template <typename>
-    friend struct PrimitiveDataMarkableTraits;
-
-    template <Numeric, PrimitiveKeyword...>
-    friend struct PrimitiveNumericOrKeyword;
-
-    using Raw = RawType;
+    using Raw = PrimitiveNumericRaw<U, R>;
     using Calc = UnevaluatedCalc<Raw>;
-    using UnitType = typename Raw::UnitType;
-    using UnitTraits = typename Raw::UnitTraits;
-    using ResolvedValueType = typename Raw::ResolvedValueType;
-    using Data = PrimitiveData<PrimitiveNumeric<RawType>>;
-    using Index = typename Data::Index;
+    using UnitType = U;
+    using UnitTraits = css::UnitTraits<U>;
 
-    constexpr static auto Range = Raw::Range;
-    constexpr static auto Category = Raw::Category;
+    constexpr static auto Range = R;
+    constexpr static auto Category = UnitTraits::Category;
 
   private:
-    Data _data;
-
-    constexpr explicit PrimitiveNumeric(PrimitiveDataEmptyToken token) noexcept : _data {token}
-    {
-    }
+    // The tag is the unit, and 0 for a calculation.
+    NumericStorage _storage;
 
   public:
-    constexpr PrimitiveNumeric(Raw raw) noexcept : _data {raw}
+    PrimitiveNumeric(Raw raw) noexcept : _storage {ToUnderlying(raw.Unit), raw.Value}
     {
     }
 
-    constexpr PrimitiveNumeric(Calc calc) noexcept : _data {krys::move(calc)}
+    PrimitiveNumeric(Calc calc) noexcept : _storage {uint8 {0}, calc.Calc()}
+    {
+    }
+
+    /// @brief The number @p storage has, the tag of which is a unit.
+    explicit PrimitiveNumeric(NumericStorage storage) noexcept : _storage {krys::move(storage)}
     {
     }
 
     template <typename T>
     requires(Integral<T> || FloatingPoint<T>)
-    constexpr PrimitiveNumeric(T value) noexcept
+    PrimitiveNumeric(T value) noexcept
     requires(requires {
       { Raw(value) };
     })
-        : _data {Raw {value}}
+        : PrimitiveNumeric {Raw {value}}
     {
     }
 
     template <typename T>
     requires(Integral<T> || FloatingPoint<T>)
-    constexpr PrimitiveNumeric(UnitEnum auto unit, T value) noexcept
+    PrimitiveNumeric(UnitEnum auto unit, T value) noexcept
     requires(requires {
       { Raw(unit, value) };
     })
-        : _data {Raw {unit, value}}
+        : PrimitiveNumeric {Raw {unit, static_cast<double>(value)}}
     {
     }
 
     template <UnitEnum E, E UnitValue>
-    constexpr PrimitiveNumeric(ValueLiteral<UnitValue> value) noexcept
+    PrimitiveNumeric(ValueLiteral<UnitValue> value) noexcept
     requires(requires {
       { Raw(value) };
     })
-        : _data {Raw {value}}
+        : PrimitiveNumeric {Raw {value}}
     {
     }
 
-    // MARK: Copy/Move Construction/Assignment
+    KRYS_NODISCARD bool operator==(const PrimitiveNumeric &) const noexcept = default;
 
-    constexpr PrimitiveNumeric(const PrimitiveNumeric &other) noexcept = default;
-
-    constexpr PrimitiveNumeric(PrimitiveNumeric &&other) noexcept : _data {krys::move(other._data)}
+    template <NumericRaw T>
+    requires(SameType<T, Raw> || NestedUnitEnumOf<typename T::UnitType, U>)
+    KRYS_NODISCARD bool operator==(const T &other) const noexcept
     {
+      return IsRaw() && AsRaw() == other;
     }
 
-    constexpr PrimitiveNumeric &operator=(const PrimitiveNumeric &other) noexcept = default;
-
-    constexpr PrimitiveNumeric &operator=(PrimitiveNumeric &&other) noexcept
+    template <UnitEnum E, E UnitValue>
+    requires(SameType<E, U> || NestedUnitEnumOf<E, U>)
+    KRYS_NODISCARD bool operator==(const ValueLiteral<UnitValue> &other) const noexcept
     {
-      _data = krys::move(other._data);
-      return *this;
+      return IsRaw() && AsRaw() == other;
     }
 
-    // MARK: Equality
-
-    constexpr bool operator==(const PrimitiveNumeric &other) const noexcept
+    KRYS_NODISCARD const NumericStorage &Storage() const noexcept
     {
-      return _data == other._data;
+      return _storage;
     }
-
-    constexpr bool operator==(const Raw &other) const noexcept
-    {
-      return _data == other;
-    }
-
-    template <typename T>
-    requires NumericRaw<T> && NestedUnitEnumOf<typename T::UnitType, UnitType>
-    constexpr bool operator==(const T &other) const noexcept
-    {
-      return _data == other;
-    }
-
-    template <UnitType UnitValue>
-    constexpr bool operator==(const ValueLiteral<UnitValue> &other) const noexcept
-    {
-      return _data == other;
-    }
-
-    template <NestedUnitEnumOf<UnitType> E, E UnitValue>
-    constexpr bool operator==(const ValueLiteral<UnitValue> &other) const noexcept
-    {
-      return _data == other;
-    }
-
-    // MARK: Conditional Accessors
 
     KRYS_NODISCARD Maybe<Raw> GetRaw() const noexcept
     {
-      return _data.GetRaw();
+      return IsRaw() ? Maybe<Raw> {AsRaw()} : null;
     }
 
     KRYS_NODISCARD Maybe<Calc> GetCalc() const noexcept
     {
-      return _data.GetCalc();
+      return IsCalc() ? Maybe<Calc> {AsCalc()} : null;
     }
 
-    // MARK: Variant-Like Conformance
-
-    template <typename T>
-    KRYS_NODISCARD constexpr bool HoldsAlternative() const noexcept
+    template <OneOf<Raw, Calc> T>
+    KRYS_NODISCARD bool HoldsAlternative() const noexcept
     {
-      if constexpr (SameType<T, Calc>)
-      {
-        return IsCalc();
-      }
-      else if constexpr (SameType<T, Raw>)
-      {
-        return IsRaw();
-      }
+      return SameType<T, Calc> ? IsCalc() : IsRaw();
     }
 
     template <typename... F>
-    KRYS_NODISCARD constexpr decltype(auto) SwitchOn(F &&...f) const noexcept
+    KRYS_NODISCARD decltype(auto) SwitchOn(F &&...f) const noexcept
     {
       auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
-
       if (IsCalc())
       {
         return visitor(AsCalc());
       }
-
       return visitor(AsRaw());
     }
 
-    KRYS_NODISCARD constexpr bool IsKnownZero() const noexcept
+    KRYS_NODISCARD bool IsKnownZero() const noexcept
     {
-      return IsRaw() && _data._payload.Number == 0;
+      return IsRaw() && _storage.Number() == 0;
     }
 
-    KRYS_NODISCARD constexpr bool IsKnownNotZero() const noexcept
+    KRYS_NODISCARD bool IsKnownNotZero() const noexcept
     {
-      return IsRaw() && _data._payload.Number != 0;
+      return IsRaw() && _storage.Number() != 0;
     }
 
-    KRYS_NODISCARD constexpr bool IsRaw() const noexcept
+    KRYS_NODISCARD bool IsRaw() const noexcept
     {
-      return _data.IsRaw();
+      return !IsCalc() && !IsEmpty();
     }
 
-    KRYS_NODISCARD constexpr bool IsCalc() const noexcept
+    KRYS_NODISCARD bool IsCalc() const noexcept
     {
-      return _data.IsCalc();
+      return _storage.IsCalc();
     }
 
-    KRYS_NODISCARD constexpr bool IsEmpty() const noexcept
+    KRYS_NODISCARD bool IsEmpty() const noexcept
     {
-      return _data.IsEmpty();
+      return _storage.Tag() == NumericStorage::EmptyTag;
     }
 
   private:
-    KRYS_NODISCARD constexpr Raw AsRaw() const noexcept
+    KRYS_NODISCARD Raw AsRaw() const noexcept
     {
-      return _data.AsRaw();
+      krys_debug_assert(IsRaw());
+      return Raw {static_cast<U>(_storage.Tag()), _storage.Number()};
     }
 
-    KRYS_NODISCARD constexpr Calc AsCalc() const noexcept
+    KRYS_NODISCARD Calc AsCalc() const noexcept
     {
-      return _data.AsCalc();
+      krys_debug_assert(IsCalc());
+      return Calc {_storage.Calc()};
     }
   };
 
-#pragma endregion
+  template <Range R = All>
+  using Integer = PrimitiveNumeric<IntegerUnit, R>;
 
-#pragma region Integer Primitive
+  template <Range R = All>
+  using Number = PrimitiveNumeric<NumberUnit, R>;
 
-  template <Range R = All, typename V = int>
-  struct Integer : PrimitiveNumeric<IntegerRaw<R, V>>
-  {
-    using Base = PrimitiveNumeric<IntegerRaw<R, V>>;
-    using Base::Base;
-  };
+  template <Range R = All>
+  using Percentage = PrimitiveNumeric<PercentageUnit, R>;
 
-#pragma endregion
+  template <Range R = All>
+  using Angle = PrimitiveNumeric<AngleUnit, R>;
 
-#pragma region Number Primitive
+  template <Range R = All>
+  using Length = PrimitiveNumeric<LengthUnit, R>;
 
-  template <Range R = All, typename V = double>
-  struct Number : PrimitiveNumeric<NumberRaw<R, V>>
-  {
-    using Base = PrimitiveNumeric<NumberRaw<R, V>>;
-    using Base::Base;
-  };
+  template <Range R = All>
+  using Time = PrimitiveNumeric<TimeUnit, R>;
 
-#pragma endregion
+  template <Range R = All>
+  using Frequency = PrimitiveNumeric<FrequencyUnit, R>;
 
-#pragma region Percentage Primitive
+  template <Range R = NonNegative>
+  using Resolution = PrimitiveNumeric<ResolutionUnit, R>;
 
-  template <Range R = All, typename V = double>
-  struct Percentage : PrimitiveNumeric<PercentageRaw<R, V>>
-  {
-    using Base = PrimitiveNumeric<PercentageRaw<R, V>>;
-    using Base::Base;
-  };
+  template <Range R = All>
+  using Flex = PrimitiveNumeric<FlexUnit, R>;
 
-#pragma endregion
+  template <Range R = All>
+  using AnglePercentage = PrimitiveNumeric<AnglePercentageUnit, R>;
 
-#pragma region Dimension Primitive
-
-  template <Range R = All, typename V = double>
-  struct Angle : PrimitiveNumeric<AngleRaw<R, V>>
-  {
-    using Base = PrimitiveNumeric<AngleRaw<R, V>>;
-    using Base::Base;
-  };
-
-  template <Range R = All, typename V = float>
-  struct Length : PrimitiveNumeric<LengthRaw<R, V>>
-  {
-    using Base = PrimitiveNumeric<LengthRaw<R, V>>;
-    using Base::Base;
-  };
-
-  template <Range R = All, typename V = double>
-  struct Time : PrimitiveNumeric<TimeRaw<R, V>>
-  {
-    using Base = PrimitiveNumeric<TimeRaw<R, V>>;
-    using Base::Base;
-  };
-
-  template <Range R = All, typename V = double>
-  struct Frequency : PrimitiveNumeric<FrequencyRaw<R, V>>
-  {
-    using Base = PrimitiveNumeric<FrequencyRaw<R, V>>;
-    using Base::Base;
-  };
-
-  template <Range R = NonNegative, typename V = double>
-  struct Resolution : PrimitiveNumeric<ResolutionRaw<R, V>>
-  {
-    using Base = PrimitiveNumeric<ResolutionRaw<R, V>>;
-    using Base::Base;
-  };
-
-  template <Range R = All, typename V = double>
-  struct Flex : PrimitiveNumeric<FlexRaw<R, V>>
-  {
-    using Base = PrimitiveNumeric<FlexRaw<R, V>>;
-    using Base::Base;
-  };
-
-#pragma endregion
-
-#pragma region Dimension + Percentage Primitives
-
-  template <Range R = All, typename V = float>
-  struct AnglePercentage : PrimitiveNumeric<AnglePercentageRaw<R, V>>
-  {
-    using Base = PrimitiveNumeric<AnglePercentageRaw<R, V>>;
-    using Base::Base;
-    using MarkableTraits = PrimitiveDataMarkableTraits<AnglePercentage<R, V>>;
-  };
-
-  template <Range R = All, typename V = float>
-  struct LengthPercentage : PrimitiveNumeric<LengthPercentageRaw<R, V>>
-  {
-    using Base = PrimitiveNumeric<LengthPercentageRaw<R, V>>;
-    using Base::Base;
-    using MarkableTraits = PrimitiveDataMarkableTraits<LengthPercentage<R, V>>;
-  };
-
-#pragma endregion
-
-#pragma region TreatAsVariantLike Specializations
+  template <Range R = All>
+  using LengthPercentage = PrimitiveNumeric<LengthPercentageUnit, R>;
 }
-
-namespace krys::web::css
-{
-  template <typename Raw>
-  constexpr inline auto TreatAsVariantLike<css::specified::PrimitiveNumeric<Raw>> = true;
-
-  template <auto R, typename V>
-  constexpr inline auto TreatAsVariantLike<css::specified::Integer<R, V>> = true;
-
-  template <auto R, typename V>
-  constexpr inline auto TreatAsVariantLike<css::specified::Number<R, V>> = true;
-
-  template <auto R, typename V>
-  constexpr inline auto TreatAsVariantLike<css::specified::Percentage<R, V>> = true;
-
-  template <auto R, typename V>
-  constexpr inline auto TreatAsVariantLike<css::specified::Angle<R, V>> = true;
-
-  template <auto R, typename V>
-  constexpr inline auto TreatAsVariantLike<css::specified::Length<R, V>> = true;
-
-  template <auto R, typename V>
-  constexpr inline auto TreatAsVariantLike<css::specified::Time<R, V>> = true;
-
-  template <auto R, typename V>
-  constexpr inline auto TreatAsVariantLike<css::specified::Frequency<R, V>> = true;
-
-  template <auto R, typename V>
-  constexpr inline auto TreatAsVariantLike<css::specified::Resolution<R, V>> = true;
-
-  template <auto R, typename V>
-  constexpr inline auto TreatAsVariantLike<css::specified::Flex<R, V>> = true;
-
-  template <auto R, typename V>
-  constexpr inline auto TreatAsVariantLike<css::specified::AnglePercentage<R, V>> = true;
-
-  template <auto R, typename V>
-  constexpr inline auto TreatAsVariantLike<css::specified::LengthPercentage<R, V>> = true;
-}
-
-namespace krys::web::css::specified
-{
-#pragma endregion
-}
-
-#pragma region MarkableTraits Specializations
 
 namespace krys
 {
-  template <krys::web::css::Range R, typename V>
-  struct MarkableTraits<krys::web::css::specified::Integer<R, V>>
-      : public krys::web::css::specified::PrimitiveDataMarkableTraits<
-          krys::web::css::specified::Integer<R, V>>
+  template <typename U, web::css::Range R>
+  struct MarkableTraits<web::css::specified::PrimitiveNumeric<U, R>>
   {
-  };
+    using Number = web::css::specified::PrimitiveNumeric<U, R>;
+    using Storage = web::css::specified::NumericStorage;
 
-  template <krys::web::css::Range R, typename V>
-  struct MarkableTraits<krys::web::css::specified::Number<R, V>>
-      : public krys::web::css::specified::PrimitiveDataMarkableTraits<krys::web::css::specified::Number<R, V>>
-  {
-  };
+    KRYS_NODISCARD static bool IsEmptyValue(const Number &value) noexcept
+    {
+      return value.IsEmpty();
+    }
 
-  template <krys::web::css::Range R, typename V>
-  struct MarkableTraits<krys::web::css::specified::Percentage<R, V>>
-      : public krys::web::css::specified::PrimitiveDataMarkableTraits<
-          krys::web::css::specified::Percentage<R, V>>
-  {
-  };
-
-  template <krys::web::css::Range R, typename V>
-  struct MarkableTraits<krys::web::css::specified::Angle<R, V>>
-      : public krys::web::css::specified::PrimitiveDataMarkableTraits<krys::web::css::specified::Angle<R, V>>
-  {
-  };
-
-  template <krys::web::css::Range R, typename V>
-  struct MarkableTraits<krys::web::css::specified::Length<R, V>>
-      : public krys::web::css::specified::PrimitiveDataMarkableTraits<krys::web::css::specified::Length<R, V>>
-  {
-  };
-
-  template <krys::web::css::Range R, typename V>
-  struct MarkableTraits<krys::web::css::specified::Time<R, V>>
-      : public krys::web::css::specified::PrimitiveDataMarkableTraits<krys::web::css::specified::Time<R, V>>
-  {
-  };
-
-  template <krys::web::css::Range R, typename V>
-  struct MarkableTraits<krys::web::css::specified::Frequency<R, V>>
-      : public krys::web::css::specified::PrimitiveDataMarkableTraits<
-          krys::web::css::specified::Frequency<R, V>>
-  {
-  };
-
-  template <krys::web::css::Range R, typename V>
-  struct MarkableTraits<krys::web::css::specified::Resolution<R, V>>
-      : public krys::web::css::specified::PrimitiveDataMarkableTraits<
-          krys::web::css::specified::Resolution<R, V>>
-  {
-  };
-
-  template <krys::web::css::Range R, typename V>
-  struct MarkableTraits<krys::web::css::specified::Flex<R, V>>
-      : public krys::web::css::specified::PrimitiveDataMarkableTraits<krys::web::css::specified::Flex<R, V>>
-  {
-  };
-
-  template <krys::web::css::Range R, typename V>
-  struct MarkableTraits<krys::web::css::specified::AnglePercentage<R, V>>
-      : public krys::web::css::specified::PrimitiveDataMarkableTraits<
-          krys::web::css::specified::AnglePercentage<R, V>>
-  {
-  };
-
-  template <krys::web::css::Range R, typename V>
-  struct MarkableTraits<krys::web::css::specified::LengthPercentage<R, V>>
-      : public krys::web::css::specified::PrimitiveDataMarkableTraits<
-          krys::web::css::specified::LengthPercentage<R, V>>
-  {
+    KRYS_NODISCARD static Number EmptyValue() noexcept
+    {
+      return Number {Storage {Storage::EmptyTag, 0.0}};
+    }
   };
 }
-
-#pragma endregion

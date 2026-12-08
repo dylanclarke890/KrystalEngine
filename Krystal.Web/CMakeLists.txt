@@ -1260,6 +1260,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Specified/Calc/TreeTraversal.hpp
   include/Krystal.Web/Css/Values/Specified/Calc/Value.hpp
   include/Krystal.Web/Css/Values/Specified/Concepts.hpp
+  include/Krystal.Web/Css/Values/Specified/NumericStorage.hpp
   include/Krystal.Web/Css/Values/Specified/NumericTypes.hpp
   include/Krystal.Web/Css/Values/Specified/NumericTypesCanonicalization.hpp
   include/Krystal.Web/Css/Values/Specified/NumericTypesComputedStyleDependencies.hpp
@@ -1268,13 +1269,11 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Specified/NumericTypesSymbolReplacement.hpp
   include/Krystal.Web/Css/Values/Specified/Position.hpp
   include/Krystal.Web/Css/Values/Specified/NumericVariant.hpp
-  include/Krystal.Web/Css/Values/Specified/PrimitiveData.hpp
   include/Krystal.Web/Css/Values/Specified/PrimitiveKeywordList.hpp
   include/Krystal.Web/Css/Values/Specified/PrimitiveLength.hpp
   include/Krystal.Web/Css/Values/Specified/PrimitiveLengthPercentage.hpp
   include/Krystal.Web/Css/Values/Specified/PrimitiveNumbers.hpp
   include/Krystal.Web/Css/Values/Specified/PrimitiveNumeric.hpp
-  include/Krystal.Web/Css/Values/Specified/PrimitiveNumericOrKeyword.hpp
   include/Krystal.Web/Css/Values/Specified/Ratio.hpp
   include/Krystal.Web/Css/Values/Specified/StringOrAuto.hpp
   include/Krystal.Web/Css/Values/Specified/Symbol.hpp

@@ -61,31 +61,36 @@ namespace krys::web::css
                                                                     const style::BuilderState &state) noexcept
   {
     using computed::MarginEdge;
-    using Specified = specified::MarginEdge;
     using SpecifiedNumeric = MarginEdge::Specified::CSS;
     return krys::SwitchOn(
       value,
-      [&](const Specified::Raw &raw) -> MarginEdge
+      [&](const SpecifiedNumeric &numeric) -> MarginEdge
       {
-        auto conversionData = MarginConversionData(state, IsFontIndependentLength(ToUnitType(raw.Unit)));
-        auto computed = ConvertToComputed(SpecifiedNumeric {raw}, conversionData);
-        if (raw.Unit == LengthUnit::QuirkyEm)
-        {
-          return krys::SwitchOn(
-            computed, [](const MarginEdge::Fixed &fixed) { return MarginEdge {fixed, true}; },
-            [](const auto &other) { return MarginEdge {other}; });
-        }
-        return MarginEdge {computed};
-      },
-      [&](const Specified::Calc &calc) -> MarginEdge
-      {
-        ComputedStyleDependencies dependencies;
-        calc.Calc().CollectComputedStyleDependencies(dependencies);
-        bool isFontIndependent = IsLength(calc.Calc().PrimitiveType()) && dependencies.Properties.empty()
-                                 && dependencies.RootProperties.empty() && !dependencies.ViewportDimensions
-                                 && !dependencies.ContainerDimensions && !dependencies.Anchors;
-        return MarginEdge {
-          ConvertToComputed(SpecifiedNumeric {calc}, MarginConversionData(state, isFontIndependent))};
+        return krys::SwitchOn(
+          numeric,
+          [&](const SpecifiedNumeric::Raw &raw) -> MarginEdge
+          {
+            auto conversionData = MarginConversionData(state, IsFontIndependentLength(ToUnitType(raw.Unit)));
+            auto computed = ConvertToComputed(SpecifiedNumeric {raw}, conversionData);
+            if (raw.Unit == LengthUnit::QuirkyEm)
+            {
+              return krys::SwitchOn(
+                computed, [](const MarginEdge::Fixed &fixed) { return MarginEdge {fixed, true}; },
+                [](const auto &other) { return MarginEdge {other}; });
+            }
+            return MarginEdge {computed};
+          },
+          [&](const SpecifiedNumeric::Calc &calc) -> MarginEdge
+          {
+            ComputedStyleDependencies dependencies;
+            calc.Calc().CollectComputedStyleDependencies(dependencies);
+            bool isFontIndependent = IsLength(calc.Calc().PrimitiveType()) && dependencies.Properties.empty()
+                                     && dependencies.RootProperties.empty()
+                                     && !dependencies.ViewportDimensions && !dependencies.ContainerDimensions
+                                     && !dependencies.Anchors;
+            return MarginEdge {
+              ConvertToComputed(SpecifiedNumeric {calc}, MarginConversionData(state, isFontIndependent))};
+          });
       },
       [](keywords::Auto keyword) -> MarginEdge { return keyword; });
   }

@@ -48,7 +48,7 @@ namespace krys::web::css
     void operator()(StringBuilder &builder, const computed::Length<R, V> &value,
                     const RenderStyle &style) noexcept
     {
-      Serialise(builder, LengthRaw<R, V> {value.Unit, style::UnzoomedLength(value, style)});
+      Serialise(builder, LengthRaw<R> {value.Unit, style::UnzoomedLength(value, style)});
     }
   };
 

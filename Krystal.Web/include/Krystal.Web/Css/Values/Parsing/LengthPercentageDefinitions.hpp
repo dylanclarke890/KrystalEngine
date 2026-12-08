@@ -44,8 +44,8 @@ namespace krys::web::css
       return null;
     }
 
-    template <auto R, typename V>
-    KRYS_NODISCARD static bool IsValid(LengthPercentageRaw<R, V> raw, PropertyParserOptions) noexcept
+    template <auto R>
+    KRYS_NODISCARD static bool IsValid(LengthPercentageRaw<R> raw, PropertyParserOptions) noexcept
     {
       // Values other than 0 and +/-∞ are not supported for <length-percentage> numeric ranges currently.
       return IsValidNonCanonicalizableDimensionValue(raw);
@@ -58,15 +58,14 @@ namespace krys::web::css
     }
   };
 
-  template <Range R, typename V>
-  struct ConsumerDefinition<css::specified::LengthPercentage<R, V>>
+  template <Range R>
+  struct ConsumerDefinition<css::specified::LengthPercentage<R>>
   {
-    using FunctionToken = FunctionConsumerForCalcValues<css::specified::LengthPercentage<R, V>>;
-    using DimensionToken =
-      DimensionConsumer<css::specified::LengthPercentage<R, V>, LengthPercentageValidator>;
-    using PercentageToken = PercentageConsumer<css::specified::LengthPercentage<R, V>,
-                                               LengthPercentageValidator, LengthPercentageUnit::Percentage>;
-    using NumberToken = NumberConsumerForUnitlessValues<css::specified::LengthPercentage<R, V>,
+    using FunctionToken = FunctionConsumerForCalcValues<css::specified::LengthPercentage<R>>;
+    using DimensionToken = DimensionConsumer<css::specified::LengthPercentage<R>, LengthPercentageValidator>;
+    using PercentageToken = PercentageConsumer<css::specified::LengthPercentage<R>, LengthPercentageValidator,
+                                               LengthPercentageUnit::Percentage>;
+    using NumberToken = NumberConsumerForUnitlessValues<css::specified::LengthPercentage<R>,
                                                         LengthPercentageValidator, LengthPercentageUnit::Px>;
   };
 }

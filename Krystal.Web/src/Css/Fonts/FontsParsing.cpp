@@ -551,7 +551,7 @@ namespace krys::web::css::parse_property
       }
     }
     auto value =
-      MetaConsumer<keywords::FromFont, css::specified::Number<NonNegative, float>>::Consume(tokens, state);
+      MetaConsumer<keywords::FromFont, css::specified::Number<NonNegative>>::Consume(tokens, state);
     if (!value)
     {
       return null;
@@ -1022,7 +1022,7 @@ namespace krys::web::css::parse_property
       {
         return null;
       }
-      auto value = MetaConsumer<css::specified::Number<All, float>>::Consume(tokens, state);
+      auto value = MetaConsumer<css::specified::Number<All>>::Consume(tokens, state);
       if (!value)
       {
         return null;

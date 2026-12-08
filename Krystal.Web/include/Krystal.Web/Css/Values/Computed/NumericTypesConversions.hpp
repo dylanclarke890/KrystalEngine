@@ -57,8 +57,8 @@ namespace krys::web::style
     }
   };
 
-  template <auto R, typename V>
-  struct ConversionDataSpecializer<css::LengthRaw<R, V>>
+  template <auto R>
+  struct ConversionDataSpecializer<css::LengthRaw<R>>
   {
     KRYS_NODISCARD css::ToLengthConversionData operator()(const BuilderState &state) const noexcept
     {
@@ -88,9 +88,7 @@ namespace krys::web::style
 
 #pragma endregion
 
-#pragma region Raw canonicalization
-
-  // MARK: Length
+#pragma region Length canonicalization
 
   KRYS_NODISCARD double CanonicalizeLength(double, css::LengthUnit,
                                            css::NoConversionDataRequiredTag) noexcept;
@@ -105,203 +103,6 @@ namespace krys::web::style
 
   KRYS_NODISCARD float CanonicalizeAndClampLength(double, css::LengthUnit,
                                                   const css::ToLengthConversionData &) noexcept;
-
-  template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD constexpr css::computed::Integer<R, V>
-    Canonicalize(const css::IntegerRaw<R, V> &raw, css::NoConversionDataRequiredTag, Rest &&...) noexcept
-  {
-    return {style::RoundForImpreciseConversion<V>(raw.Value)};
-  }
-
-  template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD constexpr css::computed::Integer<R, V> Canonicalize(const css::IntegerRaw<R, V> &raw,
-                                                                     const css::ToLengthConversionData &,
-                                                                     Rest &&...rest) noexcept
-  {
-    return Canonicalize(raw, css::NoConversionDataRequiredTag {}, std::forward<Rest>(rest)...);
-  }
-
-  template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD constexpr css::computed::Number<R, V>
-    Canonicalize(const css::NumberRaw<R, V> &raw, css::NoConversionDataRequiredTag, Rest &&...) noexcept
-  {
-    return {static_cast<V>(raw.Value)};
-  }
-
-  template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD constexpr css::computed::Number<R, V> Canonicalize(const css::NumberRaw<R, V> &raw,
-                                                                    const css::ToLengthConversionData &,
-                                                                    Rest &&...rest) noexcept
-  {
-    return Canonicalize(raw, css::NoConversionDataRequiredTag {}, std::forward<Rest>(rest)...);
-  }
-
-  template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD constexpr css::computed::Percentage<R, V>
-    Canonicalize(const css::PercentageRaw<R, V> &raw, css::NoConversionDataRequiredTag, Rest &&...) noexcept
-  {
-    return {static_cast<V>(raw.Value)};
-  }
-
-  template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD constexpr css::computed::Percentage<R, V> Canonicalize(const css::PercentageRaw<R, V> &raw,
-                                                                        const css::ToLengthConversionData &,
-                                                                        Rest &&...rest) noexcept
-  {
-    return Canonicalize(raw, css::NoConversionDataRequiredTag {}, std::forward<Rest>(rest)...);
-  }
-
-  template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD css::computed::Angle<R, V>
-    Canonicalize(const css::AngleRaw<R, V> &raw, css::NoConversionDataRequiredTag, Rest &&...) noexcept
-  {
-    return {static_cast<V>(css::Canonicalize(raw))};
-  }
-
-  template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD css::computed::Angle<R, V>
-    Canonicalize(const css::AngleRaw<R, V> &raw, const css::ToLengthConversionData &, Rest &&...rest) noexcept
-  {
-    return Canonicalize(raw, css::NoConversionDataRequiredTag {}, std::forward<Rest>(rest)...);
-  }
-
-  template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD css::computed::Length<R, V>
-    Canonicalize(const css::LengthRaw<R, V> &raw, css::NoConversionDataRequiredTag token, Rest &&...) noexcept
-  {
-    krys_debug_assert(!css::ConversionToCanonicalUnitRequiresConversionData(raw.Unit));
-
-    return {CanonicalizeAndClampLength(raw.Value, raw.Unit, token)};
-  }
-
-  template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD css::computed::Length<R, V> Canonicalize(const css::LengthRaw<R, V> &raw,
-                                                          const css::ToLengthConversionData &conversionData,
-                                                          Rest &&...) noexcept
-  {
-#if KRYS_DEBUG
-    css::ComputedStyleDependencies dependencies;
-    css::CollectComputedStyleDependencies(dependencies, raw);
-    // Only the element's own style is needed: without a root style (as for the root itself), a view or a
-    // container, the units that use them resolve to fallbacks.
-    krys_debug_assert(dependencies.Properties.empty() || conversionData.Style());
-#endif
-
-    return {CanonicalizeAndClampLength(raw.Value, raw.Unit, conversionData)};
-  }
-
-  template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD css::computed::Time<R, V> Canonicalize(const css::TimeRaw<R, V> &raw,
-                                                        css::NoConversionDataRequiredTag, Rest &&...) noexcept
-  {
-    return {static_cast<V>(css::Canonicalize(raw))};
-  }
-
-  template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD css::computed::Time<R, V>
-    Canonicalize(const css::TimeRaw<R, V> &raw, const css::ToLengthConversionData &, Rest &&...rest) noexcept
-  {
-    return Canonicalize(raw, css::NoConversionDataRequiredTag {}, std::forward<Rest>(rest)...);
-  }
-
-  template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD css::computed::Frequency<R, V>
-    Canonicalize(const css::FrequencyRaw<R, V> &raw, css::NoConversionDataRequiredTag, Rest &&...) noexcept
-  {
-    return {static_cast<V>(css::Canonicalize(raw))};
-  }
-
-  template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD css::computed::Frequency<R, V> Canonicalize(const css::FrequencyRaw<R, V> &raw,
-                                                             const css::ToLengthConversionData &,
-                                                             Rest &&...rest) noexcept
-  {
-    return Canonicalize(raw, css::NoConversionDataRequiredTag {}, std::forward<Rest>(rest)...);
-  }
-
-  template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD css::computed::Resolution<R, V>
-    Canonicalize(const css::ResolutionRaw<R, V> &raw, css::NoConversionDataRequiredTag, Rest &&...) noexcept
-  {
-    return {static_cast<V>(css::Canonicalize(raw))};
-  }
-
-  template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD css::computed::Resolution<R, V> Canonicalize(const css::ResolutionRaw<R, V> &raw,
-                                                              const css::ToLengthConversionData &,
-                                                              Rest &&...rest) noexcept
-  {
-    return Canonicalize(raw, css::NoConversionDataRequiredTag {}, std::forward<Rest>(rest)...);
-  }
-
-  template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD constexpr css::computed::Flex<R, V>
-    Canonicalize(const css::FlexRaw<R, V> &raw, css::NoConversionDataRequiredTag, Rest &&...) noexcept
-  {
-    return {static_cast<V>(raw.Value)};
-  }
-
-  template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD constexpr css::computed::Flex<R, V>
-    Canonicalize(const css::FlexRaw<R, V> &raw, const css::ToLengthConversionData &, Rest &&...rest) noexcept
-  {
-    return Canonicalize(raw, css::NoConversionDataRequiredTag {}, std::forward<Rest>(rest)...);
-  }
-
-  template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD css::computed::AnglePercentage<R, V> Canonicalize(const css::AnglePercentageRaw<R, V> &raw,
-                                                                   css::NoConversionDataRequiredTag token,
-                                                                   Rest &&...rest) noexcept
-  {
-    return css::SwitchOnUnitType(
-      raw.Unit, [&](css::PercentageUnit) -> css::computed::AnglePercentage<R, V>
-      { return {Canonicalize(css::PercentageRaw<R, V> {raw.Value}, token, std::forward<Rest>(rest)...)}; },
-      [&](css::AngleUnit angleUnit) -> css::computed::AnglePercentage<R, V>
-      {
-        return {Canonicalize(css::AngleRaw<R, V> {angleUnit, raw.Value}, token, std::forward<Rest>(rest)...)};
-      });
-  }
-
-  template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD css::computed::AnglePercentage<R, V> Canonicalize(const css::AnglePercentageRaw<R, V> &raw,
-                                                                   const css::ToLengthConversionData &,
-                                                                   Rest &&...rest) noexcept
-  {
-    return Canonicalize(raw, css::NoConversionDataRequiredTag {}, std::forward<Rest>(rest)...);
-  }
-
-  template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD css::computed::LengthPercentage<R, V> Canonicalize(const css::LengthPercentageRaw<R, V> &raw,
-                                                                    css::NoConversionDataRequiredTag token,
-                                                                    Rest &&...rest) noexcept
-  {
-    return css::SwitchOnUnitType(
-      raw.Unit, [&](css::PercentageUnit) -> css::computed::LengthPercentage<R, V>
-      { return Canonicalize(css::PercentageRaw<R, V> {raw.Value}, token, std::forward<Rest>(rest)...); },
-      [&](css::LengthUnit lengthUnit) -> css::computed::LengthPercentage<R, V>
-      {
-        return Canonicalize(css::LengthRaw<R, V> {lengthUnit, raw.Value}, token, std::forward<Rest>(rest)...);
-      });
-  }
-
-  template <auto R, typename V, typename... Rest>
-  KRYS_NODISCARD css::computed::LengthPercentage<R, V>
-    Canonicalize(const css::LengthPercentageRaw<R, V> &raw, const css::ToLengthConversionData &conversionData,
-                 Rest &&...rest) noexcept
-  {
-    return css::SwitchOnUnitType(
-      raw.Unit,
-      [&](css::PercentageUnit) -> css::computed::LengthPercentage<R, V>
-      {
-        return Canonicalize(css::PercentageRaw<R, V> {raw.Value}, conversionData,
-                            std::forward<Rest>(rest)...);
-      },
-      [&](css::LengthUnit lengthUnit) -> css::computed::LengthPercentage<R, V>
-      {
-        return Canonicalize(css::LengthRaw<R, V> {lengthUnit, raw.Value}, conversionData,
-                            std::forward<Rest>(rest)...);
-      });
-  }
 
 #pragma endregion
 
@@ -327,13 +128,36 @@ namespace krys::web::css
 
   namespace detail
   {
+    /// @brief @p value in pixels, within what a length can be. Symbols are only for calculations.
+    template <auto R, typename... Rest>
+    KRYS_NODISCARD float ComputeLength(const LengthRaw<R> &value, NoConversionDataRequiredTag tag,
+                                       const Rest &...) noexcept
+    {
+      krys_debug_assert(!ConversionToCanonicalUnitRequiresConversionData(value.Unit));
+      return style::CanonicalizeAndClampLength(value.Value, value.Unit, tag);
+    }
+
+    template <auto R, typename... Rest>
+    KRYS_NODISCARD float ComputeLength(const LengthRaw<R> &value,
+                                       const ToLengthConversionData &conversionData, const Rest &...) noexcept
+    {
+#if KRYS_DEBUG
+      ComputedStyleDependencies dependencies;
+      CollectComputedStyleDependencies(dependencies, value);
+      // Only the element's own style is needed: without a root style (as for the root itself), a view or a
+      // container, the units that use them resolve to fallbacks.
+      krys_debug_assert(dependencies.Properties.empty() || conversionData.Style());
+#endif
+      return style::CanonicalizeAndClampLength(value.Value, value.Unit, conversionData);
+    }
+
     /// @brief The computed `<angle-percentage>` or `<length-percentage>` of a calculation: its dimension or
     /// its percentage if it's only one of them, or else a computed calculation.
     template <computed::DimensionPercentageNumeric T, typename TCalc, typename... TContext>
     KRYS_NODISCARD T ConvertDimensionPercentageCalc(const TCalc &value, const TContext &...context) noexcept
     {
-      using DimensionRaw = typename T::Dimension::CSS::Raw;
-      using PercentageRaw = typename T::Percentage::CSS::Raw;
+      using Dimension = typename T::Dimension;
+      using Percentage = typename T::Percentage;
 
       // NOTE: Simplification is needed here for the case of the user using the Typed CSSOM
       // to explicitly specify a CSSMath* value for a specified value.
@@ -350,12 +174,13 @@ namespace krys::web::css
       if (category == T::Dimension::CSS::Category
           || (category != Category::Percentage && !calc->GetTree().Type.PercentHint))
       {
-        return style::Canonicalize(DimensionRaw {T::Dimension::Unit, calc->DoubleValue(context...)},
-                                   context...);
+        return ToComputed<Dimension> {}(
+          typename Dimension::Raw {Dimension::Unit, calc->DoubleValue(context...)}, context...);
       }
       if (isPercentage)
       {
-        return style::Canonicalize(PercentageRaw {calc->DoubleValue(context...)}, context...);
+        return ToComputed<Percentage> {}(typename Percentage::Raw {calc->DoubleValue(context...)},
+                                         context...);
       }
       return typename T::Calc {calc->CreateCalculationValue(context...)};
     }
@@ -375,7 +200,33 @@ namespace krys::web::css
     template <typename... TContext>
     KRYS_NODISCARD T operator()(const Raw &value, const TContext &...context) noexcept
     {
-      return {style::Canonicalize(value, context...)};
+      using V = typename T::ResolvedValueType;
+
+      if constexpr (computed::DimensionPercentageNumeric<T>)
+      {
+        using Dimension = typename T::Dimension;
+        using Percentage = typename T::Percentage;
+        return SwitchOnUnitType(
+          value.Unit, [&](PercentageUnit) -> T { return Percentage {static_cast<V>(value.Value)}; },
+          [&](typename Dimension::UnitType unit) -> T
+          { return ToComputed<Dimension> {}(typename Dimension::Raw {unit, value.Value}, context...); });
+      }
+      else if constexpr (Specified::Category == Category::Length)
+      {
+        return {static_cast<V>(css::detail::ComputeLength(value, context...))};
+      }
+      else if constexpr (Specified::Category == Category::Integer)
+      {
+        return {style::RoundForImpreciseConversion<V>(value.Value)};
+      }
+      else if constexpr (requires { Canonicalize(value); })
+      {
+        return {static_cast<V>(Canonicalize(value))};
+      }
+      else
+      {
+        return {static_cast<V>(value.Value)};
+      }
     }
 
     template <typename... TContext>
@@ -417,11 +268,14 @@ namespace krys::web::css
     using T = computed::NumberOrPercentage<nR, pR, V>;
 
     template <typename... TContext>
-    KRYS_NODISCARD T operator()(const specified::NumberOrPercentage<nR, pR, V> &value,
+    KRYS_NODISCARD T operator()(const specified::NumberOrPercentage<nR, pR> &value,
                                 const TContext &...context) noexcept
     {
-      return krys::SwitchOn(value,
-                            [&](const auto &numeric) -> T { return ConvertToComputed(numeric, context...); });
+      return krys::SwitchOn(
+        value, [&](const typename T::Number::CSS &number) -> T
+        { return ConvertToComputed<typename T::Number>(number, context...); },
+        [&](const typename T::Percentage::CSS &percentage) -> T
+        { return ConvertToComputed<typename T::Percentage>(percentage, context...); });
     }
   };
 
@@ -431,11 +285,14 @@ namespace krys::web::css
     using T = computed::NumberOrPercentageResolvedToNumber<nR, pR, V>;
 
     template <typename... TContext>
-    KRYS_NODISCARD T operator()(const specified::NumberOrPercentageResolvedToNumber<nR, pR, V> &value,
+    KRYS_NODISCARD T operator()(const specified::NumberOrPercentageResolvedToNumber<nR, pR> &value,
                                 const TContext &...context) noexcept
     {
-      return krys::SwitchOn(value, [&](const auto &numeric) -> T
-                            { return {ConvertToComputed(numeric, context...)}; });
+      return krys::SwitchOn(
+        value, [&](const typename T::Number::CSS &number) -> T
+        { return ConvertToComputed<typename T::Number>(number, context...); },
+        [&](const typename T::Percentage::CSS &percentage) -> T
+        { return ConvertToComputed<typename T::Percentage>(percentage, context...); });
     }
   };
 

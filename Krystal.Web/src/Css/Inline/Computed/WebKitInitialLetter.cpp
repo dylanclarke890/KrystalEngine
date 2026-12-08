@@ -39,8 +39,9 @@ namespace krys::web::css
       value.Value, [](keywords::Normal) -> computed::WebkitInitialLetter { return keywords::Normal {}; },
       [&](const auto &sizeAndSink) -> computed::WebkitInitialLetter
       {
-        return {ConvertToComputed(sizeAndSink.first(), state),
-                ConvertToComputed(sizeAndSink.second(), state)};
+        using Number = computed::Number<NonNegative, float>;
+        return {ConvertToComputed<Number>(sizeAndSink.first(), state),
+                ConvertToComputed<Number>(sizeAndSink.second(), state)};
       });
   }
 }

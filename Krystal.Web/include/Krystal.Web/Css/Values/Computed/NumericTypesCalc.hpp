@@ -46,34 +46,30 @@ namespace krys::web::style
     return value.Calculation().CopyRoot();
   }
 
-  template <auto R, typename V>
-  KRYS_NODISCARD css::computed::calc::Child CopyCalculation(const css::computed::Number<R, V> &value) noexcept
-  {
-    return css::computed::calc::CreateNumber(value.Value);
-  }
-
-  template <auto R, typename V>
-  KRYS_NODISCARD css::computed::calc::Child
-    CopyCalculation(const css::computed::Percentage<R, V> &value) noexcept
-  {
-    return css::computed::calc::CreatePercentage(value.Value);
-  }
-
-  template <auto R, typename V>
-  KRYS_NODISCARD css::computed::calc::Child CopyCalculation(const css::computed::Length<R, V> &value) noexcept
-  {
-    return css::computed::calc::CreateDimension(value.UnresolvedValue());
-  }
-
   KRYS_NODISCARD inline css::computed::calc::Child
     CopyCalculation(const css::computed::Numeric auto &value) noexcept
   {
-    return css::computed::calc::CreateDimension(value.Value);
-  }
+    using T = remove_cvref_t<decltype(value)>;
 
-  KRYS_NODISCARD inline css::computed::calc::Child
-    CopyCalculation(const css::computed::DimensionPercentageNumeric auto &value) noexcept
-  {
-    return krys::SwitchOn(value, [](const auto &alternative) { return CopyCalculation(alternative); });
+    if constexpr (css::computed::DimensionPercentageNumeric<T>)
+    {
+      return krys::SwitchOn(value, [](const auto &alternative) { return CopyCalculation(alternative); });
+    }
+    else if constexpr (T::Category == css::Category::Number)
+    {
+      return css::computed::calc::CreateNumber(value.Value);
+    }
+    else if constexpr (T::Category == css::Category::Percentage)
+    {
+      return css::computed::calc::CreatePercentage(value.Value);
+    }
+    else if constexpr (T::Category == css::Category::Length)
+    {
+      return css::computed::calc::CreateDimension(value.UnresolvedValue());
+    }
+    else
+    {
+      return css::computed::calc::CreateDimension(value.Value);
+    }
   }
 }

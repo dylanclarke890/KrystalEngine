@@ -39,8 +39,12 @@ namespace krys::web::css
   {
     auto convert = [&](const specified::BorderImageOutsetValue &edge) -> computed::BorderImageOutsetValue
     {
-      return krys::SwitchOn(edge, [&](const auto &numeric) -> computed::BorderImageOutsetValue
-                            { return ConvertToComputed(numeric, state); });
+      return krys::SwitchOn(
+        edge,
+        [&](const computed::BorderImageOutsetValue::Length::CSS &numeric) -> computed::BorderImageOutsetValue
+        { return ConvertToComputed<computed::BorderImageOutsetValue::Length>(numeric, state); },
+        [&](const computed::BorderImageOutsetValue::Number::CSS &numeric) -> computed::BorderImageOutsetValue
+        { return ConvertToComputed<computed::BorderImageOutsetValue::Number>(numeric, state); });
     };
     return computed::BorderImageOutset {convert(outset.Values.Top()), convert(outset.Values.Right()),
                                         convert(outset.Values.Bottom()), convert(outset.Values.Left())};

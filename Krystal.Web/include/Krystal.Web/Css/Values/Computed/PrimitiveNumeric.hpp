@@ -37,17 +37,10 @@
 #include "Krystal.Web/Style/Values/Types.hpp"
 #include <algorithm>
 #include <cmath>
+#include <tuple>
 
 namespace krys::web::css::computed
 {
-  template <typename>
-  struct DimensionPercentageMapping;
-
-  struct PrimitiveNumericEmptyToken
-  {
-    KRYS_NODISCARD constexpr bool operator==(const PrimitiveNumericEmptyToken &) const noexcept = default;
-  };
-
   template <typename T>
   struct PrimitiveNumericMarkableTraits
   {
@@ -58,23 +51,23 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD static T EmptyValue() noexcept
     {
-      return T(PrimitiveNumericEmptyToken {});
+      return T(NumericEmptyToken {});
     }
   };
 
   // Default implementation of `PrimitiveNumeric` for non-composite numeric types.
-  template <css::specified::Numeric CSSType>
+  template <typename U, css::Range R, typename V>
   struct PrimitiveNumeric
   {
     template <typename>
     friend struct PrimitiveNumericMarkableTraits;
 
-    using CSS = CSSType;
+    using CSS = css::specified::PrimitiveNumeric<U, R>;
     using Raw = typename CSS::Raw;
     using UnitType = typename CSS::UnitType;
     using UnitTraits = typename CSS::UnitTraits;
-    using ResolvedValueType = typename CSS::ResolvedValueType;
-    constexpr static auto Range = CSS::Range;
+    using ResolvedValueType = V;
+    constexpr static auto Range = R;
     constexpr static auto Category = CSS::Category;
 
     constexpr static auto Unit = UnitTraits::Canonical;
@@ -85,6 +78,20 @@ namespace krys::web::css::computed
     }
 
     constexpr PrimitiveNumeric(css::ValueLiteral<UnitTraits::Canonical> literal) noexcept
+        : Value {ClampTo<ResolvedValueType>(literal.Value)}
+    {
+    }
+
+    /// @brief An `<integer>` from a number literal.
+    constexpr PrimitiveNumeric(css::ValueLiteral<css::NumberUnit::Number> literal) noexcept
+    requires SameType<U, IntegerUnit>
+        : Value {ClampTo<ResolvedValueType>(literal.Value)}
+    {
+    }
+
+    /// @brief A `<number>` from an integer literal.
+    constexpr PrimitiveNumeric(css::ValueLiteral<css::IntegerUnit::Integer> literal) noexcept
+    requires SameType<U, NumberUnit>
         : Value {ClampTo<ResolvedValueType>(literal.Value)}
     {
     }
@@ -162,7 +169,7 @@ namespace krys::web::css::computed
       }
     }
 
-    explicit PrimitiveNumeric(PrimitiveNumericEmptyToken) noexcept : Value {EmptyValue()}
+    explicit PrimitiveNumeric(NumericEmptyToken) noexcept : Value {EmptyValue()}
     {
     }
 
@@ -181,17 +188,17 @@ namespace krys::web::css::computed
 
   // Specialization of `PrimitiveNumeric` for `css::Length` types.
   template <css::Range R, typename V>
-  struct PrimitiveNumeric<css::specified::Length<R, V>>
+  struct PrimitiveNumeric<LengthUnit, R, V>
   {
     template <typename>
     friend struct PrimitiveNumericMarkableTraits;
 
-    using CSS = css::specified::Length<R, V>;
+    using CSS = css::specified::PrimitiveNumeric<LengthUnit, R>;
     using Raw = typename CSS::Raw;
     using UnitType = typename CSS::UnitType;
     using UnitTraits = typename CSS::UnitTraits;
-    using ResolvedValueType = typename CSS::ResolvedValueType;
-    constexpr static auto Range = CSS::Range;
+    using ResolvedValueType = V;
+    constexpr static auto Range = R;
     constexpr static auto Category = CSS::Category;
 
     constexpr static auto Unit = UnitTraits::Canonical;
@@ -294,7 +301,7 @@ namespace krys::web::css::computed
       }
     }
 
-    explicit PrimitiveNumeric(PrimitiveNumericEmptyToken) noexcept : _value {EmptyValue()}
+    explicit PrimitiveNumeric(NumericEmptyToken) noexcept : _value {EmptyValue()}
     {
     }
 
@@ -312,23 +319,23 @@ namespace krys::web::css::computed
   };
 
   // Specialization of `PrimitiveNumeric` for composite dimension-percentage types.
-  template <css::specified::DimensionPercentageNumeric CSSType>
-  struct PrimitiveNumeric<CSSType>
+  template <css::CompositeUnitEnum U, css::Range R, typename V>
+  struct PrimitiveNumeric<U, R, V>
   {
-    using CSS = CSSType;
+    using CSS = css::specified::PrimitiveNumeric<U, R>;
     using Raw = typename CSS::Raw;
     using UnitType = typename CSS::UnitType;
     using UnitTraits = typename CSS::UnitTraits;
-    using ResolvedValueType = typename CSS::ResolvedValueType;
-    constexpr static auto Range = CSS::Range;
+    using ResolvedValueType = V;
+    constexpr static auto Range = R;
     constexpr static auto Category = CSS::Category;
 
     // Composite types only currently support float as the `ResolvedValueType`, allowing unconditional use of
     // `CompactVariant`.
     static_assert(SameType<ResolvedValueType, float>);
 
-    using Dimension = typename DimensionPercentageMapping<CSS>::Dimension;
-    using Percentage = typename DimensionPercentageMapping<CSS>::Percentage;
+    using Dimension = PrimitiveNumeric<std::tuple_element_t<0, typename UnitTraits::Composite>, R, V>;
+    using Percentage = PrimitiveNumeric<PercentageUnit, R, V>;
     using Calc = UnevaluatedCalc<CSS>;
     using Representation = CompactVariant<Dimension, Percentage, Calc>;
 
@@ -400,134 +407,11 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const PrimitiveNumeric &) const noexcept = default;
   };
 
-#pragma region Integer Primitive
-
-  template <css::Range R, typename V>
-  struct Integer : PrimitiveNumeric<css::specified::Integer<R, V>>
-  {
-    using Base = PrimitiveNumeric<css::specified::Integer<R, V>>;
-    using Base::Base;
-
-    // Allow <integer> values to be initialized with number literals as well as integer literals.
-    constexpr Integer(css::ValueLiteral<css::NumberUnit::Number> literal) noexcept
-        : Integer {ClampTo<typename Base::ResolvedValueType>(literal.Value)}
-    {
-    }
-  };
-
-#pragma endregion
-
-#pragma region Number Primitive
-
-  template <css::Range R, typename V>
-  struct Number : PrimitiveNumeric<css::specified::Number<R, V>>
-  {
-    using Base = PrimitiveNumeric<css::specified::Number<R, V>>;
-    using Base::Base;
-
-    // Allow <number> values to be initialized with integer literals as well as number literals.
-    constexpr Number(css::ValueLiteral<css::IntegerUnit::Integer> literal) noexcept
-        : Number {ClampTo<typename Base::ResolvedValueType>(literal.Value)}
-    {
-    }
-  };
-
-#pragma endregion
-
-#pragma region Percentage Primitive
-
-  template <css::Range R, typename V>
-  struct Percentage : PrimitiveNumeric<css::specified::Percentage<R, V>>
-  {
-    using Base = PrimitiveNumeric<css::specified::Percentage<R, V>>;
-    using Base::Base;
-  };
-
-#pragma endregion
-
-#pragma region Dimension Primitives
-
-  template <css::Range R, typename V>
-  struct Angle : PrimitiveNumeric<css::specified::Angle<R, V>>
-  {
-    using Base = PrimitiveNumeric<css::specified::Angle<R, V>>;
-    using Base::Base;
-  };
-
-  template <css::Range R, typename V>
-  struct Length : PrimitiveNumeric<css::specified::Length<R, V>>
-  {
-    using Base = PrimitiveNumeric<css::specified::Length<R, V>>;
-    using Base::Base;
-  };
-
-  template <css::Range R, typename V>
-  struct Time : PrimitiveNumeric<css::specified::Time<R, V>>
-  {
-    using Base = PrimitiveNumeric<css::specified::Time<R, V>>;
-    using Base::Base;
-  };
-
-  template <css::Range R, typename V>
-  struct Frequency : PrimitiveNumeric<css::specified::Frequency<R, V>>
-  {
-    using Base = PrimitiveNumeric<css::specified::Frequency<R, V>>;
-    using Base::Base;
-  };
-
-  template <css::Range R, typename V>
-  struct Resolution : PrimitiveNumeric<css::specified::Resolution<R, V>>
-  {
-    using Base = PrimitiveNumeric<css::specified::Resolution<R, V>>;
-    using Base::Base;
-  };
-
-  template <css::Range R, typename V>
-  struct Flex : PrimitiveNumeric<css::specified::Flex<R, V>>
-  {
-    using Base = PrimitiveNumeric<css::specified::Flex<R, V>>;
-    using Base::Base;
-  };
-
-#pragma endregion
-
-#pragma region Dimension + Percentage Primitives
-
-  template <css::Range R, typename V>
-  struct AnglePercentage : PrimitiveNumeric<css::specified::AnglePercentage<R, V>>
-  {
-    using Base = PrimitiveNumeric<css::specified::AnglePercentage<R, V>>;
-    using Base::Base;
-  };
-
-  template <css::Range R, typename V>
-  struct LengthPercentage : PrimitiveNumeric<css::specified::LengthPercentage<R, V>>
-  {
-    using Base = PrimitiveNumeric<css::specified::LengthPercentage<R, V>>;
-    using Base::Base;
-  };
-
-  template <auto R, typename V>
-  struct DimensionPercentageMapping<css::specified::AnglePercentage<R, V>>
-  {
-    using Dimension = Angle<R, V>;
-    using Percentage = Percentage<R, V>;
-  };
-
-  template <auto R, typename V>
-  struct DimensionPercentageMapping<css::specified::LengthPercentage<R, V>>
-  {
-    using Dimension = Length<R, V>;
-    using Percentage = Percentage<R, V>;
-  };
-
   template <typename T>
   KRYS_NODISCARD T get(const DimensionPercentageNumeric auto &dimensionPercentage) noexcept
   {
     return dimensionPercentage.template get<T>();
   }
-
-#pragma endregion
 }
 
 namespace krys::web::css
@@ -553,70 +437,10 @@ namespace krys::web::css
     using type = T;
   };
 
-  template <auto R, typename V>
-  struct ComputedNumericMapping<specified::Integer<R, V>>
+  template <typename U, Range R>
+  struct ComputedNumericMapping<specified::PrimitiveNumeric<U, R>>
   {
-    using type = computed::Integer<R, V>;
-  };
-
-  template <auto R, typename V>
-  struct ComputedNumericMapping<specified::Number<R, V>>
-  {
-    using type = computed::Number<R, V>;
-  };
-
-  template <auto R, typename V>
-  struct ComputedNumericMapping<specified::Percentage<R, V>>
-  {
-    using type = computed::Percentage<R, V>;
-  };
-
-  template <auto R, typename V>
-  struct ComputedNumericMapping<specified::Angle<R, V>>
-  {
-    using type = computed::Angle<R, V>;
-  };
-
-  template <auto R, typename V>
-  struct ComputedNumericMapping<specified::Length<R, V>>
-  {
-    using type = computed::Length<R, V>;
-  };
-
-  template <auto R, typename V>
-  struct ComputedNumericMapping<specified::Time<R, V>>
-  {
-    using type = computed::Time<R, V>;
-  };
-
-  template <auto R, typename V>
-  struct ComputedNumericMapping<specified::Frequency<R, V>>
-  {
-    using type = computed::Frequency<R, V>;
-  };
-
-  template <auto R, typename V>
-  struct ComputedNumericMapping<specified::Resolution<R, V>>
-  {
-    using type = computed::Resolution<R, V>;
-  };
-
-  template <auto R, typename V>
-  struct ComputedNumericMapping<specified::Flex<R, V>>
-  {
-    using type = computed::Flex<R, V>;
-  };
-
-  template <auto R, typename V>
-  struct ComputedNumericMapping<specified::AnglePercentage<R, V>>
-  {
-    using type = computed::AnglePercentage<R, V>;
-  };
-
-  template <auto R, typename V>
-  struct ComputedNumericMapping<specified::LengthPercentage<R, V>>
-  {
-    using type = computed::LengthPercentage<R, V>;
+    using type = computed::PrimitiveNumeric<U, R, computed::DefaultValueType<U>>;
   };
 
   /// @brief Specified numbers, which have a computed type of their own.
@@ -645,66 +469,16 @@ namespace krys::web::css
 
 namespace krys
 {
-  template <auto R, typename V>
-  struct MarkableTraits<web::css::computed::Integer<R, V>>
-      : web::css::computed::PrimitiveNumericMarkableTraits<web::css::computed::Integer<R, V>>
-  {
-  };
-
-  template <auto R, typename V>
-  struct MarkableTraits<web::css::computed::Number<R, V>>
-      : web::css::computed::PrimitiveNumericMarkableTraits<web::css::computed::Number<R, V>>
-  {
-  };
-
-  template <auto R, typename V>
-  struct MarkableTraits<web::css::computed::Percentage<R, V>>
-      : web::css::computed::PrimitiveNumericMarkableTraits<web::css::computed::Percentage<R, V>>
-  {
-  };
-
-  template <auto R, typename V>
-  struct MarkableTraits<web::css::computed::Angle<R, V>>
-      : web::css::computed::PrimitiveNumericMarkableTraits<web::css::computed::Angle<R, V>>
-  {
-  };
-
-  template <auto R, typename V>
-  struct MarkableTraits<web::css::computed::Length<R, V>>
-      : web::css::computed::PrimitiveNumericMarkableTraits<web::css::computed::Length<R, V>>
-  {
-  };
-
-  template <auto R, typename V>
-  struct MarkableTraits<web::css::computed::Time<R, V>>
-      : web::css::computed::PrimitiveNumericMarkableTraits<web::css::computed::Time<R, V>>
-  {
-  };
-
-  template <auto R, typename V>
-  struct MarkableTraits<web::css::computed::Frequency<R, V>>
-      : web::css::computed::PrimitiveNumericMarkableTraits<web::css::computed::Frequency<R, V>>
-  {
-  };
-
-  template <auto R, typename V>
-  struct MarkableTraits<web::css::computed::Resolution<R, V>>
-      : web::css::computed::PrimitiveNumericMarkableTraits<web::css::computed::Resolution<R, V>>
-  {
-  };
-
-  template <auto R, typename V>
-  struct MarkableTraits<web::css::computed::Flex<R, V>>
-      : web::css::computed::PrimitiveNumericMarkableTraits<web::css::computed::Flex<R, V>>
+  template <typename U, web::css::Range R, typename V>
+  requires(!web::css::CompositeUnitEnum<U>)
+  struct MarkableTraits<web::css::computed::PrimitiveNumeric<U, R, V>>
+      : web::css::computed::PrimitiveNumericMarkableTraits<web::css::computed::PrimitiveNumeric<U, R, V>>
   {
   };
 }
 
 namespace krys::web::css
 {
-  template <auto R, typename V>
-  constexpr inline auto TreatAsVariantLike<css::computed::AnglePercentage<R, V>> = true;
-
-  template <auto R, typename V>
-  constexpr inline auto TreatAsVariantLike<css::computed::LengthPercentage<R, V>> = true;
+  template <CompositeUnitEnum U, Range R, typename V>
+  constexpr inline auto TreatAsVariantLike<computed::PrimitiveNumeric<U, R, V>> = true;
 }

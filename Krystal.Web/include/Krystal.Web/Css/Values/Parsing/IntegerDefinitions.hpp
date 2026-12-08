@@ -36,8 +36,8 @@ namespace krys::web::css
       return ToUnit<IntegerUnit>(unitType);
     }
 
-    template <auto R, typename V>
-    KRYS_NODISCARD static bool IsValid(IntegerRaw<R, V> raw, PropertyParserOptions) noexcept
+    template <auto R>
+    KRYS_NODISCARD static bool IsValid(IntegerRaw<R> raw, PropertyParserOptions) noexcept
     {
       return IsValidCanonicalValue(raw);
     }
@@ -78,10 +78,10 @@ namespace krys::web::css
     }
   };
 
-  template <Range R, typename IntType>
-  struct ConsumerDefinition<css::specified::Integer<R, IntType>>
+  template <Range R>
+  struct ConsumerDefinition<css::specified::Integer<R>>
   {
-    using FunctionToken = FunctionConsumerForCalcValues<css::specified::Integer<R, IntType>>;
-    using NumberToken = NumberConsumerForIntegerValues<css::specified::Integer<R, IntType>, IntegerValidator>;
+    using FunctionToken = FunctionConsumerForCalcValues<css::specified::Integer<R>>;
+    using NumberToken = NumberConsumerForIntegerValues<css::specified::Integer<R>, IntegerValidator>;
   };
 }

@@ -286,7 +286,7 @@ namespace krys::web::css::parse_property
 
     auto consumeEdge = [&]() -> Maybe<Edge>
     {
-      return MetaConsumer<keywords::Auto, css::specified::Integer<NonNegative, short>>::Consume(
+      return MetaConsumer<keywords::Auto, css::specified::Integer<NonNegative>>::Consume(
         tokens, state, {}, {}, [](auto value) { return Edge {krys::move(value)}; });
     };
 

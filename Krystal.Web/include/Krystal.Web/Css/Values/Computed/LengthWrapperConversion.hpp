@@ -29,7 +29,7 @@
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Value.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumericOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
 
 namespace krys::web::css::computed
 {
@@ -40,7 +40,7 @@ namespace krys::web::css::computed
     typename N::CSS SpecifiedOf(const LengthWrapperBase<N> *);
 
     template <typename N, css::specified::PrimitiveKeyword K, css::specified::PrimitiveKeyword... Ks>
-    css::specified::PrimitiveNumericOrKeyword<typename N::CSS, K, Ks...>
+    css::specified::NumericVariant<typename N::CSS, K, Ks...>
       SpecifiedOf(const LengthWrapperBase<N, K, Ks...> *);
   }
 
@@ -59,12 +59,16 @@ namespace krys::web::css
     {
       using Specified = computed::LengthWrapperSpecified<T>;
       using SpecifiedNumeric = typename T::Specified::CSS;
-      return krys::SwitchOn(
-        value, [&](const typename Specified::Raw &raw) -> T
-        { return T {ConvertToComputed(SpecifiedNumeric {raw}, state)}; },
-        [&](const typename Specified::Calc &calc) -> T
-        { return T {ConvertToComputed(SpecifiedNumeric {calc}, state)}; },
-        [](specified::PrimitiveKeyword auto keyword) -> T { return T {keyword}; });
+      if constexpr (SameType<Specified, SpecifiedNumeric>)
+      {
+        return T {ConvertToComputed(value, state)};
+      }
+      else
+      {
+        return krys::SwitchOn(
+          value, [&](const SpecifiedNumeric &numeric) -> T { return T {ConvertToComputed(numeric, state)}; },
+          [](specified::PrimitiveKeyword auto keyword) -> T { return T {keyword}; });
+      }
     }
   };
 }

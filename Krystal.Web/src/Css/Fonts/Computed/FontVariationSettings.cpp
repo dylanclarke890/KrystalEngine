@@ -48,7 +48,9 @@ namespace krys::web::css
         web::FontVariationSettings platformSettings;
         for (const auto &variation : variations)
         {
-          platformSettings.insert({variation.Tag.Value, ConvertToComputed(variation.Value, state).Value});
+          platformSettings.insert(
+            {variation.Tag.Value,
+             ConvertToComputed<computed::Number<All, float>>(variation.Value, state).Value});
         }
         return {krys::move(platformSettings)};
       });

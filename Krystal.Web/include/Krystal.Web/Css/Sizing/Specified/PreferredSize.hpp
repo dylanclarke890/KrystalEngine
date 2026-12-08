@@ -3,7 +3,7 @@
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumericOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
 
 namespace krys::web::css::specified
 {
@@ -12,8 +12,8 @@ namespace krys::web::css::specified
   /// @brief The preferred sizes and the minimum ones, which take the same values.
   // FIXME: Support contain, fit-content() and calc-size().
   using PreferredSize =
-    PrimitiveNumericOrKeyword<LengthPercentage<NonNegativeUnzoomed>, keywords::Auto, keywords::MinContent,
-                              keywords::MaxContent, keywords::FitContent, keywords::Stretch>;
+    NumericVariant<LengthPercentage<NonNegativeUnzoomed>, keywords::Auto, keywords::MinContent,
+                   keywords::MaxContent, keywords::FitContent, keywords::Stretch>;
 }
 
 namespace krys::web::css

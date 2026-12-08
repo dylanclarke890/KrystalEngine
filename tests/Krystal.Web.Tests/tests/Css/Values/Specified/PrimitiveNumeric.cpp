@@ -220,24 +220,24 @@ namespace krys::web::css::tests
           == css::specified::Number<> {128.0});
   }
 
-  TEST_CASE("PrimitiveNumericOrKeyword", "[CSS][Primitives][PrimitiveNumeric]")
+  TEST_CASE("NumericVariant: a number or a keyword", "[CSS][Primitives][PrimitiveNumeric]")
   {
-    using LengthOrAuto = css::specified::PrimitiveNumericOrKeyword<css::specified::Length<>, keywords::Auto>;
+    using LengthOrAuto = css::specified::NumericVariant<css::specified::Length<>, keywords::Auto>;
 
     LengthOrAuto automatic {keywords::Auto {}};
-    CHECK(automatic.IsKeyword<keywords::Auto>());
     CHECK(automatic.HoldsAlternative<keywords::Auto>());
     CHECK_FALSE(automatic.HoldsAlternative<css::specified::Length<>>());
     CHECK(automatic == keywords::Auto {});
-    CHECK_FALSE(automatic.IsRaw());
+    CHECK_FALSE(automatic.TryGet<css::specified::Length<>>());
     CHECK(SerialiseForTest(automatic) == u8"auto");
 
     LengthOrAuto length {2_css_px};
-    CHECK(length.IsRaw());
+    CHECK(length == LengthOrAuto {LengthUnit::Px, 2.0});
     CHECK(length.HoldsAlternative<css::specified::Length<>>());
     CHECK(length == 2_css_px);
     CHECK(SerialiseForTest(length) == u8"2px");
-    CHECK(length.SwitchOn([](const LengthRaw<> &raw) { return raw.Value; }, [](const auto &) { return -1.0; })
+    CHECK(length.SwitchOn([](const css::specified::Length<> &number) { return number.GetRaw()->Value; },
+                          [](keywords::Auto) { return -1.0; })
           == 2.0);
 
     // From the numeric type.
@@ -256,15 +256,16 @@ namespace krys::web::css::tests
     auto value = CreateEmLengthCalc();
     {
       LengthOrAuto calc {css::specified::Length<>::Calc {*value}};
-      CHECK(calc.IsCalc());
+      CHECK(calc.TryGet<css::specified::Length<>>()->IsCalc());
       LengthOrAuto copy = calc;
       CHECK(value->GetRefCount() == 3u);
       CHECK(SerialiseForTest(copy) == u8"calc(5em)");
     }
     CHECK(value->HasOneRef());
 
-    CHECK(MarkableTraits<LengthOrAuto>::IsEmptyValue(MarkableTraits<LengthOrAuto>::EmptyValue()));
-    CHECK_FALSE(MarkableTraits<LengthOrAuto>::IsEmptyValue(length));
+    // Declarations hold these in place.
+    STATIC_CHECK(sizeof(LengthOrAuto) == 16uz);
+    STATIC_CHECK(sizeof(css::specified::Length<>) == 16uz);
   }
 
   TEST_CASE("NumberOrPercentage", "[CSS][Primitives][PrimitiveNumeric]")

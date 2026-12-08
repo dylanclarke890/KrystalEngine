@@ -7,12 +7,12 @@
 #include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Range.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumericOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
 
 namespace krys::web::css::specified
 {
   // [ auto | <integer [0,∞]> ]
-  using HyphenateLimitEdge = PrimitiveNumericOrKeyword<Integer<NonNegative, short>, keywords::Auto>;
+  using HyphenateLimitEdge = NumericVariant<Integer<NonNegative>, keywords::Auto>;
 
   // <'hyphenate-limit-chars'> = [ auto | <integer [0,∞]> ]{1,3}
   // https://drafts.csswg.org/css-text-4/#propdef-hyphenate-limit-chars
@@ -22,7 +22,7 @@ namespace krys::web::css::specified
 
   // <'hyphenate-limit-lines'> = no-limit | <integer [0,∞]>
   // https://drafts.csswg.org/css-text-4/#propdef-hyphenate-limit-lines
-  using HyphenateLimitLines = PrimitiveNumericOrKeyword<Integer<NonNegative, short>, keywords::NoLimit>;
+  using HyphenateLimitLines = NumericVariant<Integer<NonNegative>, keywords::NoLimit>;
 }
 
 namespace krys::web::css

@@ -7,13 +7,13 @@
 #include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Range.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumericOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
 
 namespace krys::web::css::specified
 {
   // <'z-index'> = auto | <integer>
   // https://drafts.csswg.org/css2/#propdef-z-index
-  using ZIndex = PrimitiveNumericOrKeyword<Integer<>, keywords::Auto>;
+  using ZIndex = NumericVariant<Integer<>, keywords::Auto>;
 }
 
 namespace krys::web::css

@@ -7,13 +7,13 @@
 #include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Range.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumericOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
 
 namespace krys::web::css::specified
 {
   // <'letter-spacing'> = normal | <length-percentage>, and the same for word-spacing.
   // https://drafts.csswg.org/css-text-4/#propdef-letter-spacing
-  using TextSpacing = PrimitiveNumericOrKeyword<LengthPercentage<AllUnzoomed>, keywords::Normal>;
+  using TextSpacing = NumericVariant<LengthPercentage<AllUnzoomed>, keywords::Normal>;
 }
 
 namespace krys::web::css

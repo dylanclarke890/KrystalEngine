@@ -7,14 +7,13 @@
 #include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Range.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumericOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
 
 namespace krys::web::css::specified
 {
   // superellipse(<number [0,∞]> | infinity)
   using SuperellipseFunction =
-    FunctionNotation<ValueId::Superellipse,
-                     PrimitiveNumericOrKeyword<Number<NonNegative>, keywords::Infinity>>;
+    FunctionNotation<ValueId::Superellipse, NumericVariant<Number<NonNegative>, keywords::Infinity>>;
 
   // <corner-shape-value> = round | scoop | bevel | notch | straight | squircle | <superellipse()>
   // https://drafts.csswg.org/css-borders-4/#typedef-corner-shape-value

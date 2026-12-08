@@ -7,14 +7,14 @@
 #include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Range.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumericOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
 
 namespace krys::web::css::specified
 {
   // <'item-tolerance'> = normal | <length-percentage [0,∞]> | infinite
   // https://drafts.csswg.org/css-grid-3/#item-tolerance
   using ItemTolerance =
-    PrimitiveNumericOrKeyword<LengthPercentage<NonNegativeUnzoomed>, keywords::Normal, keywords::Infinite>;
+    NumericVariant<LengthPercentage<NonNegativeUnzoomed>, keywords::Normal, keywords::Infinite>;
 }
 
 namespace krys::web::css

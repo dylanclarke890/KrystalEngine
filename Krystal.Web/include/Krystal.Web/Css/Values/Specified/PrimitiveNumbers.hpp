@@ -7,15 +7,15 @@
 #include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Range.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumericOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
 
 namespace krys::web::css::specified
 {
   /// @brief `<'flex-grow'>`, `<'flex-shrink'>` and `<'stroke-miterlimit'>`: `<number [0,∞]>`.
-  using NonNegativeNumber = Number<NonNegative, float>;
+  using NonNegativeNumber = Number<NonNegative>;
 
   /// @brief `<'column-count'>`: `auto | <integer [1,∞]>`. `orphans` and `widows` don't take `auto`.
-  using CountOrAuto = PrimitiveNumericOrKeyword<Integer<Positive, uint16>, keywords::Auto>;
+  using CountOrAuto = NumericVariant<Integer<Positive>, keywords::Auto>;
 }
 
 namespace krys::web::css
@@ -28,7 +28,7 @@ namespace krys::web::css
 
   // Instantiated in PrimitiveNumbers.cpp.
   extern template struct SpecifiedType<specified::Number<>>;
-  extern template struct SpecifiedType<specified::Number<NonNegative, float>>;
+  extern template struct SpecifiedType<specified::Number<NonNegative>>;
   extern template struct SpecifiedType<specified::Integer<>>;
   extern template struct SpecifiedType<CommaSeparatedList<specified::Time<>>>;
   extern template struct SpecifiedType<CommaSeparatedList<specified::Time<NonNegative>>>;

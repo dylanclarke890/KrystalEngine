@@ -58,8 +58,11 @@ namespace krys::web::css
   computed::TabSize ToComputed<computed::TabSize>::operator()(const specified::TabSize &value,
                                                               const style::BuilderState &state) noexcept
   {
-    return krys::SwitchOn(value, [&](const auto &size) -> computed::TabSize
-                          { return ConvertToComputed(size, state); });
+    return krys::SwitchOn(
+      value, [&](const computed::TabSize::Spaces::CSS &spaces) -> computed::TabSize
+      { return ConvertToComputed<computed::TabSize::Spaces>(spaces, state); },
+      [&](const computed::TabSize::Length::CSS &length) -> computed::TabSize
+      { return ConvertToComputed<computed::TabSize::Length>(length, state); });
   }
 
   bool Blending<computed::TabSize>::CanBlend(const computed::TabSize &a, const computed::TabSize &b) noexcept

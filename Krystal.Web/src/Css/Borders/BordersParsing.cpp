@@ -255,12 +255,11 @@ namespace krys::web::css::parse_property
     auto slices = ConsumeBorderImageEdges<BorderImageSliceValue>(
       [&] -> Maybe<BorderImageSliceValue>
       {
-        if (auto percentage =
-              MetaConsumer<css::specified::Percentage<NonNegative, float>>::Consume(tokens, state))
+        if (auto percentage = MetaConsumer<css::specified::Percentage<NonNegative>>::Consume(tokens, state))
         {
           return BorderImageSliceValue {krys::move(*percentage)};
         }
-        if (auto number = MetaConsumer<css::specified::Number<NonNegative, float>>::Consume(tokens, state))
+        if (auto number = MetaConsumer<css::specified::Number<NonNegative>>::Consume(tokens, state))
         {
           return BorderImageSliceValue {krys::move(*number)};
         }
@@ -294,12 +293,12 @@ namespace krys::web::css::parse_property
       [&] -> Maybe<BorderImageWidthValue>
       {
         // A number comes first, so a unitless length is the number it's ambiguous with.
-        if (auto number = MetaConsumer<css::specified::Number<NonNegative, float>>::Consume(tokens, state))
+        if (auto number = MetaConsumer<css::specified::Number<NonNegative>>::Consume(tokens, state))
         {
           return BorderImageWidthValue {krys::move(*number)};
         }
         // FIXME: Figure out and document why the parser mode is overridden here, or remove it.
-        if (auto length = MetaConsumer<css::specified::LengthPercentage<NonNegative, float>>::Consume(
+        if (auto length = MetaConsumer<css::specified::LengthPercentage<NonNegative>>::Consume(
               tokens, state, PropertyParserOptions {.OverrideParserMode = ParserMode::HTMLStandard}))
         {
           return BorderImageWidthValue {krys::move(*length)};
@@ -327,11 +326,11 @@ namespace krys::web::css::parse_property
     auto outsets = ConsumeBorderImageEdges<BorderImageOutsetValue>(
       [&] -> Maybe<BorderImageOutsetValue>
       {
-        if (auto number = MetaConsumer<css::specified::Number<NonNegative, float>>::Consume(tokens, state))
+        if (auto number = MetaConsumer<css::specified::Number<NonNegative>>::Consume(tokens, state))
         {
           return BorderImageOutsetValue {krys::move(*number)};
         }
-        if (auto length = MetaConsumer<css::specified::Length<NonNegative, float>>::Consume(tokens, state))
+        if (auto length = MetaConsumer<css::specified::Length<NonNegative>>::Consume(tokens, state))
         {
           return BorderImageOutsetValue {krys::move(*length)};
         }

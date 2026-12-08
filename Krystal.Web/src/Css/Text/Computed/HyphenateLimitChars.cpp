@@ -15,8 +15,8 @@ namespace krys::web::css
     auto convert = [&](const specified::HyphenateLimitEdge &edge)
     {
       return krys::SwitchOn(
-        edge, [](keywords::Auto keyword) -> Edge { return keyword; }, [&](const auto &integer) -> Edge
-        { return ConvertToComputed(specified::Integer<NonNegative, short> {integer}, state); });
+        edge, [](keywords::Auto keyword) -> Edge { return keyword; },
+        [&](const auto &integer) -> Edge { return ConvertToComputed<Edge::Value>(integer, state); });
     };
     return krys::SwitchOn(
       value, [&](const specified::HyphenateLimitEdge &word) -> computed::HyphenateLimitChars

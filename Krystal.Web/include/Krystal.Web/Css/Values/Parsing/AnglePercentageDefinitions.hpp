@@ -44,8 +44,8 @@ namespace krys::web::css
       return null;
     }
 
-    template <auto R, typename V>
-    KRYS_NODISCARD static bool IsValid(AnglePercentageRaw<R, V> raw, PropertyParserOptions) noexcept
+    template <auto R>
+    KRYS_NODISCARD static bool IsValid(AnglePercentageRaw<R> raw, PropertyParserOptions) noexcept
     {
       // Values other than 0 and +/-∞ are not supported for <angle-percentage> numeric ranges currently.
       return IsValidNonCanonicalizableDimensionValue(raw);
@@ -58,14 +58,14 @@ namespace krys::web::css
     }
   };
 
-  template <Range R, typename V>
-  struct ConsumerDefinition<css::specified::AnglePercentage<R, V>>
+  template <Range R>
+  struct ConsumerDefinition<css::specified::AnglePercentage<R>>
   {
-    using FunctionToken = FunctionConsumerForCalcValues<css::specified::AnglePercentage<R, V>>;
-    using DimensionToken = DimensionConsumer<css::specified::AnglePercentage<R, V>, AnglePercentageValidator>;
-    using PercentageToken = PercentageConsumer<css::specified::AnglePercentage<R, V>,
-                                               AnglePercentageValidator, AnglePercentageUnit::Percentage>;
-    using NumberToken = NumberConsumerForUnitlessValues<css::specified::AnglePercentage<R, V>,
+    using FunctionToken = FunctionConsumerForCalcValues<css::specified::AnglePercentage<R>>;
+    using DimensionToken = DimensionConsumer<css::specified::AnglePercentage<R>, AnglePercentageValidator>;
+    using PercentageToken = PercentageConsumer<css::specified::AnglePercentage<R>, AnglePercentageValidator,
+                                               AnglePercentageUnit::Percentage>;
+    using NumberToken = NumberConsumerForUnitlessValues<css::specified::AnglePercentage<R>,
                                                         AnglePercentageValidator, AngleUnit::Deg>;
   };
 }

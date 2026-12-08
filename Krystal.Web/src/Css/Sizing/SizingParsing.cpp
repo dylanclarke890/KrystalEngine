@@ -73,8 +73,7 @@ namespace krys::web::css::parse_property
     {
       autoKeyword = keywords::Auto {};
     }
-    auto size =
-      MetaConsumer<keywords::None, css::specified::Length<NonNegative, float>>::Consume(tokens, state);
+    auto size = MetaConsumer<keywords::None, css::specified::Length<NonNegative>>::Consume(tokens, state);
     if (!size)
     {
       return null;

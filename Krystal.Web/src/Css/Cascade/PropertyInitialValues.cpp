@@ -105,7 +105,7 @@ namespace krys::web::css
       case PropertyId::MaskBorderOutset:
       {
         if (IsEqualTo(property, css::specified::BorderImageOutset {
-                                  {css::specified::Number<NonNegative, float> {0_css_number}}}))
+                                  {css::specified::Number<NonNegative> {0_css_number}}}))
         {
           return true;
         }
@@ -123,7 +123,7 @@ namespace krys::web::css
       case PropertyId::BorderImageSlice:
       {
         if (IsEqualTo(property, css::specified::BorderImageSlice {
-                                  {css::specified::Percentage<NonNegative, float> {100_css_percentage}}}))
+                                  {css::specified::Percentage<NonNegative> {100_css_percentage}}}))
         {
           return true;
         }
@@ -132,7 +132,7 @@ namespace krys::web::css
       case PropertyId::BorderImageWidth:
       {
         if (IsEqualTo(property, css::specified::BorderImageWidth {
-                                  {css::specified::Number<NonNegative, float> {1_css_number}}}))
+                                  {css::specified::Number<NonNegative> {1_css_number}}}))
         {
           return true;
         }
@@ -150,7 +150,7 @@ namespace krys::web::css
       case PropertyId::MaskBorderSlice:
       {
         if (IsEqualTo(property, css::specified::BorderImageSlice {
-                                  {css::specified::Number<NonNegative, float> {0_css_number}}}))
+                                  {css::specified::Number<NonNegative> {0_css_number}}}))
         {
           return true;
         }

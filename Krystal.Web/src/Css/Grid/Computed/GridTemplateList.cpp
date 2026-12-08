@@ -213,8 +213,9 @@ namespace krys::web::css
               },
               [&](const auto &count)
               {
-                auto repetitions = std::clamp<uint32>(ConvertToComputed(count, state).Value, 1u,
-                                                      static_cast<uint32>(computed::GridPosition::Max()));
+                auto repetitions = std::clamp<uint32>(
+                  ConvertToComputed<computed::Integer<Positive, uint32>>(count, state).Value, 1u,
+                  static_cast<uint32>(computed::GridPosition::Max()));
                 trackList.emplace_back(
                   computed::GridTrackEntryRepeat {.Repeats = repetitions, .Tracks = krys::move(tracks)});
               });

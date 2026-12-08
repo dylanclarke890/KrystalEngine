@@ -39,8 +39,8 @@ namespace krys::web::css
       return ToUnit<AngleUnit>(unitType);
     }
 
-    template <auto R, typename V>
-    KRYS_NODISCARD static bool IsValid(AngleRaw<R, V> raw, PropertyParserOptions) noexcept
+    template <auto R>
+    KRYS_NODISCARD static bool IsValid(AngleRaw<R> raw, PropertyParserOptions) noexcept
     {
       return IsValidDimensionValue(raw,
                                    [&]
@@ -64,12 +64,12 @@ namespace krys::web::css
     }
   };
 
-  template <Range R, typename V>
-  struct ConsumerDefinition<css::specified::Angle<R, V>>
+  template <Range R>
+  struct ConsumerDefinition<css::specified::Angle<R>>
   {
-    using FunctionToken = FunctionConsumerForCalcValues<css::specified::Angle<R, V>>;
-    using DimensionToken = DimensionConsumer<css::specified::Angle<R, V>, AngleValidator>;
+    using FunctionToken = FunctionConsumerForCalcValues<css::specified::Angle<R>>;
+    using DimensionToken = DimensionConsumer<css::specified::Angle<R>, AngleValidator>;
     using NumberToken =
-      NumberConsumerForUnitlessValues<css::specified::Angle<R, V>, AngleValidator, AngleUnit::Deg>;
+      NumberConsumerForUnitlessValues<css::specified::Angle<R>, AngleValidator, AngleUnit::Deg>;
   };
 }

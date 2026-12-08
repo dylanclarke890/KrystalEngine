@@ -24,8 +24,7 @@ namespace krys::web::css::specified
 
   using GridRepeatItem = Variant<GridTrackSize, GridLineNames>;
 
-  using GridRepeatCount =
-    Variant<Integer<Range {1, Range::Inf}, uint32>, keywords::AutoFill, keywords::AutoFit>;
+  using GridRepeatCount = Variant<Integer<Positive>, keywords::AutoFill, keywords::AutoFit>;
 
   // repeat( [ <integer [1,∞]> | auto-fill | auto-fit ] , [ <line-names>? <track-size> ]+ <line-names>? ), or
   // only line names in a subgrid.

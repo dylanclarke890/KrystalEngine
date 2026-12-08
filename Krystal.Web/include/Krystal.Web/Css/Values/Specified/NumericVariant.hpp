@@ -3,14 +3,15 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Concepts.hpp"
-#include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Values/Specified/Concepts.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveData.hpp"
-#include "Krystal.Web/Css/Values/Specified/UnevaluatedCalc.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericStorage.hpp"
+#include "Krystal.Web/Css/Values/Specified/PrimitiveKeywordList.hpp"
+#include "Krystal.Web/Css/Values/Specified/PrimitiveNumeric.hpp"
 #include <utility>
 
 namespace krys::web::css::specified
@@ -28,8 +29,8 @@ namespace krys::web::css::specified
   private:
     using Tag = uint8;
 
-    /// @brief The tags an alternative has: one for a keyword; one for each unit, then one for `calc()`, for a
-    /// number.
+    /// @brief The tags an alternative has: one for a keyword, and one for each unit for a number. A
+    /// `calc()` has its number's first.
     template <typename T>
     KRYS_NODISCARD consteval static size_t TagCount() noexcept
     {
@@ -39,7 +40,7 @@ namespace krys::web::css::specified
       }
       else
       {
-        return T::UnitTraits::Count + 1uz;
+        return T::UnitTraits::Count;
       }
     }
 
@@ -51,69 +52,33 @@ namespace krys::web::css::specified
       return tag;
     }
 
-    constexpr static Tag MovedFromTag = 255u;
+    static_assert((TagCount<Ts>() + ...) < NumericStorage::EmptyTag,
+                  "the alternatives need more tags than there are");
 
-    static_assert((TagCount<Ts>() + ...) <= MovedFromTag, "the alternatives need more tags than there are");
-
-    PrimitiveDataPayload _payload {0.0};
-    Tag _tag;
+    NumericStorage _storage;
 
   public:
     template <OneOf<Ts...> T>
-    NumericVariant(T value) noexcept : _tag {static_cast<Tag>(FirstTag<T>())}
-    {
-      if constexpr (Numeric<T>)
-      {
-        if (auto raw = value.GetRaw())
-        {
-          _payload = PrimitiveDataPayload {static_cast<double>(raw->Value)};
-          _tag = static_cast<Tag>(_tag + ToUnderlying(raw->Unit));
-        }
-        else
-        {
-          _payload = PrimitiveDataPayload {ShareRef(value.GetCalc()->Calc()).release()};
-          _tag = static_cast<Tag>(_tag + T::UnitTraits::Count);
-        }
-      }
-    }
-
-    NumericVariant(const NumericVariant &other) noexcept : _payload {other._payload}, _tag {other._tag}
-    {
-      if (IsCalc())
-      {
-        UnevaluatedCalcRef(_payload.Calc);
-      }
-    }
-
-    NumericVariant(NumericVariant &&other) noexcept
-        : _payload {other._payload}, _tag {std::exchange(other._tag, MovedFromTag)}
+    NumericVariant(const T &value) noexcept : _storage {StorageOf(value)}
     {
     }
 
-    NumericVariant &operator=(NumericVariant other) noexcept
+    /// @brief The number that can be made from @p args, such as a literal or a unit and a value, if only one
+    /// can.
+    template <typename... TArgs>
+    requires(!(sizeof...(TArgs) == 1uz && (OneOf<TArgs, Ts..., NumericVariant> && ...))
+             && (static_cast<int>(Numeric<Ts> && ConstructibleFrom<Ts, const TArgs &...>) + ...) == 1)
+    NumericVariant(const TArgs &...args) noexcept : _storage {StorageOfNumberFrom(args...)}
     {
-      std::swap(_payload, other._payload);
-      std::swap(_tag, other._tag);
-      return *this;
     }
 
-    ~NumericVariant() noexcept
+    template <OneOf<Ts...>... Us>
+    NumericVariant(const Variant<Us...> &value) noexcept
+        : _storage {krys::SwitchOn(value, [](const auto &alternative) { return StorageOf(alternative); })}
     {
-      if (IsCalc())
-      {
-        UnevaluatedCalcDeref(_payload.Calc);
-      }
     }
 
-    KRYS_NODISCARD bool operator==(const NumericVariant &other) const noexcept
-    {
-      if (_tag != other._tag)
-      {
-        return false;
-      }
-      return IsCalc() ? UnevaluatedCalcBase {*_payload.Calc}.Equal(UnevaluatedCalcBase {*other._payload.Calc})
-                      : _payload.Number == other._payload.Number;
-    }
+    KRYS_NODISCARD bool operator==(const NumericVariant &) const noexcept = default;
 
     /// @brief The alternative @p T, if it's the one held; otherwise null.
     template <OneOf<Ts...> T>
@@ -127,21 +92,43 @@ namespace krys::web::css::specified
     template <OneOf<Ts...> T>
     KRYS_NODISCARD bool HoldsAlternative() const noexcept
     {
-      return _tag >= FirstTag<T>() && _tag < FirstTag<T>() + TagCount<T>();
+      return _storage.Tag() >= FirstTag<T>() && _storage.Tag() < FirstTag<T>() + TagCount<T>();
     }
 
     template <typename... F>
     decltype(auto) SwitchOn(F &&...f) const noexcept
     {
-      krys_debug_assert(_tag != MovedFromTag);
       auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
       return Visit<decltype(visitor), Ts...>(visitor);
     }
 
   private:
-    KRYS_NODISCARD bool IsCalc() const noexcept
+    template <typename T>
+    KRYS_NODISCARD static NumericStorage StorageOf(const T &value) noexcept
     {
-      return ((Numeric<Ts> && _tag == FirstTag<Ts>() + TagCount<Ts>() - 1uz) || ...);
+      if constexpr (PrimitiveKeyword<T>)
+      {
+        return {static_cast<Tag>(FirstTag<T>()), 0.0};
+      }
+      else
+      {
+        return value.Storage().WithTag(static_cast<Tag>(FirstTag<T>() + value.Storage().Tag()));
+      }
+    }
+
+    template <typename... TArgs>
+    KRYS_NODISCARD static NumericStorage StorageOfNumberFrom(const TArgs &...args) noexcept
+    {
+      NumericStorage result {Tag {0}, 0.0};
+      auto tryMake = [&]<typename T>(std::type_identity<T>)
+      {
+        if constexpr (Numeric<T> && ConstructibleFrom<T, const TArgs &...>)
+        {
+          result = StorageOf(T(args...));
+        }
+      };
+      (tryMake(std::type_identity<Ts> {}), ...);
+      return result;
     }
 
     template <typename T>
@@ -153,11 +140,7 @@ namespace krys::web::css::specified
       }
       else
       {
-        if (IsCalc())
-        {
-          return T {typename T::Calc {*_payload.Calc}};
-        }
-        return T {typename T::Raw {static_cast<typename T::UnitType>(_tag - FirstTag<T>()), _payload.Number}};
+        return T {_storage.WithTag(static_cast<Tag>(_storage.Tag() - FirstTag<T>()))};
       }
     }
 

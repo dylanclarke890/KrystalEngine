@@ -4,7 +4,7 @@
 #include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Range.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumericOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
 
 namespace krys::web::css::specified
 {
@@ -14,7 +14,7 @@ namespace krys::web::css::specified
 
   /// @brief A property's `<length>` in range @p R or the keyword @p K, as its typed specified value.
   template <Range R, PrimitiveKeyword K>
-  using PrimitiveLengthOrKeyword = PrimitiveNumericOrKeyword<Length<R>, K>;
+  using PrimitiveLengthOrKeyword = NumericVariant<Length<R>, K>;
 }
 
 namespace krys::web::css
