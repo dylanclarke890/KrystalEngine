@@ -95,8 +95,8 @@ namespace krys::web::css
     // 2. Let p1, ..., pN be the mixing percentages, normalized to sum to 100%.
 
     List<ComputedMixComponent> computedMixComponents;
-    computedMixComponents.reserve(mix->Parameters.size());
-    for (const auto &componentCSS : mix->Parameters)
+    computedMixComponents.reserve(mix.Value.Parameters.size());
+    for (const auto &componentCSS : mix.Value.Parameters)
     {
       computedMixComponents.push_back(
         {ConvertToComputed<computed::DynamicRangeLimit>(get<0>(componentCSS), conversionData),

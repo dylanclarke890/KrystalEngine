@@ -33,7 +33,6 @@
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Memory/PointerComparison.hpp"
-#include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
@@ -43,7 +42,7 @@
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Values/Internals/Concepts.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
-#include "Krystal.Web/Graphics/Geometry/RectCorners.hpp"
+#include "Krystal.Web/Css/Values/Internals/ValueSeparator.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 #include <algorithm>
 #include <functional>
@@ -53,72 +52,27 @@
 
 namespace krys::web::css
 {
-#pragma region SerialisationSeparatorType
+#pragma region Serialisation
 
-  enum class SerialisationSeparatorType : uint8
-  {
-    None,
-    Space,
-    Comma,
-    Slash,
-  };
+  /// @brief What goes between the members of a tuple-like or range-like @p T when it's serialised; null for
+  /// nothing.
+  template <typename T>
+  constexpr Maybe<ValueSeparator> SerialisationSeparator = null;
 
-  /// @brief Types that specialize TreatAsTupleLike or TreatAsRangeLike can specialize this to indicate how to
-  /// serialize the gaps between elements.
-  template <typename>
-  constexpr SerialisationSeparatorType SerialisationSeparator = SerialisationSeparatorType::None;
+  /// @brief Whether a tuple-like @p T of two or four members leaves out those that repeat the others when
+  /// it's serialised, as `margin` does.
+  template <typename T>
+  constexpr bool SerialisationCoalescing = false;
 
-#define KRYS_DEFINE_SERIALISATION_SEPARATOR_FOR_TYPE(T, separator)                                           \
-  namespace krys::web::css                                                                                   \
-  {                                                                                                          \
-    template <>                                                                                              \
-    constexpr inline SerialisationSeparatorType SerialisationSeparator<T> = separator;                       \
-  }
-
-#pragma endregion
-
-#pragma region SerialisationCoalescingType
-
-  enum class SerialisationCoalescingType : uint8
-  {
-    None,
-    Minimal,
-  };
-
-  /// @brief Types that specialize TreatAsTupleLike and have size 2 or 4 can specialize this to indicate how
-  /// to serialize identical elements.
-  template <typename>
-  constexpr SerialisationCoalescingType SerialisationCoalescing = SerialisationCoalescingType::None;
-
-#define KRYS_DEFINE_SERIALISATION_COALESCING_FOR_TYPE(T, coalescing)                                         \
-  namespace krys::web::css                                                                                   \
-  {                                                                                                          \
-    template <>                                                                                              \
-    constexpr inline SerialisationCoalescingType SerialisationCoalescing<T> = coalescing;                    \
-  }
-
-#pragma endregion
-
-#pragma region SerialisationSeparatorStringForType
-
-  template <SerialisationSeparatorType>
-  constexpr CSSOMStringView SerialisationSeparatorStringForType = u8"";
-
-  template <>
-  constexpr inline CSSOMStringView SerialisationSeparatorStringForType<SerialisationSeparatorType::Space> =
-    u8" ";
-
-  template <>
-  constexpr inline CSSOMStringView SerialisationSeparatorStringForType<SerialisationSeparatorType::Comma> =
-    u8", ";
-
-  template <>
-  constexpr inline CSSOMStringView SerialisationSeparatorStringForType<SerialisationSeparatorType::Slash> =
-    u8" / ";
-
+  /// @brief `SerialisationSeparator<T>` as text.
   template <typename T>
   constexpr CSSOMStringView SerialisationSeparatorString =
-    SerialisationSeparatorStringForType<SerialisationSeparator<T>>;
+    SerialisationSeparator<T> ? CSSOMStringView {ToCssText(*SerialisationSeparator<T>)} : CSSOMStringView {};
+
+#define KRYS_DEFINE_SERIALISATION_SEPARATOR_FOR_TYPE(T, separator)                                           \
+  template <>                                                                                                \
+  constexpr inline ::krys::Maybe<::krys::web::css::ValueSeparator>                                           \
+    krys::web::css::SerialisationSeparator<T> = separator;
 
 #pragma endregion
 
@@ -131,52 +85,6 @@ namespace krys::web::css
   {                                                                                                          \
     return wrapper.name;                                                                                     \
   }
-
-/// @brief Defines a type via direct wrapping of another type.
-#define KRYS_DEFINE_TYPE_WRAPPER(wrapper, wrapped)                                                           \
-  struct wrapper                                                                                             \
-  {                                                                                                          \
-    using Wrapped = wrapped;                                                                                 \
-                                                                                                             \
-    wrapped Value;                                                                                           \
-                                                                                                             \
-    template <typename... Args>                                                                              \
-    wrapper(Args &&...args) noexcept                                                                         \
-    requires(requires {                                                                                      \
-      { wrapped(args...) };                                                                                  \
-    })                                                                                                       \
-        : Value(std::forward<Args>(args)...)                                                                 \
-    {                                                                                                        \
-    }                                                                                                        \
-                                                                                                             \
-    const Wrapped &operator*() const noexcept                                                                \
-    {                                                                                                        \
-      return Value;                                                                                          \
-    }                                                                                                        \
-                                                                                                             \
-    Wrapped &operator*() noexcept                                                                            \
-    {                                                                                                        \
-      return Value;                                                                                          \
-    }                                                                                                        \
-                                                                                                             \
-    const Wrapped *operator->() const noexcept                                                               \
-    {                                                                                                        \
-      return &Value;                                                                                         \
-    }                                                                                                        \
-                                                                                                             \
-    Wrapped *operator->() noexcept                                                                           \
-    {                                                                                                        \
-      return &Value;                                                                                         \
-    }                                                                                                        \
-                                                                                                             \
-    template <size_t>                                                                                        \
-    KRYS_NODISCARD friend const auto &get(const wrapper &self) noexcept                                      \
-    {                                                                                                        \
-      return self.Value;                                                                                     \
-    }                                                                                                        \
-                                                                                                             \
-    bool operator==(const wrapper &) const noexcept = default;                                               \
-  };
 
 /// @brief Defines tuple-like conformance for a type with `numberOfArguments` arguments.
 #define KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(T, numberOfArguments)                                             \
@@ -201,24 +109,25 @@ namespace krys::web::css
 /// @brief Defines tuple-like conformance and that the type should be serialized as space separated.
 #define KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(T, numberOfArguments)                             \
   KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(T, numberOfArguments)                                                   \
-  KRYS_DEFINE_SERIALISATION_SEPARATOR_FOR_TYPE(T, krys::web::css::SerialisationSeparatorType::Space)
+  KRYS_DEFINE_SERIALISATION_SEPARATOR_FOR_TYPE(T, krys::web::css::ValueSeparator::Space)
 
 /// @brief Defines tuple-like conformance and that the type should be serialized as coalescing and space
 /// separated.
 #define KRYS_DEFINE_COALESCING_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(T, numberOfArguments)                  \
   static_assert(numberOfArguments == 2 || numberOfArguments == 4);                                           \
   KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(T, numberOfArguments)                                   \
-  KRYS_DEFINE_SERIALISATION_COALESCING_FOR_TYPE(T, krys::web::css::SerialisationCoalescingType::Minimal)
+  template <>                                                                                                \
+  constexpr inline bool krys::web::css::SerialisationCoalescing<T> = true;
 
 /// @brief Defines tuple-like conformance and that the type should be serialized as comma separated.
 #define KRYS_DEFINE_COMMA_SEPARATED_TUPLE_LIKE_CONFORMANCE(T, numberOfArguments)                             \
   KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(T, numberOfArguments)                                                   \
-  KRYS_DEFINE_SERIALISATION_SEPARATOR_FOR_TYPE(T, krys::web::css::SerialisationSeparatorType::Comma)
+  KRYS_DEFINE_SERIALISATION_SEPARATOR_FOR_TYPE(T, krys::web::css::ValueSeparator::Comma)
 
 /// @brief Defines tuple-like conformance and that the type should be serialized as slash separated.
 #define KRYS_DEFINE_SLASH_SEPARATED_TUPLE_LIKE_CONFORMANCE(T, numberOfArguments)                             \
   KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(T, numberOfArguments)                                                   \
-  KRYS_DEFINE_SERIALISATION_SEPARATOR_FOR_TYPE(T, krys::web::css::SerialisationSeparatorType::Slash)
+  KRYS_DEFINE_SERIALISATION_SEPARATOR_FOR_TYPE(T, krys::web::css::ValueSeparator::Slash)
 
 /// @brief Defines tuple-like conformance for a wrapper type.
 #define KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(T) KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(T, 1)
@@ -236,12 +145,12 @@ namespace krys::web::css
 /// @brief Defines tokens-like conformance and that the type should be serialized as space separated.
 #define KRYS_DEFINE_SPACE_SEPARATED_RANGE_LIKE_CONFORMANCE(T)                                                \
   KRYS_DEFINE_RANGE_LIKE_CONFORMANCE(T)                                                                      \
-  KRYS_DEFINE_SERIALISATION_SEPARATOR_FOR_TYPE(T, krys::web::css::SerialisationSeparatorType::Space)
+  KRYS_DEFINE_SERIALISATION_SEPARATOR_FOR_TYPE(T, krys::web::css::ValueSeparator::Space)
 
 /// @brief Defines a tokens-like conformance and that the type should be serialized as comma separated.
 #define KRYS_DEFINE_COMMA_SEPARATED_RANGE_LIKE_CONFORMANCE(T)                                                \
   KRYS_DEFINE_RANGE_LIKE_CONFORMANCE(T)                                                                      \
-  KRYS_DEFINE_SERIALISATION_SEPARATOR_FOR_TYPE(T, krys::web::css::SerialisationSeparatorType::Comma)
+  KRYS_DEFINE_SERIALISATION_SEPARATOR_FOR_TYPE(T, krys::web::css::ValueSeparator::Comma)
 
   template <typename T>
   constexpr bool TreatAsOptionalLike<Maybe<T>> = true;
@@ -329,13 +238,6 @@ namespace krys::web::css
   template <typename Keyword, typename T>
   FunctionNotation(Keyword, T) -> FunctionNotation<Keyword::Value, T>;
 
-  template <ValueId C, typename T>
-  KRYS_NODISCARD constexpr bool operator==(const UniquePtr<FunctionNotation<C, T>> &a,
-                                           const UniquePtr<FunctionNotation<C, T>> &b) noexcept
-  {
-    return a.get() == b.get();
-  }
-
   template <size_t, ValueId C, typename T>
   KRYS_NODISCARD constexpr const auto &get(const FunctionNotation<C, T> &function) noexcept
   {
@@ -386,7 +288,8 @@ namespace krys::web::css
   constexpr inline bool TreatAsTupleLike<SpaceSeparatedArray<T, N>> = true;
 
   template <typename T, size_t N>
-  constexpr inline auto SerialisationSeparator<SpaceSeparatedArray<T, N>> = SerialisationSeparatorType::Space;
+  constexpr inline Maybe<ValueSeparator> SerialisationSeparator<SpaceSeparatedArray<T, N>> =
+    ValueSeparator::Space;
 
   /// @brief Convenience for representing a two element array.
   template <typename T>
@@ -440,12 +343,11 @@ namespace krys::web::css
   constexpr inline bool TreatAsTupleLike<MinimallySerialisingSpaceSeparatedPair<T>> = true;
 
   template <typename T>
-  constexpr inline auto SerialisationSeparator<MinimallySerialisingSpaceSeparatedPair<T>> =
-    SerialisationSeparatorType::Space;
+  constexpr inline Maybe<ValueSeparator> SerialisationSeparator<MinimallySerialisingSpaceSeparatedPair<T>> =
+    ValueSeparator::Space;
 
   template <typename T>
-  constexpr inline auto SerialisationCoalescing<MinimallySerialisingSpaceSeparatedPair<T>> =
-    SerialisationCoalescingType::Minimal;
+  constexpr inline bool SerialisationCoalescing<MinimallySerialisingSpaceSeparatedPair<T>> = true;
 
 #pragma endregion
 
@@ -488,7 +390,8 @@ namespace krys::web::css
   constexpr inline auto TreatAsTupleLike<CommaSeparatedArray<T, N>> = true;
 
   template <typename T, size_t N>
-  constexpr inline auto SerialisationSeparator<CommaSeparatedArray<T, N>> = SerialisationSeparatorType::Comma;
+  constexpr inline Maybe<ValueSeparator> SerialisationSeparator<CommaSeparatedArray<T, N>> =
+    ValueSeparator::Comma;
 
   // Convenience for representing a two element array.
   template <typename T>
@@ -568,7 +471,8 @@ namespace krys::web::css
   constexpr inline auto TreatAsRangeLike<SpaceSeparatedList<T, N>> = true;
 
   template <typename T, size_t N>
-  constexpr inline auto SerialisationSeparator<SpaceSeparatedList<T, N>> = SerialisationSeparatorType::Space;
+  constexpr inline Maybe<ValueSeparator> SerialisationSeparator<SpaceSeparatedList<T, N>> =
+    ValueSeparator::Space;
 
 #pragma endregion
 
@@ -644,7 +548,8 @@ namespace krys::web::css
   constexpr inline auto TreatAsRangeLike<CommaSeparatedList<T, N>> = true;
 
   template <typename T, size_t N>
-  constexpr inline auto SerialisationSeparator<CommaSeparatedList<T, N>> = SerialisationSeparatorType::Comma;
+  constexpr inline Maybe<ValueSeparator> SerialisationSeparator<CommaSeparatedList<T, N>> =
+    ValueSeparator::Comma;
 
 #pragma endregion
 
@@ -708,8 +613,8 @@ namespace krys::web::css
   constexpr inline auto TreatAsRangeLike<CommaSeparatedListHashSet<T>> = true;
 
   template <typename T>
-  constexpr inline auto SerialisationSeparator<CommaSeparatedListHashSet<T>> =
-    SerialisationSeparatorType::Comma;
+  constexpr inline Maybe<ValueSeparator> SerialisationSeparator<CommaSeparatedListHashSet<T>> =
+    ValueSeparator::Comma;
 
 #pragma endregion
 
@@ -796,8 +701,8 @@ namespace krys::web::css
   template <typename T>
   constexpr inline auto TreatAsRangeLike<SpaceSeparatedFixedList<T>> = true;
   template <typename T>
-  constexpr inline auto SerialisationSeparator<SpaceSeparatedFixedList<T>> =
-    SerialisationSeparatorType::Space;
+  constexpr inline Maybe<ValueSeparator> SerialisationSeparator<SpaceSeparatedFixedList<T>> =
+    ValueSeparator::Space;
 
   // Wraps a variable (though known at construction) number of elements of a single type, semantically marking
   // them as serializing as "comma separated".
@@ -883,8 +788,8 @@ namespace krys::web::css
   constexpr inline auto TreatAsRangeLike<CommaSeparatedFixedList<T>> = true;
 
   template <typename T>
-  constexpr inline auto SerialisationSeparator<CommaSeparatedFixedList<T>> =
-    SerialisationSeparatorType::Comma;
+  constexpr inline Maybe<ValueSeparator> SerialisationSeparator<CommaSeparatedFixedList<T>> =
+    ValueSeparator::Comma;
 
   // Wraps a variable (though known at construction) number of elements of a single type in a reference
   // counted container, semantically marking them as serializing as "space separated".
@@ -971,8 +876,8 @@ namespace krys::web::css
   template <typename T>
   constexpr inline auto TreatAsRangeLike<SpaceSeparatedRefCountedFixedList<T>> = true;
   template <typename T>
-  constexpr inline auto SerialisationSeparator<SpaceSeparatedRefCountedFixedList<T>> =
-    SerialisationSeparatorType::Space;
+  constexpr inline Maybe<ValueSeparator> SerialisationSeparator<SpaceSeparatedRefCountedFixedList<T>> =
+    ValueSeparator::Space;
 
   // Wraps a variable (though known at construction) number of elements of a single type in a reference
   // counted container, semantically marking them as serializing as "comma separated".
@@ -1059,8 +964,8 @@ namespace krys::web::css
   template <typename T>
   constexpr inline auto TreatAsRangeLike<CommaSeparatedRefCountedFixedList<T>> = true;
   template <typename T>
-  constexpr inline auto SerialisationSeparator<CommaSeparatedRefCountedFixedList<T>> =
-    SerialisationSeparatorType::Comma;
+  constexpr inline Maybe<ValueSeparator> SerialisationSeparator<CommaSeparatedRefCountedFixedList<T>> =
+    ValueSeparator::Comma;
 
 #pragma region SpaceSeparatedTuple
 
@@ -1098,8 +1003,8 @@ namespace krys::web::css
   constexpr inline bool TreatAsTupleLike<SpaceSeparatedTuple<Ts...>> = true;
 
   template <typename... Ts>
-  constexpr inline auto SerialisationSeparator<SpaceSeparatedTuple<Ts...>> =
-    SerialisationSeparatorType::Space;
+  constexpr inline Maybe<ValueSeparator> SerialisationSeparator<SpaceSeparatedTuple<Ts...>> =
+    ValueSeparator::Space;
 
 #pragma endregion
 
@@ -1139,8 +1044,8 @@ namespace krys::web::css
   constexpr inline bool TreatAsTupleLike<CommaSeparatedTuple<Ts...>> = true;
 
   template <typename... Ts>
-  constexpr inline auto SerialisationSeparator<CommaSeparatedTuple<Ts...>> =
-    SerialisationSeparatorType::Comma;
+  constexpr inline Maybe<ValueSeparator> SerialisationSeparator<CommaSeparatedTuple<Ts...>> =
+    ValueSeparator::Comma;
 
 #pragma endregion
 
@@ -1187,7 +1092,8 @@ namespace krys::web::css
   constexpr inline bool TreatAsTupleLike<SpaceSeparatedPoint<T>> = true;
 
   template <typename T>
-  constexpr inline auto SerialisationSeparator<SpaceSeparatedPoint<T>> = SerialisationSeparatorType::Space;
+  constexpr inline Maybe<ValueSeparator> SerialisationSeparator<SpaceSeparatedPoint<T>> =
+    ValueSeparator::Space;
 
 #pragma endregion
 
@@ -1234,7 +1140,8 @@ namespace krys::web::css
   constexpr inline bool TreatAsTupleLike<SpaceSeparatedSize<T>> = true;
 
   template <typename T>
-  constexpr inline auto SerialisationSeparator<SpaceSeparatedSize<T>> = SerialisationSeparatorType::Space;
+  constexpr inline Maybe<ValueSeparator> SerialisationSeparator<SpaceSeparatedSize<T>> =
+    ValueSeparator::Space;
 
 #pragma endregion
 
@@ -1290,12 +1197,11 @@ namespace krys::web::css
   constexpr inline bool TreatAsTupleLike<MinimallySerialisingSpaceSeparatedPoint<T>> = true;
 
   template <typename T>
-  constexpr inline auto SerialisationSeparator<MinimallySerialisingSpaceSeparatedPoint<T>> =
-    SerialisationSeparatorType::Space;
+  constexpr inline Maybe<ValueSeparator> SerialisationSeparator<MinimallySerialisingSpaceSeparatedPoint<T>> =
+    ValueSeparator::Space;
 
   template <typename T>
-  constexpr inline auto SerialisationCoalescing<MinimallySerialisingSpaceSeparatedPoint<T>> =
-    SerialisationCoalescingType::Minimal;
+  constexpr inline bool SerialisationCoalescing<MinimallySerialisingSpaceSeparatedPoint<T>> = true;
 
 #pragma endregion
 
@@ -1351,12 +1257,11 @@ namespace krys::web::css
   constexpr inline bool TreatAsTupleLike<MinimallySerialisingSpaceSeparatedSize<T>> = true;
 
   template <typename T>
-  constexpr inline auto SerialisationSeparator<MinimallySerialisingSpaceSeparatedSize<T>> =
-    SerialisationSeparatorType::Space;
+  constexpr inline Maybe<ValueSeparator> SerialisationSeparator<MinimallySerialisingSpaceSeparatedSize<T>> =
+    ValueSeparator::Space;
 
   template <typename T>
-  constexpr inline auto SerialisationCoalescing<MinimallySerialisingSpaceSeparatedSize<T>> =
-    SerialisationCoalescingType::Minimal;
+  constexpr inline bool SerialisationCoalescing<MinimallySerialisingSpaceSeparatedSize<T>> = true;
 
 #pragma endregion
 
@@ -1411,8 +1316,8 @@ namespace krys::web::css
   constexpr inline auto TreatAsTupleLike<SpaceSeparatedRectEdges<T>> = true;
 
   template <typename T>
-  constexpr inline auto SerialisationSeparator<SpaceSeparatedRectEdges<T>> =
-    SerialisationSeparatorType::Space;
+  constexpr inline Maybe<ValueSeparator> SerialisationSeparator<SpaceSeparatedRectEdges<T>> =
+    ValueSeparator::Space;
 
 #pragma endregion
 
@@ -1467,8 +1372,8 @@ namespace krys::web::css
   constexpr inline bool TreatAsTupleLike<CommaSeparatedRectEdges<T>> = true;
 
   template <typename T>
-  constexpr inline auto SerialisationSeparator<CommaSeparatedRectEdges<T>> =
-    SerialisationSeparatorType::Comma;
+  constexpr inline Maybe<ValueSeparator> SerialisationSeparator<CommaSeparatedRectEdges<T>> =
+    ValueSeparator::Comma;
 
 #pragma endregion
 
@@ -1534,74 +1439,11 @@ namespace krys::web::css
   constexpr inline bool TreatAsTupleLike<MinimallySerialisingSpaceSeparatedRectEdges<T>> = true;
 
   template <typename T>
-  constexpr inline auto SerialisationSeparator<MinimallySerialisingSpaceSeparatedRectEdges<T>> =
-    SerialisationSeparatorType::Space;
+  constexpr inline Maybe<ValueSeparator>
+    SerialisationSeparator<MinimallySerialisingSpaceSeparatedRectEdges<T>> = ValueSeparator::Space;
 
   template <typename T>
-  constexpr inline auto SerialisationCoalescing<MinimallySerialisingSpaceSeparatedRectEdges<T>> =
-    SerialisationCoalescingType::Minimal;
-
-#pragma endregion
-
-#pragma region MinimallySerialisingSpaceSeparatedRectCorners
-
-  template <typename T>
-  struct MinimallySerialisingSpaceSeparatedRectCorners : public RectCorners<T>
-  {
-    using value_type = T;
-
-    constexpr MinimallySerialisingSpaceSeparatedRectCorners(T all) noexcept
-        : RectCorners<T> {all, all, all, all}
-    {
-    }
-
-    constexpr MinimallySerialisingSpaceSeparatedRectCorners(T topLeft, T topRight, T bottomLeft,
-                                                            T bottomRight) noexcept
-        : RectCorners<T> {krys::move(topLeft), krys::move(topRight), krys::move(bottomLeft),
-                          krys::move(bottomRight)}
-    {
-    }
-
-    constexpr MinimallySerialisingSpaceSeparatedRectCorners(RectCorners<T> &&rectCorners) noexcept
-        : RectCorners<T> {krys::move(rectCorners)}
-    {
-    }
-
-    constexpr bool
-      operator==(const MinimallySerialisingSpaceSeparatedRectCorners<T> &) const noexcept = default;
-  };
-
-  template <size_t I, typename T>
-  KRYS_NODISCARD decltype(auto) get(const MinimallySerialisingSpaceSeparatedRectCorners<T> &corners) noexcept
-  {
-    if constexpr (!I)
-    {
-      return corners.TopLeft();
-    }
-    else if constexpr (I == 1)
-    {
-      return corners.TopRight();
-    }
-    else if constexpr (I == 2)
-    {
-      return corners.BottomLeft();
-    }
-    else if constexpr (I == 3)
-    {
-      return corners.BottomRight();
-    }
-  }
-
-  template <typename T>
-  constexpr inline bool TreatAsTupleLike<MinimallySerialisingSpaceSeparatedRectCorners<T>> = true;
-
-  template <typename T>
-  constexpr inline auto SerialisationSeparator<MinimallySerialisingSpaceSeparatedRectCorners<T>> =
-    SerialisationSeparatorType::Space;
-
-  template <typename T>
-  constexpr inline auto SerialisationCoalescing<MinimallySerialisingSpaceSeparatedRectCorners<T>> =
-    SerialisationCoalescingType::Minimal;
+  constexpr inline bool SerialisationCoalescing<MinimallySerialisingSpaceSeparatedRectEdges<T>> = true;
 
 #pragma endregion
 
@@ -1817,7 +1659,8 @@ namespace krys::web::css
   template <typename List, typename Defaulter>
   constexpr inline auto TreatAsRangeLike<ListOrDefault<List, Defaulter>> = true;
   template <typename List, typename Defaulter>
-  constexpr inline auto SerialisationSeparator<ListOrDefault<List, Defaulter>> = SerialisationSeparator<List>;
+  constexpr inline Maybe<ValueSeparator> SerialisationSeparator<ListOrDefault<List, Defaulter>> =
+    SerialisationSeparator<List>;
 
   // Concept to constrain types to only those that derive from `ListOrDefault`.
   template <typename T>
@@ -1827,248 +1670,8 @@ namespace krys::web::css
 #define KRYS_DEFINE_RANGE_LIKE_CONFORMANCE_FOR_LIST_OR_DEFAULT_DERIVED_TYPE(t)                               \
   KRYS_DEFINE_RANGE_LIKE_CONFORMANCE(t)                                                                      \
   template <>                                                                                                \
-  constexpr inline auto krys::web::css::SerialisationSeparator<t> =                                          \
-    krys::web::css::SerialisationSeparator<typename t::List>;
-
-#pragma endregion
-
-#pragma region ListOrNull
-
-  // Wraps a list and behaves as `optional-like`, using the `list.IsEmpty()` as the nullopt state.
-  template <typename T>
-  struct ListOrNull
-  {
-    using List = T;
-    using const_iterator = typename List::const_iterator;
-    using const_reverse_iterator = typename List::const_reverse_iterator;
-    using value_type = typename List::value_type;
-
-    ListOrNull(List &&list) noexcept : _value {krys::move(list)}
-    {
-      krys_assert(!_value.empty());
-    }
-
-    ListOrNull(std::nullopt_t) noexcept : _value {}
-    {
-    }
-
-    ListOrNull() noexcept : _value {}
-    {
-    }
-
-    KRYS_NODISCARD const_iterator begin() const noexcept
-    {
-      return _value.begin();
-    }
-
-    KRYS_NODISCARD const_iterator end() const noexcept
-    {
-      return _value.end();
-    }
-
-    KRYS_NODISCARD const_reverse_iterator rbegin() const noexcept
-    {
-      return _value.rbegin();
-    }
-
-    KRYS_NODISCARD const_reverse_iterator rend() const noexcept
-    {
-      return _value.rend();
-    }
-
-    KRYS_NODISCARD const value_type &front() const noexcept
-    {
-      return _value.front();
-    }
-
-    KRYS_NODISCARD const value_type &back() const noexcept
-    {
-      return _value.back();
-    }
-
-    KRYS_NODISCARD size_t size() const
-    {
-      return _value.size();
-    }
-
-    KRYS_NODISCARD const value_type &operator[](size_t i) const noexcept
-    {
-      return _value[i];
-    }
-
-    KRYS_NODISCARD bool operator==(const ListOrNull &) const = default;
-
-    KRYS_NODISCARD bool IsNull() const
-    {
-      return _value.empty();
-    }
-
-    KRYS_NODISCARD bool IsList() const
-    {
-      return !_value.empty();
-    }
-
-    // Returns the underlying list regardless of whether or not it is empty.
-    KRYS_NODISCARD const List &GetList() const noexcept
-    {
-      return _value;
-    }
-
-    explicit operator bool() const
-    {
-      return !_value.empty();
-    }
-
-    const List *operator->() const noexcept
-    {
-      return &_value;
-    }
-
-    const List &operator*() const noexcept
-    {
-      return _value;
-    }
-
-  protected:
-    List _value;
-  };
-
-  template <typename List>
-  constexpr auto TreatAsOptionalLike<ListOrNull<List>> = true;
-
-#pragma endregion
-
-#pragma region EnumSetOrKeyword
-
-  // Wraps an `EnumSet` and enforces the invariant that it is either created with a non-empty value or
-  // specified keyword. Required to be subclassed, passing the derived type as the first template parameter.
-  template <typename Derived, typename T, typename K>
-  struct EnumSetOrKeywordBase
-  {
-    using Base = EnumSetOrKeywordBase<Derived, T, K>;
-    using EnumSet = T;
-    using Keyword = K;
-    using value_type = typename EnumSet::value_type;
-
-    constexpr EnumSetOrKeywordBase(EnumSet list) noexcept : _value {krys::move(list)}
-    {
-      krys_assert(!_value.empty());
-    }
-
-    constexpr EnumSetOrKeywordBase(Keyword) noexcept : _value {}
-    {
-    }
-
-    constexpr EnumSetOrKeywordBase(value_type element) noexcept : EnumSetOrKeywordBase {EnumSet {element}}
-    {
-    }
-
-    constexpr EnumSetOrKeywordBase(std::initializer_list<value_type> initializerList) noexcept
-        : EnumSetOrKeywordBase {EnumSet {initializerList}}
-    {
-    }
-
-    constexpr static Derived FromRaw(typename EnumSet::StorageType rawValue) noexcept
-    {
-      if (!rawValue)
-      {
-        return Keyword {};
-      }
-      return EnumSet::FromRaw(rawValue);
-    }
-
-    constexpr typename EnumSet::StorageType ToRaw() const noexcept
-    {
-      return _value.ToRaw();
-    }
-
-    KRYS_NODISCARD constexpr bool contains(value_type e) const noexcept
-    {
-      return _value.contains(e);
-    }
-
-    // The set's queries take the set it wraps, if it wraps one.
-    KRYS_NODISCARD constexpr static decltype(auto) UnwrapEnumSet(const EnumSet &set) noexcept
-    {
-      if constexpr (requires { set.Value; })
-      {
-        return (set.Value);
-      }
-      else
-      {
-        return (set);
-      }
-    }
-
-    KRYS_NODISCARD constexpr bool ContainsAny(EnumSet other) const noexcept
-    {
-      return _value.ContainsAny(UnwrapEnumSet(other));
-    }
-
-    KRYS_NODISCARD constexpr bool ContainsAll(EnumSet other) const noexcept
-    {
-      return _value.ContainsAll(UnwrapEnumSet(other));
-    }
-
-    KRYS_NODISCARD constexpr bool ContainsOnly(EnumSet other) const noexcept
-    {
-      return _value.ContainsOnly(UnwrapEnumSet(other));
-    }
-
-    KRYS_NODISCARD constexpr decltype(auto) begin() const noexcept
-    {
-      return _value.begin();
-    }
-
-    KRYS_NODISCARD constexpr decltype(auto) end() const noexcept
-    {
-      return _value.end();
-    }
-
-    KRYS_NODISCARD constexpr size_t size() const noexcept
-    {
-      return _value.size();
-    }
-
-    constexpr bool operator==(const EnumSetOrKeywordBase &) const noexcept = default;
-
-    KRYS_NODISCARD constexpr bool IsKeyword() const noexcept
-    {
-      return _value.empty();
-    }
-
-    KRYS_NODISCARD constexpr bool IsEnumSet() const noexcept
-    {
-      return !_value.empty();
-    }
-
-    KRYS_NODISCARD constexpr const EnumSet *TryEnumSet() const noexcept
-    {
-      return IsEnumSet() ? &_value : nullptr;
-    }
-
-    template <typename... F>
-    KRYS_NODISCARD constexpr decltype(auto) SwitchOn(F &&...f) const noexcept
-    {
-      auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
-
-      if (IsKeyword())
-      {
-        return visitor(Keyword {});
-      }
-
-      return visitor(_value);
-    }
-
-  protected:
-    // An empty enum set indicates the value is `Keyword`. This invariant is ensured
-    // with a release assert in the constructor.
-    EnumSet _value;
-  };
-
-  // Concept to constrain types to only those that derive from `EnumSetOrKeywordBase`.
-  template <typename T>
-  concept EnumSetOrKeywordBaseDerived = IsBaseOfTemplate<EnumSetOrKeywordBase, T>;
+  constexpr inline ::krys::Maybe<::krys::web::css::ValueSeparator>                                           \
+    krys::web::css::SerialisationSeparator<t> = krys::web::css::SerialisationSeparator<typename t::List>;
 
 #pragma endregion
 
@@ -2257,7 +1860,8 @@ namespace krys::web::css
   constexpr inline auto TreatAsRangeLike<SpaceSeparatedEnumSet<T>> = true;
 
   template <typename T>
-  constexpr inline auto SerialisationSeparator<SpaceSeparatedEnumSet<T>> = SerialisationSeparatorType::Space;
+  constexpr inline Maybe<ValueSeparator> SerialisationSeparator<SpaceSeparatedEnumSet<T>> =
+    ValueSeparator::Space;
 
 #pragma endregion
 }
@@ -2447,19 +2051,6 @@ namespace std
 
   template <size_t I, typename T>
   class tuple_element<I, krys::web::css::MinimallySerialisingSpaceSeparatedRectEdges<T>>
-  {
-  public:
-    using type = T;
-  };
-
-  template <typename T>
-  class tuple_size<krys::web::css::MinimallySerialisingSpaceSeparatedRectCorners<T>>
-      : public std::integral_constant<size_t, 4>
-  {
-  };
-
-  template <size_t I, typename T>
-  class tuple_element<I, krys::web::css::MinimallySerialisingSpaceSeparatedRectCorners<T>>
   {
   public:
     using type = T;

@@ -105,9 +105,6 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const CornerShapeValue &) const noexcept = default;
   };
-
-  // https://drafts.csswg.org/css-borders-4/#propdef-corner-shape
-  using CornerShape = css::MinimallySerialisingSpaceSeparatedRectCorners<CornerShapeValue>;
 }
 
 namespace krys::web::css

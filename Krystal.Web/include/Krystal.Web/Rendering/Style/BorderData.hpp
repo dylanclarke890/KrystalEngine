@@ -320,7 +320,8 @@ namespace krys::web
 
     RectEdges<BorderValue> Edges;
     css::computed::BorderRadius Radii {css::computed::BorderRadiusValue {0_css_px, 0_css_px}};
-    css::computed::CornerShape CornerShapes {css::computed::CornerShapeValue(css::keywords::Round {})};
+    RectCorners<css::computed::CornerShapeValue> CornerShapes {
+      css::computed::CornerShapeValue(css::keywords::Round {})};
     DataRef<StyleBorderImageData> BorderImage;
   };
 }

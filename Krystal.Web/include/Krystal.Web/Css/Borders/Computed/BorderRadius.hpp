@@ -30,6 +30,7 @@
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRoundedRect.hpp"
+#include "Krystal.Web/Graphics/Geometry/RectCorners.hpp"
 
 namespace krys::web::css::computed
 {

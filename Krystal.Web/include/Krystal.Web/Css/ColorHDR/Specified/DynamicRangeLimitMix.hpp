@@ -38,11 +38,18 @@ namespace krys::web::css::specified
     SpaceSeparatedTuple<DynamicRangeLimit, DynamicRangeLimitMixPercentage>;
   using DynamicRangeLimitMixParameters = CommaSeparatedList<DynamicRangeLimitMixComponent>;
 
-  // NOTE: Type wrapper is used here to allow forward declaration of the mix function in
-  // `DynamicRangeLimit.hpp`.
   using DynamicRangeLimitMixFunctionValue =
     FunctionNotation<ValueId::DynamicRangeLimitMix, DynamicRangeLimitMixParameters>;
-  KRYS_DEFINE_TYPE_WRAPPER(DynamicRangeLimitMixFunction, DynamicRangeLimitMixFunctionValue);
+
+  /// @brief Wraps the function so `DynamicRangeLimit.hpp` can forward-declare it.
+  struct DynamicRangeLimitMixFunction
+  {
+    DynamicRangeLimitMixFunctionValue Value;
+
+    KRYS_NODISCARD bool operator==(const DynamicRangeLimitMixFunction &) const noexcept = default;
+  };
+
+  KRYS_DEFINE_TYPE_WRAPPER_GET(DynamicRangeLimitMixFunction, Value);
 
   // Overload of operator== for UniquePtr<DynamicRangeLimitMixFunction> to make DynamicRangeLimit::Kind's
   // operator== work.

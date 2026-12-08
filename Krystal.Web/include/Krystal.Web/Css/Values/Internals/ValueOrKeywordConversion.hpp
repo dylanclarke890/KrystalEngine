@@ -26,7 +26,6 @@
 
 #include "Krystal.Web/Css/Values/Internals/Conversions.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedKeyword.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueIdMappings.hpp"
 
 /// @file
 /// @brief The conversions of types derived from `ValueOrKeyword` and the like.
@@ -75,29 +74,6 @@ namespace krys::web::css
     KRYS_NODISCARD T operator()(const CommaSeparatedList<TValue> &value, style::BuilderState &state) noexcept
     {
       return ConvertToComputed<typename T::List>(value, state);
-    }
-  };
-
-  template <EnumSetOrKeywordBaseDerived T>
-  struct ToComputed<T>
-  {
-    KRYS_NODISCARD T operator()(const typename T::Specified &value) noexcept
-    {
-      return krys::SwitchOn(
-        value.Value, [](typename T::Keyword keyword) -> T { return keyword; },
-        [](const auto &combination) -> T
-        {
-          typename T::EnumSet result;
-          auto add = [&]<ValueId C>(const Maybe<KeywordValueConstant<C>> &keyword)
-          {
-            if (keyword)
-            {
-              result.Value.Add(FromValueId<typename T::value_type>(C));
-            }
-          };
-          krys::apply([&](const auto &...keywords) { (add(keywords), ...); }, combination);
-          return result;
-        });
     }
   };
 }

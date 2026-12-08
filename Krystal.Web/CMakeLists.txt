@@ -3763,6 +3763,7 @@ set(KRYSTAL_WEB_RENDERING_SOURCES
   src/Rendering/Style/GridSpan.cpp
   src/Rendering/Style/OutlineValue.cpp
   src/Css/AnchorPosition/Computed/PositionTryOrder.cpp
+  src/Css/AnchorPosition/Computed/PositionVisibility.cpp
   src/Rendering/Style/RenderStyle.cpp
   src/Rendering/Style/RenderStyleBase.cpp
   src/Rendering/Style/RenderStyleConstants.cpp

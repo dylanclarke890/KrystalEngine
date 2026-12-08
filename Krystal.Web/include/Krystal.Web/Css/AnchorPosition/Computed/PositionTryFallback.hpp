@@ -29,6 +29,7 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionTryFallbackTactic.hpp"
 #include "Krystal.Web/Css/CSSOM/ImmutableStyleProperties.hpp"
@@ -51,7 +52,7 @@ namespace krys::web::css::computed
     struct RuleAndTactics
     {
       Markable<css::computed::ScopedName> Rule;
-      css::ListOrNull<css::SpaceSeparatedList<Tactic>> Tactics {std::nullopt};
+      Maybe<SpaceSeparatedList<Tactic>> Tactics;
 
       KRYS_NODISCARD bool operator==(const RuleAndTactics &) const noexcept = default;
     };

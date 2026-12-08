@@ -2140,11 +2140,11 @@ namespace krys::web::style
         });
     };
 
-    const auto &tactics = fallback.RuleAndTacticsFallback.Tactics->Value;
-    auto builderFallback = BuilderPositionTryFallback {
-      .Properties = resolveFallbackProperties(),
-      .Tactics = List<css::computed::PositionTryFallbackTactic>(tactics.begin(), tactics.end()),
-    };
+    auto builderFallback = BuilderPositionTryFallback {.Properties = resolveFallbackProperties()};
+    if (const auto &tactics = fallback.RuleAndTacticsFallback.Tactics)
+    {
+      builderFallback.Tactics.assign(tactics->begin(), tactics->end());
+    }
 
     return ResolveAgainInDifferentContext(resolvedStyle, styleable, *resolutionContext.ParentStyle,
                                           PropertyCascade::NormalPropertyTypes(), krys::move(builderFallback),

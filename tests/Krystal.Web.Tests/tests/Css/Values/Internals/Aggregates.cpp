@@ -51,8 +51,6 @@ namespace krys::web::css::tests
     }
   }
 
-  KRYS_DEFINE_TYPE_WRAPPER(MacroWrapper, CommaSeparatedPair<int>);
-
   struct MacroRange : SpaceSeparatedList<int>
   {
     using SpaceSeparatedList<int>::SpaceSeparatedList;
@@ -61,7 +59,6 @@ namespace krys::web::css::tests
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::tests::MacroTupleParameters, 1)
 KRYS_DEFINE_COALESCING_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::tests::MacroSpacePair, 2)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::tests::MacroWrapper)
 KRYS_DEFINE_SPACE_SEPARATED_RANGE_LIKE_CONFORMANCE(krys::web::css::tests::MacroRange)
 
 namespace krys::web::css::tests
@@ -77,11 +74,6 @@ namespace krys::web::css::tests
       }
 
       bool operator==(const SevenDefaulter &) const noexcept = default;
-    };
-
-    struct TestEnumSetOrNone : EnumSetOrKeywordBase<TestEnumSetOrNone, EnumSet<TestFlag>, keywords::None>
-    {
-      using Base::Base;
     };
 
     struct NegativeIsEmptyTraits
@@ -117,34 +109,28 @@ namespace krys::web::css::tests
 
   TEST_CASE("Aggregates(serialization traits)", "[CSS][Aggregates]")
   {
-    STATIC_CHECK(SerialisationSeparator<SpaceSeparatedArray<int, 3>> == SerialisationSeparatorType::Space);
-    STATIC_CHECK(SerialisationSeparator<CommaSeparatedArray<int, 3>> == SerialisationSeparatorType::Comma);
-    STATIC_CHECK(SerialisationSeparator<SpaceSeparatedList<int>> == SerialisationSeparatorType::Space);
-    STATIC_CHECK(SerialisationSeparator<CommaSeparatedList<int>> == SerialisationSeparatorType::Comma);
-    STATIC_CHECK(SerialisationSeparator<SpaceSeparatedFixedList<int>> == SerialisationSeparatorType::Space);
-    STATIC_CHECK(SerialisationSeparator<CommaSeparatedFixedList<int>> == SerialisationSeparatorType::Comma);
-    STATIC_CHECK(SerialisationSeparator<CommaSeparatedListHashSet<int>> == SerialisationSeparatorType::Comma);
-    STATIC_CHECK(SerialisationSeparator<SpaceSeparatedTuple<int, float>>
-                 == SerialisationSeparatorType::Space);
-    STATIC_CHECK(SerialisationSeparator<CommaSeparatedTuple<int, float>>
-                 == SerialisationSeparatorType::Comma);
-    STATIC_CHECK(SerialisationSeparator<SpaceSeparatedRectEdges<int>> == SerialisationSeparatorType::Space);
-    STATIC_CHECK(SerialisationSeparator<CommaSeparatedRectEdges<int>> == SerialisationSeparatorType::Comma);
-    STATIC_CHECK(SerialisationSeparator<SpaceSeparatedEnumSet<TestFlag>>
-                 == SerialisationSeparatorType::Space);
+    STATIC_CHECK(SerialisationSeparator<SpaceSeparatedArray<int, 3>> == ValueSeparator::Space);
+    STATIC_CHECK(SerialisationSeparator<CommaSeparatedArray<int, 3>> == ValueSeparator::Comma);
+    STATIC_CHECK(SerialisationSeparator<SpaceSeparatedList<int>> == ValueSeparator::Space);
+    STATIC_CHECK(SerialisationSeparator<CommaSeparatedList<int>> == ValueSeparator::Comma);
+    STATIC_CHECK(SerialisationSeparator<SpaceSeparatedFixedList<int>> == ValueSeparator::Space);
+    STATIC_CHECK(SerialisationSeparator<CommaSeparatedFixedList<int>> == ValueSeparator::Comma);
+    STATIC_CHECK(SerialisationSeparator<CommaSeparatedListHashSet<int>> == ValueSeparator::Comma);
+    STATIC_CHECK(SerialisationSeparator<SpaceSeparatedTuple<int, float>> == ValueSeparator::Space);
+    STATIC_CHECK(SerialisationSeparator<CommaSeparatedTuple<int, float>> == ValueSeparator::Comma);
+    STATIC_CHECK(SerialisationSeparator<SpaceSeparatedRectEdges<int>> == ValueSeparator::Space);
+    STATIC_CHECK(SerialisationSeparator<CommaSeparatedRectEdges<int>> == ValueSeparator::Comma);
+    STATIC_CHECK(SerialisationSeparator<SpaceSeparatedEnumSet<TestFlag>> == ValueSeparator::Space);
     STATIC_CHECK(SerialisationSeparator<ListOrDefault<CommaSeparatedList<int>, SevenDefaulter>>
-                 == SerialisationSeparatorType::Comma);
-    STATIC_CHECK(SerialisationSeparator<int> == SerialisationSeparatorType::None);
+                 == ValueSeparator::Comma);
+    STATIC_CHECK(SerialisationSeparator<int> == null);
 
-    STATIC_CHECK(SerialisationCoalescing<MinimallySerialisingSpaceSeparatedPair<int>>
-                 == SerialisationCoalescingType::Minimal);
-    STATIC_CHECK(SerialisationCoalescing<MinimallySerialisingSpaceSeparatedRectEdges<int>>
-                 == SerialisationCoalescingType::Minimal);
-    STATIC_CHECK(SerialisationCoalescing<SpaceSeparatedPair<int>> == SerialisationCoalescingType::None);
+    STATIC_CHECK(SerialisationCoalescing<MinimallySerialisingSpaceSeparatedPair<int>>);
+    STATIC_CHECK(SerialisationCoalescing<MinimallySerialisingSpaceSeparatedRectEdges<int>>);
+    STATIC_CHECK_FALSE(SerialisationCoalescing<SpaceSeparatedPair<int>>);
 
     STATIC_CHECK(SerialisationSeparatorString<SpaceSeparatedList<int>> == u8" ");
     STATIC_CHECK(SerialisationSeparatorString<CommaSeparatedList<int>> == u8", ");
-    STATIC_CHECK(SerialisationSeparatorStringForType<SerialisationSeparatorType::Slash> == u8" / ");
     STATIC_CHECK(SerialisationSeparatorString<int>.empty());
   }
 
@@ -153,12 +139,10 @@ namespace krys::web::css::tests
     STATIC_CHECK(TreatAsTupleLike<SpaceSeparatedArray<int, 2>>);
     STATIC_CHECK(TreatAsTupleLike<CommaSeparatedTuple<int, float>>);
     STATIC_CHECK(TreatAsTupleLike<SpaceSeparatedPoint<int>>);
-    STATIC_CHECK(TreatAsTupleLike<MinimallySerialisingSpaceSeparatedRectCorners<int>>);
     STATIC_CHECK(TreatAsTupleLike<FunctionNotation<ValueId::Calc, int>>);
     STATIC_CHECK(TreatAsRangeLike<SpaceSeparatedList<int>>);
     STATIC_CHECK(TreatAsRangeLike<SpaceSeparatedEnumSet<TestFlag>>);
     STATIC_CHECK(TreatAsVariantLike<ListOrNone<SpaceSeparatedList<int>>>);
-    STATIC_CHECK(TreatAsOptionalLike<ListOrNull<SpaceSeparatedList<int>>>);
     STATIC_CHECK(TreatAsOptionalLike<Maybe<int>>);
     STATIC_CHECK_FALSE(TreatAsTupleLike<int>);
     STATIC_CHECK_FALSE(TreatAsRangeLike<int>);
@@ -171,7 +155,6 @@ namespace krys::web::css::tests
     STATIC_CHECK(std::tuple_size_v<SpaceSeparatedPoint<int>> == 2);
     STATIC_CHECK(std::tuple_size_v<MinimallySerialisingSpaceSeparatedSize<int>> == 2);
     STATIC_CHECK(std::tuple_size_v<SpaceSeparatedRectEdges<int>> == 4);
-    STATIC_CHECK(std::tuple_size_v<MinimallySerialisingSpaceSeparatedRectCorners<int>> == 4);
     STATIC_CHECK(std::tuple_size_v<FunctionNotation<ValueId::Calc, int>> == 1);
   }
 
@@ -250,7 +233,7 @@ namespace krys::web::css::tests
     CHECK(minimalSize == MinimallySerialisingSpaceSeparatedSize<int> {6, 7});
   }
 
-  TEST_CASE("Aggregates(rect edges and corners)", "[CSS][Aggregates]")
+  TEST_CASE("Aggregates(rect edges)", "[CSS][Aggregates]")
   {
     SpaceSeparatedRectEdges<int> edges {1, 2, 3, 4};
     CHECK(get<0>(edges) == 1);
@@ -265,12 +248,6 @@ namespace krys::web::css::tests
 
     MinimallySerialisingSpaceSeparatedRectEdges<int> minimal {1, 2, 1, 2};
     CHECK(get<2>(minimal) == 1);
-
-    MinimallySerialisingSpaceSeparatedRectCorners<int> corners {1, 2, 3, 4};
-    CHECK(get<0>(corners) == 1);
-    CHECK(get<1>(corners) == 2);
-    CHECK(get<2>(corners) == 3);
-    CHECK(get<3>(corners) == 4);
   }
 
   TEST_CASE("Aggregates(SpaceSeparatedList and CommaSeparatedList)", "[CSS][Aggregates]")
@@ -376,53 +353,6 @@ namespace krys::web::css::tests
     CHECK(ToList(list) == List<int> {1, 2});
   }
 
-  TEST_CASE("Aggregates(ListOrNull)", "[CSS][Aggregates]")
-  {
-    ListOrNull<SpaceSeparatedFixedList<int>> empty {std::nullopt};
-    CHECK(empty.IsNull());
-    CHECK_FALSE(empty.IsList());
-    CHECK_FALSE(static_cast<bool>(empty));
-    CHECK(empty.GetList().empty());
-
-    ListOrNull<SpaceSeparatedFixedList<int>> list {SpaceSeparatedFixedList<int> {1, 2, 3}};
-    CHECK(list.IsList());
-    CHECK(static_cast<bool>(list));
-    CHECK(list.size() == 3);
-    CHECK(list.front() == 1);
-    CHECK(list.back() == 3);
-    CHECK(list[1] == 2);
-    CHECK(std::ranges::contains(list, 3));
-    CHECK(std::ranges::any_of(list, [](int x) { return x == 1; }));
-    CHECK(list->size() == 3);
-    CHECK(ToList(list) == List<int> {1, 2, 3});
-    CHECK(list == ListOrNull<SpaceSeparatedFixedList<int>> {SpaceSeparatedFixedList<int> {1, 2, 3}});
-  }
-
-  TEST_CASE("Aggregates(EnumSetOrKeyword)", "[CSS][Aggregates]")
-  {
-    TestEnumSetOrNone none {keywords::None {}};
-    CHECK(none.IsKeyword());
-    CHECK_FALSE(none.IsEnumSet());
-    CHECK(none.TryEnumSet() == nullptr);
-
-    TestEnumSetOrNone set {TestFlag::A, TestFlag::C};
-    CHECK(set.IsEnumSet());
-    CHECK(set.size() == 2);
-    CHECK(set.contains(TestFlag::A));
-    CHECK_FALSE(set.contains(TestFlag::B));
-    CHECK(set.ContainsAny({TestFlag::B, TestFlag::C}));
-    CHECK(set.ContainsAll({TestFlag::A, TestFlag::C}));
-    CHECK_FALSE(set.ContainsOnly({TestFlag::A}));
-
-    auto roundTrip = TestEnumSetOrNone::FromRaw(set.ToRaw());
-    CHECK(roundTrip == set);
-    CHECK(TestEnumSetOrNone::FromRaw(0).IsKeyword());
-
-    CHECK(
-      set.SwitchOn([](keywords::None) { return 0uz; }, [](const EnumSet<TestFlag> &s) { return s.size(); })
-      == 2uz);
-  }
-
   TEST_CASE("Aggregates(ValueOrKeyword)", "[CSS][Aggregates]")
   {
     TestIntOrAuto keyword {keywords::Auto {}};
@@ -470,17 +400,10 @@ namespace krys::web::css::tests
 
     STATIC_CHECK(TreatAsTupleLike<MacroSpacePair>);
     STATIC_CHECK(std::tuple_size_v<MacroSpacePair> == 2);
-    STATIC_CHECK(SerialisationSeparator<MacroSpacePair> == SerialisationSeparatorType::Space);
-    STATIC_CHECK(SerialisationCoalescing<MacroSpacePair> == SerialisationCoalescingType::Minimal);
-
-    MacroWrapper wrapper {1, 2};
-    STATIC_CHECK(TreatAsTupleLike<MacroWrapper>);
-    STATIC_CHECK(std::tuple_size_v<MacroWrapper> == 1);
-    CHECK(get<1>(*wrapper) == 2);
-    CHECK(get<0>(wrapper) == CommaSeparatedPair<int> {1, 2});
-    CHECK(wrapper == MacroWrapper {1, 2});
+    STATIC_CHECK(SerialisationSeparator<MacroSpacePair> == ValueSeparator::Space);
+    STATIC_CHECK(SerialisationCoalescing<MacroSpacePair>);
 
     STATIC_CHECK(TreatAsRangeLike<MacroRange>);
-    STATIC_CHECK(SerialisationSeparator<MacroRange> == SerialisationSeparatorType::Space);
+    STATIC_CHECK(SerialisationSeparator<MacroRange> == ValueSeparator::Space);
   }
 }

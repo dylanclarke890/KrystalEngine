@@ -208,7 +208,7 @@ namespace krys::web::css
     template <typename... Rest>
     void operator()(StringBuilder &builder, const CSSType &value, Rest &&...rest) noexcept
     {
-      if constexpr (SerialisationCoalescing<CSSType> == SerialisationCoalescingType::Minimal)
+      if constexpr (SerialisationCoalescing<CSSType>)
       {
         SerialiseOnTupleLikeCoalescing(builder, value, SerialisationSeparatorString<CSSType>,
                                        std::forward<Rest>(rest)...);

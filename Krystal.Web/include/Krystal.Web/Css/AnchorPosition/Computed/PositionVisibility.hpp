@@ -24,7 +24,10 @@
 
 #pragma once
 
+#include "Krystal.Core/Assert.hpp"
+#include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionVisibility.hpp"
+#include "Krystal.Web/Css/Values/Internals/Conversions.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
@@ -39,20 +42,74 @@ namespace krys::web::css::computed
     NoOverflow,
   };
 
-  using PositionVisibilityValueEnumSet = css::SpaceSeparatedEnumSet<PositionVisibilityValue>;
-
   struct PositionVisibility
-      : css::EnumSetOrKeywordBase<PositionVisibility, PositionVisibilityValueEnumSet, css::keywords::Always>
   {
-    using Base::Base;
+    using Keywords = SpaceSeparatedEnumSet<PositionVisibilityValue>;
 
-    /// @brief The typed specified value it converts from.
-    using Specified = css::specified::PositionVisibility;
+  private:
+    // Empty for `always`.
+    Keywords _keywords;
+
+  public:
+    constexpr PositionVisibility(keywords::Always) noexcept
+    {
+    }
+
+    constexpr PositionVisibility(PositionVisibilityValue keyword) noexcept : _keywords {keyword}
+    {
+    }
+
+    constexpr PositionVisibility(Keywords keywords) noexcept : _keywords {keywords}
+    {
+      krys_assert(!_keywords.empty());
+    }
+
+    KRYS_NODISCARD constexpr static PositionVisibility FromRaw(Keywords::StorageType rawValue) noexcept
+    {
+      if (!rawValue)
+      {
+        return keywords::Always {};
+      }
+      return Keywords::FromRaw(rawValue);
+    }
+
+    KRYS_NODISCARD constexpr Keywords::StorageType ToRaw() const noexcept
+    {
+      return _keywords.ToRaw();
+    }
 
     KRYS_NODISCARD constexpr bool IsAlways() const noexcept
     {
-      return IsKeyword();
+      return _keywords.empty();
     }
+
+    KRYS_NODISCARD constexpr bool contains(PositionVisibilityValue keyword) const noexcept
+    {
+      return _keywords.contains(keyword);
+    }
+
+    template <typename... F>
+    KRYS_NODISCARD constexpr decltype(auto) SwitchOn(F &&...f) const noexcept
+    {
+      auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
+
+      if (IsAlways())
+      {
+        return visitor(keywords::Always {});
+      }
+      return visitor(_keywords);
+    }
+
+    KRYS_NODISCARD constexpr bool operator==(const PositionVisibility &) const noexcept = default;
+  };
+}
+
+namespace krys::web::css
+{
+  template <>
+  struct ToComputed<computed::PositionVisibility>
+  {
+    KRYS_NODISCARD computed::PositionVisibility operator()(const specified::PositionVisibility &) noexcept;
   };
 }
 

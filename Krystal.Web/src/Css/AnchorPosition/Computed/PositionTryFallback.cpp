@@ -92,7 +92,7 @@ namespace krys::web::css
           result.RuleAndTacticsFallback.Rule =
             css::computed::ScopedName {fallback.Rule->Value, state.StyleScopeOrdinal()};
         }
-        if (fallback.Tactics.IsList())
+        if (fallback.Tactics)
         {
           auto tactics = SpaceSeparatedList<Tactic> {};
           for (const auto &tactic : *fallback.Tactics)

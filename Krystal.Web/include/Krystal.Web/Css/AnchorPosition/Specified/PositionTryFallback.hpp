@@ -19,7 +19,7 @@ namespace krys::web::css::specified
   struct TryRuleAndTactics
   {
     Maybe<CustomIdentifier> Rule;
-    ListOrNull<SpaceSeparatedList<TryTactic>> Tactics {std::nullopt};
+    Maybe<SpaceSeparatedList<TryTactic>> Tactics;
 
     KRYS_NODISCARD bool operator==(const TryRuleAndTactics &) const noexcept = default;
   };
