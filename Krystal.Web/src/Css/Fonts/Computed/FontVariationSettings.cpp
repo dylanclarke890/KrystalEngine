@@ -35,58 +35,6 @@
 #include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web::style
-{
-  bool Blending<css::computed::FontVariationSettings>::CanBlend(
-    const css::computed::FontVariationSettings &a, const css::computed::FontVariationSettings &b) noexcept
-  {
-    if (a.Platform().size() != b.Platform().size())
-    {
-      return false;
-    }
-
-    for (size_t i = 0; i < a.Platform().size(); ++i)
-    {
-      if (a.Platform()[i].Tag() != b.Platform()[i].Tag())
-      {
-        return false;
-      }
-    }
-
-    return true;
-  }
-
-  css::computed::FontVariationSettings
-    Blending<css::computed::FontVariationSettings>::Blend(const css::computed::FontVariationSettings &a,
-                                                          const css::computed::FontVariationSettings &b,
-                                                          const BlendingContext &context) noexcept
-  {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1.0);
-      return context.Progress ? b : a;
-    }
-
-    krys_debug_assert(CanBlend(a, b));
-
-    web::FontVariationSettings platformSettingsResult;
-
-    for (size_t i = 0; i < a.Platform().size(); ++i)
-    {
-      const auto &aSetting = a.Platform()[i];
-      const auto &bSetting = b.Platform()[i];
-      krys_debug_assert(aSetting.Tag() == bSetting.Tag());
-
-      platformSettingsResult.insert(
-        {aSetting.Tag(), style::Blend(css::computed::FontVariationSettings::Value {aSetting.Value()},
-                                      css::computed::FontVariationSettings::Value {bSetting.Value()}, context)
-                           .Value});
-    }
-
-    return {krys::move(platformSettingsResult)};
-  }
-}
-
 namespace krys::web::css
 {
   computed::FontVariationSettings
@@ -127,5 +75,54 @@ namespace krys::web::css
       builder.Append(u8' ');
       Serialise(builder, computed::FontVariationSettings::Value {setting.Value()});
     }
+  }
+
+  bool Blending<computed::FontVariationSettings>::CanBlend(const computed::FontVariationSettings &a,
+                                                           const computed::FontVariationSettings &b) noexcept
+  {
+    if (a.Platform().size() != b.Platform().size())
+    {
+      return false;
+    }
+
+    for (size_t i = 0; i < a.Platform().size(); ++i)
+    {
+      if (a.Platform()[i].Tag() != b.Platform()[i].Tag())
+      {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  computed::FontVariationSettings
+    Blending<computed::FontVariationSettings>::Blend(const computed::FontVariationSettings &a,
+                                                     const computed::FontVariationSettings &b,
+                                                     const BlendingContext &context) noexcept
+  {
+    if (context.IsDiscrete)
+    {
+      krys_debug_assert(!context.Progress || context.Progress == 1.0);
+      return context.Progress ? b : a;
+    }
+
+    krys_debug_assert(CanBlend(a, b));
+
+    web::FontVariationSettings platformSettingsResult;
+
+    for (size_t i = 0; i < a.Platform().size(); ++i)
+    {
+      const auto &aSetting = a.Platform()[i];
+      const auto &bSetting = b.Platform()[i];
+      krys_debug_assert(aSetting.Tag() == bSetting.Tag());
+
+      platformSettingsResult.insert(
+        {aSetting.Tag(), css::Blend(computed::FontVariationSettings::Value {aSetting.Value()},
+                                    computed::FontVariationSettings::Value {bSetting.Value()}, context)
+                           .Value});
+    }
+
+    return {krys::move(platformSettingsResult)};
   }
 }

@@ -1,0 +1,110 @@
+﻿#include "Krystal.Web/Css/Values/Internals/Blending.hpp"
+#include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
+#include "Krystal.Web/Css/CSS2/Computed/ZIndex.hpp"
+#include "Krystal.Web/Css/Grid/Computed/GridTemplateList.hpp"
+#include "Krystal.Web/Css/Inline/Computed/LineHeight.hpp"
+#include "Krystal.Web/Css/Inline/Computed/VerticalAlign.hpp"
+#include "Krystal.Web/Css/Masking/Computed/Clip.hpp"
+#include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarColor.hpp"
+#include "Krystal.Web/Css/Sizing/Computed/PreferredSize.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthWrapperBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthWrapperConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Internals/KeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Internals/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
+
+namespace krys::web::style::tests
+{
+  using css::PropertyId;
+
+  TEST_CASE("Css blending: member by member", "[Css][Blending]")
+  {
+    using Size = css::SpaceSeparatedSize<css::computed::Number<>>;
+    const Size from {css::computed::Number<> {0}, css::computed::Number<> {10}};
+    const Size to {css::computed::Number<> {4}, css::computed::Number<> {20}};
+
+    CHECK(css::EqualsForBlending(from, from));
+    CHECK_FALSE(css::EqualsForBlending(from, to));
+    CHECK(css::CanBlend(from, to));
+    CHECK_FALSE(css::RequiresInterpolationForAccumulativeIteration(from, to));
+
+    auto blended = css::Blend(from, to, BlendingContext(0.5));
+    CHECK(blended.Width() == css::computed::Number<> {2});
+    CHECK(blended.Height() == css::computed::Number<> {15});
+
+    const Maybe<css::computed::Number<>> none;
+    const Maybe<css::computed::Number<>> some {css::computed::Number<> {1}};
+    CHECK(css::EqualsForBlending(none, none));
+    CHECK_FALSE(css::CanBlend(none, some));
+    CHECK(css::Blend(some, Maybe<css::computed::Number<>> {css::computed::Number<> {3}}, BlendingContext(0.5))
+          == css::computed::Number<> {2});
+
+    using Choice = Variant<css::computed::Number<>, css::computed::Percentage<>>;
+    CHECK(css::CanBlend(Choice {css::computed::Number<> {0}}, Choice {css::computed::Number<> {2}}));
+    CHECK_FALSE(
+      css::CanBlend(Choice {css::computed::Number<> {0}}, Choice {css::computed::Percentage<> {2}}));
+    CHECK(css::Blend(Choice {css::computed::Number<> {0}}, Choice {css::computed::Number<> {2}},
+                     BlendingContext(0.5))
+          == Choice {css::computed::Number<> {1}});
+
+    const css::CommaSeparatedList<css::computed::Number<>> listFrom {css::computed::Number<> {0},
+                                                                     css::computed::Number<> {2}};
+    const css::CommaSeparatedList<css::computed::Number<>> listTo {css::computed::Number<> {2},
+                                                                   css::computed::Number<> {6}};
+    auto blendedList = css::Blend(listFrom, listTo, BlendingContext(0.5));
+    REQUIRE(blendedList.size() == 2);
+    CHECK(blendedList[0] == css::computed::Number<> {1});
+    CHECK(blendedList[1] == css::computed::Number<> {4});
+    CHECK_FALSE(css::CanBlend(
+      listFrom, css::CommaSeparatedList<css::computed::Number<>> {css::computed::Number<> {1}}));
+
+    CHECK(css::Blend(css::keywords::Auto {}, css::keywords::Auto {}, BlendingContext(0.5))
+          == css::keywords::Auto {});
+  }
+
+  // The ends are what's computed, whether or not the type could blend them.
+  TEST_CASE_METHOD(BuilderFixture, "Css blending: discrete", "[Css][Blending]")
+  {
+    auto check = [&]<typename TComputed>(const TComputed &from, const TComputed &to)
+    {
+      CHECK_FALSE(css::CanBlend(from, to, interpolation::Context {Style, Style}));
+      CHECK((css::Blend(from, to, interpolation::Context {Style, Style, BlendingContext {0, true}}) == from));
+      CHECK((css::Blend(from, to, interpolation::Context {Style, Style, BlendingContext {1, true}}) == to));
+    };
+
+    check(Convert<css::computed::ZIndex, PropertyId::ZIndex>(u8"auto"),
+          Convert<css::computed::ZIndex, PropertyId::ZIndex>(u8"3"));
+    check(Convert<css::computed::PreferredSize, PropertyId::Width>(u8"auto"),
+          Convert<css::computed::PreferredSize, PropertyId::Width>(u8"10px"));
+    check(Convert<css::computed::LineHeight, PropertyId::LineHeight>(u8"normal"),
+          Convert<css::computed::LineHeight, PropertyId::LineHeight>(u8"20px"));
+    check(Convert<css::computed::VerticalAlign, PropertyId::VerticalAlign>(u8"top"),
+          Convert<css::computed::VerticalAlign, PropertyId::VerticalAlign>(u8"4px"));
+    check(Convert<css::computed::ScrollbarColor, PropertyId::ScrollbarColor>(u8"auto"),
+          Convert<css::computed::ScrollbarColor, PropertyId::ScrollbarColor>(u8"red blue"));
+    check(Convert<css::computed::GridTemplateList, PropertyId::GridTemplateColumns>(u8"10px"),
+          Convert<css::computed::GridTemplateList, PropertyId::GridTemplateColumns>(u8"10px 20px"));
+  }
+
+  TEST_CASE_METHOD(BuilderFixture, "Css blending: the context reaches members", "[Css][Blending]")
+  {
+    auto red = RenderStyle::Create();
+    red.SetColor(Colour {SRGBA<uint8> {255, 0, 0}});
+    auto blue = RenderStyle::Create();
+    blue.SetColor(Colour {SRGBA<uint8> {0, 0, 255}});
+
+    // `currentcolor` is each style's own.
+    using Pair = css::SpaceSeparatedTuple<css::computed::Color, Maybe<css::computed::Color>>;
+    const Pair current {css::computed::Color {}, css::computed::Color {}};
+    const Pair blues {css::computed::Color {Colour {SRGBA<uint8> {0, 0, 255}}},
+                      css::computed::Color {Colour {SRGBA<uint8> {0, 0, 255}}}};
+    CHECK(css::EqualsForBlending(current, blues, interpolation::Context {blue, red}));
+    CHECK_FALSE(css::EqualsForBlending(current, blues, interpolation::Context {red, blue}));
+    CHECK(css::Blend(current, blues, interpolation::Context {blue, red, 0.5}) == blues);
+  }
+}

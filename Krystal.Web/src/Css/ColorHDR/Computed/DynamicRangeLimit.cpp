@@ -91,33 +91,6 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
-{
-  css::computed::DynamicRangeLimit
-    Blending<css::computed::DynamicRangeLimit>::Blend(const css::computed::DynamicRangeLimit &from,
-                                                      const css::computed::DynamicRangeLimit &to,
-                                                      const BlendingContext &context) noexcept
-  {
-    // Blending is defined as "by dynamic-range-limit-mix()". This requires computing the equivalent of:
-    //
-    //   dynamic-range-limit-mix(`from` (1 - context.Progress) * 100%, `to` context.Progress * 100%)
-    //
-    // and then resolving that as we would when converting from css::specified::DynamicRangeLimit. Rather than
-    // construct a full fledged css::specified::DynamicRangeLimitMixFunction, we can utilize the weighted sum
-    // addition functionality to construct just what we need and then resolve that directly.
-
-    css::computed::DynamicRangeLimitMixPercentage fromMixPercentage = (1.0 - context.Progress) * 100.0;
-    css::computed::DynamicRangeLimitMixPercentage toMixPercentage = (context.Progress) * 100.0;
-
-    css::computed::DynamicRangeLimitMixFunction function {
-      .Parameters = {0_css_percentage, 0_css_percentage, 0_css_percentage}};
-    AddWeightedLimitTo(function, from, fromMixPercentage);
-    AddWeightedLimitTo(function, to, toMixPercentage);
-
-    return css::computed::Resolve(krys::move(function));
-  }
-}
-
 namespace krys::web::css
 {
   computed::DynamicRangeLimit
@@ -139,5 +112,29 @@ namespace krys::web::css
         return computed::Resolve(
           ConvertToComputed<computed::DynamicRangeLimitMixFunction>(mix, conversionData));
       });
+  }
+
+  computed::DynamicRangeLimit
+    Blending<computed::DynamicRangeLimit>::Blend(const computed::DynamicRangeLimit &from,
+                                                 const computed::DynamicRangeLimit &to,
+                                                 const BlendingContext &context) noexcept
+  {
+    // Blending is defined as "by dynamic-range-limit-mix()". This requires computing the equivalent of:
+    //
+    //   dynamic-range-limit-mix(`from` (1 - context.Progress) * 100%, `to` context.Progress * 100%)
+    //
+    // and then resolving that as we would when converting from specified::DynamicRangeLimit. Rather than
+    // construct a full fledged specified::DynamicRangeLimitMixFunction, we can utilize the weighted sum
+    // addition functionality to construct just what we need and then resolve that directly.
+
+    computed::DynamicRangeLimitMixPercentage fromMixPercentage = (1.0 - context.Progress) * 100.0;
+    computed::DynamicRangeLimitMixPercentage toMixPercentage = (context.Progress) * 100.0;
+
+    computed::DynamicRangeLimitMixFunction function {
+      .Parameters = {0_css_percentage, 0_css_percentage, 0_css_percentage}};
+    AddWeightedLimitTo(function, from, fromMixPercentage);
+    AddWeightedLimitTo(function, to, toMixPercentage);
+
+    return computed::Resolve(krys::move(function));
   }
 }

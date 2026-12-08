@@ -97,6 +97,15 @@ namespace krys::web::css
     void operator()(StringBuilder &, const computed::Path &, const RenderStyle &,
                     computed::PathConversion = computed::PathConversion::None) noexcept;
   };
+
+  template <>
+  struct Blending<computed::Path>
+  {
+    KRYS_NODISCARD static bool CanBlend(const computed::Path &, const computed::Path &) noexcept;
+
+    KRYS_NODISCARD static computed::Path Blend(const computed::Path &, const computed::Path &,
+                                               const BlendingContext &) noexcept;
+  };
 }
 
 namespace krys::web::style
@@ -111,15 +120,6 @@ namespace krys::web::style
   struct WindRuleComputation<css::computed::Path>
   {
     KRYS_NODISCARD WindRule operator()(const css::computed::Path &) noexcept;
-  };
-
-  template <>
-  struct Blending<css::computed::Path>
-  {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::Path &, const css::computed::Path &) noexcept;
-
-    KRYS_NODISCARD static css::computed::Path Blend(const css::computed::Path &, const css::computed::Path &,
-                                                    const BlendingContext &) noexcept;
   };
 }
 

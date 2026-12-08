@@ -248,6 +248,24 @@ namespace krys::web::css
   {
     void operator()(StringBuilder &builder, const computed::Color &value, const RenderStyle &style) noexcept;
   };
+
+  template <>
+  struct Blending<computed::Color>
+  {
+    KRYS_NODISCARD static bool Equals(const computed::Color &a, const computed::Color &b,
+                                      const style::interpolation::Context &context) noexcept;
+
+    KRYS_NODISCARD static bool CanBlend(const computed::Color &a, const computed::Color &b) noexcept;
+
+    KRYS_NODISCARD static constexpr bool
+      RequiresInterpolationForAccumulativeIteration(const computed::Color &, const computed::Color &) noexcept
+    {
+      return true;
+    }
+
+    KRYS_NODISCARD static computed::Color Blend(const computed::Color &a, const computed::Color &b,
+                                                const style::interpolation::Context &context) noexcept;
+  };
 }
 
 namespace krys::web::style
@@ -261,28 +279,6 @@ namespace krys::web::style
 
   KRYS_NODISCARD css::computed::Color ToComputedColor(const css::specified::Color &value,
                                                       const BuilderState &builderState) noexcept;
-
-  template <>
-  struct Blending<css::computed::Color>
-  {
-    KRYS_NODISCARD static bool Equals(const css::computed::Color &a, const css::computed::Color &b,
-                                      const RenderStyle &aStyle, const RenderStyle &bStyle) noexcept;
-
-    KRYS_NODISCARD static bool CanBlend(const css::computed::Color &a,
-                                        const css::computed::Color &b) noexcept;
-
-    KRYS_NODISCARD static constexpr bool
-      RequiresInterpolationForAccumulativeIteration(const css::computed::Color &,
-                                                    const css::computed::Color &) noexcept
-    {
-      return true;
-    }
-
-    KRYS_NODISCARD static css::computed::Color Blend(const css::computed::Color &a,
-                                                     const css::computed::Color &b, const RenderStyle &aStyle,
-                                                     const RenderStyle &bStyle,
-                                                     const BlendingContext &context) noexcept;
-  };
 }
 
 namespace krys

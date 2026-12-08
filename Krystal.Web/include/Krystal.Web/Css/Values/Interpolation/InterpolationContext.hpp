@@ -34,23 +34,28 @@
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
+namespace krys::web
+{
+  class RenderStyle;
+}
+
 namespace krys::web::style::interpolation
 {
   class Client;
 
-  /// @brief The blending context of one property's interpolation, with the animation it's for.
+  /// @brief A blending context with the styles the values are from, and the animation it's for.
   struct Context : BlendingContext
   {
-    const interpolation::Client &Client;
+    const RenderStyle &FromStyle;
+    const RenderStyle &ToStyle;
     AnimatableCSSProperty Property;
+    const interpolation::Client *Client {nullptr};
 
-    Context(AnimatableCSSProperty property, double progress, bool isDiscrete,
-            krys::CompositeOperation compositeOperation,
-            web::IterationCompositeOperation iterationCompositeOperation, double currentIteration,
-            Colour fromColor, Colour toColor, const interpolation::Client &client) noexcept
-        : BlendingContext(progress, isDiscrete, compositeOperation, iterationCompositeOperation,
-                          currentIteration, krys::move(fromColor), krys::move(toColor)),
-          Client(client), Property(krys::move(property))
+    Context(const RenderStyle &fromStyle, const RenderStyle &toStyle, const BlendingContext &blending = {},
+            AnimatableCSSProperty property = css::PropertyId::Invalid,
+            const interpolation::Client *client = nullptr) noexcept
+        : BlendingContext(blending), FromStyle(fromStyle), ToStyle(toStyle), Property(krys::move(property)),
+          Client(client)
     {
     }
   };

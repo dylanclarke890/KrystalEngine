@@ -129,7 +129,7 @@ namespace krys::web::style::tests
     auto blend = [](const css::computed::DynamicRangeLimit &from, const css::computed::DynamicRangeLimit &to,
                     double progress)
     {
-      return Blending<css::computed::DynamicRangeLimit> {}.Blend(from, to, BlendingContext {progress});
+      return css::Blend(from, to, BlendingContext {progress});
     };
 
     CHECK(blend(Standard, NoLimit, 0) == Standard);

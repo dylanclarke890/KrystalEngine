@@ -48,9 +48,9 @@ namespace krys::web::style::tests
     css::computed::GridTrackSize breadth {css::computed::GridTrackBreadth {2_css_fr}};
     CHECK(breadth.IsBreadth());
     CHECK(breadth.MaxTrackBreadth().IsFlex());
-    CHECK(Blending<css::computed::GridTrackSize> {}.Blend(
-            css::computed::GridTrackSize {css::computed::GridTrackBreadth {1_css_fr}},
-            css::computed::GridTrackSize {css::computed::GridTrackBreadth {3_css_fr}}, BlendingContext {0.5})
+    CHECK(css::Blend(css::computed::GridTrackSize {css::computed::GridTrackBreadth {1_css_fr}},
+                     css::computed::GridTrackSize {css::computed::GridTrackBreadth {3_css_fr}},
+                     BlendingContext {0.5})
           == breadth);
   }
 
@@ -103,8 +103,8 @@ namespace krys::web::style::tests
     {
       auto from = Convert<css::computed::GridTemplateList, PropertyId::GridTemplateColumns>(u8"[a] 10px");
       auto to = Convert<css::computed::GridTemplateList, PropertyId::GridTemplateColumns>(u8"[b] 30px");
-      CHECK(Blending<css::computed::GridTemplateList> {}.CanBlend(from, to));
-      auto blended = Blending<css::computed::GridTemplateList> {}.Blend(from, to, BlendingContext {0.75});
+      CHECK(css::CanBlend(from, to));
+      auto blended = css::Blend(from, to, BlendingContext {0.75});
       CHECK(std::get<LineNames>(blended.Tracks[0]) == LineNames {u8"b"});
       CHECK(std::get<css::computed::GridTrackSize>(blended.Tracks[1])
             == css::computed::GridTrackSize {
@@ -112,7 +112,7 @@ namespace krys::web::style::tests
 
       auto autoRepeat =
         Convert<css::computed::GridTemplateList, PropertyId::GridTemplateColumns>(u8"repeat(auto-fit, 10px)");
-      CHECK_FALSE(Blending<css::computed::GridTemplateList> {}.CanBlend(autoRepeat, autoRepeat));
+      CHECK_FALSE(css::CanBlend(autoRepeat, autoRepeat));
     }
   }
 

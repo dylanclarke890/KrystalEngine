@@ -33,43 +33,6 @@
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web::style
-{
-  bool Blending<css::computed::VerticalAlign>::CanBlend(const css::computed::VerticalAlign &a,
-                                                        const css::computed::VerticalAlign &b) noexcept
-  {
-    return a._value.index() == b._value.index();
-  }
-
-  bool Blending<css::computed::VerticalAlign>::RequiresInterpolationForAccumulativeIteration(
-    const css::computed::VerticalAlign &a, const css::computed::VerticalAlign &b) noexcept
-  {
-    if (a._value.index() != b._value.index())
-    {
-      return true;
-    }
-    if (!a.IsLength())
-    {
-      return false;
-    }
-    return style::RequiresInterpolationForAccumulativeIteration(*a.TryLength(), *b.TryLength());
-  }
-
-  css::computed::VerticalAlign
-    Blending<css::computed::VerticalAlign>::Blend(const css::computed::VerticalAlign &a,
-                                                  const css::computed::VerticalAlign &b,
-                                                  const BlendingContext &context) noexcept
-  {
-    if (!a.IsLength() || !b.IsLength())
-    {
-      return context.Progress < 0.5 ? a : b;
-    }
-
-    krys_debug_assert(CanBlend(a, b));
-    return style::Blend(*a.TryLength(), *b.TryLength(), context);
-  }
-}
-
 namespace krys::web::css
 {
   computed::VerticalAlign
@@ -89,5 +52,38 @@ namespace krys::web::css
                                 ConvertToComputed(specified::LengthPercentage<> {value}, state)};
                             }
                           });
+  }
+
+  bool Blending<computed::VerticalAlign>::CanBlend(const computed::VerticalAlign &a,
+                                                   const computed::VerticalAlign &b) noexcept
+  {
+    return a._value.index() == b._value.index();
+  }
+
+  bool Blending<computed::VerticalAlign>::RequiresInterpolationForAccumulativeIteration(
+    const computed::VerticalAlign &a, const computed::VerticalAlign &b) noexcept
+  {
+    if (a._value.index() != b._value.index())
+    {
+      return true;
+    }
+    if (!a.IsLength())
+    {
+      return false;
+    }
+    return css::RequiresInterpolationForAccumulativeIteration(*a.TryLength(), *b.TryLength());
+  }
+
+  computed::VerticalAlign Blending<computed::VerticalAlign>::Blend(const computed::VerticalAlign &a,
+                                                                   const computed::VerticalAlign &b,
+                                                                   const BlendingContext &context) noexcept
+  {
+    if (!a.IsLength() || !b.IsLength())
+    {
+      return context.Progress < 0.5 ? a : b;
+    }
+
+    krys_debug_assert(CanBlend(a, b));
+    return css::Blend(*a.TryLength(), *b.TryLength(), context);
   }
 }

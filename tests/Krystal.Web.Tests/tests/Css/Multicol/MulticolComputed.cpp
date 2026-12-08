@@ -22,9 +22,9 @@ namespace krys::web::style::tests
       CHECK(Convert<css::computed::ColumnCount, PropertyId::ColumnCount>(u8"auto").IsAuto());
       CHECK(Convert<css::computed::ColumnCount, PropertyId::ColumnCount>(u8"3")
             == css::computed::ColumnCount {css::computed::ColumnCount::Value {3}});
-      CHECK(Blending<css::computed::ColumnCount> {}.Blend(
-              css::computed::ColumnCount {css::computed::ColumnCount::Value {2}},
-              css::computed::ColumnCount {css::computed::ColumnCount::Value {4}}, BlendingContext {0.5})
+      CHECK(css::Blend(css::computed::ColumnCount {css::computed::ColumnCount::Value {2}},
+                       css::computed::ColumnCount {css::computed::ColumnCount::Value {4}},
+                       BlendingContext {0.5})
             == css::computed::ColumnCount {css::computed::ColumnCount::Value {3}});
     }
   }

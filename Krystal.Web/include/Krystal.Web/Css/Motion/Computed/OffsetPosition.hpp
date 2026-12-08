@@ -107,23 +107,20 @@ namespace krys::web::css
     KRYS_NODISCARD computed::OffsetPosition operator()(const specified::OffsetPosition &,
                                                        const style::BuilderState &) noexcept;
   };
-}
 
-namespace krys::web::style
-{
   template <>
-  struct Blending<css::computed::OffsetPosition>
+  struct Blending<computed::OffsetPosition>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::OffsetPosition &,
-                                        const css::computed::OffsetPosition &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::OffsetPosition &,
+                                        const computed::OffsetPosition &) noexcept;
 
     KRYS_NODISCARD bool
-      RequiresInterpolationForAccumulativeIteration(const css::computed::OffsetPosition &,
-                                                    const css::computed::OffsetPosition &) noexcept;
+      RequiresInterpolationForAccumulativeIteration(const computed::OffsetPosition &,
+                                                    const computed::OffsetPosition &) noexcept;
 
-    KRYS_NODISCARD css::computed::OffsetPosition Blend(const css::computed::OffsetPosition &,
-                                                       const css::computed::OffsetPosition &,
-                                                       const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::OffsetPosition Blend(const computed::OffsetPosition &,
+                                                  const computed::OffsetPosition &,
+                                                  const BlendingContext &) noexcept;
   };
 }
 

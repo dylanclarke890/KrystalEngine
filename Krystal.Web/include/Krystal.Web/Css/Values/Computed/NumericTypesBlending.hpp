@@ -32,13 +32,11 @@
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  using namespace css::literals;
-
   // MARK: Interpolation of base numeric types
   // https://drafts.csswg.org/css-values/#combining-values
-  template <css::computed::Numeric StyleType>
+  template <computed::Numeric StyleType>
   struct Blending<StyleType>
   {
     KRYS_NODISCARD StyleType Blend(const StyleType &from, const StyleType &to,
@@ -54,35 +52,17 @@ namespace krys::web::style
         return to;
       }
 
-      // FIXME: As interpolation may result in a value outside of the range allowed by the
-      // primitive, we clamp the value back down to the allowed range. The spec states that
-      // in some cases, an accumulated intermediate value should be allowed to be out of the
-      // allowed range until after interpolation has completed, but we currently don't have
-      // that concept.
-      // https://drafts.csswg.org/css-values/#combining-range
-
-      return StyleType {css::ClampToRange<StyleType::Range, typename StyleType::ResolvedValueType>(
-        krys::web::Blend(from.Value, to.Value, context))};
-    }
-  };
-
-  template <auto R, typename V>
-  struct Blending<css::computed::Length<R, V>>
-  {
-    using StyleType = css::computed::Length<R, V>;
-
-    KRYS_NODISCARD StyleType Blend(const StyleType &from, const StyleType &to,
-                                   const BlendingContext &context) noexcept
-    {
-      if (!context.Progress && context.IsReplace())
+      auto value = [](const StyleType &number)
       {
-        return from;
-      }
-
-      if (context.Progress == 1 && context.IsReplace())
-      {
-        return to;
-      }
+        if constexpr (StyleType::CSS::Category == Category::Length)
+        {
+          return number.UnresolvedValue();
+        }
+        else
+        {
+          return number.Value;
+        }
+      };
 
       // FIXME: As interpolation may result in a value outside of the range allowed by the
       // primitive, we clamp the value back down to the allowed range. The spec states that
@@ -91,17 +71,17 @@ namespace krys::web::style
       // that concept.
       // https://drafts.csswg.org/css-values/#combining-range
 
-      return StyleType {css::ClampToRange<StyleType::Range, typename StyleType::ResolvedValueType>(
-        krys::web::Blend(from.UnresolvedValue(), to.UnresolvedValue(), context))};
+      return StyleType {ClampToRange<StyleType::Range, typename StyleType::ResolvedValueType>(
+        krys::web::Blend(value(from), value(to), context))};
     }
   };
 
   // MARK: Interpolation of mixed numeric types
   // https://drafts.csswg.org/css-values/#combine-mixed
   template <auto R, typename V>
-  struct Blending<css::computed::LengthPercentage<R, V>>
+  struct Blending<computed::LengthPercentage<R, V>>
   {
-    using StyleType = css::computed::LengthPercentage<R, V>;
+    using StyleType = computed::LengthPercentage<R, V>;
     using Length = typename StyleType::Dimension;
     using Percentage = typename StyleType::Percentage;
     using Calc = typename StyleType::Calc;
@@ -130,7 +110,7 @@ namespace krys::web::style
       {
         if (context.CompositeOperation != CompositeOperation::Replace)
         {
-          return Calc {css::computed::calc::Add(CopyCalculation(from), CopyCalculation(to))};
+          return Calc {computed::calc::Add(style::CopyCalculation(from), style::CopyCalculation(to))};
         }
 
         bool fromIsZero = from.IsKnownZero();
@@ -148,10 +128,10 @@ namespace krys::web::style
         {
           if (krys::HoldsAlternative<Length>(to))
           {
-            return style::Blend(Length(0_css_px), get<Length>(to), context);
+            return css::Blend(Length(0_css_px), get<Length>(to), context);
           }
 
-          return style::Blend(Percentage(0_css_percentage), get<Percentage>(to), context);
+          return css::Blend(Percentage(0_css_percentage), get<Percentage>(to), context);
         }
 
         if (!krys::HoldsAlternative<Calc>(from) && !krys::HoldsAlternative<Percentage>(to)
@@ -159,14 +139,14 @@ namespace krys::web::style
         {
           if (krys::HoldsAlternative<Length>(from))
           {
-            return style::Blend(get<Length>(from), Length(0_css_px), context);
+            return css::Blend(get<Length>(from), Length(0_css_px), context);
           }
 
-          return style::Blend(get<Percentage>(from), Percentage(0_css_percentage), context);
+          return css::Blend(get<Percentage>(from), Percentage(0_css_percentage), context);
         }
 
-        return Calc {
-          css::computed::calc::BlendChildren(CopyCalculation(from), CopyCalculation(to), context.Progress)};
+        return Calc {computed::calc::BlendChildren(style::CopyCalculation(from), style::CopyCalculation(to),
+                                                   context.Progress)};
       }
 
       if (!context.Progress && context.IsReplace())
@@ -181,28 +161,28 @@ namespace krys::web::style
 
       if (krys::HoldsAlternative<Length>(to))
       {
-        return style::Blend(get<Length>(from), get<Length>(to), context);
+        return css::Blend(get<Length>(from), get<Length>(to), context);
       }
 
-      return style::Blend(get<Percentage>(from), get<Percentage>(to), context);
+      return css::Blend(get<Percentage>(from), get<Percentage>(to), context);
     }
   };
 
   // `NumberOrPercentageResolvedToNumber<nR, pR, V>` forwards to `Number<nR, V>`.
   template <auto nR, auto pR, typename V>
-  struct Blending<css::computed::NumberOrPercentageResolvedToNumber<nR, pR, V>>
+  struct Blending<computed::NumberOrPercentageResolvedToNumber<nR, pR, V>>
   {
-    using StyleType = css::computed::NumberOrPercentageResolvedToNumber<nR, pR, V>;
+    using StyleType = computed::NumberOrPercentageResolvedToNumber<nR, pR, V>;
 
     KRYS_NODISCARD bool CanBlend(const StyleType &a, const StyleType &b) noexcept
     {
-      return style::CanBlend(a.Value, b.Value);
+      return css::CanBlend(a.Value, b.Value);
     }
 
     KRYS_NODISCARD StyleType Blend(const StyleType &a, const StyleType &b,
                                    const BlendingContext &context) noexcept
     {
-      return style::Blend(a.Value, b.Value, context);
+      return css::Blend(a.Value, b.Value, context);
     }
   };
 }

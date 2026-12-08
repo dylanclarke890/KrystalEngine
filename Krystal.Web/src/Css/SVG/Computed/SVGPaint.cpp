@@ -28,6 +28,7 @@
 
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/SVG/Specified/SVGPaint.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::css::computed
@@ -39,54 +40,6 @@ namespace krys::web::css::computed
       return color->ContainsCurrentColor();
     }
     return false;
-  }
-}
-
-namespace krys::web::style
-{
-  bool Blending<css::computed::SVGPaint>::Equals(const css::computed::SVGPaint &a,
-                                                 const css::computed::SVGPaint &b, const RenderStyle &aStyle,
-                                                 const RenderStyle &bStyle) noexcept
-  {
-    if (!a.HasSameType(b))
-    {
-      return false;
-    }
-
-    // We only support animations between SVGPaints that are pure Color values.
-    // For everything else we must return true for this method, otherwise
-    // we will try to animate between values forever.
-
-    if (a.IsColor())
-    {
-      return EqualsForBlending(a.ColorDisregardingType(), b.ColorDisregardingType(), aStyle, bStyle);
-    }
-
-    return true;
-  }
-
-  bool Blending<css::computed::SVGPaint>::CanBlend(const css::computed::SVGPaint &a,
-                                                   const css::computed::SVGPaint &b) noexcept
-  {
-    if (!a.IsColor() || !b.IsColor())
-    {
-      return false;
-    }
-    return style::CanBlend(a.ColorDisregardingType(), b.ColorDisregardingType());
-  }
-
-  css::computed::SVGPaint Blending<css::computed::SVGPaint>::Blend(const css::computed::SVGPaint &a,
-                                                                   const css::computed::SVGPaint &b,
-                                                                   const RenderStyle &aStyle,
-                                                                   const RenderStyle &bStyle,
-                                                                   const BlendingContext &context) noexcept
-  {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-    return style::Blend(a.ColorDisregardingType(), b.ColorDisregardingType(), aStyle, bStyle, context);
   }
 }
 
@@ -121,5 +74,47 @@ namespace krys::web::css
           [&](const specified::Color &color) -> computed::SVGPaint
           { return computed::SVGPaint::UrlColor {url, toColor(color)}; });
       });
+  }
+
+  bool Blending<computed::SVGPaint>::Equals(const computed::SVGPaint &a, const computed::SVGPaint &b,
+                                            const style::interpolation::Context &context) noexcept
+  {
+    if (!a.HasSameType(b))
+    {
+      return false;
+    }
+
+    // We only support animations between SVGPaints that are pure Color values.
+    // For everything else we must return true for this method, otherwise
+    // we will try to animate between values forever.
+
+    if (a.IsColor())
+    {
+      return EqualsForBlending(a.ColorDisregardingType(), b.ColorDisregardingType(), context);
+    }
+
+    return true;
+  }
+
+  bool Blending<computed::SVGPaint>::CanBlend(const computed::SVGPaint &a,
+                                              const computed::SVGPaint &b) noexcept
+  {
+    if (!a.IsColor() || !b.IsColor())
+    {
+      return false;
+    }
+    return css::CanBlend(a.ColorDisregardingType(), b.ColorDisregardingType());
+  }
+
+  computed::SVGPaint
+    Blending<computed::SVGPaint>::Blend(const computed::SVGPaint &a, const computed::SVGPaint &b,
+                                        const style::interpolation::Context &context) noexcept
+  {
+    if (context.IsDiscrete)
+    {
+      krys_debug_assert(!context.Progress || context.Progress == 1);
+      return context.Progress ? b : a;
+    }
+    return css::Blend(a.ColorDisregardingType(), b.ColorDisregardingType(), context);
   }
 }

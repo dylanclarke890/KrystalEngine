@@ -108,14 +108,16 @@ namespace krys::web::style
   {
     return PathForCenterCoordinate(value, boundingBox, ResolvePosition(value, boundingBox.Size()));
   }
+}
 
-  bool Blending<css::computed::Ellipse>::CanBlend(const css::computed::Ellipse &a,
-                                                  const css::computed::Ellipse &b) noexcept
+namespace krys::web::css
+{
+  bool Blending<computed::Ellipse>::CanBlend(const computed::Ellipse &a, const computed::Ellipse &b) noexcept
   {
     auto canBlendRadius = [](const auto &radiusA, const auto &radiusB)
     {
-      return std::visit(krys::CreateVisitor([](const css::computed::Ellipse::Length &,
-                                               const css::computed::Ellipse::Length &) { return true; },
+      return std::visit(krys::CreateVisitor([](const computed::Ellipse::Length &,
+                                               const computed::Ellipse::Length &) { return true; },
                                             [](const auto &, const auto &)
                                             {
                                               // FIXME: Determine how to interpolate between keywords. See
@@ -126,31 +128,29 @@ namespace krys::web::style
     };
 
     return canBlendRadius(get<0>(a.Radii), get<0>(b.Radii))
-           && canBlendRadius(get<1>(a.Radii), get<1>(b.Radii)) && style::CanBlend(a.Position, b.Position);
+           && canBlendRadius(get<1>(a.Radii), get<1>(b.Radii)) && css::CanBlend(a.Position, b.Position);
   }
 
-  css::computed::Ellipse Blending<css::computed::Ellipse>::Blend(const css::computed::Ellipse &a,
-                                                                 const css::computed::Ellipse &b,
-                                                                 const BlendingContext &context) noexcept
+  computed::Ellipse Blending<computed::Ellipse>::Blend(const computed::Ellipse &a, const computed::Ellipse &b,
+                                                       const BlendingContext &context) noexcept
   {
     auto blendRadius = [](const auto &radiusA, const auto &radiusB,
-                          const BlendingContext &context) -> css::computed::Ellipse::RadialSize
+                          const BlendingContext &context) -> computed::Ellipse::RadialSize
     {
       return std::visit(
-        krys::CreateVisitor(
-          [&](const css::computed::Ellipse::Length &lengthA,
-              const css::computed::Ellipse::Length &lengthB) -> css::computed::Ellipse::RadialSize
-          { return krys::web::style::Blend(lengthA, lengthB, context); },
-          [&](const auto &a, const auto &) -> css::computed::Ellipse::RadialSize { return a; }),
+        krys::CreateVisitor([&](const computed::Ellipse::Length &lengthA,
+                                const computed::Ellipse::Length &lengthB) -> computed::Ellipse::RadialSize
+                            { return css::Blend(lengthA, lengthB, context); },
+                            [&](const auto &a, const auto &) -> computed::Ellipse::RadialSize { return a; }),
         radiusA, radiusB);
     };
 
     return {
       .Radii =
-        css::SpaceSeparatedPair<css::computed::Ellipse::RadialSize> {
+        SpaceSeparatedPair<computed::Ellipse::RadialSize> {
           blendRadius(get<0>(a.Radii), get<0>(b.Radii), context),
           blendRadius(get<1>(a.Radii), get<1>(b.Radii), context)},
-      .Position = krys::web::style::Blend(a.Position, b.Position, context),
+      .Position = css::Blend(a.Position, b.Position, context),
     };
   }
 }

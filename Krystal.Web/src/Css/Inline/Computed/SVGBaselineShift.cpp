@@ -32,43 +32,6 @@
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web::style
-{
-  bool Blending<css::computed::SVGBaselineShift>::CanBlend(const css::computed::SVGBaselineShift &a,
-                                                           const css::computed::SVGBaselineShift &b) noexcept
-  {
-    return a._value.index() == b._value.index();
-  }
-
-  bool Blending<css::computed::SVGBaselineShift>::RequiresInterpolationForAccumulativeIteration(
-    const css::computed::SVGBaselineShift &a, const css::computed::SVGBaselineShift &b) noexcept
-  {
-    if (a._value.index() != b._value.index())
-    {
-      return true;
-    }
-    if (!a.IsLength())
-    {
-      return false;
-    }
-    return style::RequiresInterpolationForAccumulativeIteration(*a.TryLength(), *b.TryLength());
-  }
-
-  css::computed::SVGBaselineShift
-    Blending<css::computed::SVGBaselineShift>::Blend(const css::computed::SVGBaselineShift &a,
-                                                     const css::computed::SVGBaselineShift &b,
-                                                     const BlendingContext &context) noexcept
-  {
-    if (!a.IsLength() || !b.IsLength())
-    {
-      return context.Progress < 0.5 ? a : b;
-    }
-
-    krys_debug_assert(CanBlend(a, b));
-    return style::Blend(*a.TryLength(), *b.TryLength(), context);
-  }
-}
-
 namespace krys::web::css
 {
   computed::SVGBaselineShift
@@ -88,5 +51,39 @@ namespace krys::web::css
                                 ConvertToComputed(specified::LengthPercentage<> {value}, state)};
                             }
                           });
+  }
+
+  bool Blending<computed::SVGBaselineShift>::CanBlend(const computed::SVGBaselineShift &a,
+                                                      const computed::SVGBaselineShift &b) noexcept
+  {
+    return a._value.index() == b._value.index();
+  }
+
+  bool Blending<computed::SVGBaselineShift>::RequiresInterpolationForAccumulativeIteration(
+    const computed::SVGBaselineShift &a, const computed::SVGBaselineShift &b) noexcept
+  {
+    if (a._value.index() != b._value.index())
+    {
+      return true;
+    }
+    if (!a.IsLength())
+    {
+      return false;
+    }
+    return css::RequiresInterpolationForAccumulativeIteration(*a.TryLength(), *b.TryLength());
+  }
+
+  computed::SVGBaselineShift
+    Blending<computed::SVGBaselineShift>::Blend(const computed::SVGBaselineShift &a,
+                                                const computed::SVGBaselineShift &b,
+                                                const BlendingContext &context) noexcept
+  {
+    if (!a.IsLength() || !b.IsLength())
+    {
+      return context.Progress < 0.5 ? a : b;
+    }
+
+    krys_debug_assert(CanBlend(a, b));
+    return css::Blend(*a.TryLength(), *b.TryLength(), context);
   }
 }

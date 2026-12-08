@@ -46,61 +46,6 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
-{
-  bool Blending<css::computed::ShapeOutside>::CanBlend(const css::computed::ShapeOutside &a,
-                                                       const css::computed::ShapeOutside &b) noexcept
-  {
-    RefPtr aValue = a._value;
-    RefPtr bValue = b._value;
-
-    if (!aValue || !bValue)
-    {
-      return false;
-    }
-
-    return std::visit(krys::CreateVisitor([](const css::computed::ShapeOutside::ShapeAndShapeBox &a,
-                                             const css::computed::ShapeOutside::ShapeAndShapeBox &b)
-                                          { return style::CanBlend(a.Shape, b.Shape) && a.Box == b.Box; },
-                                          [](const css::computed::ShapeOutside::Shape &a,
-                                             const css::computed::ShapeOutside::Shape &b)
-                                          { return style::CanBlend(a, b); },
-                                          [](const auto &, const auto &) { return false; }),
-                      aValue->Contents, bValue->Contents);
-  }
-
-  css::computed::ShapeOutside
-    Blending<css::computed::ShapeOutside>::Blend(const css::computed::ShapeOutside &a,
-                                                 const css::computed::ShapeOutside &b,
-                                                 const BlendingContext &context) noexcept
-  {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
-    krys_debug_assert(CanBlend(a, b));
-
-    RefPtr aValue = a._value;
-    RefPtr bValue = b._value;
-
-    return std::visit(
-      krys::CreateVisitor(
-        [&](const css::computed::ShapeOutside::ShapeAndShapeBox &a,
-            const css::computed::ShapeOutside::ShapeAndShapeBox &b) -> css::computed::ShapeOutside
-        {
-          return css::computed::ShapeOutside::ShapeAndShapeBox {
-            .Shape = style::Blend(a.Shape, b.Shape, context), .Box = a.Box};
-        },
-        [&](const css::computed::ShapeOutside::Shape &a,
-            const css::computed::ShapeOutside::Shape &b) -> css::computed::ShapeOutside
-        { return style::Blend(a, b, context); },
-        [](const auto &, const auto &) -> css::computed::ShapeOutside { krys_unreachable(); }),
-      aValue->Contents, bValue->Contents);
-  }
-}
-
 namespace krys::web::css
 {
   computed::ShapeOutside
@@ -135,5 +80,54 @@ namespace krys::web::css
         return computed::ShapeOutside::Image {
           computed::ImageWrapper {Ref<StyleImage> {state.CreateStyleImage(image)}}};
       });
+  }
+
+  bool Blending<computed::ShapeOutside>::CanBlend(const computed::ShapeOutside &a,
+                                                  const computed::ShapeOutside &b) noexcept
+  {
+    RefPtr aValue = a._value;
+    RefPtr bValue = b._value;
+
+    if (!aValue || !bValue)
+    {
+      return false;
+    }
+
+    return std::visit(
+      krys::CreateVisitor([](const computed::ShapeOutside::ShapeAndShapeBox &a,
+                             const computed::ShapeOutside::ShapeAndShapeBox &b)
+                          { return css::CanBlend(a.Shape, b.Shape) && a.Box == b.Box; },
+                          [](const computed::ShapeOutside::Shape &a, const computed::ShapeOutside::Shape &b)
+                          { return css::CanBlend(a, b); }, [](const auto &, const auto &) { return false; }),
+      aValue->Contents, bValue->Contents);
+  }
+
+  computed::ShapeOutside Blending<computed::ShapeOutside>::Blend(const computed::ShapeOutside &a,
+                                                                 const computed::ShapeOutside &b,
+                                                                 const BlendingContext &context) noexcept
+  {
+    if (context.IsDiscrete)
+    {
+      krys_debug_assert(!context.Progress || context.Progress == 1);
+      return context.Progress ? b : a;
+    }
+
+    krys_debug_assert(CanBlend(a, b));
+
+    RefPtr aValue = a._value;
+    RefPtr bValue = b._value;
+
+    return std::visit(krys::CreateVisitor(
+                        [&](const computed::ShapeOutside::ShapeAndShapeBox &a,
+                            const computed::ShapeOutside::ShapeAndShapeBox &b) -> computed::ShapeOutside
+                        {
+                          return computed::ShapeOutside::ShapeAndShapeBox {
+                            .Shape = css::Blend(a.Shape, b.Shape, context), .Box = a.Box};
+                        },
+                        [&](const computed::ShapeOutside::Shape &a,
+                            const computed::ShapeOutside::Shape &b) -> computed::ShapeOutside
+                        { return css::Blend(a, b, context); },
+                        [](const auto &, const auto &) -> computed::ShapeOutside { krys_unreachable(); }),
+                      aValue->Contents, bValue->Contents);
   }
 }

@@ -36,50 +36,6 @@
 #include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web::style
-{
-  bool Blending<css::computed::BackgroundSize>::CanBlend(const css::computed::BackgroundSize &a,
-                                                         const css::computed::BackgroundSize &b) noexcept
-  {
-    if (!a.HasSameType(b))
-    {
-      return false;
-    }
-
-    if (!a.IsLengthSize())
-    {
-      return true;
-    }
-
-    return style::CanBlend(a.TryLengthSize()->Width(), b.TryLengthSize()->Width())
-           && style::CanBlend(a.TryLengthSize()->Height(), b.TryLengthSize()->Height());
-  }
-
-  css::computed::BackgroundSize
-    Blending<css::computed::BackgroundSize>::Blend(const css::computed::BackgroundSize &a,
-                                                   const css::computed::BackgroundSize &b,
-                                                   const BlendingContext &context) noexcept
-  {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
-    krys_debug_assert(a.HasSameType(b));
-
-    if (!a.IsLengthSize())
-    {
-      return context.Progress ? b : a;
-    }
-
-    return css::computed::BackgroundSize::LengthSize {
-      style::Blend(a.TryLengthSize()->Width(), b.TryLengthSize()->Width(), context),
-      style::Blend(a.TryLengthSize()->Height(), b.TryLengthSize()->Height(), context),
-    };
-  }
-}
-
 namespace krys::web::css
 {
   namespace
@@ -143,5 +99,45 @@ namespace krys::web::css
           Serialise(builder, lengthSize, style);
         }
       });
+  }
+
+  bool Blending<computed::BackgroundSize>::CanBlend(const computed::BackgroundSize &a,
+                                                    const computed::BackgroundSize &b) noexcept
+  {
+    if (!a.HasSameType(b))
+    {
+      return false;
+    }
+
+    if (!a.IsLengthSize())
+    {
+      return true;
+    }
+
+    return css::CanBlend(a.TryLengthSize()->Width(), b.TryLengthSize()->Width())
+           && css::CanBlend(a.TryLengthSize()->Height(), b.TryLengthSize()->Height());
+  }
+
+  computed::BackgroundSize Blending<computed::BackgroundSize>::Blend(const computed::BackgroundSize &a,
+                                                                     const computed::BackgroundSize &b,
+                                                                     const BlendingContext &context) noexcept
+  {
+    if (context.IsDiscrete)
+    {
+      krys_debug_assert(!context.Progress || context.Progress == 1);
+      return context.Progress ? b : a;
+    }
+
+    krys_debug_assert(a.HasSameType(b));
+
+    if (!a.IsLengthSize())
+    {
+      return context.Progress ? b : a;
+    }
+
+    return computed::BackgroundSize::LengthSize {
+      css::Blend(a.TryLengthSize()->Width(), b.TryLengthSize()->Width(), context),
+      css::Blend(a.TryLengthSize()->Height(), b.TryLengthSize()->Height(), context),
+    };
   }
 }

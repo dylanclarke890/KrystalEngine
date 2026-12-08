@@ -82,18 +82,15 @@ namespace krys::web::css
   {
     void operator()(StringBuilder &, const computed::FontVariationSettings &) noexcept;
   };
-}
 
-namespace krys::web::style
-{
   template <>
-  struct Blending<css::computed::FontVariationSettings>
+  struct Blending<computed::FontVariationSettings>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::FontVariationSettings &,
-                                        const css::computed::FontVariationSettings &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::FontVariationSettings &,
+                                        const computed::FontVariationSettings &) noexcept;
 
-    KRYS_NODISCARD css::computed::FontVariationSettings Blend(const css::computed::FontVariationSettings &,
-                                                              const css::computed::FontVariationSettings &,
-                                                              const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::FontVariationSettings Blend(const computed::FontVariationSettings &,
+                                                         const computed::FontVariationSettings &,
+                                                         const BlendingContext &) noexcept;
   };
 }

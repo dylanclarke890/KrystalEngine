@@ -110,18 +110,15 @@ namespace krys::web::css
     KRYS_NODISCARD computed::GridTemplateList operator()(const specified::GridTemplateList &,
                                                          const style::BuilderState &) noexcept;
   };
-}
 
-namespace krys::web::style
-{
   template <>
-  struct Blending<css::computed::GridTemplateList>
+  struct Blending<computed::GridTemplateList>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::GridTemplateList &,
-                                        const css::computed::GridTemplateList &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::GridTemplateList &,
+                                        const computed::GridTemplateList &) noexcept;
 
-    KRYS_NODISCARD css::computed::GridTemplateList Blend(const css::computed::GridTemplateList &,
-                                                         const css::computed::GridTemplateList &,
-                                                         const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::GridTemplateList Blend(const computed::GridTemplateList &,
+                                                    const computed::GridTemplateList &,
+                                                    const BlendingContext &) noexcept;
   };
 }

@@ -34,15 +34,12 @@ namespace krys::web::style::tests
     {
       auto from = Convert<css::computed::SVGStrokeDasharray, PropertyId::StrokeDasharray>(u8"0px, 10px");
       auto to = Convert<css::computed::SVGStrokeDasharray, PropertyId::StrokeDasharray>(u8"10px, 20px, 30px");
-      CHECK(Serialised(Blending<css::computed::SVGStrokeDasharray> {}.Blend(from, to, BlendingContext {0.5}))
-            == "5px, 15px, 15px, 10px, 10px, 20px");
+      CHECK(Serialised(css::Blend(from, to, BlendingContext {0.5})) == "5px, 15px, 15px, 10px, 10px, 20px");
 
       // A multiple of the other's length is used as is.
       auto four =
         Convert<css::computed::SVGStrokeDasharray, PropertyId::StrokeDasharray>(u8"10px, 20px, 30px, 40px");
-      CHECK(
-        Serialised(Blending<css::computed::SVGStrokeDasharray> {}.Blend(from, four, BlendingContext {0.5}))
-        == "5px, 15px, 15px, 25px");
+      CHECK(Serialised(css::Blend(from, four, BlendingContext {0.5})) == "5px, 15px, 15px, 25px");
     }
 
     CHECK(Serialised(Convert<css::computed::SVGStrokeDashoffset, PropertyId::StrokeDashoffset>(u8"5"))

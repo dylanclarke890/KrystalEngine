@@ -101,24 +101,6 @@ namespace krys::web::style
              ? WindRule::NonZero
              : WindRule::EvenOdd;
   }
-
-  bool Blending<css::computed::Path>::CanBlend(const css::computed::Path &a,
-                                               const css::computed::Path &b) noexcept
-  {
-    return ComputeWindRule(a) == ComputeWindRule(b)
-           && svg::CanBlendSVGPathByteStreams(a.Data.ByteStream, b.Data.ByteStream);
-  }
-
-  css::computed::Path Blending<css::computed::Path>::Blend(const css::computed::Path &a,
-                                                           const css::computed::Path &b,
-                                                           const BlendingContext &context) noexcept
-  {
-    SVGPathByteStream resultingPathBytes;
-    (void)svg::BuildAnimatedSVGPathByteStream(a.Data.ByteStream, b.Data.ByteStream, resultingPathBytes,
-                                              static_cast<float>(context.Progress));
-
-    return {.FillRule = a.FillRule, .Data = {krys::move(resultingPathBytes)}, .Zoom = a.Zoom};
-  }
 }
 
 namespace krys::web::css
@@ -152,5 +134,21 @@ namespace krys::web::css
       }
     }
     SerialisePath(builder, isEvenOdd, value.Data.ByteStream);
+  }
+
+  bool Blending<computed::Path>::CanBlend(const computed::Path &a, const computed::Path &b) noexcept
+  {
+    return style::ComputeWindRule(a) == style::ComputeWindRule(b)
+           && svg::CanBlendSVGPathByteStreams(a.Data.ByteStream, b.Data.ByteStream);
+  }
+
+  computed::Path Blending<computed::Path>::Blend(const computed::Path &a, const computed::Path &b,
+                                                 const BlendingContext &context) noexcept
+  {
+    SVGPathByteStream resultingPathBytes;
+    (void)svg::BuildAnimatedSVGPathByteStream(a.Data.ByteStream, b.Data.ByteStream, resultingPathBytes,
+                                              static_cast<float>(context.Progress));
+
+    return {.FillRule = a.FillRule, .Data = {krys::move(resultingPathBytes)}, .Zoom = a.Zoom};
   }
 }

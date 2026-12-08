@@ -118,36 +118,30 @@ namespace krys::web::css
   {
     void operator()(StringBuilder &, const computed::BoxShadowList &, const RenderStyle &) noexcept;
   };
-}
 
-namespace krys::web::style
-{
   template <>
-  struct Blending<css::computed::BoxShadow>
+  struct Blending<computed::BoxShadow>
   {
-    KRYS_NODISCARD static css::computed::BoxShadow Blend(const css::computed::BoxShadow &,
-                                                         const css::computed::BoxShadow &,
-                                                         const RenderStyle &, const RenderStyle &,
-                                                         const BlendingContext &) noexcept;
+    KRYS_NODISCARD static computed::BoxShadow Blend(const computed::BoxShadow &, const computed::BoxShadow &,
+                                                    const style::interpolation::Context &) noexcept;
   };
 
   template <>
-  struct Blending<css::computed::BoxShadows>
+  struct Blending<computed::BoxShadows>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::BoxShadows &, const css::computed::BoxShadows &,
-                                        CompositeOperation) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::BoxShadows &, const computed::BoxShadows &,
+                                        const BlendingContext &) noexcept;
 
     KRYS_NODISCARD static constexpr bool
-      RequiresInterpolationForAccumulativeIteration(const css::computed::BoxShadows &,
-                                                    const css::computed::BoxShadows &) noexcept
+      RequiresInterpolationForAccumulativeIteration(const computed::BoxShadows &,
+                                                    const computed::BoxShadows &) noexcept
     {
       return true;
     }
 
-    KRYS_NODISCARD static css::computed::BoxShadows Blend(const css::computed::BoxShadows &,
-                                                          const css::computed::BoxShadows &,
-                                                          const RenderStyle &, const RenderStyle &,
-                                                          const BlendingContext &) noexcept;
+    KRYS_NODISCARD static computed::BoxShadows Blend(const computed::BoxShadows &,
+                                                     const computed::BoxShadows &,
+                                                     const style::interpolation::Context &) noexcept;
   };
 }
 

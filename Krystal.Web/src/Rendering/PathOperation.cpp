@@ -97,14 +97,14 @@ namespace krys::web
   bool ShapePathOperation::CanBlend(const PathOperation &to) const noexcept
   {
     const auto *toOperation = DynamicDowncast<ShapePathOperation>(to);
-    return toOperation && style::CanBlend(_shape, toOperation->_shape);
+    return toOperation && css::CanBlend(_shape, toOperation->_shape);
   }
 
   RefPtr<PathOperation> ShapePathOperation::Blend(const PathOperation *to,
                                                   const BlendingContext &context) const noexcept
   {
     const auto &toShapePathOperation = Downcast<ShapePathOperation>(*to);
-    return ShapePathOperation::Create(style::Blend(_shape, toShapePathOperation._shape, context));
+    return ShapePathOperation::Create(css::Blend(_shape, toShapePathOperation._shape, context));
   }
 
   Maybe<Path> ShapePathOperation::GetPath(const TransformOperationData &data) const noexcept
@@ -161,7 +161,7 @@ namespace krys::web
   bool RayPathOperation::CanBlend(const PathOperation &to) const noexcept
   {
     const auto *toRayPathOperation = DynamicDowncast<RayPathOperation>(to);
-    return toRayPathOperation && style::CanBlend(_ray, toRayPathOperation->_ray)
+    return toRayPathOperation && css::CanBlend(_ray, toRayPathOperation->_ray)
            && _referenceBox == toRayPathOperation->ReferenceBox();
   }
 
@@ -169,7 +169,7 @@ namespace krys::web
                                                 const BlendingContext &context) const noexcept
   {
     const auto &toRayPathOperation = Downcast<RayPathOperation>(*to);
-    return RayPathOperation::Create(style::Blend(_ray, toRayPathOperation._ray, context), _referenceBox);
+    return RayPathOperation::Create(css::Blend(_ray, toRayPathOperation._ray, context), _referenceBox);
   }
 
   Maybe<Path> RayPathOperation::GetPath(const TransformOperationData &data) const noexcept

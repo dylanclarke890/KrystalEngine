@@ -30,37 +30,6 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
 
-namespace krys::web::style
-{
-  bool Blending<css::computed::OffsetPosition>::CanBlend(const css::computed::OffsetPosition &a,
-                                                         const css::computed::OffsetPosition &b) noexcept
-  {
-    return a.IsPosition() && b.IsPosition();
-  }
-
-  bool Blending<css::computed::OffsetPosition>::RequiresInterpolationForAccumulativeIteration(
-    const css::computed::OffsetPosition &a, const css::computed::OffsetPosition &b) noexcept
-  {
-    krys_debug_assert(CanBlend(a, b));
-    return style::RequiresInterpolationForAccumulativeIteration(*a.TryPosition(), *b.TryPosition());
-  }
-
-  css::computed::OffsetPosition
-    Blending<css::computed::OffsetPosition>::Blend(const css::computed::OffsetPosition &a,
-                                                   const css::computed::OffsetPosition &b,
-                                                   const BlendingContext &context) noexcept
-  {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1.0);
-      return context.Progress ? b : a;
-    }
-
-    krys_debug_assert(CanBlend(a, b));
-    return css::computed::OffsetPosition {style::Blend(*a.TryPosition(), *b.TryPosition(), context)};
-  }
-}
-
 namespace krys::web::css
 {
   computed::OffsetPosition
@@ -71,5 +40,32 @@ namespace krys::web::css
       value.Value, [&](const specified::Position &position) -> computed::OffsetPosition
       { return computed::OffsetPosition {ConvertToComputed<computed::Position>(position, state)}; },
       [](const auto &keyword) -> computed::OffsetPosition { return computed::OffsetPosition {keyword}; });
+  }
+
+  bool Blending<computed::OffsetPosition>::CanBlend(const computed::OffsetPosition &a,
+                                                    const computed::OffsetPosition &b) noexcept
+  {
+    return a.IsPosition() && b.IsPosition();
+  }
+
+  bool Blending<computed::OffsetPosition>::RequiresInterpolationForAccumulativeIteration(
+    const computed::OffsetPosition &a, const computed::OffsetPosition &b) noexcept
+  {
+    krys_debug_assert(CanBlend(a, b));
+    return css::RequiresInterpolationForAccumulativeIteration(*a.TryPosition(), *b.TryPosition());
+  }
+
+  computed::OffsetPosition Blending<computed::OffsetPosition>::Blend(const computed::OffsetPosition &a,
+                                                                     const computed::OffsetPosition &b,
+                                                                     const BlendingContext &context) noexcept
+  {
+    if (context.IsDiscrete)
+    {
+      krys_debug_assert(!context.Progress || context.Progress == 1.0);
+      return context.Progress ? b : a;
+    }
+
+    krys_debug_assert(CanBlend(a, b));
+    return computed::OffsetPosition {css::Blend(*a.TryPosition(), *b.TryPosition(), context)};
   }
 }

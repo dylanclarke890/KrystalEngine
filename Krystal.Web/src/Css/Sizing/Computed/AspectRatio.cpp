@@ -28,33 +28,8 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Sizing/Specified/AspectRatio.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-
-namespace krys::web::style
-{
-  bool Blending<css::computed::AspectRatio>::CanBlend(const css::computed::AspectRatio &a,
-                                                      const css::computed::AspectRatio &b) noexcept
-  {
-    return (a.IsRatio() && b.IsRatio()) || (a.IsAutoAndRatio() && b.IsAutoAndRatio());
-  }
-
-  css::computed::AspectRatio Blending<css::computed::AspectRatio>::Blend(
-    const css::computed::AspectRatio &a, const css::computed::AspectRatio &b, const RenderStyle &aStyle,
-    const RenderStyle &bStyle, const BlendingContext &context) noexcept
-  {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
-    krys_debug_assert(a._type == b._type);
-    auto blendedRatio =
-      web::Blend(std::log(aStyle.LogicalAspectRatio()), std::log(bStyle.LogicalAspectRatio()), context);
-    return css::computed::AspectRatio {
-      a._type, css::computed::Ratio {.Numerator = {std::exp(blendedRatio)}, .Denominator = {1}}};
-  }
-}
 
 namespace krys::web::css
 {
@@ -72,5 +47,28 @@ namespace krys::web::css
       return {keywords::Auto {}, ratio};
     }
     return ratio;
+  }
+
+  bool Blending<computed::AspectRatio>::CanBlend(const computed::AspectRatio &a,
+                                                 const computed::AspectRatio &b) noexcept
+  {
+    return (a.IsRatio() && b.IsRatio()) || (a.IsAutoAndRatio() && b.IsAutoAndRatio());
+  }
+
+  computed::AspectRatio
+    Blending<computed::AspectRatio>::Blend(const computed::AspectRatio &a, const computed::AspectRatio &b,
+                                           const style::interpolation::Context &context) noexcept
+  {
+    if (context.IsDiscrete)
+    {
+      krys_debug_assert(!context.Progress || context.Progress == 1);
+      return context.Progress ? b : a;
+    }
+
+    krys_debug_assert(a._type == b._type);
+    auto blendedRatio = web::Blend(std::log(context.FromStyle.LogicalAspectRatio()),
+                                   std::log(context.ToStyle.LogicalAspectRatio()), context);
+    return computed::AspectRatio {
+      a._type, computed::Ratio {.Numerator = {std::exp(blendedRatio)}, .Denominator = {1}}};
   }
 }

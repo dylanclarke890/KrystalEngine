@@ -32,37 +32,13 @@
 #include "Krystal.Web/Css/TextDecoration/Specified/TextDecorationThickness.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthWrapperBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthWrapperConversion.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
 
 namespace krys::web::style
 {
   constexpr static float textDecorationBaseFontSize = 16;
-
-  bool Blending<css::computed::TextDecorationThickness>::CanBlend(
-    const css::computed::TextDecorationThickness &a, const css::computed::TextDecorationThickness &b,
-    const RenderStyle &aStyle, const RenderStyle &bStyle) noexcept
-  {
-    if (a.IsAuto() || b.IsAuto())
-    {
-      return false;
-    }
-    return a.Resolve(aStyle) != b.Resolve(bStyle);
-  }
-
-  css::computed::TextDecorationThickness Blending<css::computed::TextDecorationThickness>::Blend(
-    const css::computed::TextDecorationThickness &a, const css::computed::TextDecorationThickness &b,
-    const RenderStyle &aStyle, const RenderStyle &bStyle, const BlendingContext &context) noexcept
-  {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1.0);
-      return context.Progress ? b : a;
-    }
-
-    return css::computed::TextDecorationThicknessLength {css::computed::TextDecorationThicknessLength::Fixed {
-      web::Blend(a.Resolve(aStyle), b.Resolve(bStyle), context)}};
-  }
 }
 
 namespace krys::web::css::computed
@@ -98,5 +74,31 @@ namespace krys::web::css
                                 ConvertToComputed(specified::LengthPercentage<AllUnzoomed> {value}, state)};
                             }
                           });
+  }
+
+  bool Blending<computed::TextDecorationThickness>::CanBlend(
+    const computed::TextDecorationThickness &a, const computed::TextDecorationThickness &b,
+    const style::interpolation::Context &context) noexcept
+  {
+    if (a.IsAuto() || b.IsAuto())
+    {
+      return false;
+    }
+    return a.Resolve(context.FromStyle) != b.Resolve(context.ToStyle);
+  }
+
+  computed::TextDecorationThickness
+    Blending<computed::TextDecorationThickness>::Blend(const computed::TextDecorationThickness &a,
+                                                       const computed::TextDecorationThickness &b,
+                                                       const style::interpolation::Context &context) noexcept
+  {
+    if (context.IsDiscrete)
+    {
+      krys_debug_assert(!context.Progress || context.Progress == 1.0);
+      return context.Progress ? b : a;
+    }
+
+    return computed::TextDecorationThicknessLength {computed::TextDecorationThicknessLength::Fixed {
+      web::Blend(a.Resolve(context.FromStyle), b.Resolve(context.ToStyle), context)}};
   }
 }

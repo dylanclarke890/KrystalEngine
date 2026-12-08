@@ -34,42 +34,6 @@
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include <ranges>
 
-namespace krys::web::style
-{
-  using namespace css::literals;
-
-  css::computed::SVGStrokeDasharray
-    Blending<css::computed::SVGStrokeDasharray>::Blend(const css::computed::SVGStrokeDasharray &a,
-                                                       const css::computed::SVGStrokeDasharray &b,
-                                                       const BlendingContext &context) noexcept
-  {
-    auto aLength = a.size();
-    auto bLength = b.size();
-    if (!aLength || !bLength)
-    {
-      return context.Progress < 0.5 ? a : b;
-    }
-
-    auto resultLength = aLength;
-    if (aLength != bLength)
-    {
-      if (!(std::max(aLength, bLength) % std::min(aLength, bLength)))
-      {
-        resultLength = std::max(aLength, bLength);
-      }
-      else
-      {
-        resultLength = aLength * bLength;
-      }
-    }
-
-    return css::computed::SVGStrokeDasharrayList(
-      std::from_range, std::views::iota(0uz, resultLength)
-                         | std::views::transform(
-                           [&](auto i) { return style::Blend(a[i % aLength], b[i % bLength], context); }));
-  }
-}
-
 namespace krys::web::css
 {
   KRYS_NODISCARD static computed::SVGStrokeDasharrayValue
@@ -100,5 +64,36 @@ namespace krys::web::css
     return computed::SVGStrokeDasharrayList {
       std::from_range,
       dashes->Value | std::views::transform([&](const auto &dash) { return ConvertDash(state, dash); })};
+  }
+
+  computed::SVGStrokeDasharray
+    Blending<computed::SVGStrokeDasharray>::Blend(const computed::SVGStrokeDasharray &a,
+                                                  const computed::SVGStrokeDasharray &b,
+                                                  const BlendingContext &context) noexcept
+  {
+    auto aLength = a.size();
+    auto bLength = b.size();
+    if (!aLength || !bLength)
+    {
+      return context.Progress < 0.5 ? a : b;
+    }
+
+    auto resultLength = aLength;
+    if (aLength != bLength)
+    {
+      if (!(std::max(aLength, bLength) % std::min(aLength, bLength)))
+      {
+        resultLength = std::max(aLength, bLength);
+      }
+      else
+      {
+        resultLength = aLength * bLength;
+      }
+    }
+
+    return computed::SVGStrokeDasharrayList(
+      std::from_range,
+      std::views::iota(0uz, resultLength)
+        | std::views::transform([&](auto i) { return css::Blend(a[i % aLength], b[i % bLength], context); }));
   }
 }

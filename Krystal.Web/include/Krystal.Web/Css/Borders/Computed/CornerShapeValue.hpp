@@ -118,16 +118,13 @@ namespace krys::web::css
     KRYS_NODISCARD computed::CornerShapeValue operator()(const specified::CornerShapeValue &,
                                                          const style::BuilderState &) noexcept;
   };
-}
 
-namespace krys::web::style
-{
   template <>
-  struct Blending<css::computed::CornerShapeValue>
+  struct Blending<computed::CornerShapeValue>
   {
-    KRYS_NODISCARD static css::computed::CornerShapeValue Blend(const css::computed::CornerShapeValue &,
-                                                                const css::computed::CornerShapeValue &,
-                                                                const BlendingContext &) noexcept;
+    KRYS_NODISCARD static computed::CornerShapeValue Blend(const computed::CornerShapeValue &,
+                                                           const computed::CornerShapeValue &,
+                                                           const BlendingContext &) noexcept;
   };
 }
 

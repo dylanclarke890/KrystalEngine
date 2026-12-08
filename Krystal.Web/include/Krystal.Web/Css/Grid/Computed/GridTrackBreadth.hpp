@@ -189,14 +189,14 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct Blending<css::computed::GridTrackBreadth>
+  struct Blending<computed::GridTrackBreadth>
   {
-    KRYS_NODISCARD static css::computed::GridTrackBreadth Blend(const css::computed::GridTrackBreadth &,
-                                                                const css::computed::GridTrackBreadth &,
-                                                                const BlendingContext &) noexcept;
+    KRYS_NODISCARD static computed::GridTrackBreadth Blend(const computed::GridTrackBreadth &,
+                                                           const computed::GridTrackBreadth &,
+                                                           const BlendingContext &) noexcept;
   };
 }
 

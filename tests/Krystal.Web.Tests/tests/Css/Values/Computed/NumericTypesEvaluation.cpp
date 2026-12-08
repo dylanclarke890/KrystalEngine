@@ -114,24 +114,24 @@ namespace krys::web::style::tests
   TEST_CASE("Style blending: numerics", "[Style][NumericTypesBlending]")
   {
     const BlendingContext quarter(0.25);
-    CHECK(Blend(css::computed::Number<> {0}, css::computed::Number<> {4}, quarter)
+    CHECK(css::Blend(css::computed::Number<> {0}, css::computed::Number<> {4}, quarter)
           == css::computed::Number<> {1});
-    CHECK(Blend(css::computed::Number<css::NonNegative> {0}, css::computed::Number<css::NonNegative> {4},
-                BlendingContext(-1.0))
+    CHECK(css::Blend(css::computed::Number<css::NonNegative> {0}, css::computed::Number<css::NonNegative> {4},
+                     BlendingContext(-1.0))
           == css::computed::Number<css::NonNegative> {0});
-    CHECK(Blend(css::computed::Length<> {0.0f}, css::computed::Length<> {8.0f}, quarter)
+    CHECK(css::Blend(css::computed::Length<> {0.0f}, css::computed::Length<> {8.0f}, quarter)
           == css::computed::Length<> {2.0f});
-    CHECK(Blend(css::computed::Integer<> {0}, css::computed::Integer<> {4}, BlendingContext(0.5))
+    CHECK(css::Blend(css::computed::Integer<> {0}, css::computed::Integer<> {4}, BlendingContext(0.5))
           == css::computed::Integer<> {2});
-    CHECK(Blend(css::computed::Number<> {1}, css::computed::Number<> {4}, BlendingContext(0))
+    CHECK(css::Blend(css::computed::Number<> {1}, css::computed::Number<> {4}, BlendingContext(0))
           == css::computed::Number<> {1});
-    CHECK(Blend(css::computed::Number<> {1}, css::computed::Number<> {4}, BlendingContext(1))
+    CHECK(css::Blend(css::computed::Number<> {1}, css::computed::Number<> {4}, BlendingContext(1))
           == css::computed::Number<> {4});
 
     const css::computed::NumberOrPercentageResolvedToNumber<> from {css::computed::Number<> {0}};
     const css::computed::NumberOrPercentageResolvedToNumber<> to {css::computed::Percentage<> {100}};
-    CHECK(Blend(from, to, BlendingContext(0.5)) == 0.5);
-    CHECK(CanBlend(from, to));
+    CHECK(css::Blend(from, to, BlendingContext(0.5)) == 0.5);
+    CHECK(css::CanBlend(from, to));
   }
 
   TEST_CASE("Style blending: length-percentage", "[Style][NumericTypesBlending]")
@@ -143,28 +143,41 @@ namespace krys::web::style::tests
     const css::computed::LengthPercentage<> percentage40 {PercentageFloat {40.0f}};
 
     // Same alternative.
-    CHECK(Blend(length0, length10, half)
+    CHECK(css::Blend(length0, length10, half)
           == css::computed::LengthPercentage<> {css::computed::Length<> {5.0f}});
-    CHECK(Blend(percentage0, percentage40, half)
+    CHECK(css::Blend(percentage0, percentage40, half)
           == css::computed::LengthPercentage<> {PercentageFloat {20.0f}});
-    CHECK_FALSE(RequiresInterpolationForAccumulativeIteration(length0, length10));
-    CHECK(RequiresInterpolationForAccumulativeIteration(length0, percentage40));
+    CHECK_FALSE(css::RequiresInterpolationForAccumulativeIteration(length0, length10));
+    CHECK(css::RequiresInterpolationForAccumulativeIteration(length0, percentage40));
 
     // Zero to zero of a different kind.
-    CHECK(Blend(percentage0, length0, half) == css::computed::LengthPercentage<> {0_css_px});
+    CHECK(css::Blend(percentage0, length0, half) == css::computed::LengthPercentage<> {0_css_px});
 
     // From a zero to the other kind blends just the other kind.
-    CHECK(Blend(length0, percentage40, half) == css::computed::LengthPercentage<> {PercentageFloat {20.0f}});
-    CHECK(Blend(percentage40, length0, half) == css::computed::LengthPercentage<> {PercentageFloat {20.0f}});
+    CHECK(css::Blend(length0, percentage40, half)
+          == css::computed::LengthPercentage<> {PercentageFloat {20.0f}});
+    CHECK(css::Blend(percentage40, length0, half)
+          == css::computed::LengthPercentage<> {PercentageFloat {20.0f}});
 
     // Mixed non-zero values become calc.
-    auto mixed = Blend(length10, percentage40, half);
+    auto mixed = css::Blend(length10, percentage40, half);
     REQUIRE(mixed.HoldsAlternative<css::computed::LengthPercentage<>::Calc>());
     CHECK(Evaluate<float>(mixed, 100.0f, ZoomNeeded {}) == 25.0f);
 
     // Accumulation adds instead.
-    auto added = Blend(length10, percentage40, BlendingContext(0.5, false, CompositeOperation::Add));
+    auto added = css::Blend(length10, percentage40, BlendingContext(0.5, false, CompositeOperation::Add));
     REQUIRE(added.HoldsAlternative<css::computed::LengthPercentage<>::Calc>());
     CHECK(Evaluate<float>(added, 100.0f, ZoomNeeded {}) == 50.0f);
+  }
+
+  TEST_CASE("Style evaluation through wrappers", "[Style][Types]")
+  {
+    CHECK(Evaluate<double>(
+            Variant<css::computed::Number<>, css::computed::Percentage<>> {css::computed::Number<> {2}})
+          == 2.0);
+    CHECK(Evaluate<double>(
+            Variant<css::computed::Number<>, css::computed::Percentage<>> {css::computed::Percentage<> {50}},
+            10.0)
+          == 5.0);
   }
 }

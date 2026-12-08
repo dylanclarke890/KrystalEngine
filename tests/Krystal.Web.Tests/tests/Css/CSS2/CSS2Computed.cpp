@@ -20,7 +20,7 @@ namespace krys::web::style::tests
     CHECK(Convert<ZIndex, PropertyId::ZIndex>(u8"-3").TryValue() == ZIndex::Value {-3});
     CHECK(Serialised(ZIndex {css::keywords::Auto {}}) == "auto");
     CHECK(Serialised(ZIndex {7}) == "7");
-    CHECK_FALSE(CanBlend(ZIndex {css::keywords::Auto {}}, ZIndex {1}));
-    CHECK(Blending<ZIndex> {}.Blend(ZIndex {0}, ZIndex {10}, BlendingContext {0.5}) == ZIndex {5});
+    CHECK_FALSE(css::CanBlend(ZIndex {css::keywords::Auto {}}, ZIndex {1}));
+    CHECK(css::Blend(ZIndex {0}, ZIndex {10}, BlendingContext {0.5}) == ZIndex {5});
   }
 }

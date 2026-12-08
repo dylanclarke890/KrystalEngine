@@ -22,8 +22,7 @@ namespace krys::web::style::tests
 
     CHECK(Convert<Orphans, PropertyId::Orphans>(u8"3").TryInteger() == Orphans::Integer {3});
     CHECK(Convert<Widows, PropertyId::Widows>(u8"4").IsInteger());
-    CHECK(Blending<Orphans>::Blend(Orphans {Orphans::Integer {2}}, Orphans {Orphans::Integer {4}},
-                                   BlendingContext {0.5})
+    CHECK(css::Blend(Orphans {Orphans::Integer {2}}, Orphans {Orphans::Integer {4}}, BlendingContext {0.5})
           == Orphans {Orphans::Integer {3}});
   }
 

@@ -86,7 +86,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const SVGBaselineShift &) const noexcept = default;
 
   private:
-    friend struct style::Blending<SVGBaselineShift>;
+    friend struct css::Blending<SVGBaselineShift>;
 
     Variant<css::keywords::Sub, css::keywords::Super, SVGBaselineShiftLength> _value;
   };
@@ -100,23 +100,20 @@ namespace krys::web::css
     KRYS_NODISCARD computed::SVGBaselineShift operator()(const specified::BaselineShift &,
                                                          const style::BuilderState &) noexcept;
   };
-}
 
-namespace krys::web::style
-{
   template <>
-  struct Blending<css::computed::SVGBaselineShift>
+  struct Blending<computed::SVGBaselineShift>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::SVGBaselineShift &,
-                                        const css::computed::SVGBaselineShift &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::SVGBaselineShift &,
+                                        const computed::SVGBaselineShift &) noexcept;
 
     KRYS_NODISCARD static bool
-      RequiresInterpolationForAccumulativeIteration(const css::computed::SVGBaselineShift &,
-                                                    const css::computed::SVGBaselineShift &) noexcept;
+      RequiresInterpolationForAccumulativeIteration(const computed::SVGBaselineShift &,
+                                                    const computed::SVGBaselineShift &) noexcept;
 
-    KRYS_NODISCARD css::computed::SVGBaselineShift Blend(const css::computed::SVGBaselineShift &,
-                                                         const css::computed::SVGBaselineShift &,
-                                                         const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::SVGBaselineShift Blend(const computed::SVGBaselineShift &,
+                                                    const computed::SVGBaselineShift &,
+                                                    const BlendingContext &) noexcept;
   };
 }
 

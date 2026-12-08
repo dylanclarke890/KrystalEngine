@@ -50,15 +50,12 @@ namespace krys::web::css
   {
     void operator()(StringBuilder &, const computed::ImageWrapper &, const RenderStyle &) noexcept;
   };
-}
 
-namespace krys::web::style
-{
   template <>
-  struct Blending<css::computed::ImageWrapper>
+  struct Blending<computed::ImageWrapper>
   {
-    KRYS_NODISCARD static css::computed::ImageWrapper Blend(const css::computed::ImageWrapper &,
-                                                            const css::computed::ImageWrapper &,
-                                                            const BlendingContext &) noexcept;
+    KRYS_NODISCARD static computed::ImageWrapper Blend(const computed::ImageWrapper &,
+                                                       const computed::ImageWrapper &,
+                                                       const style::interpolation::Context &) noexcept;
   };
 }

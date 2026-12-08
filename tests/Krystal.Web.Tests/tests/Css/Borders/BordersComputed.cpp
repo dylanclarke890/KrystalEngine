@@ -10,6 +10,7 @@
 #include "Krystal.Web/Css/Values/Internals/KeywordConversion.hpp"
 #include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::style::tests
@@ -55,14 +56,13 @@ namespace krys::web::style::tests
     {
       auto from = Convert<css::computed::BoxShadows, PropertyId::BoxShadow>(u8"0 0 0 0 black");
       auto to = Convert<css::computed::BoxShadows, PropertyId::BoxShadow>(u8"10px 20px 4px 2px black");
-      CHECK(Blending<css::computed::BoxShadows> {}.CanBlend(from, to, CompositeOperation::Replace));
-      CHECK(Serialised(
-              Blending<css::computed::BoxShadows> {}.Blend(from, to, Style, Style, BlendingContext {0.5}))
+      CHECK(css::CanBlend(from, to, BlendingContext {}));
+      CHECK(Serialised(css::Blend(from, to, interpolation::Context {Style, Style, 0.5}))
             == "rgb(0, 0, 0) 5px 10px 2px 1px");
       // Inset and outset shadows don't blend.
-      CHECK_FALSE(Blending<css::computed::BoxShadows> {}.CanBlend(
-        from, Convert<css::computed::BoxShadows, PropertyId::BoxShadow>(u8"inset 0 0 black"),
-        CompositeOperation::Replace));
+      CHECK_FALSE(
+        css::CanBlend(from, Convert<css::computed::BoxShadows, PropertyId::BoxShadow>(u8"inset 0 0 black"),
+                      BlendingContext {}));
     }
   }
 
@@ -83,9 +83,9 @@ namespace krys::web::style::tests
           == css::computed::CornerShapeValue {css::keywords::Bevel {}});
 
     // Interpolation happens in a normalised space, so bevel (1) and round (2) meet between them.
-    auto blended = Blending<css::computed::CornerShapeValue> {}.Blend(
-      css::computed::CornerShapeValue {css::keywords::Bevel {}},
-      css::computed::CornerShapeValue {css::keywords::Round {}}, BlendingContext {0.5});
+    auto blended =
+      css::Blend(css::computed::CornerShapeValue {css::keywords::Bevel {}},
+                 css::computed::CornerShapeValue {css::keywords::Round {}}, BlendingContext {0.5});
     CHECK(blended.Superellipse->Value > 1);
     CHECK(blended.Superellipse->Value < 2);
   }
@@ -129,11 +129,10 @@ namespace krys::web::style::tests
     {
       auto from = Convert<css::computed::BorderImageOutset, PropertyId::BorderImageOutset>(u8"0px 2");
       auto to = Convert<css::computed::BorderImageOutset, PropertyId::BorderImageOutset>(u8"10px 4");
-      CHECK(Blending<css::computed::BorderImageOutset> {}.CanBlend(from, to));
-      CHECK(Serialised(Blending<css::computed::BorderImageOutset> {}.Blend(from, to, BlendingContext {0.5}))
-            == "5px 3");
+      CHECK(css::CanBlend(from, to));
+      CHECK(Serialised(css::Blend(from, to, BlendingContext {0.5})) == "5px 3");
       // Lengths and numbers don't blend.
-      CHECK_FALSE(Blending<css::computed::BorderImageOutset> {}.CanBlend(
+      CHECK_FALSE(css::CanBlend(
         from, Convert<css::computed::BorderImageOutset, PropertyId::BorderImageOutset>(u8"1 2")));
     }
   }

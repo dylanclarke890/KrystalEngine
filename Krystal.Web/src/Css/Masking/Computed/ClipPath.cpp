@@ -30,34 +30,6 @@
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 
-namespace krys::web::style
-{
-  bool Blending<css::computed::ClipPath>::CanBlend(const css::computed::ClipPath &a,
-                                                   const css::computed::ClipPath &b) noexcept
-  {
-    if (a.IsNone() || b.IsNone())
-    {
-      return false;
-    }
-
-    return a._operation->CanBlend(*b._operation);
-  }
-
-  css::computed::ClipPath Blending<css::computed::ClipPath>::Blend(const css::computed::ClipPath &a,
-                                                                   const css::computed::ClipPath &b,
-                                                                   const BlendingContext &context) noexcept
-  {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1.0);
-      return context.Progress ? b : a;
-    }
-
-    krys_debug_assert(CanBlend(a, b));
-    return css::computed::ClipPath {a._operation->Blend(b._operation.get(), context)};
-  }
-}
-
 namespace krys::web::css
 {
   computed::ClipPath ToComputed<computed::ClipPath>::operator()(const specified::ClipPath &clipPath,
@@ -82,5 +54,30 @@ namespace krys::web::css
         }
         return clipPathOf(BoxPathOperation::Create(box));
       });
+  }
+
+  bool Blending<computed::ClipPath>::CanBlend(const computed::ClipPath &a,
+                                              const computed::ClipPath &b) noexcept
+  {
+    if (a.IsNone() || b.IsNone())
+    {
+      return false;
+    }
+
+    return a._operation->CanBlend(*b._operation);
+  }
+
+  computed::ClipPath Blending<computed::ClipPath>::Blend(const computed::ClipPath &a,
+                                                         const computed::ClipPath &b,
+                                                         const BlendingContext &context) noexcept
+  {
+    if (context.IsDiscrete)
+    {
+      krys_debug_assert(!context.Progress || context.Progress == 1.0);
+      return context.Progress ? b : a;
+    }
+
+    krys_debug_assert(CanBlend(a, b));
+    return computed::ClipPath {a._operation->Blend(b._operation.get(), context)};
   }
 }

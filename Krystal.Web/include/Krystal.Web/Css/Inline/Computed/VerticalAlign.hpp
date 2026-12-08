@@ -156,7 +156,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const VerticalAlign &) const noexcept = default;
 
   private:
-    friend struct style::Blending<VerticalAlign>;
+    friend struct css::Blending<VerticalAlign>;
 
     Variant<css::keywords::Baseline, css::keywords::Sub, css::keywords::Super, css::keywords::Top,
             css::keywords::TextTop, css::keywords::Middle, css::keywords::Bottom, css::keywords::TextBottom,
@@ -173,23 +173,20 @@ namespace krys::web::css
     KRYS_NODISCARD computed::VerticalAlign operator()(const specified::VerticalAlign &,
                                                       const style::BuilderState &) noexcept;
   };
-}
 
-namespace krys::web::style
-{
   template <>
-  struct Blending<css::computed::VerticalAlign>
+  struct Blending<computed::VerticalAlign>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::VerticalAlign &,
-                                        const css::computed::VerticalAlign &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::VerticalAlign &,
+                                        const computed::VerticalAlign &) noexcept;
 
     KRYS_NODISCARD static bool
-      RequiresInterpolationForAccumulativeIteration(const css::computed::VerticalAlign &,
-                                                    const css::computed::VerticalAlign &) noexcept;
+      RequiresInterpolationForAccumulativeIteration(const computed::VerticalAlign &,
+                                                    const computed::VerticalAlign &) noexcept;
 
-    KRYS_NODISCARD css::computed::VerticalAlign Blend(const css::computed::VerticalAlign &,
-                                                      const css::computed::VerticalAlign &,
-                                                      const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::VerticalAlign Blend(const computed::VerticalAlign &,
+                                                 const computed::VerticalAlign &,
+                                                 const BlendingContext &) noexcept;
   };
 }
 

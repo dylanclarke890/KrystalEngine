@@ -56,13 +56,13 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct Blending<css::computed::Orphans>
+  struct Blending<computed::Orphans>
   {
-    KRYS_NODISCARD static css::computed::Orphans
-      Blend(const css::computed::Orphans &, const css::computed::Orphans &, const BlendingContext &) noexcept;
+    KRYS_NODISCARD static computed::Orphans Blend(const computed::Orphans &, const computed::Orphans &,
+                                                  const BlendingContext &) noexcept;
   };
 }
 

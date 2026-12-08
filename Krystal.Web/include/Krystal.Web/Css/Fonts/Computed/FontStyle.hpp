@@ -137,19 +137,14 @@ namespace krys::web::css
     KRYS_NODISCARD computed::FontStyle operator()(const specified::FontStyle &,
                                                   const style::BuilderState &) noexcept;
   };
-}
 
-namespace krys::web::style
-{
   template <>
-  struct Blending<css::computed::FontStyle>
+  struct Blending<computed::FontStyle>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::FontStyle &,
-                                        const css::computed::FontStyle &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::FontStyle &, const computed::FontStyle &) noexcept;
 
-    KRYS_NODISCARD static css::computed::FontStyle Blend(const css::computed::FontStyle &,
-                                                         const css::computed::FontStyle &,
-                                                         const BlendingContext &) noexcept;
+    KRYS_NODISCARD static computed::FontStyle Blend(const computed::FontStyle &, const computed::FontStyle &,
+                                                    const BlendingContext &) noexcept;
   };
 }
 

@@ -60,9 +60,22 @@ namespace krys::web::css::computed
   }
 }
 
+namespace krys::web::css
+{
+  template <>
+  struct Blending<computed::Circle>
+  {
+    KRYS_NODISCARD static bool CanBlend(const computed::Circle &, const computed::Circle &) noexcept;
+
+    KRYS_NODISCARD static computed::Circle Blend(const computed::Circle &, const computed::Circle &,
+                                                 const BlendingContext &) noexcept;
+  };
+}
+
 namespace krys::web::style
 {
   KRYS_NODISCARD PointF ResolvePosition(const css::computed::Circle &value, SizeF boxSize) noexcept;
+
   KRYS_NODISCARD float ResolveRadius(const css::computed::Circle &value, SizeF boxSize,
                                      PointF center) noexcept;
 
@@ -73,16 +86,6 @@ namespace krys::web::style
   struct PathComputation<css::computed::Circle>
   {
     KRYS_NODISCARD web::Path operator()(const css::computed::Circle &, const RectF &) noexcept;
-  };
-
-  template <>
-  struct Blending<css::computed::Circle>
-  {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::Circle &,
-                                        const css::computed::Circle &) noexcept;
-
-    KRYS_NODISCARD static css::computed::Circle
-      Blend(const css::computed::Circle &, const css::computed::Circle &, const BlendingContext &) noexcept;
   };
 }
 

@@ -30,30 +30,6 @@
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web::style
-{
-  bool Blending<css::computed::ZIndex>::CanBlend(const css::computed::ZIndex &a,
-                                                 const css::computed::ZIndex &b) noexcept
-  {
-    return !a.IsAuto() && !b.IsAuto();
-  }
-
-  css::computed::ZIndex Blending<css::computed::ZIndex>::Blend(const css::computed::ZIndex &a,
-                                                               const css::computed::ZIndex &b,
-                                                               const BlendingContext &context) noexcept
-  {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
-    krys_debug_assert(!a.IsAuto());
-    krys_debug_assert(!b.IsAuto());
-    return {krys::web::style::Blend(*a.TryValue(), *b.TryValue(), context)};
-  }
-}
-
 namespace krys::web::css
 {
   computed::ZIndex ToComputed<computed::ZIndex>::operator()(const specified::ZIndex &value,
@@ -63,5 +39,24 @@ namespace krys::web::css
       value, [](keywords::Auto keyword) -> computed::ZIndex { return keyword; },
       [&](const auto &integer) -> computed::ZIndex
       { return ConvertToComputed(specified::Integer<> {integer}, state); });
+  }
+
+  bool Blending<computed::ZIndex>::CanBlend(const computed::ZIndex &a, const computed::ZIndex &b) noexcept
+  {
+    return !a.IsAuto() && !b.IsAuto();
+  }
+
+  computed::ZIndex Blending<computed::ZIndex>::Blend(const computed::ZIndex &a, const computed::ZIndex &b,
+                                                     const BlendingContext &context) noexcept
+  {
+    if (context.IsDiscrete)
+    {
+      krys_debug_assert(!context.Progress || context.Progress == 1);
+      return context.Progress ? b : a;
+    }
+
+    krys_debug_assert(!a.IsAuto());
+    krys_debug_assert(!b.IsAuto());
+    return {css::Blend(*a.TryValue(), *b.TryValue(), context)};
   }
 }

@@ -68,15 +68,10 @@ namespace krys::web::style::interpolation
       }
 
       auto isDiscrete = !wrapper->CanInterpolate(from, to, compositeOperation);
-      Context context {property,
-                       progress,
-                       isDiscrete,
-                       compositeOperation,
-                       iterationCompositeOperation,
-                       currentIteration,
-                       from.Color(),
-                       to.Color(),
-                       client};
+      Context context {from, to,
+                       BlendingContext {progress, isDiscrete, compositeOperation, iterationCompositeOperation,
+                                        currentIteration},
+                       property, &client};
       if (!css::AnimationUsesNonNormalizedDiscreteInterpolation(property))
       {
         context.NormalizeProgress();
@@ -100,7 +95,7 @@ namespace krys::web::style::interpolation
       return std::visit(
         krys::CreateVisitor(
           [&]<css::computed::Numeric T>(const T &fromNumeric) -> Maybe<CustomProperty::Value>
-          { return CustomProperty::Value {style::Blend(fromNumeric, std::get<T>(to), context)}; },
+          { return CustomProperty::Value {css::Blend(fromNumeric, std::get<T>(to), context)}; },
           [&](const css::computed::Color &fromStyleColor) -> Maybe<CustomProperty::Value>
           {
             const auto &toStyleColor = std::get<css::computed::Color>(to);
@@ -115,7 +110,7 @@ namespace krys::web::style::interpolation
           [&](const css::computed::TransformFunction &fromTransform) -> Maybe<CustomProperty::Value>
           {
             return CustomProperty::Value {
-              style::Blend(fromTransform, std::get<css::computed::TransformFunction>(to), context)};
+              css::Blend(fromTransform, std::get<css::computed::TransformFunction>(to), context)};
           },
           [&](const auto &) -> Maybe<CustomProperty::Value> { return null; }),
         from);
@@ -175,7 +170,7 @@ namespace krys::web::style::interpolation
 
         auto fromTransformList = transformListFromSyntaxValueList(from);
         auto toTransformList = transformListFromSyntaxValueList(to);
-        auto interpolatedTransformList = style::Blend(fromTransformList, toTransformList, context);
+        auto interpolatedTransformList = css::Blend(fromTransformList, toTransformList, context);
 
         List<CustomProperty::Value> interpolatedSyntaxValues;
         interpolatedSyntaxValues.reserve(interpolatedTransformList.size());
@@ -257,8 +252,9 @@ namespace krys::web::style::interpolation
                                    double currentIteration, const Client &client) noexcept
     {
       Context context {
-        customProperty, progress,   false, compositeOperation, iterationCompositeOperation, currentIteration,
-        from.Color(),   to.Color(), client};
+        from, to,
+        BlendingContext {progress, false, compositeOperation, iterationCompositeOperation, currentIteration},
+        customProperty, &client};
 
       auto [fromValue, toValue] = CustomPropertyValuesForInterpolation(customProperty, from, to);
       if (!fromValue || !toValue)
@@ -280,7 +276,7 @@ namespace krys::web::style::interpolation
                           {
                             krys_debug_assert(std::holds_alternative<css::computed::LengthPercentage<>>(b));
                             return !isList
-                                   && style::RequiresInterpolationForAccumulativeIteration(
+                                   && css::RequiresInterpolationForAccumulativeIteration(
                                      aLengthPercentage, std::get<css::computed::LengthPercentage<>>(b));
                           },
                           [](const css::computed::TransformFunction &) { return true; },

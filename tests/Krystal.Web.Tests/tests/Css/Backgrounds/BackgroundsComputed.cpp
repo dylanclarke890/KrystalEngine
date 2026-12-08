@@ -31,10 +31,10 @@ namespace krys::web::style::tests
       CHECK(both.IsEmpty());
 
       // `auto` only blends with `auto`.
-      CHECK_FALSE(Blending<css::computed::BackgroundSize> {}.CanBlend(size, both));
-      CHECK(Blending<css::computed::BackgroundSize> {}.CanBlend(
+      CHECK_FALSE(css::CanBlend(size, both));
+      CHECK(css::CanBlend(
         ConvertFirstItem<css::computed::BackgroundSize, PropertyId::BackgroundSize>(u8"10px 20px"), both));
-      CHECK_FALSE(Blending<css::computed::BackgroundSize> {}.CanBlend(size, cover));
+      CHECK_FALSE(css::CanBlend(size, cover));
     }
 
     SECTION("background-repeat")

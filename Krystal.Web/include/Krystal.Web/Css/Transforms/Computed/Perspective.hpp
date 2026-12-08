@@ -57,17 +57,16 @@ namespace krys::web::css::computed
   static_assert(sizeof(Perspective) == sizeof(float));
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct Blending<css::computed::Perspective>
+  struct Blending<computed::Perspective>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::Perspective &,
-                                        const css::computed::Perspective &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::Perspective &,
+                                        const computed::Perspective &) noexcept;
 
-    KRYS_NODISCARD static css::computed::Perspective Blend(const css::computed::Perspective &,
-                                                           const css::computed::Perspective &,
-                                                           const BlendingContext &) noexcept;
+    KRYS_NODISCARD static computed::Perspective
+      Blend(const computed::Perspective &, const computed::Perspective &, const BlendingContext &) noexcept;
   };
 }
 

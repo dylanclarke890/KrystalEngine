@@ -12,6 +12,7 @@
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Css/Values/PropertyParserState.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
@@ -373,29 +374,31 @@ namespace krys::web::style::tests
 
     SECTION("equality")
     {
-      CHECK(EqualsForBlending(css::computed::Color {}, css::computed::Color {}, aStyle, bStyle));
-      CHECK(
-        EqualsForBlending(css::computed::Color {SRGBRed}, css::computed::Color {SRGBRed}, aStyle, bStyle));
-      CHECK_FALSE(
-        EqualsForBlending(css::computed::Color {SRGBRed}, css::computed::Color {SRGBBlue}, aStyle, bStyle));
-      CHECK(EqualsForBlending(css::computed::Color {}, css::computed::Color {SRGBRed}, aStyle, bStyle));
-      CHECK_FALSE(EqualsForBlending(css::computed::Color {SRGBRed}, css::computed::Color {}, aStyle, bStyle));
+      CHECK(css::EqualsForBlending(css::computed::Color {}, css::computed::Color {},
+                                   interpolation::Context {aStyle, bStyle}));
+      CHECK(css::EqualsForBlending(css::computed::Color {SRGBRed}, css::computed::Color {SRGBRed},
+                                   interpolation::Context {aStyle, bStyle}));
+      CHECK_FALSE(css::EqualsForBlending(css::computed::Color {SRGBRed}, css::computed::Color {SRGBBlue},
+                                         interpolation::Context {aStyle, bStyle}));
+      CHECK(css::EqualsForBlending(css::computed::Color {}, css::computed::Color {SRGBRed},
+                                   interpolation::Context {aStyle, bStyle}));
+      CHECK_FALSE(css::EqualsForBlending(css::computed::Color {SRGBRed}, css::computed::Color {},
+                                         interpolation::Context {aStyle, bStyle}));
     }
 
     SECTION("can blend unless both are currentcolor")
     {
-      CHECK_FALSE(CanBlend(css::computed::Color {}, css::computed::Color {}));
-      CHECK(CanBlend(css::computed::Color {}, css::computed::Color {SRGBRed}));
-      CHECK(CanBlend(css::computed::Color {SRGBRed}, css::computed::Color {SRGBBlue}));
-      CHECK(Blending<css::computed::Color> {}.RequiresInterpolationForAccumulativeIteration(
-        css::computed::Color {}, css::computed::Color {}));
+      CHECK_FALSE(css::CanBlend(css::computed::Color {}, css::computed::Color {}));
+      CHECK(css::CanBlend(css::computed::Color {}, css::computed::Color {SRGBRed}));
+      CHECK(css::CanBlend(css::computed::Color {SRGBRed}, css::computed::Color {SRGBBlue}));
+      CHECK(
+        css::RequiresInterpolationForAccumulativeIteration(css::computed::Color {}, css::computed::Color {}));
     }
 
     SECTION("blends the used colours")
     {
-      auto context = BlendingContext {0.5};
-      auto blended = Blending<css::computed::Color> {}.Blend(css::computed::Color {}, css::computed::Color {},
-                                                             aStyle, bStyle, context);
+      auto blended = css::Blend(css::computed::Color {}, css::computed::Color {},
+                                interpolation::Context {aStyle, bStyle, 0.5});
       REQUIRE(blended.IsResolvedColor());
       CHECK(Bytes(blended.GetResolvedColor()) == SRGBA<uint8> {128, 0, 128});
     }

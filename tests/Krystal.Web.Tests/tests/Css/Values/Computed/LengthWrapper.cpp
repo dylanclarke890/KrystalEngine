@@ -179,27 +179,27 @@ namespace krys::web::style::tests
     const TestSize fixed10 {10_css_px};
     const TestSize percent40 {40_css_percentage};
 
-    CHECK(CanBlend(fixed0, fixed10));
-    CHECK(CanBlend(fixed10, percent40));
-    CHECK_FALSE(CanBlend(autoSize, fixed10));
-    CHECK(RequiresInterpolationForAccumulativeIteration(fixed10, percent40));
-    CHECK_FALSE(RequiresInterpolationForAccumulativeIteration(fixed0, fixed10));
+    CHECK(css::CanBlend(fixed0, fixed10));
+    CHECK(css::CanBlend(fixed10, percent40));
+    CHECK_FALSE(css::CanBlend(autoSize, fixed10));
+    CHECK(css::RequiresInterpolationForAccumulativeIteration(fixed10, percent40));
+    CHECK_FALSE(css::RequiresInterpolationForAccumulativeIteration(fixed0, fixed10));
 
     // Keywords swap discretely.
-    CHECK(Blend(autoSize, fixed10, BlendingContext(0.25)) == autoSize);
-    CHECK(Blend(autoSize, fixed10, BlendingContext(0.75)) == fixed10);
+    CHECK(css::Blend(autoSize, fixed10, BlendingContext(0.25)) == autoSize);
+    CHECK(css::Blend(autoSize, fixed10, BlendingContext(0.75)) == fixed10);
 
-    CHECK(Blend(fixed0, fixed10, half) == TestSize {5_css_px});
-    CHECK(Blend(TestSize {0_css_percentage}, percent40, half) == TestSize {20_css_percentage});
+    CHECK(css::Blend(fixed0, fixed10, half) == TestSize {5_css_px});
+    CHECK(css::Blend(TestSize {0_css_percentage}, percent40, half) == TestSize {20_css_percentage});
 
     // From a zero length to a percentage blends just the percentage.
-    CHECK(Blend(fixed0, percent40, half) == TestSize {20_css_percentage});
+    CHECK(css::Blend(fixed0, percent40, half) == TestSize {20_css_percentage});
 
-    auto mixed = Blend(fixed10, percent40, half);
+    auto mixed = css::Blend(fixed10, percent40, half);
     REQUIRE(mixed.IsCalculated());
     CHECK(Evaluate<float>(mixed, 100.0f, ZoomNeeded {}) == 25.0f);
 
-    auto added = Blend(fixed10, percent40, BlendingContext(0.5, false, CompositeOperation::Add));
+    auto added = css::Blend(fixed10, percent40, BlendingContext(0.5, false, CompositeOperation::Add));
     REQUIRE(added.IsCalculated());
     CHECK(Evaluate<float>(added, 100.0f, ZoomNeeded {}) == 50.0f);
   }

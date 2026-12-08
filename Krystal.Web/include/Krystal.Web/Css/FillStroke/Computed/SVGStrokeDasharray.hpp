@@ -88,16 +88,13 @@ namespace krys::web::css
     KRYS_NODISCARD computed::SVGStrokeDasharray operator()(const specified::StrokeDasharray &,
                                                            const style::BuilderState &) noexcept;
   };
-}
 
-namespace krys::web::style
-{
   template <>
-  struct Blending<css::computed::SVGStrokeDasharray>
+  struct Blending<computed::SVGStrokeDasharray>
   {
-    KRYS_NODISCARD static css::computed::SVGStrokeDasharray Blend(const css::computed::SVGStrokeDasharray &,
-                                                                  const css::computed::SVGStrokeDasharray &,
-                                                                  const BlendingContext &) noexcept;
+    KRYS_NODISCARD static computed::SVGStrokeDasharray Blend(const computed::SVGStrokeDasharray &,
+                                                             const computed::SVGStrokeDasharray &,
+                                                             const BlendingContext &) noexcept;
   };
 }
 

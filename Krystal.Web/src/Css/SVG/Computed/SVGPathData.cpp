@@ -36,31 +36,6 @@
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web::style
-{
-  bool Blending<css::computed::SVGPathData>::CanBlend(const css::computed::SVGPathData &a,
-                                                      const css::computed::SVGPathData &b) noexcept
-  {
-    auto aPath = a.TryPath();
-    auto bPath = b.TryPath();
-    return aPath && bPath && style::CanBlend(*aPath, *bPath);
-  }
-
-  css::computed::SVGPathData
-    Blending<css::computed::SVGPathData>::Blend(const css::computed::SVGPathData &a,
-                                                const css::computed::SVGPathData &b,
-                                                const BlendingContext &context) noexcept
-  {
-    if (context.IsDiscrete)
-    {
-      return context.Progress < 0.5 ? a : b;
-    }
-
-    krys_debug_assert(style::CanBlend(a, b));
-    return style::Blend(*a.TryPath(), *b.TryPath(), context);
-  }
-}
-
 namespace krys::web::css
 {
   computed::SVGPathData
@@ -83,5 +58,26 @@ namespace krys::web::css
       return;
     }
     Serialise(builder, *value.TryPath(), style, computed::PathConversion::ForceAbsolute);
+  }
+
+  bool Blending<computed::SVGPathData>::CanBlend(const computed::SVGPathData &a,
+                                                 const computed::SVGPathData &b) noexcept
+  {
+    auto aPath = a.TryPath();
+    auto bPath = b.TryPath();
+    return aPath && bPath && css::CanBlend(*aPath, *bPath);
+  }
+
+  computed::SVGPathData Blending<computed::SVGPathData>::Blend(const computed::SVGPathData &a,
+                                                               const computed::SVGPathData &b,
+                                                               const BlendingContext &context) noexcept
+  {
+    if (context.IsDiscrete)
+    {
+      return context.Progress < 0.5 ? a : b;
+    }
+
+    krys_debug_assert(css::CanBlend(a, b));
+    return css::Blend(*a.TryPath(), *b.TryPath(), context);
   }
 }

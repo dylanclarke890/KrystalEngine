@@ -101,19 +101,14 @@ namespace krys::web::css
     KRYS_NODISCARD computed::TextIndent operator()(const specified::TextIndent &,
                                                    const style::BuilderState &) noexcept;
   };
-}
 
-namespace krys::web::style
-{
   template <>
-  struct Blending<css::computed::TextIndent>
+  struct Blending<computed::TextIndent>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::TextIndent &,
-                                        const css::computed::TextIndent &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::TextIndent &, const computed::TextIndent &) noexcept;
 
-    KRYS_NODISCARD static css::computed::TextIndent Blend(const css::computed::TextIndent &,
-                                                          const css::computed::TextIndent &,
-                                                          const BlendingContext &) noexcept;
+    KRYS_NODISCARD static computed::TextIndent
+      Blend(const computed::TextIndent &, const computed::TextIndent &, const BlendingContext &) noexcept;
   };
 }
 

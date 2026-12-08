@@ -56,21 +56,21 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct Blending<css::computed::BlockStepSize>
+  struct Blending<computed::BlockStepSize>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::BlockStepSize &,
-                                        const css::computed::BlockStepSize &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::BlockStepSize &,
+                                        const computed::BlockStepSize &) noexcept;
 
     KRYS_NODISCARD static bool
-      RequiresInterpolationForAccumulativeIteration(const css::computed::BlockStepSize &,
-                                                    const css::computed::BlockStepSize &) noexcept;
+      RequiresInterpolationForAccumulativeIteration(const computed::BlockStepSize &,
+                                                    const computed::BlockStepSize &) noexcept;
 
-    KRYS_NODISCARD static css::computed::BlockStepSize Blend(const css::computed::BlockStepSize &,
-                                                             const css::computed::BlockStepSize &,
-                                                             const BlendingContext &) noexcept;
+    KRYS_NODISCARD static computed::BlockStepSize Blend(const computed::BlockStepSize &,
+                                                        const computed::BlockStepSize &,
+                                                        const BlendingContext &) noexcept;
   };
 }
 

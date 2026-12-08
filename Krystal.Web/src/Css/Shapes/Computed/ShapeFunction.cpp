@@ -573,65 +573,6 @@ namespace krys::web::style
     return preferredValue;
   }
 
-  // MARK: - RelativeControlPoint (blending)
-  bool Blending<css::computed::RelativeControlPoint>::CanBlend(
-    const css::computed::RelativeControlPoint &a, const css::computed::RelativeControlPoint &b) noexcept
-  {
-    return style::CanBlend(a.Offset, b.Offset)
-           && a.Anchor.value_or(css::computed::RelativeControlPoint::DefaultAnchor)
-                == b.Anchor.value_or(css::computed::RelativeControlPoint::DefaultAnchor);
-  }
-
-  css::computed::RelativeControlPoint
-    Blending<css::computed::RelativeControlPoint>::Blend(const css::computed::RelativeControlPoint &a,
-                                                         const css::computed::RelativeControlPoint &b,
-                                                         const BlendingContext &context) noexcept
-  {
-    return {.Offset = krys::web::style::Blend(a.Offset, b.Offset, context),
-            .Anchor = a.Anchor.has_value() && b.Anchor.has_value() ? a.Anchor : null};
-  }
-
-  // MARK: - AbsoluteControlPoint (blending)
-  bool Blending<css::computed::AbsoluteControlPoint>::CanBlend(
-    const css::computed::AbsoluteControlPoint &a, const css::computed::AbsoluteControlPoint &b) noexcept
-  {
-    return style::CanBlend(a.Offset, b.Offset)
-           && a.Anchor.value_or(css::computed::AbsoluteControlPoint::DefaultAnchor)
-                == b.Anchor.value_or(css::computed::AbsoluteControlPoint::DefaultAnchor);
-  }
-
-  css::computed::AbsoluteControlPoint
-    Blending<css::computed::AbsoluteControlPoint>::Blend(const css::computed::AbsoluteControlPoint &a,
-                                                         const css::computed::AbsoluteControlPoint &b,
-                                                         const BlendingContext &context) noexcept
-  {
-    return {.Offset = krys::web::style::Blend(a.Offset, b.Offset, context),
-            .Anchor = a.Anchor.has_value() && b.Anchor.has_value() ? a.Anchor : null};
-  }
-
-  // MARK: - ArcCommand (blending)
-  bool Blending<css::computed::ArcCommand>::CanBlend(const css::computed::ArcCommand &a,
-                                                     const css::computed::ArcCommand &b) noexcept
-  {
-    return style::CanBlend(a.ToBy, b.ToBy);
-  }
-
-  css::computed::ArcCommand
-    Blending<css::computed::ArcCommand>::Blend(const css::computed::ArcCommand &a,
-                                               const css::computed::ArcCommand &b,
-                                               const BlendingContext &context) noexcept
-  {
-    return {
-      .ToBy = krys::web::style::Blend(a.ToBy, b.ToBy, context),
-      .Size = krys::web::style::Blend(a.Size, b.Size, context),
-      .ArcSweep = BlendWithPreferredValue(a.ArcSweep, b.ArcSweep,
-                                          css::computed::ArcSweep {css::keywords::Cw {}}, context),
-      .ArcSize = BlendWithPreferredValue(a.ArcSize, b.ArcSize,
-                                         css::computed::ArcSize {css::keywords::Large {}}, context),
-      .Rotation = krys::web::style::Blend(a.Rotation, b.Rotation, context),
-    };
-  }
-
   // MARK: - Shape (path conversion)
   web::Path PathComputation<css::computed::Shape>::operator()(const css::computed::Shape &value,
                                                               const RectF &boundingBox) noexcept
@@ -655,22 +596,6 @@ namespace krys::web::style
              : WindRule::EvenOdd;
   }
 
-  // MARK: - Shape (blending)
-  bool Blending<css::computed::Shape>::CanBlend(const css::computed::Shape &a,
-                                                const css::computed::Shape &b) noexcept
-  {
-    return ComputeWindRule(a) == ComputeWindRule(b) && style::CanBlend(a.Commands, b.Commands);
-  }
-
-  css::computed::Shape Blending<css::computed::Shape>::Blend(const css::computed::Shape &a,
-                                                             const css::computed::Shape &b,
-                                                             const BlendingContext &context) noexcept
-  {
-    return {.FillRule = a.FillRule,
-            .StartingPoint = krys::web::style::Blend(a.StartingPoint, b.StartingPoint, context),
-            .Commands = krys::web::style::Blend(a.Commands, b.Commands, context)};
-  }
-
   KRYS_NODISCARD bool CanBlendShapeWithPath(const css::computed::Shape &shape,
                                             const css::computed::Path &path) noexcept
   {
@@ -683,11 +608,11 @@ namespace krys::web::style
     // consumer to check validity, rather than fully constructing the
     // shape just for the canBlend check.
     //
-    // Alternatively, the style::CanBlend() and Blend() functions could be
+    // Alternatively, the css::CanBlend() and Blend() functions could be
     // merged, allowing for only a single traversal.
 
     auto shapeFromPath = MakeShapeFromPath(path);
-    return shapeFromPath && style::CanBlend(shape, *shapeFromPath);
+    return shapeFromPath && css::CanBlend(shape, *shapeFromPath);
   }
 
   KRYS_NODISCARD Maybe<css::computed::Shape> MakeShapeFromPath(const css::computed::Path &path) noexcept
@@ -709,5 +634,80 @@ namespace krys::web::style
       .StartingPoint = converter.InitialMove().value_or(css::computed::Position {
         css::computed::LengthPercentage<>::Dimension {0}, css::computed::LengthPercentage<>::Dimension {0}}),
       .Commands = {krys::move(shapeCommands)}};
+  }
+}
+
+namespace krys::web::css
+{
+  // MARK: - RelativeControlPoint (blending)
+  bool Blending<computed::RelativeControlPoint>::CanBlend(const computed::RelativeControlPoint &a,
+                                                          const computed::RelativeControlPoint &b) noexcept
+  {
+    return css::CanBlend(a.Offset, b.Offset)
+           && a.Anchor.value_or(computed::RelativeControlPoint::DefaultAnchor)
+                == b.Anchor.value_or(computed::RelativeControlPoint::DefaultAnchor);
+  }
+
+  computed::RelativeControlPoint
+    Blending<computed::RelativeControlPoint>::Blend(const computed::RelativeControlPoint &a,
+                                                    const computed::RelativeControlPoint &b,
+                                                    const BlendingContext &context) noexcept
+  {
+    return {.Offset = css::Blend(a.Offset, b.Offset, context),
+            .Anchor = a.Anchor.has_value() && b.Anchor.has_value() ? a.Anchor : null};
+  }
+
+  // MARK: - AbsoluteControlPoint (blending)
+  bool Blending<computed::AbsoluteControlPoint>::CanBlend(const computed::AbsoluteControlPoint &a,
+                                                          const computed::AbsoluteControlPoint &b) noexcept
+  {
+    return css::CanBlend(a.Offset, b.Offset)
+           && a.Anchor.value_or(computed::AbsoluteControlPoint::DefaultAnchor)
+                == b.Anchor.value_or(computed::AbsoluteControlPoint::DefaultAnchor);
+  }
+
+  computed::AbsoluteControlPoint
+    Blending<computed::AbsoluteControlPoint>::Blend(const computed::AbsoluteControlPoint &a,
+                                                    const computed::AbsoluteControlPoint &b,
+                                                    const BlendingContext &context) noexcept
+  {
+    return {.Offset = css::Blend(a.Offset, b.Offset, context),
+            .Anchor = a.Anchor.has_value() && b.Anchor.has_value() ? a.Anchor : null};
+  }
+
+  // MARK: - ArcCommand (blending)
+  bool Blending<computed::ArcCommand>::CanBlend(const computed::ArcCommand &a,
+                                                const computed::ArcCommand &b) noexcept
+  {
+    return css::CanBlend(a.ToBy, b.ToBy);
+  }
+
+  computed::ArcCommand Blending<computed::ArcCommand>::Blend(const computed::ArcCommand &a,
+                                                             const computed::ArcCommand &b,
+                                                             const BlendingContext &context) noexcept
+  {
+    return {
+      .ToBy = css::Blend(a.ToBy, b.ToBy, context),
+      .Size = css::Blend(a.Size, b.Size, context),
+      .ArcSweep =
+        style::BlendWithPreferredValue(a.ArcSweep, b.ArcSweep, computed::ArcSweep {keywords::Cw {}}, context),
+      .ArcSize =
+        style::BlendWithPreferredValue(a.ArcSize, b.ArcSize, computed::ArcSize {keywords::Large {}}, context),
+      .Rotation = css::Blend(a.Rotation, b.Rotation, context),
+    };
+  }
+
+  // MARK: - Shape (blending)
+  bool Blending<computed::Shape>::CanBlend(const computed::Shape &a, const computed::Shape &b) noexcept
+  {
+    return style::ComputeWindRule(a) == style::ComputeWindRule(b) && css::CanBlend(a.Commands, b.Commands);
+  }
+
+  computed::Shape Blending<computed::Shape>::Blend(const computed::Shape &a, const computed::Shape &b,
+                                                   const BlendingContext &context) noexcept
+  {
+    return {.FillRule = a.FillRule,
+            .StartingPoint = css::Blend(a.StartingPoint, b.StartingPoint, context),
+            .Commands = css::Blend(a.Commands, b.Commands, context)};
   }
 }

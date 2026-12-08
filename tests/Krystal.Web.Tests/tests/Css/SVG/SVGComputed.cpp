@@ -7,6 +7,7 @@
 #include "Krystal.Web/Css/Values/Internals/KeywordConversion.hpp"
 #include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::style::tests
@@ -50,15 +51,14 @@ namespace krys::web::style::tests
     SECTION("blending")
     {
       auto blue = ConvertPaint(*this, u8"blue");
-      CHECK(Blending<css::computed::SVGPaint> {}.CanBlend(red, blue));
-      CHECK(
-        Serialised(Blending<css::computed::SVGPaint> {}.Blend(red, blue, Style, Style, BlendingContext {0.5}))
-        == "rgb(128, 0, 128)");
-      CHECK_FALSE(Blending<css::computed::SVGPaint> {}.CanBlend(red, url));
+      CHECK(css::CanBlend(red, blue));
+      CHECK(Serialised(css::Blend(red, blue, interpolation::Context {Style, Style, 0.5}))
+            == "rgb(128, 0, 128)");
+      CHECK_FALSE(css::CanBlend(red, url));
       // Only colours compare for blending; everything else of the same type is equal.
-      CHECK(
-        Blending<css::computed::SVGPaint> {}.Equals(url, ConvertPaint(*this, u8"url(#other)"), Style, Style));
-      CHECK_FALSE(Blending<css::computed::SVGPaint> {}.Equals(red, url, Style, Style));
+      CHECK(css::EqualsForBlending(url, ConvertPaint(*this, u8"url(#other)"),
+                                   interpolation::Context {Style, Style}));
+      CHECK_FALSE(css::EqualsForBlending(red, url, interpolation::Context {Style, Style}));
     }
   }
 
@@ -81,10 +81,8 @@ namespace krys::web::style::tests
     CHECK(Serialised(from) == "path(\"M 0 0 L 10 10\")");
 
     auto to = Convert<css::computed::SVGPathData, PropertyId::D>(u8"path('M 10 10 L 30 50')");
-    CHECK(Blending<css::computed::SVGPathData> {}.CanBlend(from, to));
-    CHECK(Serialised(Blending<css::computed::SVGPathData> {}.Blend(from, to, BlendingContext {0.5}))
-          == "path(\"M 5 5 L 20 30\")");
-    CHECK_FALSE(Blending<css::computed::SVGPathData> {}.CanBlend(
-      from, Convert<css::computed::SVGPathData, PropertyId::D>(u8"none")));
+    CHECK(css::CanBlend(from, to));
+    CHECK(Serialised(css::Blend(from, to, BlendingContext {0.5})) == "path(\"M 5 5 L 20 30\")");
+    CHECK_FALSE(css::CanBlend(from, Convert<css::computed::SVGPathData, PropertyId::D>(u8"none")));
   }
 }

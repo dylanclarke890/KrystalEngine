@@ -117,16 +117,12 @@ namespace krys::web::css
     KRYS_NODISCARD computed::FontWidth operator()(const specified::FontWidth &,
                                                   const style::BuilderState &) noexcept;
   };
-}
 
-namespace krys::web::style
-{
   template <>
-  struct Blending<css::computed::FontWidth>
+  struct Blending<computed::FontWidth>
   {
-    KRYS_NODISCARD static css::computed::FontWidth Blend(const css::computed::FontWidth &,
-                                                         const css::computed::FontWidth &,
-                                                         const BlendingContext &) noexcept;
+    KRYS_NODISCARD static computed::FontWidth Blend(const computed::FontWidth &, const computed::FontWidth &,
+                                                    const BlendingContext &) noexcept;
   };
 }
 

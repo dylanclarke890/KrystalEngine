@@ -35,52 +35,9 @@
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include <ranges>
-
-namespace krys::web::style
-{
-  css::computed::TextShadow Blending<css::computed::TextShadow>::Blend(
-    const css::computed::TextShadow &a, const css::computed::TextShadow &b, const RenderStyle &aStyle,
-    const RenderStyle &bStyle, const BlendingContext &context) noexcept
-  {
-    return {
-      .Color = web::Blend(aStyle.ColorResolvingCurrentColor(a.Color),
-                          bStyle.ColorResolvingCurrentColor(b.Color), context),
-      .Location = krys::web::style::Blend(a.Location, b.Location, context),
-      .Blur = krys::web::style::Blend(a.Blur, b.Blur, context),
-    };
-  }
-
-  struct MatchingTextShadows
-  {
-    static const css::computed::TextShadow &ShadowForInterpolation(const css::computed::TextShadow &)
-    {
-      static NeverDestroyed<const css::computed::TextShadow> defaultShadowData {css::computed::TextShadow {
-        .Color = {Colour::transparentBlack},
-        .Location = {{0}, {0}},
-        .Blur = {0},
-      }};
-      return *defaultShadowData;
-    }
-  };
-
-  bool Blending<css::computed::TextShadows>::CanBlend(const css::computed::TextShadows &from,
-                                                      const css::computed::TextShadows &to,
-                                                      CompositeOperation compositeOperation) noexcept
-  {
-    return ShadowInterpolation<css::computed::TextShadows, MatchingTextShadows>::CanInterpolate(
-      from, to, compositeOperation);
-  }
-
-  css::computed::TextShadows Blending<css::computed::TextShadows>::Blend(
-    const css::computed::TextShadows &from, const css::computed::TextShadows &to,
-    const RenderStyle &fromStyle, const RenderStyle &toStyle, const BlendingContext &context) noexcept
-  {
-    return ShadowInterpolation<css::computed::TextShadows, MatchingTextShadows>::Interpolate(
-      from, to, fromStyle, toStyle, context);
-  }
-}
 
 namespace krys::web::css
 {
@@ -118,5 +75,45 @@ namespace krys::web::css
   {
     SerialiseOnRangeLike(builder, value | std::views::reverse,
                          SerialisationSeparatorString<computed::TextShadowList>, style);
+  }
+
+  computed::TextShadow
+    Blending<computed::TextShadow>::Blend(const computed::TextShadow &a, const computed::TextShadow &b,
+                                          const style::interpolation::Context &context) noexcept
+  {
+    return {
+      .Color = web::Blend(context.FromStyle.ColorResolvingCurrentColor(a.Color),
+                          context.ToStyle.ColorResolvingCurrentColor(b.Color), context),
+      .Location = css::Blend(a.Location, b.Location, context),
+      .Blur = css::Blend(a.Blur, b.Blur, context),
+    };
+  }
+
+  struct MatchingTextShadows
+  {
+    static const computed::TextShadow &ShadowForInterpolation(const computed::TextShadow &)
+    {
+      static NeverDestroyed<const computed::TextShadow> defaultShadowData {computed::TextShadow {
+        .Color = {Colour::transparentBlack},
+        .Location = {{0}, {0}},
+        .Blur = {0},
+      }};
+      return *defaultShadowData;
+    }
+  };
+
+  bool Blending<computed::TextShadows>::CanBlend(const computed::TextShadows &from,
+                                                 const computed::TextShadows &to,
+                                                 const BlendingContext &context) noexcept
+  {
+    return ShadowInterpolation<computed::TextShadows, MatchingTextShadows>::CanInterpolate(
+      from, to, context.CompositeOperation);
+  }
+
+  computed::TextShadows
+    Blending<computed::TextShadows>::Blend(const computed::TextShadows &from, const computed::TextShadows &to,
+                                           const style::interpolation::Context &context) noexcept
+  {
+    return ShadowInterpolation<computed::TextShadows, MatchingTextShadows>::Interpolate(from, to, context);
   }
 }

@@ -112,20 +112,17 @@ namespace krys::web::css
   {
     void operator()(StringBuilder &, const computed::FontSizeAdjust &, const RenderStyle &) noexcept;
   };
-}
 
-namespace krys::web::style
-{
   // NOTE: `FontSizeAdjust` is special-cased to allow resolution of `from-font`.
 
   template <>
-  struct Blending<css::computed::FontSizeAdjust>
+  struct Blending<computed::FontSizeAdjust>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::FontSizeAdjust &,
-                                        const css::computed::FontSizeAdjust &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::FontSizeAdjust &,
+                                        const computed::FontSizeAdjust &) noexcept;
 
-    KRYS_NODISCARD css::computed::FontSizeAdjust Blend(const css::computed::FontSizeAdjust &,
-                                                       const css::computed::FontSizeAdjust &,
-                                                       const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::FontSizeAdjust Blend(const computed::FontSizeAdjust &,
+                                                  const computed::FontSizeAdjust &,
+                                                  const BlendingContext &) noexcept;
   };
 }

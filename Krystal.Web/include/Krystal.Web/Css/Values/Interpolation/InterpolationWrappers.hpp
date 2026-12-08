@@ -130,27 +130,28 @@ namespace krys::web::style::interpolation
       {
         return true;
       }
-      return style::EqualsForBlending(this->Value(from), this->Value(to), from, to);
+      return css::EqualsForBlending(this->Value(from), this->Value(to), Context {from, to});
     }
 
     KRYS_NODISCARD bool CanInterpolate(const RenderStyle &from, const RenderStyle &to,
                                        CompositeOperation operation) const noexcept override
     {
-      return style::CanBlend(this->Value(from), this->Value(to), from, to, operation);
+      return css::CanBlend(this->Value(from), this->Value(to),
+                           Context {from, to, BlendingContext {0, false, operation}});
     }
 
     KRYS_NODISCARD bool
       RequiresInterpolationForAccumulativeIteration(const RenderStyle &from,
                                                     const RenderStyle &to) const noexcept override
     {
-      return style::RequiresInterpolationForAccumulativeIteration(this->Value(from), this->Value(to), from,
-                                                                  to);
+      return css::RequiresInterpolationForAccumulativeIteration(this->Value(from), this->Value(to),
+                                                                Context {from, to});
     }
 
     void Interpolate(RenderStyle &destination, const RenderStyle &from, const RenderStyle &to,
                      const Context &context) const noexcept override
     {
-      (destination.*_setter)(style::Blend(this->Value(from), this->Value(to), from, to, context));
+      (destination.*_setter)(css::Blend(this->Value(from), this->Value(to), context));
     }
 
   private:
@@ -495,18 +496,18 @@ namespace krys::web::style::interpolation
       {
         return true;
       }
-      return style::EqualsForBlending(Value(from), Value(to));
+      return css::EqualsForBlending(Value(from), Value(to));
     }
 
     KRYS_NODISCARD bool CanInterpolate(const TListValue &from, const TListValue &to) const noexcept final
     {
-      return style::CanBlend(Value(from), Value(to));
+      return css::CanBlend(Value(from), Value(to));
     }
 
     void Interpolate(TListValue &destination, const TListValue &from, const TListValue &to,
                      const Context &context) const noexcept final
     {
-      (destination.*_setter)(style::Blend(Value(from), Value(to), context));
+      (destination.*_setter)(css::Blend(Value(from), Value(to), context));
     }
 
   private:
@@ -636,7 +637,7 @@ namespace krys::web::style::interpolation
         const auto &toValue = toList[i];
 
         // First check if the owner values allow interpolation.
-        if (!style::CanBlend(fromValue, toValue))
+        if (!css::CanBlend(fromValue, toValue))
         {
           return false;
         }

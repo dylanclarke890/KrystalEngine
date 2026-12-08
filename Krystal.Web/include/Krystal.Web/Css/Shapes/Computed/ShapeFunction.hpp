@@ -469,6 +469,49 @@ namespace krys::web::css::computed
   // Makes a `Shape` representation of `Path`. Returns `null` if the path cannot be parsed.
 }
 
+namespace krys::web::css
+{
+  template <>
+  struct Blending<computed::RelativeControlPoint>
+  {
+    KRYS_NODISCARD static bool CanBlend(const computed::RelativeControlPoint &,
+                                        const computed::RelativeControlPoint &) noexcept;
+
+    KRYS_NODISCARD static computed::RelativeControlPoint Blend(const computed::RelativeControlPoint &,
+                                                               const computed::RelativeControlPoint &,
+                                                               const BlendingContext &) noexcept;
+  };
+
+  template <>
+  struct Blending<computed::AbsoluteControlPoint>
+  {
+    KRYS_NODISCARD static bool CanBlend(const computed::AbsoluteControlPoint &,
+                                        const computed::AbsoluteControlPoint &) noexcept;
+
+    KRYS_NODISCARD static computed::AbsoluteControlPoint Blend(const computed::AbsoluteControlPoint &,
+                                                               const computed::AbsoluteControlPoint &,
+                                                               const BlendingContext &) noexcept;
+  };
+
+  template <>
+  struct Blending<computed::ArcCommand>
+  {
+    KRYS_NODISCARD static bool CanBlend(const computed::ArcCommand &, const computed::ArcCommand &) noexcept;
+
+    KRYS_NODISCARD static computed::ArcCommand
+      Blend(const computed::ArcCommand &, const computed::ArcCommand &, const BlendingContext &) noexcept;
+  };
+
+  template <>
+  struct Blending<computed::Shape>
+  {
+    KRYS_NODISCARD static bool CanBlend(const computed::Shape &, const computed::Shape &) noexcept;
+
+    KRYS_NODISCARD static computed::Shape Blend(const computed::Shape &, const computed::Shape &,
+                                                const BlendingContext &) noexcept;
+  };
+}
+
 namespace krys::web::style
 {
   template <>
@@ -485,49 +528,8 @@ namespace krys::web::style
 
   KRYS_NODISCARD bool CanBlendShapeWithPath(const css::computed::Shape &,
                                             const css::computed::Path &) noexcept;
+
   KRYS_NODISCARD Maybe<css::computed::Shape> MakeShapeFromPath(const css::computed::Path &) noexcept;
-
-  template <>
-  struct Blending<css::computed::RelativeControlPoint>
-  {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::RelativeControlPoint &,
-                                        const css::computed::RelativeControlPoint &) noexcept;
-
-    KRYS_NODISCARD static css::computed::RelativeControlPoint
-      Blend(const css::computed::RelativeControlPoint &, const css::computed::RelativeControlPoint &,
-            const BlendingContext &) noexcept;
-  };
-
-  template <>
-  struct Blending<css::computed::AbsoluteControlPoint>
-  {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::AbsoluteControlPoint &,
-                                        const css::computed::AbsoluteControlPoint &) noexcept;
-
-    KRYS_NODISCARD static css::computed::AbsoluteControlPoint
-      Blend(const css::computed::AbsoluteControlPoint &, const css::computed::AbsoluteControlPoint &,
-            const BlendingContext &) noexcept;
-  };
-
-  template <>
-  struct Blending<css::computed::ArcCommand>
-  {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::ArcCommand &,
-                                        const css::computed::ArcCommand &) noexcept;
-
-    KRYS_NODISCARD static css::computed::ArcCommand Blend(const css::computed::ArcCommand &,
-                                                          const css::computed::ArcCommand &,
-                                                          const BlendingContext &) noexcept;
-  };
-
-  template <>
-  struct Blending<css::computed::Shape>
-  {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::Shape &, const css::computed::Shape &) noexcept;
-
-    KRYS_NODISCARD static css::computed::Shape
-      Blend(const css::computed::Shape &, const css::computed::Shape &, const BlendingContext &) noexcept;
-  };
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::ToPosition, 1)

@@ -110,11 +110,10 @@ namespace krys::web::style::tests
     {
       auto from = Convert<css::computed::OffsetPath, PropertyId::OffsetPath>(u8"ray(0deg)");
       auto to = Convert<css::computed::OffsetPath, PropertyId::OffsetPath>(u8"ray(90deg)");
-      CHECK(Blending<css::computed::OffsetPath> {}.CanBlend(from, to));
-      CHECK(Serialised(Blending<css::computed::OffsetPath> {}.Blend(from, to, BlendingContext {0.5}))
-            == "ray(45deg)");
-      CHECK_FALSE(Blending<css::computed::OffsetPath> {}.CanBlend(
-        from, Convert<css::computed::OffsetPath, PropertyId::OffsetPath>(u8"circle(10px)")));
+      CHECK(css::CanBlend(from, to));
+      CHECK(Serialised(css::Blend(from, to, BlendingContext {0.5})) == "ray(45deg)");
+      CHECK_FALSE(
+        css::CanBlend(from, Convert<css::computed::OffsetPath, PropertyId::OffsetPath>(u8"circle(10px)")));
     }
   }
 
@@ -199,11 +198,10 @@ namespace krys::web::style::tests
 
     auto from = Convert<css::computed::OffsetRotate, PropertyId::OffsetRotate>(u8"auto 0deg");
     auto to = Convert<css::computed::OffsetRotate, PropertyId::OffsetRotate>(u8"auto 90deg");
-    CHECK(Blending<css::computed::OffsetRotate> {}.CanBlend(from, to));
-    CHECK(Blending<css::computed::OffsetRotate> {}.Blend(from, to, BlendingContext {0.5}).GetAngle().Value
-          == Approx(45));
-    CHECK_FALSE(Blending<css::computed::OffsetRotate> {}.CanBlend(
-      from, Convert<css::computed::OffsetRotate, PropertyId::OffsetRotate>(u8"0deg")));
+    CHECK(css::CanBlend(from, to));
+    CHECK(css::Blend(from, to, BlendingContext {0.5}).GetAngle().Value == Approx(45));
+    CHECK_FALSE(
+      css::CanBlend(from, Convert<css::computed::OffsetRotate, PropertyId::OffsetRotate>(u8"0deg")));
 
     CHECK(Serialised(Convert<css::computed::OffsetDistance, PropertyId::OffsetDistance>(u8"50%")) == "50%");
   }

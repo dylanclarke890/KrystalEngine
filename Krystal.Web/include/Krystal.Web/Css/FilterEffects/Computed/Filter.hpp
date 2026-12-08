@@ -146,7 +146,7 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/filter-effects-1/#propdef-filter
   struct Filter : css::ListOrNone<FilterValueList>
   {
-    friend struct style::Blending<Filter>;
+    friend struct css::Blending<Filter>;
 
     using css::ListOrNone<FilterValueList>::ListOrNone;
 
@@ -201,6 +201,23 @@ namespace krys::web::css
   {
     void operator()(StringBuilder &, const computed::Filter &, const RenderStyle &) noexcept;
   };
+
+  template <>
+  struct Blending<computed::Filter>
+  {
+    KRYS_NODISCARD static bool CanBlend(const computed::Filter &, const computed::Filter &,
+                                        const BlendingContext &) noexcept;
+
+    KRYS_NODISCARD static constexpr bool
+      RequiresInterpolationForAccumulativeIteration(const computed::Filter &,
+                                                    const computed::Filter &) noexcept
+    {
+      return true;
+    }
+
+    KRYS_NODISCARD static computed::Filter Blend(const computed::Filter &, const computed::Filter &,
+                                                 const style::interpolation::Context &) noexcept;
+  };
 }
 
 namespace krys::web::style
@@ -209,23 +226,6 @@ namespace krys::web::style
   /// refers to an SVG filter, which only painting applies.
   KRYS_NODISCARD Maybe<List<krys::FilterFunction>> ToFilterFunctions(const css::computed::Filter &filter,
                                                                      const RenderStyle &style) noexcept;
-
-  template <>
-  struct Blending<css::computed::Filter>
-  {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::Filter &, const css::computed::Filter &,
-                                        CompositeOperation) noexcept;
-
-    KRYS_NODISCARD static constexpr bool
-      RequiresInterpolationForAccumulativeIteration(const css::computed::Filter &,
-                                                    const css::computed::Filter &) noexcept
-    {
-      return true;
-    }
-
-    KRYS_NODISCARD static css::computed::Filter
-      Blend(const css::computed::Filter &, const css::computed::Filter &, const BlendingContext &) noexcept;
-  };
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::Filter)

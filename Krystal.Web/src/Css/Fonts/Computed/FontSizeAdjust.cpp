@@ -53,27 +53,6 @@ namespace krys::web::css::computed
 namespace krys::web::style
 {
   constexpr auto DefaultMetric = css::computed::FontSizeAdjust::Metric::ExHeight;
-
-  bool Blending<css::computed::FontSizeAdjust>::CanBlend(const css::computed::FontSizeAdjust &a,
-                                                         const css::computed::FontSizeAdjust &b) noexcept
-  {
-    return a.GetMetric() == b.GetMetric() && a.MetricValue() && b.MetricValue();
-  }
-
-  css::computed::FontSizeAdjust
-    Blending<css::computed::FontSizeAdjust>::Blend(const css::computed::FontSizeAdjust &a,
-                                                   const css::computed::FontSizeAdjust &b,
-                                                   const BlendingContext &context) noexcept
-  {
-    if (context.IsDiscrete)
-    {
-      return !context.Progress ? a : b;
-    }
-
-    krys_debug_assert(CanBlend(a, b));
-    return {a.GetMetric(), style::Blend(css::computed::FontSizeAdjust::Number {*a.MetricValue()},
-                                        css::computed::FontSizeAdjust::Number {*b.MetricValue()}, context)};
-  }
 }
 
 namespace krys::web::css
@@ -161,5 +140,25 @@ namespace krys::web::css
     }
 
     Serialise(builder, SpaceSeparatedTuple {metric, computed::FontSizeAdjust::Number {*metricValue}}, style);
+  }
+
+  bool Blending<computed::FontSizeAdjust>::CanBlend(const computed::FontSizeAdjust &a,
+                                                    const computed::FontSizeAdjust &b) noexcept
+  {
+    return a.GetMetric() == b.GetMetric() && a.MetricValue() && b.MetricValue();
+  }
+
+  computed::FontSizeAdjust Blending<computed::FontSizeAdjust>::Blend(const computed::FontSizeAdjust &a,
+                                                                     const computed::FontSizeAdjust &b,
+                                                                     const BlendingContext &context) noexcept
+  {
+    if (context.IsDiscrete)
+    {
+      return !context.Progress ? a : b;
+    }
+
+    krys_debug_assert(CanBlend(a, b));
+    return {a.GetMetric(), css::Blend(computed::FontSizeAdjust::Number {*a.MetricValue()},
+                                      computed::FontSizeAdjust::Number {*b.MetricValue()}, context)};
   }
 }

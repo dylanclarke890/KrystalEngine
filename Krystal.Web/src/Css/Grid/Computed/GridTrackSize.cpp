@@ -33,42 +33,6 @@
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web::style
-{
-  using namespace css::literals;
-
-  css::computed::GridTrackSize
-    Blending<css::computed::GridTrackSize>::Blend(const css::computed::GridTrackSize &from,
-                                                  const css::computed::GridTrackSize &to,
-                                                  const BlendingContext &context) noexcept
-  {
-    if (from.GetType() != to.GetType())
-    {
-      return context.Progress < 0.5 ? from : to;
-    }
-
-    switch (from.GetType())
-    {
-      case css::computed::GridTrackSize::Type::Breadth:
-        return style::Blend(from.MinTrackBreadth(), to.MinTrackBreadth(), context);
-
-      case css::computed::GridTrackSize::Type::FitContent:
-        return css::computed::GridTrackSize::FitContent {
-          .Parameters = style::Blend(from.FitContentTrackLength(), to.FitContentTrackLength(), context),
-        };
-
-      case css::computed::GridTrackSize::Type::MinMax:
-        return css::computed::GridTrackSize::MinMax {
-          .Parameters = {
-            .Min = style::Blend(from.MinTrackBreadth(), to.MinTrackBreadth(), context),
-            .Max = style::Blend(from.MaxTrackBreadth(), to.MaxTrackBreadth(), context),
-          }};
-    }
-
-    krys_unreachable();
-  }
-}
-
 namespace krys::web::css
 {
   computed::GridTrackSize
@@ -100,5 +64,35 @@ namespace krys::web::css
         return GridTrackSize::FitContent {.Parameters = computed::GridTrackFitContentLength {
                                             ConvertToComputed(fitContent.Parameters, state)}};
       });
+  }
+
+  computed::GridTrackSize Blending<computed::GridTrackSize>::Blend(const computed::GridTrackSize &from,
+                                                                   const computed::GridTrackSize &to,
+                                                                   const BlendingContext &context) noexcept
+  {
+    if (from.GetType() != to.GetType())
+    {
+      return context.Progress < 0.5 ? from : to;
+    }
+
+    switch (from.GetType())
+    {
+      case computed::GridTrackSize::Type::Breadth:
+        return css::Blend(from.MinTrackBreadth(), to.MinTrackBreadth(), context);
+
+      case computed::GridTrackSize::Type::FitContent:
+        return computed::GridTrackSize::FitContent {
+          .Parameters = css::Blend(from.FitContentTrackLength(), to.FitContentTrackLength(), context),
+        };
+
+      case computed::GridTrackSize::Type::MinMax:
+        return computed::GridTrackSize::MinMax {
+          .Parameters = {
+            .Min = css::Blend(from.MinTrackBreadth(), to.MinTrackBreadth(), context),
+            .Max = css::Blend(from.MaxTrackBreadth(), to.MaxTrackBreadth(), context),
+          }};
+    }
+
+    krys_unreachable();
   }
 }

@@ -101,19 +101,15 @@ namespace krys::web::css
   {
     void operator()(StringBuilder &, const computed::SVGPathData &, const RenderStyle &) noexcept;
   };
-}
 
-namespace krys::web::style
-{
   template <>
-  struct Blending<css::computed::SVGPathData>
+  struct Blending<computed::SVGPathData>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::SVGPathData &,
-                                        const css::computed::SVGPathData &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::SVGPathData &,
+                                        const computed::SVGPathData &) noexcept;
 
-    KRYS_NODISCARD static css::computed::SVGPathData Blend(const css::computed::SVGPathData &,
-                                                           const css::computed::SVGPathData &,
-                                                           const BlendingContext &) noexcept;
+    KRYS_NODISCARD static computed::SVGPathData
+      Blend(const computed::SVGPathData &, const computed::SVGPathData &, const BlendingContext &) noexcept;
   };
 }
 

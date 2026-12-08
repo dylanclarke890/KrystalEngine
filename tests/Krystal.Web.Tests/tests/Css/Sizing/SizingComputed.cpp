@@ -12,6 +12,7 @@
 #include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Internals/KeywordConversion.hpp"
 #include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
@@ -86,13 +87,14 @@ namespace krys::web::style::tests
       CHECK(bStyle.LogicalAspectRatio() == 0.25);
       bStyle.SetWritingMode(StyleWritingMode::HorizontalTb);
 
-      CHECK(CanBlend(css::computed::AspectRatio {css::computed::Ratio {1, 1}},
-                     css::computed::AspectRatio {css::computed::Ratio {4, 1}}));
-      CHECK_FALSE(CanBlend(css::computed::AspectRatio {css::computed::Ratio {1, 1}},
-                           css::computed::AspectRatio {css::keywords::Auto {}, css::computed::Ratio {4, 1}}));
-      auto blended = Blending<css::computed::AspectRatio> {}.Blend(
-        css::computed::AspectRatio {css::computed::Ratio {1, 1}},
-        css::computed::AspectRatio {css::computed::Ratio {4, 1}}, aStyle, bStyle, BlendingContext {0.5});
+      CHECK(css::CanBlend(css::computed::AspectRatio {css::computed::Ratio {1, 1}},
+                          css::computed::AspectRatio {css::computed::Ratio {4, 1}}));
+      CHECK_FALSE(
+        css::CanBlend(css::computed::AspectRatio {css::computed::Ratio {1, 1}},
+                      css::computed::AspectRatio {css::keywords::Auto {}, css::computed::Ratio {4, 1}}));
+      auto blended = css::Blend(css::computed::AspectRatio {css::computed::Ratio {1, 1}},
+                                css::computed::AspectRatio {css::computed::Ratio {4, 1}},
+                                interpolation::Context {aStyle, bStyle, 0.5});
       CHECK(blended.Width() == 2);
       CHECK(blended.Height() == 1);
     }
@@ -122,8 +124,7 @@ namespace krys::web::style::tests
                                                   css::computed::ContainIntrinsicSize::Length {10}});
     CHECK_FALSE(IsInvalid());
 
-    auto blended = Blending<css::computed::ContainIntrinsicSize> {}.Blend(
-      length, css::computed::ContainIntrinsicSize {30_css_px}, BlendingContext {0.5});
+    auto blended = css::Blend(length, css::computed::ContainIntrinsicSize {30_css_px}, BlendingContext {0.5});
     CHECK(blended.TryLength() == css::computed::ContainIntrinsicSize::Length {20});
   }
 

@@ -32,12 +32,12 @@
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::GridTrackBreadth
-    Blending<css::computed::GridTrackBreadth>::Blend(const css::computed::GridTrackBreadth &from,
-                                                     const css::computed::GridTrackBreadth &to,
-                                                     const BlendingContext &context) noexcept
+  computed::GridTrackBreadth
+    Blending<computed::GridTrackBreadth>::Blend(const computed::GridTrackBreadth &from,
+                                                const computed::GridTrackBreadth &to,
+                                                const BlendingContext &context) noexcept
   {
     if (from.IsFlex() != to.IsFlex())
     {
@@ -46,8 +46,8 @@ namespace krys::web::style
 
     if (from.IsFlex())
     {
-      return style::Blend(from.GetFlex(), to.GetFlex(), context);
+      return css::Blend(from.GetFlex(), to.GetFlex(), context);
     }
-    return style::Blend(from.Length(), to.Length(), context);
+    return css::Blend(from.Length(), to.Length(), context);
   }
 }

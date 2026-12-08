@@ -44,17 +44,16 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct Blending<css::computed::ColumnCount>
+  struct Blending<computed::ColumnCount>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::ColumnCount &,
-                                        const css::computed::ColumnCount &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::ColumnCount &,
+                                        const computed::ColumnCount &) noexcept;
 
-    KRYS_NODISCARD static css::computed::ColumnCount Blend(const css::computed::ColumnCount &,
-                                                           const css::computed::ColumnCount &,
-                                                           const BlendingContext &) noexcept;
+    KRYS_NODISCARD static computed::ColumnCount
+      Blend(const computed::ColumnCount &, const computed::ColumnCount &, const BlendingContext &) noexcept;
   };
 }
 

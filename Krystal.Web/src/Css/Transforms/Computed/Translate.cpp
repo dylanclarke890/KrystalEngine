@@ -57,44 +57,6 @@ namespace krys::web::style
 {
   using namespace css::literals;
 
-  css::computed::Translate Blending<css::computed::Translate>::Blend(const css::computed::Translate &from,
-                                                                     const css::computed::Translate &to,
-                                                                     const BlendingContext &context) noexcept
-  {
-    if (!from._value && !to._value)
-    {
-      return css::keywords::None {};
-    }
-
-    // A missing translate is the identity, of the other's type.
-    const auto identity = [](const css::computed::TransformFunction &other)
-    {
-      return css::computed::TransformFunction(css::computed::TranslateFunction {0_css_px, 0_css_px, 0_css_px},
-                                              other.GetType());
-    };
-    const auto fromFunction = from._value ? *from._value : identity(*to._value);
-    const auto toFunction = to._value ? *to._value : identity(*from._value);
-
-    // Functions of different types blend as the 3D one if either is 3D, else as the 2D one.
-    if (fromFunction.GetType() != toFunction.GetType())
-    {
-      const bool is3D = fromFunction.Is3DOperation() || toFunction.Is3DOperation();
-      const auto normalised = [&](const css::computed::TransformFunction &function)
-      {
-        const auto &translate = function.Get<css::computed::TranslateFunction>();
-        return is3D ? css::computed::TransformFunction(translate,
-                                                       css::computed::TransformFunctionType::Translate3D)
-                    : css::computed::TransformFunction(
-                        css::computed::TranslateFunction {translate.X, translate.Y, 0_css_px},
-                        css::computed::TransformFunctionType::Translate);
-      };
-      return Blend(css::computed::Translate {normalised(fromFunction)},
-                   css::computed::Translate {normalised(toFunction)}, context);
-    }
-
-    return BlendTransformFunctions(&fromFunction, toFunction, context);
-  }
-
   Maybe<TransformOperation>
     ToPlatform<css::computed::Translate>::operator()(const css::computed::Translate &value,
                                                      const SizeF &size) noexcept
@@ -139,5 +101,42 @@ namespace krys::web::css
         return translation(toComputed(get<0>(lengths)), toComputed(get<1>(lengths)),
                            ConvertToComputed(get<2>(lengths), state), Type::Translate3D);
       });
+  }
+
+  computed::Translate Blending<computed::Translate>::Blend(const computed::Translate &from,
+                                                           const computed::Translate &to,
+                                                           const BlendingContext &context) noexcept
+  {
+    if (!from._value && !to._value)
+    {
+      return keywords::None {};
+    }
+
+    // A missing translate is the identity, of the other's type.
+    const auto identity = [](const computed::TransformFunction &other)
+    {
+      return computed::TransformFunction(computed::TranslateFunction {0_css_px, 0_css_px, 0_css_px},
+                                         other.GetType());
+    };
+    const auto fromFunction = from._value ? *from._value : identity(*to._value);
+    const auto toFunction = to._value ? *to._value : identity(*from._value);
+
+    // Functions of different types blend as the 3D one if either is 3D, else as the 2D one.
+    if (fromFunction.GetType() != toFunction.GetType())
+    {
+      const bool is3D = fromFunction.Is3DOperation() || toFunction.Is3DOperation();
+      const auto normalised = [&](const computed::TransformFunction &function)
+      {
+        const auto &translate = function.Get<computed::TranslateFunction>();
+        return is3D ? computed::TransformFunction(translate, computed::TransformFunctionType::Translate3D)
+                    : computed::TransformFunction(
+                        computed::TranslateFunction {translate.X, translate.Y, 0_css_px},
+                        computed::TransformFunctionType::Translate);
+      };
+      return Blend(computed::Translate {normalised(fromFunction)},
+                   computed::Translate {normalised(toFunction)}, context);
+    }
+
+    return style::BlendTransformFunctions(&fromFunction, toFunction, context);
   }
 }

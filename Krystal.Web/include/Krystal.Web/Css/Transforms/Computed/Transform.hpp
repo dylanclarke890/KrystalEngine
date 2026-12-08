@@ -35,7 +35,7 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-transforms-1/#propdef-transform
   struct Transform : css::ListOrNone<TransformList>
   {
-    friend struct style::Blending<Transform>;
+    friend struct css::Blending<Transform>;
 
     using css::ListOrNone<TransformList>::ListOrNone;
 
@@ -117,32 +117,27 @@ namespace krys::web::css
     KRYS_NODISCARD computed::Transform operator()(const specified::Transform &,
                                                   const style::BuilderState &) noexcept;
   };
-}
 
-namespace krys::web::style
-{
   template <>
-  struct Blending<css::computed::Transform>
+  struct Blending<computed::Transform>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::Transform &, const css::computed::Transform &,
-                                        CompositeOperation) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::Transform &, const computed::Transform &,
+                                        const BlendingContext &) noexcept;
 
     KRYS_NODISCARD static constexpr bool
-      RequiresInterpolationForAccumulativeIteration(const css::computed::Transform &,
-                                                    const css::computed::Transform &) noexcept
+      RequiresInterpolationForAccumulativeIteration(const computed::Transform &,
+                                                    const computed::Transform &) noexcept
     {
       return true;
     }
 
-    KRYS_NODISCARD static css::computed::Transform Blend(const css::computed::Transform &,
-                                                         const css::computed::Transform &,
-                                                         const BlendingContext &) noexcept;
-
-    KRYS_NODISCARD static css::computed::Transform Blend(const css::computed::Transform &,
-                                                         const css::computed::Transform &,
-                                                         const interpolation::Context &) noexcept;
+    KRYS_NODISCARD static computed::Transform Blend(const computed::Transform &, const computed::Transform &,
+                                                    const style::interpolation::Context &) noexcept;
   };
+}
 
+namespace krys::web::style
+{
   template <>
   struct ToPlatform<css::computed::Transform>
   {

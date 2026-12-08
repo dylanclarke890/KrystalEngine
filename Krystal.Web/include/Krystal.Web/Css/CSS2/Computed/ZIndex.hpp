@@ -122,18 +122,14 @@ namespace krys::web::css
     KRYS_NODISCARD computed::ZIndex operator()(const specified::ZIndex &,
                                                const style::BuilderState &) noexcept;
   };
-}
 
-namespace krys::web::style
-{
   template <>
-  struct Blending<css::computed::ZIndex>
+  struct Blending<computed::ZIndex>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::ZIndex &,
-                                        const css::computed::ZIndex &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::ZIndex &, const computed::ZIndex &) noexcept;
 
-    KRYS_NODISCARD static css::computed::ZIndex
-      Blend(const css::computed::ZIndex &, const css::computed::ZIndex &, const BlendingContext &) noexcept;
+    KRYS_NODISCARD static computed::ZIndex Blend(const computed::ZIndex &, const computed::ZIndex &,
+                                                 const BlendingContext &) noexcept;
   };
 }
 

@@ -132,16 +132,7 @@ namespace krys::web::style::interpolation
       return to;
     }
     // The composite operation here is irrelevant.
-    double result = BlendFunc(fromVal, toVal,
-                              Context {context.Property,
-                                       context.Progress,
-                                       false,
-                                       CompositeOperation::Replace,
-                                       IterationCompositeOperation::Replace,
-                                       0,
-                                       {},
-                                       {},
-                                       context.Client});
+    double result = web::Blend(fromVal, toVal, BlendingContext {context.Progress});
     return result > 0. ? css::computed::Visibility::Visible
                        : (to != css::computed::Visibility::Visible ? to : from);
   }

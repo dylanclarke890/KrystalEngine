@@ -29,37 +29,6 @@
 #include "Krystal.Web/Css/Values/Computed/LengthWrapperBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
 
-namespace krys::web::style
-{
-  bool Blending<css::computed::OffsetAnchor>::CanBlend(const css::computed::OffsetAnchor &a,
-                                                       const css::computed::OffsetAnchor &b) noexcept
-  {
-    return a.IsPosition() && b.IsPosition();
-  }
-
-  bool Blending<css::computed::OffsetAnchor>::RequiresInterpolationForAccumulativeIteration(
-    const css::computed::OffsetAnchor &a, const css::computed::OffsetAnchor &b) noexcept
-  {
-    krys_debug_assert(CanBlend(a, b));
-    return style::RequiresInterpolationForAccumulativeIteration(*a.TryPosition(), *b.TryPosition());
-  }
-
-  css::computed::OffsetAnchor
-    Blending<css::computed::OffsetAnchor>::Blend(const css::computed::OffsetAnchor &a,
-                                                 const css::computed::OffsetAnchor &b,
-                                                 const BlendingContext &context) noexcept
-  {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1.0);
-      return context.Progress ? b : a;
-    }
-
-    krys_debug_assert(CanBlend(a, b));
-    return css::computed::OffsetAnchor {style::Blend(*a.TryPosition(), *b.TryPosition(), context)};
-  }
-}
-
 namespace krys::web::css
 {
   computed::OffsetAnchor
@@ -70,5 +39,32 @@ namespace krys::web::css
       value.Value, [&](const specified::Position &position) -> computed::OffsetAnchor
       { return computed::OffsetAnchor {ConvertToComputed<computed::Position>(position, state)}; },
       [](const auto &keyword) -> computed::OffsetAnchor { return computed::OffsetAnchor {keyword}; });
+  }
+
+  bool Blending<computed::OffsetAnchor>::CanBlend(const computed::OffsetAnchor &a,
+                                                  const computed::OffsetAnchor &b) noexcept
+  {
+    return a.IsPosition() && b.IsPosition();
+  }
+
+  bool Blending<computed::OffsetAnchor>::RequiresInterpolationForAccumulativeIteration(
+    const computed::OffsetAnchor &a, const computed::OffsetAnchor &b) noexcept
+  {
+    krys_debug_assert(CanBlend(a, b));
+    return css::RequiresInterpolationForAccumulativeIteration(*a.TryPosition(), *b.TryPosition());
+  }
+
+  computed::OffsetAnchor Blending<computed::OffsetAnchor>::Blend(const computed::OffsetAnchor &a,
+                                                                 const computed::OffsetAnchor &b,
+                                                                 const BlendingContext &context) noexcept
+  {
+    if (context.IsDiscrete)
+    {
+      krys_debug_assert(!context.Progress || context.Progress == 1.0);
+      return context.Progress ? b : a;
+    }
+
+    krys_debug_assert(CanBlend(a, b));
+    return computed::OffsetAnchor {css::Blend(*a.TryPosition(), *b.TryPosition(), context)};
   }
 }

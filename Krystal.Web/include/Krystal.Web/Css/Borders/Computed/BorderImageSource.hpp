@@ -97,19 +97,16 @@ namespace krys::web::css
     KRYS_NODISCARD computed::BorderImageSource operator()(const specified::ImageOrNone &,
                                                           const style::BuilderState &) noexcept;
   };
-}
 
-namespace krys::web::style
-{
   template <>
-  struct Blending<css::computed::BorderImageSource>
+  struct Blending<computed::BorderImageSource>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::BorderImageSource &,
-                                        const css::computed::BorderImageSource &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::BorderImageSource &,
+                                        const computed::BorderImageSource &) noexcept;
 
-    KRYS_NODISCARD css::computed::BorderImageSource Blend(const css::computed::BorderImageSource &,
-                                                          const css::computed::BorderImageSource &,
-                                                          const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::BorderImageSource Blend(const computed::BorderImageSource &,
+                                                     const computed::BorderImageSource &,
+                                                     const style::interpolation::Context &) noexcept;
   };
 }
 

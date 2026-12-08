@@ -131,13 +131,12 @@ namespace krys::web::style::tests
     {
       auto from = Convert<css::computed::ShapeOutside, PropertyId::ShapeOutside>(u8"circle(10px at 0px 0px)");
       auto to = Convert<css::computed::ShapeOutside, PropertyId::ShapeOutside>(u8"circle(30px at 20px 40px)");
-      CHECK(Blending<css::computed::ShapeOutside> {}.CanBlend(from, to));
-      CHECK(Serialised(Blending<css::computed::ShapeOutside> {}.Blend(from, to, BlendingContext {0.5}))
-            == "circle(20px at 10px 20px)");
+      CHECK(css::CanBlend(from, to));
+      CHECK(Serialised(css::Blend(from, to, BlendingContext {0.5})) == "circle(20px at 10px 20px)");
 
       // Different shape kinds don't blend.
       auto inset = Convert<css::computed::ShapeOutside, PropertyId::ShapeOutside>(u8"inset(10px)");
-      CHECK_FALSE(Blending<css::computed::ShapeOutside> {}.CanBlend(from, inset));
+      CHECK_FALSE(css::CanBlend(from, inset));
     }
   }
 }

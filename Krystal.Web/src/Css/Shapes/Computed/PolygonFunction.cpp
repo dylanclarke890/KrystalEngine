@@ -76,20 +76,21 @@ namespace krys::web::style
              ? WindRule::NonZero
              : WindRule::EvenOdd;
   }
+}
 
-  bool Blending<css::computed::Polygon>::CanBlend(const css::computed::Polygon &a,
-                                                  const css::computed::Polygon &b) noexcept
+namespace krys::web::css
+{
+  bool Blending<computed::Polygon>::CanBlend(const computed::Polygon &a, const computed::Polygon &b) noexcept
   {
-    return ComputeWindRule(a) == ComputeWindRule(b) && a.Vertices.size() == b.Vertices.size();
+    return style::ComputeWindRule(a) == style::ComputeWindRule(b) && a.Vertices.size() == b.Vertices.size();
   }
 
-  css::computed::Polygon Blending<css::computed::Polygon>::Blend(const css::computed::Polygon &a,
-                                                                 const css::computed::Polygon &b,
-                                                                 const BlendingContext &context) noexcept
+  computed::Polygon Blending<computed::Polygon>::Blend(const computed::Polygon &a, const computed::Polygon &b,
+                                                       const BlendingContext &context) noexcept
   {
     return {
       .FillRule = a.FillRule,
-      .Vertices = krys::web::style::Blend(a.Vertices, b.Vertices, context),
+      .Vertices = css::Blend(a.Vertices, b.Vertices, context),
     };
   }
 }

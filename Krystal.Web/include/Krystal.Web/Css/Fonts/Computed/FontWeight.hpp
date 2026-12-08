@@ -105,16 +105,12 @@ namespace krys::web::css
     KRYS_NODISCARD computed::FontWeight operator()(const specified::FontWeight &,
                                                    const style::BuilderState &) noexcept;
   };
-}
 
-namespace krys::web::style
-{
   template <>
-  struct Blending<css::computed::FontWeight>
+  struct Blending<computed::FontWeight>
   {
-    KRYS_NODISCARD static css::computed::FontWeight Blend(const css::computed::FontWeight &,
-                                                          const css::computed::FontWeight &,
-                                                          const BlendingContext &) noexcept;
+    KRYS_NODISCARD static computed::FontWeight
+      Blend(const computed::FontWeight &, const computed::FontWeight &, const BlendingContext &) noexcept;
   };
 }
 

@@ -26,18 +26,17 @@
 
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  bool Blending<css::computed::Perspective>::CanBlend(const css::computed::Perspective &from,
-                                                      const css::computed::Perspective &to) noexcept
+  bool Blending<computed::Perspective>::CanBlend(const computed::Perspective &from,
+                                                 const computed::Perspective &to) noexcept
   {
     return !from.IsNone() && !to.IsNone();
   }
 
-  css::computed::Perspective
-    Blending<css::computed::Perspective>::Blend(const css::computed::Perspective &from,
-                                                const css::computed::Perspective &to,
-                                                const BlendingContext &context) noexcept
+  computed::Perspective Blending<computed::Perspective>::Blend(const computed::Perspective &from,
+                                                               const computed::Perspective &to,
+                                                               const BlendingContext &context) noexcept
   {
     if (context.IsDiscrete)
     {
@@ -47,6 +46,6 @@ namespace krys::web::style
 
     krys_debug_assert(!from.IsNone());
     krys_debug_assert(!to.IsNone());
-    return {krys::web::style::Blend(*from.TryValue(), *to.TryValue(), context)};
+    return {css::Blend(*from.TryValue(), *to.TryValue(), context)};
   }
 }

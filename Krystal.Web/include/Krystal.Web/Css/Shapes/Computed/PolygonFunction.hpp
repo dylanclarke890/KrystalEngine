@@ -62,6 +62,18 @@ namespace krys::web::css::computed
   }
 }
 
+namespace krys::web::css
+{
+  template <>
+  struct Blending<computed::Polygon>
+  {
+    KRYS_NODISCARD static bool CanBlend(const computed::Polygon &, const computed::Polygon &) noexcept;
+
+    KRYS_NODISCARD static computed::Polygon Blend(const computed::Polygon &, const computed::Polygon &,
+                                                  const BlendingContext &) noexcept;
+  };
+}
+
 namespace krys::web::style
 {
   template <>
@@ -74,16 +86,6 @@ namespace krys::web::style
   struct WindRuleComputation<css::computed::Polygon>
   {
     KRYS_NODISCARD WindRule operator()(const css::computed::Polygon &) noexcept;
-  };
-
-  template <>
-  struct Blending<css::computed::Polygon>
-  {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::Polygon &,
-                                        const css::computed::Polygon &) noexcept;
-
-    KRYS_NODISCARD static css::computed::Polygon
-      Blend(const css::computed::Polygon &, const css::computed::Polygon &, const BlendingContext &) noexcept;
   };
 }
 

@@ -1163,6 +1163,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Computed/Url.hpp
   include/Krystal.Web/Css/Values/GlobalKeyword.hpp
   include/Krystal.Web/Css/Values/Internals/Aggregates.hpp
+  include/Krystal.Web/Css/Values/Internals/Blending.hpp
   include/Krystal.Web/Css/Values/Internals/ComputedStyleDependencies.hpp
   include/Krystal.Web/Css/Values/Internals/Concepts.hpp
   include/Krystal.Web/Css/Values/Internals/Conversions.hpp

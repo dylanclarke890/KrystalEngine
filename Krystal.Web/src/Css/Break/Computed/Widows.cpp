@@ -27,12 +27,11 @@
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::Widows Blending<css::computed::Widows>::Blend(const css::computed::Widows &a,
-                                                               const css::computed::Widows &b,
-                                                               const BlendingContext &context) noexcept
+  computed::Widows Blending<computed::Widows>::Blend(const computed::Widows &a, const computed::Widows &b,
+                                                     const BlendingContext &context) noexcept
   {
-    return style::Blend(a.TryValue().value_or(2), b.TryValue().value_or(2), context);
+    return css::Blend(a.TryValue().value_or(2), b.TryValue().value_or(2), context);
   }
 }

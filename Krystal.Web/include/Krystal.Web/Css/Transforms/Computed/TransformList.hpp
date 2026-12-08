@@ -112,7 +112,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD TransformFunctionSizeDependencies ComputeSizeDependencies() const noexcept;
 
   private:
-    friend struct style::Blending<TransformList>;
+    friend struct css::Blending<TransformList>;
     friend struct Transform;
 
     KRYS_NODISCARD bool IsInvertible(const LayoutSize &) const noexcept;
@@ -127,27 +127,21 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct Blending<css::computed::TransformList>
+  struct Blending<computed::TransformList>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::TransformList &,
-                                        const css::computed::TransformList &, CompositeOperation) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::TransformList &, const computed::TransformList &,
+                                        const BlendingContext &) noexcept;
 
-    KRYS_NODISCARD static css::computed::TransformList Blend(const css::computed::TransformList &,
-                                                             const css::computed::TransformList &,
-                                                             const BlendingContext &) noexcept;
-
-    /// @brief Blends against the border box of the animated renderer, and uses the animation's shared
-    /// prefix of `transform` functions.
-    KRYS_NODISCARD static css::computed::TransformList Blend(const css::computed::TransformList &,
-                                                             const css::computed::TransformList &,
-                                                             const interpolation::Context &) noexcept;
+    KRYS_NODISCARD static computed::TransformList Blend(const computed::TransformList &,
+                                                        const computed::TransformList &,
+                                                        const style::interpolation::Context &) noexcept;
 
   private:
-    KRYS_NODISCARD static css::computed::TransformList
-      BlendTransformLists(const css::computed::TransformList &, const css::computed::TransformList &,
+    KRYS_NODISCARD static computed::TransformList
+      BlendTransformLists(const computed::TransformList &, const computed::TransformList &,
                           const BlendingContext &, LayoutSize boxSize,
                           Maybe<uint32> prefixLengthFromContext) noexcept;
   };

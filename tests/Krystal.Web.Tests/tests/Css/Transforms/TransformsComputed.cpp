@@ -15,6 +15,7 @@
 #include "Krystal.Web/Css/Values/Internals/KeywordConversion.hpp"
 #include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformOperationsSharedPrimitivesPrefix.hpp"
 
@@ -102,18 +103,19 @@ namespace krys::web::style::tests
     {
       auto from = Convert<css::computed::Transform, PropertyId::Transform>(u8"translate(0px) rotate(0deg)");
       auto to = Convert<css::computed::Transform, PropertyId::Transform>(u8"translate(20px) rotate(90deg)");
-      CHECK(Blending<css::computed::Transform> {}.CanBlend(from, to, CompositeOperation::Replace));
-      auto blended = Blending<css::computed::Transform> {}.Blend(from, to, BlendingContext {0.5});
+      CHECK(css::CanBlend(from, to, BlendingContext {}));
+      auto blended = css::Blend(from, to, interpolation::Context {Style, Style, 0.5});
       CHECK(Serialised(blended) == "translate(10px) rotate(45deg)");
 
       // Different primitives blend as matrices from there on.
-      auto mismatched = Blending<css::computed::Transform> {}.Blend(
-        Convert<css::computed::Transform, PropertyId::Transform>(u8"rotate(90deg)"),
-        Convert<css::computed::Transform, PropertyId::Transform>(u8"translate(10px)"), BlendingContext {0});
+      auto mismatched =
+        css::Blend(Convert<css::computed::Transform, PropertyId::Transform>(u8"rotate(90deg)"),
+                   Convert<css::computed::Transform, PropertyId::Transform>(u8"translate(10px)"),
+                   interpolation::Context {Style, Style, 0});
       CHECK(Serialised(mismatched).starts_with("matrix("));
 
-      auto added = Blending<css::computed::Transform> {}.Blend(
-        from, to, BlendingContext {1, false, CompositeOperation::Add});
+      auto added = css::Blend(
+        from, to, interpolation::Context {Style, Style, BlendingContext {1, false, CompositeOperation::Add}});
       CHECK(Serialised(added) == "translate(0px) rotate(0deg) translate(20px) rotate(90deg)");
     }
   }
@@ -127,9 +129,9 @@ namespace krys::web::style::tests
       CHECK(Serialised(Convert<css::computed::Rotate, PropertyId::Rotate>(u8"x 90deg")) == "x 90deg");
       CHECK(Serialised(Convert<css::computed::Rotate, PropertyId::Rotate>(u8"1 2 3 10deg")) == "1 2 3 10deg");
       CHECK(Convert<css::computed::Rotate, PropertyId::Rotate>(u8"y 10deg").Is3DOperation());
-      auto blended = Blending<css::computed::Rotate> {}.Blend(
-        css::computed::Rotate {css::keywords::None {}},
-        Convert<css::computed::Rotate, PropertyId::Rotate>(u8"90deg"), BlendingContext {0.5});
+      auto blended =
+        css::Blend(css::computed::Rotate {css::keywords::None {}},
+                   Convert<css::computed::Rotate, PropertyId::Rotate>(u8"90deg"), BlendingContext {0.5});
       CHECK(Serialised(blended) == "45deg");
     }
 
@@ -139,9 +141,9 @@ namespace krys::web::style::tests
       CHECK(Serialised(Convert<css::computed::Scale, PropertyId::Scale>(u8"2")) == "2");
       CHECK(Serialised(Convert<css::computed::Scale, PropertyId::Scale>(u8"2 3")) == "2 3");
       CHECK(Serialised(Convert<css::computed::Scale, PropertyId::Scale>(u8"50% 1 2")) == "0.5 1 2");
-      auto blended = Blending<css::computed::Scale> {}.Blend(
-        Convert<css::computed::Scale, PropertyId::Scale>(u8"1"),
-        Convert<css::computed::Scale, PropertyId::Scale>(u8"3"), BlendingContext {0.5});
+      auto blended =
+        css::Blend(Convert<css::computed::Scale, PropertyId::Scale>(u8"1"),
+                   Convert<css::computed::Scale, PropertyId::Scale>(u8"3"), BlendingContext {0.5});
       CHECK(Serialised(blended) == "2");
     }
 
@@ -157,9 +159,9 @@ namespace krys::web::style::tests
       TransformationMatrix matrix;
       translate.Apply(matrix, SizeF {200, 100});
       CHECK(matrix.E() == 20);
-      auto blended = Blending<css::computed::Translate> {}.Blend(
-        Convert<css::computed::Translate, PropertyId::Translate>(u8"0px"),
-        Convert<css::computed::Translate, PropertyId::Translate>(u8"10px 20px"), BlendingContext {0.5});
+      auto blended = css::Blend(Convert<css::computed::Translate, PropertyId::Translate>(u8"0px"),
+                                Convert<css::computed::Translate, PropertyId::Translate>(u8"10px 20px"),
+                                BlendingContext {0.5});
       CHECK(Serialised(blended) == "5px 10px");
     }
 

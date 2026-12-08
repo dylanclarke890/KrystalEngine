@@ -10,6 +10,7 @@
 #include "Krystal.Web/Css/Values/Internals/KeywordConversion.hpp"
 #include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
@@ -162,14 +163,13 @@ namespace krys::web::style::tests
         Convert<css::computed::ImageOrNone, PropertyId::ListStyleImage>(u8"url(https://example.com/a.png)");
       auto b =
         Convert<css::computed::ImageOrNone, PropertyId::ListStyleImage>(u8"url(https://example.com/b.png)");
-      CHECK(Blending<css::computed::ImageOrNone> {}.CanBlend(a, b));
-      CHECK_FALSE(Blending<css::computed::ImageOrNone> {}.CanBlend(
-        a, css::computed::ImageOrNone {css::keywords::None {}}));
-      CHECK((Blending<css::computed::ImageOrNone> {}.Blend(a, b, BlendingContext {0}) == a));
-      CHECK((Blending<css::computed::ImageOrNone> {}.Blend(a, b, BlendingContext {1}) == b));
+      CHECK(css::CanBlend(a, b));
+      CHECK_FALSE(css::CanBlend(a, css::computed::ImageOrNone {css::keywords::None {}}));
+      CHECK((css::Blend(a, b, interpolation::Context {Style, Style, 0}) == a));
+      CHECK((css::Blend(a, b, interpolation::Context {Style, Style, 1}) == b));
       // Cross-fading needs both images loaded; until then, the destination image is used.
-      CHECK((Blending<css::computed::ImageOrNone> {}.Blend(a, b, BlendingContext {0.25}) == b));
-      CHECK((Blending<css::computed::ImageOrNone> {}.Blend(a, b, BlendingContext {0.75}) == b));
+      CHECK((css::Blend(a, b, interpolation::Context {Style, Style, 0.25}) == b));
+      CHECK((css::Blend(a, b, interpolation::Context {Style, Style, 0.75}) == b));
     }
   }
 

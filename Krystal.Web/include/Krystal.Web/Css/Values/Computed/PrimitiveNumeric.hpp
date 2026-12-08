@@ -539,6 +539,13 @@ namespace krys::web::css
   template <specified::Numeric T>
   struct ToSpecified<T>;
 
+  // Defined in NumericTypesBlending.hpp.
+  template <computed::Numeric T>
+  struct Blending<T>;
+
+  template <auto R, typename V>
+  struct Blending<computed::LengthPercentage<R, V>>;
+
   /// @brief The computed type of a specified number, and any other type itself.
   template <typename T>
   struct ComputedNumericMapping

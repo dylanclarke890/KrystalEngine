@@ -311,6 +311,15 @@ namespace krys::web::css::computed
   };
 }
 
+namespace krys::web::css
+{
+  template <>
+  struct Blending<computed::MaskLayer>
+  {
+    KRYS_NODISCARD static bool CanBlend(const computed::MaskLayer &, const computed::MaskLayer &) noexcept;
+  };
+}
+
 namespace krys::web::style
 {
   KRYS_FOR_EACH_MASK_LAYER_REFERENCE(KRYS_DECLARE_COORDINATED_VALUE_LIST_PROPERTY_ACCESSOR_REFERENCE)
@@ -318,14 +327,10 @@ namespace krys::web::style
   KRYS_FOR_EACH_MASK_LAYER_SHORTHAND(KRYS_DECLARE_COORDINATED_VALUE_LIST_PROPERTY_ACCESSOR_SHORTHAND)
 
 #undef KRYS_FOR_EACH_MASK_LAYER_REFERENCE
-#undef KRYS_FOR_EACH_MASK_LAYER_ENUM
-#undef KRYS_FOR_EACH_MASK_LAYER_SHORTHAND
-#undef KRYS_FOR_EACH_MASK_LAYER_PROPERTY
 
-  template <>
-  struct Blending<css::computed::MaskLayer>
-  {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::MaskLayer &,
-                                        const css::computed::MaskLayer &) noexcept;
-  };
+#undef KRYS_FOR_EACH_MASK_LAYER_ENUM
+
+#undef KRYS_FOR_EACH_MASK_LAYER_SHORTHAND
+
+#undef KRYS_FOR_EACH_MASK_LAYER_PROPERTY
 }

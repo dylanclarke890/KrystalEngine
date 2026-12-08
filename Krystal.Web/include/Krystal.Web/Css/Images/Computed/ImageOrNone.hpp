@@ -97,19 +97,15 @@ namespace krys::web::css
     KRYS_NODISCARD computed::ImageOrNone operator()(const specified::ImageOrNone &,
                                                     const style::BuilderState &) noexcept;
   };
-}
 
-namespace krys::web::style
-{
   template <>
-  struct Blending<css::computed::ImageOrNone>
+  struct Blending<computed::ImageOrNone>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::ImageOrNone &,
-                                        const css::computed::ImageOrNone &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::ImageOrNone &,
+                                        const computed::ImageOrNone &) noexcept;
 
-    KRYS_NODISCARD css::computed::ImageOrNone Blend(const css::computed::ImageOrNone &,
-                                                    const css::computed::ImageOrNone &,
-                                                    const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::ImageOrNone Blend(const computed::ImageOrNone &, const computed::ImageOrNone &,
+                                               const style::interpolation::Context &) noexcept;
   };
 }
 

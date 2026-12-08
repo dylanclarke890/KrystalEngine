@@ -35,6 +35,12 @@
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
+namespace krys::web::css
+{
+  template <typename>
+  struct LengthWrapperBlendingSupport;
+}
+
 namespace krys::web::css::computed
 {
   template <typename, css::specified::PrimitiveKeyword...>
@@ -45,9 +51,6 @@ namespace krys::web::style
 {
   template <typename, typename>
   struct MinimumEvaluation;
-
-  template <typename>
-  struct LengthWrapperBlendingSupport;
 }
 
 namespace krys::web::css::computed
@@ -67,10 +70,10 @@ namespace krys::web::css::computed
     friend struct style::MinimumEvaluation;
 
     template <typename>
-    friend struct style::Blending;
+    friend struct css::Blending;
 
     template <typename>
-    friend struct style::LengthWrapperBlendingSupport;
+    friend struct css::LengthWrapperBlendingSupport;
 
     using Base = LengthWrapperBase<Numeric, Ks...>;
     using Keywords = css::specified::PrimitiveKeywordList<Ks...>;
@@ -357,6 +360,13 @@ namespace krys::web::css::computed
   concept LengthWrapperBaseDerived =
     decltype(detail_length_wrapper::IsLengthWrapperBase(std::declval<const T *>()))::value
     && css::VariantLike<T>;
+}
+
+namespace krys::web::css
+{
+  // Defined in LengthWrapperBlending.hpp.
+  template <computed::LengthWrapperBaseDerived T>
+  struct Blending<T>;
 }
 
 namespace krys::web::style

@@ -143,7 +143,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const ContainIntrinsicSize &) const noexcept = default;
 
   private:
-    friend struct style::Blending<ContainIntrinsicSize>;
+    friend struct css::Blending<ContainIntrinsicSize>;
 
     ContainIntrinsicSize(ContainIntrinsicSizeType type, Length length) noexcept
         : _type {type}, _length {length}
@@ -163,19 +163,16 @@ namespace krys::web::css
     KRYS_NODISCARD computed::ContainIntrinsicSize operator()(const specified::ContainIntrinsicSize &,
                                                              const style::BuilderState &) noexcept;
   };
-}
 
-namespace krys::web::style
-{
   template <>
-  struct Blending<css::computed::ContainIntrinsicSize>
+  struct Blending<computed::ContainIntrinsicSize>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::ContainIntrinsicSize &,
-                                        const css::computed::ContainIntrinsicSize &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::ContainIntrinsicSize &,
+                                        const computed::ContainIntrinsicSize &) noexcept;
 
-    KRYS_NODISCARD static css::computed::ContainIntrinsicSize
-      Blend(const css::computed::ContainIntrinsicSize &, const css::computed::ContainIntrinsicSize &,
-            const BlendingContext &) noexcept;
+    KRYS_NODISCARD static computed::ContainIntrinsicSize Blend(const computed::ContainIntrinsicSize &,
+                                                               const computed::ContainIntrinsicSize &,
+                                                               const BlendingContext &) noexcept;
   };
 }
 

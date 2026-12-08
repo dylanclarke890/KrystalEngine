@@ -33,85 +33,6 @@
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web::style
-{
-  using namespace css::literals;
-
-  inline bool Blending<css::computed::MaskBorderWidthValue>::CanBlend(
-    const css::computed::MaskBorderWidthValue &a, const css::computed::MaskBorderWidthValue &b) noexcept
-  {
-    if (a.HasSameType(b))
-    {
-      return true;
-    }
-
-    return (a.IsLengthPercentage() || a.IsNumber()) && (b.IsLengthPercentage() || b.IsNumber())
-           && a.IsNumber() == b.IsNumber();
-  }
-
-  inline bool Blending<css::computed::MaskBorderWidthValue>::RequiresInterpolationForAccumulativeIteration(
-    const css::computed::MaskBorderWidthValue &a, const css::computed::MaskBorderWidthValue &b) noexcept
-  {
-    return a.IsCalculated() || b.IsCalculated() || !a.HasSameType(b);
-  }
-
-  inline css::computed::MaskBorderWidthValue
-    Blending<css::computed::MaskBorderWidthValue>::Blend(const css::computed::MaskBorderWidthValue &a,
-                                                         const css::computed::MaskBorderWidthValue &b,
-                                                         const BlendingContext &context) noexcept
-  {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
-    return std::visit(
-      krys::CreateVisitor([&]<typename T>(const T &a, const T &b) -> css::computed::MaskBorderWidthValue
-                          { return style::Blend(a, b, context); },
-                          [&](const auto &, const auto &) -> css::computed::MaskBorderWidthValue
-                          { krys_unreachable(); }),
-      a._value, b._value);
-  }
-
-  bool Blending<css::computed::MaskBorderWidth>::CanBlend(const css::computed::MaskBorderWidth &a,
-                                                          const css::computed::MaskBorderWidth &b) noexcept
-  {
-    return style::CanBlend(a.Values.Top(), b.Values.Top())
-           && style::CanBlend(a.Values.Right(), b.Values.Right())
-           && style::CanBlend(a.Values.Bottom(), b.Values.Bottom())
-           && style::CanBlend(a.Values.Left(), b.Values.Left());
-  }
-
-  bool Blending<css::computed::MaskBorderWidth>::RequiresInterpolationForAccumulativeIteration(
-    const css::computed::MaskBorderWidth &a, const css::computed::MaskBorderWidth &b) noexcept
-  {
-    return style::RequiresInterpolationForAccumulativeIteration(a.Values.Top(), b.Values.Top())
-           && style::RequiresInterpolationForAccumulativeIteration(a.Values.Right(), b.Values.Right())
-           && style::RequiresInterpolationForAccumulativeIteration(a.Values.Bottom(), b.Values.Bottom())
-           && style::RequiresInterpolationForAccumulativeIteration(a.Values.Left(), b.Values.Left());
-  }
-
-  css::computed::MaskBorderWidth
-    Blending<css::computed::MaskBorderWidth>::Blend(const css::computed::MaskBorderWidth &a,
-                                                    const css::computed::MaskBorderWidth &b,
-                                                    const BlendingContext &context) noexcept
-  {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
-    return css::computed::MaskBorderWidth {
-      style::Blend(a.Values.Top(), b.Values.Top(), context),
-      style::Blend(a.Values.Right(), b.Values.Right(), context),
-      style::Blend(a.Values.Bottom(), b.Values.Bottom(), context),
-      style::Blend(a.Values.Left(), b.Values.Left(), context),
-    };
-  }
-}
-
 namespace krys::web::css
 {
   computed::MaskBorderWidth
@@ -129,5 +50,79 @@ namespace krys::web::css
     };
     return computed::MaskBorderWidth {convert(width.Values.Top()), convert(width.Values.Right()),
                                       convert(width.Values.Bottom()), convert(width.Values.Left())};
+  }
+
+  inline bool
+    Blending<computed::MaskBorderWidthValue>::CanBlend(const computed::MaskBorderWidthValue &a,
+                                                       const computed::MaskBorderWidthValue &b) noexcept
+  {
+    if (a.HasSameType(b))
+    {
+      return true;
+    }
+
+    return (a.IsLengthPercentage() || a.IsNumber()) && (b.IsLengthPercentage() || b.IsNumber())
+           && a.IsNumber() == b.IsNumber();
+  }
+
+  inline bool Blending<computed::MaskBorderWidthValue>::RequiresInterpolationForAccumulativeIteration(
+    const computed::MaskBorderWidthValue &a, const computed::MaskBorderWidthValue &b) noexcept
+  {
+    return a.IsCalculated() || b.IsCalculated() || !a.HasSameType(b);
+  }
+
+  inline computed::MaskBorderWidthValue
+    Blending<computed::MaskBorderWidthValue>::Blend(const computed::MaskBorderWidthValue &a,
+                                                    const computed::MaskBorderWidthValue &b,
+                                                    const BlendingContext &context) noexcept
+  {
+    if (context.IsDiscrete)
+    {
+      krys_debug_assert(!context.Progress || context.Progress == 1);
+      return context.Progress ? b : a;
+    }
+
+    return std::visit(
+      krys::CreateVisitor([&]<typename T>(const T &a, const T &b) -> computed::MaskBorderWidthValue
+                          { return css::Blend(a, b, context); },
+                          [&](const auto &, const auto &) -> computed::MaskBorderWidthValue
+                          { krys_unreachable(); }),
+      a._value, b._value);
+  }
+
+  bool Blending<computed::MaskBorderWidth>::CanBlend(const computed::MaskBorderWidth &a,
+                                                     const computed::MaskBorderWidth &b) noexcept
+  {
+    return css::CanBlend(a.Values.Top(), b.Values.Top()) && css::CanBlend(a.Values.Right(), b.Values.Right())
+           && css::CanBlend(a.Values.Bottom(), b.Values.Bottom())
+           && css::CanBlend(a.Values.Left(), b.Values.Left());
+  }
+
+  bool Blending<computed::MaskBorderWidth>::RequiresInterpolationForAccumulativeIteration(
+    const computed::MaskBorderWidth &a, const computed::MaskBorderWidth &b) noexcept
+  {
+    return css::RequiresInterpolationForAccumulativeIteration(a.Values.Top(), b.Values.Top())
+           && css::RequiresInterpolationForAccumulativeIteration(a.Values.Right(), b.Values.Right())
+           && css::RequiresInterpolationForAccumulativeIteration(a.Values.Bottom(), b.Values.Bottom())
+           && css::RequiresInterpolationForAccumulativeIteration(a.Values.Left(), b.Values.Left());
+  }
+
+  computed::MaskBorderWidth
+    Blending<computed::MaskBorderWidth>::Blend(const computed::MaskBorderWidth &a,
+                                               const computed::MaskBorderWidth &b,
+                                               const BlendingContext &context) noexcept
+  {
+    if (context.IsDiscrete)
+    {
+      krys_debug_assert(!context.Progress || context.Progress == 1);
+      return context.Progress ? b : a;
+    }
+
+    return computed::MaskBorderWidth {
+      css::Blend(a.Values.Top(), b.Values.Top(), context),
+      css::Blend(a.Values.Right(), b.Values.Right(), context),
+      css::Blend(a.Values.Bottom(), b.Values.Bottom(), context),
+      css::Blend(a.Values.Left(), b.Values.Left(), context),
+    };
   }
 }

@@ -32,42 +32,6 @@
 
 namespace krys::web::style
 {
-  bool Blending<css::computed::BasicShape>::CanBlend(const css::computed::BasicShape &a,
-                                                     const css::computed::BasicShape &b) noexcept
-  {
-    return std::visit(
-      krys::CreateVisitor([]<typename T>(const T &a, const T &b) { return style::CanBlend(a, b); },
-                          [](const css::computed::ShapeFunction &a, const css::computed::PathFunction &b)
-                          { return CanBlendShapeWithPath(*a, *b); },
-                          [](const css::computed::PathFunction &a, const css::computed::ShapeFunction &b)
-                          { return CanBlendShapeWithPath(*b, *a); },
-                          [](const auto &, const auto &) { return false; }),
-      a, b);
-  }
-
-  css::computed::BasicShape
-    Blending<css::computed::BasicShape>::Blend(const css::computed::BasicShape &a,
-                                               const css::computed::BasicShape &b,
-                                               const BlendingContext &context) noexcept
-  {
-    return std::visit(
-      krys::CreateVisitor(
-        [&]<typename T>(const T &a, const T &b) -> css::computed::BasicShape
-        { return {krys::web::style::Blend(a, b, context)}; },
-        [&](const css::computed::ShapeFunction &a,
-            const css::computed::PathFunction &b) -> css::computed::BasicShape
-        {
-          return {krys::web::style::Blend(a, css::computed::ShapeFunction {*MakeShapeFromPath(*b)}, context)};
-        },
-        [&](const css::computed::PathFunction &a,
-            const css::computed::ShapeFunction &b) -> css::computed::BasicShape
-        {
-          return {krys::web::style::Blend(css::computed::ShapeFunction {*MakeShapeFromPath(*a)}, b, context)};
-        },
-        [&](const auto &, const auto &) -> css::computed::BasicShape { krys_unreachable(); }),
-      a, b);
-  }
-
   web::Path PathComputation<css::computed::BasicShape>::operator()(const css::computed::BasicShape &shape,
                                                                    const RectF &rect) noexcept
   {
@@ -119,5 +83,34 @@ namespace krys::web::css
     krys::SwitchOn(
       value, [&](const computed::PathFunction &path) { Serialise(builder, path, style, conversion); },
       [&](const auto &shape) { Serialise(builder, shape, style); });
+  }
+
+  bool Blending<computed::BasicShape>::CanBlend(const computed::BasicShape &a,
+                                                const computed::BasicShape &b) noexcept
+  {
+    return std::visit(
+      krys::CreateVisitor([]<typename T>(const T &a, const T &b) { return css::CanBlend(a, b); },
+                          [](const computed::ShapeFunction &a, const computed::PathFunction &b)
+                          { return style::CanBlendShapeWithPath(*a, *b); },
+                          [](const computed::PathFunction &a, const computed::ShapeFunction &b)
+                          { return style::CanBlendShapeWithPath(*b, *a); },
+                          [](const auto &, const auto &) { return false; }),
+      a, b);
+  }
+
+  computed::BasicShape Blending<computed::BasicShape>::Blend(const computed::BasicShape &a,
+                                                             const computed::BasicShape &b,
+                                                             const BlendingContext &context) noexcept
+  {
+    return std::visit(
+      krys::CreateVisitor(
+        [&]<typename T>(const T &a, const T &b) -> computed::BasicShape
+        { return {css::Blend(a, b, context)}; },
+        [&](const computed::ShapeFunction &a, const computed::PathFunction &b) -> computed::BasicShape
+        { return {css::Blend(a, computed::ShapeFunction {*style::MakeShapeFromPath(*b)}, context)}; },
+        [&](const computed::PathFunction &a, const computed::ShapeFunction &b) -> computed::BasicShape
+        { return {css::Blend(computed::ShapeFunction {*style::MakeShapeFromPath(*a)}, b, context)}; },
+        [&](const auto &, const auto &) -> computed::BasicShape { krys_unreachable(); }),
+      a, b);
   }
 }

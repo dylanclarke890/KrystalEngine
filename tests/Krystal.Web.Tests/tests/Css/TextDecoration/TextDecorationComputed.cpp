@@ -14,6 +14,7 @@
 #include "Krystal.Web/Css/Values/Internals/KeywordConversion.hpp"
 #include "Krystal.Web/Css/Values/Internals/KeywordSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::style::tests
@@ -131,8 +132,7 @@ namespace krys::web::style::tests
 
       auto from = Convert<css::computed::TextShadows, PropertyId::TextShadow>(u8"0 0 0 black");
       auto to = Convert<css::computed::TextShadows, PropertyId::TextShadow>(u8"4px 8px 2px black");
-      CHECK(Serialised(
-              Blending<css::computed::TextShadows> {}.Blend(from, to, Style, Style, BlendingContext {0.5}))
+      CHECK(Serialised(css::Blend(from, to, interpolation::Context {Style, Style, 0.5}))
             == "rgb(0, 0, 0) 2px 4px 1px");
     }
   }

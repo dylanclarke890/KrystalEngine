@@ -65,6 +65,15 @@ namespace krys::web::css
     void operator()(StringBuilder &, const computed::BasicShape &, const RenderStyle &,
                     computed::PathConversion = computed::PathConversion::None) noexcept;
   };
+
+  template <>
+  struct Blending<computed::BasicShape>
+  {
+    KRYS_NODISCARD static bool CanBlend(const computed::BasicShape &, const computed::BasicShape &) noexcept;
+
+    KRYS_NODISCARD static computed::BasicShape
+      Blend(const computed::BasicShape &, const computed::BasicShape &, const BlendingContext &) noexcept;
+  };
 }
 
 namespace krys::web::style
@@ -79,16 +88,5 @@ namespace krys::web::style
   struct WindRuleComputation<css::computed::BasicShape>
   {
     KRYS_NODISCARD WindRule operator()(const css::computed::BasicShape &) noexcept;
-  };
-
-  template <>
-  struct Blending<css::computed::BasicShape>
-  {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::BasicShape &,
-                                        const css::computed::BasicShape &) noexcept;
-
-    KRYS_NODISCARD static css::computed::BasicShape Blend(const css::computed::BasicShape &,
-                                                          const css::computed::BasicShape &,
-                                                          const BlendingContext &) noexcept;
   };
 }

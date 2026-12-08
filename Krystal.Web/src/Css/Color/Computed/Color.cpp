@@ -46,6 +46,7 @@
 #include "Krystal.Web/Css/Color/Specified/KeywordColor.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
@@ -326,37 +327,6 @@ namespace krys::web::style
     return ToComputedColor(value, ShareRef(builderState.GetDocument()), builderState.Style(),
                            builderState.CssToLengthConversionData());
   }
-
-  bool Blending<css::computed::Color>::Equals(const css::computed::Color &a, const css::computed::Color &b,
-                                              const RenderStyle &aStyle, const RenderStyle &bStyle) noexcept
-  {
-    if (a.IsCurrentColor() && b.IsCurrentColor())
-    {
-      return true;
-    }
-    if (a.IsResolvedColor() && b.IsResolvedColor())
-    {
-      return a.GetResolvedColor() == b.GetResolvedColor();
-    }
-    return aStyle.ColorResolvingCurrentColor(a) == bStyle.ColorResolvingCurrentColor(b);
-  }
-
-  bool Blending<css::computed::Color>::CanBlend(const css::computed::Color &a,
-                                                const css::computed::Color &b) noexcept
-  {
-    // We don't animate on currentcolor-only transition.
-    // https://github.com/WebKit/WebKit/blob/main/LayoutTests/imported/w3c/web-platform-tests/css/css-transitions/currentcolor-animation-001.html#L27
-    return !(a.IsCurrentColor() && b.IsCurrentColor());
-  }
-
-  css::computed::Color Blending<css::computed::Color>::Blend(const css::computed::Color &a,
-                                                             const css::computed::Color &b,
-                                                             const RenderStyle &aStyle,
-                                                             const RenderStyle &bStyle,
-                                                             const BlendingContext &context) noexcept
-  {
-    return web::Blend(aStyle.ColorResolvingCurrentColor(a), bStyle.ColorResolvingCurrentColor(b), context);
-  }
 }
 
 namespace krys::web::css
@@ -378,5 +348,33 @@ namespace krys::web::css
   {
     // A computed colour serialises as its used value, with currentcolor resolved.
     builder.Append(SerialisationForCss(style.ColorResolvingCurrentColor(value)));
+  }
+
+  bool Blending<computed::Color>::Equals(const computed::Color &a, const computed::Color &b,
+                                         const style::interpolation::Context &context) noexcept
+  {
+    if (a.IsCurrentColor() && b.IsCurrentColor())
+    {
+      return true;
+    }
+    if (a.IsResolvedColor() && b.IsResolvedColor())
+    {
+      return a.GetResolvedColor() == b.GetResolvedColor();
+    }
+    return context.FromStyle.ColorResolvingCurrentColor(a) == context.ToStyle.ColorResolvingCurrentColor(b);
+  }
+
+  bool Blending<computed::Color>::CanBlend(const computed::Color &a, const computed::Color &b) noexcept
+  {
+    // We don't animate on currentcolor-only transition.
+    // https://github.com/WebKit/WebKit/blob/main/LayoutTests/imported/w3c/web-platform-tests/css/css-transitions/currentcolor-animation-001.html#L27
+    return !(a.IsCurrentColor() && b.IsCurrentColor());
+  }
+
+  computed::Color Blending<computed::Color>::Blend(const computed::Color &a, const computed::Color &b,
+                                                   const style::interpolation::Context &context) noexcept
+  {
+    return web::Blend(context.FromStyle.ColorResolvingCurrentColor(a),
+                      context.ToStyle.ColorResolvingCurrentColor(b), context);
   }
 }

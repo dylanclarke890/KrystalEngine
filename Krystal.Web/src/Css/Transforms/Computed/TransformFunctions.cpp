@@ -62,7 +62,7 @@ namespace krys::web::style
     {
       switch (context.CompositeOperation)
       {
-        case CompositeOperation::Replace: return style::Blend(from, to, context);
+        case CompositeOperation::Replace: return css::Blend(from, to, context);
         case CompositeOperation::Add:
           krys_debug_assert(context.Progress == 1);
           return css::computed::NumberOrPercentageResolvedToNumber<> {from.Value.Value * to.Value.Value};
@@ -111,7 +111,7 @@ namespace krys::web::style
       {
         const auto axis = fromAngle.IsZero() && !to.Angle.IsZero() ? toAxis : fromAxis;
         return {css::computed::RotateFunction {axis.X(), axis.Y(), axis.Z(),
-                                               style::Blend(fromAngle, to.Angle, context)},
+                                               css::Blend(fromAngle, to.Angle, context)},
                 type};
       }
 
@@ -188,11 +188,11 @@ namespace krys::web::style
       {
         const auto *start = fromAs(function);
         return {css::computed::TranslateFunction {
-                  style::Blend(start ? start->X : css::computed::TranslateLengthPercentage {0_css_px},
-                               function.X, context),
-                  style::Blend(start ? start->Y : css::computed::TranslateLengthPercentage {0_css_px},
-                               function.Y, context),
-                  style::Blend(start ? start->Z : css::computed::Length<> {0_css_px}, function.Z, context)},
+                  css::Blend(start ? start->X : css::computed::TranslateLengthPercentage {0_css_px},
+                             function.X, context),
+                  css::Blend(start ? start->Y : css::computed::TranslateLengthPercentage {0_css_px},
+                             function.Y, context),
+                  css::Blend(start ? start->Z : css::computed::Length<> {0_css_px}, function.Z, context)},
                 *type};
       },
       [&](const css::computed::ScaleFunction &function) -> css::computed::TransformFunction
@@ -208,8 +208,8 @@ namespace krys::web::style
       [&](const css::computed::SkewFunction &function) -> css::computed::TransformFunction
       {
         const auto start = fromAs(function) ? *fromAs(function) : css::computed::SkewFunction {};
-        return {css::computed::SkewFunction {style::Blend(start.AngleX, function.AngleX, context),
-                                             style::Blend(start.AngleY, function.AngleY, context)},
+        return {css::computed::SkewFunction {css::Blend(start.AngleX, function.AngleX, context),
+                                             css::Blend(start.AngleY, function.AngleY, context)},
                 *type};
       },
       [&](const css::computed::MatrixFunction &function) -> css::computed::TransformFunction
@@ -241,9 +241,9 @@ namespace krys::web::style
       [&](const css::computed::TranslateFunction &function) -> css::computed::TransformFunction
       {
         return {css::computed::TranslateFunction {
-                  style::Blend(function.X, css::computed::TranslateLengthPercentage {0_css_px}, context),
-                  style::Blend(function.Y, css::computed::TranslateLengthPercentage {0_css_px}, context),
-                  style::Blend(function.Z, css::computed::Length<> {0_css_px}, context)},
+                  css::Blend(function.X, css::computed::TranslateLengthPercentage {0_css_px}, context),
+                  css::Blend(function.Y, css::computed::TranslateLengthPercentage {0_css_px}, context),
+                  css::Blend(function.Z, css::computed::Length<> {0_css_px}, context)},
                 type};
       },
       [&](const css::computed::ScaleFunction &function) -> css::computed::TransformFunction
@@ -268,8 +268,8 @@ namespace krys::web::style
       [&](const css::computed::SkewFunction &function) -> css::computed::TransformFunction
       {
         return {
-          css::computed::SkewFunction {style::Blend(function.AngleX, css::computed::Angle<> {0.0}, context),
-                                       style::Blend(function.AngleY, css::computed::Angle<> {0.0}, context)},
+          css::computed::SkewFunction {css::Blend(function.AngleX, css::computed::Angle<> {0.0}, context),
+                                       css::Blend(function.AngleY, css::computed::Angle<> {0.0}, context)},
           type};
       },
       [&](const css::computed::MatrixFunction &function) -> css::computed::TransformFunction

@@ -166,19 +166,16 @@ namespace krys::web::css
   {
     void operator()(StringBuilder &, const computed::BackgroundSize &, const RenderStyle &) noexcept;
   };
-}
 
-namespace krys::web::style
-{
   template <>
-  struct Blending<css::computed::BackgroundSize>
+  struct Blending<computed::BackgroundSize>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::BackgroundSize &,
-                                        const css::computed::BackgroundSize &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::BackgroundSize &,
+                                        const computed::BackgroundSize &) noexcept;
 
-    KRYS_NODISCARD static css::computed::BackgroundSize Blend(const css::computed::BackgroundSize &,
-                                                              const css::computed::BackgroundSize &,
-                                                              const BlendingContext &) noexcept;
+    KRYS_NODISCARD static computed::BackgroundSize Blend(const computed::BackgroundSize &,
+                                                         const computed::BackgroundSize &,
+                                                         const BlendingContext &) noexcept;
   };
 }
 

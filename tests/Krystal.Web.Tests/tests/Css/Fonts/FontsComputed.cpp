@@ -97,12 +97,11 @@ namespace krys::web::style::tests
       Convert<css::computed::FontVariationSettings, PropertyId::FontVariationSettings>(u8"\"wght\" 400");
     auto to =
       Convert<css::computed::FontVariationSettings, PropertyId::FontVariationSettings>(u8"\"wght\" 600");
-    CHECK(Blending<css::computed::FontVariationSettings> {}.CanBlend(from, to));
-    CHECK_FALSE(Blending<css::computed::FontVariationSettings> {}.CanBlend(from, settings));
-    auto blended = Blending<css::computed::FontVariationSettings> {}.Blend(from, to, BlendingContext {0.5});
+    CHECK(css::CanBlend(from, to));
+    CHECK_FALSE(css::CanBlend(from, settings));
+    auto blended = css::Blend(from, to, BlendingContext {0.5});
     CHECK(blended.Platform()[0].Value() == 500.f);
-    CHECK(Blending<css::computed::FontVariationSettings> {}.Blend(from, to, BlendingContext {1.0, true})
-          == to);
+    CHECK(css::Blend(from, to, BlendingContext {1.0, true}) == to);
   }
 
   TEST_CASE_METHOD(BuilderFixture, "Style FontPalette", "[Style][Values][Fonts]")
@@ -144,15 +143,14 @@ namespace krys::web::style::tests
     CHECK(Serialised(Convert<css::computed::FontSizeAdjust, PropertyId::FontSizeAdjust>(u8"from-font"))
           == "0.52832");
 
-    CHECK(Blending<css::computed::FontSizeAdjust> {}.CanBlend(
-      number, css::computed::FontSizeAdjust {css::computed::FontSizeAdjust::Metric::ExHeight,
-                                             css::computed::FontSizeAdjust::Number {1}}));
-    CHECK_FALSE(Blending<css::computed::FontSizeAdjust> {}.CanBlend(number, capHeight));
-    auto blended = Blending<css::computed::FontSizeAdjust> {}.Blend(
-      number,
-      css::computed::FontSizeAdjust {css::computed::FontSizeAdjust::Metric::ExHeight,
-                                     css::computed::FontSizeAdjust::Number {1}},
-      BlendingContext {0.5});
+    CHECK(
+      css::CanBlend(number, css::computed::FontSizeAdjust {css::computed::FontSizeAdjust::Metric::ExHeight,
+                                                           css::computed::FontSizeAdjust::Number {1}}));
+    CHECK_FALSE(css::CanBlend(number, capHeight));
+    auto blended = css::Blend(number,
+                              css::computed::FontSizeAdjust {css::computed::FontSizeAdjust::Metric::ExHeight,
+                                                             css::computed::FontSizeAdjust::Number {1}},
+                              BlendingContext {0.5});
     CHECK(blended.MetricValue() == 0.75f);
   }
 
@@ -180,14 +178,13 @@ namespace krys::web::style::tests
     CHECK_FALSE(
       Convert<css::computed::FontStyle, PropertyId::FontStyle>(u8"oblique 10deg").IsConsideredItalic());
 
-    CHECK(Blending<css::computed::FontStyle> {}.CanBlend(oblique, angle));
-    CHECK_FALSE(Blending<css::computed::FontStyle> {}.CanBlend(italic, angle));
-    auto blended = Blending<css::computed::FontStyle> {}.Blend(
-      Convert<css::computed::FontStyle, PropertyId::FontStyle>(u8"oblique 10deg"), angle,
-      BlendingContext {0.5});
+    CHECK(css::CanBlend(oblique, angle));
+    CHECK_FALSE(css::CanBlend(italic, angle));
+    auto blended = css::Blend(Convert<css::computed::FontStyle, PropertyId::FontStyle>(u8"oblique 10deg"),
+                              angle, BlendingContext {0.5});
     CHECK(blended.GetAngle().value().Value == 15);
-    CHECK(Blending<css::computed::FontStyle> {}.Blend(normal, normal, BlendingContext {0.5}).IsNormal());
-    CHECK(Blending<css::computed::FontStyle> {}.Blend(normal, angle, BlendingContext {0.25, true}) == normal);
+    CHECK(css::Blend(normal, normal, BlendingContext {0.5}).IsNormal());
+    CHECK(css::Blend(normal, angle, BlendingContext {0.25, true}) == normal);
   }
 
   TEST_CASE_METHOD(BuilderFixture, "Style FontWeight", "[Style][Values][Fonts]")
@@ -212,8 +209,7 @@ namespace krys::web::style::tests
     CHECK(Convert<css::computed::FontWeight, PropertyId::FontWeight>(u8"lighter").Platform()
           == FontSelectionValue {400});
 
-    CHECK(Blending<css::computed::FontWeight> {}.Blend(css::computed::FontWeight {css::keywords::Normal {}},
-                                                       bold, BlendingContext {0.5})
+    CHECK(css::Blend(css::computed::FontWeight {css::keywords::Normal {}}, bold, BlendingContext {0.5})
           == css::computed::FontWeight {FontSelectionValue {550}});
   }
 
@@ -226,8 +222,7 @@ namespace krys::web::style::tests
           == SemiExpandedWidthValue());
     CHECK(Serialised(Convert<css::computed::FontWidth, PropertyId::FontWidth>(u8"150%")) == "150%");
 
-    CHECK(Blending<css::computed::FontWidth> {}.Blend(
-            condensed, css::computed::FontWidth {css::keywords::Normal {}}, BlendingContext {0.5})
+    CHECK(css::Blend(condensed, css::computed::FontWidth {css::keywords::Normal {}}, BlendingContext {0.5})
           == css::computed::FontWidth {FontSelectionValue {87.5f}});
   }
 

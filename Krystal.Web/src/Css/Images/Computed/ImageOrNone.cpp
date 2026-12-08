@@ -28,31 +28,8 @@
 
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Images/Specified/ImageOrNone.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-
-namespace krys::web::style
-{
-  bool Blending<css::computed::ImageOrNone>::CanBlend(const css::computed::ImageOrNone &a,
-                                                      const css::computed::ImageOrNone &b) noexcept
-  {
-    return !a.IsNone() && !b.IsNone();
-  }
-
-  css::computed::ImageOrNone
-    Blending<css::computed::ImageOrNone>::Blend(const css::computed::ImageOrNone &a,
-                                                const css::computed::ImageOrNone &b,
-                                                const BlendingContext &context) noexcept
-  {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1.0);
-      return context.Progress ? b : a;
-    }
-
-    krys_debug_assert(CanBlend(a, b));
-    return Blending<css::computed::ImageWrapper> {}.Blend(*a.TryImage(), *b.TryImage(), context);
-  }
-}
 
 namespace krys::web::css
 {
@@ -73,5 +50,25 @@ namespace krys::web::css
     }
 
     return computed::ImageWrapper {Ref<StyleImage> {krys::move(image)}};
+  }
+
+  bool Blending<computed::ImageOrNone>::CanBlend(const computed::ImageOrNone &a,
+                                                 const computed::ImageOrNone &b) noexcept
+  {
+    return !a.IsNone() && !b.IsNone();
+  }
+
+  computed::ImageOrNone
+    Blending<computed::ImageOrNone>::Blend(const computed::ImageOrNone &a, const computed::ImageOrNone &b,
+                                           const style::interpolation::Context &context) noexcept
+  {
+    if (context.IsDiscrete)
+    {
+      krys_debug_assert(!context.Progress || context.Progress == 1.0);
+      return context.Progress ? b : a;
+    }
+
+    krys_debug_assert(CanBlend(a, b));
+    return css::Blend(*a.TryImage(), *b.TryImage(), context);
   }
 }

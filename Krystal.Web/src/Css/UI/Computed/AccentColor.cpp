@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Css/UI/Computed/AccentColor.hpp"
 
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::css::computed
@@ -39,12 +40,10 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  bool Blending<css::computed::AccentColor>::Equals(const css::computed::AccentColor &a,
-                                                    const css::computed::AccentColor &b,
-                                                    const RenderStyle &aStyle,
-                                                    const RenderStyle &bStyle) noexcept
+  bool Blending<computed::AccentColor>::Equals(const computed::AccentColor &a, const computed::AccentColor &b,
+                                               const style::interpolation::Context &context) noexcept
   {
     bool aAuto = a.IsAuto();
     bool bAuto = b.IsAuto();
@@ -54,18 +53,18 @@ namespace krys::web::style
       return aAuto == bAuto;
     }
 
-    return style::EqualsForBlending(*a.TryColor(), *b.TryColor(), aStyle, bStyle);
+    return css::EqualsForBlending(*a.TryColor(), *b.TryColor(), context);
   }
 
-  bool Blending<css::computed::AccentColor>::CanBlend(const css::computed::AccentColor &a,
-                                                      const css::computed::AccentColor &b) noexcept
+  bool Blending<computed::AccentColor>::CanBlend(const computed::AccentColor &a,
+                                                 const computed::AccentColor &b) noexcept
   {
-    return !a.IsAuto() && !b.IsAuto() && style::CanBlend(*a.TryColor(), *b.TryColor());
+    return !a.IsAuto() && !b.IsAuto() && css::CanBlend(*a.TryColor(), *b.TryColor());
   }
 
-  css::computed::AccentColor Blending<css::computed::AccentColor>::Blend(
-    const css::computed::AccentColor &a, const css::computed::AccentColor &b, const RenderStyle &aStyle,
-    const RenderStyle &bStyle, const BlendingContext &context) noexcept
+  computed::AccentColor
+    Blending<computed::AccentColor>::Blend(const computed::AccentColor &a, const computed::AccentColor &b,
+                                           const style::interpolation::Context &context) noexcept
   {
     if (context.IsDiscrete)
     {
@@ -74,6 +73,6 @@ namespace krys::web::style
     }
 
     krys_debug_assert(CanBlend(a, b));
-    return style::Blend(*a.TryColor(), *b.TryColor(), aStyle, bStyle, context);
+    return css::Blend(*a.TryColor(), *b.TryColor(), context);
   }
 }

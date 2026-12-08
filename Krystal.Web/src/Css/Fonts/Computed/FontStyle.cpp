@@ -32,33 +32,6 @@
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web::style
-{
-  bool Blending<css::computed::FontStyle>::CanBlend(const css::computed::FontStyle &a,
-                                                    const css::computed::FontStyle &b) noexcept
-  {
-    return a.PlatformAxis() == FontStyleAxis::slnt && b.PlatformAxis() == FontStyleAxis::slnt;
-  }
-
-  css::computed::FontStyle Blending<css::computed::FontStyle>::Blend(const css::computed::FontStyle &a,
-                                                                     const css::computed::FontStyle &b,
-                                                                     const BlendingContext &context) noexcept
-  {
-    if (context.IsDiscrete)
-    {
-      return context.Progress < 0.5 ? a : b;
-    }
-
-    if (!a.PlatformSlope() && !b.PlatformSlope())
-    {
-      return css::keywords::Normal {};
-    }
-
-    return style::Blend(a.GetAngle().value_or(css::computed::FontStyle::Angle {0}),
-                        b.GetAngle().value_or(css::computed::FontStyle::Angle {0}), context);
-  }
-}
-
 namespace krys::web::css
 {
   computed::FontStyle ToComputed<computed::FontStyle>::operator()(const specified::FontStyle &value,
@@ -68,5 +41,29 @@ namespace krys::web::css
       value, [&](const specified::FontObliqueWithAngle &oblique) -> computed::FontStyle
       { return ConvertToComputed(get<1>(oblique), state); },
       [](specified::PrimitiveKeyword auto keyword) -> computed::FontStyle { return keyword; });
+  }
+
+  bool Blending<computed::FontStyle>::CanBlend(const computed::FontStyle &a,
+                                               const computed::FontStyle &b) noexcept
+  {
+    return a.PlatformAxis() == FontStyleAxis::slnt && b.PlatformAxis() == FontStyleAxis::slnt;
+  }
+
+  computed::FontStyle Blending<computed::FontStyle>::Blend(const computed::FontStyle &a,
+                                                           const computed::FontStyle &b,
+                                                           const BlendingContext &context) noexcept
+  {
+    if (context.IsDiscrete)
+    {
+      return context.Progress < 0.5 ? a : b;
+    }
+
+    if (!a.PlatformSlope() && !b.PlatformSlope())
+    {
+      return keywords::Normal {};
+    }
+
+    return css::Blend(a.GetAngle().value_or(computed::FontStyle::Angle {0}),
+                      b.GetAngle().value_or(computed::FontStyle::Angle {0}), context);
   }
 }

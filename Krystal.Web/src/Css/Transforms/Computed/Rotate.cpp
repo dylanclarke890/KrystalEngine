@@ -44,42 +44,6 @@ namespace krys::web::style
 {
   using namespace css::literals;
 
-  css::computed::Rotate Blending<css::computed::Rotate>::Blend(const css::computed::Rotate &from,
-                                                               const css::computed::Rotate &to,
-                                                               const BlendingContext &context) noexcept
-  {
-    if (!from._value && !to._value)
-    {
-      return css::keywords::None {};
-    }
-
-    // A missing rotate is the identity, of the other's type.
-    const auto identity = [](const css::computed::TransformFunction &other)
-    {
-      return css::computed::TransformFunction(css::computed::RotateFunction {0, 0, 1, 0_css_deg},
-                                              other.GetType());
-    };
-    const auto fromFunction = from._value ? *from._value : identity(*to._value);
-    const auto toFunction = to._value ? *to._value : identity(*from._value);
-
-    // Functions of different types blend as the 3D one if either is 3D, else as the 2D one.
-    if (fromFunction.GetType() != toFunction.GetType())
-    {
-      const bool is3D = fromFunction.Is3DOperation() || toFunction.Is3DOperation();
-      const auto normalised = [&](const css::computed::TransformFunction &function)
-      {
-        const auto &rotate = function.Get<css::computed::RotateFunction>();
-        return is3D ? css::computed::TransformFunction(rotate, css::computed::TransformFunctionType::Rotate3D)
-                    : css::computed::TransformFunction(css::computed::RotateFunction {0, 0, 1, rotate.Angle},
-                                                       css::computed::TransformFunctionType::Rotate);
-      };
-      return Blend(css::computed::Rotate {normalised(fromFunction)},
-                   css::computed::Rotate {normalised(toFunction)}, context);
-    }
-
-    return BlendTransformFunctions(&fromFunction, toFunction, context);
-  }
-
   Maybe<TransformOperation> ToPlatform<css::computed::Rotate>::operator()(const css::computed::Rotate &value,
                                                                           const SizeF &size) noexcept
   {
@@ -117,5 +81,39 @@ namespace krys::web::css
         return rotation(ConvertToComputed(get<0>(vector), state), ConvertToComputed(get<1>(vector), state),
                         ConvertToComputed(get<2>(vector), state), get<3>(vector), Type::Rotate3D);
       });
+  }
+
+  computed::Rotate Blending<computed::Rotate>::Blend(const computed::Rotate &from, const computed::Rotate &to,
+                                                     const BlendingContext &context) noexcept
+  {
+    if (!from._value && !to._value)
+    {
+      return keywords::None {};
+    }
+
+    // A missing rotate is the identity, of the other's type.
+    const auto identity = [](const computed::TransformFunction &other)
+    {
+      return computed::TransformFunction(computed::RotateFunction {0, 0, 1, 0_css_deg}, other.GetType());
+    };
+    const auto fromFunction = from._value ? *from._value : identity(*to._value);
+    const auto toFunction = to._value ? *to._value : identity(*from._value);
+
+    // Functions of different types blend as the 3D one if either is 3D, else as the 2D one.
+    if (fromFunction.GetType() != toFunction.GetType())
+    {
+      const bool is3D = fromFunction.Is3DOperation() || toFunction.Is3DOperation();
+      const auto normalised = [&](const computed::TransformFunction &function)
+      {
+        const auto &rotate = function.Get<computed::RotateFunction>();
+        return is3D ? computed::TransformFunction(rotate, computed::TransformFunctionType::Rotate3D)
+                    : computed::TransformFunction(computed::RotateFunction {0, 0, 1, rotate.Angle},
+                                                  computed::TransformFunctionType::Rotate);
+      };
+      return Blend(computed::Rotate {normalised(fromFunction)}, computed::Rotate {normalised(toFunction)},
+                   context);
+    }
+
+    return style::BlendTransformFunctions(&fromFunction, toFunction, context);
   }
 }

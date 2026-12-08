@@ -130,7 +130,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const AspectRatio &) const noexcept = default;
 
   private:
-    friend struct style::Blending<AspectRatio>;
+    friend struct css::Blending<AspectRatio>;
 
     AspectRatio(AspectRatioType type, css::computed::Ratio ratio) noexcept : _type {type}, _ratio {ratio}
     {
@@ -149,19 +149,15 @@ namespace krys::web::css
     KRYS_NODISCARD computed::AspectRatio operator()(const specified::AspectRatio &,
                                                     const style::BuilderState &) noexcept;
   };
-}
 
-namespace krys::web::style
-{
   template <>
-  struct Blending<css::computed::AspectRatio>
+  struct Blending<computed::AspectRatio>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::AspectRatio &,
-                                        const css::computed::AspectRatio &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::AspectRatio &,
+                                        const computed::AspectRatio &) noexcept;
 
-    static css::computed::AspectRatio Blend(const css::computed::AspectRatio &,
-                                            const css::computed::AspectRatio &, const RenderStyle &,
-                                            const RenderStyle &, const BlendingContext &) noexcept;
+    static computed::AspectRatio Blend(const computed::AspectRatio &, const computed::AspectRatio &,
+                                       const style::interpolation::Context &) noexcept;
   };
 }
 

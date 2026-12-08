@@ -91,57 +91,49 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  KRYS_NODISCARD static bool ShouldFallBackToDiscreteInterpolation(const css::computed::TransformList &from,
-                                                                   const css::computed::TransformList &to,
+  KRYS_NODISCARD static bool ShouldFallBackToDiscreteInterpolation(const computed::TransformList &from,
+                                                                   const computed::TransformList &to,
                                                                    const LayoutSize &boxSize) noexcept
   {
     return from.ContainsNonInvertibleMatrix(boxSize) || to.ContainsNonInvertibleMatrix(boxSize);
   }
 
-  bool Blending<css::computed::TransformList>::CanBlend(const css::computed::TransformList &from,
-                                                        const css::computed::TransformList &to,
-                                                        CompositeOperation compositeOperation) noexcept
+  bool Blending<computed::TransformList>::CanBlend(const computed::TransformList &from,
+                                                   const computed::TransformList &to,
+                                                   const BlendingContext &context) noexcept
   {
-    if (compositeOperation == CompositeOperation::Replace)
+    if (context.CompositeOperation == CompositeOperation::Replace)
     {
       return !ShouldFallBackToDiscreteInterpolation(from, to, {});
     }
     return true;
   }
 
-  css::computed::TransformList
-    Blending<css::computed::TransformList>::Blend(const css::computed::TransformList &from,
-                                                  const css::computed::TransformList &to,
-                                                  const BlendingContext &context) noexcept
+  computed::TransformList
+    Blending<computed::TransformList>::Blend(const computed::TransformList &from,
+                                             const computed::TransformList &to,
+                                             const style::interpolation::Context &context) noexcept
   {
-    return BlendTransformLists(from, to, context, LayoutSize(), null);
-  }
-
-  css::computed::TransformList
-    Blending<css::computed::TransformList>::Blend(const css::computed::TransformList &from,
-                                                  const css::computed::TransformList &to,
-                                                  const interpolation::Context &context) noexcept
-  {
-    auto *renderBox = DynamicDowncast<RenderBox>(context.Client.Renderer());
+    auto *renderBox = context.Client ? DynamicDowncast<RenderBox>(context.Client->Renderer()) : nullptr;
     auto boxSize = renderBox ? renderBox->BorderBoxRect().Size() : LayoutSize();
 
     // The precomputed prefix can't be used when accumulating, as the values accumulated may differ from those
     // of the keyframes, nor for properties other than `transform`, as it's only computed for that one.
     Maybe<uint32> prefixLengthFromContext;
-    if (context.CompositeOperation != CompositeOperation::Accumulate
-        && context.Property == AnimatableCSSProperty(css::PropertyId::Transform))
+    if (context.Client && context.CompositeOperation != CompositeOperation::Accumulate
+        && context.Property == AnimatableCSSProperty(PropertyId::Transform))
     {
-      prefixLengthFromContext = context.Client.TransformFunctionListPrefix();
+      prefixLengthFromContext = context.Client->TransformFunctionListPrefix();
     }
 
     return BlendTransformLists(from, to, context, boxSize, prefixLengthFromContext);
   }
 
-  css::computed::TransformList Blending<css::computed::TransformList>::BlendTransformLists(
-    const css::computed::TransformList &from, const css::computed::TransformList &to,
-    const BlendingContext &context, LayoutSize boxSize, Maybe<uint32> prefixLengthFromContext) noexcept
+  computed::TransformList Blending<computed::TransformList>::BlendTransformLists(
+    const computed::TransformList &from, const computed::TransformList &to, const BlendingContext &context,
+    LayoutSize boxSize, Maybe<uint32> prefixLengthFromContext) noexcept
   {
     auto fromLength = static_cast<uint32>(from.size());
     auto toLength = static_cast<uint32>(to.size());
@@ -151,22 +143,21 @@ namespace krys::web::style
     {
       krys_debug_assert(context.Progress == 1.0);
 
-      return css::computed::TransformList::Container(std::from_range,
-                                                     std::views::iota(0uz, fromLength + toLength)
-                                                       | std::views::transform(
-                                                         [&](auto index)
-                                                         {
-                                                           if (index < fromLength)
-                                                           {
-                                                             return from[index];
-                                                           }
-                                                           return to[index - fromLength];
-                                                         }));
+      return computed::TransformList::Container(std::from_range, std::views::iota(0uz, fromLength + toLength)
+                                                                   | std::views::transform(
+                                                                     [&](auto index)
+                                                                     {
+                                                                       if (index < fromLength)
+                                                                       {
+                                                                         return from[index];
+                                                                       }
+                                                                       return to[index - fromLength];
+                                                                     }));
     }
 
     bool shouldFallBackToDiscrete = ShouldFallBackToDiscreteInterpolation(from, to, boxSize);
 
-    auto createBlendedMatrixFunctionFromOperationsSuffix = [&](size_t i) -> css::computed::TransformFunction
+    auto createBlendedMatrixFunctionFromOperationsSuffix = [&](size_t i) -> computed::TransformFunction
     {
       TransformationMatrix fromTransform;
       from.Apply(fromTransform, boxSize, i);
@@ -183,29 +174,29 @@ namespace krys::web::style
       }
 
       toTransform.Blend(fromTransform, progress, compositeOperation);
-      return css::computed::TransformFunction(css::computed::Matrix3DFunction(toTransform));
+      return computed::TransformFunction(computed::Matrix3DFunction(toTransform));
     };
 
-    auto createBlendedFunction = [&](size_t i) -> css::computed::TransformFunction
+    auto createBlendedFunction = [&](size_t i) -> computed::TransformFunction
     {
-      const css::computed::TransformFunction *fromFunction = (i < fromLength) ? &from._value[i] : nullptr;
-      const css::computed::TransformFunction *toFunction = (i < toLength) ? &to._value[i] : nullptr;
+      const computed::TransformFunction *fromFunction = (i < fromLength) ? &from._value[i] : nullptr;
+      const computed::TransformFunction *toFunction = (i < toLength) ? &to._value[i] : nullptr;
 
       if (fromFunction && toFunction)
       {
-        return BlendTransformFunctions(fromFunction, *toFunction, context);
+        return style::BlendTransformFunctions(fromFunction, *toFunction, context);
       }
       if (!fromFunction)
       {
         // From the identity is to the identity, backwards.
-        return BlendTransformFunctionToIdentity(*toFunction, BlendingContext {1 - context.Progress});
+        return style::BlendTransformFunctionToIdentity(*toFunction, BlendingContext {1 - context.Progress});
       }
-      return BlendTransformFunctionToIdentity(*fromFunction, context);
+      return style::BlendTransformFunctionToIdentity(*fromFunction, context);
     };
 
     if (shouldFallBackToDiscrete)
     {
-      return css::computed::TransformList {createBlendedMatrixFunctionFromOperationsSuffix(0)};
+      return computed::TransformList {createBlendedMatrixFunctionFromOperationsSuffix(0)};
     }
 
     auto prefixLength = [&]() -> Maybe<uint32>
@@ -223,8 +214,8 @@ namespace krys::web::style
           return i;
         }
 
-        const css::computed::TransformFunction *fromFunction = (i < fromLength) ? &from._value[i] : nullptr;
-        const css::computed::TransformFunction *toFunction = (i < toLength) ? &to._value[i] : nullptr;
+        const computed::TransformFunction *fromFunction = (i < fromLength) ? &from._value[i] : nullptr;
+        const computed::TransformFunction *toFunction = (i < toLength) ? &to._value[i] : nullptr;
         if (fromFunction && toFunction && fromFunction->GetType() != toFunction->GetType()
             && !SharedPrimitiveType(fromFunction->PrimitiveType(), toFunction->PrimitiveType()))
         {
@@ -237,7 +228,7 @@ namespace krys::web::style
 
     if (prefixLength)
     {
-      return css::computed::TransformList::Container(
+      return computed::TransformList::Container(
         std::from_range, std::views::iota(0uz, *prefixLength + 1)
                            | std::views::transform(
                              [&](auto i)
@@ -250,7 +241,7 @@ namespace krys::web::style
                              }));
     }
 
-    return css::computed::TransformList::Container(
+    return computed::TransformList::Container(
       std::from_range, std::views::iota(0uz, maxLength)
                          | std::views::transform([&](auto i) { return createBlendedFunction(i); }));
   }

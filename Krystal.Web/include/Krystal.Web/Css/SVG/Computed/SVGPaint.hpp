@@ -242,23 +242,17 @@ namespace krys::web::css
   {
     KRYS_NODISCARD computed::SVGPaint operator()(const specified::SVGPaint &, style::BuilderState &) noexcept;
   };
-}
 
-namespace krys::web::style
-{
   template <>
-  struct Blending<css::computed::SVGPaint>
+  struct Blending<computed::SVGPaint>
   {
-    KRYS_NODISCARD static bool Equals(const css::computed::SVGPaint &, const css::computed::SVGPaint &,
-                                      const RenderStyle &, const RenderStyle &) noexcept;
+    KRYS_NODISCARD static bool Equals(const computed::SVGPaint &, const computed::SVGPaint &,
+                                      const style::interpolation::Context &) noexcept;
 
-    KRYS_NODISCARD static bool CanBlend(const css::computed::SVGPaint &,
-                                        const css::computed::SVGPaint &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::SVGPaint &, const computed::SVGPaint &) noexcept;
 
-    KRYS_NODISCARD static css::computed::SVGPaint Blend(const css::computed::SVGPaint &,
-                                                        const css::computed::SVGPaint &, const RenderStyle &,
-                                                        const RenderStyle &,
-                                                        const BlendingContext &) noexcept;
+    KRYS_NODISCARD static computed::SVGPaint Blend(const computed::SVGPaint &, const computed::SVGPaint &,
+                                                   const style::interpolation::Context &) noexcept;
   };
 }
 

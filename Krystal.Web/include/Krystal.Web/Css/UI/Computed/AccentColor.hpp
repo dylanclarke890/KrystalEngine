@@ -60,27 +60,26 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct Blending<css::computed::AccentColor>
+  struct Blending<computed::AccentColor>
   {
-    KRYS_NODISCARD static bool Equals(const css::computed::AccentColor &, const css::computed::AccentColor &,
-                                      const RenderStyle &, const RenderStyle &) noexcept;
+    KRYS_NODISCARD static bool Equals(const computed::AccentColor &, const computed::AccentColor &,
+                                      const style::interpolation::Context &) noexcept;
 
-    KRYS_NODISCARD static bool CanBlend(const css::computed::AccentColor &,
-                                        const css::computed::AccentColor &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::AccentColor &,
+                                        const computed::AccentColor &) noexcept;
 
     KRYS_NODISCARD static constexpr bool
-      RequiresInterpolationForAccumulativeIteration(const css::computed::AccentColor &,
-                                                    const css::computed::AccentColor &) noexcept
+      RequiresInterpolationForAccumulativeIteration(const computed::AccentColor &,
+                                                    const computed::AccentColor &) noexcept
     {
       return true;
     }
 
-    KRYS_NODISCARD css::computed::AccentColor Blend(const css::computed::AccentColor &,
-                                                    const css::computed::AccentColor &, const RenderStyle &,
-                                                    const RenderStyle &, const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::AccentColor Blend(const computed::AccentColor &, const computed::AccentColor &,
+                                               const style::interpolation::Context &) noexcept;
   };
 }
 

@@ -30,31 +30,6 @@
 #include "Krystal.Web/Css/Values/Computed/LengthWrapperConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
 
-namespace krys::web::style
-{
-  bool Blending<css::computed::TextIndent>::CanBlend(const css::computed::TextIndent &a,
-                                                     const css::computed::TextIndent &b) noexcept
-  {
-    return a.Hanging == b.Hanging && a.EachLine == b.EachLine && style::CanBlend(a.Length, b.Length);
-  }
-
-  css::computed::TextIndent
-    Blending<css::computed::TextIndent>::Blend(const css::computed::TextIndent &a,
-                                               const css::computed::TextIndent &b,
-                                               const BlendingContext &context) noexcept
-  {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
-    krys_debug_assert(a.Hanging == b.Hanging);
-    krys_debug_assert(a.EachLine == b.EachLine);
-    return css::computed::TextIndent {style::Blend(a.Length, b.Length, context), a.Hanging, a.EachLine};
-  }
-}
-
 namespace krys::web::css
 {
   computed::TextIndent ToComputed<computed::TextIndent>::operator()(const specified::TextIndent &value,
@@ -68,5 +43,26 @@ namespace krys::web::css
       {
         return {TextIndentLength {ConvertToComputed(get<0>(indent), state)}, get<1>(indent), get<2>(indent)};
       });
+  }
+
+  bool Blending<computed::TextIndent>::CanBlend(const computed::TextIndent &a,
+                                                const computed::TextIndent &b) noexcept
+  {
+    return a.Hanging == b.Hanging && a.EachLine == b.EachLine && css::CanBlend(a.Length, b.Length);
+  }
+
+  computed::TextIndent Blending<computed::TextIndent>::Blend(const computed::TextIndent &a,
+                                                             const computed::TextIndent &b,
+                                                             const BlendingContext &context) noexcept
+  {
+    if (context.IsDiscrete)
+    {
+      krys_debug_assert(!context.Progress || context.Progress == 1);
+      return context.Progress ? b : a;
+    }
+
+    krys_debug_assert(a.Hanging == b.Hanging);
+    krys_debug_assert(a.EachLine == b.EachLine);
+    return computed::TextIndent {css::Blend(a.Length, b.Length, context), a.Hanging, a.EachLine};
   }
 }

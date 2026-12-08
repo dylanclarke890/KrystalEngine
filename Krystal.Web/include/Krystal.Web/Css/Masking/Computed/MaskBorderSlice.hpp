@@ -82,7 +82,7 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct style::Blending<MaskBorderSliceValue>;
+    friend struct css::Blending<MaskBorderSliceValue>;
 
     Variant<Number, Percentage> _value {Number {0}};
   };
@@ -159,38 +159,35 @@ namespace krys::web::css
     KRYS_NODISCARD computed::MaskBorderSlice operator()(const specified::BorderImageSlice &,
                                                         const style::BuilderState &) noexcept;
   };
-}
 
-namespace krys::web::style
-{
   template <>
-  struct Blending<css::computed::MaskBorderSliceValue>
+  struct Blending<computed::MaskBorderSliceValue>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::MaskBorderSliceValue &,
-                                        const css::computed::MaskBorderSliceValue &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::MaskBorderSliceValue &,
+                                        const computed::MaskBorderSliceValue &) noexcept;
 
     KRYS_NODISCARD static bool
-      RequiresInterpolationForAccumulativeIteration(const css::computed::MaskBorderSliceValue &,
-                                                    const css::computed::MaskBorderSliceValue &) noexcept;
+      RequiresInterpolationForAccumulativeIteration(const computed::MaskBorderSliceValue &,
+                                                    const computed::MaskBorderSliceValue &) noexcept;
 
-    KRYS_NODISCARD static css::computed::MaskBorderSliceValue
-      Blend(const css::computed::MaskBorderSliceValue &, const css::computed::MaskBorderSliceValue &,
-            const BlendingContext &) noexcept;
+    KRYS_NODISCARD static computed::MaskBorderSliceValue Blend(const computed::MaskBorderSliceValue &,
+                                                               const computed::MaskBorderSliceValue &,
+                                                               const BlendingContext &) noexcept;
   };
 
   template <>
-  struct Blending<css::computed::MaskBorderSlice>
+  struct Blending<computed::MaskBorderSlice>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::MaskBorderSlice &,
-                                        const css::computed::MaskBorderSlice &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::MaskBorderSlice &,
+                                        const computed::MaskBorderSlice &) noexcept;
 
     KRYS_NODISCARD static bool
-      RequiresInterpolationForAccumulativeIteration(const css::computed::MaskBorderSlice &,
-                                                    const css::computed::MaskBorderSlice &) noexcept;
+      RequiresInterpolationForAccumulativeIteration(const computed::MaskBorderSlice &,
+                                                    const computed::MaskBorderSlice &) noexcept;
 
-    KRYS_NODISCARD static css::computed::MaskBorderSlice Blend(const css::computed::MaskBorderSlice &,
-                                                               const css::computed::MaskBorderSlice &,
-                                                               const BlendingContext &) noexcept;
+    KRYS_NODISCARD static computed::MaskBorderSlice Blend(const computed::MaskBorderSlice &,
+                                                          const computed::MaskBorderSlice &,
+                                                          const BlendingContext &) noexcept;
   };
 }
 

@@ -35,32 +35,6 @@
 
 namespace krys::web::style
 {
-  bool Blending<css::computed::OffsetPath>::CanBlend(const css::computed::OffsetPath &a,
-                                                     const css::computed::OffsetPath &b) noexcept
-  {
-    if (a.IsNone() || b.IsNone())
-    {
-      return false;
-    }
-
-    return a._operation->CanBlend(*b._operation);
-  }
-
-  css::computed::OffsetPath
-    Blending<css::computed::OffsetPath>::Blend(const css::computed::OffsetPath &a,
-                                               const css::computed::OffsetPath &b,
-                                               const BlendingContext &context) noexcept
-  {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1.0);
-      return context.Progress ? b : a;
-    }
-
-    krys_debug_assert(CanBlend(a, b));
-    return css::computed::OffsetPath {a._operation->Blend(b._operation.get(), context)};
-  }
-
   RefPtr<PathOperation>
     ToPlatform<css::computed::OffsetPath>::operator()(const css::computed::OffsetPath &value) noexcept
   {
@@ -111,5 +85,30 @@ namespace krys::web::css
       value, [&](const computed::BasicShapePath &path)
       { Serialise(builder, path, style, computed::PathConversion::ForceAbsolute); },
       [&](const auto &path) { Serialise(builder, path, style); });
+  }
+
+  bool Blending<computed::OffsetPath>::CanBlend(const computed::OffsetPath &a,
+                                                const computed::OffsetPath &b) noexcept
+  {
+    if (a.IsNone() || b.IsNone())
+    {
+      return false;
+    }
+
+    return a._operation->CanBlend(*b._operation);
+  }
+
+  computed::OffsetPath Blending<computed::OffsetPath>::Blend(const computed::OffsetPath &a,
+                                                             const computed::OffsetPath &b,
+                                                             const BlendingContext &context) noexcept
+  {
+    if (context.IsDiscrete)
+    {
+      krys_debug_assert(!context.Progress || context.Progress == 1.0);
+      return context.Progress ? b : a;
+    }
+
+    krys_debug_assert(CanBlend(a, b));
+    return computed::OffsetPath {a._operation->Blend(b._operation.get(), context)};
   }
 }

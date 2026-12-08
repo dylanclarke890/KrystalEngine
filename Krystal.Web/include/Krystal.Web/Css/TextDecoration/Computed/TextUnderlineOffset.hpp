@@ -46,19 +46,18 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
-  struct Blending<css::computed::TextUnderlineOffset>
+  struct Blending<computed::TextUnderlineOffset>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::TextUnderlineOffset &,
-                                        const css::computed::TextUnderlineOffset &, const RenderStyle &,
-                                        const RenderStyle &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::TextUnderlineOffset &,
+                                        const computed::TextUnderlineOffset &,
+                                        const style::interpolation::Context &) noexcept;
 
-    KRYS_NODISCARD static css::computed::TextUnderlineOffset Blend(const css::computed::TextUnderlineOffset &,
-                                                                   const css::computed::TextUnderlineOffset &,
-                                                                   const RenderStyle &, const RenderStyle &,
-                                                                   const BlendingContext &) noexcept;
+    KRYS_NODISCARD static computed::TextUnderlineOffset Blend(const computed::TextUnderlineOffset &,
+                                                              const computed::TextUnderlineOffset &,
+                                                              const style::interpolation::Context &) noexcept;
   };
 }
 

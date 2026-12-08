@@ -47,14 +47,6 @@
 
 namespace krys::web::style
 {
-  css::computed::TransformFunction
-    Blending<css::computed::TransformFunction>::Blend(const css::computed::TransformFunction &from,
-                                                      const css::computed::TransformFunction &to,
-                                                      const BlendingContext &context) noexcept
-  {
-    return BlendTransformFunctions(&from, to, context);
-  }
-
   TransformOperation
     ToPlatform<css::computed::TransformFunction>::operator()(const css::computed::TransformFunction &value,
                                                              const SizeF &size) noexcept
@@ -370,5 +362,13 @@ namespace krys::web::css
            transform.M21(), transform.M22(), transform.M23(), transform.M24() * zoom, transform.M31(),
            transform.M32(), transform.M33(), transform.M34() * zoom, transform.M41() / zoom,
            transform.M42() / zoom, transform.M43() / zoom, transform.M44());
+  }
+
+  computed::TransformFunction
+    Blending<computed::TransformFunction>::Blend(const computed::TransformFunction &from,
+                                                 const computed::TransformFunction &to,
+                                                 const BlendingContext &context) noexcept
+  {
+    return style::BlendTransformFunctions(&from, to, context);
   }
 }

@@ -60,9 +60,22 @@ namespace krys::web::css::computed
   }
 }
 
+namespace krys::web::css
+{
+  template <>
+  struct Blending<computed::Ellipse>
+  {
+    KRYS_NODISCARD static bool CanBlend(const computed::Ellipse &, const computed::Ellipse &) noexcept;
+
+    KRYS_NODISCARD static computed::Ellipse Blend(const computed::Ellipse &, const computed::Ellipse &,
+                                                  const BlendingContext &) noexcept;
+  };
+}
+
 namespace krys::web::style
 {
   KRYS_NODISCARD PointF ResolvePosition(const css::computed::Ellipse &value, SizeF boxSize) noexcept;
+
   KRYS_NODISCARD SizeF ResolveRadii(const css::computed::Ellipse &, SizeF boxSize, PointF center) noexcept;
 
   KRYS_NODISCARD web::Path PathForCenterCoordinate(const css::computed::Ellipse &, const RectF &,
@@ -72,16 +85,6 @@ namespace krys::web::style
   struct PathComputation<css::computed::Ellipse>
   {
     KRYS_NODISCARD web::Path operator()(const css::computed::Ellipse &, const RectF &) noexcept;
-  };
-
-  template <>
-  struct Blending<css::computed::Ellipse>
-  {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::Ellipse &,
-                                        const css::computed::Ellipse &) noexcept;
-
-    KRYS_NODISCARD static css::computed::Ellipse
-      Blend(const css::computed::Ellipse &, const css::computed::Ellipse &, const BlendingContext &) noexcept;
   };
 }
 

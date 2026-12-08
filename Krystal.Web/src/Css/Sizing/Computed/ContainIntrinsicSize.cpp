@@ -29,32 +29,6 @@
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
 
-namespace krys::web::style
-{
-  bool Blending<css::computed::ContainIntrinsicSize>::CanBlend(
-    const css::computed::ContainIntrinsicSize &a, const css::computed::ContainIntrinsicSize &b) noexcept
-  {
-    return a._type == b._type && a.HasLength();
-  }
-
-  css::computed::ContainIntrinsicSize
-    Blending<css::computed::ContainIntrinsicSize>::Blend(const css::computed::ContainIntrinsicSize &a,
-                                                         const css::computed::ContainIntrinsicSize &b,
-                                                         const BlendingContext &context) noexcept
-  {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
-    krys_debug_assert(a._type == b._type);
-    krys_debug_assert(a.HasLength());
-
-    return css::computed::ContainIntrinsicSize {a._type, style::Blend(a._length, b._length, context)};
-  }
-}
-
 namespace krys::web::css
 {
   computed::ContainIntrinsicSize
@@ -85,5 +59,28 @@ namespace krys::web::css
         }
         return computed;
       });
+  }
+
+  bool Blending<computed::ContainIntrinsicSize>::CanBlend(const computed::ContainIntrinsicSize &a,
+                                                          const computed::ContainIntrinsicSize &b) noexcept
+  {
+    return a._type == b._type && a.HasLength();
+  }
+
+  computed::ContainIntrinsicSize
+    Blending<computed::ContainIntrinsicSize>::Blend(const computed::ContainIntrinsicSize &a,
+                                                    const computed::ContainIntrinsicSize &b,
+                                                    const BlendingContext &context) noexcept
+  {
+    if (context.IsDiscrete)
+    {
+      krys_debug_assert(!context.Progress || context.Progress == 1);
+      return context.Progress ? b : a;
+    }
+
+    krys_debug_assert(a._type == b._type);
+    krys_debug_assert(a.HasLength());
+
+    return computed::ContainIntrinsicSize {a._type, css::Blend(a._length, b._length, context)};
   }
 }

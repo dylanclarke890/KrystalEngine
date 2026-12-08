@@ -28,32 +28,8 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Images/Specified/ImageOrNone.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-
-namespace krys::web::style
-{
-  bool
-    Blending<css::computed::BorderImageSource>::CanBlend(const css::computed::BorderImageSource &a,
-                                                         const css::computed::BorderImageSource &b) noexcept
-  {
-    return !a.IsNone() && !b.IsNone();
-  }
-
-  css::computed::BorderImageSource
-    Blending<css::computed::BorderImageSource>::Blend(const css::computed::BorderImageSource &a,
-                                                      const css::computed::BorderImageSource &b,
-                                                      const BlendingContext &context) noexcept
-  {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
-    krys_debug_assert(CanBlend(a, b));
-    return style::Blend(*a.TryImage(), *b.TryImage(), context);
-  }
-}
 
 namespace krys::web::css
 {
@@ -74,5 +50,26 @@ namespace krys::web::css
     }
 
     return computed::ImageWrapper {Ref<StyleImage> {krys::move(image)}};
+  }
+
+  bool Blending<computed::BorderImageSource>::CanBlend(const computed::BorderImageSource &a,
+                                                       const computed::BorderImageSource &b) noexcept
+  {
+    return !a.IsNone() && !b.IsNone();
+  }
+
+  computed::BorderImageSource
+    Blending<computed::BorderImageSource>::Blend(const computed::BorderImageSource &a,
+                                                 const computed::BorderImageSource &b,
+                                                 const style::interpolation::Context &context) noexcept
+  {
+    if (context.IsDiscrete)
+    {
+      krys_debug_assert(!context.Progress || context.Progress == 1);
+      return context.Progress ? b : a;
+    }
+
+    krys_debug_assert(CanBlend(a, b));
+    return css::Blend(*a.TryImage(), *b.TryImage(), context);
   }
 }

@@ -44,42 +44,6 @@ namespace krys::web::style
 {
   using namespace css::literals;
 
-  css::computed::Scale Blending<css::computed::Scale>::Blend(const css::computed::Scale &from,
-                                                             const css::computed::Scale &to,
-                                                             const BlendingContext &context) noexcept
-  {
-    if (!from._value && !to._value)
-    {
-      return css::keywords::None {};
-    }
-
-    // A missing scale is the identity, of the other's type.
-    const auto identity = [](const css::computed::TransformFunction &other)
-    {
-      return css::computed::TransformFunction(css::computed::ScaleFunction {}, other.GetType());
-    };
-    const auto fromFunction = from._value ? *from._value : identity(*to._value);
-    const auto toFunction = to._value ? *to._value : identity(*from._value);
-
-    // Functions of different types blend as the 3D one if either is 3D, else as the 2D one.
-    if (fromFunction.GetType() != toFunction.GetType())
-    {
-      const bool is3D = fromFunction.Is3DOperation() || toFunction.Is3DOperation();
-      const auto normalised = [&](const css::computed::TransformFunction &function)
-      {
-        const auto &scale = function.Get<css::computed::ScaleFunction>();
-        return is3D ? css::computed::TransformFunction(scale, css::computed::TransformFunctionType::Scale3D)
-                    : css::computed::TransformFunction(
-                        css::computed::ScaleFunction {scale.X, scale.Y, 1_css_number},
-                        css::computed::TransformFunctionType::Scale);
-      };
-      return Blend(css::computed::Scale {normalised(fromFunction)},
-                   css::computed::Scale {normalised(toFunction)}, context);
-    }
-
-    return BlendTransformFunctions(&fromFunction, toFunction, context);
-  }
-
   Maybe<TransformOperation> ToPlatform<css::computed::Scale>::operator()(const css::computed::Scale &value,
                                                                          const SizeF &size) noexcept
   {
@@ -113,5 +77,39 @@ namespace krys::web::css
       { return scaling(get<0>(factors), get<1>(factors), nullptr); },
       [&](const SpaceSeparatedTuple<ScaleFactor, ScaleFactor, ScaleFactor> &factors)
       { return scaling(get<0>(factors), get<1>(factors), &get<2>(factors)); });
+  }
+
+  computed::Scale Blending<computed::Scale>::Blend(const computed::Scale &from, const computed::Scale &to,
+                                                   const BlendingContext &context) noexcept
+  {
+    if (!from._value && !to._value)
+    {
+      return keywords::None {};
+    }
+
+    // A missing scale is the identity, of the other's type.
+    const auto identity = [](const computed::TransformFunction &other)
+    {
+      return computed::TransformFunction(computed::ScaleFunction {}, other.GetType());
+    };
+    const auto fromFunction = from._value ? *from._value : identity(*to._value);
+    const auto toFunction = to._value ? *to._value : identity(*from._value);
+
+    // Functions of different types blend as the 3D one if either is 3D, else as the 2D one.
+    if (fromFunction.GetType() != toFunction.GetType())
+    {
+      const bool is3D = fromFunction.Is3DOperation() || toFunction.Is3DOperation();
+      const auto normalised = [&](const computed::TransformFunction &function)
+      {
+        const auto &scale = function.Get<computed::ScaleFunction>();
+        return is3D ? computed::TransformFunction(scale, computed::TransformFunctionType::Scale3D)
+                    : computed::TransformFunction(computed::ScaleFunction {scale.X, scale.Y, 1_css_number},
+                                                  computed::TransformFunctionType::Scale);
+      };
+      return Blend(computed::Scale {normalised(fromFunction)}, computed::Scale {normalised(toFunction)},
+                   context);
+    }
+
+    return style::BlendTransformFunctions(&fromFunction, toFunction, context);
   }
 }

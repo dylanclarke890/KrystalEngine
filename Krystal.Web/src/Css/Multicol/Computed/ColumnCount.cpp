@@ -26,18 +26,17 @@
 
 #include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  bool Blending<css::computed::ColumnCount>::CanBlend(const css::computed::ColumnCount &a,
-                                                      const css::computed::ColumnCount &b) noexcept
+  bool Blending<computed::ColumnCount>::CanBlend(const computed::ColumnCount &a,
+                                                 const computed::ColumnCount &b) noexcept
   {
     return !a.IsAuto() && !b.IsAuto();
   }
 
-  css::computed::ColumnCount
-    Blending<css::computed::ColumnCount>::Blend(const css::computed::ColumnCount &a,
-                                                const css::computed::ColumnCount &b,
-                                                const BlendingContext &context) noexcept
+  computed::ColumnCount Blending<computed::ColumnCount>::Blend(const computed::ColumnCount &a,
+                                                               const computed::ColumnCount &b,
+                                                               const BlendingContext &context) noexcept
   {
     if (context.IsDiscrete)
     {
@@ -47,6 +46,6 @@ namespace krys::web::style
 
     krys_debug_assert(!a.IsAuto());
     krys_debug_assert(!b.IsAuto());
-    return {krys::web::style::Blend(*a.TryValue(), *b.TryValue(), context)};
+    return {css::Blend(*a.TryValue(), *b.TryValue(), context)};
   }
 }

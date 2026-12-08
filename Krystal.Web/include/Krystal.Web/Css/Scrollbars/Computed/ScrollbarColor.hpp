@@ -100,22 +100,18 @@ namespace krys::web::css
     KRYS_NODISCARD computed::ScrollbarColor operator()(const specified::ScrollbarColor &,
                                                        const style::BuilderState &) noexcept;
   };
-}
 
-namespace krys::web::style
-{
   template <>
-  struct Blending<css::computed::ScrollbarColor>
+  struct Blending<computed::ScrollbarColor>
   {
-    static bool Equals(const css::computed::ScrollbarColor &, const css::computed::ScrollbarColor &,
-                       const RenderStyle &, const RenderStyle &) noexcept;
+    static bool Equals(const computed::ScrollbarColor &, const computed::ScrollbarColor &,
+                       const style::interpolation::Context &) noexcept;
 
-    KRYS_NODISCARD static bool CanBlend(const css::computed::ScrollbarColor &,
-                                        const css::computed::ScrollbarColor &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::ScrollbarColor &,
+                                        const computed::ScrollbarColor &) noexcept;
 
-    static css::computed::ScrollbarColor Blend(const css::computed::ScrollbarColor &,
-                                               const css::computed::ScrollbarColor &, const RenderStyle &,
-                                               const RenderStyle &, const BlendingContext &) noexcept;
+    static computed::ScrollbarColor Blend(const computed::ScrollbarColor &, const computed::ScrollbarColor &,
+                                          const style::interpolation::Context &) noexcept;
   };
 }
 
