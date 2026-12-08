@@ -50,7 +50,7 @@ namespace krys::web::css::parse_property
   Maybe<css::specified::Clip> ConsumeClip(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     using css::specified::Clip;
-    if (ConsumeIdentRaw<ValueId::Auto>(tokens))
+    if (ConsumeIdent<ValueId::Auto>(tokens))
     {
       return Clip {keywords::Auto {}};
     }
@@ -68,7 +68,7 @@ namespace krys::web::css::parse_property
 
     auto consumeEdge = [&] -> Maybe<css::specified::ClipEdge>
     {
-      if (ConsumeIdentRaw<ValueId::Auto>(args))
+      if (ConsumeIdent<ValueId::Auto>(args))
       {
         return css::specified::ClipEdge {keywords::Auto {}};
       }
@@ -118,8 +118,8 @@ namespace krys::web::css::parse_property
   Maybe<css::specified::GeometryBox> ConsumeGeometryBox(TokenRange &tokens) noexcept
   {
     auto keyword =
-      ConsumeIdentRaw<ValueId::ContentBox, ValueId::PaddingBox, ValueId::BorderBox, ValueId::MarginBox,
-                      ValueId::FillBox, ValueId::StrokeBox, ValueId::ViewBox>(tokens);
+      ConsumeIdent<ValueId::ContentBox, ValueId::PaddingBox, ValueId::BorderBox, ValueId::MarginBox,
+                   ValueId::FillBox, ValueId::StrokeBox, ValueId::ViewBox>(tokens);
     if (!keyword)
     {
       return null;
@@ -142,7 +142,7 @@ namespace krys::web::css::parse_property
     // <clip-source> = <url>
     // https://drafts.csswg.org/css-masking-1/#propdef-clip-path
 
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    if (ConsumeIdent<ValueId::None>(tokens))
     {
       return css::specified::ClipPath {keywords::None {}};
     }
@@ -203,7 +203,7 @@ namespace krys::web::css::parse_property
     CommaSeparatedList<css::specified::PositionY> y;
     do
     {
-      auto position = ConsumePositionUnresolved(tokens, state);
+      auto position = ConsumePosition(tokens, state);
       if (!position)
       {
         return false;

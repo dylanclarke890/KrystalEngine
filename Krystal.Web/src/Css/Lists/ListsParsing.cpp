@@ -44,7 +44,7 @@ namespace krys::web::css::parse_property
     ConsumeCounter(TokenRange &range, PropertyParserState &state, int defaultValue) noexcept
   {
     using css::specified::CounterDirectives;
-    if (ConsumeIdentRaw<ValueId::None>(range))
+    if (ConsumeIdent<ValueId::None>(range))
     {
       return CounterDirectives {keywords::None {}};
     }
@@ -52,7 +52,7 @@ namespace krys::web::css::parse_property
     SpaceSeparatedList<css::specified::CounterDirective> directives;
     do
     {
-      auto name = ConsumeCustomIdentRaw(range);
+      auto name = ConsumeCustomIdent(range);
       if (!name)
       {
         return null;
@@ -168,13 +168,13 @@ namespace krys::web::css::parse_property
                                                             PropertyParserState &) noexcept
   {
     using css::specified::ListStyleType;
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    if (ConsumeIdent<ValueId::None>(tokens))
     {
       return ListStyleType {keywords::None {}};
     }
-    if (tokens.Peek().Type() == TokenType::String)
+    if (auto string = ConsumeString(tokens))
     {
-      return ListStyleType {CSSOMStringAtom {ConsumeStringRaw(tokens)}};
+      return ListStyleType {CSSOMStringAtom {*string}};
     }
     if (auto style = ConsumeCounterStyle(tokens))
     {

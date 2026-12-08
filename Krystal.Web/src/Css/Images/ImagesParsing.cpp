@@ -165,7 +165,7 @@ namespace krys::web::css
     KRYS_NODISCARD static Maybe<css::specified::Color> ConsumeStopColor(TokenRange &tokens,
                                                                         PropertyParserState &state) noexcept
     {
-      return ConsumeUnresolvedColor(tokens, state);
+      return ConsumeColor(tokens, state);
     }
 
     template <SupportsColorHints TSupportsColorHints, typename TStop, typename TConsumer>
@@ -346,36 +346,31 @@ namespace krys::web::css
       auto consumeKeywordGradientLine = [&](TokenRange &tokens) -> Maybe<GradientLine>
       {
         krys_debug_assert(tokens.Peek().ValueId() == ValueId::To);
-        tokens.Discard();
-        tokens.DiscardWhitespace();
+        tokens.DiscardIncludingWhitespace();
 
         switch (tokens.Peek().ValueId())
         {
           case ValueId::Left:
           {
-            tokens.Discard();
-            tokens.DiscardWhitespace();
+            tokens.DiscardIncludingWhitespace();
             return consumeKeywordGradientLineKnownHorizontal(tokens,
                                                              css::specified::Horizontal {keywords::Left {}});
           }
           case ValueId::Right:
           {
-            tokens.Discard();
-            tokens.DiscardWhitespace();
+            tokens.DiscardIncludingWhitespace();
             return consumeKeywordGradientLineKnownHorizontal(tokens,
                                                              css::specified::Horizontal {keywords::Right {}});
           }
           case ValueId::Top:
           {
-            tokens.Discard();
-            tokens.DiscardWhitespace();
+            tokens.DiscardIncludingWhitespace();
             return consumeKeywordGradientLineKnownVertical(tokens,
                                                            css::specified::Vertical {keywords::Top {}});
           }
           case ValueId::Bottom:
           {
-            tokens.Discard();
-            tokens.DiscardWhitespace();
+            tokens.DiscardIncludingWhitespace();
             return consumeKeywordGradientLineKnownVertical(tokens,
                                                            css::specified::Vertical {keywords::Bottom {}});
           }
@@ -502,8 +497,7 @@ namespace krys::web::css
               return null;
             }
             shape = *peekedShape;
-            tokens.Discard();
-            tokens.DiscardWhitespace();
+            tokens.DiscardIncludingWhitespace();
           }
           else if (auto peekedExtent = RadialGradientExtentFromValueId(tokens.Peek().ValueId()))
           {
@@ -512,8 +506,7 @@ namespace krys::web::css
               return null;
             }
             size = Size {*peekedExtent};
-            tokens.Discard();
-            tokens.DiscardWhitespace();
+            tokens.DiscardIncludingWhitespace();
           }
 
           if (!shape && !size)
@@ -562,9 +555,9 @@ namespace krys::web::css
       }
 
       Maybe<css::specified::Position> position;
-      if (ConsumeIdentRaw<ValueId::At>(tokens))
+      if (ConsumeIdent<ValueId::At>(tokens))
       {
-        position = ConsumePositionUnresolved(tokens, state);
+        position = ConsumePosition(tokens, state);
         if (!position)
         {
           return null;
@@ -749,7 +742,7 @@ namespace krys::web::css
       // https://drafts.csswg.org/css-images-4/#typedef-conic-gradient-syntax
 
       Maybe<css::specified::Angle<>> angle;
-      if (ConsumeIdentRaw<ValueId::From>(tokens))
+      if (ConsumeIdent<ValueId::From>(tokens))
       {
         angle =
           MetaConsumer<css::specified::Angle<>>::Consume(tokens, state, {.AllowUnitlessZeroAngle = true});
@@ -760,9 +753,9 @@ namespace krys::web::css
       }
 
       Maybe<css::specified::Position> position;
-      if (ConsumeIdentRaw<ValueId::At>(tokens))
+      if (ConsumeIdent<ValueId::At>(tokens))
       {
-        position = ConsumePositionUnresolved(tokens, state);
+        position = ConsumePosition(tokens, state);
         if (!position)
         {
           return null;
@@ -828,7 +821,7 @@ namespace krys::web::css
         {
           source = Source {krys::move(*image)};
         }
-        else if (auto color = ConsumeUnresolvedColor(args, state))
+        else if (auto color = ConsumeColor(args, state))
         {
           source = Source {krys::move(*color)};
         }
@@ -863,7 +856,7 @@ namespace krys::web::css
         return null;
       }
 
-      auto filter = ConsumeUnresolvedFilter(args, state);
+      auto filter = ConsumeFilter(args, state);
       if (!filter || filter->IsNone())
       {
         return null;
@@ -901,19 +894,14 @@ namespace krys::web::css
 
         auto rangeCopy = tokens;
         auto typeArg = ConsumeFunction(rangeCopy);
-        if (typeArg.Peek().Type() != TokenType::String)
-        {
-          return null;
-        }
-
-        auto result = ConsumeStringRaw(typeArg);
-        if (!typeArg.IsAtEnd())
+        auto result = ConsumeString(typeArg);
+        if (!result || !typeArg.IsAtEnd())
         {
           return null;
         }
 
         tokens = rangeCopy;
-        return ImageSetTypeFunctionRaw {CSSOMString(result)};
+        return ImageSetTypeFunctionRaw {CSSOMString(*result)};
       }
     };
   }
@@ -1009,8 +997,7 @@ namespace krys::web::css
           return null;
         }
 
-        tokens.Discard();
-        tokens.DiscardWhitespace();
+        tokens.DiscardIncludingWhitespace();
         return css::specified::Image {
           css::specified::ImageUrl {.Location = krys::move(*imageUrl), .InitiatorType = {}}};
       }
@@ -1121,7 +1108,7 @@ namespace krys::web::css
                                                           PropertyParserState &state) noexcept
     {
       using css::specified::ImageOrNone;
-      if (ConsumeIdentRaw<ValueId::None>(tokens))
+      if (ConsumeIdent<ValueId::None>(tokens))
       {
         return ImageOrNone {keywords::None {}};
       }

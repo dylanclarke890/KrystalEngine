@@ -129,7 +129,7 @@ namespace krys::web::css::parse_property
                                                                 PropertyParserState &) noexcept
   {
     using css::specified::ScrollbarGutter;
-    if (ConsumeIdentRaw<ValueId::Auto>(tokens))
+    if (ConsumeIdent<ValueId::Auto>(tokens))
     {
       return ScrollbarGutter {keywords::Auto {}};
     }
@@ -139,11 +139,11 @@ namespace krys::web::css::parse_property
     bool bothEdges = false;
     while (!tokens.IsAtEnd())
     {
-      if (!stable && ConsumeIdentRaw<ValueId::Stable>(tokens))
+      if (!stable && ConsumeIdent<ValueId::Stable>(tokens))
       {
         stable = true;
       }
-      else if (!bothEdges && ConsumeIdentRaw<ValueId::BothEdges>(tokens))
+      else if (!bothEdges && ConsumeIdent<ValueId::BothEdges>(tokens))
       {
         bothEdges = true;
       }

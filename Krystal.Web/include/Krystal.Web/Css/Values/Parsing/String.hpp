@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 
 namespace krys::web::css
@@ -37,6 +37,7 @@ namespace krys::web::css
 
   namespace parse_property
   {
-    KRYS_NODISCARD CSSOMStringView ConsumeStringRaw(TokenRange &tokens) noexcept;
+    /// @return Its contents, which last as long as the tokens do, or null if the next token isn't a string.
+    KRYS_NODISCARD Maybe<CSSOMStringView> ConsumeString(TokenRange &tokens) noexcept;
   }
 }

@@ -36,8 +36,7 @@ namespace krys::web::css
     auto symbol = tokens.Peek().ValueId();
     if (symbolsAllowed.Contains(symbol))
     {
-      tokens.Discard();
-      tokens.DiscardWhitespace();
+      tokens.DiscardIncludingWhitespace();
       return specified::ChannelKeyword {symbol};
     }
 

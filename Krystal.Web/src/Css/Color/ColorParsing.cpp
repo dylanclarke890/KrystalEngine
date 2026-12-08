@@ -38,7 +38,6 @@
 #include "Krystal.Web/Css/Color/Specified/ColorMix.hpp"
 #include "Krystal.Web/Css/Color/Specified/ColorOrAuto.hpp"
 #include "Krystal.Web/Css/Color/Specified/ContrastColor.hpp"
-#include "Krystal.Web/Css/Color/Specified/HexColor.hpp"
 #include "Krystal.Web/Css/Color/Specified/KeywordColor.hpp"
 #include "Krystal.Web/Css/Color/Specified/LightDarkColor.hpp"
 #include "Krystal.Web/Css/Color/Specified/OpacityValue.hpp"
@@ -970,8 +969,7 @@ namespace krys::web::css::parse_property
         return null;
       }
 
-      tokens.Discard();
-      tokens.DiscardWhitespace();
+      tokens.DiscardIncludingWhitespace();
       return *result;
     }
 
@@ -995,16 +993,16 @@ namespace krys::web::css::parse_property
 
       if (auto hexColor = ConsumeHexColor(tokens, state))
       {
-        return css::specified::Color {css::specified::HexColor {*hexColor}};
+        return css::specified::Color {css::specified::ResolvedColor {Colour {*hexColor}}};
       }
 
       return ConsumeAColorFunction(tokens, state);
     }
 
-    // MARK: - <dynamic-range-limit-mix()> (unresolved)
+    // MARK: - <dynamic-range-limit-mix()>
 
     KRYS_NODISCARD Maybe<css::specified::DynamicRangeLimitMixComponent>
-      ConsumeUnresolvedDynamicRangeLimitMixComponent(TokenRange &tokens, PropertyParserState &state) noexcept
+      ConsumeDynamicRangeLimitMixComponent(TokenRange &tokens, PropertyParserState &state) noexcept
     {
       // <dynamic-range-limit-mix-component> = <'dynamic-range-limit'> && <percentage [0,100]>
 
@@ -1012,7 +1010,7 @@ namespace krys::web::css::parse_property
 
       auto percentage =
         MetaConsumer<css::specified::DynamicRangeLimitMixPercentage>::Consume(rangeCopy, state);
-      auto limit = ConsumeUnresolvedDynamicRangeLimit(rangeCopy, state);
+      auto limit = ConsumeDynamicRangeLimit(rangeCopy, state);
       if (!limit)
       {
         return null;
@@ -1033,7 +1031,7 @@ namespace krys::web::css::parse_property
     }
 
     KRYS_NODISCARD Maybe<css::specified::DynamicRangeLimit>
-      ConsumeUnresolvedDynamicRangeLimitMix(TokenRange &tokens, PropertyParserState &state) noexcept
+      ConsumeDynamicRangeLimitMix(TokenRange &tokens, PropertyParserState &state) noexcept
     {
       // dynamic-range-limit-mix() = dynamic-range-limit-mix( [ <'dynamic-range-limit'> && <percentage
       // [0,100]>
@@ -1048,7 +1046,7 @@ namespace krys::web::css::parse_property
 
       do
       {
-        auto component = ConsumeUnresolvedDynamicRangeLimitMixComponent(args, state);
+        auto component = ConsumeDynamicRangeLimitMixComponent(args, state);
         if (!component)
         {
           return null;
@@ -1115,38 +1113,19 @@ namespace krys::web::css::parse_property
 
   // MARK: - Color consuming entry points
 
-  Maybe<css::specified::Color> ConsumeUnresolvedColor(TokenRange &tokens,
-                                                      PropertyParserState &propertyParserState,
-                                                      const ColorParsingOptions &options) noexcept
+  Maybe<css::specified::Color> ConsumeColor(TokenRange &tokens, PropertyParserState &propertyParserState,
+                                            const ColorParsingOptions &options) noexcept
   {
     ColorParserState state {propertyParserState, options};
 
     return ConsumeColor(tokens, state);
   }
 
-  // MARK: - Value consuming entry points
-
-  Maybe<css::specified::Color> ConsumeColor(TokenRange &tokens, PropertyParserState &state,
-                                            const ColorParsingOptions &options) noexcept
-  {
-    auto color = ConsumeUnresolvedColor(tokens, state, options);
-    if (!color)
-    {
-      return null;
-    }
-    // A hex colour serialises as the colour it is, `rgb()`.
-    if (auto hex = color->Hex())
-    {
-      return css::specified::Color {css::specified::ResolvedColor {Colour {hex->Value}}};
-    }
-    return color;
-  }
-
   Maybe<css::specified::ColorOrAuto> ConsumeColorOrAuto(TokenRange &tokens,
                                                         PropertyParserState &state) noexcept
   {
     using css::specified::ColorOrAuto;
-    if (ConsumeIdentRaw<ValueId::Auto>(tokens))
+    if (ConsumeIdent<ValueId::Auto>(tokens))
     {
       return keywords::Auto {};
     }
@@ -1184,7 +1163,7 @@ namespace krys::web::css::parse_property
     tokens.DiscardWhitespace();
 
     auto state = PropertyParserState {.Context = context};
-    auto result = ConsumeUnresolvedColor(tokens, state, options);
+    auto result = ConsumeColor(tokens, state, options);
 
     // Handle trailing whitespace.
     tokens.DiscardWhitespace();
@@ -1215,7 +1194,7 @@ namespace krys::web::css::parse_property
     tokens.DiscardWhitespace();
 
     auto state = PropertyParserState {.Context = context};
-    auto result = ConsumeUnresolvedColor(tokens, state, options);
+    auto result = ConsumeColor(tokens, state, options);
 
     // Handle trailing whitespace.
     tokens.DiscardWhitespace();
@@ -1228,10 +1207,10 @@ namespace krys::web::css::parse_property
     return result->GetAbsoluteColor();
   }
 
-  // MARK: - <'dynamic-range-limit'> (unresolved)
+  // MARK: - <'dynamic-range-limit'>
 
-  Maybe<css::specified::DynamicRangeLimit>
-    ConsumeUnresolvedDynamicRangeLimit(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::DynamicRangeLimit> ConsumeDynamicRangeLimit(TokenRange &tokens,
+                                                                    PropertyParserState &state) noexcept
   {
     // <'dynamic-range-limit'> = standard | high | constrained | <dynamic-range-limit-mix()>
     // https://drafts.csswg.org/css-color-hdr/#propdef-dynamic-range-limit
@@ -1261,26 +1240,13 @@ namespace krys::web::css::parse_property
 
     if (tokens.Peek().FunctionId() == ValueId::DynamicRangeLimitMix)
     {
-      if (auto mix = ConsumeUnresolvedDynamicRangeLimitMix(tokens, state))
+      if (auto mix = ConsumeDynamicRangeLimitMix(tokens, state))
       {
         return mix;
       }
     }
 
     return null;
-  }
-
-  // MARK: - <'dynamic-range-limit'> (Value)
-
-  Maybe<css::specified::DynamicRangeLimit> ConsumeDynamicRangeLimit(TokenRange &tokens,
-                                                                    PropertyParserState &state) noexcept
-  {
-    auto dynamicRangeLimit = ConsumeUnresolvedDynamicRangeLimit(tokens, state);
-    if (!dynamicRangeLimit)
-    {
-      return {};
-    }
-    return krys::move(*dynamicRangeLimit);
   }
 }
 

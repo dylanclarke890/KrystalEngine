@@ -65,12 +65,7 @@ namespace krys::web::css
     // MARK: Mode specific color settings.
     KRYS_NODISCARD bool IsColorKeywordAllowed(ValueId id, const ParserContext &context) noexcept;
 
-    // MARK: <color> consuming (unresolved)
-    KRYS_NODISCARD Maybe<css::specified::Color>
-      ConsumeUnresolvedColor(TokenRange &tokens, PropertyParserState &state,
-                             const ColorParsingOptions &options = {}) noexcept;
-
-    /// @brief A `<color>` as a property holds it, with a hex colour as the `rgb()` it serialises as.
+    // MARK: <color> consuming
     KRYS_NODISCARD Maybe<css::specified::Color>
       ConsumeColor(TokenRange &tokens, PropertyParserState &state,
                    const ColorParsingOptions &options = {}) noexcept;
@@ -101,11 +96,7 @@ namespace krys::web::css
     KRYS_NODISCARD Colour DeprecatedParseColorRawWithoutContext(
       CSSOMStringView string, const ColorParsingOptions &options = {}) noexcept;
 
-    // MARK: <dynamic-range-limit> (unresolved)
-    KRYS_NODISCARD Maybe<css::specified::DynamicRangeLimit>
-      ConsumeUnresolvedDynamicRangeLimit(TokenRange &tokens, PropertyParserState &state) noexcept;
-
-    // MARK: <dynamic-range-limit> (Value)
+    // MARK: <dynamic-range-limit>
     KRYS_NODISCARD Maybe<css::specified::DynamicRangeLimit>
       ConsumeDynamicRangeLimit(TokenRange &tokens, PropertyParserState &state) noexcept;
   }

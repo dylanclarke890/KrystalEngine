@@ -5256,7 +5256,7 @@ namespace krys::web
       {
         return null;
       }
-      return css::parse_property::ParseUnresolvedColorScheme(*content, context);
+      return css::parse_property::ParseColorScheme(*content, context);
     };
 
     // 3. Return null.

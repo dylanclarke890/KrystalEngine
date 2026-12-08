@@ -66,7 +66,7 @@ namespace krys::web::css::parse_property
     // FIXME: The grid-lanes keyword is a temporary placeholder for now, so that we can run WPT tests.
 
     // Parse single keyword values
-    auto singleKeyword = ConsumeIdentRaw<
+    auto singleKeyword = ConsumeIdent<
       // <display-box>
       ValueId::Contents, ValueId::None,
       // <display-internal>

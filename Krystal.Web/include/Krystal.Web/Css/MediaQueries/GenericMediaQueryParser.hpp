@@ -82,8 +82,7 @@ namespace krys::web::css::mq
       {
         if (tokens.Peek().ValueId() == ValueId::Not)
         {
-          tokens.Discard();
-          tokens.DiscardWhitespace();
+          tokens.DiscardIncludingWhitespace();
           auto query = ConsumeQueryInParens(tokens, context, state);
           if (!query || !tokens.IsAtEnd())
           {

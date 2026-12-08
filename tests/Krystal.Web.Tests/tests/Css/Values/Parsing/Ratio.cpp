@@ -29,8 +29,7 @@ namespace krys::web::css::parse_property::tests
     CHECK(ConsumeToText(u8"auto auto", ConsumeAspectRatio) == "<partial>");
   }
 
-  TEST_CASE("parse_property(ConsumeUnresolvedRatioWithBothNumeratorAndDenominator)",
-            "[CSS][Properties][Consumers]")
+  TEST_CASE("parse_property(ConsumeRatioWithBothNumeratorAndDenominator)", "[CSS][Properties][Consumers]")
   {
     auto isRatio = [](utf8_stringview css)
     {
@@ -38,13 +37,13 @@ namespace krys::web::css::parse_property::tests
       PropertyParserState state {.Context = context};
       Tokens tokens {css};
       auto range = tokens.Tokenizer.Tokens();
-      return ConsumeUnresolvedRatioWithBothNumeratorAndDenominator(range, state).has_value();
+      return ConsumeRatioWithBothNumeratorAndDenominator(range, state).has_value();
     };
     CHECK(isRatio(u8"4 / 3"));
     CHECK_FALSE(isRatio(u8"4"));
   }
 
-  TEST_CASE("parse_property(ConsumeUnresolvedRatio)", "[CSS][Properties][Consumers]")
+  TEST_CASE("parse_property(ConsumeRatio)", "[CSS][Properties][Consumers]")
   {
     ParserContext context {ParserMode::HTMLStandard};
     PropertyParserState state {.Context = context};
@@ -52,12 +51,12 @@ namespace krys::web::css::parse_property::tests
     // A failed ratio leaves the range untouched.
     Tokens tokens {u8"3 / foo"};
     auto range = tokens.Tokenizer.Tokens();
-    CHECK_FALSE(ConsumeUnresolvedRatio(range, state));
+    CHECK_FALSE(ConsumeRatio(range, state));
     CHECK(range.Peek().Type() == TokenType::Number);
 
     Tokens single {u8"3 foo"};
     range = single.Tokenizer.Tokens();
-    auto ratio = ConsumeUnresolvedRatio(range, state);
+    auto ratio = ConsumeRatio(range, state);
     REQUIRE(ratio);
     CHECK(range.Peek().Type() == TokenType::Ident);
   }

@@ -8,18 +8,18 @@ namespace krys::web::css::parse_property::tests
 {
   using css::tests::Tokens;
 
-  TEST_CASE("parse_property(ConsumeIdentRaw)", "[CSS][Properties][Consumers]")
+  TEST_CASE("parse_property(ConsumeIdent)", "[CSS][Properties][Consumers]")
   {
     Tokens tokens {u8"auto  none 5"};
     auto range = tokens.Tokenizer.Tokens();
-    CHECK(ConsumeIdentRaw(range) == ValueId::Auto);
-    CHECK(ConsumeIdentRaw<ValueId::Auto>(range) == null);
-    CHECK(ConsumeIdentRaw<ValueId::Auto, ValueId::None>(range) == ValueId::None);
-    CHECK(ConsumeIdentRaw(range) == null);
+    CHECK(ConsumeIdent(range) == ValueId::Auto);
+    CHECK(ConsumeIdent<ValueId::Auto>(range) == null);
+    CHECK(ConsumeIdent<ValueId::Auto, ValueId::None>(range) == ValueId::None);
+    CHECK(ConsumeIdent(range) == null);
     CHECK(range.Peek().Type() == TokenType::Number);
   }
 
-  TEST_CASE("parse_property(ConsumeIdentRaw predicate)", "[CSS][Properties][Consumers]")
+  TEST_CASE("parse_property(ConsumeIdent predicate)", "[CSS][Properties][Consumers]")
   {
     Tokens tokens {u8"top left"};
     auto range = tokens.Tokenizer.Tokens();
@@ -27,9 +27,9 @@ namespace krys::web::css::parse_property::tests
     {
       return id == ValueId::Top;
     };
-    CHECK(ConsumeIdentRaw(range, isTop) == ValueId::Top);
-    CHECK(ConsumeIdentRaw(range, isTop) == null);
-    CHECK(ConsumeIdentRaw(range) == ValueId::Left);
+    CHECK(ConsumeIdent(range, isTop) == ValueId::Top);
+    CHECK(ConsumeIdent(range, isTop) == null);
+    CHECK(ConsumeIdent(range) == ValueId::Left);
     CHECK(range.IsAtEnd());
   }
 
@@ -52,35 +52,35 @@ namespace krys::web::css::parse_property::tests
     CHECK(range.Peek().ValueId() == ValueId::Left);
   }
 
-  TEST_CASE("parse_property(ConsumeCustomIdentRaw)", "[CSS][Properties][Consumers]")
+  TEST_CASE("parse_property(ConsumeCustomIdent)", "[CSS][Properties][Consumers]")
   {
     Tokens tokens {u8"Foo inherit default Bar 5"};
     auto range = tokens.Tokenizer.Tokens();
-    CHECK(ConsumeCustomIdentRaw(range) == CSSOMString(u8"Foo"));
+    CHECK(ConsumeCustomIdent(range) == CSSOMString(u8"Foo"));
 
     // CSS-wide keywords and "default" aren't valid custom identifiers.
-    CHECK(ConsumeCustomIdentRaw(range) == null);
+    CHECK(ConsumeCustomIdent(range) == null);
     DiscardIdent(range);
-    CHECK(ConsumeCustomIdentRaw(range) == null);
+    CHECK(ConsumeCustomIdent(range) == null);
     DiscardIdent(range);
 
-    CHECK(ConsumeCustomIdentRaw(range, true) == CSSOMString(u8"bar"));
-    CHECK(ConsumeCustomIdentRaw(range) == null);
+    CHECK(ConsumeCustomIdent(range) == CSSOMString(u8"Bar"));
+    CHECK(ConsumeCustomIdent(range) == null);
   }
 
-  TEST_CASE("parse_property(ConsumeDashedIdentRaw)", "[CSS][Properties][Consumers]")
+  TEST_CASE("parse_property(ConsumeDashedIdent)", "[CSS][Properties][Consumers]")
   {
     Tokens tokens {u8"--a foo 5"};
     auto range = tokens.Tokenizer.Tokens();
-    CHECK(ConsumeDashedIdentRaw(range) == CSSOMString(u8"--a"));
+    CHECK(ConsumeDashedIdent(range) == CSSOMString(u8"--a"));
 
     // Not dashed: the range is left where it was.
-    CHECK(ConsumeDashedIdentRaw(range) == null);
+    CHECK(ConsumeDashedIdent(range) == null);
     CHECK(range.Peek().IdentCodePoints() == u8"foo");
     DiscardIdent(range);
 
     // Not an identifier at all.
-    CHECK(ConsumeDashedIdentRaw(range) == null);
+    CHECK(ConsumeDashedIdent(range) == null);
     CHECK(range.Peek().Type() == TokenType::Number);
   }
 }

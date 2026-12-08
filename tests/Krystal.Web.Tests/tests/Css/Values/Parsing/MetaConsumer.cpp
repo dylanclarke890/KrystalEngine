@@ -50,14 +50,11 @@ namespace krys::web::css::tests
     Tokens tokens {u8"auto 5px 5% \"5\""};
     auto range = tokens.Tokenizer.Tokens();
     CHECK_FALSE(MetaConsumer<css::specified::Number<All>>::Consume(range, state));
-    range.Discard();
-    range.DiscardWhitespace();
+    range.DiscardIncludingWhitespace();
     CHECK_FALSE(MetaConsumer<css::specified::Number<All>>::Consume(range, state));
-    range.Discard();
-    range.DiscardWhitespace();
+    range.DiscardIncludingWhitespace();
     CHECK_FALSE(MetaConsumer<css::specified::Number<All>>::Consume(range, state));
-    range.Discard();
-    range.DiscardWhitespace();
+    range.DiscardIncludingWhitespace();
     CHECK_FALSE(MetaConsumer<css::specified::Number<All>>::Consume(range, state));
   }
 

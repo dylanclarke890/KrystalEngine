@@ -80,8 +80,7 @@ namespace krys::web::css
 
       if (tokens.Peek().ValueId() == T::Value)
       {
-        tokens.Discard();
-        tokens.DiscardWhitespace();
+        tokens.DiscardIncludingWhitespace();
 
         return T {};
       }

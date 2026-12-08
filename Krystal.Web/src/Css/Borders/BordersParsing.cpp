@@ -141,8 +141,8 @@ namespace krys::web::css::parse_property
 
   // MARK: - Border Radius
 
-  Maybe<css::specified::BorderRadius> ConsumeUnresolvedBorderRadius(TokenRange &tokens,
-                                                                    PropertyParserState &state) noexcept
+  Maybe<css::specified::BorderRadius> ConsumeBorderRadius(TokenRange &tokens,
+                                                          PropertyParserState &state) noexcept
   {
     // <'border-radius'> = <length-percentage [0,∞]>{1,4} [ / <length-percentage [0,∞]>{1,4} ]?
     // https://drafts.csswg.org/css-backgrounds/#propdef-border-radius
@@ -244,7 +244,7 @@ namespace krys::web::css::parse_property
     using css::specified::BorderImageSliceValue;
 
     Maybe<keywords::Fill> fill;
-    if (ConsumeIdentRaw<ValueId::Fill>(tokens))
+    if (ConsumeIdent<ValueId::Fill>(tokens))
     {
       fill = keywords::Fill {};
     }
@@ -267,7 +267,7 @@ namespace krys::web::css::parse_property
       return null;
     }
 
-    if (ConsumeIdentRaw<ValueId::Fill>(tokens))
+    if (ConsumeIdent<ValueId::Fill>(tokens))
     {
       if (fill)
       {
@@ -300,7 +300,7 @@ namespace krys::web::css::parse_property
         {
           return BorderImageWidthValue {krys::move(*length)};
         }
-        if (ConsumeIdentRaw<ValueId::Auto>(tokens))
+        if (ConsumeIdent<ValueId::Auto>(tokens))
         {
           return BorderImageWidthValue {keywords::Auto {}};
         }
@@ -349,8 +349,7 @@ namespace krys::web::css::parse_property
 
     auto consumeRule = [&] -> Maybe<BorderImageRepeatRule>
     {
-      auto valueId =
-        ConsumeIdentRaw<ValueId::Stretch, ValueId::Repeat, ValueId::Round, ValueId::Space>(tokens);
+      auto valueId = ConsumeIdent<ValueId::Stretch, ValueId::Repeat, ValueId::Round, ValueId::Space>(tokens);
       if (!valueId)
       {
         return null;
@@ -454,7 +453,7 @@ namespace krys::web::css::parse_property
   // MARK: - Box Shadows
 
   KRYS_NODISCARD static Maybe<css::specified::BoxShadow>
-    ConsumeSingleUnresolvedBoxShadow(TokenRange &tokens, PropertyParserState &state) noexcept
+    ConsumeSingleBoxShadow(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <box-shadow> = <color>? && [<length>{2} <length [0,∞]>? <length>?] && inset?
     // https://drafts.csswg.org/css-backgrounds/#propdef-box-shadow
@@ -490,13 +489,12 @@ namespace krys::web::css::parse_property
           return {};
         }
 
-        rangeCopy.Discard();
-        rangeCopy.DiscardWhitespace();
+        rangeCopy.DiscardIncludingWhitespace();
         inset = keywords::Inset {};
         continue;
       }
 
-      auto maybeColor = ConsumeUnresolvedColor(rangeCopy, state);
+      auto maybeColor = ConsumeColor(rangeCopy, state);
       if (maybeColor)
       {
         // If we just parsed a color but already had one, the given token range is
@@ -567,7 +565,7 @@ namespace krys::web::css::parse_property
   }
 
   KRYS_NODISCARD static Maybe<css::specified::BoxShadowProperty::List>
-    ConsumeUnresolvedBoxShadowList(TokenRange &tokens, PropertyParserState &state) noexcept
+    ConsumeBoxShadowList(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     auto rangeCopy = tokens;
 
@@ -575,7 +573,7 @@ namespace krys::web::css::parse_property
 
     do
     {
-      auto shadow = ConsumeSingleUnresolvedBoxShadow(rangeCopy, state);
+      auto shadow = ConsumeSingleBoxShadow(rangeCopy, state);
       if (!shadow)
       {
         return {};
@@ -589,36 +587,24 @@ namespace krys::web::css::parse_property
     return list;
   }
 
-  KRYS_NODISCARD static Maybe<css::specified::BoxShadowProperty>
-    ConsumeUnresolvedBoxShadow(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    if (tokens.Peek().ValueId() == ValueId::None)
-    {
-      tokens.Discard();
-      tokens.DiscardWhitespace();
-      return css::specified::BoxShadowProperty {keywords::None {}};
-    }
-
-    if (auto boxShadowList = ConsumeUnresolvedBoxShadowList(tokens, state))
-    {
-      return css::specified::BoxShadowProperty {krys::move(*boxShadowList)};
-    }
-
-    return {};
-  }
-
   Maybe<css::specified::BoxShadowProperty> ConsumeBoxShadow(TokenRange &tokens,
                                                             PropertyParserState &state) noexcept
   {
     // <'box-shadow'> = none | <shadow>#
     // https://drafts.csswg.org/css-backgrounds/#propdef-box-shadow
 
-    if (auto property = ConsumeUnresolvedBoxShadow(tokens, state))
+    if (tokens.Peek().ValueId() == ValueId::None)
     {
-      return krys::move(*property);
+      tokens.DiscardIncludingWhitespace();
+      return css::specified::BoxShadowProperty {keywords::None {}};
     }
 
-    return null;
+    if (auto boxShadowList = ConsumeBoxShadowList(tokens, state))
+    {
+      return css::specified::BoxShadowProperty {krys::move(*boxShadowList)};
+    }
+
+    return {};
   }
 
   // MARK: - Shorthands
@@ -695,7 +681,7 @@ namespace krys::web::css::parse_property
   bool ConsumeBorderRadiusShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
                                     ShorthandResult &result) noexcept
   {
-    auto borderRadius = ConsumeUnresolvedBorderRadius(tokens, state);
+    auto borderRadius = ConsumeBorderRadius(tokens, state);
     if (!borderRadius.has_value())
     {
       return false;

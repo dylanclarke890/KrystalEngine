@@ -11,7 +11,7 @@ namespace krys::web::css::parse_property
   Maybe<css::specified::SpeakAs> ConsumeSpeakAs(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     using css::specified::SpeakAs;
-    if (ConsumeIdentRaw<ValueId::Normal>(tokens))
+    if (ConsumeIdent<ValueId::Normal>(tokens))
     {
       return SpeakAs {keywords::Normal {}};
     }

@@ -34,16 +34,14 @@
 
 namespace krys::web::css::parse_property
 {
-  Maybe<specified::ColorScheme> ConsumeUnresolvedColorScheme(TokenRange &tokens,
-                                                             PropertyParserState &) noexcept
+  Maybe<specified::ColorScheme> ConsumeColorScheme(TokenRange &tokens, PropertyParserState &) noexcept
   {
     // <'color-scheme'> = normal | [ light | dark | <custom-ident> ]+ && only?
     // https://drafts.csswg.org/css-color-adjust/#propdef-color-scheme
 
     if (tokens.Peek().ValueId() == ValueId::Normal)
     {
-      tokens.Discard();
-      tokens.DiscardWhitespace();
+      tokens.DiscardIncludingWhitespace();
 
       // NOTE: `normal` is represented in ColorScheme as an empty list of schemes.
       return specified::ColorScheme {.Schemes = {}, .Only = {}};
@@ -53,8 +51,7 @@ namespace krys::web::css::parse_property
 
     if (tokens.Peek().ValueId() == ValueId::Only)
     {
-      tokens.Discard();
-      tokens.DiscardWhitespace();
+      tokens.DiscardIncludingWhitespace();
 
       result->Only = keywords::Only {};
     }
@@ -84,8 +81,7 @@ namespace krys::web::css::parse_property
             return null;
           }
 
-          tokens.Discard();
-          tokens.DiscardWhitespace();
+          tokens.DiscardIncludingWhitespace();
           result->Only = keywords::Only {};
 
           if (!tokens.IsAtEnd())
@@ -119,8 +115,8 @@ namespace krys::web::css::parse_property
     return result;
   }
 
-  Maybe<specified::ColorScheme> ParseUnresolvedColorScheme(CSSOMStringView string,
-                                                           const ParserContext &context) noexcept
+  Maybe<specified::ColorScheme> ParseColorScheme(CSSOMStringView string,
+                                                 const ParserContext &context) noexcept
   {
     InputStream input {string};
     Tokenizer tokenizer {input};
@@ -131,7 +127,7 @@ namespace krys::web::css::parse_property
     tokens.DiscardWhitespace();
 
     auto state = PropertyParserState {.Context = context};
-    auto result = ConsumeUnresolvedColorScheme(tokens, state);
+    auto result = ConsumeColorScheme(tokens, state);
 
     // Handle trailing whitespace.
     tokens.DiscardWhitespace();
@@ -142,17 +138,5 @@ namespace krys::web::css::parse_property
     }
 
     return result;
-  }
-
-  Maybe<css::specified::ColorScheme> ConsumeColorScheme(TokenRange &tokens,
-                                                        PropertyParserState &state) noexcept
-  {
-    auto colorScheme = ConsumeUnresolvedColorScheme(tokens, state);
-    if (!colorScheme)
-    {
-      return {};
-    }
-
-    return krys::move(*colorScheme);
   }
 }

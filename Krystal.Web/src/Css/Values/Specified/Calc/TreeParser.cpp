@@ -566,7 +566,7 @@ namespace krys::web::css::specified::calc
     // <round()> = round( <rounding-strategy>?, <calc-sum>, <calc-sum>? )
 
     auto roundingStrategy =
-      parse_property::ConsumeIdentRaw<ValueId::Nearest, ValueId::ToZero, ValueId::Up, ValueId::Down>(tokens);
+      parse_property::ConsumeIdent<ValueId::Nearest, ValueId::ToZero, ValueId::Up, ValueId::Down>(tokens);
     if (!roundingStrategy)
     {
       return ConsumeRoundArguments<RoundNearest>(tokens, depth, state);
@@ -598,8 +598,7 @@ namespace krys::web::css::specified::calc
 
     TokenRangeGuard guard {tokens};
 
-    tokens.Discard();
-    tokens.DiscardWhitespace();
+    tokens.DiscardIncludingWhitespace();
 
     // Use a non-property parsing state for the fixed number value to disconnect it from the current parse.
     // FIXME: Add a mechanism to pass along the depth count when doing this so that we can limit stack usage.
@@ -644,8 +643,7 @@ namespace krys::web::css::specified::calc
 
       if (tokens.Peek().ValueId() == ValueId::Auto)
       {
-        tokens.Discard();
-        tokens.DiscardWhitespace();
+        tokens.DiscardIncludingWhitespace();
         identifier = CreateRandomSharingAuto(state);
         return true;
       }
@@ -669,8 +667,7 @@ namespace krys::web::css::specified::calc
 
       if (tokens.Peek().ValueId() == ValueId::ElementShared)
       {
-        tokens.Discard();
-        tokens.DiscardWhitespace();
+        tokens.DiscardIncludingWhitespace();
         elementShared = keywords::ElementShared {};
         return true;
       }
@@ -1005,16 +1002,16 @@ namespace krys::web::css::specified::calc
       return null;
     }
 
-    auto anchorElement = parse_property::ConsumeDashedIdentRaw(tokens);
+    auto anchorElement = parse_property::ConsumeDashedIdent(tokens);
 
     // <anchor-side> = inside | outside | top | left | right | bottom | start | end | self-start | self-end |
     // <percentage> | center
     auto anchorSide = [&]() -> Maybe<AnchorSide>
     {
       auto sideIdent =
-        parse_property::ConsumeIdentRaw<ValueId::Inside, ValueId::Outside, ValueId::Top, ValueId::Left,
-                                        ValueId::Right, ValueId::Bottom, ValueId::Start, ValueId::End,
-                                        ValueId::SelfStart, ValueId::SelfEnd, ValueId::Center>(tokens);
+        parse_property::ConsumeIdent<ValueId::Inside, ValueId::Outside, ValueId::Top, ValueId::Left,
+                                     ValueId::Right, ValueId::Bottom, ValueId::Start, ValueId::End,
+                                     ValueId::SelfStart, ValueId::SelfEnd, ValueId::Center>(tokens);
       if (sideIdent)
       {
         return AnchorSide {*sideIdent};
@@ -1054,7 +1051,7 @@ namespace krys::web::css::specified::calc
 
     if (!anchorElement)
     {
-      anchorElement = parse_property::ConsumeDashedIdentRaw(tokens);
+      anchorElement = parse_property::ConsumeDashedIdent(tokens);
     }
 
     auto type = Type::CreateLength();
@@ -1122,18 +1119,18 @@ namespace krys::web::css::specified::calc
     }
 
     // parse <anchor-element>
-    auto maybeAnchorElement = parse_property::ConsumeDashedIdentRaw(tokens);
+    auto maybeAnchorElement = parse_property::ConsumeDashedIdent(tokens);
 
     // then parse <anchor-size>
     auto maybeAnchorSize =
-      parse_property::ConsumeIdentRaw<ValueId::Width, ValueId::Height, ValueId::Block, ValueId::Inline,
-                                      ValueId::SelfBlock, ValueId::SelfInline>(tokens);
+      parse_property::ConsumeIdent<ValueId::Width, ValueId::Height, ValueId::Block, ValueId::Inline,
+                                   ValueId::SelfBlock, ValueId::SelfInline>(tokens);
 
     // if we could parse <anchor-size> but not <anchor-element>, it's possible <anchor-element> is specified
     // after <anchor-size>, so re-parse <anchor-element>
     if (maybeAnchorSize && !maybeAnchorElement)
     {
-      maybeAnchorElement = parse_property::ConsumeDashedIdentRaw(tokens);
+      maybeAnchorElement = parse_property::ConsumeDashedIdent(tokens);
     }
 
     Maybe<TypedChild> fallback;
@@ -1557,8 +1554,7 @@ namespace krys::web::css::specified::calc
         break;
       }
 
-      tokens.Discard();
-      tokens.DiscardWhitespace();
+      tokens.DiscardIncludingWhitespace();
 
       auto nextValue = ParseCalcValue(tokens, depth, state);
       if (!nextValue)

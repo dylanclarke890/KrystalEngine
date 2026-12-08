@@ -3865,7 +3865,7 @@ class FastPathKeywordOnlyPropertyConsumer(PropertyConsumer):
         parameters = [range_string, self.keyword_fast_path_generator.generate_reference_string()]
         if self.keyword_fast_path_generator.requires_state:
             parameters.append(state_string)
-        return f"PropertyParsing::CreateKeywordProperty({self.property.id}, ConsumeIdentRaw({', '.join(parameters)}))"
+        return f"PropertyParsing::CreateKeywordProperty({self.property.id}, ConsumeIdent({', '.join(parameters)}))"
 
     # For "direct" and "fast-path keyword only" consumers, we only generate the property specific
     # definition if the property has been marked as exported.

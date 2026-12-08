@@ -132,7 +132,7 @@ namespace krys::web::css::parse_property
     }
   }
 
-  // MARK: <unicode-tokens-token> consuming (unresolved)
+  // MARK: <unicode-tokens-token> consuming
   static Maybe<css::specified::UnicodeRange> ConsumeUnicodeRangeTokenUnresolved(TokenRange &tokens) noexcept
   {
     auto unicodeRangeString = ConsumeUnicodeRangeString(tokens);

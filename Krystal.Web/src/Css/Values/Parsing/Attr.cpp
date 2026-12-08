@@ -48,8 +48,7 @@ namespace krys::web::css::parse_property
       return null;
     }
 
-    auto &token = tokens.Consume();
-    tokens.DiscardWhitespace();
+    auto &token = tokens.ConsumeIncludingWhitespace();
 
     CSSOMString attrName;
     if (state.Context.IsHTMLDocument)
@@ -67,13 +66,10 @@ namespace krys::web::css::parse_property
     }
 
     Maybe<CSSOMString> fallback;
-    if (tokens.Peek().Type() == TokenType::String)
+    // A missing fallback is the empty string.
+    if (auto string = ConsumeString(tokens); string && !string->empty())
     {
-      // A missing fallback is the empty string.
-      if (auto string = ConsumeStringRaw(tokens); !string.empty())
-      {
-        fallback = CSSOMString {string};
-      }
+      fallback = CSSOMString {*string};
     }
 
     if (!tokens.IsAtEnd())

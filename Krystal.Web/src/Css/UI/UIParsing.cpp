@@ -75,8 +75,7 @@ namespace krys::web::css::parse_property
       return null;
     }
 
-    tokens.Discard();
-    tokens.DiscardWhitespace();
+    tokens.DiscardIncludingWhitespace();
     return Cursor {.Images = krys::move(images), .Predefined = {id}};
   }
 }

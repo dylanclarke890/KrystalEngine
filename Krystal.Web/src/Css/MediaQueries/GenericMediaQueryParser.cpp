@@ -134,8 +134,7 @@ namespace krys::web::css::mq
       return {};
     }
 
-    tokens.Discard();
-    tokens.DiscardWhitespace();
+    tokens.DiscardIncludingWhitespace();
 
     Maybe<FeatureValue> value;
     if (!IsCustomPropertyName(featureName.View()))
@@ -275,8 +274,7 @@ namespace krys::web::css::mq
       case U'<':
         if (isEqualsDelimiter())
         {
-          tokens.Discard();
-          tokens.DiscardWhitespace();
+          tokens.DiscardIncludingWhitespace();
           return ComparisonOperator::LessThanOrEqual;
         }
         tokens.DiscardWhitespace();
@@ -284,8 +282,7 @@ namespace krys::web::css::mq
       case U'>':
         if (isEqualsDelimiter())
         {
-          tokens.Discard();
-          tokens.DiscardWhitespace();
+          tokens.DiscardIncludingWhitespace();
           return ComparisonOperator::GreaterThanOrEqual;
         }
         tokens.DiscardWhitespace();
@@ -303,14 +300,14 @@ namespace krys::web::css::mq
       return null;
     }
 
-    if (auto ident = ConsumeIdentRaw(tokens))
+    if (auto ident = ConsumeIdent(tokens))
     {
       return FeatureValue {*ident};
     }
 
     auto state = PropertyParserState {.Context = context};
 
-    if (auto value = ConsumeUnresolvedRatioWithBothNumeratorAndDenominator(tokens, state))
+    if (auto value = ConsumeRatioWithBothNumeratorAndDenominator(tokens, state))
     {
       return FeatureValue {krys::move(*value)};
     }

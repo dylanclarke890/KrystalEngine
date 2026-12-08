@@ -66,7 +66,7 @@ namespace krys::web::css::parse_property
   bool ConsumePageBreakAfterShorthand(TokenRange &tokens, PropertyParserState &, const PropertyShorthand &,
                                       ShorthandResult &result) noexcept
   {
-    auto keyword = ConsumeIdentRaw(tokens);
+    auto keyword = ConsumeIdent(tokens);
     if (!keyword)
     {
       return false;
@@ -86,7 +86,7 @@ namespace krys::web::css::parse_property
   bool ConsumePageBreakBeforeShorthand(TokenRange &tokens, PropertyParserState &, const PropertyShorthand &,
                                        ShorthandResult &result) noexcept
   {
-    auto keyword = ConsumeIdentRaw(tokens);
+    auto keyword = ConsumeIdent(tokens);
     if (!keyword)
     {
       return false;
@@ -107,7 +107,7 @@ namespace krys::web::css::parse_property
   bool ConsumePageBreakInsideShorthand(TokenRange &tokens, PropertyParserState &, const PropertyShorthand &,
                                        ShorthandResult &result) noexcept
   {
-    auto keyword = ConsumeIdentRaw(tokens);
+    auto keyword = ConsumeIdent(tokens);
     if (!keyword)
     {
       return false;

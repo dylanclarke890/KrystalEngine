@@ -51,20 +51,19 @@ namespace krys::web::css::parse_property
       ConsumeSingleTransitionPropertyIdent(TokenRange &tokens, const Token &token) noexcept
     {
       using css::specified::SingleTransitionProperty;
-      if (ConsumeIdentRaw<ValueId::All>(tokens))
+      if (ConsumeIdent<ValueId::All>(tokens))
       {
         return SingleTransitionProperty {keywords::All {}};
       }
 
       if (auto property = token.PropertyId(); property != PropertyId::Invalid)
       {
-        tokens.Discard();
-        tokens.DiscardWhitespace();
+        tokens.DiscardIncludingWhitespace();
 
         return SingleTransitionProperty {PropertyIdentifier {property}};
       }
 
-      if (auto name = ConsumeCustomIdentRaw(tokens))
+      if (auto name = ConsumeCustomIdent(tokens))
       {
         return SingleTransitionProperty {CustomIdentifier {CSSOMStringAtom {*name}}};
       }
@@ -87,7 +86,7 @@ namespace krys::web::css::parse_property
       return null;
     }
 
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    if (ConsumeIdent<ValueId::None>(tokens))
     {
       return css::specified::SingleTransitionProperty {keywords::None {}};
     }
@@ -123,7 +122,7 @@ namespace krys::web::css::parse_property
   {
     // <'transition-property'> = none | <single-transition-property>#
     // https://drafts.csswg.org/css-transitions-1/#propdef-transition-property
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    if (ConsumeIdent<ValueId::None>(tokens))
     {
       return CommaSeparatedList<css::specified::SingleTransitionProperty> {
         {css::specified::SingleTransitionProperty {keywords::None {}}}};

@@ -37,50 +37,32 @@ namespace krys::web::css
 
   namespace parse_property
   {
-    // MARK: <position> | <bg-position>
     // https://drafts.csswg.org/css-values/#position
 
-    // MARK: <position> (Value)
     KRYS_NODISCARD Maybe<css::specified::Position> ConsumePosition(TokenRange &tokens,
                                                                    PropertyParserState &state) noexcept;
 
-    // MARK: <position-x> (Value)
+    /// @brief A `<bg-position>`, which can also have three components, such as `left 10px top`.
+    KRYS_NODISCARD Maybe<css::specified::Position>
+      ConsumeBackgroundPosition(TokenRange &tokens, PropertyParserState &state) noexcept;
+
+    /// @brief A `<position>` of at most two components, as in `transform-origin`, which has a length after
+    /// it.
+    KRYS_NODISCARD Maybe<css::specified::Position>
+      ConsumeOneOrTwoComponentPosition(TokenRange &tokens, PropertyParserState &state) noexcept;
+
     KRYS_NODISCARD Maybe<css::specified::PositionX> ConsumePositionX(TokenRange &tokens,
                                                                      PropertyParserState &state) noexcept;
 
-    // MARK: <position-y> (Value)
     KRYS_NODISCARD Maybe<css::specified::PositionY> ConsumePositionY(TokenRange &tokens,
                                                                      PropertyParserState &state) noexcept;
 
-    // MARK: <position> (unresolved)
-    KRYS_NODISCARD Maybe<css::specified::Position>
-      ConsumePositionUnresolved(TokenRange &tokens, PropertyParserState &state) noexcept;
-
-    // MARK: <bg-position> (unresolved)
-    KRYS_NODISCARD Maybe<css::specified::Position>
-      ConsumeBackgroundPositionUnresolved(TokenRange &tokens, PropertyParserState &state) noexcept;
-
-    // MARK: <position-x> (unresolved)
-    KRYS_NODISCARD Maybe<css::specified::PositionX>
-      ConsumePositionXUnresolved(TokenRange &tokens, PropertyParserState &state) noexcept;
-
-    // MARK: <position-y> (unresolved)
-    KRYS_NODISCARD Maybe<css::specified::PositionY>
-      ConsumePositionYUnresolved(TokenRange &tokens, PropertyParserState &state) noexcept;
-
-    // MARK: Subset / Special case parsers.
-
-    // NOTE: This is only used by the `<-webkit-radial-gradient()>` and `<transform-origin>` parsers.
-    KRYS_NODISCARD Maybe<css::specified::Position>
-      ConsumeOneOrTwoComponentPositionUnresolved(TokenRange &tokens, PropertyParserState &state) noexcept;
-
-    // NOTE: This is only used by the `<horizontal-line-command>` parser
+    /// @brief A position of `shape()`'s `<horizontal-line-command>`.
     KRYS_NODISCARD Maybe<css::specified::TwoComponentPositionHorizontal>
-      ConsumeTwoComponentPositionHorizontalUnresolved(TokenRange &tokens,
-                                                      PropertyParserState &state) noexcept;
+      ConsumeTwoComponentPositionHorizontal(TokenRange &tokens, PropertyParserState &state) noexcept;
 
-    // NOTE: This is only used by the `<vertical-line-command>` parser
+    /// @brief A position of `shape()`'s `<vertical-line-command>`.
     KRYS_NODISCARD Maybe<css::specified::TwoComponentPositionVertical>
-      ConsumeTwoComponentPositionVerticalUnresolved(TokenRange &tokens, PropertyParserState &state) noexcept;
+      ConsumeTwoComponentPositionVertical(TokenRange &tokens, PropertyParserState &state) noexcept;
   }
 }

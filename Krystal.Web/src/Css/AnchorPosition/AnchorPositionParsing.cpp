@@ -422,7 +422,7 @@ namespace krys::web::css::parse_property
     // <'position-area'> = none | <position-area>
     // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-area
 
-    auto maybeDim1 = ConsumeIdentRaw(tokens);
+    auto maybeDim1 = ConsumeIdent(tokens);
     if (!maybeDim1)
     {
       return null;
@@ -435,7 +435,7 @@ namespace krys::web::css::parse_property
       return PositionArea {keywords::None {}};
     }
 
-    auto maybeDim2 = ConsumeIdentRaw(tokens);
+    auto maybeDim2 = ConsumeIdent(tokens);
     if (!maybeDim2)
     {
       if (!GetKeywordType(dim1))
@@ -481,7 +481,7 @@ namespace krys::web::css::parse_property
     CommaSeparatedList<CustomIdentifier> names;
     do
     {
-      auto name = ConsumeDashedIdentRaw(tokens);
+      auto name = ConsumeDashedIdent(tokens);
       if (!name)
       {
         return null;
@@ -494,7 +494,7 @@ namespace krys::web::css::parse_property
   Maybe<css::specified::AnchorNames> ConsumeAnchorName(TokenRange &tokens, PropertyParserState &) noexcept
   {
     using css::specified::AnchorNames;
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    if (ConsumeIdent<ValueId::None>(tokens))
     {
       return AnchorNames {keywords::None {}};
     }
@@ -502,7 +502,7 @@ namespace krys::web::css::parse_property
     CommaSeparatedList<CustomIdentifier> names;
     do
     {
-      auto name = ConsumeDashedIdentRaw(tokens);
+      auto name = ConsumeDashedIdent(tokens);
       if (!name)
       {
         return null;
@@ -516,11 +516,11 @@ namespace krys::web::css::parse_property
                                                               PropertyParserState &) noexcept
   {
     using css::specified::PositionAnchor;
-    if (ConsumeIdentRaw<ValueId::Auto>(tokens))
+    if (ConsumeIdent<ValueId::Auto>(tokens))
     {
       return PositionAnchor {keywords::Auto {}};
     }
-    if (auto name = ConsumeDashedIdentRaw(tokens))
+    if (auto name = ConsumeDashedIdent(tokens))
     {
       return PositionAnchor {CustomIdentifier {CSSOMStringAtom {*name}}};
     }
@@ -534,7 +534,7 @@ namespace krys::web::css::parse_property
                                                                       PropertyParserState &state) noexcept
   {
     using css::specified::PositionVisibility;
-    if (ConsumeIdentRaw<ValueId::Always>(tokens))
+    if (ConsumeIdent<ValueId::Always>(tokens))
     {
       return PositionVisibility {keywords::Always {}};
     }

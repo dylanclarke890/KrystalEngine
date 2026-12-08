@@ -47,7 +47,7 @@
 namespace krys::web::css::parse_property
 {
   KRYS_NODISCARD static Maybe<css::specified::TextShadow>
-    ConsumeSingleUnresolvedTextShadow(TokenRange &tokens, PropertyParserState &state) noexcept
+    ConsumeSingleTextShadow(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <single-text-shadow> = [ <color>? && <length>{2,3} ]
     // https://drafts.csswg.org/css-text-decor-3/#propdef-text-shadow
@@ -70,7 +70,7 @@ namespace krys::web::css::parse_property
         return false;
       }
 
-      auto maybeColor = ConsumeUnresolvedColor(rangeCopy, state);
+      auto maybeColor = ConsumeColor(rangeCopy, state);
       if (!maybeColor)
       {
         return false;
@@ -126,7 +126,7 @@ namespace krys::web::css::parse_property
   }
 
   KRYS_NODISCARD static Maybe<css::specified::TextShadowProperty::List>
-    ConsumeUnresolvedTextShadowList(TokenRange &tokens, PropertyParserState &state) noexcept
+    ConsumeTextShadowList(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     auto rangeCopy = tokens;
 
@@ -134,7 +134,7 @@ namespace krys::web::css::parse_property
 
     do
     {
-      auto shadow = ConsumeSingleUnresolvedTextShadow(rangeCopy, state);
+      auto shadow = ConsumeSingleTextShadow(rangeCopy, state);
       if (!shadow)
       {
         return {};
@@ -148,18 +148,20 @@ namespace krys::web::css::parse_property
     return list;
   }
 
-  KRYS_NODISCARD static Maybe<css::specified::TextShadowProperty>
-    ConsumeUnresolvedTextShadow(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<css::specified::TextShadowProperty> ConsumeTextShadow(TokenRange &tokens,
+                                                              PropertyParserState &state) noexcept
   {
+    // <'text-shadow'> = none | [ <color>? && <length>{2,3} ]#
+    // https://drafts.csswg.org/css-text-decor-3/#propdef-text-shadow
+
     if (tokens.Peek().ValueId() == ValueId::None)
     {
-      tokens.Discard();
-      tokens.DiscardWhitespace();
+      tokens.DiscardIncludingWhitespace();
 
       return css::specified::TextShadowProperty {keywords::None {}};
     }
 
-    if (auto textShadowList = ConsumeUnresolvedTextShadowList(tokens, state))
+    if (auto textShadowList = ConsumeTextShadowList(tokens, state))
     {
       return css::specified::TextShadowProperty {krys::move(*textShadowList)};
     }
@@ -167,24 +169,10 @@ namespace krys::web::css::parse_property
     return {};
   }
 
-  Maybe<css::specified::TextShadowProperty> ConsumeTextShadow(TokenRange &tokens,
-                                                              PropertyParserState &state) noexcept
-  {
-    // <'text-shadow'> = none | [ <color>? && <length>{2,3} ]#
-    // https://drafts.csswg.org/css-text-decor-3/#propdef-text-shadow
-
-    if (auto property = ConsumeUnresolvedTextShadow(tokens, state))
-    {
-      return krys::move(*property);
-    }
-
-    return null;
-  }
-
   bool ConsumeTextDecorationSkipShorthand(TokenRange &tokens, PropertyParserState &,
                                           const PropertyShorthand &, ShorthandResult &result) noexcept
   {
-    if (auto skip = ConsumeIdentRaw<ValueId::None, ValueId::Auto, ValueId::Ink>(tokens))
+    if (auto skip = ConsumeIdent<ValueId::None, ValueId::Auto, ValueId::Ink>(tokens))
     {
       switch (*skip)
       {
@@ -249,7 +237,7 @@ namespace krys::web::css::parse_property
     ConsumeTextUnderlinePosition(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     using css::specified::TextUnderlinePosition;
-    if (ConsumeIdentRaw<ValueId::Auto>(tokens))
+    if (ConsumeIdent<ValueId::Auto>(tokens))
     {
       return TextUnderlinePosition {keywords::Auto {}};
     }
@@ -269,11 +257,11 @@ namespace krys::web::css::parse_property
                                                                     PropertyParserState &state) noexcept
   {
     using css::specified::TextEmphasisStyle;
-    if (tokens.Peek().Type() == TokenType::String)
+    if (auto string = ConsumeString(tokens))
     {
-      return CSSOMStringAtom {ConsumeStringRaw(tokens)};
+      return CSSOMStringAtom {*string};
     }
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    if (ConsumeIdent<ValueId::None>(tokens))
     {
       return keywords::None {};
     }

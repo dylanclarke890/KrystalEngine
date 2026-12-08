@@ -61,8 +61,7 @@ namespace krys::web::css::parse_property
         return {};
       }
 
-      tokens.Discard();
-      tokens.DiscardWhitespace();
+      tokens.DiscardIncludingWhitespace();
 
       return result;
     }
@@ -75,15 +74,13 @@ namespace krys::web::css::parse_property
 
         auto args = ConsumeFunction(tokens);
 
-        // An empty string is a valid URL, so check for the token rather than an empty result.
-        if (args.Peek().Type() != TokenType::String)
+        auto string = ConsumeString(args);
+        if (!string)
         {
           return {};
         }
 
-        auto string = ConsumeStringRaw(args);
-
-        auto result = css::specified::CompleteUrl(CSSOMString(string), state.Context);
+        auto result = css::specified::CompleteUrl(CSSOMString(*string), state.Context);
         if (!result)
         {
           return {};
@@ -131,20 +128,15 @@ namespace krys::web::css::parse_property
               }
 
               auto integrityArgs = ConsumeFunction(args);
-              if (integrityArgs.Peek().Type() != TokenType::String)
-              {
-                return {};
-              }
+              auto integrityValue = ConsumeString(integrityArgs);
 
-              auto integrityValue = ConsumeStringRaw(integrityArgs);
-
-              if (!integrityArgs.IsAtEnd())
+              if (!integrityValue || !integrityArgs.IsAtEnd())
               {
                 return {};
               }
 
               result->Modifiers.Integrity =
-                css::specified::UrlIntegrityFunction {.Parameters = {CSSOMString(integrityValue)}};
+                css::specified::UrlIntegrityFunction {.Parameters = {CSSOMString(*integrityValue)}};
 
               break;
             }

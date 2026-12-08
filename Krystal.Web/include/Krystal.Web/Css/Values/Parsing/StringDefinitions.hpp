@@ -18,7 +18,7 @@ namespace krys::web::css
                                                          const AllowedSymbols &,
                                                          NumberParsingOptions) noexcept
     {
-      return CSSOMStringAtom {parse_property::ConsumeStringRaw(tokens)};
+      return CSSOMStringAtom {*parse_property::ConsumeString(tokens)};
     }
   };
 

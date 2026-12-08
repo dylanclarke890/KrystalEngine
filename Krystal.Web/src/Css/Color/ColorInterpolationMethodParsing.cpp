@@ -65,8 +65,7 @@ namespace krys::web::css::parse_property
 
     if (method)
     {
-      tokens.Discard();
-      tokens.DiscardWhitespace();
+      tokens.DiscardIncludingWhitespace();
     }
 
     return method;
@@ -83,15 +82,13 @@ namespace krys::web::css::parse_property
     // <hue-interpolation-method>? ]
 
     krys_debug_assert(tokens.Peek().ValueId() == ValueId::In);
-    tokens.Discard();
-    tokens.DiscardWhitespace();
+    tokens.DiscardIncludingWhitespace();
 
     auto consumePolarColorSpace = [](TokenRange &tokens,
                                      auto colorInterpolationMethod) -> Maybe<ColourInterpolationMethod>
     {
       // Consume the color space identifier.
-      tokens.Discard();
-      tokens.DiscardWhitespace();
+      tokens.DiscardIncludingWhitespace();
 
       // <hue-interpolation-method> is optional, so if it is not provided, we just use the default value
       // specified in the passed in 'colorInterpolationMethod' parameter.
@@ -102,7 +99,7 @@ namespace krys::web::css::parse_property
       }
 
       // If the hue-interpolation-method was provided it must be followed immediately by the 'hue' identifier.
-      if (!ConsumeIdentRaw<ValueId::Hue>(tokens))
+      if (!ConsumeIdent<ValueId::Hue>(tokens))
       {
         return null;
       }
@@ -116,8 +113,7 @@ namespace krys::web::css::parse_property
                                            auto colorInterpolationMethod) -> Maybe<ColourInterpolationMethod>
     {
       // Consume the color space identifier.
-      tokens.Discard();
-      tokens.DiscardWhitespace();
+      tokens.DiscardIncludingWhitespace();
 
       return ColourInterpolationMethod {colorInterpolationMethod, AlphaPremultiplication::Premultiplied};
     };

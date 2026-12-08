@@ -43,42 +43,27 @@
 
 namespace krys::web::css::parse_property
 {
-  /// @brief A paint's `<color>`; a hex colour is held as the colour it is, so it serialises as `rgb()`.
-  KRYS_NODISCARD static Maybe<css::specified::Color> ConsumePaintColor(TokenRange &tokens,
-                                                                       PropertyParserState &state) noexcept
-  {
-    auto color = ConsumeUnresolvedColor(tokens, state);
-    if (color)
-    {
-      if (auto hex = color->Hex())
-      {
-        return css::specified::Color {css::specified::ResolvedColor {Colour {hex->Value}}};
-      }
-    }
-    return color;
-  }
-
   Maybe<css::specified::SVGPaint> ConsumeSVGPaint(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     using css::specified::SVGPaint;
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    if (ConsumeIdent<ValueId::None>(tokens))
     {
       return SVGPaint {keywords::None {}};
     }
     if (auto url = ConsumeUrl(tokens, state, {}))
     {
       SVGPaint::UrlAndFallback paint {.Location = krys::move(*url)};
-      if (ConsumeIdentRaw<ValueId::None>(tokens))
+      if (ConsumeIdent<ValueId::None>(tokens))
       {
         paint.Fallback = keywords::None {};
       }
-      else if (auto fallback = ConsumePaintColor(tokens, state))
+      else if (auto fallback = ConsumeColor(tokens, state))
       {
         paint.Fallback = krys::move(*fallback);
       }
       return SVGPaint {krys::move(paint)};
     }
-    if (auto color = ConsumePaintColor(tokens, state))
+    if (auto color = ConsumeColor(tokens, state))
     {
       return SVGPaint {krys::move(*color)};
     }
@@ -89,7 +74,7 @@ namespace krys::web::css::parse_property
                                                                     PropertyParserState &state) noexcept
   {
     using css::specified::SVGMarkerResource;
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    if (ConsumeIdent<ValueId::None>(tokens))
     {
       return SVGMarkerResource {keywords::None {}};
     }
@@ -102,7 +87,7 @@ namespace krys::web::css::parse_property
 
   Maybe<css::specified::SVGPathData> ConsumeD(TokenRange &tokens, PropertyParserState &) noexcept
   {
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    if (ConsumeIdent<ValueId::None>(tokens))
     {
       return css::specified::SVGPathData {keywords::None {}};
     }
@@ -118,7 +103,7 @@ namespace krys::web::css::parse_property
     // <'paint-order'> = normal | [ fill || stroke || markers ]
     // https://svgwg.org/svg2-draft/painting.html#PaintOrderProperty
     using css::specified::SVGPaintOrder;
-    if (ConsumeIdentRaw<ValueId::Normal>(tokens))
+    if (ConsumeIdent<ValueId::Normal>(tokens))
     {
       return SVGPaintOrder {keywords::Normal {}};
     }
@@ -127,7 +112,7 @@ namespace krys::web::css::parse_property
     SmallList<ValueId, 3uz> order;
     while (!tokens.IsAtEnd())
     {
-      auto id = ConsumeIdentRaw<ValueId::Fill, ValueId::Stroke, ValueId::Markers>(tokens);
+      auto id = ConsumeIdent<ValueId::Fill, ValueId::Stroke, ValueId::Markers>(tokens);
       if (!id)
       {
         return null;

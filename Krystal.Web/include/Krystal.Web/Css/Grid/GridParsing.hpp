@@ -61,7 +61,7 @@ namespace krys::web::css
 
     // Parses a single <string> token from a <'grid-template-areas'> production.
     KRYS_NODISCARD Maybe<css::specified::GridNamedAreaMapRow>
-      ConsumeUnresolvedGridTemplateAreasRow(TokenRange &tokens, PropertyParserState &state) noexcept;
+      ConsumeGridTemplateAreasRow(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     KRYS_NODISCARD Maybe<css::specified::GridLineNames>
       ConsumeGridLineNames(TokenRange &tokens, PropertyParserState &state,

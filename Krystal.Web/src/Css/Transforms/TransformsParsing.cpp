@@ -238,7 +238,7 @@ namespace krys::web::css::parse_property
     // https://drafts.csswg.org/css-transforms-1/#propdef-transform
 
     using css::specified::Transform;
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    if (ConsumeIdent<ValueId::None>(tokens))
     {
       return Transform {keywords::None {}};
     }
@@ -256,7 +256,7 @@ namespace krys::web::css::parse_property
     {
       return krys::move(value);
     };
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    if (ConsumeIdent<ValueId::None>(tokens))
     {
       return create(keywords::None {});
     }
@@ -315,7 +315,7 @@ namespace krys::web::css::parse_property
     {
       return krys::move(value);
     };
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    if (ConsumeIdent<ValueId::None>(tokens))
     {
       return create(keywords::None {});
     }
@@ -335,7 +335,7 @@ namespace krys::web::css::parse_property
     SmallList<Number, 3> vector;
     auto consumeAxis = [&]
     {
-      axis = ConsumeIdentRaw<ValueId::X, ValueId::Y, ValueId::Z>(tokens);
+      axis = ConsumeIdent<ValueId::X, ValueId::Y, ValueId::Z>(tokens);
       if (axis)
       {
         return true;
@@ -416,7 +416,7 @@ namespace krys::web::css::parse_property
     {
       return krys::move(value);
     };
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    if (ConsumeIdent<ValueId::None>(tokens))
     {
       return create(keywords::None {});
     }
@@ -515,7 +515,7 @@ namespace krys::web::css::parse_property
   bool ConsumeTransformOriginShorthand(TokenRange &tokens, PropertyParserState &state,
                                        const PropertyShorthand &, ShorthandResult &result) noexcept
   {
-    if (auto position = ConsumeOneOrTwoComponentPositionUnresolved(tokens, state))
+    if (auto position = ConsumeOneOrTwoComponentPosition(tokens, state))
     {
       auto resultZ = ConsumeSpecified<css::specified::Length<>>(tokens, state);
 
@@ -533,7 +533,7 @@ namespace krys::web::css::parse_property
   bool ConsumePerspectiveOriginShorthand(TokenRange &tokens, PropertyParserState &state,
                                          const PropertyShorthand &, ShorthandResult &result) noexcept
   {
-    if (auto position = ConsumePositionUnresolved(tokens, state))
+    if (auto position = ConsumePosition(tokens, state))
     {
       auto [positionX, positionY] = Split(krys::move(*position));
       result.Add(PropertyId::PerspectiveOriginX, krys::move(positionX));

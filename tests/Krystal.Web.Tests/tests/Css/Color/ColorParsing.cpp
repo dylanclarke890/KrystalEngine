@@ -26,8 +26,6 @@ namespace krys::web::css::tests
   using parse_property::ConsumeColorInterpolationMethod;
   using parse_property::ConsumeColorRaw;
   using parse_property::ConsumeDynamicRangeLimit;
-  using parse_property::ConsumeUnresolvedColor;
-  using parse_property::ConsumeUnresolvedDynamicRangeLimit;
   using parse_property::DeprecatedParseColorRawWithoutContext;
   using parse_property::IsColorKeywordAllowed;
   using parse_property::ParseColorRaw;
@@ -52,7 +50,7 @@ namespace krys::web::css::tests
       auto tokens = tokenizer.Tokens();
 
       PropertyParserState state {.Context = options.Context, .CurrentProperty = options.Property};
-      auto result = ConsumeUnresolvedColor(tokens, state, options.ColorOptions);
+      auto result = ConsumeColor(tokens, state, options.ColorOptions);
       if (!tokens.IsAtEnd())
       {
         return null;
@@ -107,7 +105,7 @@ namespace krys::web::css::tests
       auto tokens = tokenizer.Tokens();
 
       PropertyParserState state {.Context = context};
-      auto result = ConsumeUnresolvedDynamicRangeLimit(tokens, state);
+      auto result = ConsumeDynamicRangeLimit(tokens, state);
       if (!tokens.IsAtEnd())
       {
         return null;
@@ -154,13 +152,13 @@ namespace krys::web::css::tests
   {
     auto hex = Parse(u8"#ff8000");
     REQUIRE(hex);
-    REQUIRE(hex->Hex());
-    CHECK(hex->Hex()->Value == SRGBA<uint8> {255, 128, 0});
+    REQUIRE(hex->Resolved());
+    CHECK(hex->Resolved()->Value == Colour {SRGBA<uint8> {255, 128, 0}});
 
-    CHECK(Parse(u8"#f80").value().Hex()->Value == SRGBA<uint8> {255, 136, 0});
-    CHECK(Parse(u8"#f808").value().Hex()->Value == SRGBA<uint8> {255, 136, 0, 136});
-    CHECK(Parse(u8"#ff800080").value().Hex()->Value == SRGBA<uint8> {255, 128, 0, 128});
-    CHECK(Parse(u8"#ff80").value().Hex()->Value == SRGBA<uint8> {255, 255, 136, 0});
+    CHECK(Parse(u8"#f80").value().Resolved()->Value == Colour {SRGBA<uint8> {255, 136, 0}});
+    CHECK(Parse(u8"#f808").value().Resolved()->Value == Colour {SRGBA<uint8> {255, 136, 0, 136}});
+    CHECK(Parse(u8"#ff800080").value().Resolved()->Value == Colour {SRGBA<uint8> {255, 128, 0, 128}});
+    CHECK(Parse(u8"#ff80").value().Resolved()->Value == Colour {SRGBA<uint8> {255, 255, 136, 0}});
     CHECK_FALSE(Parse(u8"#ff800"));
     CHECK_FALSE(Parse(u8"#ggg"));
 
@@ -171,19 +169,19 @@ namespace krys::web::css::tests
       CHECK_FALSE(Parse(u8"ff0000", Quirks(PropertyId::Width)));
 
       auto quirks = Quirks(PropertyId::Color);
-      CHECK(Parse(u8"ff0000", quirks).value().Hex()->Value == SRGBA<uint8> {255, 0, 0});
-      CHECK(Parse(u8"f00", quirks).value().Hex()->Value == SRGBA<uint8> {255, 0, 0});
+      CHECK(Parse(u8"ff0000", quirks).value().Resolved()->Value == Colour {SRGBA<uint8> {255, 0, 0}});
+      CHECK(Parse(u8"f00", quirks).value().Resolved()->Value == Colour {SRGBA<uint8> {255, 0, 0}});
       CHECK_FALSE(Parse(u8"ff00", quirks));
 
       // Numbers are zero padded to six digits.
-      CHECK(Parse(u8"123456", quirks).value().Hex()->Value == SRGBA<uint8> {0x12, 0x34, 0x56});
-      CHECK(Parse(u8"1", quirks).value().Hex()->Value == SRGBA<uint8> {0, 0, 1});
+      CHECK(Parse(u8"123456", quirks).value().Resolved()->Value == Colour {SRGBA<uint8> {0x12, 0x34, 0x56}});
+      CHECK(Parse(u8"1", quirks).value().Resolved()->Value == Colour {SRGBA<uint8> {0, 0, 1}});
       CHECK_FALSE(Parse(u8"1234567", quirks));
       CHECK_FALSE(Parse(u8"1.5", quirks));
       CHECK_FALSE(Parse(u8"-1", quirks));
 
       // Dimensions keep their unit: `0001ff` is the number 1 with the unit `ff`.
-      CHECK(Parse(u8"0001ff", quirks).value().Hex()->Value == SRGBA<uint8> {0, 0x01, 0xFF});
+      CHECK(Parse(u8"0001ff", quirks).value().Resolved()->Value == Colour {SRGBA<uint8> {0, 0x01, 0xFF}});
       CHECK(Parse(u8"ff0000", Quirks(PropertyId::BackgroundColor)));
 
       // Never inside another colour.
@@ -368,7 +366,7 @@ namespace krys::web::css::tests
       auto tokens = tokenizer.Tokens();
       ParserContext context {ParserMode::HTMLStandard};
       PropertyParserState state {.Context = context};
-      CHECK_FALSE(ConsumeUnresolvedColor(tokens, state));
+      CHECK_FALSE(ConsumeColor(tokens, state));
       CHECK(tokens.Peek().Type() == TokenType::Function);
     }
   }

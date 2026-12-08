@@ -53,25 +53,16 @@ namespace krys::web::css::parse_property
       return krys::SwitchOn(*keyword, [](auto keyword) -> Maybe<Quotes> { return Quotes {keyword}; });
     }
 
-    auto consumeString = [&]() -> Maybe<CSSOMString>
-    {
-      if (tokens.Peek().Type() != TokenType::String)
-      {
-        return null;
-      }
-      return CSSOMString {ConsumeStringRaw(tokens)};
-    };
-
     SpaceSeparatedList<css::specified::QuotePair> pairs;
     while (!tokens.IsAtEnd())
     {
-      auto open = consumeString();
-      auto close = consumeString();
+      auto open = ConsumeString(tokens);
+      auto close = ConsumeString(tokens);
       if (!open || !close)
       {
         return null;
       }
-      pairs.Value.push_back({.Open = krys::move(*open), .Close = krys::move(*close)});
+      pairs.Value.push_back({.Open = CSSOMString {*open}, .Close = CSSOMString {*close}});
     }
     if (pairs.Value.empty())
     {
@@ -105,7 +96,7 @@ namespace krys::web::css::parse_property
     {
       // counter() = counter( <counter-name>, <counter-style>? )
       // https://drafts.csswg.org/css-lists-3/#funcdef-counter
-      auto name = ConsumeCustomIdentRaw(args);
+      auto name = ConsumeCustomIdent(args);
       Maybe<CustomIdentifier> style;
       if (!name || !ConsumeOptionalCounterStyle(args, style))
       {
@@ -119,12 +110,17 @@ namespace krys::web::css::parse_property
     {
       // counters() = counters( <counter-name>, <string>, <counter-style>? )
       // https://drafts.csswg.org/css-lists-3/#funcdef-counters
-      auto name = ConsumeCustomIdentRaw(args);
-      if (!name || !ConsumeComma(args) || args.Peek().Type() != TokenType::String)
+      auto name = ConsumeCustomIdent(args);
+      if (!name || !ConsumeComma(args))
       {
         return null;
       }
-      CSSOMStringAtom separator {ConsumeStringRaw(args)};
+      auto string = ConsumeString(args);
+      if (!string)
+      {
+        return null;
+      }
+      CSSOMStringAtom separator {*string};
       Maybe<CustomIdentifier> style;
       if (!ConsumeOptionalCounterStyle(args, style))
       {
@@ -138,9 +134,9 @@ namespace krys::web::css::parse_property
     template <typename Item>
     KRYS_NODISCARD Maybe<Item> ConsumeTextItem(TokenRange &tokens, PropertyParserState &state) noexcept
     {
-      if (tokens.Peek().Type() == TokenType::String)
+      if (auto string = ConsumeString(tokens))
       {
-        return Item {CSSOMString {ConsumeStringRaw(tokens)}};
+        return Item {CSSOMString {*string}};
       }
       if (tokens.Peek().FunctionId() == ValueId::Attr)
       {
@@ -183,11 +179,11 @@ namespace krys::web::css::parse_property
   Maybe<css::specified::Content> ConsumeContent(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     using css::specified::Content;
-    if (ConsumeIdentRaw<ValueId::Normal>(tokens))
+    if (ConsumeIdent<ValueId::Normal>(tokens))
     {
       return Content {keywords::Normal {}};
     }
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    if (ConsumeIdent<ValueId::None>(tokens))
     {
       return Content {keywords::None {}};
     }

@@ -46,15 +46,11 @@ namespace krys::web::css
     // <'color-scheme'> = normal | [ light | dark | <custom-ident> ]+ && only?
     // https://drafts.csswg.org/css-color-adjust/#propdef-color-scheme
 
-    // MARK: <'color-scheme'> consuming (unresolved)
-    KRYS_NODISCARD Maybe<specified::ColorScheme>
-      ConsumeUnresolvedColorScheme(TokenRange &tokens, PropertyParserState &state) noexcept;
+    // MARK: <'color-scheme'> parsing
+    KRYS_NODISCARD Maybe<specified::ColorScheme> ParseColorScheme(CSSOMStringView string,
+                                                                  const ParserContext &context) noexcept;
 
-    // MARK: <'color-scheme'> parsing (unresolved)
-    KRYS_NODISCARD Maybe<specified::ColorScheme>
-      ParseUnresolvedColorScheme(CSSOMStringView string, const ParserContext &context) noexcept;
-
-    // MARK: <'color-scheme'> consuming (Value)
+    // MARK: <'color-scheme'> consuming
     KRYS_NODISCARD Maybe<css::specified::ColorScheme> ConsumeColorScheme(TokenRange &tokens,
                                                                          PropertyParserState &state) noexcept;
   }

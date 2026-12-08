@@ -43,7 +43,7 @@ namespace krys::web::css::parse_property
     // <'scroll-snap-type'> = none | [ x | y | block | inline | both ] [ mandatory | proximity ]?
     // https://drafts.csswg.org/css-scroll-snap-1/#scroll-snap-type
     using css::specified::ScrollSnapType;
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    if (ConsumeIdent<ValueId::None>(tokens))
     {
       return ScrollSnapType {keywords::None {}};
     }
@@ -58,7 +58,7 @@ namespace krys::web::css::parse_property
 
     // The default strictness, proximity, is left out so that the value serialises canonically.
     css::specified::ScrollSnapTypeAxis type {.Axis = krys::move(*axis)};
-    if (auto strictness = ConsumeIdentRaw<ValueId::Mandatory, ValueId::Proximity>(tokens);
+    if (auto strictness = ConsumeIdent<ValueId::Mandatory, ValueId::Proximity>(tokens);
         strictness == ValueId::Mandatory)
     {
       type.Strictness = keywords::Mandatory {};

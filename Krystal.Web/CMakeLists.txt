@@ -527,7 +527,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Color/Computed/ColorOrAuto.hpp
   include/Krystal.Web/Css/Color/Computed/ContrastColor.hpp
   include/Krystal.Web/Css/Color/Computed/CurrentColor.hpp
-  include/Krystal.Web/Css/Color/Computed/HexColor.hpp
   include/Krystal.Web/Css/Color/Computed/KeywordColor.hpp
   include/Krystal.Web/Css/Color/Computed/LightDarkColor.hpp
   include/Krystal.Web/Css/Color/Computed/Opacity.hpp
@@ -547,7 +546,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Color/Specified/ContrastColor.hpp
   include/Krystal.Web/Css/Color/Specified/ContrastColorResolver.hpp
   include/Krystal.Web/Css/Color/Specified/CurrentColor.hpp
-  include/Krystal.Web/Css/Color/Specified/HexColor.hpp
   include/Krystal.Web/Css/Color/Specified/KeywordColor.hpp
   include/Krystal.Web/Css/Color/Specified/LightDarkColor.hpp
   include/Krystal.Web/Css/Color/Specified/OpacityValue.hpp
@@ -1461,7 +1459,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Color/Computed/ColorOrAuto.cpp
   src/Css/Color/Computed/ContrastColor.cpp
   src/Css/Color/Computed/CurrentColor.cpp
-  src/Css/Color/Computed/HexColor.cpp
   src/Css/Color/Computed/KeywordColor.cpp
   src/Css/Color/Computed/LightDarkColor.cpp
   src/Css/Color/Computed/Opacity.cpp
@@ -1474,7 +1471,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Color/Specified/ColorOrAuto.cpp
   src/Css/Color/Specified/ContrastColor.cpp
   src/Css/Color/Specified/ContrastColorResolver.cpp
-  src/Css/Color/Specified/HexColor.cpp
   src/Css/Color/Specified/KeywordColor.cpp
   src/Css/Color/Specified/LightDarkColor.cpp
   src/Css/Color/Specified/OpacityValue.cpp

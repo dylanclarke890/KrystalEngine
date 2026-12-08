@@ -24,7 +24,7 @@ namespace krys::web::css::parse_property::tests
       PropertyParserState state {.Context = context};
       Tokens tokens {css};
       auto range = tokens.Tokenizer.Tokens();
-      return ConsumeUnresolvedGridTemplateAreasRow(range, state);
+      return ConsumeGridTemplateAreasRow(range, state);
     }
   }
 
@@ -140,7 +140,7 @@ namespace krys::web::css::parse_property::tests
     CHECK(ConsumeToText(u8"none 10px", ConsumeGridTemplatesRowsOrColumns) == "<partial>");
   }
 
-  TEST_CASE("parse_property(ConsumeUnresolvedGridTemplateAreasRow)", "[CSS][Properties][Consumers]")
+  TEST_CASE("parse_property(ConsumeGridTemplateAreasRow)", "[CSS][Properties][Consumers]")
   {
     CHECK(ConsumeRow(u8"\"a b\"") == css::specified::GridNamedAreaMapRow {u8"a", u8"b"});
     CHECK(ConsumeRow(u8"\"  head   head \"") == css::specified::GridNamedAreaMapRow {u8"head", u8"head"});

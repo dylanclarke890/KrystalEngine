@@ -44,12 +44,11 @@ namespace krys::web::css
   {
     // https://drafts.csswg.org/css-values-4/#ratio-value
 
-    // MARK: <ratio> consuming (unresolved)
-    KRYS_NODISCARD Maybe<css::specified::Ratio> ConsumeUnresolvedRatio(TokenRange &tokens,
-                                                                       PropertyParserState &state) noexcept;
+    // MARK: <ratio> consuming
+    KRYS_NODISCARD Maybe<css::specified::Ratio> ConsumeRatio(TokenRange &tokens,
+                                                             PropertyParserState &state) noexcept;
 
     KRYS_NODISCARD Maybe<css::specified::Ratio>
-      ConsumeUnresolvedRatioWithBothNumeratorAndDenominator(TokenRange &tokens,
-                                                            PropertyParserState &state) noexcept;
+      ConsumeRatioWithBothNumeratorAndDenominator(TokenRange &tokens, PropertyParserState &state) noexcept;
   }
 }

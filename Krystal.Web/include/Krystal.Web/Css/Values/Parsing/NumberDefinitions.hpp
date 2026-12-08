@@ -136,8 +136,7 @@ namespace krys::web::css
         return null;
       }
 
-      tokens.Discard();
-      tokens.DiscardWhitespace();
+      tokens.DiscardIncludingWhitespace();
       return literal;
     }
   }

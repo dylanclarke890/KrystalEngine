@@ -57,12 +57,12 @@ namespace krys::web::css::parse_property
     {
       return null;
     }
-    auto name = ConsumeCustomIdentRaw(tokens);
+    auto name = ConsumeCustomIdent(tokens);
     return name ? Maybe<CustomIdentifier> {CustomIdentifier {CSSOMStringAtom {*name}}} : null;
   }
 
-  Maybe<css::specified::GridNamedAreaMapRow>
-    ConsumeUnresolvedGridTemplateAreasRow(TokenRange &tokens, PropertyParserState &) noexcept
+  Maybe<css::specified::GridNamedAreaMapRow> ConsumeGridTemplateAreasRow(TokenRange &tokens,
+                                                                         PropertyParserState &) noexcept
   {
     // Utilize the NRVO by having all paths return this one `row` instance to avoid unnecessary copies.
     Maybe<css::specified::GridNamedAreaMapRow> row;
@@ -150,13 +150,13 @@ namespace krys::web::css::parse_property
     // https://drafts.csswg.org/css-grid/#typedef-grid-row-start-grid-line
 
     using css::specified::GridLine;
-    if (ConsumeIdentRaw<ValueId::Auto>(tokens))
+    if (ConsumeIdent<ValueId::Auto>(tokens))
     {
       return GridLine {keywords::Auto {}};
     }
 
     using IntegerConsumer = MetaConsumer<css::specified::Integer<>>;
-    bool hasSpan = ConsumeIdentRaw<ValueId::Span>(tokens).has_value();
+    bool hasSpan = ConsumeIdent<ValueId::Span>(tokens).has_value();
     auto number = IntegerConsumer::Consume(tokens, state);
     auto name = ConsumeGridLineName(tokens);
     if (!number && name)
@@ -169,7 +169,7 @@ namespace krys::web::css::parse_property
     }
     if (!hasSpan)
     {
-      hasSpan = ConsumeIdentRaw<ValueId::Span>(tokens).has_value();
+      hasSpan = ConsumeIdent<ValueId::Span>(tokens).has_value();
     }
 
     auto literal = number ? number->GetLiteral() : null;
@@ -467,12 +467,12 @@ namespace krys::web::css::parse_property
     // none | <track-list> | <auto-track-list> | subgrid <line-name-list>?
     // https://drafts.csswg.org/css-grid/#track-sizing
 
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    if (ConsumeIdent<ValueId::None>(tokens))
     {
       return CreateGridTemplateValue(keywords::None {});
     }
 
-    if (ConsumeIdentRaw<ValueId::Subgrid>(tokens))
+    if (ConsumeIdent<ValueId::Subgrid>(tokens))
     {
       css::specified::GridTrackList lines;
       GridTrackListState list;
@@ -510,7 +510,7 @@ namespace krys::web::css::parse_property
   Maybe<css::specified::GridTemplateAreas> ConsumeGridTemplateAreas(TokenRange &tokens,
                                                                     PropertyParserState &state) noexcept
   {
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    if (ConsumeIdent<ValueId::None>(tokens))
     {
       return css::specified::GridTemplateAreas {keywords::None {}};
     }
@@ -518,7 +518,7 @@ namespace krys::web::css::parse_property
     css::specified::GridNamedAreaMap map;
     do
     {
-      auto row = ConsumeUnresolvedGridTemplateAreasRow(tokens, state);
+      auto row = ConsumeGridTemplateAreasRow(tokens, state);
       if (!row || !AddRow(map, *row))
       {
         return null;
@@ -539,7 +539,7 @@ namespace krys::web::css::parse_property
     // <'grid-auto-flow'> = normal | [ [ row | column ] || dense ]
     // https://drafts.csswg.org/css-grid-3/#grid-auto-flow-property
     using css::specified::GridAutoFlow;
-    if (ConsumeIdentRaw<ValueId::Normal>(tokens))
+    if (ConsumeIdent<ValueId::Normal>(tokens))
     {
       return GridAutoFlow {keywords::Normal {}};
     }
@@ -679,7 +679,7 @@ namespace krys::web::css::parse_property
       }
 
       // Handle a template-area's row.
-      auto row = ConsumeUnresolvedGridTemplateAreasRow(tokens, state);
+      auto row = ConsumeGridTemplateAreasRow(tokens, state);
       if (!row || !AddRow(gridAreaMap, *row))
       {
         return false;
@@ -737,9 +737,9 @@ namespace krys::web::css::parse_property
                                           ValueId flowDirection) -> Maybe<css::specified::GridAutoFlow>
     {
       // [ auto-flow && dense? ]
-      bool autoFlow = ConsumeIdentRaw<ValueId::AutoFlow>(tokens).has_value();
-      bool dense = ConsumeIdentRaw<ValueId::Dense>(tokens).has_value();
-      if (!autoFlow && (!dense || !ConsumeIdentRaw<ValueId::AutoFlow>(tokens)))
+      bool autoFlow = ConsumeIdent<ValueId::AutoFlow>(tokens).has_value();
+      bool dense = ConsumeIdent<ValueId::Dense>(tokens).has_value();
+      if (!autoFlow && (!dense || !ConsumeIdent<ValueId::AutoFlow>(tokens)))
       {
         return null;
       }

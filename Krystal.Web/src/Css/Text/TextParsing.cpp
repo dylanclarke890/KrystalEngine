@@ -89,7 +89,7 @@ namespace krys::web::css::parse_property
 
     // Single value syntax.
     auto singleValueKeyword =
-      ConsumeIdentRaw<ValueId::Normal, ValueId::Pre, ValueId::PreLine, ValueId::PreWrap>(tokens);
+      ConsumeIdent<ValueId::Normal, ValueId::Pre, ValueId::PreLine, ValueId::PreWrap>(tokens);
 
     if (singleValueKeyword)
     {
@@ -190,7 +190,7 @@ namespace krys::web::css::parse_property
                                                                       PropertyParserState &state) noexcept
   {
     using css::specified::HangingPunctuation;
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    if (ConsumeIdent<ValueId::None>(tokens))
     {
       return HangingPunctuation {keywords::None {}};
     }
@@ -235,12 +235,12 @@ namespace krys::web::css::parse_property
     Maybe<keywords::EachLine> eachLine;
     while (!tokens.IsAtEnd())
     {
-      if (!hanging && ConsumeIdentRaw<ValueId::Hanging>(tokens))
+      if (!hanging && ConsumeIdent<ValueId::Hanging>(tokens))
       {
         hanging = keywords::Hanging {};
         continue;
       }
-      if (!eachLine && ConsumeIdentRaw<ValueId::EachLine>(tokens))
+      if (!eachLine && ConsumeIdent<ValueId::EachLine>(tokens))
       {
         eachLine = keywords::EachLine {};
         continue;

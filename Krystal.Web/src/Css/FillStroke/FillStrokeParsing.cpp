@@ -43,7 +43,7 @@ namespace krys::web::css::parse_property
     using css::specified::StrokeDasharray;
     using Dash = css::specified::StrokeLength<NonNegative>;
 
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    if (ConsumeIdent<ValueId::None>(tokens))
     {
       return StrokeDasharray {keywords::None {}};
     }

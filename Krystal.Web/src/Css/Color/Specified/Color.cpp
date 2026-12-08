@@ -52,10 +52,6 @@ namespace krys::web::css::specified
   {
   }
 
-  Color::Color(HexColor &&color) noexcept : _value {krys::move(color)}
-  {
-  }
-
   Color::Color(ColorMix &&color) noexcept : _value {CreateIndirectColor(krys::move(color))}
   {
   }
@@ -294,20 +290,6 @@ namespace krys::web::css::specified
     return null;
   }
 
-  bool Color::IsHex() const noexcept
-  {
-    return std::holds_alternative<HexColor>(_value);
-  }
-
-  Maybe<HexColor> Color::Hex() const noexcept
-  {
-    if (IsHex())
-    {
-      return std::get<HexColor>(_value);
-    }
-    return null;
-  }
-
   Colour Color::GetAbsoluteColor() const noexcept
   {
     return SwitchOn([](const ResolvedColor &resolved) -> Colour { return resolved.Value; },
@@ -319,7 +301,6 @@ namespace krys::web::css::specified
                       }
                       return {};
                     },
-                    [](const HexColor &hex) -> Colour { return Colour {hex.Value}; },
                     [](const auto &) -> Colour { return {}; });
   }
 

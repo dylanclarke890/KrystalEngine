@@ -38,7 +38,7 @@ namespace krys::web::css::parse_property
     // <'will-change'> = auto | <animateable-feature>#
     // https://drafts.csswg.org/css-will-change/#propdef-will-change
     using css::specified::WillChange;
-    if (ConsumeIdentRaw<ValueId::Auto>(tokens))
+    if (ConsumeIdent<ValueId::Auto>(tokens))
     {
       return WillChange {keywords::Auto {}};
     }
@@ -52,15 +52,13 @@ namespace krys::web::css::parse_property
       {
         case ValueId::Contents:
         {
-          tokens.Discard();
-          tokens.DiscardWhitespace();
+          tokens.DiscardIncludingWhitespace();
           features.Value.push_back(keywords::Contents {});
           break;
         }
         case ValueId::ScrollPosition:
         {
-          tokens.Discard();
-          tokens.DiscardWhitespace();
+          tokens.DiscardIncludingWhitespace();
           features.Value.push_back(keywords::ScrollPosition {});
           break;
         }
@@ -85,14 +83,13 @@ namespace krys::web::css::parse_property
 
           if (propertyId != PropertyId::Invalid && IsExposed(propertyId, &state.Context.PropertySettings))
           {
-            tokens.Discard();
-            tokens.DiscardWhitespace();
+            tokens.DiscardIncludingWhitespace();
             features.Value.push_back(PropertyIdentifier {propertyId});
             break;
           }
 
           // Properties we don't recognise, but that are legal.
-          if (auto name = ConsumeCustomIdentRaw(tokens))
+          if (auto name = ConsumeCustomIdent(tokens))
           {
             features.Value.push_back(CustomIdentifier {CSSOMStringAtom {*name}});
             break;

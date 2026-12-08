@@ -43,12 +43,12 @@ namespace krys::web::css::parse_property
     css::specified::AspectRatio aspectRatio;
     while (!tokens.IsAtEnd())
     {
-      if (!aspectRatio.Auto && ConsumeIdentRaw<ValueId::Auto>(tokens))
+      if (!aspectRatio.Auto && ConsumeIdent<ValueId::Auto>(tokens))
       {
         aspectRatio.Auto = keywords::Auto {};
         continue;
       }
-      if (!aspectRatio.Ratio && (aspectRatio.Ratio = ConsumeUnresolvedRatio(tokens, state)))
+      if (!aspectRatio.Ratio && (aspectRatio.Ratio = ConsumeRatio(tokens, state)))
       {
         continue;
       }
@@ -66,7 +66,7 @@ namespace krys::web::css::parse_property
   {
     using css::specified::ContainIntrinsicSize;
     Maybe<keywords::Auto> autoKeyword;
-    if (ConsumeIdentRaw<ValueId::Auto>(tokens))
+    if (ConsumeIdent<ValueId::Auto>(tokens))
     {
       autoKeyword = keywords::Auto {};
     }

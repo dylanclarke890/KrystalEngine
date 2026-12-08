@@ -562,7 +562,7 @@ namespace krys::web::css
     if (tokens.Peek().Type() == TokenType::OpenCurly)
     {
       auto rangeCopyForDashedIdent = initialRange;
-      auto customProperty = parse_property::ConsumeDashedIdentRaw(rangeCopyForDashedIdent);
+      auto customProperty = parse_property::ConsumeDashedIdent(rangeCopyForDashedIdent);
       // This rule is ambigous with a custom property because it looks like "--ident: ...."
       if (customProperty && rangeCopyForDashedIdent.Peek().Type() == TokenType::Colon)
       {
@@ -991,7 +991,7 @@ namespace krys::web::css
   RefPtr<FontPaletteValuesRule> Parser::ConsumeFontPaletteValuesRule(TokenRange prelude,
                                                                      TokenRange block) noexcept
   {
-    auto name = parse_property::ConsumeDashedIdentRaw(prelude);
+    auto name = parse_property::ConsumeDashedIdent(prelude);
     if (!name || !prelude.IsAtEnd())
     {
       return nullptr; // Parse error; expected custom ident in @font-palette-values header
@@ -1097,7 +1097,7 @@ namespace krys::web::css
   RefPtr<PositionTryRule> Parser::ConsumePositionTryRule(TokenRange prelude, TokenRange block) noexcept
   {
     // Prelude should ONLY be a <dashed-ident>.
-    auto ruleName = parse_property::ConsumeDashedIdentRaw(prelude);
+    auto ruleName = parse_property::ConsumeDashedIdent(prelude);
     if (!ruleName)
     {
       return nullptr;

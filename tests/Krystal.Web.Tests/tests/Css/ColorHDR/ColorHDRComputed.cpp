@@ -33,7 +33,7 @@ namespace krys::web::style::tests
 
       css::ParserContext context {css::ParserMode::HTMLStandard};
       css::PropertyParserState state {.Context = context};
-      auto result = css::parse_property::ConsumeUnresolvedDynamicRangeLimit(tokens, state);
+      auto result = css::parse_property::ConsumeDynamicRangeLimit(tokens, state);
       REQUIRE(result);
       REQUIRE(tokens.IsAtEnd());
       return css::ConvertToComputed<css::computed::DynamicRangeLimit>(*result,

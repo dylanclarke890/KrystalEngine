@@ -73,7 +73,7 @@ namespace krys::web::css::parse_property::tests
     CHECK(ConsumeToText(u8"linear(0, 1,)", ConsumeEasingFunction) == "<null>");
   }
 
-  TEST_CASE("parse_property(ConsumeUnresolvedEasingFunction)", "[CSS][Properties][Consumers]")
+  TEST_CASE("parse_property(ConsumeEasingFunction)", "[CSS][Properties][Consumers]")
   {
     ParserContext context {ParserMode::HTMLStandard};
     PropertyParserState state {.Context = context};
@@ -81,11 +81,11 @@ namespace krys::web::css::parse_property::tests
     Tokens tokens {u8"ease  steps(2, start) cubic-bezier(2, 0, 0, 0)"};
     auto range = tokens.Tokenizer.Tokens();
 
-    auto ease = ConsumeUnresolvedEasingFunction(range, state);
+    auto ease = ConsumeEasingFunction(range, state);
     REQUIRE(ease);
     CHECK(*ease == css::specified::EasingFunction {keywords::Ease {}});
 
-    auto steps = ConsumeUnresolvedEasingFunction(range, state);
+    auto steps = ConsumeEasingFunction(range, state);
     REQUIRE(steps);
     CHECK(*steps
           == css::specified::EasingFunction {
@@ -93,7 +93,7 @@ namespace krys::web::css::parse_property::tests
                                                    css::specified::Integer<Range {1, Range::Inf}> {2}}}}});
 
     // A failed function leaves the range untouched.
-    CHECK_FALSE(ConsumeUnresolvedEasingFunction(range, state));
+    CHECK_FALSE(ConsumeEasingFunction(range, state));
     CHECK(range.Peek().FunctionId() == ValueId::CubicBezier);
   }
 }

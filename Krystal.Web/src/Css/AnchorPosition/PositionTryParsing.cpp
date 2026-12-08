@@ -42,7 +42,7 @@ namespace krys::web::css::parse_property
     // <'position-try-fallbacks'> = none | [ [<dashed-ident> || <try-tactic>] | <'position-area'> ]#
     // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-try-fallbacks
 
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    if (ConsumeIdent<ValueId::None>(tokens))
     {
       return CommaSeparatedList<css::specified::PositionTryFallback> {
         {css::specified::PositionTryFallback {keywords::None {}}}};
@@ -72,7 +72,7 @@ namespace krys::web::css::parse_property
 
       // Try to parse [<dashed-ident> || <try-tactic>]
       // <try-tactic> = flip-block || flip-inline || flip-start || flip-x || flip-y
-      auto tryRuleIdent = ConsumeDashedIdentRaw(tokens);
+      auto tryRuleIdent = ConsumeDashedIdent(tokens);
 
       // The tactics keep their order, which they're applied in.
       css::SpaceSeparatedList<css::specified::TryTactic> tactics;
@@ -91,7 +91,7 @@ namespace krys::web::css::parse_property
 
       if (!tryRuleIdent)
       {
-        tryRuleIdent = ConsumeDashedIdentRaw(tokens);
+        tryRuleIdent = ConsumeDashedIdent(tokens);
       }
 
       // At least one @position-try rule ident or tactic must be present.

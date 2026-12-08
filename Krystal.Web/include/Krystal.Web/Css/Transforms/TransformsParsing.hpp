@@ -48,27 +48,27 @@ namespace krys::web::css
 
   namespace parse_property
   {
-    // MARK: <transform-function> consuming (Value)
+    // MARK: <transform-function> consuming
     KRYS_NODISCARD Maybe<css::specified::TransformFunction>
       ConsumeTransformFunction(TokenRange &tokens, PropertyParserState &state) noexcept;
 
-    // MARK: <transform-list> consuming (Value)
+    // MARK: <transform-list> consuming
     KRYS_NODISCARD Maybe<css::specified::TransformList>
       ConsumeTransformList(TokenRange &tokens, PropertyParserState &state) noexcept;
 
-    // MARK: <'transform'> consuming (Value)
+    // MARK: <'transform'> consuming
     KRYS_NODISCARD Maybe<css::specified::Transform> ConsumeTransform(TokenRange &tokens,
                                                                      PropertyParserState &state) noexcept;
 
-    // MARK: <'translate'> consuming (Value)
+    // MARK: <'translate'> consuming
     KRYS_NODISCARD Maybe<css::specified::Translate> ConsumeTranslate(TokenRange &tokens,
                                                                      PropertyParserState &state) noexcept;
 
-    // MARK: <'scale'> consuming (Value)
+    // MARK: <'scale'> consuming
     KRYS_NODISCARD Maybe<css::specified::Scale> ConsumeScale(TokenRange &tokens,
                                                              PropertyParserState &state) noexcept;
 
-    // MARK: <'rotate'> consuming (Value)
+    // MARK: <'rotate'> consuming
     KRYS_NODISCARD Maybe<css::specified::Rotate> ConsumeRotate(TokenRange &tokens,
                                                                PropertyParserState &state) noexcept;
 

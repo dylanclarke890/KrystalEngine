@@ -82,8 +82,7 @@ namespace krys::web::css::parse_property
       flexShrink = Factor {0.0};
       flexBasis = FlexBasis {keywords::Auto {}};
 
-      tokens.Discard();
-      tokens.DiscardWhitespace();
+      tokens.DiscardIncludingWhitespace();
     }
     else
     {

@@ -53,7 +53,7 @@ namespace krys::web::css::parse_property
     // ]
     // https://drafts.csswg.org/css-box-4/#margin-trim
     using css::specified::MarginTrim;
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    if (ConsumeIdent<ValueId::None>(tokens))
     {
       return MarginTrim {keywords::None {}};
     }

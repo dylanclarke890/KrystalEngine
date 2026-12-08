@@ -39,17 +39,17 @@ namespace krys::web::css::parse_property
     // https://drafts.csswg.org/css-scrollbars/#propdef-scrollbar-color
 
     using css::specified::ScrollbarColor;
-    if (ConsumeIdentRaw<ValueId::Auto>(tokens))
+    if (ConsumeIdent<ValueId::Auto>(tokens))
     {
       return ScrollbarColor {keywords::Auto {}};
     }
 
-    auto thumb = ConsumeUnresolvedColor(tokens, state);
+    auto thumb = ConsumeColor(tokens, state);
     if (!thumb)
     {
       return null;
     }
-    auto track = ConsumeUnresolvedColor(tokens, state);
+    auto track = ConsumeColor(tokens, state);
     if (!track)
     {
       return null;

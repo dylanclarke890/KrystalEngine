@@ -109,7 +109,7 @@ namespace krys::web::css::parse_property
     {
       return null;
     }
-    auto name = ConsumeCustomIdentRaw(tokens);
+    auto name = ConsumeCustomIdent(tokens);
     return name ? Maybe<CustomIdentifier> {CustomIdentifier {CSSOMStringAtom {*name}}} : null;
   }
 
@@ -117,7 +117,7 @@ namespace krys::web::css::parse_property
                                                              PropertyParserState &) noexcept
   {
     using css::specified::ContainerNames;
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    if (ConsumeIdent<ValueId::None>(tokens))
     {
       return ContainerNames {keywords::None {}};
     }

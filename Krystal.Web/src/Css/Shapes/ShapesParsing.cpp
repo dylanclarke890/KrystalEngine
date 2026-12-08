@@ -96,8 +96,7 @@ namespace krys::web::css::parse_property
     auto result = PeekFillRule(tokens);
     if (result)
     {
-      tokens.Discard();
-      tokens.DiscardWhitespace();
+      tokens.DiscardIncludingWhitespace();
     }
     return result;
   }
@@ -170,7 +169,7 @@ namespace krys::web::css::parse_property
     }
 
     Maybe<css::specified::ControlPointAnchor> anchor;
-    if (ConsumeIdentRaw<ValueId::From>(tokensCopy))
+    if (ConsumeIdent<ValueId::From>(tokensCopy))
     {
       anchor = ConsumeIdentUsingMapping(tokensCopy, ControlPointAnchorFromValueId);
       if (!anchor)
@@ -202,7 +201,7 @@ namespace krys::web::css::parse_property
           css::specified::TwoComponentPositionVertical {relativeControlPoint->Offset.y()}}},
         .Anchor = relativeControlPoint->Anchor};
     }
-    if (auto position = ConsumePositionUnresolved(tokens, state))
+    if (auto position = ConsumePosition(tokens, state))
     {
       return css::specified::AbsoluteControlPoint {.Offset = krys::move(*position), .Anchor = null};
     }
@@ -287,9 +286,9 @@ namespace krys::web::css::parse_property
     auto radius = ConsumeCircleRadialSize(args, state);
 
     Maybe<css::specified::Position> position;
-    if (ConsumeIdentRaw<ValueId::At>(args))
+    if (ConsumeIdent<ValueId::At>(args))
     {
-      position = ConsumePositionUnresolved(args, state);
+      position = ConsumePosition(args, state);
       if (!position)
       {
         return null;
@@ -370,9 +369,9 @@ namespace krys::web::css::parse_property
     }
 
     Maybe<css::specified::Position> position;
-    if (ConsumeIdentRaw<ValueId::At>(args))
+    if (ConsumeIdent<ValueId::At>(args))
     {
-      position = ConsumePositionUnresolved(args, state);
+      position = ConsumePosition(args, state);
       if (!position)
       {
         return null;
@@ -436,8 +435,7 @@ namespace krys::web::css::parse_property
         return null;
       }
 
-      args.Discard();
-      args.DiscardWhitespace();
+      args.DiscardIncludingWhitespace();
       if (!ConsumeComma(args))
       {
         return null;
@@ -505,7 +503,7 @@ namespace krys::web::css::parse_property
     return std::visit(CreateVisitor(
                         [&](keywords::To) -> Maybe<css::specified::MoveCommand>
                         {
-                          auto position = ConsumePositionUnresolved(tokens, state);
+                          auto position = ConsumePosition(tokens, state);
                           if (!position)
                           {
                             return null;
@@ -542,7 +540,7 @@ namespace krys::web::css::parse_property
     return std::visit(CreateVisitor(
                         [&](keywords::To) -> Maybe<css::specified::LineCommand>
                         {
-                          auto position = ConsumePositionUnresolved(tokens, state);
+                          auto position = ConsumePosition(tokens, state);
                           if (!position)
                           {
                             return null;
@@ -578,7 +576,7 @@ namespace krys::web::css::parse_property
     return std::visit(CreateVisitor(
                         [&](keywords::To) -> Maybe<css::specified::HLineCommand>
                         {
-                          auto offset = ConsumeTwoComponentPositionHorizontalUnresolved(tokens, state);
+                          auto offset = ConsumeTwoComponentPositionHorizontal(tokens, state);
                           if (!offset)
                           {
                             return null;
@@ -615,7 +613,7 @@ namespace krys::web::css::parse_property
     return std::visit(CreateVisitor(
                         [&](keywords::To) -> Maybe<css::specified::VLineCommand>
                         {
-                          auto offset = ConsumeTwoComponentPositionVerticalUnresolved(tokens, state);
+                          auto offset = ConsumeTwoComponentPositionVertical(tokens, state);
                           if (!offset)
                           {
                             return null;
@@ -655,13 +653,13 @@ namespace krys::web::css::parse_property
     return std::visit(CreateVisitor(
                         [&](keywords::To) -> Maybe<css::specified::CurveCommand>
                         {
-                          auto position = ConsumePositionUnresolved(tokens, state);
+                          auto position = ConsumePosition(tokens, state);
                           if (!position)
                           {
                             return null;
                           }
 
-                          if (!ConsumeIdentRaw<ValueId::With>(tokens))
+                          if (!ConsumeIdent<ValueId::With>(tokens))
                           {
                             return null;
                           }
@@ -695,7 +693,7 @@ namespace krys::web::css::parse_property
                             return null;
                           }
 
-                          if (!ConsumeIdentRaw<ValueId::With>(tokens))
+                          if (!ConsumeIdent<ValueId::With>(tokens))
                           {
                             return null;
                           }
@@ -741,14 +739,14 @@ namespace krys::web::css::parse_property
     return std::visit(CreateVisitor(
                         [&](keywords::To) -> Maybe<css::specified::SmoothCommand>
                         {
-                          auto position = ConsumePositionUnresolved(tokens, state);
+                          auto position = ConsumePosition(tokens, state);
                           if (!position)
                           {
                             return null;
                           }
 
                           Maybe<css::specified::AbsoluteControlPoint> controlPoint;
-                          if (ConsumeIdentRaw<ValueId::With>(tokens))
+                          if (ConsumeIdent<ValueId::With>(tokens))
                           {
                             controlPoint = ConsumeAbsoluteControlPoint(tokens, state);
                             if (!controlPoint)
@@ -770,7 +768,7 @@ namespace krys::web::css::parse_property
                           }
 
                           Maybe<css::specified::RelativeControlPoint> controlPoint;
-                          if (ConsumeIdentRaw<ValueId::With>(tokens))
+                          if (ConsumeIdent<ValueId::With>(tokens))
                           {
                             controlPoint = ConsumeRelativeControlPoint(tokens, state);
                             if (!controlPoint)
@@ -803,7 +801,7 @@ namespace krys::web::css::parse_property
     auto toBy = std::visit(CreateVisitor(
                              [&](keywords::To) -> Maybe<ToBy>
                              {
-                               auto position = ConsumePositionUnresolved(tokens, state);
+                               auto position = ConsumePosition(tokens, state);
                                if (!position)
                                {
                                  return null;
@@ -825,7 +823,7 @@ namespace krys::web::css::parse_property
       return null;
     }
 
-    if (!ConsumeIdentRaw<ValueId::Of>(tokens))
+    if (!ConsumeIdent<ValueId::Of>(tokens))
     {
       return null;
     }
@@ -853,7 +851,7 @@ namespace krys::web::css::parse_property
     while (!AtEndOfCommand())
     {
       auto ident =
-        ConsumeIdentRaw<ValueId::Cw, ValueId::Ccw, ValueId::Large, ValueId::Small, ValueId::Rotate>(tokens);
+        ConsumeIdent<ValueId::Cw, ValueId::Ccw, ValueId::Large, ValueId::Small, ValueId::Rotate>(tokens);
       if (!ident)
       {
         return null;
@@ -1014,14 +1012,14 @@ namespace krys::web::css::parse_property
 
     auto fillRule = ConsumeFillRule(args);
 
-    if (!ConsumeIdentRaw<ValueId::From>(args))
+    if (!ConsumeIdent<ValueId::From>(args))
     {
       return null;
     }
 
     // FIXME: The spec says this should be a <coordinate-pair>, but the tests and some comments indicate it
     // has changed to position.
-    auto startingPoint = ConsumePositionUnresolved(args, state);
+    auto startingPoint = ConsumePosition(args, state);
     if (!startingPoint)
     {
       return null;
@@ -1060,8 +1058,7 @@ namespace krys::web::css::parse_property
     {
       if (args.Peek().ValueId() == ValueId::Auto)
       {
-        args.Discard();
-        args.DiscardWhitespace();
+        args.DiscardIncludingWhitespace();
         return css::specified::RectShape::Edge {keywords::Auto {}};
       }
       return null;
@@ -1117,9 +1114,9 @@ namespace krys::web::css::parse_property
     }
 
     Maybe<css::specified::BorderRadius> radii;
-    if (ConsumeIdentRaw<ValueId::Round>(args))
+    if (ConsumeIdent<ValueId::Round>(args))
     {
-      radii = ConsumeUnresolvedBorderRadius(args, state);
+      radii = ConsumeBorderRadius(args, state);
       if (!radii)
       {
         return null;
@@ -1150,9 +1147,9 @@ namespace krys::web::css::parse_property
     }
 
     Maybe<css::specified::BorderRadius> radii;
-    if (ConsumeIdentRaw<ValueId::Round>(args))
+    if (ConsumeIdent<ValueId::Round>(args))
     {
-      radii = ConsumeUnresolvedBorderRadius(args, state);
+      radii = ConsumeBorderRadius(args, state);
       if (!radii)
       {
         return null;
@@ -1213,9 +1210,9 @@ namespace krys::web::css::parse_property
     }
 
     Maybe<css::specified::BorderRadius> radii;
-    if (ConsumeIdentRaw<ValueId::Round>(args))
+    if (ConsumeIdent<ValueId::Round>(args))
     {
-      radii = ConsumeUnresolvedBorderRadius(args, state);
+      radii = ConsumeBorderRadius(args, state);
       if (!radii)
       {
         return null;
@@ -1315,10 +1312,10 @@ namespace krys::web::css::parse_property
     // <shape-box> = <visual-box> | margin-box
     // <visual-box> = content-box | padding-box | border-box
     // https://drafts.csswg.org/css-shapes-1/#typedef-shape-box
-    KRYS_NODISCARD Maybe<css::specified::ShapeBox> ConsumeShapeBoxRaw(TokenRange &tokens) noexcept
+    KRYS_NODISCARD Maybe<css::specified::ShapeBox> ConsumeShapeBox(TokenRange &tokens) noexcept
     {
       auto keyword =
-        ConsumeIdentRaw<ValueId::ContentBox, ValueId::PaddingBox, ValueId::BorderBox, ValueId::MarginBox>(
+        ConsumeIdent<ValueId::ContentBox, ValueId::PaddingBox, ValueId::BorderBox, ValueId::MarginBox>(
           tokens);
       if (!keyword)
       {
@@ -1340,7 +1337,7 @@ namespace krys::web::css::parse_property
     // <'shape-outside'> = none | [ <basic-shape> || <shape-box> ] | <image>
     // https://drafts.csswg.org/css-shapes-1/#propdef-shape-outside
 
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    if (ConsumeIdent<ValueId::None>(tokens))
     {
       return css::specified::ShapeOutside {keywords::None {}};
     }
@@ -1349,12 +1346,12 @@ namespace krys::web::css::parse_property
       return css::specified::ShapeOutside {krys::move(*image)};
     }
 
-    auto box = ConsumeShapeBoxRaw(tokens);
+    auto box = ConsumeShapeBox(tokens);
     // FIXME: The spec says we should allows `path()` functions.
     auto shape = ConsumeBasicShape(tokens, state, PathParsingOption::RejectPath);
     if (!box)
     {
-      box = ConsumeShapeBoxRaw(tokens);
+      box = ConsumeShapeBox(tokens);
     }
     if (!shape && !box)
     {

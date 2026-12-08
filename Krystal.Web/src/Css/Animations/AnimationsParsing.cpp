@@ -114,7 +114,7 @@ namespace krys::web::css::parse_property
     {
       tokens.DiscardWhitespace();
 
-      if (auto identifier = ConsumeIdentRaw(tokens))
+      if (auto identifier = ConsumeIdent(tokens))
       {
         auto valueId = *identifier;
         if (valueId == ValueId::From)
@@ -185,15 +185,14 @@ namespace krys::web::css::parse_property
                                                                         PropertyParserState &) noexcept
   {
     using css::specified::SingleAnimationName;
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    if (ConsumeIdent<ValueId::None>(tokens))
     {
       return SingleAnimationName {keywords::None {}};
     }
 
     if (tokens.Peek().Type() == TokenType::String)
     {
-      auto &token = tokens.Consume();
-      tokens.DiscardWhitespace();
+      auto &token = tokens.ConsumeIncludingWhitespace();
 
       // A string that is a valid <custom-ident> other than `none` becomes one.
       CSSOMStringAtom name {token.IdentCodePoints()};
@@ -205,7 +204,7 @@ namespace krys::web::css::parse_property
       return SingleAnimationName {krys::move(name)};
     }
 
-    if (auto name = ConsumeCustomIdentRaw(tokens))
+    if (auto name = ConsumeCustomIdent(tokens))
     {
       return SingleAnimationName {CustomIdentifier {CSSOMStringAtom {*name}}};
     }

@@ -27,15 +27,14 @@
 
 namespace krys::web::css::parse_property
 {
-  CSSOMStringView ConsumeStringRaw(TokenRange &tokens) noexcept
+  Maybe<CSSOMStringView> ConsumeString(TokenRange &tokens) noexcept
   {
     if (tokens.Peek().Type() != TokenType::String)
     {
-      return {};
+      return null;
     }
 
-    auto &token = tokens.Consume();
-    tokens.DiscardWhitespace();
+    auto &token = tokens.ConsumeIncludingWhitespace();
 
     return token.IdentCodePoints();
   }

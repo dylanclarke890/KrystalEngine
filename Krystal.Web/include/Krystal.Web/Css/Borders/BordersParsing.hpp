@@ -56,7 +56,7 @@ namespace krys::web::css
     // <'border-radius'> = <length-percentage [0,∞]>{1,4} [ / <length-percentage [0,∞]>{1,4} ]?
     // https://drafts.csswg.org/css-backgrounds/#propdef-border-radius
     KRYS_NODISCARD Maybe<css::specified::BorderRadius>
-      ConsumeUnresolvedBorderRadius(TokenRange &tokens, PropertyParserState &state) noexcept;
+      ConsumeBorderRadius(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     // <'border-top-left-radius'> = <length-percentage [0,∞]>{1,2}
     // https://drafts.csswg.org/css-borders-4/#propdef-border-top-left-radius

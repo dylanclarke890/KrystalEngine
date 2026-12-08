@@ -33,59 +33,40 @@
 
 namespace krys::web::css::parse_property
 {
-  Maybe<css::specified::Ratio> ConsumeUnresolvedRatio(TokenRange &tokens, PropertyParserState &state) noexcept
+  // <ratio> = <number [0,∞]> [ / <number [0,∞]> ]?
+  // https://drafts.csswg.org/css-values-4/#ratio-value
+  Maybe<css::specified::Ratio> ConsumeRatio(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    // <ratio> = <number [0,∞]> [ / <number [0,∞]> ]?
-    // https://drafts.csswg.org/css-values-4/#ratio-value
+    if (auto ratio = ConsumeRatioWithBothNumeratorAndDenominator(tokens, state))
+    {
+      return ratio;
+    }
 
     auto rangeCopy = tokens;
-
     auto numerator = MetaConsumer<css::specified::Number<NonNegative>>::Consume(rangeCopy, state);
-    if (!numerator)
+    if (!numerator || ConsumeSlash(rangeCopy))
     {
-      return {};
-    }
-
-    if (!ConsumeSlash(rangeCopy))
-    {
-      tokens = rangeCopy;
-      return css::specified::Ratio {krys::move(*numerator)};
-    }
-
-    auto denominator = MetaConsumer<css::specified::Number<NonNegative>>::Consume(rangeCopy, state);
-    if (!denominator)
-    {
-      return {};
+      return null;
     }
 
     tokens = rangeCopy;
-    return css::specified::Ratio {krys::move(*numerator), krys::move(*denominator)};
+    return css::specified::Ratio {krys::move(*numerator)};
   }
 
   Maybe<css::specified::Ratio>
-    ConsumeUnresolvedRatioWithBothNumeratorAndDenominator(TokenRange &tokens,
-                                                          PropertyParserState &state) noexcept
+    ConsumeRatioWithBothNumeratorAndDenominator(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    // <ratio> = <number [0,∞]> [ / <number [0,∞]> ]?
-    // https://drafts.csswg.org/css-values-4/#ratio-value
-
     auto rangeCopy = tokens;
-
     auto numerator = MetaConsumer<css::specified::Number<NonNegative>>::Consume(rangeCopy, state);
-    if (!numerator)
+    if (!numerator || !ConsumeSlash(rangeCopy))
     {
-      return {};
-    }
-
-    if (!ConsumeSlash(rangeCopy))
-    {
-      return {};
+      return null;
     }
 
     auto denominator = MetaConsumer<css::specified::Number<NonNegative>>::Consume(rangeCopy, state);
     if (!denominator)
     {
-      return {};
+      return null;
     }
 
     tokens = rangeCopy;

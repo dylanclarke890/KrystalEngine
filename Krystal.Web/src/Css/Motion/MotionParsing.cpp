@@ -122,7 +122,7 @@ namespace krys::web::css::parse_property
 
     auto ConsumeContain = [&] -> bool
     {
-      if (contain || !ConsumeIdentRaw<ValueId::Contain>(args).has_value())
+      if (contain || !ConsumeIdent<ValueId::Contain>(args).has_value())
       {
         return false;
       }
@@ -133,12 +133,12 @@ namespace krys::web::css::parse_property
 
     auto ConsumeAtPosition = [&] -> bool
     {
-      if (position || !ConsumeIdentRaw<ValueId::At>(args).has_value())
+      if (position || !ConsumeIdent<ValueId::At>(args).has_value())
       {
         return false;
       }
 
-      position = ConsumePositionUnresolved(args, state);
+      position = ConsumePosition(args, state);
       return position.has_value();
     };
 
@@ -168,11 +168,11 @@ namespace krys::web::css::parse_property
                                                           PropertyParserState &state) noexcept
   {
     using css::specified::OffsetAnchor;
-    if (ConsumeIdentRaw<ValueId::Auto>(tokens))
+    if (ConsumeIdent<ValueId::Auto>(tokens))
     {
       return OffsetAnchor {keywords::Auto {}};
     }
-    if (auto position = ConsumePositionUnresolved(tokens, state))
+    if (auto position = ConsumePosition(tokens, state))
     {
       return OffsetAnchor {krys::move(*position)};
     }
@@ -183,15 +183,15 @@ namespace krys::web::css::parse_property
                                                               PropertyParserState &state) noexcept
   {
     using css::specified::OffsetPosition;
-    if (ConsumeIdentRaw<ValueId::Normal>(tokens))
+    if (ConsumeIdent<ValueId::Normal>(tokens))
     {
       return OffsetPosition {keywords::Normal {}};
     }
-    if (ConsumeIdentRaw<ValueId::Auto>(tokens))
+    if (ConsumeIdent<ValueId::Auto>(tokens))
     {
       return OffsetPosition {keywords::Auto {}};
     }
-    if (auto position = ConsumePositionUnresolved(tokens, state))
+    if (auto position = ConsumePosition(tokens, state))
     {
       return OffsetPosition {krys::move(*position)};
     }
@@ -206,7 +206,7 @@ namespace krys::web::css::parse_property
     {
       if (!rotate.Modifier)
       {
-        if (auto keyword = ConsumeIdentRaw<ValueId::Auto, ValueId::Reverse>(tokens))
+        if (auto keyword = ConsumeIdent<ValueId::Auto, ValueId::Reverse>(tokens))
         {
           if (*keyword == ValueId::Auto)
           {
@@ -242,7 +242,7 @@ namespace krys::web::css::parse_property
     // https://drafts.csswg.org/motion-1/#propdef-offset-path
     using PathAndBox = css::specified::OffsetPath::PathAndBox;
 
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    if (ConsumeIdent<ValueId::None>(tokens))
     {
       return css::specified::OffsetPath {keywords::None {}};
     }

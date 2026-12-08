@@ -111,7 +111,7 @@ namespace krys::web::css
           }
           case CustomPropertySyntax::Type::CustomIdent:
           {
-            if (auto identifier = parse_property::ConsumeCustomIdentRaw(range))
+            if (auto identifier = parse_property::ConsumeCustomIdent(range))
             {
               if (component.Ident == null || *identifier == component.Ident.View())
               {
@@ -162,11 +162,8 @@ namespace krys::web::css
           }
           case CustomPropertySyntax::Type::String:
           {
-            if (range.Peek().Type() != TokenType::String)
-            {
-              return null;
-            }
-            return CustomPropertyComponent {CSSOMString(parse_property::ConsumeStringRaw(range))};
+            auto string = parse_property::ConsumeString(range);
+            return string ? Maybe<CustomPropertyComponent> {CSSOMString(*string)} : null;
           }
           case CustomPropertySyntax::Type::TransformFunction:
           {

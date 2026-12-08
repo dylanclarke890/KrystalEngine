@@ -38,32 +38,32 @@ namespace krys::web::css::parse_property::tests
     CHECK(ConsumeToText(u8"left top 5px 5px", ConsumePosition) == "<null>");
   }
 
-  TEST_CASE("parse_property(ConsumeBackgroundPositionUnresolved)", "[CSS][Properties][Consumers]")
+  TEST_CASE("parse_property(ConsumeBackgroundPosition)", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"right top", ConsumeBackgroundPositionUnresolved) == "right top");
+    CHECK(ConsumeToText(u8"right top", ConsumeBackgroundPosition) == "right top");
 
     // Three components are allowed for <bg-position>.
-    CHECK(ConsumeToText(u8"left 10px top", ConsumeBackgroundPositionUnresolved) == "left 10px top");
-    CHECK(ConsumeToText(u8"left 10px center", ConsumeBackgroundPositionUnresolved) == "left 10px center");
-    CHECK(ConsumeToText(u8"top left 10px", ConsumeBackgroundPositionUnresolved) == "left 10px top");
-    CHECK(ConsumeToText(u8"center bottom 10px", ConsumeBackgroundPositionUnresolved) == "center bottom 10px");
-    CHECK(ConsumeToText(u8"center right 10px", ConsumeBackgroundPositionUnresolved) == "right 10px center");
-    CHECK(ConsumeToText(u8"bottom 10px center", ConsumeBackgroundPositionUnresolved) == "center bottom 10px");
-    CHECK(ConsumeToText(u8"left 10px top 5px", ConsumeBackgroundPositionUnresolved) == "left 10px top 5px");
+    CHECK(ConsumeToText(u8"left 10px top", ConsumeBackgroundPosition) == "left 10px top");
+    CHECK(ConsumeToText(u8"left 10px center", ConsumeBackgroundPosition) == "left 10px center");
+    CHECK(ConsumeToText(u8"top left 10px", ConsumeBackgroundPosition) == "left 10px top");
+    CHECK(ConsumeToText(u8"center bottom 10px", ConsumeBackgroundPosition) == "center bottom 10px");
+    CHECK(ConsumeToText(u8"center right 10px", ConsumeBackgroundPosition) == "right 10px center");
+    CHECK(ConsumeToText(u8"bottom 10px center", ConsumeBackgroundPosition) == "center bottom 10px");
+    CHECK(ConsumeToText(u8"left 10px top 5px", ConsumeBackgroundPosition) == "left 10px top 5px");
 
-    CHECK(ConsumeToText(u8"10px left top", ConsumeBackgroundPositionUnresolved) == "<null>");
-    CHECK(ConsumeToText(u8"left top 10px 10px", ConsumeBackgroundPositionUnresolved) == "<null>");
-    CHECK(ConsumeToText(u8"center center 10px", ConsumeBackgroundPositionUnresolved) == "<null>");
-    CHECK(ConsumeToText(u8"left 10px 20px", ConsumeBackgroundPositionUnresolved) == "<null>");
+    CHECK(ConsumeToText(u8"10px left top", ConsumeBackgroundPosition) == "<null>");
+    CHECK(ConsumeToText(u8"left top 10px 10px", ConsumeBackgroundPosition) == "<null>");
+    CHECK(ConsumeToText(u8"center center 10px", ConsumeBackgroundPosition) == "<null>");
+    CHECK(ConsumeToText(u8"left 10px 20px", ConsumeBackgroundPosition) == "<null>");
   }
 
-  TEST_CASE("parse_property(ConsumeOneOrTwoComponentPositionUnresolved)", "[CSS][Properties][Consumers]")
+  TEST_CASE("parse_property(ConsumeOneOrTwoComponentPosition)", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"right", ConsumeOneOrTwoComponentPositionUnresolved) == "right center");
-    CHECK(ConsumeToText(u8"top right", ConsumeOneOrTwoComponentPositionUnresolved) == "right top");
+    CHECK(ConsumeToText(u8"right", ConsumeOneOrTwoComponentPosition) == "right center");
+    CHECK(ConsumeToText(u8"top right", ConsumeOneOrTwoComponentPosition) == "right top");
 
     // Only up to two components are consumed.
-    CHECK(ConsumeToText(u8"left 10px top 20px", ConsumeOneOrTwoComponentPositionUnresolved) == "<partial>");
+    CHECK(ConsumeToText(u8"left 10px top 20px", ConsumeOneOrTwoComponentPosition) == "<partial>");
   }
 
   TEST_CASE("parse_property(ConsumePosition axis-relative keywords)", "[CSS][Properties][Consumers]")
@@ -99,16 +99,16 @@ namespace krys::web::css::parse_property::tests
 
     Tokens tokens {u8"left 5px top bottom"};
     auto range = tokens.Tokenizer.Tokens();
-    CHECK(ConsumeTwoComponentPositionHorizontalUnresolved(range, state)
+    CHECK(ConsumeTwoComponentPositionHorizontal(range, state)
           == css::specified::TwoComponentPositionHorizontal {keywords::Left {}});
-    CHECK(ConsumeTwoComponentPositionHorizontalUnresolved(range, state)
+    CHECK(ConsumeTwoComponentPositionHorizontal(range, state)
           == css::specified::TwoComponentPositionHorizontal {
             css::specified::LengthPercentage<> {LengthPercentageLiteral<> {LengthPercentageUnit::Px, 5}}});
-    CHECK_FALSE(ConsumeTwoComponentPositionHorizontalUnresolved(range, state));
+    CHECK_FALSE(ConsumeTwoComponentPositionHorizontal(range, state));
 
-    CHECK(ConsumeTwoComponentPositionVerticalUnresolved(range, state)
+    CHECK(ConsumeTwoComponentPositionVertical(range, state)
           == css::specified::TwoComponentPositionVertical {keywords::Top {}});
-    CHECK(ConsumeTwoComponentPositionVerticalUnresolved(range, state)
+    CHECK(ConsumeTwoComponentPositionVertical(range, state)
           == css::specified::TwoComponentPositionVertical {keywords::Bottom {}});
     CHECK(range.IsAtEnd());
   }

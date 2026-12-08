@@ -11,13 +11,13 @@
 namespace krys::web::css::tests
 {
   using parse_property::ConsumeColorScheme;
-  using parse_property::ParseUnresolvedColorScheme;
+  using parse_property::ParseColorScheme;
 
   namespace
   {
     std::string SerialisedColorScheme(utf8_stringview css)
     {
-      auto scheme = ParseUnresolvedColorScheme(css, ParserContext {ParserMode::HTMLStandard});
+      auto scheme = ParseColorScheme(css, ParserContext {ParserMode::HTMLStandard});
       if (!scheme)
       {
         return "<invalid>";
@@ -30,12 +30,12 @@ namespace krys::web::css::tests
 
   TEST_CASE("Colour scheme parsing", "[CSS][Properties][Consumers][ColorScheme]")
   {
-    auto normal = ParseUnresolvedColorScheme(u8"normal", ParserContext {ParserMode::HTMLStandard});
+    auto normal = ParseColorScheme(u8"normal", ParserContext {ParserMode::HTMLStandard});
     REQUIRE(normal);
     CHECK(normal->IsNormal());
     CHECK_FALSE(normal->Only);
 
-    auto schemes = ParseUnresolvedColorScheme(u8"  light dark  ", ParserContext {ParserMode::HTMLStandard});
+    auto schemes = ParseColorScheme(u8"  light dark  ", ParserContext {ParserMode::HTMLStandard});
     REQUIRE(schemes);
     REQUIRE(schemes->Schemes.size() == 2);
     CHECK(schemes->Schemes.Value[0] == u8"light");

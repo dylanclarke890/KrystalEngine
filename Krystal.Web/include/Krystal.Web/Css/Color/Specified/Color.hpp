@@ -33,7 +33,6 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Color/ColorDescriptors.hpp"
-#include "Krystal.Web/Css/Color/Specified/HexColor.hpp"
 #include "Krystal.Web/Css/Color/Specified/KeywordColor.hpp"
 #include "Krystal.Web/Css/Color/Specified/ResolvedColor.hpp"
 #include "Krystal.Web/Css/Values/Internals/Types.hpp"
@@ -65,7 +64,7 @@ namespace krys::web::css::specified
     // FIXME: Replace Variant with a generic CompactPointerVariant type.
     using ColorKind = Variant<
       // EmptyToken is a special value used by Markable to represent empty state.
-      EmptyToken, ResolvedColor, KeywordColor, HexColor, UniquePtr<ColorMix>, UniquePtr<ContrastColor>,
+      EmptyToken, ResolvedColor, KeywordColor, UniquePtr<ColorMix>, UniquePtr<ContrastColor>,
       UniquePtr<LightDarkColor>, UniquePtr<AbsoluteColor<RGBFunctionLegacy<Number<>>>>,
       UniquePtr<AbsoluteColor<RGBFunctionLegacy<Percentage<>>>>,
       UniquePtr<AbsoluteColor<RGBFunctionModernAbsolute>>, UniquePtr<AbsoluteColor<HSLFunctionLegacy>>,
@@ -107,8 +106,6 @@ namespace krys::web::css::specified
     explicit Color(ResolvedColor &&color) noexcept;
 
     explicit Color(KeywordColor &&color) noexcept;
-
-    explicit Color(HexColor &&color) noexcept;
 
     explicit Color(ColorMix &&color) noexcept;
 
@@ -205,10 +202,6 @@ namespace krys::web::css::specified
     KRYS_NODISCARD bool IsKeyword() const noexcept;
 
     KRYS_NODISCARD Maybe<KeywordColor> Keyword() const noexcept;
-
-    KRYS_NODISCARD bool IsHex() const noexcept;
-
-    KRYS_NODISCARD Maybe<HexColor> Hex() const noexcept;
 
     /// @brief Return an absolute color if possible, otherwise an invalid color.
     /// @see https://drafts.csswg.org/css-color-5/#absolute-color

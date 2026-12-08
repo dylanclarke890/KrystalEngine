@@ -39,7 +39,7 @@ namespace krys::web::css::parse_property
   // MARK: - <steps()>
 
   KRYS_NODISCARD static Maybe<css::specified::EasingFunction>
-    ConsumeUnresolvedStepsEasingFunction(TokenRange &tokens, PropertyParserState &state) noexcept
+    ConsumeStepsEasingFunction(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <steps-easing-function> = steps( <integer>, <steps-easing-function-position>? )
     // <steps-easing-function-position> = jump-start | jump-end | jump-none | jump-both | start | end
@@ -141,7 +141,7 @@ namespace krys::web::css::parse_property
   // MARK: - <linear()>
 
   KRYS_NODISCARD static Maybe<css::specified::LinearEasingParameters::Stop::Length>
-    ConsumeUnresolvedLinearEasingFunctionStopLength(TokenRange &args, PropertyParserState &state) noexcept
+    ConsumeLinearEasingFunctionStopLength(TokenRange &args, PropertyParserState &state) noexcept
   {
     // <linear-easing-function-stop-length> = <percentage>{0,2}
 
@@ -158,7 +158,7 @@ namespace krys::web::css::parse_property
   }
 
   KRYS_NODISCARD static Maybe<css::specified::LinearEasingParameters::Stop>
-    ConsumeUnresolvedLinearEasingFunctionStop(TokenRange &args, PropertyParserState &state) noexcept
+    ConsumeLinearEasingFunctionStop(TokenRange &args, PropertyParserState &state) noexcept
   {
     // <linear-easing-function-stop> = <number> && <percentage>{0,2}
 
@@ -168,13 +168,13 @@ namespace krys::web::css::parse_property
       return {};
     }
 
-    auto input = ConsumeUnresolvedLinearEasingFunctionStopLength(args, state);
+    auto input = ConsumeLinearEasingFunctionStopLength(args, state);
     return css::specified::LinearEasingParameters::Stop {.Output = krys::move(*output),
                                                          .Input = krys::move(input)};
   }
 
   KRYS_NODISCARD static Maybe<css::specified::EasingFunction>
-    ConsumeUnresolvedLinearEasingFunction(TokenRange &tokens, PropertyParserState &state) noexcept
+    ConsumeLinearEasingFunction(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <linear()> = linear( [ <number> && <percentage>{0,2} ]# )
     // https://drafts.csswg.org/css-easing-2/#funcdef-linear
@@ -187,7 +187,7 @@ namespace krys::web::css::parse_property
 
     while (true)
     {
-      auto stop = ConsumeUnresolvedLinearEasingFunctionStop(args, state);
+      auto stop = ConsumeLinearEasingFunctionStop(args, state);
       if (!stop)
       {
         // A comma must be followed by another stop.
@@ -221,7 +221,7 @@ namespace krys::web::css::parse_property
   // MARK: - <cubic-bezier()>
 
   KRYS_NODISCARD static Maybe<css::specified::EasingFunction>
-    ConsumeUnresolvedCubicBezierEasingFunction(TokenRange &tokens, PropertyParserState &state) noexcept
+    ConsumeCubicBezierEasingFunction(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <cubic-bezier()> = cubic-bezier( [ <number [0,1]>, <number> ]#{2} )
     // https://drafts.csswg.org/css-easing-2/#funcdef-cubic-bezier
@@ -286,8 +286,8 @@ namespace krys::web::css::parse_property
 
   // MARK: - <easing-function>
 
-  Maybe<css::specified::EasingFunction> ConsumeUnresolvedEasingFunction(TokenRange &tokens,
-                                                                        PropertyParserState &state) noexcept
+  Maybe<css::specified::EasingFunction> ConsumeEasingFunction(TokenRange &tokens,
+                                                              PropertyParserState &state) noexcept
   {
     // <easing-function> = linear | ease | ease-in | ease-out | ease-in-out | step-start | step-end |
     // <linear()> | <cubic-bezier()> | <steps()>
@@ -297,46 +297,39 @@ namespace krys::web::css::parse_property
     {
       case ValueId::Linear:
       {
-        tokens.Discard();
-        tokens.DiscardWhitespace();
+        tokens.DiscardIncludingWhitespace();
         return css::specified::EasingFunction {keywords::Linear {}};
       }
       case ValueId::Ease:
       {
-        tokens.Discard();
-        tokens.DiscardWhitespace();
+        tokens.DiscardIncludingWhitespace();
         return css::specified::EasingFunction {keywords::Ease {}};
       }
       case ValueId::EaseIn:
       {
-        tokens.Discard();
-        tokens.DiscardWhitespace();
+        tokens.DiscardIncludingWhitespace();
         return css::specified::EasingFunction {keywords::EaseIn {}};
       }
       case ValueId::EaseOut:
       {
-        tokens.Discard();
-        tokens.DiscardWhitespace();
+        tokens.DiscardIncludingWhitespace();
         return css::specified::EasingFunction {keywords::EaseOut {}};
       }
       case ValueId::EaseInOut:
       {
-        tokens.Discard();
-        tokens.DiscardWhitespace();
+        tokens.DiscardIncludingWhitespace();
         return css::specified::EasingFunction {keywords::EaseInOut {}};
       }
       case ValueId::StepStart:
       {
-        tokens.Discard();
-        tokens.DiscardWhitespace();
+        tokens.DiscardIncludingWhitespace();
         return css::specified::EasingFunction {
           css::specified::StepsEasingFunction {.Parameters = {css::specified::StepsEasingParameters::Start {
                                                  css::specified::Integer<Range {1, Range::Inf}> {1}}}}};
       }
       case ValueId::StepEnd:
       {
-        tokens.Discard();
-        tokens.DiscardWhitespace();
+        tokens.DiscardIncludingWhitespace();
         return css::specified::EasingFunction {
           css::specified::StepsEasingFunction {.Parameters = {css::specified::StepsEasingParameters::End {
                                                  css::specified::Integer<Range {1, Range::Inf}> {1}}}}};
@@ -351,31 +344,20 @@ namespace krys::web::css::parse_property
     {
       case ValueId::Linear:
       {
-        return ConsumeUnresolvedLinearEasingFunction(tokens, state);
+        return ConsumeLinearEasingFunction(tokens, state);
       }
       case ValueId::CubicBezier:
       {
-        return ConsumeUnresolvedCubicBezierEasingFunction(tokens, state);
+        return ConsumeCubicBezierEasingFunction(tokens, state);
       }
       case ValueId::Steps:
       {
-        return ConsumeUnresolvedStepsEasingFunction(tokens, state);
+        return ConsumeStepsEasingFunction(tokens, state);
       }
       default:
       {
         break;
       }
-    }
-
-    return {};
-  }
-
-  Maybe<css::specified::EasingFunction> ConsumeEasingFunction(TokenRange &tokens,
-                                                              PropertyParserState &state) noexcept
-  {
-    if (auto value = ConsumeUnresolvedEasingFunction(tokens, state))
-    {
-      return krys::move(*value);
     }
 
     return {};
@@ -393,7 +375,7 @@ namespace krys::web::css::parse_property
     range.DiscardWhitespace();
 
     auto state = PropertyParserState {.Context = context};
-    auto result = ConsumeUnresolvedEasingFunction(range, state);
+    auto result = ConsumeEasingFunction(range, state);
     if (!result)
     {
       return null;

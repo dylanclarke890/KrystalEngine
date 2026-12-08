@@ -153,15 +153,15 @@ namespace krys::web::css::parse_property
       auto view = ConsumeViewFunction(tokens, state);
       return view ? timelineOf(krys::move(*view)) : null;
     }
-    if (ConsumeIdentRaw<ValueId::Auto>(tokens))
+    if (ConsumeIdent<ValueId::Auto>(tokens))
     {
       return timelineOf(keywords::Auto {});
     }
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    if (ConsumeIdent<ValueId::None>(tokens))
     {
       return timelineOf(keywords::None {});
     }
-    if (auto name = ConsumeDashedIdentRaw(tokens))
+    if (auto name = ConsumeDashedIdent(tokens))
     {
       return timelineOf(CustomIdentifier {CSSOMStringAtom {*name}});
     }
@@ -212,7 +212,7 @@ namespace krys::web::css::parse_property
 
     using css::specified::SingleAnimationRange;
     using LengthPercentage = css::specified::LengthPercentage<>;
-    if (ConsumeIdentRaw<ValueId::Normal>(tokens))
+    if (ConsumeIdent<ValueId::Normal>(tokens))
     {
       return SingleAnimationRange {keywords::Normal {}};
     }
@@ -461,11 +461,11 @@ namespace krys::web::css::parse_property
     ConsumeSingleScrollTimelineName(TokenRange &tokens, PropertyParserState &) noexcept
   {
     using css::specified::SingleScrollTimelineName;
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    if (ConsumeIdent<ValueId::None>(tokens))
     {
       return SingleScrollTimelineName {keywords::None {}};
     }
-    if (auto name = ConsumeDashedIdentRaw(tokens))
+    if (auto name = ConsumeDashedIdent(tokens))
     {
       return SingleScrollTimelineName {CustomIdentifier {CSSOMStringAtom {*name}}};
     }

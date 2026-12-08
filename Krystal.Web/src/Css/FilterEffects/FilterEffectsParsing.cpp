@@ -148,7 +148,7 @@ namespace krys::web::css::parse_property
         return false;
       }
 
-      auto maybeColor = ConsumeUnresolvedColor(args, state);
+      auto maybeColor = ConsumeColor(args, state);
       if (!maybeColor)
       {
         return false;
@@ -340,7 +340,7 @@ namespace krys::web::css::parse_property
   }
 
   KRYS_NODISCARD static Maybe<css::specified::FilterValueList>
-    ConsumeUnresolvedFilterValueList(TokenRange &range, PropertyParserState &state) noexcept
+    ConsumeFilterValueList(TokenRange &range, PropertyParserState &state) noexcept
   {
     // <filter-value-list> = [ <filter-function> | <url> ]+
     // <filter-function> = <blur()> | <brightness()> | <contrast()> | <drop-shadow()> | <grayscale()> |
@@ -474,32 +474,20 @@ namespace krys::web::css::parse_property
     return {krys::move(list)};
   }
 
-  Maybe<css::specified::Filter> ConsumeUnresolvedFilter(TokenRange &tokens,
-                                                        PropertyParserState &state) noexcept
+  Maybe<css::specified::Filter> ConsumeFilter(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     if (tokens.Peek().ValueId() == ValueId::None)
     {
-      tokens.Discard();
-      tokens.DiscardWhitespace();
+      tokens.DiscardIncludingWhitespace();
       return css::specified::Filter {keywords::None {}};
     }
 
-    if (auto filterValueList = ConsumeUnresolvedFilterValueList(tokens, state))
+    if (auto filterValueList = ConsumeFilterValueList(tokens, state))
     {
       return css::specified::Filter {krys::move(*filterValueList)};
     }
 
     return {};
-  }
-
-  Maybe<css::specified::Filter> ConsumeFilter(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    if (auto property = ConsumeUnresolvedFilter(tokens, state))
-    {
-      return krys::move(*property);
-    }
-
-    return null;
   }
 
   // MARK: <'filter'> parsing (raw)
@@ -518,7 +506,7 @@ namespace krys::web::css::parse_property
     range.DiscardWhitespace();
 
     auto state = PropertyParserState {.Context = context};
-    auto filter = ConsumeUnresolvedFilter(range, state);
+    auto filter = ConsumeFilter(range, state);
     if (!filter)
     {
       return {};

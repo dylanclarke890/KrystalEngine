@@ -55,13 +55,9 @@ namespace krys::web::css
   {
     // https://drafts.csswg.org/filter-effects-1/#FilterProperty
 
-    // MARK: <'filter'> consuming (Value)
+    // MARK: <'filter'> consuming
     KRYS_NODISCARD Maybe<css::specified::Filter> ConsumeFilter(TokenRange &tokens,
                                                                PropertyParserState &state) noexcept;
-
-    // MARK: <'filter'> consuming (unresolved)
-    KRYS_NODISCARD Maybe<css::specified::Filter> ConsumeUnresolvedFilter(TokenRange &tokens,
-                                                                         PropertyParserState &state) noexcept;
 
     // MARK: <'filter'> parsing (raw)
 

@@ -63,11 +63,11 @@ namespace krys::web::css::parse_property
 
     using css::specified::BackgroundSize;
     using css::specified::BackgroundSizeLength;
-    if (ConsumeIdentRaw<ValueId::Cover>(tokens))
+    if (ConsumeIdent<ValueId::Cover>(tokens))
     {
       return BackgroundSize {keywords::Cover {}};
     }
-    if (ConsumeIdentRaw<ValueId::Contain>(tokens))
+    if (ConsumeIdent<ValueId::Contain>(tokens))
     {
       return BackgroundSize {keywords::Contain {}};
     }
@@ -125,8 +125,7 @@ namespace krys::web::css::parse_property
   {
     // <repetition> = repeat | space | round | no-repeat
     // https://drafts.csswg.org/css-backgrounds-4/#typedef-repetition
-    auto keyword =
-      ConsumeIdentRaw<ValueId::Repeat, ValueId::NoRepeat, ValueId::Round, ValueId::Space>(tokens);
+    auto keyword = ConsumeIdent<ValueId::Repeat, ValueId::NoRepeat, ValueId::Round, ValueId::Space>(tokens);
     if (!keyword)
     {
       return null;
@@ -147,12 +146,12 @@ namespace krys::web::css::parse_property
     using css::specified::RepeatStyle;
     using css::specified::Repetition;
 
-    if (ConsumeIdentRaw<ValueId::RepeatX>(tokens))
+    if (ConsumeIdent<ValueId::RepeatX>(tokens))
     {
       return RepeatStyle {.Values {Repetition {keywords::Repeat {}}, Repetition {keywords::NoRepeat {}}}};
     }
 
-    if (ConsumeIdentRaw<ValueId::RepeatY>(tokens))
+    if (ConsumeIdent<ValueId::RepeatY>(tokens))
     {
       return RepeatStyle {.Values {Repetition {keywords::NoRepeat {}}, Repetition {keywords::Repeat {}}}};
     }
@@ -336,7 +335,7 @@ namespace krys::web::css::parse_property
           {
             // Note: This assumes y properties (for example background-position-y) follow the x properties
             // in the shorthand array.
-            auto position = ConsumeBackgroundPositionUnresolved(tokens, state);
+            auto position = ConsumeBackgroundPosition(tokens, state);
             if (!position)
             {
               continue;
@@ -478,7 +477,7 @@ namespace krys::web::css::parse_property
     CommaSeparatedList<css::specified::PositionY> y;
     do
     {
-      auto position = ConsumeBackgroundPositionUnresolved(tokens, state);
+      auto position = ConsumeBackgroundPosition(tokens, state);
       if (!position)
       {
         return false;

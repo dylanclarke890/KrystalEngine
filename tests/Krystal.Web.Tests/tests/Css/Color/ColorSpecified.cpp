@@ -30,7 +30,7 @@ namespace krys::web::css::tests
 
     css::specified::Color Hex(uint8 r, uint8 g, uint8 b, uint8 a = 255)
     {
-      return css::specified::Color {css::specified::HexColor {SRGBA<uint8> {r, g, b, a}}};
+      return css::specified::Color {css::specified::ResolvedColor {Colour {SRGBA<uint8> {r, g, b, a}}}};
     }
 
     // A number calc() that needs conversion data (its leaf is an em length).
@@ -178,15 +178,10 @@ namespace krys::web::css::tests
     {
       auto keyword = ColorKeyword(ValueId::Red);
       CHECK(keyword.IsKeyword());
-      CHECK_FALSE(keyword.IsHex());
       CHECK_FALSE(keyword.IsResolved());
       REQUIRE(keyword.Keyword());
       CHECK(keyword.Keyword()->Value == ValueId::Red);
-      CHECK_FALSE(keyword.Hex());
-
-      auto hex = Hex(1, 2, 3);
-      REQUIRE(hex.Hex());
-      CHECK(hex.Hex()->Value == SRGBA<uint8> {1, 2, 3});
+      CHECK_FALSE(keyword.Resolved());
 
       css::specified::Color resolved {css::specified::ResolvedColor {Colour::red}};
       REQUIRE(resolved.Resolved());

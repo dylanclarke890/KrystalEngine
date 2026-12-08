@@ -42,16 +42,16 @@ namespace krys::web::css::parse_property
     {
       auto copy = tokens;
       css::specified::BaselinePosition position;
-      if (ConsumeIdentRaw<ValueId::Last>(copy))
+      if (ConsumeIdent<ValueId::Last>(copy))
       {
         position.Last = keywords::Last {};
       }
       else
       {
         // `first baseline` is `baseline`.
-        (void)ConsumeIdentRaw<ValueId::First>(copy);
+        (void)ConsumeIdent<ValueId::First>(copy);
       }
-      if (!ConsumeIdentRaw<ValueId::Baseline>(copy))
+      if (!ConsumeIdent<ValueId::Baseline>(copy))
       {
         return null;
       }
@@ -66,7 +66,7 @@ namespace krys::web::css::parse_property
       auto keyword = KeywordAlternative<V>(tokens.Peek().ValueId());
       if (keyword)
       {
-        (void)ConsumeIdentRaw(tokens);
+        (void)ConsumeIdent(tokens);
       }
       return keyword;
     }
@@ -76,14 +76,14 @@ namespace krys::web::css::parse_property
     {
       using css::specified::LegacyPosition;
       auto copy = tokens;
-      if (ConsumeIdentRaw<ValueId::Legacy>(copy))
+      if (ConsumeIdent<ValueId::Legacy>(copy))
       {
         tokens = copy;
         return css::specified::LegacyAlignment {.Position =
                                                   ConsumeKeywordAlternative<LegacyPosition>(tokens)};
       }
       auto position = ConsumeKeywordAlternative<LegacyPosition>(copy);
-      if (!position || !ConsumeIdentRaw<ValueId::Legacy>(copy))
+      if (!position || !ConsumeIdent<ValueId::Legacy>(copy))
       {
         return null;
       }
@@ -124,7 +124,7 @@ namespace krys::web::css::parse_property
       }(std::make_index_sequence<std::variant_size_v<V>> {});
       if (result)
       {
-        (void)ConsumeIdentRaw(tokens);
+        (void)ConsumeIdent(tokens);
       }
       return result;
     }

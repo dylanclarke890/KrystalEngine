@@ -39,7 +39,6 @@
 #include "Krystal.Web/Css/Color/Computed/AbsoluteColor.hpp"
 #include "Krystal.Web/Css/Color/Computed/ColorMix.hpp"
 #include "Krystal.Web/Css/Color/Computed/ContrastColor.hpp"
-#include "Krystal.Web/Css/Color/Computed/HexColor.hpp"
 #include "Krystal.Web/Css/Color/Computed/KeywordColor.hpp"
 #include "Krystal.Web/Css/Color/Computed/LightDarkColor.hpp"
 #include "Krystal.Web/Css/Color/Computed/RelativeColor.hpp"

@@ -85,7 +85,7 @@ namespace krys::web::css::parse_property
     // <'line-fit-edge'> = leading | <text-edge>
     // https://drafts.csswg.org/css-inline-3/#propdef-line-fit-edge
     using css::specified::LineFitEdge;
-    if (ConsumeIdentRaw<ValueId::Leading>(tokens))
+    if (ConsumeIdent<ValueId::Leading>(tokens))
     {
       return LineFitEdge {keywords::Leading {}};
     }
@@ -102,7 +102,7 @@ namespace krys::web::css::parse_property
     // <'text-box-edge'> = auto | <text-edge>
     // https://drafts.csswg.org/css-inline-3/#propdef-text-box-edge
     using css::specified::TextBoxEdge;
-    if (ConsumeIdentRaw<ValueId::Auto>(tokens))
+    if (ConsumeIdent<ValueId::Auto>(tokens))
     {
       return TextBoxEdge {keywords::Auto {}};
     }
@@ -168,7 +168,7 @@ namespace krys::web::css::parse_property
                                                             PropertyParserState &state) noexcept
   {
     using css::specified::InitialLetter;
-    if (ConsumeIdentRaw<ValueId::Normal>(tokens))
+    if (ConsumeIdent<ValueId::Normal>(tokens))
     {
       return InitialLetter {keywords::Normal {}};
     }

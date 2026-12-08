@@ -100,6 +100,12 @@ namespace krys::web::css
       return token;
     }
 
+    void DiscardIncludingWhitespace() noexcept
+    {
+      Discard();
+      DiscardWhitespace();
+    }
+
     KRYS_NODISCARD const Token &ConsumeLast() noexcept
     {
       if (_tokens.empty())
