@@ -405,8 +405,8 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Parsing/Position.cpp
   tests/Css/Values/Parsing/Primitives.cpp
   tests/Css/Values/Parsing/Properties/PropertyParser.cpp
-  tests/Css/Values/Parsing/Properties/PropertyParserResult.cpp
   tests/Css/Values/Parsing/Properties/ShorthandParsing.cpp
+  tests/Css/Values/Parsing/Properties/ShorthandResult.cpp
   tests/Css/Values/Parsing/Ratio.cpp
   tests/Css/Values/Parsing/String.cpp
   tests/Css/Values/Parsing/Url.cpp

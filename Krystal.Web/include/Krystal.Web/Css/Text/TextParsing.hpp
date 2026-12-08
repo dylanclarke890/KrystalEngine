@@ -38,8 +38,8 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
-  struct PropertyParserResult;
   struct PropertyParserState;
+  struct ShorthandResult;
   class PropertyShorthand;
   class TokenRange;
 
@@ -49,13 +49,13 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-text-4/#propdef-text-wrap
     KRYS_NODISCARD bool ConsumeTextWrapShorthand(TokenRange &tokens, PropertyParserState &state,
                                                  const PropertyShorthand &shorthand,
-                                                 PropertyParserResult &result) noexcept;
+                                                 ShorthandResult &result) noexcept;
 
     /// @brief Parses the `white-space` shorthand into its longhands.
     // https://drafts.csswg.org/css-text-4/#propdef-white-space
     KRYS_NODISCARD bool ConsumeWhiteSpaceShorthand(TokenRange &tokens, PropertyParserState &state,
                                                    const PropertyShorthand &shorthand,
-                                                   PropertyParserResult &result) noexcept;
+                                                   ShorthandResult &result) noexcept;
 
     // <'text-transform'> = none | [ [ capitalize | uppercase | lowercase ] || full-width || full-size-kana ]
     // |

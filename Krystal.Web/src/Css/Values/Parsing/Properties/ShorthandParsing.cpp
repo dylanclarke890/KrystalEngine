@@ -36,14 +36,14 @@
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
 
 namespace krys::web::css::parse_property
 {
   bool ConsumeStandardSpaceSeparatedShorthand(TokenRange &tokens, PropertyParserState &state,
                                               const PropertyShorthand &shorthand,
-                                              PropertyParserResult &result) noexcept
+                                              ShorthandResult &result) noexcept
   {
     krys_debug_assert(state.CurrentProperty == shorthand.Id());
     krys_debug_assert(shorthand.Size() <= 6); // Existing shorthands have at most 6 longhands.
@@ -84,8 +84,7 @@ namespace krys::web::css::parse_property
   }
 
   bool ConsumeCoalescingPairShorthand(TokenRange &tokens, PropertyParserState &state,
-                                      const PropertyShorthand &shorthand,
-                                      PropertyParserResult &result) noexcept
+                                      const PropertyShorthand &shorthand, ShorthandResult &result) noexcept
   {
     krys_debug_assert(state.CurrentProperty == shorthand.Id());
     krys_debug_assert(shorthand.Size() == 2uz);
@@ -111,8 +110,7 @@ namespace krys::web::css::parse_property
   }
 
   bool ConsumeCoalescingQuadShorthand(TokenRange &tokens, PropertyParserState &state,
-                                      const PropertyShorthand &shorthand,
-                                      PropertyParserResult &result) noexcept
+                                      const PropertyShorthand &shorthand, ShorthandResult &result) noexcept
   {
     krys_debug_assert(state.CurrentProperty == shorthand.Id());
     krys_debug_assert(shorthand.Size() == 4uz);

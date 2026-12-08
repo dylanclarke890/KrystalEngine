@@ -40,8 +40,8 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
-  struct PropertyParserResult;
   struct PropertyParserState;
+  struct ShorthandResult;
   class PropertyShorthand;
   class TokenRange;
 
@@ -81,6 +81,6 @@ namespace krys::web::css
     /// repeats the first when it's omitted.
     KRYS_NODISCARD bool ConsumeAlignShorthand(TokenRange &tokens, PropertyParserState &state,
                                               const PropertyShorthand &shorthand,
-                                              PropertyParserResult &result) noexcept;
+                                              ShorthandResult &result) noexcept;
   }
 }

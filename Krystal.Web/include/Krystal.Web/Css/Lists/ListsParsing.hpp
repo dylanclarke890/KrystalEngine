@@ -36,8 +36,8 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
-  struct PropertyParserResult;
   struct PropertyParserState;
+  struct ShorthandResult;
   class PropertyShorthand;
   class TokenRange;
 
@@ -56,7 +56,7 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-lists-3/#propdef-list-style
     KRYS_NODISCARD bool ConsumeListStyleShorthand(TokenRange &tokens, PropertyParserState &state,
                                                   const PropertyShorthand &shorthand,
-                                                  PropertyParserResult &result) noexcept;
+                                                  ShorthandResult &result) noexcept;
 
     // <'list-style-type'> = <counter-style> | <string> | none
     // https://drafts.csswg.org/css-lists-3/#propdef-list-style-type

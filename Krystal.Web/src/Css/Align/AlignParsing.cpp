@@ -29,8 +29,8 @@
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -210,7 +210,7 @@ namespace krys::web::css::parse_property
   }
 
   bool ConsumeAlignShorthand(TokenRange &tokens, PropertyParserState &state,
-                             const PropertyShorthand &shorthand, PropertyParserResult &result) noexcept
+                             const PropertyShorthand &shorthand, ShorthandResult &result) noexcept
   {
     // Used to implement the rules in CSS Align for the following shorthands:
     //   <'place-content'> https://drafts.csswg.org/css-align/#propdef-place-content

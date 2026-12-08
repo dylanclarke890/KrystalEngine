@@ -47,8 +47,8 @@
 #include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Pairs.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Quads.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeParser.hpp"
 
@@ -441,7 +441,7 @@ namespace krys::web::css::parse_property
 
   /// @brief The longhands of `border-image` or `mask-border`, @p longhands in its order: each part as its
   /// typed value, or null (its initial value) when it's left out.
-  void AddBorderImageLonghands(PropertyParserResult &result, const css::specified::BorderImage &components,
+  void AddBorderImageLonghands(ShorthandResult &result, const css::specified::BorderImage &components,
                                const Array<PropertyId, 5uz> &longhands) noexcept
   {
     result.Add(longhands[0uz], components.Source);
@@ -624,7 +624,7 @@ namespace krys::web::css::parse_property
   // MARK: - Shorthands
 
   bool ConsumeBorderShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
-                              PropertyParserResult &result) noexcept
+                              ShorthandResult &result) noexcept
   {
     auto components = ConsumeBorderShorthandComponents(tokens, state);
     if (!components)
@@ -645,7 +645,7 @@ namespace krys::web::css::parse_property
   }
 
   bool ConsumeBorderInlineShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
-                                    PropertyParserResult &result) noexcept
+                                    ShorthandResult &result) noexcept
   {
     auto components = ConsumeBorderShorthandComponents(tokens, state);
     if (!components)
@@ -661,7 +661,7 @@ namespace krys::web::css::parse_property
   }
 
   bool ConsumeBorderImageShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
-                                   PropertyParserResult &result) noexcept
+                                   ShorthandResult &result) noexcept
   {
     auto components = ConsumeBorderImageComponents(tokens, state);
     if (!components)
@@ -678,7 +678,7 @@ namespace krys::web::css::parse_property
   }
 
   bool ConsumeBorderBlockShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
-                                   PropertyParserResult &result) noexcept
+                                   ShorthandResult &result) noexcept
   {
     auto components = ConsumeBorderShorthandComponents(tokens, state);
     if (!components)
@@ -693,7 +693,7 @@ namespace krys::web::css::parse_property
   }
 
   bool ConsumeBorderRadiusShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
-                                    PropertyParserResult &result) noexcept
+                                    ShorthandResult &result) noexcept
   {
     auto borderRadius = ConsumeUnresolvedBorderRadius(tokens, state);
     if (!borderRadius.has_value())

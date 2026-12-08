@@ -43,8 +43,8 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
-  struct PropertyParserResult;
   struct PropertyParserState;
+  struct ShorthandResult;
   class PropertyShorthand;
   class TokenRange;
 
@@ -55,7 +55,7 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-contain-3/#propdef-container
     KRYS_NODISCARD bool ConsumeContainerShorthand(TokenRange &tokens, PropertyParserState &state,
                                                   const PropertyShorthand &shorthand,
-                                                  PropertyParserResult &result) noexcept;
+                                                  ShorthandResult &result) noexcept;
 
     // <'contain'> = none | strict | content | [ [ size | inline-size ] || layout || style || paint ]
     // https://drafts.csswg.org/css-contain-3/#contain-property

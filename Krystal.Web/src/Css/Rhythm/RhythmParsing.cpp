@@ -27,15 +27,15 @@
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Specified.hpp"
 #include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 
 namespace krys::web::css::parse_property
 {
   bool ConsumeBlockStepShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
-                                 PropertyParserResult &result) noexcept
+                                 ShorthandResult &result) noexcept
   {
     // https://drafts.csswg.org/css-rhythm/#block-step
     Maybe<css::specified::LengthOrNone> size;

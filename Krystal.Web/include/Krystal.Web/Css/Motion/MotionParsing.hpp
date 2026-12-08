@@ -38,8 +38,8 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
-  struct PropertyParserResult;
   struct PropertyParserState;
+  struct ShorthandResult;
   class PropertyShorthand;
   class TokenRange;
 
@@ -72,6 +72,6 @@ namespace krys::web::css
     // https://drafts.csswg.org/motion-1/#propdef-offset
     KRYS_NODISCARD bool ConsumeOffsetShorthand(TokenRange &tokens, PropertyParserState &state,
                                                const PropertyShorthand &shorthand,
-                                               PropertyParserResult &result) noexcept;
+                                               ShorthandResult &result) noexcept;
   }
 }

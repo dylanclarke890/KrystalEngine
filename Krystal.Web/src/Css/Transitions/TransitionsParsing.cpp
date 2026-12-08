@@ -37,8 +37,8 @@
 #include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Specified.hpp"
 #include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 #include <algorithm>
@@ -134,7 +134,7 @@ namespace krys::web::css::parse_property
   }
 
   bool ConsumeTransitionShorthand(TokenRange &tokens, PropertyParserState &state,
-                                  const PropertyShorthand &shorthand, PropertyParserResult &result) noexcept
+                                  const PropertyShorthand &shorthand, ShorthandResult &result) noexcept
   {
     // If there is more than one <single-transition> in the shorthand, and any of the transitions
     // has none as the <single-transition-property>, then the declaration is invalid.

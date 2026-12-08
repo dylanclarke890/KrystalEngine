@@ -38,8 +38,8 @@
 #include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Pairs.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Specified.hpp"
 
 namespace krys::web::css::parse_property
@@ -114,7 +114,7 @@ namespace krys::web::css::parse_property
   }
 
   bool ConsumeTextBoxShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
-                               PropertyParserResult &result) noexcept
+                               ShorthandResult &result) noexcept
   {
     if (tokens.Peek().ValueId() == ValueId::Normal)
     {

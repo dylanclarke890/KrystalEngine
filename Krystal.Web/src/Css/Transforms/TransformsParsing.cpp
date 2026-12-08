@@ -39,8 +39,8 @@
 #include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Position.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Specified.hpp"
 #include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
@@ -513,7 +513,7 @@ namespace krys::web::css::parse_property
   }
 
   bool ConsumeTransformOriginShorthand(TokenRange &tokens, PropertyParserState &state,
-                                       const PropertyShorthand &, PropertyParserResult &result) noexcept
+                                       const PropertyShorthand &, ShorthandResult &result) noexcept
   {
     if (auto position = ConsumeOneOrTwoComponentPositionUnresolved(tokens, state))
     {
@@ -531,7 +531,7 @@ namespace krys::web::css::parse_property
   }
 
   bool ConsumePerspectiveOriginShorthand(TokenRange &tokens, PropertyParserState &state,
-                                         const PropertyShorthand &, PropertyParserResult &result) noexcept
+                                         const PropertyShorthand &, ShorthandResult &result) noexcept
   {
     if (auto position = ConsumePositionUnresolved(tokens, state))
     {

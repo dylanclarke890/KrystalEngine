@@ -39,8 +39,8 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   class PropertyShorthand;
-  struct PropertyParserResult;
   struct PropertyParserState;
+  struct ShorthandResult;
   class TokenRange;
 
   namespace parse_property
@@ -70,6 +70,6 @@ namespace krys::web::css
     // https://www.w3.org/TR/SVG/painting.html#MarkerProperty
     KRYS_NODISCARD bool ConsumeMarkerShorthand(TokenRange &tokens, PropertyParserState &state,
                                                const PropertyShorthand &shorthand,
-                                               PropertyParserResult &result) noexcept;
+                                               ShorthandResult &result) noexcept;
   }
 }

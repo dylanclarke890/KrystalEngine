@@ -39,8 +39,8 @@
 #include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -455,7 +455,7 @@ namespace krys::web::css::parse_property
   }
 
   bool ConsumePositionTryShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
-                                   PropertyParserResult &result) noexcept
+                                   ShorthandResult &result) noexcept
   {
     auto order = PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::PositionTryOrder, state);
     auto fallbacks =

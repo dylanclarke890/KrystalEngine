@@ -37,8 +37,8 @@ namespace krys::web::css
   class PropertyShorthand;
   class TokenRange;
 
-  struct PropertyParserResult;
   struct PropertyParserState;
+  struct ShorthandResult;
 
   /// @brief The parsers of shorthands whose values are only those of their longhands. `css-properties.json`
   /// names them as `shorthand-pattern`.
@@ -47,16 +47,16 @@ namespace krys::web::css
     /// @brief Each longhand at most once and in any order, such as `border-top`.
     KRYS_NODISCARD bool ConsumeStandardSpaceSeparatedShorthand(TokenRange &tokens, PropertyParserState &state,
                                                                const PropertyShorthand &shorthand,
-                                                               PropertyParserResult &result) noexcept;
+                                                               ShorthandResult &result) noexcept;
 
     /// @brief One or two values, such as `margin-inline`. One is for both longhands.
     KRYS_NODISCARD bool ConsumeCoalescingPairShorthand(TokenRange &tokens, PropertyParserState &state,
                                                        const PropertyShorthand &shorthand,
-                                                       PropertyParserResult &result) noexcept;
+                                                       ShorthandResult &result) noexcept;
 
     /// @brief One to four values, such as `margin`. A side left out is the same as its opposite, or the top.
     KRYS_NODISCARD bool ConsumeCoalescingQuadShorthand(TokenRange &tokens, PropertyParserState &state,
                                                        const PropertyShorthand &shorthand,
-                                                       PropertyParserResult &result) noexcept;
+                                                       ShorthandResult &result) noexcept;
   }
 }

@@ -31,8 +31,8 @@
 
 namespace krys::web::css
 {
-  struct PropertyParserResult;
   struct PropertyParserState;
+  struct ShorthandResult;
   class PropertyShorthand;
   class TokenRange;
 
@@ -47,6 +47,6 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-flexbox-1/#propdef-flex
     KRYS_NODISCARD bool ConsumeFlexShorthand(TokenRange &tokens, PropertyParserState &state,
                                              const PropertyShorthand &shorthand,
-                                             PropertyParserResult &result) noexcept;
+                                             ShorthandResult &result) noexcept;
   }
 }

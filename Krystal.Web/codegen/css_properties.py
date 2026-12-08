@@ -7067,7 +7067,7 @@ class GeneratePropertyParsing:
                         "TokenRange",
                     ],
                     structs=[
-                        "PropertyParserResult",
+                        "ShorthandResult",
                         "PropertyParserState",
                     ],
                 )
@@ -7089,7 +7089,7 @@ class GeneratePropertyParsing:
                             )
                             writer.write("/// @returns true on success, false on failure.")
                             writer.write(
-                                f"KRYS_NODISCARD static bool Parse{parsing_collection.id}Shorthand(TokenRange &tokens, PropertyId id, PropertyParserState &state, PropertyParserResult &result) noexcept;"
+                                f"KRYS_NODISCARD static bool Parse{parsing_collection.id}Shorthand(TokenRange &tokens, PropertyId id, PropertyParserState &state, ShorthandResult &result) noexcept;"
                             )
                             writer.newline()
 
@@ -7128,7 +7128,7 @@ class GeneratePropertyParsing:
                     "Krystal.Web/Css/CSSOM/ParserIdioms.hpp",
                     "Krystal.Web/Css/Values/Parsing/Properties/PropertyParser.hpp",
                     "Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp",
-                    "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserResult.hpp",
+                    "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp",
                     *PROPERTY_PARSER_HEADERS,
                     "Krystal.Web/Css/Values/Parsing/Properties/ShorthandParsing.hpp",
                     "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp",
@@ -7309,7 +7309,7 @@ class GeneratePropertyParsing:
             return
 
         with to.function_block(
-            signature=f"bool PropertyParsing::Parse{parsing_collection.id}Shorthand(TokenRange &range, PropertyId id, PropertyParserState &state, PropertyParserResult &result) noexcept"
+            signature=f"bool PropertyParsing::Parse{parsing_collection.id}Shorthand(TokenRange &range, PropertyId id, PropertyParserState &state, ShorthandResult &result) noexcept"
         ):
             to.write(f"krys_debug_assert(IsShorthand(id));")
             to.newline()

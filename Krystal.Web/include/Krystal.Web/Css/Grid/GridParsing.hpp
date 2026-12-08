@@ -45,8 +45,8 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   class PropertyShorthand;
-  struct PropertyParserResult;
   struct PropertyParserState;
+  struct ShorthandResult;
   class TokenRange;
 
   namespace parse_property
@@ -91,24 +91,24 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-grid-2/#propdef-grid-column
     KRYS_NODISCARD bool ConsumeGridItemPositionShorthand(TokenRange &tokens, PropertyParserState &state,
                                                          const PropertyShorthand &shorthand,
-                                                         PropertyParserResult &result) noexcept;
+                                                         ShorthandResult &result) noexcept;
 
     /// @brief Parses the `grid-template` shorthand into its longhands.
     // https://drafts.csswg.org/css-grid-2/#propdef-grid-template
     KRYS_NODISCARD bool ConsumeGridTemplateShorthand(TokenRange &tokens, PropertyParserState &state,
                                                      const PropertyShorthand &shorthand,
-                                                     PropertyParserResult &result) noexcept;
+                                                     ShorthandResult &result) noexcept;
 
     /// @brief Parses the `grid` shorthand into its longhands.
     // https://drafts.csswg.org/css-grid-2/#propdef-grid
     KRYS_NODISCARD bool ConsumeGridShorthand(TokenRange &tokens, PropertyParserState &state,
                                              const PropertyShorthand &shorthand,
-                                             PropertyParserResult &result) noexcept;
+                                             ShorthandResult &result) noexcept;
 
     /// @brief Parses the `grid-area` shorthand into its longhands.
     // https://drafts.csswg.org/css-grid-2/#propdef-grid-area
     KRYS_NODISCARD bool ConsumeGridAreaShorthand(TokenRange &tokens, PropertyParserState &state,
                                                  const PropertyShorthand &shorthand,
-                                                 PropertyParserResult &result) noexcept;
+                                                 ShorthandResult &result) noexcept;
   }
 }

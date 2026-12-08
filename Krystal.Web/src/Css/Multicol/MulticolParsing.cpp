@@ -27,13 +27,13 @@
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
 
 namespace krys::web::css::parse_property
 {
   bool ConsumeColumnsShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
-                               PropertyParserResult &result) noexcept
+                               ShorthandResult &result) noexcept
   {
     Maybe<Property> columnWidth;
     Maybe<Property> columnCount;

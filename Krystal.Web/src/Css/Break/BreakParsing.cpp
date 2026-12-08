@@ -28,7 +28,7 @@
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserResult.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 
@@ -64,7 +64,7 @@ namespace krys::web::css::parse_property
   }
 
   bool ConsumePageBreakAfterShorthand(TokenRange &tokens, PropertyParserState &, const PropertyShorthand &,
-                                      PropertyParserResult &result) noexcept
+                                      ShorthandResult &result) noexcept
   {
     auto keyword = ConsumeIdentRaw(tokens);
     if (!keyword)
@@ -84,7 +84,7 @@ namespace krys::web::css::parse_property
   }
 
   bool ConsumePageBreakBeforeShorthand(TokenRange &tokens, PropertyParserState &, const PropertyShorthand &,
-                                       PropertyParserResult &result) noexcept
+                                       ShorthandResult &result) noexcept
   {
     auto keyword = ConsumeIdentRaw(tokens);
     if (!keyword)
@@ -105,7 +105,7 @@ namespace krys::web::css::parse_property
   }
 
   bool ConsumePageBreakInsideShorthand(TokenRange &tokens, PropertyParserState &, const PropertyShorthand &,
-                                       PropertyParserResult &result) noexcept
+                                       ShorthandResult &result) noexcept
   {
     auto keyword = ConsumeIdentRaw(tokens);
     if (!keyword)

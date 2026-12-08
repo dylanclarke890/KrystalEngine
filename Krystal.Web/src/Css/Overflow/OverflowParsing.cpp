@@ -32,14 +32,14 @@
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Specified.hpp"
 
 namespace krys::web::css::parse_property
 {
   bool ConsumeOverflowShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
-                                PropertyParserResult &result) noexcept
+                                ShorthandResult &result) noexcept
   {
     ValueId xValueId = tokens.Consume().ValueId();
     tokens.DiscardWhitespace();
@@ -74,7 +74,7 @@ namespace krys::web::css::parse_property
   }
 
   bool ConsumeLineClampShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
-                                 PropertyParserResult &result) noexcept
+                                 ShorthandResult &result) noexcept
   {
     if (tokens.Peek().ValueId() == ValueId::None)
     {

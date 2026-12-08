@@ -40,8 +40,8 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   class PropertyShorthand;
-  struct PropertyParserResult;
   struct PropertyParserState;
+  struct ShorthandResult;
   class TokenRange;
 
   namespace parse_property
@@ -69,13 +69,13 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-backgrounds-4/#propdef-background
     KRYS_NODISCARD bool ConsumeBackgroundShorthand(TokenRange &tokens, PropertyParserState &state,
                                                    const PropertyShorthand &shorthand,
-                                                   PropertyParserResult &result) noexcept;
+                                                   ShorthandResult &result) noexcept;
 
     /// @brief Parses the `background-position` shorthand into its longhands.
     // https://drafts.csswg.org/css-backgrounds-4/#propdef-background-position
     KRYS_NODISCARD bool ConsumeBackgroundPositionShorthand(TokenRange &tokens, PropertyParserState &state,
                                                            const PropertyShorthand &shorthand,
-                                                           PropertyParserResult &result) noexcept;
+                                                           ShorthandResult &result) noexcept;
   }
 }
 

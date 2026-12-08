@@ -66,8 +66,8 @@
 #include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Specified.hpp"
 #include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Url.hpp"
@@ -1172,7 +1172,7 @@ namespace krys::web::css::parse_property
   }
 
   bool ConsumeFontShorthand(TokenRange &tokens, PropertyParserState &state,
-                            const PropertyShorthand &shorthand, PropertyParserResult &result) noexcept
+                            const PropertyShorthand &shorthand, ShorthandResult &result) noexcept
   {
     if (IsSystemFontShorthand(tokens.Peek().ValueId()))
     {
@@ -1296,7 +1296,7 @@ namespace krys::web::css::parse_property
   }
 
   bool ConsumeFontVariantShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
-                                   PropertyParserResult &result) noexcept
+                                   ShorthandResult &result) noexcept
   {
     if (IdentMatches<ValueId::Normal, ValueId::None>(tokens.Peek().ValueId()))
     {
@@ -1402,7 +1402,7 @@ namespace krys::web::css::parse_property
   }
 
   bool ConsumeFontSynthesisShorthand(TokenRange &tokens, PropertyParserState &, const PropertyShorthand &,
-                                     PropertyParserResult &result) noexcept
+                                     ShorthandResult &result) noexcept
   {
     // none | [ weight || style || small-caps ]
     if (tokens.Peek().ValueId() == ValueId::None)

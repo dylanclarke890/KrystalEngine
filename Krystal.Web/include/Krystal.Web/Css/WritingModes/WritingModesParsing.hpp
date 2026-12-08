@@ -4,8 +4,8 @@
 
 namespace krys::web::css
 {
-  struct PropertyParserResult;
   struct PropertyParserState;
+  struct ShorthandResult;
 
   class PropertyShorthand;
   class TokenRange;
@@ -18,6 +18,6 @@ namespace krys::web::css
     KRYS_NODISCARD bool ConsumeGlyphOrientationVerticalShorthand(TokenRange &tokens,
                                                                  PropertyParserState &state,
                                                                  const PropertyShorthand &shorthand,
-                                                                 PropertyParserResult &result) noexcept;
+                                                                 ShorthandResult &result) noexcept;
   }
 }

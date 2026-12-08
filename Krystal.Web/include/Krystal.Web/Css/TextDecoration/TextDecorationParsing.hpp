@@ -40,8 +40,8 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   class PropertyShorthand;
-  struct PropertyParserResult;
   struct PropertyParserState;
+  struct ShorthandResult;
   class TokenRange;
 
   namespace parse_property
@@ -55,7 +55,7 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-skip
     KRYS_NODISCARD bool ConsumeTextDecorationSkipShorthand(TokenRange &tokens, PropertyParserState &state,
                                                            const PropertyShorthand &shorthand,
-                                                           PropertyParserResult &result) noexcept;
+                                                           ShorthandResult &result) noexcept;
 
     // <'text-decoration-line'> = none | [ underline || overline || line-through || blink ] | spelling-error |
     //                           grammar-error

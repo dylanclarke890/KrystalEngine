@@ -43,8 +43,8 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   class PropertyShorthand;
-  struct PropertyParserResult;
   struct PropertyParserState;
+  struct ShorthandResult;
   class TokenRange;
 
   namespace parse_property
@@ -83,7 +83,7 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-try
     KRYS_NODISCARD bool ConsumePositionTryShorthand(TokenRange &tokens, PropertyParserState &state,
                                                     const PropertyShorthand &shorthand,
-                                                    PropertyParserResult &result) noexcept;
+                                                    ShorthandResult &result) noexcept;
 
     // <'anchor-scope'> = <'timeline-scope'> = none | all | <dashed-ident>#
     // https://drafts.csswg.org/css-anchor-position-1/#propdef-anchor-scope

@@ -41,9 +41,9 @@ namespace krys::web::style
 namespace krys::web::css
 {
   class PropertyShorthand;
-  struct PropertyParserResult;
   struct ParserContext;
   struct PropertyParserState;
+  struct ShorthandResult;
   class TokenRange;
 
   namespace parse_property
@@ -82,12 +82,12 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-transforms-1/#propdef-transform-origin
     KRYS_NODISCARD bool ConsumeTransformOriginShorthand(TokenRange &tokens, PropertyParserState &state,
                                                         const PropertyShorthand &shorthand,
-                                                        PropertyParserResult &result) noexcept;
+                                                        ShorthandResult &result) noexcept;
 
     /// @brief Parses the `perspective-origin` shorthand into its longhands.
     // https://drafts.csswg.org/css-transforms-2/#propdef-perspective-origin
     KRYS_NODISCARD bool ConsumePerspectiveOriginShorthand(TokenRange &tokens, PropertyParserState &state,
                                                           const PropertyShorthand &shorthand,
-                                                          PropertyParserResult &result) noexcept;
+                                                          ShorthandResult &result) noexcept;
   }
 }

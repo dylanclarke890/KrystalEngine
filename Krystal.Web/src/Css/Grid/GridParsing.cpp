@@ -45,8 +45,8 @@
 #include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 
 namespace krys::web::css::parse_property
@@ -573,8 +573,7 @@ namespace krys::web::css::parse_property
   }
 
   bool ConsumeGridItemPositionShorthand(TokenRange &tokens, PropertyParserState &state,
-                                        const PropertyShorthand &shorthand,
-                                        PropertyParserResult &result) noexcept
+                                        const PropertyShorthand &shorthand, ShorthandResult &result) noexcept
   {
     krys_debug_assert(shorthand.Id() == state.CurrentProperty);
     krys_debug_assert(shorthand.Size() == 2uz);
@@ -614,7 +613,7 @@ namespace krys::web::css::parse_property
   }
 
   bool ConsumeGridTemplateShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
-                                    PropertyParserResult &result) noexcept
+                                    ShorthandResult &result) noexcept
   {
     TokenRange rangeCopy = tokens;
     bool rowsAreNone = tokens.Peek().ValueId() == ValueId::None;
@@ -730,7 +729,7 @@ namespace krys::web::css::parse_property
 
   bool ConsumeGridShorthand(TokenRange &tokens, PropertyParserState &state,
                             KRYS_MAYBE_UNUSED const PropertyShorthand &shorthand,
-                            PropertyParserResult &result) noexcept
+                            ShorthandResult &result) noexcept
   {
     krys_debug_assert(shorthand.Size() == 6);
 
@@ -862,7 +861,7 @@ namespace krys::web::css::parse_property
   }
 
   bool ConsumeGridAreaShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
-                                PropertyParserResult &result) noexcept
+                                ShorthandResult &result) noexcept
   {
     auto rowStartValue = ConsumeGridLine(tokens, state);
     if (!rowStartValue)

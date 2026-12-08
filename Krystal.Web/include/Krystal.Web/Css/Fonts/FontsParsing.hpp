@@ -65,7 +65,7 @@ namespace krys::web
 namespace krys::web::css
 {
   class PropertyShorthand;
-  struct PropertyParserResult;
+  struct ShorthandResult;
   enum class ParserMode : uint8;
   class TokenRange;
 
@@ -253,19 +253,19 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-fonts-4/#propdef-font
     KRYS_NODISCARD bool ConsumeFontShorthand(TokenRange &tokens, PropertyParserState &state,
                                              const PropertyShorthand &shorthand,
-                                             PropertyParserResult &result) noexcept;
+                                             ShorthandResult &result) noexcept;
 
     /// @brief Parses the `font-variant` shorthand into its longhands.
     // https://drafts.csswg.org/css-fonts-4/#propdef-font-variant
     KRYS_NODISCARD bool ConsumeFontVariantShorthand(TokenRange &tokens, PropertyParserState &state,
                                                     const PropertyShorthand &shorthand,
-                                                    PropertyParserResult &result) noexcept;
+                                                    ShorthandResult &result) noexcept;
 
     /// @brief Parses the `font-synthesis` shorthand into its longhands.
     // https://drafts.csswg.org/css-fonts-4/#propdef-font-synthesis
     KRYS_NODISCARD bool ConsumeFontSynthesisShorthand(TokenRange &tokens, PropertyParserState &state,
                                                       const PropertyShorthand &shorthand,
-                                                      PropertyParserResult &result) noexcept;
+                                                      ShorthandResult &result) noexcept;
 
     // <'override-colors'> = [ <integer [0,∞]> <color> ]#, the colours absolute
     // https://drafts.csswg.org/css-fonts-4/#descdef-font-palette-values-override-colors

@@ -34,7 +34,7 @@
 namespace krys::web::css
 {
   /// @brief Takes the longhands that a shorthand's value sets.
-  struct PropertyParserResult
+  struct ShorthandResult
   {
     ParsedPropertyList &ParsedProperties;
 

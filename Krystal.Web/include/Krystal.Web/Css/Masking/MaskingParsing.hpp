@@ -38,8 +38,8 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   class PropertyShorthand;
-  struct PropertyParserResult;
   struct PropertyParserState;
+  struct ShorthandResult;
   class TokenRange;
 
   namespace parse_property
@@ -62,18 +62,18 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-masking-1/#propdef-mask
     KRYS_NODISCARD bool ConsumeMaskShorthand(TokenRange &tokens, PropertyParserState &state,
                                              const PropertyShorthand &shorthand,
-                                             PropertyParserResult &result) noexcept;
+                                             ShorthandResult &result) noexcept;
 
     /// @brief Parses the `mask-position` shorthand into its longhands.
     // https://drafts.csswg.org/css-masking-1/#propdef-mask-position
     KRYS_NODISCARD bool ConsumeMaskPositionShorthand(TokenRange &tokens, PropertyParserState &state,
                                                      const PropertyShorthand &shorthand,
-                                                     PropertyParserResult &result) noexcept;
+                                                     ShorthandResult &result) noexcept;
 
     /// @brief Parses the `mask-border` shorthand into its longhands.
     // https://drafts.csswg.org/css-masking-1/#propdef-mask-border
     KRYS_NODISCARD bool ConsumeMaskBorderShorthand(TokenRange &tokens, PropertyParserState &state,
                                                    const PropertyShorthand &shorthand,
-                                                   PropertyParserResult &result) noexcept;
+                                                   ShorthandResult &result) noexcept;
   }
 }

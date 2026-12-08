@@ -40,9 +40,9 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   class PropertyShorthand;
-  struct PropertyParserResult;
   struct ParserContext;
   struct PropertyParserState;
+  struct ShorthandResult;
   class TokenRange;
 
   namespace parse_property
@@ -66,6 +66,6 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-animations-1/#propdef-animation
     KRYS_NODISCARD bool ConsumeAnimationShorthand(TokenRange &tokens, PropertyParserState &state,
                                                   const PropertyShorthand &shorthand,
-                                                  PropertyParserResult &result) noexcept;
+                                                  ShorthandResult &result) noexcept;
   }
 }

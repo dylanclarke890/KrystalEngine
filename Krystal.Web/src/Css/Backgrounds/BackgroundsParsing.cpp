@@ -44,8 +44,8 @@
 #include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Position.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Specified.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeParser.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
@@ -200,7 +200,7 @@ namespace krys::web::css::parse_property
   }
 
   bool ConsumeBackgroundShorthand(TokenRange &tokens, PropertyParserState &state,
-                                  const PropertyShorthand &shorthand, PropertyParserResult &result) noexcept
+                                  const PropertyShorthand &shorthand, ShorthandResult &result) noexcept
   {
     krys_debug_assert(shorthand.Id() == state.CurrentProperty);
 
@@ -470,7 +470,7 @@ namespace krys::web::css::parse_property
 
   bool ConsumeBackgroundPositionShorthand(TokenRange &tokens, PropertyParserState &state,
                                           const PropertyShorthand &shorthand,
-                                          PropertyParserResult &result) noexcept
+                                          ShorthandResult &result) noexcept
   {
     krys_debug_assert(shorthand.Id() == state.CurrentProperty);
 

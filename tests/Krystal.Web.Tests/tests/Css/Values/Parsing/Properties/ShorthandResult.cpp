@@ -1,16 +1,16 @@
-﻿#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserResult.hpp"
+﻿#include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp"
 
 namespace krys::web::css::tests
 {
-  TEST_CASE("PropertyParserResult", "[CSS][Properties][PropertyParserResult]")
+  TEST_CASE("ShorthandResult", "[CSS][Properties][ShorthandResult]")
   {
     ParserContext context(ParserMode::HTMLStandard);
     PropertyParserState state {.Context = context, .CurrentProperty = PropertyId::Margin};
     ParsedPropertyList properties;
-    PropertyParserResult result {.ParsedProperties = properties, .State = state};
+    ShorthandResult result {.ParsedProperties = properties, .State = state};
 
     SECTION("Add")
     {

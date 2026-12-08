@@ -40,8 +40,8 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   class PropertyShorthand;
-  struct PropertyParserResult;
   struct PropertyParserState;
+  struct ShorthandResult;
   class TokenRange;
 
   namespace parse_property
@@ -60,7 +60,7 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-inline-3/#propdef-text-box
     KRYS_NODISCARD bool ConsumeTextBoxShorthand(TokenRange &tokens, PropertyParserState &state,
                                                 const PropertyShorthand &shorthand,
-                                                PropertyParserResult &result) noexcept;
+                                                ShorthandResult &result) noexcept;
 
     // <'initial-letter'> = normal | <number [0,∞]>{1,2}
     // https://drafts.csswg.org/css-inline-3/#propdef-initial-letter

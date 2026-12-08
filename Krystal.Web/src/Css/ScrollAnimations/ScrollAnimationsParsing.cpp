@@ -41,8 +41,8 @@
 #include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Specified.hpp"
 
 namespace krys::web::css::parse_property
@@ -281,7 +281,7 @@ namespace krys::web::css::parse_property
   }
 
   bool ConsumeScrollTimelineShorthand(TokenRange &tokens, PropertyParserState &state,
-                                      const PropertyShorthand &, PropertyParserResult &result) noexcept
+                                      const PropertyShorthand &, ShorthandResult &result) noexcept
   {
     CommaSeparatedList<css::specified::SingleScrollTimelineName> namesList;
     CommaSeparatedList<css::specified::ScrollTimelineAxis> axesList;
@@ -328,7 +328,7 @@ namespace krys::web::css::parse_property
   }
 
   bool ConsumeViewTimelineShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
-                                    PropertyParserResult &result) noexcept
+                                    ShorthandResult &result) noexcept
   {
     CommaSeparatedList<css::specified::SingleScrollTimelineName> namesList;
     CommaSeparatedList<css::specified::ScrollTimelineAxis> axesList;
@@ -407,7 +407,7 @@ namespace krys::web::css::parse_property
   }
 
   bool ConsumeAnimationRangeShorthand(TokenRange &tokens, PropertyParserState &state,
-                                      const PropertyShorthand &, PropertyParserResult &result) noexcept
+                                      const PropertyShorthand &, ShorthandResult &result) noexcept
   {
     CommaSeparatedList<css::specified::SingleAnimationRange> startList;
     CommaSeparatedList<css::specified::SingleAnimationRange> endList;

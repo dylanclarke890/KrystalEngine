@@ -3,7 +3,7 @@
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserResult.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitInfo.hpp"
@@ -33,8 +33,7 @@ namespace krys::web::css::parse_property
   }
 
   bool ConsumeGlyphOrientationVerticalShorthand(TokenRange &tokens, PropertyParserState &,
-                                                const PropertyShorthand &,
-                                                PropertyParserResult &result) noexcept
+                                                const PropertyShorthand &, ShorthandResult &result) noexcept
   {
     auto value = TextOrientationForGlyphOrientation(tokens.ConsumeIncludingWhitespace());
     if (value == ValueId::Invalid)

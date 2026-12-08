@@ -45,9 +45,9 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   class PropertyShorthand;
-  struct PropertyParserResult;
   struct ParserContext;
   struct PropertyParserState;
+  struct ShorthandResult;
   class TokenRange;
 
   enum class ValueId : uint16;
@@ -91,19 +91,19 @@ namespace krys::web::css
     // https://drafts.csswg.org/scroll-animations-1/#propdef-scroll-timeline
     KRYS_NODISCARD bool ConsumeScrollTimelineShorthand(TokenRange &tokens, PropertyParserState &state,
                                                        const PropertyShorthand &shorthand,
-                                                       PropertyParserResult &result) noexcept;
+                                                       ShorthandResult &result) noexcept;
 
     /// @brief Parses the `view-timeline` shorthand into its longhands.
     // https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline
     KRYS_NODISCARD bool ConsumeViewTimelineShorthand(TokenRange &tokens, PropertyParserState &state,
                                                      const PropertyShorthand &shorthand,
-                                                     PropertyParserResult &result) noexcept;
+                                                     ShorthandResult &result) noexcept;
 
     /// @brief Parses the `animation-range` shorthand into its longhands.
     // https://drafts.csswg.org/scroll-animations-1/#propdef-animation-range
     KRYS_NODISCARD bool ConsumeAnimationRangeShorthand(TokenRange &tokens, PropertyParserState &state,
                                                        const PropertyShorthand &shorthand,
-                                                       PropertyParserResult &result) noexcept;
+                                                       ShorthandResult &result) noexcept;
 
     // <single-scroll-timeline-name> = none | <dashed-ident>
     // https://drafts.csswg.org/scroll-animations-1/#scroll-timeline-name

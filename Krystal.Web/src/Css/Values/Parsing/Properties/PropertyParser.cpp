@@ -43,8 +43,8 @@
 #include "Krystal.Web/Css/UI/InternalAutoBase.hpp"
 #include "Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Variables/PendingSubstitution.hpp"
 #include "Krystal.Web/Css/Variables/VariableParser.hpp"
 #include "Krystal.Web/Css/Variables/VariableReference.hpp"
@@ -101,7 +101,7 @@ namespace krys::web::css
     KRYS_NODISCARD bool ParseShorthand(TokenRange tokens, PropertyParserState &state,
                                        ParsedPropertyList &properties) noexcept
     {
-      PropertyParserResult result {.ParsedProperties = properties, .State = state};
+      ShorthandResult result {.ParsedProperties = properties, .State = state};
       if (auto keyword = PropertyParser::ParseGlobalKeyword(tokens))
       {
         result.AddToAllLonghands(*keyword);
@@ -154,7 +154,7 @@ namespace krys::web::css
       auto reference = VariableReference::Create(tokens, state.Context);
       if (IsShorthand(state.CurrentProperty))
       {
-        PropertyParserResult {.ParsedProperties = properties, .State = state}.AddToAllLonghands(
+        ShorthandResult {.ParsedProperties = properties, .State = state}.AddToAllLonghands(
           PendingSubstitution::Create(state.CurrentProperty, krys::move(reference)));
       }
       else
