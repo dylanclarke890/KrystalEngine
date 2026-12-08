@@ -24,9 +24,10 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedFixedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -49,7 +50,7 @@ namespace krys::web::css::computed
   KRYS_DEFINE_TYPE_WRAPPER_GET(ProgressTimelineName, Value);
 
   // <progress-timeline-name-list> = <single-progress-timeline-name>#
-  using ProgressTimelineNameList = css::CommaSeparatedFixedList<ProgressTimelineName>;
+  using ProgressTimelineNameList = css::CommaSeparated<FixedList<ProgressTimelineName>>;
 
   // <'scroll-timeline-name'> = <progress-timeline-name-list>
   // https://drafts.csswg.org/scroll-animations-1/#propdef-scroll-timeline-name

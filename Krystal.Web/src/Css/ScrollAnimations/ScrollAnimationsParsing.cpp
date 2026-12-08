@@ -35,6 +35,7 @@
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
@@ -282,15 +283,15 @@ namespace krys::web::css::parse_property
   bool ConsumeScrollTimelineShorthand(TokenRange &tokens, PropertyParserState &state,
                                       const PropertyShorthand &, ShorthandResult &result) noexcept
   {
-    CommaSeparatedList<css::specified::SingleScrollTimelineName> namesList;
-    CommaSeparatedList<css::specified::ScrollTimelineAxis> axesList;
+    CommaSeparated<SmallList<css::specified::SingleScrollTimelineName, 0>> namesList;
+    CommaSeparated<SmallList<css::specified::ScrollTimelineAxis, 0>> axesList;
 
     do
     {
       // A valid scroll-timeline-name is required.
       if (auto name = ConsumeSingleScrollTimelineName(tokens, state))
       {
-        namesList.Value.push_back(krys::move(*name));
+        namesList->push_back(krys::move(*name));
       }
       else
       {
@@ -300,11 +301,11 @@ namespace krys::web::css::parse_property
       // A scroll-timeline-axis is optional.
       if (tokens.Peek().Type() == TokenType::Comma || tokens.IsAtEnd())
       {
-        axesList.Value.push_back(DefaultTimelineAxis());
+        axesList->push_back(DefaultTimelineAxis());
       }
       else if (auto axis = Parse<css::specified::ScrollTimelineAxis>(tokens, state))
       {
-        axesList.Value.push_back(krys::move(*axis));
+        axesList->push_back(krys::move(*axis));
       }
       else
       {
@@ -329,9 +330,9 @@ namespace krys::web::css::parse_property
   bool ConsumeViewTimelineShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
                                     ShorthandResult &result) noexcept
   {
-    CommaSeparatedList<css::specified::SingleScrollTimelineName> namesList;
-    CommaSeparatedList<css::specified::ScrollTimelineAxis> axesList;
-    CommaSeparatedList<css::specified::ViewTimelineInsetItem> insetsList;
+    CommaSeparated<SmallList<css::specified::SingleScrollTimelineName, 0>> namesList;
+    CommaSeparated<SmallList<css::specified::ScrollTimelineAxis, 0>> axesList;
+    CommaSeparated<SmallList<css::specified::ViewTimelineInsetItem, 0>> insetsList;
 
     auto DefaultInsets = []
     {
@@ -343,7 +344,7 @@ namespace krys::web::css::parse_property
       // A valid view-timeline-name is required.
       if (auto name = ConsumeSingleScrollTimelineName(tokens, state))
       {
-        namesList.Value.push_back(krys::move(*name));
+        namesList->push_back(krys::move(*name));
       }
       else
       {
@@ -370,26 +371,26 @@ namespace krys::web::css::parse_property
 
         if (axis)
         {
-          axesList.Value.push_back(krys::move(*axis));
+          axesList->push_back(krys::move(*axis));
         }
         else
         {
-          axesList.Value.push_back(DefaultTimelineAxis());
+          axesList->push_back(DefaultTimelineAxis());
         }
 
         if (insets)
         {
-          insetsList.Value.push_back(krys::move(*insets));
+          insetsList->push_back(krys::move(*insets));
         }
         else
         {
-          insetsList.Value.push_back(DefaultInsets());
+          insetsList->push_back(DefaultInsets());
         }
       }
       else
       {
-        axesList.Value.push_back(DefaultTimelineAxis());
-        insetsList.Value.push_back(DefaultInsets());
+        axesList->push_back(DefaultTimelineAxis());
+        insetsList->push_back(DefaultInsets());
       }
     } while (ConsumeComma(tokens));
 
@@ -408,8 +409,8 @@ namespace krys::web::css::parse_property
   bool ConsumeAnimationRangeShorthand(TokenRange &tokens, PropertyParserState &state,
                                       const PropertyShorthand &, ShorthandResult &result) noexcept
   {
-    CommaSeparatedList<css::specified::SingleAnimationRange> startList;
-    CommaSeparatedList<css::specified::SingleAnimationRange> endList;
+    CommaSeparated<SmallList<css::specified::SingleAnimationRange, 0>> startList;
+    CommaSeparated<SmallList<css::specified::SingleAnimationRange, 0>> endList;
 
     do
     {
@@ -446,8 +447,8 @@ namespace krys::web::css::parse_property
         }
       }
 
-      startList.Value.push_back(krys::move(*start));
-      endList.Value.push_back(krys::move(*end));
+      startList->push_back(krys::move(*start));
+      endList->push_back(krys::move(*end));
     } while (ConsumeComma(tokens));
 
     result.Add(PropertyId::AnimationRangeStart, krys::move(startList));

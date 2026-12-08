@@ -90,11 +90,11 @@ namespace krys::web
                                                  const LayoutBoxExtent &slices) noexcept
     {
       return {
-        ComputeSlice(widths.Values.Top(), LayoutUnit(borderWidths.Top()), slices.Top(), size.Height()),
-        ComputeSlice(widths.Values.Right(), LayoutUnit(borderWidths.Right()), slices.Right(), size.Width()),
-        ComputeSlice(widths.Values.Bottom(), LayoutUnit(borderWidths.Bottom()), slices.Bottom(),
+        ComputeSlice(widths.Values->Top(), LayoutUnit(borderWidths.Top()), slices.Top(), size.Height()),
+        ComputeSlice(widths.Values->Right(), LayoutUnit(borderWidths.Right()), slices.Right(), size.Width()),
+        ComputeSlice(widths.Values->Bottom(), LayoutUnit(borderWidths.Bottom()), slices.Bottom(),
                      size.Height()),
-        ComputeSlice(widths.Values.Left(), LayoutUnit(borderWidths.Left()), slices.Left(), size.Width()),
+        ComputeSlice(widths.Values->Left(), LayoutUnit(borderWidths.Left()), slices.Left(), size.Width()),
       };
     }
 
@@ -112,10 +112,10 @@ namespace krys::web
                                                  int32 scaleFactor) noexcept
     {
       return {
-        std::min(size.Height(), EvaluateSlice(slices.Values.Top(), size.Height())) * scaleFactor,
-        std::min(size.Width(), EvaluateSlice(slices.Values.Right(), size.Width())) * scaleFactor,
-        std::min(size.Height(), EvaluateSlice(slices.Values.Bottom(), size.Height())) * scaleFactor,
-        std::min(size.Width(), EvaluateSlice(slices.Values.Left(), size.Width())) * scaleFactor,
+        std::min(size.Height(), EvaluateSlice(slices.Values->Top(), size.Height())) * scaleFactor,
+        std::min(size.Width(), EvaluateSlice(slices.Values->Right(), size.Width())) * scaleFactor,
+        std::min(size.Height(), EvaluateSlice(slices.Values->Bottom(), size.Height())) * scaleFactor,
+        std::min(size.Width(), EvaluateSlice(slices.Values->Left(), size.Width())) * scaleFactor,
       };
     }
 

@@ -252,14 +252,14 @@ namespace krys::web::layout_integration
         return false;
       }
 
-      if (gridItemStyle.GetPaddingBox().AnyOf([](const auto &paddingEdge)
-                                              { return !paddingEdge.IsPossiblyZero(); }))
+      if (gridItemStyle.GetPaddingBox()->AnyOf([](const auto &paddingEdge)
+                                               { return !paddingEdge.IsPossiblyZero(); }))
       {
         return false;
       }
 
-      if (gridItemStyle.GetMarginBox().AnyOf([](const auto &marginEdge)
-                                             { return !marginEdge.IsPossiblyZero(); }))
+      if (gridItemStyle.GetMarginBox()->AnyOf([](const auto &marginEdge)
+                                              { return !marginEdge.IsPossiblyZero(); }))
       {
         return false;
       }

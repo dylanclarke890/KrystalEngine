@@ -27,7 +27,9 @@
 
 #include "Krystal.Web/Css/Box/Specified/MarginEdge.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedRectEdges.hpp"
+#include "Krystal.Web/Css/Values/Generic/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
 namespace krys::web::css::computed
 {
@@ -45,7 +47,7 @@ namespace krys::web::css::computed
 
   // <'margin'> = <'margin-top'>{1,4}
   // https://drafts.csswg.org/css-box/#propdef-margin
-  using MarginBox = MinimallySerialisingSpaceSeparatedRectEdges<MarginEdge>;
+  using MarginBox = SpaceSeparated<Coalescing<RectEdges<MarginEdge>>>;
 }
 
 namespace krys::web::css

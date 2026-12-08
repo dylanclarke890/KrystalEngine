@@ -24,6 +24,8 @@
  */
 
 #include "Krystal.Web/Css/TextDecoration/Computed/TextShadow.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
@@ -48,7 +50,8 @@ namespace krys::web::css
     return {
       .Color = value.Color ? css::ToComputed<computed::Color>(*value.Color, state)
                            : computed::Color::GetCurrentColor(),
-      .Location = css::ToComputed<SpaceSeparatedPoint<computed::Length<AllUnzoomed>>>(value.Location, state),
+      .Location =
+        css::ToComputed<SpaceSeparated<XAndY<computed::Length<AllUnzoomed>>>>(value.Location, state),
       .Blur = value.Blur ? css::ToComputed(*value.Blur, state) : computed::Length<NonNegativeUnzoomed> {0},
     };
   }
@@ -73,8 +76,7 @@ namespace krys::web::css
                                                                const computed::TextShadowList &value,
                                                                const RenderStyle &style) noexcept
   {
-    SerialiseOnRangeLike(builder, value | std::views::reverse,
-                         SerialisationSeparatorString<computed::TextShadowList>, style);
+    SerialiseOnRangeLike(builder, value | std::views::reverse, ToCssText(ValueSeparator::Comma), style);
   }
 
   computed::TextShadow traits::Blend<computed::TextShadow>::operator()(
@@ -94,7 +96,7 @@ namespace krys::web::css
     {
       static NeverDestroyed<const computed::TextShadow> defaultShadowData {computed::TextShadow {
         .Color = {Colour::transparentBlack},
-        .Location = {{0}, {0}},
+        .Location = XAndY<computed::Length<AllUnzoomed>> {{0}, {0}},
         .Blur = {0},
       }};
       return *defaultShadowData;

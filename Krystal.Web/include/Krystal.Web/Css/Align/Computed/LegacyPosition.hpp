@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedTuple.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
@@ -62,11 +62,11 @@ namespace krys::web::css::computed
         // `legacy` on its own computes to `normal`.
         // https://drafts.csswg.org/css-align/#valdef-justify-items-legacy
         return visitor(keywords::Normal {});
-      case LegacyPositionKind::Left: return visitor(SpaceSeparatedTuple {primaryKeyword, keywords::Left {}});
+      case LegacyPositionKind::Left: return visitor(CreateSpaceSeparated(primaryKeyword, keywords::Left {}));
       case LegacyPositionKind::Right:
-        return visitor(SpaceSeparatedTuple {primaryKeyword, keywords::Right {}});
+        return visitor(CreateSpaceSeparated(primaryKeyword, keywords::Right {}));
       case LegacyPositionKind::Center:
-        return visitor(SpaceSeparatedTuple {primaryKeyword, keywords::Center {}});
+        return visitor(CreateSpaceSeparated(primaryKeyword, keywords::Center {}));
     }
     krys_unreachable();
   }

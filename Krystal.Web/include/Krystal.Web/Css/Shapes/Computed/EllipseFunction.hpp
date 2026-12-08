@@ -24,11 +24,13 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Web/Css/Shapes/PathComputation.hpp"
 #include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/EllipseFunction.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Computed/Position.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 
 namespace krys::web::css::computed
 {
@@ -38,7 +40,7 @@ namespace krys::web::css::computed
     using Length = css::computed::LengthPercentage<css::NonNegative>;
     using RadialSize = Variant<Length, Extent>;
 
-    css::SpaceSeparatedPair<RadialSize> Radii;
+    css::SpaceSeparated<Array<RadialSize, 2>> Radii;
     Maybe<css::computed::Position> Position;
 
     KRYS_NODISCARD bool operator==(const css::computed::Ellipse &) const noexcept = default;

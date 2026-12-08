@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Sizing/Computed/PreferredSize.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
@@ -7,6 +8,8 @@
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Computed/Ratio.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
 
 namespace krys::web::style::tests
@@ -38,10 +41,11 @@ namespace krys::web::style::tests
     using ComputedNumber = css::computed::Number<>;
     constexpr css::NoConversionDataRequiredTag context {};
 
-    auto size = ToComputed<css::SpaceSeparatedSize<ComputedNumber>>(
-      css::SpaceSeparatedSize<SpecifiedNumber> {SpecifiedNumber {1}, SpecifiedNumber {2}}, context);
-    CHECK(size.Width() == ComputedNumber {1});
-    CHECK(size.Height() == ComputedNumber {2});
+    auto size = ToComputed<css::SpaceSeparated<css::WidthAndHeight<ComputedNumber>>>(
+      css::SpaceSeparated<css::WidthAndHeight<SpecifiedNumber>> {SpecifiedNumber {1}, SpecifiedNumber {2}},
+      context);
+    CHECK(size->Width() == ComputedNumber {1});
+    CHECK(size->Height() == ComputedNumber {2});
 
     CHECK(ToComputed<Maybe<ComputedNumber>>(Maybe<SpecifiedNumber> {SpecifiedNumber {3}}, context)
           == ComputedNumber {3});
@@ -54,8 +58,9 @@ namespace krys::web::style::tests
           == Computed {css::keywords::Auto {}});
     CHECK(ToComputed<Computed>(Specified {SpecifiedNumber {4}}, context) == Computed {ComputedNumber {4}});
 
-    css::CommaSeparatedList<SpecifiedNumber> specifiedList {SpecifiedNumber {1}, SpecifiedNumber {2}};
-    auto list = ToComputed<css::CommaSeparatedList<ComputedNumber>>(specifiedList, context);
+    css::CommaSeparated<SmallList<SpecifiedNumber, 0>> specifiedList {SpecifiedNumber {1},
+                                                                      SpecifiedNumber {2}};
+    auto list = ToComputed<css::CommaSeparated<SmallList<ComputedNumber, 0>>>(specifiedList, context);
     REQUIRE(list.size() == 2);
     CHECK(list[1] == ComputedNumber {2});
 
@@ -64,9 +69,9 @@ namespace krys::web::style::tests
 
     // And back.
     auto style = RenderStyle::Create();
-    auto specified = css::ToSpecified<css::SpaceSeparatedSize<SpecifiedNumber>>(size, style);
-    CHECK(specified.Width() == SpecifiedNumber {1});
-    CHECK(specified.Height() == SpecifiedNumber {2});
+    auto specified = css::ToSpecified<css::SpaceSeparated<css::WidthAndHeight<SpecifiedNumber>>>(size, style);
+    CHECK(specified->Width() == SpecifiedNumber {1});
+    CHECK(specified->Height() == SpecifiedNumber {2});
   }
 
   TEST_CASE_METHOD(BuilderFixture, "Css conversions: keywords", "[Css][Conversions]")

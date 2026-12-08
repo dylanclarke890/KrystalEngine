@@ -2,6 +2,10 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/PointAndSizeEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Generic/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
+#include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
 #include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
@@ -55,21 +59,21 @@ namespace krys::web::style::tests
 
   TEST_CASE("Style evaluation: points and sizes", "[Style][NumberEvaluation]")
   {
-    const css::SpaceSeparatedPoint<css::computed::LengthPercentage<>> point {
+    const css::SpaceSeparated<css::XAndY<css::computed::LengthPercentage<>>> point {
       css::computed::LengthPercentage<> {css::computed::Length<> {5.0f}},
       css::computed::LengthPercentage<> {PercentageFloat {50.0f}}};
     CHECK(Evaluate<PointF>(point, SizeF {100.0f, 40.0f}, ZoomNeeded {}) == PointF {5.0f, 20.0f});
     CHECK(Evaluate<LayoutPoint>(point, LayoutSize {100, 40}, ZoomNeeded {}) == LayoutPoint {5, 20});
 
-    const css::SpaceSeparatedSize<css::computed::LengthPercentage<>> size {
+    const css::SpaceSeparated<css::WidthAndHeight<css::computed::LengthPercentage<>>> size {
       css::computed::LengthPercentage<> {PercentageFloat {25.0f}},
       css::computed::LengthPercentage<> {css::computed::Length<> {3.0f}}};
     CHECK(Evaluate<SizeF>(size, SizeF {100.0f, 40.0f}, ZoomNeeded {}) == SizeF {25.0f, 3.0f});
     CHECK(Evaluate<LayoutSize>(size, LayoutSize {100, 40}, ZoomNeeded {}) == LayoutSize {25, 3});
 
-    const css::MinimallySerialisingSpaceSeparatedSize<css::computed::LengthPercentage<>> minimal {
-      css::computed::LengthPercentage<> {PercentageFloat {25.0f}},
-      css::computed::LengthPercentage<> {PercentageFloat {25.0f}}};
+    const css::SpaceSeparated<css::Coalescing<css::WidthAndHeight<css::computed::LengthPercentage<>>>>
+      minimal {css::computed::LengthPercentage<> {PercentageFloat {25.0f}},
+               css::computed::LengthPercentage<> {PercentageFloat {25.0f}}};
     CHECK(Evaluate<SizeF>(minimal, SizeF {100.0f, 40.0f}, ZoomNeeded {}) == SizeF {25.0f, 10.0f});
   }
 

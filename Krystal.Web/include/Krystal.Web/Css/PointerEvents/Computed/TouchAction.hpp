@@ -24,7 +24,8 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedEnumSet.hpp"
+#include "Krystal.Core/Containers/EnumSet.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Style/TouchAction.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
@@ -57,7 +58,7 @@ namespace krys::web::css::computed
     });
   }
 
-  using TouchActionValueEnumSet = css::SpaceSeparatedEnumSet<TouchActionValue>;
+  using TouchActionValueEnumSet = css::SpaceSeparated<EnumSet<TouchActionValue>>;
 
   struct TouchAction
   {

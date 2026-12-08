@@ -115,12 +115,14 @@
 #include "Krystal.Web/Css/UI/Computed/UserModify.hpp"
 #include "Krystal.Web/Css/UI/Computed/UserSelect.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberForward.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedRectEdges.hpp"
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedSize.hpp"
+#include "Krystal.Web/Css/Values/Generic/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
 #include "Krystal.Web/Css/WritingModes/Computed/TextCombine.hpp"
 #include "Krystal.Web/Css/WritingModes/Computed/UnicodeBidi.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
+#include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
@@ -345,23 +347,24 @@ namespace krys::web
     using Animations = css::computed::CoordinatedValueList<Animation>;
     using BackgroundLayers = css::computed::CoordinatedValueList<BackgroundLayer>;
     using BorderRadiusValue =
-      MinimallySerialisingSpaceSeparatedSize<css::computed::LengthPercentage<NonNegative>>;
-    using BorderSpacing = MinimallySerialisingSpaceSeparatedSize<css::computed::Length<NonNegativeUnzoomed>>;
+      SpaceSeparated<Coalescing<WidthAndHeight<css::computed::LengthPercentage<NonNegative>>>>;
+    using BorderSpacing =
+      SpaceSeparated<Coalescing<WidthAndHeight<css::computed::Length<NonNegativeUnzoomed>>>>;
     using BoxShadows = css::computed::Shadows<BoxShadow>;
     using FlexGrow = css::computed::Number<NonNegative, float>;
     using FlexShrink = css::computed::Number<NonNegative, float>;
-    using InsetBox = MinimallySerialisingSpaceSeparatedRectEdges<InsetEdge>;
-    using LineWidthBox = MinimallySerialisingSpaceSeparatedRectEdges<LineWidth>;
-    using MarginBox = MinimallySerialisingSpaceSeparatedRectEdges<MarginEdge>;
+    using InsetBox = SpaceSeparated<Coalescing<RectEdges<InsetEdge>>>;
+    using LineWidthBox = SpaceSeparated<Coalescing<RectEdges<LineWidth>>>;
+    using MarginBox = SpaceSeparated<Coalescing<RectEdges<MarginEdge>>>;
     using MaskLayers = css::computed::CoordinatedValueList<MaskLayer>;
     using ObjectPosition = css::computed::Position;
     using Order = css::computed::Integer<>;
-    using PaddingBox = MinimallySerialisingSpaceSeparatedRectEdges<PaddingEdge>;
+    using PaddingBox = SpaceSeparated<Coalescing<RectEdges<PaddingEdge>>>;
     using PerspectiveOrigin = css::computed::Position;
     using PerspectiveOriginX = css::computed::PositionX;
     using PerspectiveOriginY = css::computed::PositionY;
-    using ScrollMarginBox = MinimallySerialisingSpaceSeparatedRectEdges<ScrollMarginEdge>;
-    using ScrollPaddingBox = MinimallySerialisingSpaceSeparatedRectEdges<ScrollPaddingEdge>;
+    using ScrollMarginBox = SpaceSeparated<Coalescing<RectEdges<ScrollMarginEdge>>>;
+    using ScrollPaddingBox = SpaceSeparated<Coalescing<RectEdges<ScrollPaddingEdge>>>;
     using ShapeImageThreshold = css::computed::Number<ClosedUnitRangeClampBoth, float>;
     using TextShadows = css::computed::Shadows<TextShadow>;
     using TransformOriginX = css::computed::PositionX;

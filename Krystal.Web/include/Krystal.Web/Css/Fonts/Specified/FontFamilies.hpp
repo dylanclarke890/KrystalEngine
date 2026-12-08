@@ -1,8 +1,9 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
@@ -29,7 +30,7 @@ namespace krys::web::css::specified
 
   // <'font-family'> = [ <family-name> | <generic-family> ]#
   // https://drafts.csswg.org/css-fonts-4/#propdef-font-family
-  using FontFamilies = CommaSeparatedList<FontFamily>;
+  using FontFamilies = CommaSeparated<SmallList<FontFamily, 0>>;
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::FontFamilyName);

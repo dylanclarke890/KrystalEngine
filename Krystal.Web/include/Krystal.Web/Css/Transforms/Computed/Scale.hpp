@@ -26,6 +26,7 @@
 
 #include "Krystal.Web/Css/Transforms/Computed/TransformFunctions.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/Scale.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 
 namespace krys::web::css::computed
 {
@@ -111,11 +112,11 @@ namespace krys::web::css::computed
     const auto &protectedValue = Value.Get<ScaleFunction>();
     if (protectedValue.Z != 1)
     {
-      return visitor(css::SpaceSeparatedTuple {protectedValue.X, protectedValue.Y, protectedValue.Z});
+      return visitor(css::CreateSpaceSeparated(protectedValue.X, protectedValue.Y, protectedValue.Z));
     }
     if (protectedValue.X != protectedValue.Y)
     {
-      return visitor(css::SpaceSeparatedTuple {protectedValue.X, protectedValue.Y});
+      return visitor(css::CreateSpaceSeparated(protectedValue.X, protectedValue.Y));
     }
     return visitor(protectedValue.X);
   }

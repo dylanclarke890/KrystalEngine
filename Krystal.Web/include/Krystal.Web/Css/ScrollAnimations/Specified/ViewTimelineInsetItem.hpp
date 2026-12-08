@@ -1,7 +1,10 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
@@ -40,10 +43,15 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   template <>
+  struct traits::Serialise<specified::ViewTimelineInsetItem> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+
+  template <>
   constexpr inline bool IsListItem<specified::ViewTimelineInsetItem> = true;
 
   // Instantiated in ViewTimelineInsetItem.cpp, with the serialisation and visitation of the types it holds.
-  extern template struct SpecifiedType<CommaSeparatedList<specified::ViewTimelineInsetItem>>;
+  extern template struct SpecifiedType<CommaSeparated<SmallList<specified::ViewTimelineInsetItem, 0>>>;
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ViewTimelineInsetItem, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ViewTimelineInsetItem, 2)

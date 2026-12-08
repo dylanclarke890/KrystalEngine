@@ -4770,10 +4770,11 @@ namespace krys::web
       auto borderWidths = BorderWidths();
       Contract(clipRect, borderWidths);
       auto scrollMarginEdges = LayoutBoxExtent {
-        style::Evaluate<LayoutUnit>(context.ScrollMargin->Top(), clipRect.Height(), style::ZoomNeeded {}),
-        style::Evaluate<LayoutUnit>(context.ScrollMargin->Right(), clipRect.Width(), style::ZoomNeeded {}),
-        style::Evaluate<LayoutUnit>(context.ScrollMargin->Bottom(), clipRect.Height(), style::ZoomNeeded {}),
-        style::Evaluate<LayoutUnit>(context.ScrollMargin->Left(), clipRect.Width(), style::ZoomNeeded {}),
+        style::Evaluate<LayoutUnit>((*context.ScrollMargin)->Top(), clipRect.Height(), style::ZoomNeeded {}),
+        style::Evaluate<LayoutUnit>((*context.ScrollMargin)->Right(), clipRect.Width(), style::ZoomNeeded {}),
+        style::Evaluate<LayoutUnit>((*context.ScrollMargin)->Bottom(), clipRect.Height(),
+                                    style::ZoomNeeded {}),
+        style::Evaluate<LayoutUnit>((*context.ScrollMargin)->Left(), clipRect.Width(), style::ZoomNeeded {}),
       };
 
       Expand(clipRect, scrollMarginEdges);
@@ -6283,7 +6284,7 @@ namespace krys::web
       [&](const css::keywords::Auto &) { return clipRect; },
       [&](const css::computed::ClipRect &rect)
       {
-        if (auto clipLeft = rect.Value->Left().TryLength())
+        if (auto clipLeft = (*rect.Value)->Left().TryLength())
         {
           auto c = LayoutUnit {clipLeft->ResolveZoom(style::ZoomNeeded {})};
           clipRect.Move(c, 0_lu);
@@ -6294,19 +6295,19 @@ namespace krys::web
         // specified from the left and top edges. Therefore it's better to avoid constraining to smaller
         // widths and heights.
 
-        if (auto clipRight = rect.Value->Right().TryLength())
+        if (auto clipRight = (*rect.Value)->Right().TryLength())
         {
           clipRect.Contract(Width() - LayoutUnit {clipRight->ResolveZoom(style::ZoomNeeded {})}, 0_lu);
         }
 
-        if (auto clipTop = rect.Value->Top().TryLength())
+        if (auto clipTop = (*rect.Value)->Top().TryLength())
         {
           auto c = LayoutUnit {clipTop->ResolveZoom(style::ZoomNeeded {})};
           clipRect.Move(0_lu, c);
           clipRect.Contract(0_lu, c);
         }
 
-        if (auto clipBottom = rect.Value->Bottom().TryLength())
+        if (auto clipBottom = (*rect.Value)->Bottom().TryLength())
         {
           clipRect.Contract(0_lu, Height() - LayoutUnit {clipBottom->ResolveZoom(style::ZoomNeeded {})});
         }

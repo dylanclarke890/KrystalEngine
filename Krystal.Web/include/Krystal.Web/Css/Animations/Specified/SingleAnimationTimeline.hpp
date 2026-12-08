@@ -1,16 +1,17 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/ScrollTimelineAxis.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedList.hpp"
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedTuple.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include <tuple>
 
 namespace krys::web::css::specified
 {
@@ -22,14 +23,14 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/scroll-animations-1/#funcdef-scroll
   /// @brief The default scroller (`nearest`) and axis (`block`) are left out.
   using ScrollFunction =
-    FunctionNotation<ValueId::Scroll, SpaceSeparatedTuple<Maybe<Scroller>, Maybe<ScrollTimelineAxis>>>;
+    FunctionNotation<ValueId::Scroll, SpaceSeparated<std::tuple<Maybe<Scroller>, Maybe<ScrollTimelineAxis>>>>;
 
   // <view()> = view( [ <axis> || <'view-timeline-inset'> ]? )
   // https://drafts.csswg.org/scroll-animations-1/#funcdef-view
   /// @brief The default axis (`block`) and insets (`auto`) are left out.
   using ViewFunction =
     FunctionNotation<ValueId::View,
-                     SpaceSeparatedTuple<Maybe<ScrollTimelineAxis>, Maybe<ViewTimelineInsetItem>>>;
+                     SpaceSeparated<std::tuple<Maybe<ScrollTimelineAxis>, Maybe<ViewTimelineInsetItem>>>>;
 
   // <single-animation-timeline> = auto | none | <dashed-ident> | <scroll()> | <view()>
   // https://drafts.csswg.org/css-animations-2/#typedef-single-animation-timeline
@@ -49,7 +50,7 @@ namespace krys::web::css
   constexpr inline bool IsListItem<specified::SingleAnimationTimeline> = true;
 
   // Instantiated in SingleAnimationTimeline.cpp.
-  extern template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationTimeline>>;
+  extern template struct SpecifiedType<CommaSeparated<SmallList<specified::SingleAnimationTimeline, 0>>>;
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::SingleAnimationTimeline);

@@ -27,6 +27,7 @@
 
 #include "Krystal.Web/Css/Fonts/Specified/FontStyle.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSelectionAlgorithm.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
@@ -101,7 +102,7 @@ namespace krys::web::css::computed
         return visitor(css::keywords::Oblique {});
       }
       return visitor(
-        css::SpaceSeparatedTuple {css::keywords::Oblique {}, Angle {static_cast<float>(*_platformSlope)}});
+        css::CreateSpaceSeparated(css::keywords::Oblique {}, Angle {static_cast<float>(*_platformSlope)}));
     }
 
     KRYS_NODISCARD Maybe<FontSelectionValue> PlatformSlope() const noexcept

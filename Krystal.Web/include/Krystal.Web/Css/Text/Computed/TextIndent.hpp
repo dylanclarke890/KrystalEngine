@@ -26,6 +26,7 @@
 
 #include "Krystal.Web/Css/Text/Specified/TextIndent.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
@@ -92,6 +93,11 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
+  struct traits::Serialise<computed::TextIndent> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+
+  template <>
   struct traits::ToComputed<computed::TextIndent>
   {
     KRYS_NODISCARD computed::TextIndent operator()(const specified::TextIndent &,
@@ -108,4 +114,4 @@ namespace krys::web::css
   };
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::TextIndent, 3);
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::TextIndent, 3);

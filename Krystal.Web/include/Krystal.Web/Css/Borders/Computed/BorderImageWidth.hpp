@@ -26,7 +26,9 @@
 #pragma once
 
 #include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedRectEdges.hpp"
+#include "Krystal.Web/Css/Values/Generic/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
 namespace krys::web::css::specified
 {
@@ -136,7 +138,7 @@ namespace krys::web::css::computed
   struct BorderImageWidth
   {
     using Value = BorderImageWidthValue;
-    using Edges = css::MinimallySerialisingSpaceSeparatedRectEdges<Value>;
+    using Edges = css::SpaceSeparated<css::Coalescing<RectEdges<Value>>>;
 
     Edges Values {Value::Number {1}};
 
@@ -158,7 +160,7 @@ namespace krys::web::css::computed
     }
 
     BorderImageWidth(Value::LengthPercentage &&lengthPercentage) noexcept
-        : Values {krys::move(lengthPercentage)}
+        : Values {Value {krys::move(lengthPercentage)}}
     {
     }
 

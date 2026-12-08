@@ -1,21 +1,23 @@
 ﻿#include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Color/Specified/ChannelKeyword.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedList.hpp"
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedTuple.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include <tuple>
 
 namespace krys::web::css::tests
 {
   TEST_CASE("CollectDependencies: what each value adds", "[CSS][Types]")
   {
     auto dependencies = CollectDependencies(
-      SpaceSeparatedTuple<keywords::Auto, CustomIdentifier, Maybe<css::specified::ChannelKeyword>> {
+      SpaceSeparated<std::tuple<keywords::Auto, CustomIdentifier, Maybe<css::specified::ChannelKeyword>>> {
         keywords::Auto {}, CustomIdentifier {u8"a"}, null});
     CHECK(dependencies.IsComputationallyIndependent());
 
     ComputedStyleDependencies withProperty;
     withProperty.Properties.push_back(PropertyId::FontSize);
-    CollectDependencies(withProperty, CommaSeparatedList<CustomIdentifier> {CustomIdentifier {u8"a"}});
+    CollectDependencies(withProperty,
+                        CommaSeparated<SmallList<CustomIdentifier, 0>> {CustomIdentifier {u8"a"}});
     CHECK_FALSE(withProperty.IsComputationallyIndependent());
 
     ComputedStyleDependencies withContainer;

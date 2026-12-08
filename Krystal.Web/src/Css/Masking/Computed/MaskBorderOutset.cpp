@@ -46,8 +46,8 @@ namespace krys::web::css
         [&](const computed::MaskBorderOutsetValue::Number::CSS &numeric) -> computed::MaskBorderOutsetValue
         { return css::ToComputed<computed::MaskBorderOutsetValue::Number>(numeric, state); });
     };
-    return computed::MaskBorderOutset {convert(outset.Values.Top()), convert(outset.Values.Right()),
-                                       convert(outset.Values.Bottom()), convert(outset.Values.Left())};
+    return computed::MaskBorderOutset {convert(outset.Values->Top()), convert(outset.Values->Right()),
+                                       convert(outset.Values->Bottom()), convert(outset.Values->Left())};
   }
 
   inline bool traits::Blend<computed::MaskBorderOutsetValue>::CanBlend(

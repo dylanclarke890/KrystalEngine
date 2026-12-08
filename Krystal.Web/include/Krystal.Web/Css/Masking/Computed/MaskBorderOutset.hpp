@@ -26,7 +26,9 @@
 #pragma once
 
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedRectEdges.hpp"
+#include "Krystal.Web/Css/Values/Generic/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
 namespace krys::web::css::specified
 {
@@ -98,7 +100,7 @@ namespace krys::web::css::computed
   struct MaskBorderOutset
   {
     using Value = MaskBorderOutsetValue;
-    using Edges = css::MinimallySerialisingSpaceSeparatedRectEdges<Value>;
+    using Edges = css::SpaceSeparated<css::Coalescing<RectEdges<Value>>>;
 
     Edges Values {Value {Value::Number {0}}};
 
@@ -135,7 +137,7 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool IsZero() const noexcept
     {
-      return Values.AllOf([](auto &edge) { return edge.IsZero(); });
+      return Values->AllOf([](auto &edge) { return edge.IsZero(); });
     }
 
     KRYS_NODISCARD bool operator==(const MaskBorderOutset &) const noexcept = default;

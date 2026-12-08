@@ -25,7 +25,9 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedPoint.hpp"
+#include "Krystal.Web/Css/Values/Generic/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -40,16 +42,16 @@ namespace krys::web::css::computed
   // space | round | no-repeat]{1,2} https://www.w3.org/TR/css-backgrounds-3/#typedef-repeat-style
   struct RepeatStyle
   {
-    css::MinimallySerialisingSpaceSeparatedPoint<FillRepeat> Values;
+    css::SpaceSeparated<css::Coalescing<css::XAndY<FillRepeat>>> Values;
 
     KRYS_NODISCARD FillRepeat X() const noexcept
     {
-      return Values.x();
+      return Values->x();
     }
 
     KRYS_NODISCARD FillRepeat Y() const noexcept
     {
-      return Values.y();
+      return Values->y();
     }
 
     template <typename... F>

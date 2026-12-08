@@ -24,8 +24,10 @@
  */
 
 #include "Krystal.Web/Css/WillChange/Computed/WillChange.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/WillChange/Specified/WillChange.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include <algorithm>
@@ -187,7 +189,8 @@ namespace krys::web::css
     // FIXME: This should also be storing <custom-ident> values that aren't valid PropertyIds for
     // computed value serialization.
     using Feature = computed::WillChangeAnimatableFeature::Feature;
-    const auto *features = std::get_if<CommaSeparatedList<specified::AnimateableFeature>>(&value.Value);
+    const auto *features =
+      std::get_if<CommaSeparated<SmallList<specified::AnimateableFeature, 0>>>(&value.Value);
     if (!features)
     {
       return keywords::Auto {};

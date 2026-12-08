@@ -27,10 +27,14 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/Array.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Images/Specified/Gradient.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Computed/Position.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include <tuple>
 
 namespace krys::web
 {
@@ -53,7 +57,7 @@ namespace krys::web::css::computed
   // MARK: - Gradient Color Stop Definitions.
 
   template <typename Stop>
-  using GradientColorStopList = css::CommaSeparatedList<Stop, 2>;
+  using GradientColorStopList = css::CommaSeparated<SmallList<Stop, 2>>;
 
   template <typename C, typename P>
   struct GradientColorStop
@@ -100,8 +104,8 @@ namespace krys::web::css::computed
 
   struct LinearGradient
   {
-    using GradientLineType =
-      Variant<css::computed::Angle<>, Horizontal, Vertical, css::SpaceSeparatedTuple<Horizontal, Vertical>>;
+    using GradientLineType = Variant<css::computed::Angle<>, Horizontal, Vertical,
+                                     css::SpaceSeparated<std::tuple<Horizontal, Vertical>>>;
 
     GradientColorInterpolationMethod ColourInterpolationMethod;
     GradientLineType GradientLine;
@@ -135,7 +139,7 @@ namespace krys::web::css::computed
 
     struct Ellipse
     {
-      using SizeType = css::SpaceSeparatedArray<css::computed::LengthPercentage<css::NonNegative>, 2>;
+      using SizeType = css::SpaceSeparated<Array<css::computed::LengthPercentage<css::NonNegative>, 2>>;
       Variant<SizeType, Extent> Size;
       Maybe<css::computed::Position> Position;
 

@@ -1,10 +1,12 @@
 ﻿#include "catch2/catch_test_macros.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
 #include "Krystal.Web/Css/Color/ChannelKeywordParsing.hpp"
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Internals/NoConversionDataRequiredTag.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
@@ -129,16 +131,17 @@ namespace krys::web::css::tests
     Tokens list {u8"auto, foo, auto bar"};
     auto range = list.Tokenizer.Tokens();
     using Item = Variant<keywords::Auto, CustomIdentifier>;
-    auto items = css::Parse<CommaSeparatedList<Item>>(range, state);
+    auto items = css::Parse<CommaSeparated<SmallList<Item, 0>>>(range, state);
     REQUIRE(items);
     CHECK(*items
-          == CommaSeparatedList<Item> {keywords::Auto {}, CustomIdentifier {u8"foo"}, keywords::Auto {}});
+          == CommaSeparated<SmallList<Item, 0>> {keywords::Auto {}, CustomIdentifier {u8"foo"},
+                                                 keywords::Auto {}});
     CHECK(range.Peek().IdentCodePoints() == u8"bar");
 
     // A list that fails part of the way leaves the range where it was.
     Tokens partial {u8"auto, 5"};
     range = partial.Tokenizer.Tokens();
-    CHECK_FALSE(css::Parse<CommaSeparatedList<Item>>(range, state));
+    CHECK_FALSE(css::Parse<CommaSeparated<SmallList<Item, 0>>>(range, state));
     CHECK(range.Peek().ValueId() == ValueId::Auto);
 
     Tokens functions {u8"add(5) add(5 6) calc(5)"};

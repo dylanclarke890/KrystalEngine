@@ -1,5 +1,6 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Colour/ColourSerialisation.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Web/Css/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Color/ColorResolutionState.hpp"
@@ -11,6 +12,7 @@
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
@@ -218,9 +220,10 @@ namespace krys::web::style::tests
 
       CHECK(keyword(css::ValueId::Linktext).GetResolvedColor() == light);
 
-      resolution.Style.SetColorScheme(css::computed::ColorScheme {
-        css::SpaceSeparatedList<css::CustomIdentifier> {css::CustomIdentifier {CSSOMStringAtom {u8"dark"}}},
-        null});
+      resolution.Style.SetColorScheme(
+        css::computed::ColorScheme {css::SpaceSeparated<SmallList<css::CustomIdentifier, 0>> {
+                                      css::CustomIdentifier {CSSOMStringAtom {u8"dark"}}},
+                                    null});
       CHECK(keyword(css::ValueId::Linktext).GetResolvedColor() == dark);
       CHECK(keyword(css::ValueId::WebkitLink).GetResolvedColor()
             == css::specified::ColorFromKeyword(css::ValueId::WebkitLink, ColorOption::UseDarkAppearance));
@@ -230,9 +233,10 @@ namespace krys::web::style::tests
     {
       CHECK(Bytes(resolution.Convert(u8"light-dark(red, blue)").GetResolvedColor()) == SRGBRed);
 
-      resolution.Style.SetColorScheme(css::computed::ColorScheme {
-        css::SpaceSeparatedList<css::CustomIdentifier> {css::CustomIdentifier {CSSOMStringAtom {u8"dark"}}},
-        null});
+      resolution.Style.SetColorScheme(
+        css::computed::ColorScheme {css::SpaceSeparated<SmallList<css::CustomIdentifier, 0>> {
+                                      css::CustomIdentifier {CSSOMStringAtom {u8"dark"}}},
+                                    null});
       CHECK(Bytes(resolution.Convert(u8"light-dark(red, blue)").GetResolvedColor()) == SRGBBlue);
 
       CHECK(resolution.Convert(u8"light-dark(currentcolor, blue)").IsResolvedColor());

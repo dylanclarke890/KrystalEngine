@@ -104,7 +104,7 @@ namespace krys::web::tests
     CHECK(static_cast<css::computed::BorderStyle>(border.Top().Style) == css::computed::BorderStyle::Solid);
     CHECK(border.HasBorder());
     CHECK(border.BorderTopWidth() == border.Top().Width);
-    CHECK(border.BorderWidth().Top() == border.Top().Width);
+    CHECK(border.BorderWidth()->Top() == border.Top().Width);
     CHECK(border.BorderBottomWidth() == css::computed::LineWidth {0_css_px});
 
     border.Colors().SetLeft(css::computed::Color {Colour {Colour::black}});

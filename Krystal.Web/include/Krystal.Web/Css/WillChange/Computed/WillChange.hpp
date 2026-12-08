@@ -29,6 +29,7 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Values/Generic/PropertyIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -355,6 +356,11 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
+  struct traits::Serialise<computed::WillChangeAnimatableFeatures> : SerialiseSeparated<ValueSeparator::Comma>
+  {
+  };
+
+  template <>
   struct traits::ToComputed<computed::WillChange>
   {
     KRYS_NODISCARD computed::WillChange operator()(const specified::WillChange &,
@@ -362,6 +368,6 @@ namespace krys::web::css
   };
 }
 
-KRYS_DEFINE_COMMA_SEPARATED_RANGE_LIKE_CONFORMANCE(krys::web::css::computed::WillChangeAnimatableFeatures)
+KRYS_DEFINE_RANGE_LIKE_CONFORMANCE(krys::web::css::computed::WillChangeAnimatableFeatures)
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::WillChangeAnimatableFeature)
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::WillChange)

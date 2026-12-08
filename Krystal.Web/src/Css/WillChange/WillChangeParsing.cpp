@@ -24,7 +24,9 @@
  */
 
 #include "Krystal.Web/Css/WillChange/WillChangeParsing.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
@@ -45,7 +47,7 @@ namespace krys::web::css::parse_property
 
     // Every comma-separated list of identifiers is a valid will-change value, unless the list includes an
     // explicitly disallowed identifier.
-    CommaSeparatedList<css::specified::AnimateableFeature> features;
+    CommaSeparated<SmallList<css::specified::AnimateableFeature, 0>> features;
     while (!tokens.IsAtEnd())
     {
       switch (tokens.Peek().ValueId())
@@ -53,13 +55,13 @@ namespace krys::web::css::parse_property
         case ValueId::Contents:
         {
           tokens.DiscardIncludingWhitespace();
-          features.Value.push_back(keywords::Contents {});
+          features->push_back(keywords::Contents {});
           break;
         }
         case ValueId::ScrollPosition:
         {
           tokens.DiscardIncludingWhitespace();
-          features.Value.push_back(keywords::ScrollPosition {});
+          features->push_back(keywords::ScrollPosition {});
           break;
         }
         case ValueId::None:
@@ -84,14 +86,14 @@ namespace krys::web::css::parse_property
           if (propertyId != PropertyId::Invalid && IsExposed(propertyId, &state.Context.PropertySettings))
           {
             tokens.DiscardIncludingWhitespace();
-            features.Value.push_back(PropertyIdentifier {propertyId});
+            features->push_back(PropertyIdentifier {propertyId});
             break;
           }
 
           // Properties we don't recognise, but that are legal.
           if (auto name = ConsumeCustomIdent(tokens))
           {
-            features.Value.push_back(CustomIdentifier {CSSOMStringAtom {*name}});
+            features->push_back(CustomIdentifier {CSSOMStringAtom {*name}});
             break;
           }
 

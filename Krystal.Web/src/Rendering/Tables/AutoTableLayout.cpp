@@ -105,8 +105,8 @@ namespace krys::web
 
           const auto &cellStyle = cell->Style();
           bool cellHasContent = cell->FirstChild() || cellStyle.HasBorder()
-                                || !cellStyle.GetPaddingBox().AllOf([](const auto &paddingEdge)
-                                                                    { return paddingEdge.IsKnownZero(); })
+                                || !cellStyle.GetPaddingBox()->AllOf([](const auto &paddingEdge)
+                                                                     { return paddingEdge.IsKnownZero(); })
                                 || cellStyle.HasBackground();
           if (cellHasContent)
           {

@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Inline/InlineParsing.hpp"
+#include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Inline/Specified/InitialLetter.hpp"
 #include "Krystal.Web/Css/Inline/Specified/TextEdge.hpp"
@@ -31,11 +32,12 @@
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/ParserMode.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Generic/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Pairs.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
@@ -172,7 +174,7 @@ namespace krys::web::css::parse_property
       return InitialLetter {keywords::Normal {}};
     }
     using Number = css::specified::Number<NonNegative>;
-    auto sizeAndSink = ConsumeOneOrTwo<MinimallySerialisingSpaceSeparatedPair<Number>, Number>(tokens, state);
+    auto sizeAndSink = Parse<SpaceSeparated<Coalescing<Array<Number, 2>>>>(tokens, state);
     if (!sizeAndSink)
     {
       return null;

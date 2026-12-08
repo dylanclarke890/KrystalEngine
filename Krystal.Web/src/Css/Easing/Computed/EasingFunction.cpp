@@ -23,6 +23,8 @@
  */
 
 #include "Krystal.Web/Css/Easing/Computed/EasingFunction.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 
 #include "Krystal.Core/Strings/NumberFormatting.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
@@ -85,7 +87,8 @@ namespace krys::web::style
   Maybe<TimingFunction> CreateTimingFunctionDeprecated(const css::Property &property) noexcept
   {
     // A keyframe's animation-timing-function is a list, of which it uses the first.
-    const auto *functions = property.TryGet<css::CommaSeparatedList<css::specified::EasingFunction>>();
+    const auto *functions =
+      property.TryGet<css::CommaSeparated<SmallList<css::specified::EasingFunction, 0>>>();
     return functions ? Maybe<TimingFunction> {CreateTimingFunctionDeprecated((*functions)[0])} : null;
   }
 

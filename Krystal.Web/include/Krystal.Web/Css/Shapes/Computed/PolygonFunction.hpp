@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Shapes/Computed/FillRule.hpp"
 #include "Krystal.Web/Css/Shapes/PathComputation.hpp"
 #include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"
@@ -31,13 +32,15 @@
 #include "Krystal.Web/Css/Shapes/WindRuleComputation.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
 
 namespace krys::web::css::computed
 {
   struct Polygon
   {
-    using Vertex = css::SpaceSeparatedPoint<css::computed::LengthPercentage<>>;
-    using VerticesType = css::CommaSeparatedList<Vertex>;
+    using Vertex = css::SpaceSeparated<css::XAndY<css::computed::LengthPercentage<>>>;
+    using VerticesType = css::CommaSeparated<SmallList<Vertex, 0>>;
 
     // FIXME: Add support the "round" clause.
 

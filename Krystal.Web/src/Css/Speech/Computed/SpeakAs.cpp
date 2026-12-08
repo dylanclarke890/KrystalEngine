@@ -40,15 +40,15 @@ namespace krys::web::css
         computed::SpeakAs::Set result;
         if (combination.SpellOut)
         {
-          result.Value.Add(SpeakAsValue::SpellOut);
+          result->Add(SpeakAsValue::SpellOut);
         }
         if (combination.Digits)
         {
-          result.Value.Add(SpeakAsValue::Digits);
+          result->Add(SpeakAsValue::Digits);
         }
         if (combination.Punctuation)
         {
-          result.Value.Add(krys::SwitchOn(
+          result->Add(krys::SwitchOn(
             *combination.Punctuation,
             [](keywords::LiteralPunctuation) { return SpeakAsValue::LiteralPunctuation; },
             [](keywords::NoPunctuation) { return SpeakAsValue::NoPunctuation; }));

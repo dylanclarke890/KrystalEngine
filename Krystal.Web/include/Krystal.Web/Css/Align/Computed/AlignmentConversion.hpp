@@ -4,6 +4,8 @@
 #include "Krystal.Web/Css/Align/Computed/LegacyPosition.hpp"
 #include "Krystal.Web/Css/Align/Computed/OverflowPosition.hpp"
 #include "Krystal.Web/Css/Align/Specified/Alignment.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include <tuple>
 
 namespace krys::web::style
 {
@@ -19,7 +21,7 @@ namespace krys::web::style
     constexpr inline bool IsSpaceSeparatedTuple = false;
 
     template <typename... Ts>
-    constexpr inline bool IsSpaceSeparatedTuple<css::SpaceSeparatedTuple<Ts...>> = true;
+    constexpr inline bool IsSpaceSeparatedTuple<css::SpaceSeparated<std::tuple<Ts...>>> = true;
   }
 
   /// @brief The computed alignment @p value specifies.

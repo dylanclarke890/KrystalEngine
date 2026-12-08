@@ -169,7 +169,7 @@ namespace krys::web
       StringBuilder stringBuilder;
       for (auto side : AllBoxSides)
       {
-        auto &edge = marginBox.At(side);
+        auto &edge = marginBox->At(side);
         auto separator = side != BoxSide::Left ? u8" " : u8"";
         if (auto percentage = edge.TryPercentage())
         {
@@ -198,10 +198,10 @@ namespace krys::web
       };
 
       auto rootMarginEdges = FloatBoxExtent {
-        zoomAdjustedLength(rootMargin.Top(), rootBounds.Height(), zoomFactor),
-        zoomAdjustedLength(rootMargin.Right(), rootBounds.Width(), zoomFactor),
-        zoomAdjustedLength(rootMargin.Bottom(), rootBounds.Height(), zoomFactor),
-        zoomAdjustedLength(rootMargin.Left(), rootBounds.Width(), zoomFactor),
+        zoomAdjustedLength(rootMargin->Top(), rootBounds.Height(), zoomFactor),
+        zoomAdjustedLength(rootMargin->Right(), rootBounds.Width(), zoomFactor),
+        zoomAdjustedLength(rootMargin->Bottom(), rootBounds.Height(), zoomFactor),
+        zoomAdjustedLength(rootMargin->Left(), rootBounds.Width(), zoomFactor),
       };
 
       Expand(rootBounds, rootMarginEdges);

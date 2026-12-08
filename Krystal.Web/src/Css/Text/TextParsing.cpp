@@ -31,6 +31,7 @@
 #include "Krystal.Web/Css/Text/Specified/TextAutospace.hpp"
 #include "Krystal.Web/Css/Text/Specified/TextIndent.hpp"
 #include "Krystal.Web/Css/Text/Specified/TextTransform.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
@@ -262,7 +263,7 @@ namespace krys::web::css::parse_property
     {
       return TextIndent {krys::move(*length)};
     }
-    return TextIndent {SpaceSeparatedTuple {krys::move(*length), hanging, eachLine}};
+    return TextIndent {CreateSpaceSeparated(krys::move(*length), hanging, eachLine)};
   }
 
   Maybe<css::specified::HyphenateLimitChars> ConsumeHyphenateLimitChars(TokenRange &tokens,
@@ -289,9 +290,9 @@ namespace krys::web::css::parse_property
     auto after = consumeEdge();
     if (!after)
     {
-      return HyphenateLimitChars {SpaceSeparatedTuple {krys::move(*word), krys::move(*before)}};
+      return HyphenateLimitChars {CreateSpaceSeparated(krys::move(*word), krys::move(*before))};
     }
     return HyphenateLimitChars {
-      SpaceSeparatedTuple {krys::move(*word), krys::move(*before), krys::move(*after)}};
+      CreateSpaceSeparated(krys::move(*word), krys::move(*before), krys::move(*after))};
   }
 }

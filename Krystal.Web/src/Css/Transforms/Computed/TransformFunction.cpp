@@ -122,8 +122,8 @@ namespace krys::web::css
     };
     auto numbers = [&](const auto &arguments)
     {
-      std::array<double, std::tuple_size_v<remove_cvref_t<decltype(arguments.Value)>>> result;
-      std::ranges::transform(arguments.Value, result.begin(),
+      std::array<double, std::tuple_size_v<remove_cvref_t<decltype(*arguments)>>> result;
+      std::ranges::transform(*arguments, result.begin(),
                              [&](const auto &argument) { return toComputed(argument).Value; });
       return result;
     };

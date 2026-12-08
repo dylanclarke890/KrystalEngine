@@ -24,9 +24,10 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedFixedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -41,7 +42,7 @@ namespace krys::web::css::computed
   using ContainerName = css::computed::ScopedName;
 
   // <container-name-list> = <single-container-name>+
-  using ContainerNameList = SpaceSeparatedFixedList<ContainerName>;
+  using ContainerNameList = SpaceSeparated<FixedList<ContainerName>>;
 
   // <'container-name'> = none | <container-name-list>
   // https://www.w3.org/TR/css-contain-3/#propdef-container-name

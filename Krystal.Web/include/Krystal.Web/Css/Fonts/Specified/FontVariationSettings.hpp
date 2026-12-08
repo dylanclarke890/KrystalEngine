@@ -1,8 +1,10 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontOpentypeTag.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
@@ -35,10 +37,19 @@ namespace krys::web::css::specified
 
   // <'font-variation-settings'> = normal | [ <opentype-tag> <number> ]#
   // https://drafts.csswg.org/css-fonts-4/#propdef-font-variation-settings
-  using FontVariationSettings = Variant<keywords::Normal, CommaSeparatedList<FontVariationTagValue>>;
+  using FontVariationSettings =
+    Variant<keywords::Normal, CommaSeparated<SmallList<FontVariationTagValue, 0>>>;
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::FontVariationTagValue, 2)
+namespace krys::web::css
+{
+  template <>
+  struct traits::Serialise<specified::FontVariationTagValue> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+}
+
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::FontVariationTagValue, 2)
 
 namespace krys::web::css
 {

@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Lists/ListsParsing.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/CounterStyles/CounterStylesParsing.hpp"
 #include "Krystal.Web/Css/Lists/Specified/CounterDirectives.hpp"
@@ -31,6 +32,7 @@
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
@@ -49,7 +51,7 @@ namespace krys::web::css::parse_property
       return CounterDirectives {keywords::None {}};
     }
 
-    SpaceSeparatedList<css::specified::CounterDirective> directives;
+    SpaceSeparated<SmallList<css::specified::CounterDirective, 0>> directives;
     do
     {
       auto name = ConsumeCustomIdent(range);
@@ -59,7 +61,7 @@ namespace krys::web::css::parse_property
       }
 
       auto value = Parse<css::specified::Integer<>>(range, state);
-      directives.Value.push_back(css::specified::CounterDirective {
+      directives->push_back(css::specified::CounterDirective {
         .Name = CustomIdentifier {CSSOMStringAtom {*name}},
         .Value =
           value ? krys::move(*value) : css::specified::Integer<> {css::IntegerLiteral<> {defaultValue}},

@@ -1,16 +1,18 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
-#include "Krystal.Web/Css/Values/Generic/CommaSeparatedTuple.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Attr.hpp"
+#include <tuple>
 
 namespace krys::web::css::specified
 {
@@ -19,13 +21,13 @@ namespace krys::web::css::specified
   /// @brief The default style (`decimal`) is left out.
   // FIXME: Hold symbols() once <counter-style> supports it.
   using CounterFunction =
-    FunctionNotation<ValueId::Counter, CommaSeparatedTuple<CustomIdentifier, Maybe<CustomIdentifier>>>;
+    FunctionNotation<ValueId::Counter, CommaSeparated<std::tuple<CustomIdentifier, Maybe<CustomIdentifier>>>>;
 
   // <counters()> = counters( <counter-name>, <string>, <counter-style>? )
   // https://drafts.csswg.org/css-lists-3/#funcdef-counters
   using CountersFunction =
     FunctionNotation<ValueId::Counters,
-                     CommaSeparatedTuple<CustomIdentifier, CSSOMStringAtom, Maybe<CustomIdentifier>>>;
+                     CommaSeparated<std::tuple<CustomIdentifier, CSSOMStringAtom, Maybe<CustomIdentifier>>>>;
 
   // FIXME: Support `contents`, <leader()> and <target>.
   using ContentItem =
@@ -38,8 +40,8 @@ namespace krys::web::css::specified
   /// @brief `<content-list> [ / <alt-content> ]?`.
   struct ContentList
   {
-    SpaceSeparatedList<ContentItem> Items;
-    Maybe<SpaceSeparatedList<ContentAltTextItem>> AltText;
+    SpaceSeparated<SmallList<ContentItem, 0>> Items;
+    Maybe<SpaceSeparated<SmallList<ContentAltTextItem, 0>>> AltText;
 
     KRYS_NODISCARD bool operator==(const ContentList &) const noexcept = default;
   };
@@ -71,9 +73,14 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
+  template <>
+  struct traits::Serialise<specified::ContentList> : SerialiseSeparated<ValueSeparator::Slash>
+  {
+  };
+
   // Instantiated in Content.cpp.
   extern template struct SpecifiedType<specified::Content>;
 }
 
-KRYS_DEFINE_SLASH_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ContentList, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ContentList, 2)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::Content);

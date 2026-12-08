@@ -26,6 +26,7 @@
 
 #include "Krystal.Web/Css/Transforms/Computed/TransformFunctions.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/Rotate.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 
 namespace krys::web::css::computed
 {
@@ -116,18 +117,14 @@ namespace krys::web::css::computed
     }
     if (!protectedValue.X.IsZero() && protectedValue.Y.IsZero() && protectedValue.Z.IsZero())
     {
-      return visitor(css::SpaceSeparatedTuple {css::keywords::X {}, protectedValue.Angle});
+      return visitor(css::CreateSpaceSeparated(css::keywords::X {}, protectedValue.Angle));
     }
     if (protectedValue.X.IsZero() && !protectedValue.Y.IsZero() && protectedValue.Z.IsZero())
     {
-      return visitor(css::SpaceSeparatedTuple {css::keywords::Y {}, protectedValue.Angle});
+      return visitor(css::CreateSpaceSeparated(css::keywords::Y {}, protectedValue.Angle));
     }
-    return visitor(css::SpaceSeparatedTuple {
-      protectedValue.X,
-      protectedValue.Y,
-      protectedValue.Z,
-      protectedValue.Angle,
-    });
+    return visitor(
+      css::CreateSpaceSeparated(protectedValue.X, protectedValue.Y, protectedValue.Z, protectedValue.Angle));
   }
 
   // MARK: Rotate

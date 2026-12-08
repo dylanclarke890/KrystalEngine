@@ -23,6 +23,8 @@
  */
 
 #include "Krystal.Web/Css/Shapes/Computed/EllipseFunction.hpp"
+#include "Krystal.Core/Containers/Array.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 
 #include "Krystal.Core/Containers/TinyLRUCache.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
@@ -149,7 +151,7 @@ namespace krys::web::css
 
     return {
       .Radii =
-        SpaceSeparatedPair<computed::Ellipse::RadialSize> {
+        SpaceSeparated<Array<computed::Ellipse::RadialSize, 2>> {
           blendRadius(get<0>(a.Radii), get<0>(b.Radii), context),
           blendRadius(get<1>(a.Radii), get<1>(b.Radii), context)},
       .Position = css::Blend(a.Position, b.Position, context),

@@ -1,10 +1,12 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionArea.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
@@ -20,7 +22,7 @@ namespace krys::web::css::specified
   struct TryRuleAndTactics
   {
     Maybe<CustomIdentifier> Rule;
-    Maybe<SpaceSeparatedList<TryTactic>> Tactics;
+    Maybe<SpaceSeparated<SmallList<TryTactic, 0>>> Tactics;
 
     KRYS_NODISCARD bool operator==(const TryRuleAndTactics &) const noexcept = default;
   };
@@ -54,11 +56,16 @@ namespace krys::web::css::specified
 namespace krys::web::css
 {
   template <>
+  struct traits::Serialise<specified::TryRuleAndTactics> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+
+  template <>
   constexpr inline bool IsListItem<specified::PositionTryFallback> = true;
 
   // Instantiated in PositionTryFallback.cpp.
-  extern template struct SpecifiedType<CommaSeparatedList<specified::PositionTryFallback>>;
+  extern template struct SpecifiedType<CommaSeparated<SmallList<specified::PositionTryFallback, 0>>>;
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::TryRuleAndTactics, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::TryRuleAndTactics, 2)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::PositionTryFallback);

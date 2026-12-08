@@ -24,18 +24,21 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/FillRule.hpp"
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedPoint.hpp"
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedSize.hpp"
+#include "Krystal.Web/Css/Values/Generic/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
+#include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
 
 namespace krys::web::css::specified
 {
   // <coordinate-pair> = <length-percentage>{2}
-  using CoordinatePair = SpaceSeparatedPoint<LengthPercentage<>>;
+  using CoordinatePair = SpaceSeparated<XAndY<LengthPercentage<>>>;
 
   // <by-to> = by | to
   // https://drafts.csswg.org/css-shapes-2/#typedef-shape-by-to
@@ -370,7 +373,7 @@ namespace krys::web::css::specified
   {
     using To = ToPosition;
     using By = ByCoordinatePair;
-    using SizeOfEllipse = MinimallySerialisingSpaceSeparatedSize<LengthPercentage<>>;
+    using SizeOfEllipse = SpaceSeparated<Coalescing<WidthAndHeight<LengthPercentage<>>>>;
 
     constexpr static auto Name = ValueId::Arc;
 
@@ -422,7 +425,7 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-shapes-2/#shape-function
   struct Shape
   {
-    using CommandsType = CommaSeparatedList<ShapeCommand>;
+    using CommandsType = CommaSeparated<SmallList<ShapeCommand, 0>>;
 
     Maybe<web::css::specified::FillRule> FillRule;
     // FIXME: The spec says this should be a <coordinate-pair>, but the tests and some comments indicate it

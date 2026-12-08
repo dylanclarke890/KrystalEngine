@@ -1,10 +1,12 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
@@ -102,7 +104,7 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-counter-styles-3/#counter-style-range
   struct CounterStyleRangeDescriptor
   {
-    Variant<keywords::Auto, CommaSeparatedList<CounterStyleRange>> Value;
+    Variant<keywords::Auto, CommaSeparated<SmallList<CounterStyleRange, 0>>> Value;
 
     KRYS_NODISCARD bool operator==(const CounterStyleRangeDescriptor &) const noexcept = default;
   };
@@ -115,7 +117,7 @@ namespace krys::web::css::specified
 
   // <'symbols'> = <symbol>+
   // https://drafts.csswg.org/css-counter-styles-3/#descdef-counter-style-symbols
-  using CounterStyleSymbols = SpaceSeparatedList<CounterStyleSymbol>;
+  using CounterStyleSymbols = SpaceSeparated<SmallList<CounterStyleSymbol, 0>>;
 
   // <'negative'> = <symbol> <symbol>?
   // https://drafts.csswg.org/css-counter-styles-3/#descdef-counter-style-negative
@@ -198,7 +200,7 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-counter-styles-3/#descdef-counter-style-additive-symbols
   struct AdditiveSymbols
   {
-    CommaSeparatedList<AdditiveSymbol> Value;
+    CommaSeparated<SmallList<AdditiveSymbol, 0>> Value;
 
     KRYS_NODISCARD bool operator==(const AdditiveSymbols &) const noexcept = default;
   };
@@ -208,16 +210,46 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
+  template <>
+  struct traits::Serialise<specified::FixedCounterStyleSystem> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+
+  template <>
+  struct traits::Serialise<specified::ExtendsCounterStyleSystem> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+
+  template <>
+  struct traits::Serialise<specified::CounterStyleRange> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+
+  template <>
+  struct traits::Serialise<specified::CounterStyleNegative> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+
+  template <>
+  struct traits::Serialise<specified::CounterStylePad> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+
+  template <>
+  struct traits::Serialise<specified::AdditiveSymbol> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+
   // Instantiated in CounterStyleDescriptors.cpp, with the serialisation and visitation of the types they
   // hold.
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::FixedCounterStyleSystem, 2)
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ExtendsCounterStyleSystem, 2)
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::CounterStyleRange, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::FixedCounterStyleSystem, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ExtendsCounterStyleSystem, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::CounterStyleRange, 2)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::CounterStyleSystemDescriptor);
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::CounterStyleRangeDescriptor);
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::AdditiveSymbols);
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::CounterStyleNegative, 2)
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::CounterStylePad, 2)
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::AdditiveSymbol, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::CounterStyleNegative, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::CounterStylePad, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::AdditiveSymbol, 2)

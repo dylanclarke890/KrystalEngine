@@ -136,7 +136,7 @@ namespace krys::web::style
               { return !percentage.IsZero(); }, [](const css::computed::BackgroundSizeLength::Calc &)
               { return false; }, [](const css::keywords::Auto &) { return true; });
           };
-          return isAutoOrKnownNonZero(size.Width()) && isAutoOrKnownNonZero(size.Height());
+          return isAutoOrKnownNonZero(size->Width()) && isAutoOrKnownNonZero(size->Height());
         });
       return layerImage;
     }

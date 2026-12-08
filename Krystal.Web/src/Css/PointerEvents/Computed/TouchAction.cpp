@@ -67,15 +67,15 @@ namespace krys::web::css
         computed::TouchActionValueEnumSet result;
         if (combination.PanX)
         {
-          result.Value.Add(TouchActionValue::PanX);
+          result->Add(TouchActionValue::PanX);
         }
         if (combination.PanY)
         {
-          result.Value.Add(TouchActionValue::PanY);
+          result->Add(TouchActionValue::PanY);
         }
         if (combination.PinchZoom)
         {
-          result.Value.Add(TouchActionValue::PinchZoom);
+          result->Add(TouchActionValue::PinchZoom);
         }
         return krys::move(result);
       },

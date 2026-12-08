@@ -1,7 +1,9 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Generic/MinimallySerialisingSpaceSeparatedPair.hpp"
+#include "Krystal.Web/Css/Values/Generic/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
@@ -14,7 +16,7 @@ namespace krys::web::css::specified
   /// @brief `normal`, or the letter's size in lines and how many it sinks (its size when left out).
   struct InitialLetter
   {
-    Variant<keywords::Normal, MinimallySerialisingSpaceSeparatedPair<Number<NonNegative>>> Value;
+    Variant<keywords::Normal, SpaceSeparated<Coalescing<Array<Number<NonNegative>, 2>>>> Value;
 
     KRYS_NODISCARD bool operator==(const InitialLetter &) const noexcept = default;
   };

@@ -25,14 +25,15 @@
 #pragma once
 
 #include "Krystal.Core/Concepts.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Core/TypeTraits.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedList.hpp"
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedTuple.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include <tuple>
 
 namespace krys::web::css::specified
 {
@@ -80,8 +81,8 @@ namespace krys::web::css::specified
 
   struct FourComponentPositionHorizontal
   {
-    SpaceSeparatedTuple<Variant<keywords::Left, keywords::Right, keywords::XStart, keywords::XEnd>,
-                        LengthPercentage<>>
+    SpaceSeparated<std::tuple<Variant<keywords::Left, keywords::Right, keywords::XStart, keywords::XEnd>,
+                              LengthPercentage<>>>
       Offset;
 
     KRYS_NODISCARD bool operator==(const FourComponentPositionHorizontal &) const noexcept = default;
@@ -90,8 +91,8 @@ namespace krys::web::css::specified
 
   struct FourComponentPositionVertical
   {
-    SpaceSeparatedTuple<Variant<keywords::Top, keywords::Bottom, keywords::YStart, keywords::YEnd>,
-                        LengthPercentage<>>
+    SpaceSeparated<std::tuple<Variant<keywords::Top, keywords::Bottom, keywords::YStart, keywords::YEnd>,
+                              LengthPercentage<>>>
       Offset;
 
     KRYS_NODISCARD bool operator==(const FourComponentPositionVertical &) const noexcept = default;
@@ -99,15 +100,15 @@ namespace krys::web::css::specified
   KRYS_DEFINE_TYPE_WRAPPER_GET(FourComponentPositionVertical, Offset)
 
   using TwoComponentPositionHorizontalVertical =
-    SpaceSeparatedTuple<TwoComponentPositionHorizontal, TwoComponentPositionVertical>;
+    SpaceSeparated<std::tuple<TwoComponentPositionHorizontal, TwoComponentPositionVertical>>;
 
   using ThreeComponentPositionHorizontalVerticalLengthFirst =
-    SpaceSeparatedTuple<FourComponentPositionHorizontal, ThreeComponentPositionVertical>;
+    SpaceSeparated<std::tuple<FourComponentPositionHorizontal, ThreeComponentPositionVertical>>;
   using ThreeComponentPositionHorizontalVerticalLengthSecond =
-    SpaceSeparatedTuple<ThreeComponentPositionHorizontal, FourComponentPositionVertical>;
+    SpaceSeparated<std::tuple<ThreeComponentPositionHorizontal, FourComponentPositionVertical>>;
 
   using FourComponentPositionHorizontalVertical =
-    SpaceSeparatedTuple<FourComponentPositionHorizontal, FourComponentPositionVertical>;
+    SpaceSeparated<std::tuple<FourComponentPositionHorizontal, FourComponentPositionVertical>>;
 
   /// @brief A `<position>`, e.g. `left 10px top`, in the two-, three- or four-component form it was written
   /// in.
@@ -200,9 +201,9 @@ namespace krys::web::css
   // Instantiated in Position.cpp, with the serialisation and visitation of the types they hold.
   extern template struct SpecifiedType<specified::Position>;
   extern template struct SpecifiedType<specified::PositionX>;
-  extern template struct SpecifiedType<CommaSeparatedList<specified::PositionX>>;
+  extern template struct SpecifiedType<CommaSeparated<SmallList<specified::PositionX, 0>>>;
   extern template struct SpecifiedType<specified::PositionY>;
-  extern template struct SpecifiedType<CommaSeparatedList<specified::PositionY>>;
+  extern template struct SpecifiedType<CommaSeparated<SmallList<specified::PositionY, 0>>>;
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::TwoComponentPositionHorizontal, 1)

@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedTuple.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
@@ -60,7 +60,7 @@ namespace krys::web::css::computed
     {
       case BaselineAlignmentPreferenceKind::First: return visitor(primaryKeyword);
       case BaselineAlignmentPreferenceKind::Last:
-        return visitor(SpaceSeparatedTuple {keywords::Last {}, primaryKeyword});
+        return visitor(CreateSpaceSeparated(keywords::Last {}, primaryKeyword));
     }
     krys_unreachable();
   }

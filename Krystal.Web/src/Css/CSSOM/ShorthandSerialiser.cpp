@@ -45,6 +45,7 @@
 #include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/ScrollAnimationsParsing.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRange.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Internals/SideValues.hpp"
 #include "Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
@@ -573,7 +574,7 @@ namespace krys::web::css
 
       KRYS_NODISCARD ValueId ValueIdIncludingCustomIdent(size_t index) const noexcept
       {
-        using Names = CommaSeparatedList<css::specified::SingleAnimationName>;
+        using Names = CommaSeparated<SmallList<css::specified::SingleAnimationName, 0>>;
         if (const auto *names = _values[index] ? _values[index]->TryGet<Names>() : nullptr)
         {
           if (const auto *identifier = std::get_if<CustomIdentifier>(&(*names)[0].Value))
@@ -988,8 +989,8 @@ namespace krys::web::css
       auto &bottomRight = corner(2uz);
       auto &bottomLeft = corner(3uz);
       specified::BorderRadius radii {
-        .Horizontal = {topLeft.Width(), topRight.Width(), bottomRight.Width(), bottomLeft.Width()},
-        .Vertical = {topLeft.Height(), topRight.Height(), bottomRight.Height(), bottomLeft.Height()},
+        .Horizontal = {topLeft->Width(), topRight->Width(), bottomRight->Width(), bottomLeft->Width()},
+        .Vertical = {topLeft->Height(), topRight->Height(), bottomRight->Height(), bottomLeft->Height()},
       };
       StringBuilder result;
       css::Serialise(result, radii);
@@ -1660,7 +1661,7 @@ namespace krys::web::css
 
     Maybe<CSSOMString> ShorthandSerialiser::SerialiseAnimationRange() const noexcept
     {
-      using Ranges = CommaSeparatedList<css::specified::SingleAnimationRange>;
+      using Ranges = CommaSeparated<SmallList<css::specified::SingleAnimationRange, 0>>;
       const auto &starts = GetLonghand(0).Get<Ranges>();
       const auto &ends = GetLonghand(1).Get<Ranges>();
       // Lists of different lengths can't be represented by the shorthand.

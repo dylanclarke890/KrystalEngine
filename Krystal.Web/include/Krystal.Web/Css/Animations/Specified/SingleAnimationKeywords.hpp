@@ -1,7 +1,8 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 
@@ -41,8 +42,8 @@ namespace krys::web::css
   constexpr inline bool IsListItem<specified::SingleAnimationPlayState> = true;
 
   // Instantiated in SingleAnimationKeywords.cpp.
-  extern template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationComposition>>;
-  extern template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationDirection>>;
-  extern template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationFillMode>>;
-  extern template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationPlayState>>;
+  extern template struct SpecifiedType<CommaSeparated<SmallList<specified::SingleAnimationComposition, 0>>>;
+  extern template struct SpecifiedType<CommaSeparated<SmallList<specified::SingleAnimationDirection, 0>>>;
+  extern template struct SpecifiedType<CommaSeparated<SmallList<specified::SingleAnimationFillMode, 0>>>;
+  extern template struct SpecifiedType<CommaSeparated<SmallList<specified::SingleAnimationPlayState, 0>>>;
 }

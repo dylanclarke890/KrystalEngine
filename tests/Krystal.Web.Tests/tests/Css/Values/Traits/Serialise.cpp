@@ -1,12 +1,14 @@
 ﻿#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Core/Containers/Array.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Color/Specified/ChannelKeyword.hpp"
-#include "Krystal.Web/Css/Values/Generic/CommaSeparatedTuple.hpp"
-#include "Krystal.Web/Css/Values/Generic/MinimallySerialisingSpaceSeparatedPair.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedRectEdges.hpp"
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedTuple.hpp"
+#include "Krystal.Web/Css/Values/Generic/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
+#include <tuple>
 
 namespace krys::web::css::tests
 {
@@ -38,20 +40,22 @@ namespace krys::web::css::tests
   TEST_CASE("Serialise: aggregates", "[CSS][Types]")
   {
     CHECK(SerialiseForTest(
-            SpaceSeparatedTuple<keywords::Auto, CustomIdentifier> {keywords::Auto {}, Ident(u8"a")})
+            SpaceSeparated<std::tuple<keywords::Auto, CustomIdentifier>> {keywords::Auto {}, Ident(u8"a")})
           == u8"auto a");
-    CHECK(
-      SerialiseForTest(CommaSeparatedTuple<CustomIdentifier, CustomIdentifier> {Ident(u8"a"), Ident(u8"b")})
-      == u8"a, b");
-    CHECK(SerialiseForTest(SpaceSeparatedList<CustomIdentifier> {Ident(u8"a"), Ident(u8"b"), Ident(u8"c")})
+    CHECK(SerialiseForTest(
+            CommaSeparated<std::tuple<CustomIdentifier, CustomIdentifier>> {Ident(u8"a"), Ident(u8"b")})
+          == u8"a, b");
+    CHECK(SerialiseForTest(
+            SpaceSeparated<SmallList<CustomIdentifier, 0>> {Ident(u8"a"), Ident(u8"b"), Ident(u8"c")})
           == u8"a b c");
-    CHECK(SerialiseForTest(CommaSeparatedList<CustomIdentifier> {Ident(u8"a"), Ident(u8"b")}) == u8"a, b");
-    CHECK(SerialiseForTest(SpaceSeparatedList<CustomIdentifier> {}).empty());
+    CHECK(SerialiseForTest(CommaSeparated<SmallList<CustomIdentifier, 0>> {Ident(u8"a"), Ident(u8"b")})
+          == u8"a, b");
+    CHECK(SerialiseForTest(SpaceSeparated<SmallList<CustomIdentifier, 0>> {}).empty());
 
     // Optional-like: empty serialises to nothing, and empty tuple elements are skipped.
     CHECK(SerialiseForTest(Maybe<CustomIdentifier> {}).empty());
     CHECK(SerialiseForTest(Maybe<CustomIdentifier> {Ident(u8"a")}) == u8"a");
-    CHECK(SerialiseForTest(SpaceSeparatedTuple<Maybe<CustomIdentifier>, CustomIdentifier> {
+    CHECK(SerialiseForTest(SpaceSeparated<std::tuple<Maybe<CustomIdentifier>, CustomIdentifier>> {
             Maybe<CustomIdentifier> {}, Ident(u8"b")})
           == u8"b");
 
@@ -63,18 +67,18 @@ namespace krys::web::css::tests
     // Function notation.
     CHECK(SerialiseForTest(FunctionNotation<ValueId::Calc, CustomIdentifier> {Ident(u8"x")}) == u8"calc(x)");
     CHECK(SerialiseForTest(
-            FunctionNotation<ValueId::Calc, SpaceSeparatedTuple<CustomIdentifier, CustomIdentifier>> {
+            FunctionNotation<ValueId::Calc, SpaceSeparated<std::tuple<CustomIdentifier, CustomIdentifier>>> {
               {Ident(u8"x"), Ident(u8"y")}})
           == u8"calc(x y)");
   }
 
   TEST_CASE("Serialise: coalescing tuples", "[CSS][Types]")
   {
-    using Pair = MinimallySerialisingSpaceSeparatedPair<CustomIdentifier>;
+    using Pair = SpaceSeparated<Coalescing<Array<CustomIdentifier, 2>>>;
     CHECK(SerialiseForTest(Pair {Ident(u8"a"), Ident(u8"a")}) == u8"a");
     CHECK(SerialiseForTest(Pair {Ident(u8"a"), Ident(u8"b")}) == u8"a b");
 
-    using Edges = MinimallySerialisingSpaceSeparatedRectEdges<CustomIdentifier>;
+    using Edges = SpaceSeparated<Coalescing<RectEdges<CustomIdentifier>>>;
     CHECK(SerialiseForTest(Edges {Ident(u8"a")}) == u8"a");
     CHECK(SerialiseForTest(Edges {Ident(u8"a"), Ident(u8"b"), Ident(u8"a"), Ident(u8"b")}) == u8"a b");
     CHECK(SerialiseForTest(Edges {Ident(u8"a"), Ident(u8"b"), Ident(u8"c"), Ident(u8"b")}) == u8"a b c");

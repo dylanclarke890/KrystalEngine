@@ -1,17 +1,20 @@
 ﻿#include "Krystal.Web/Css/AnchorPosition/Computed/NameScope.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Core/Containers/ListHashSet.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 
 namespace krys::web::style::tests
 {
   namespace
   {
-    css::CommaSeparatedListHashSet<css::CustomIdentifier> Names(std::initializer_list<const char8_t *> names)
+    css::CommaSeparated<ListHashSet<css::CustomIdentifier>>
+      Names(std::initializer_list<const char8_t *> names)
     {
-      css::CommaSeparatedListHashSet<css::CustomIdentifier> result;
+      css::CommaSeparated<ListHashSet<css::CustomIdentifier>> result;
       for (const auto *name : names)
       {
-        result.Value.insert({CSSOMStringAtom {name}});
+        result->insert({CSSOMStringAtom {name}});
       }
       return result;
     }
@@ -20,7 +23,8 @@ namespace krys::web::style::tests
     int Alternative(const css::computed::NameScope &scope)
     {
       return scope.SwitchOn([](css::keywords::None) { return 0; }, [](css::keywords::All) { return 1; },
-                            [](const css::CommaSeparatedListHashSet<css::CustomIdentifier> &) { return 2; });
+                            [](const css::CommaSeparated<ListHashSet<css::CustomIdentifier>> &)
+                            { return 2; });
     }
   }
 

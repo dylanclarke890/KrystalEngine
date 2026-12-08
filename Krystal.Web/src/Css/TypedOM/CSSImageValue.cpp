@@ -28,12 +28,14 @@
  */
 
 #include "Krystal.Web/Css/TypedOM/CSSImageValue.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Content/Specified/Content.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Images/Specified/ImageOrNone.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/ShapeOutside.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedStorage.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -72,11 +74,11 @@ namespace krys::web
     {
       return css::Property(property, krys::move(image));
     }
-    using Images = css::CommaSeparatedList<css::specified::ImageOrNone>;
+    using Images = css::CommaSeparated<SmallList<css::specified::ImageOrNone, 0>>;
     if (operations == &css::SpecifiedType<Images>::Operations)
     {
       Images images;
-      images.Value.push_back(krys::move(image));
+      images->push_back(krys::move(image));
       return css::Property(property, krys::move(images));
     }
     if (property == css::PropertyId::ShapeOutside)
@@ -86,7 +88,7 @@ namespace krys::web
     if (property == css::PropertyId::Content)
     {
       css::specified::ContentList content;
-      content.Items.Value.push_back(_image);
+      content.Items->push_back(_image);
       return css::Property(property, css::specified::Content {krys::move(content)});
     }
     return null;

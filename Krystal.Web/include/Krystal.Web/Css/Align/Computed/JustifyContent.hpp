@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Align/Computed/OverflowPosition.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Rendering/Style/StyleContentAlignmentData.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
@@ -276,9 +277,9 @@ namespace krys::web::css::computed
       {
         case OverflowPositionKind::None: return visitor(primaryKeyword);
         case OverflowPositionKind::Unsafe:
-          return visitor(SpaceSeparatedTuple {keywords::Unsafe {}, primaryKeyword});
+          return visitor(CreateSpaceSeparated(keywords::Unsafe {}, primaryKeyword));
         case OverflowPositionKind::Safe:
-          return visitor(SpaceSeparatedTuple {keywords::Safe {}, primaryKeyword});
+          return visitor(CreateSpaceSeparated(keywords::Safe {}, primaryKeyword));
       }
       krys_unreachable();
     };

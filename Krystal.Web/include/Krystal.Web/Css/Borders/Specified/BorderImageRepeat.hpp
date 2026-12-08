@@ -1,8 +1,10 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedSize.hpp"
+#include "Krystal.Web/Css/Values/Generic/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
@@ -18,7 +20,7 @@ namespace krys::web::css::specified
   /// @brief Also `mask-border-repeat`'s value: the horizontal rule, then the vertical one.
   struct BorderImageRepeat
   {
-    MinimallySerialisingSpaceSeparatedSize<BorderImageRepeatRule> Values;
+    SpaceSeparated<Coalescing<WidthAndHeight<BorderImageRepeatRule>>> Values;
 
     KRYS_NODISCARD bool operator==(const BorderImageRepeat &) const noexcept = default;
   };

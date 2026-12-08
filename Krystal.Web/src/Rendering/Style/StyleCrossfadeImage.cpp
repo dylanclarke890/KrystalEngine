@@ -92,10 +92,10 @@ namespace krys::web
       return image ? image->ToSpecified(style) : css::specified::Image {css::specified::ImageUrl::Invalid()};
     };
     css::specified::CrossFade crossFade;
-    crossFade.Images.Value.push_back(css::specified::CrossFadeImage {
+    crossFade.Images->push_back(css::specified::CrossFadeImage {
       .Source = source(_from),
       .Weight = css::specified::Percentage<css::ClosedPercentageRange> {(1 - _percentage) * 100}});
-    crossFade.Images.Value.push_back(css::specified::CrossFadeImage {
+    crossFade.Images->push_back(css::specified::CrossFadeImage {
       .Source = source(_to),
       .Weight = css::specified::Percentage<css::ClosedPercentageRange> {_percentage * 100}});
     return css::specified::Image {css::Indirect<css::specified::CrossFadeFunction> {

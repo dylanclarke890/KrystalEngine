@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 
@@ -88,4 +89,12 @@ namespace krys::web::css::specified
                                      ResourceLoaderOptions &loaderOptions) noexcept;
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::UrlModifiers, 3uz)
+namespace krys::web::css
+{
+  template <>
+  struct traits::Serialise<specified::UrlModifiers> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+}
+
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::UrlModifiers, 3uz)

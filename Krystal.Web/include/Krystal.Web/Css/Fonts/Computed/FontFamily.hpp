@@ -29,6 +29,7 @@
 #include "Krystal.Web/Css/Fonts/Computed/FontFamilyName.hpp"
 #include "Krystal.Web/Css/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontFamilies.hpp"
+#include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 #include <iterator>
 
@@ -210,11 +211,16 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
+  struct traits::Serialise<computed::FontFamilies> : SerialiseSeparated<ValueSeparator::Comma>
+  {
+  };
+
+  template <>
   struct traits::ToComputed<computed::FontFamilies>
   {
     KRYS_NODISCARD computed::FontFamilies operator()(const specified::FontFamilies &) noexcept;
   };
 }
 
-KRYS_DEFINE_COMMA_SEPARATED_RANGE_LIKE_CONFORMANCE(krys::web::css::computed::FontFamilies)
+KRYS_DEFINE_RANGE_LIKE_CONFORMANCE(krys::web::css::computed::FontFamilies)
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SingleFontFamily)

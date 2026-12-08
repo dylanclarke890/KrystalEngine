@@ -24,9 +24,11 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Maths/Geometry/GeometryForward.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/TransformFunction.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedFixedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -43,7 +45,7 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-transforms-1/#typedef-transform-list
   struct TransformList
   {
-    using Container = css::SpaceSeparatedFixedList<TransformFunction>;
+    using Container = css::SpaceSeparated<FixedList<TransformFunction>>;
     using const_iterator = typename Container::const_iterator;
     using const_reverse_iterator = typename Container::const_reverse_iterator;
     using value_type = typename Container::value_type;
@@ -131,6 +133,11 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
+  struct traits::Serialise<computed::TransformList> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+
+  template <>
   struct traits::Blend<computed::TransformList>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::TransformList &, const computed::TransformList &,
@@ -148,4 +155,4 @@ namespace krys::web::css
   };
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_RANGE_LIKE_CONFORMANCE(krys::web::css::computed::TransformList)
+KRYS_DEFINE_RANGE_LIKE_CONFORMANCE(krys::web::css::computed::TransformList)

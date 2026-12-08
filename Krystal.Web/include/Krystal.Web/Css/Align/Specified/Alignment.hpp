@@ -2,6 +2,7 @@
 
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
@@ -256,6 +257,38 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
+  template <>
+  struct traits::Serialise<specified::BaselinePosition> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+
+  template <>
+  struct traits::Serialise<specified::ContentPositionWithOverflow> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+
+  template <>
+  struct traits::Serialise<specified::ContentPositionOrLeftRightWithOverflow>
+      : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+
+  template <>
+  struct traits::Serialise<specified::SelfPositionWithOverflow> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+
+  template <>
+  struct traits::Serialise<specified::SelfPositionOrLeftRightWithOverflow>
+      : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+
+  template <>
+  struct traits::Serialise<specified::LegacyAlignment> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+
   // Instantiated in Alignment.cpp, with the serialisation and visitation of the types they hold.
   extern template struct SpecifiedType<specified::AlignContent>;
   extern template struct SpecifiedType<specified::JustifyContent>;
@@ -265,14 +298,12 @@ namespace krys::web::css
   extern template struct SpecifiedType<specified::JustifyItems>;
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::BaselinePosition, 2)
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ContentPositionWithOverflow, 2)
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(
-  krys::web::css::specified::ContentPositionOrLeftRightWithOverflow, 2)
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::SelfPositionWithOverflow, 2)
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(
-  krys::web::css::specified::SelfPositionOrLeftRightWithOverflow, 2)
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::LegacyAlignment, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::BaselinePosition, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ContentPositionWithOverflow, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ContentPositionOrLeftRightWithOverflow, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::SelfPositionWithOverflow, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::SelfPositionOrLeftRightWithOverflow, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::LegacyAlignment, 2)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::AlignContent);
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::JustifyContent);
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::AlignSelf);

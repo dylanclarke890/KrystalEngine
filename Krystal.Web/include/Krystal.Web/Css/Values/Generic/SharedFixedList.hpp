@@ -30,7 +30,6 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Web/Css/Values/Generic/RangeLike.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueSeparator.hpp"
 #include <cstddef>
 #include <initializer_list>
 #include <ranges>
@@ -38,9 +37,9 @@
 
 namespace krys::web::css
 {
-  /// @brief Any number of values of a single type, with @p separator between them. Copies share the values.
-  template <ValueSeparator separator, typename T>
-  struct SeparatedRefCountedFixedList
+  /// @brief A `FixedList` whose copies share its items.
+  template <typename T>
+  struct SharedFixedList
   {
     using Container = krys::RefCountedFixedList<T>;
     using const_iterator = typename Container::const_iterator;
@@ -49,21 +48,21 @@ namespace krys::web::css
 
     Ref<Container> Value;
 
-    SeparatedRefCountedFixedList(T &&value) noexcept : Value {Container::Create(krys::move(value))}
+    SharedFixedList(T &&value) noexcept : Value {Container::Create(krys::move(value))}
     {
     }
 
-    SeparatedRefCountedFixedList(std::initializer_list<T> initializerList) noexcept
+    SharedFixedList(std::initializer_list<T> initializerList) noexcept
         : Value {Container::Create(initializerList)}
     {
     }
 
-    SeparatedRefCountedFixedList(Ref<Container> &&value) noexcept : Value {krys::move(value)}
+    SharedFixedList(Ref<Container> &&value) noexcept : Value {krys::move(value)}
     {
     }
 
     template <std::ranges::forward_range TRange>
-    SeparatedRefCountedFixedList(std::from_range_t, TRange &&range) noexcept
+    SharedFixedList(std::from_range_t, TRange &&range) noexcept
         : Value {Container::Create(std::from_range, std::forward<TRange>(range))}
     {
     }
@@ -113,22 +112,12 @@ namespace krys::web::css
       return Value->back();
     }
 
-    KRYS_NODISCARD bool operator==(const SeparatedRefCountedFixedList &other) const noexcept
+    KRYS_NODISCARD bool operator==(const SharedFixedList &other) const noexcept
     {
       return ArePointingToEqualData(Value, other.Value);
     }
   };
 
-  template <ValueSeparator separator, typename T>
-  constexpr inline bool TreatAsRangeLike<SeparatedRefCountedFixedList<separator, T>> = true;
-
-  template <ValueSeparator separator, typename T>
-  constexpr inline Maybe<ValueSeparator> SerialisationSeparator<SeparatedRefCountedFixedList<separator, T>> =
-    separator;
-
   template <typename T>
-  using SpaceSeparatedRefCountedFixedList = SeparatedRefCountedFixedList<ValueSeparator::Space, T>;
-
-  template <typename T>
-  using CommaSeparatedRefCountedFixedList = SeparatedRefCountedFixedList<ValueSeparator::Comma, T>;
+  constexpr inline bool TreatAsRangeLike<SharedFixedList<T>> = true;
 }

@@ -73,7 +73,7 @@ namespace krys::web::style::tests
     REQUIRE(rule.IsRuleAndTactics());
     CHECK(rule.RuleAndTacticsFallback.Rule);
     REQUIRE(rule.RuleAndTacticsFallback.Tactics);
-    CHECK(rule.RuleAndTacticsFallback.Tactics->Value[0]
+    CHECK(rule.RuleAndTacticsFallback.Tactics->front()
           == css::computed::PositionTryFallbackTactic::FlipBlock);
 
     CHECK_FALSE(fallbacks[1].RuleAndTacticsFallback.Rule);

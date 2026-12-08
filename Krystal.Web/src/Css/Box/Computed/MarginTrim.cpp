@@ -40,11 +40,11 @@ namespace krys::web::css
         computed::MarginTrim::Set result;
         if (axes.Block)
         {
-          result.Value.Add({MarginTrimSide::BlockStart, MarginTrimSide::BlockEnd});
+          result->Add({MarginTrimSide::BlockStart, MarginTrimSide::BlockEnd});
         }
         if (axes.Inline)
         {
-          result.Value.Add({MarginTrimSide::InlineStart, MarginTrimSide::InlineEnd});
+          result->Add({MarginTrimSide::InlineStart, MarginTrimSide::InlineEnd});
         }
         return result;
       },
@@ -53,19 +53,19 @@ namespace krys::web::css
         computed::MarginTrim::Set result;
         if (sides.BlockStart)
         {
-          result.Value.Add(MarginTrimSide::BlockStart);
+          result->Add(MarginTrimSide::BlockStart);
         }
         if (sides.InlineStart)
         {
-          result.Value.Add(MarginTrimSide::InlineStart);
+          result->Add(MarginTrimSide::InlineStart);
         }
         if (sides.BlockEnd)
         {
-          result.Value.Add(MarginTrimSide::BlockEnd);
+          result->Add(MarginTrimSide::BlockEnd);
         }
         if (sides.InlineEnd)
         {
-          result.Value.Add(MarginTrimSide::InlineEnd);
+          result->Add(MarginTrimSide::InlineEnd);
         }
         return result;
       });

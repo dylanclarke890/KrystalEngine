@@ -23,7 +23,9 @@
  */
 
 #include "Krystal.Web/Css/Shapes/Computed/ShapeFunction.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Values/Computed/PointAndSizeEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
@@ -335,7 +337,7 @@ namespace krys::web::style
   {
   public:
     explicit ShapeConversionPathConsumer(
-      css::CommaSeparatedList<css::computed::ShapeCommand>::Container &commands) noexcept
+      css::CommaSeparated<SmallList<css::computed::ShapeCommand, 0>>::Container &commands) noexcept
         : _commands(commands)
     {
     }
@@ -548,7 +550,7 @@ namespace krys::web::style
       _commands.push_back(css::computed::CloseCommand {});
     }
 
-    css::CommaSeparatedList<css::computed::ShapeCommand>::Container &_commands;
+    css::CommaSeparated<SmallList<css::computed::ShapeCommand, 0>>::Container &_commands;
     Maybe<css::computed::Position> _initialMove;
   };
 
@@ -621,7 +623,7 @@ namespace krys::web::style
     // FIXME: Not clear how to convert a initial Move command to the Shape's "from" parameter.
     // https://github.com/w3c/csswg-drafts/issues/10740
 
-    css::CommaSeparatedList<css::computed::ShapeCommand>::Container shapeCommands;
+    css::CommaSeparated<SmallList<css::computed::ShapeCommand, 0>>::Container shapeCommands;
     ShapeConversionPathConsumer converter(shapeCommands);
     SVGPathByteStreamSource source(path.Data.ByteStream);
 

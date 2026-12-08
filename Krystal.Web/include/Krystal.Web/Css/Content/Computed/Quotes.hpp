@@ -22,7 +22,8 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Generic/SeparatedRefCountedFixedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Generic/SharedFixedList.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -36,7 +37,7 @@ namespace krys::web::css::computed
   // https://www.w3.org/TR/css-content-3/#propdef-quotes
   struct Quotes
   {
-    using Data = css::SpaceSeparatedRefCountedFixedList<CSSOMString>;
+    using Data = css::SpaceSeparated<css::SharedFixedList<CSSOMString>>;
 
     Quotes(css::keywords::Auto keyword) noexcept : _value {keyword}
     {

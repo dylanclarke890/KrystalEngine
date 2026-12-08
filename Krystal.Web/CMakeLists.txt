@@ -1172,33 +1172,26 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Computed/Ratio.hpp
   include/Krystal.Web/Css/Values/Computed/UnevaluatedCalc.hpp
   include/Krystal.Web/Css/Values/Computed/Url.hpp
-  include/Krystal.Web/Css/Values/Generic/CommaSeparatedListHashSet.hpp
-  include/Krystal.Web/Css/Values/Generic/CommaSeparatedTuple.hpp
+  include/Krystal.Web/Css/Values/Generic/Coalescing.hpp
   include/Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp
   include/Krystal.Web/Css/Values/Generic/EnumSetOrKeyword.hpp
   include/Krystal.Web/Css/Values/Generic/FunctionNotation.hpp
   include/Krystal.Web/Css/Values/Generic/ListOrDefault.hpp
   include/Krystal.Web/Css/Values/Generic/ListOrNone.hpp
-  include/Krystal.Web/Css/Values/Generic/MinimallySerialisingSpaceSeparatedPair.hpp
   include/Krystal.Web/Css/Values/Generic/OptionalLike.hpp
   include/Krystal.Web/Css/Values/Generic/PropertyIdentifier.hpp
   include/Krystal.Web/Css/Values/Generic/Range.hpp
   include/Krystal.Web/Css/Values/Generic/RangeLike.hpp
-  include/Krystal.Web/Css/Values/Generic/SeparatedArray.hpp
-  include/Krystal.Web/Css/Values/Generic/SeparatedContainer.hpp
-  include/Krystal.Web/Css/Values/Generic/SeparatedFixedList.hpp
-  include/Krystal.Web/Css/Values/Generic/SeparatedList.hpp
-  include/Krystal.Web/Css/Values/Generic/SeparatedRectEdges.hpp
-  include/Krystal.Web/Css/Values/Generic/SeparatedRefCountedFixedList.hpp
-  include/Krystal.Web/Css/Values/Generic/SpaceSeparatedEnumSet.hpp
-  include/Krystal.Web/Css/Values/Generic/SpaceSeparatedPoint.hpp
-  include/Krystal.Web/Css/Values/Generic/SpaceSeparatedSize.hpp
-  include/Krystal.Web/Css/Values/Generic/SpaceSeparatedTuple.hpp
+  include/Krystal.Web/Css/Values/Generic/Separated.hpp
+  include/Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp
+  include/Krystal.Web/Css/Values/Generic/SharedFixedList.hpp
   include/Krystal.Web/Css/Values/Generic/String.hpp
   include/Krystal.Web/Css/Values/Generic/TupleLike.hpp
   include/Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp
   include/Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp
   include/Krystal.Web/Css/Values/Generic/VariantLike.hpp
+  include/Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp
+  include/Krystal.Web/Css/Values/Generic/XAndY.hpp
   include/Krystal.Web/Css/Values/Internals/ComputedStyleDependencies.hpp
   include/Krystal.Web/Css/Values/Internals/Indirect.hpp
   include/Krystal.Web/Css/Values/Internals/NoConversionDataRequiredTag.hpp
@@ -1208,6 +1201,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp
   include/Krystal.Web/Css/Values/Internals/ValueNumber.hpp
   include/Krystal.Web/Css/Values/Internals/ValueSeparator.hpp
+  include/Krystal.Web/Css/Values/Internals/WrappedValue.hpp
   include/Krystal.Web/Css/Values/Interpolation/Interpolation.hpp
   include/Krystal.Web/Css/Values/Interpolation/InterpolationClient.hpp
   include/Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp
@@ -1224,7 +1218,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Parsing/List.hpp
   include/Krystal.Web/Css/Values/Parsing/NumberParsing.hpp
   include/Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp
-  include/Krystal.Web/Css/Values/Parsing/Pairs.hpp
   include/Krystal.Web/Css/Values/Parsing/Position.hpp
   include/Krystal.Web/Css/Values/Parsing/Primitives.hpp
   include/Krystal.Web/Css/Values/Parsing/Properties/PropertyParser.hpp
@@ -1899,6 +1892,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/Computed/Url.cpp
   src/Css/Values/Generic/CustomIdentifier.cpp
   src/Css/Values/Generic/PropertyIdentifier.cpp
+  src/Css/Values/Generic/Separated.cpp
   src/Css/Values/Generic/String.cpp
   src/Css/Values/Internals/ComputedStyleDependencies.cpp
   src/Css/Values/Internals/SideValues.cpp

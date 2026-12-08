@@ -28,6 +28,7 @@
 
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
+#include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 
 namespace krys::web::css::specified
@@ -96,6 +97,11 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
+  struct traits::Serialise<computed::ScrollbarColorParts> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+
+  template <>
   struct traits::ToComputed<computed::ScrollbarColor>
   {
     KRYS_NODISCARD computed::ScrollbarColor operator()(const specified::ScrollbarColor &,
@@ -116,5 +122,5 @@ namespace krys::web::css
   };
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::ScrollbarColorParts, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::ScrollbarColorParts, 2)
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ScrollbarColor)

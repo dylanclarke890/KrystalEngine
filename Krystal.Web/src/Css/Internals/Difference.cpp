@@ -38,8 +38,8 @@ namespace krys::web::style
   {
     // If any unit types are different, then we can't guarantee
     // that this was just a movement.
-    if (!a.Left().HasSameType(b.Left()) || !a.Right().HasSameType(b.Right()) || !a.Top().HasSameType(b.Top())
-        || !a.Bottom().HasSameType(b.Bottom()))
+    if (!a->Left().HasSameType(b->Left()) || !a->Right().HasSameType(b->Right())
+        || !a->Top().HasSameType(b->Top()) || !a->Bottom().HasSameType(b->Bottom()))
     {
       return false;
     }
@@ -47,17 +47,17 @@ namespace krys::web::style
     // Only one unit can be non-auto in the horizontal direction and
     // in the vertical direction.  Otherwise the adjustment of values
     // is changing the size of the box.
-    if (!a.Left().IsAuto() && !a.Right().IsAuto())
+    if (!a->Left().IsAuto() && !a->Right().IsAuto())
     {
       return false;
     }
-    if (!a.Top().IsAuto() && !a.Bottom().IsAuto())
+    if (!a->Top().IsAuto() && !a->Bottom().IsAuto())
     {
       return false;
     }
     // If our width is auto and left or right is specified then this
     // is not just a movement - we need to resize to our container.
-    if ((!a.Left().IsAuto() || !a.Right().IsAuto()) && width.IsIntrinsicOrAuto())
+    if ((!a->Left().IsAuto() || !a->Right().IsAuto()) && width.IsIntrinsicOrAuto())
     {
       return false;
     }

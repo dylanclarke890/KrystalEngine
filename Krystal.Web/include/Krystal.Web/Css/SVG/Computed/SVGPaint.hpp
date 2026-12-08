@@ -26,6 +26,7 @@
 
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
+#include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
 
 namespace krys::web::css::specified
 {
@@ -238,6 +239,16 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
+  struct traits::Serialise<computed::SVGPaint::UrlNone> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+
+  template <>
+  struct traits::Serialise<computed::SVGPaint::UrlColor> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+
+  template <>
   struct traits::ToComputed<computed::SVGPaint>
   {
     KRYS_NODISCARD computed::SVGPaint operator()(const specified::SVGPaint &, style::BuilderState &) noexcept;
@@ -256,6 +267,6 @@ namespace krys::web::css
   };
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::SVGPaint::UrlNone, 2)
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::SVGPaint::UrlColor, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::SVGPaint::UrlNone, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::SVGPaint::UrlColor, 2)
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SVGPaint)

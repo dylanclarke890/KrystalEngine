@@ -29,13 +29,13 @@
 #include "Krystal.Core/Utils/Apply.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Values/Generic/OptionalLike.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueSeparator.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
 #include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 #include "Krystal.Web/Css/Values/Traits/MayDependOnBaseUrlIn.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/TraverseSubresourcesIn.hpp"
+#include <array>
 #include <tuple>
 #include <type_traits>
 #include <utility>
@@ -43,6 +43,9 @@
 namespace krys::web
 {
   class CachedResource;
+
+  template <typename T>
+  class RectEdges;
 }
 
 namespace krys::web::css
@@ -58,6 +61,12 @@ namespace krys::web::css
 
   template <typename... Ts>
   constexpr inline bool TreatAsTupleLike<std::tuple<Ts...>> = true;
+
+  template <typename T, size_t N>
+  constexpr inline bool TreatAsTupleLike<std::array<T, N>> = true;
+
+  template <typename T>
+  constexpr inline bool TreatAsTupleLike<RectEdges<T>> = true;
 
   template <typename TTuple, typename... TContext>
   void SerialiseOnTupleLike(StringBuilder &builder, const TTuple &value,
@@ -127,22 +136,18 @@ namespace krys::web::css
     }
   }
 
+  /// @brief A value with one part is serialised as that part. The others' traits derive from
+  /// `SerialiseSeparated`, or are their own.
   template <TupleLike T>
   struct traits::Serialise<T>
   {
     template <typename... TContext>
     void operator()(StringBuilder &builder, const T &value, TContext &&...context) noexcept
     {
-      if constexpr (SerialisationCoalescing<T>)
-      {
-        SerialiseOnTupleLikeCoalescing(builder, value, SerialisationSeparatorString<T>,
-                                       std::forward<TContext>(context)...);
-      }
-      else
-      {
-        SerialiseOnTupleLike(builder, value, SerialisationSeparatorString<T>,
-                             std::forward<TContext>(context)...);
-      }
+      static_assert(std::tuple_size_v<T> == 1uz,
+                    "A value with several parts needs a trait that says what's between them");
+      using std::get;
+      css::Serialise(builder, get<0>(value), std::forward<TContext>(context)...);
     }
   };
 
@@ -307,29 +312,6 @@ namespace krys::web::css
                                                                                                              \
   template <>                                                                                                \
   constexpr inline bool ::krys::web::css::TreatAsTupleLike<T> = true;
-
-/// @brief Defines tuple-like conformance and that the type should be serialized as space separated.
-#define KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(T, numberOfArguments)                             \
-  KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(T, numberOfArguments)                                                   \
-  KRYS_DEFINE_SERIALISATION_SEPARATOR_FOR_TYPE(T, krys::web::css::ValueSeparator::Space)
-
-/// @brief Defines tuple-like conformance and that the type should be serialized as coalescing and space
-/// separated.
-#define KRYS_DEFINE_COALESCING_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(T, numberOfArguments)                  \
-  static_assert(numberOfArguments == 2 || numberOfArguments == 4);                                           \
-  KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(T, numberOfArguments)                                   \
-  template <>                                                                                                \
-  constexpr inline bool krys::web::css::SerialisationCoalescing<T> = true;
-
-/// @brief Defines tuple-like conformance and that the type should be serialized as comma separated.
-#define KRYS_DEFINE_COMMA_SEPARATED_TUPLE_LIKE_CONFORMANCE(T, numberOfArguments)                             \
-  KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(T, numberOfArguments)                                                   \
-  KRYS_DEFINE_SERIALISATION_SEPARATOR_FOR_TYPE(T, krys::web::css::ValueSeparator::Comma)
-
-/// @brief Defines tuple-like conformance and that the type should be serialized as slash separated.
-#define KRYS_DEFINE_SLASH_SEPARATED_TUPLE_LIKE_CONFORMANCE(T, numberOfArguments)                             \
-  KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(T, numberOfArguments)                                                   \
-  KRYS_DEFINE_SERIALISATION_SEPARATOR_FOR_TYPE(T, krys::web::css::ValueSeparator::Slash)
 
 /// @brief Defines tuple-like conformance for a wrapper type.
 #define KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(T) KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(T, 1)

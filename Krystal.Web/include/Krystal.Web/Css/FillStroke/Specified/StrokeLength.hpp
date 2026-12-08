@@ -1,9 +1,10 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Generic/Range.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
@@ -25,7 +26,7 @@ namespace krys::web::css::specified
 
   // <'stroke-dasharray'> = none | [ [ <length-percentage [0,∞]> | <number [0,∞]> ]+ ]#
   // https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-dasharray
-  using StrokeDasharray = Variant<keywords::None, CommaSeparatedList<StrokeLength<NonNegative>>>;
+  using StrokeDasharray = Variant<keywords::None, CommaSeparated<SmallList<StrokeLength<NonNegative>, 0>>>;
 }
 
 namespace krys::web::css

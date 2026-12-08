@@ -22,15 +22,20 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#pragma once
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Core/Assert.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 
-#include "Krystal.Core/Containers/ListHashSet.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedContainer.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueSeparator.hpp"
-
-namespace krys::web::css
+namespace krys::web::css::detail
 {
-  /// @brief Values without repeats, in the order they're added.
-  template <typename T>
-  using CommaSeparatedListHashSet = SeparatedContainer<ValueSeparator::Comma, ListHashSet<T>>;
+  bool ConsumeSeparator(TokenRange &tokens, ValueSeparator separator) noexcept
+  {
+    switch (separator)
+    {
+      case ValueSeparator::Space: return true;
+      case ValueSeparator::Comma: return parse_property::ConsumeComma(tokens);
+      case ValueSeparator::Slash: return parse_property::ConsumeSlash(tokens);
+    }
+    krys_unreachable();
+  }
 }

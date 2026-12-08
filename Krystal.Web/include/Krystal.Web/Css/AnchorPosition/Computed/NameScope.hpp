@@ -27,10 +27,11 @@
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/ListHashSet.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Scoping/ScopeOrdinal.hpp"
-#include "Krystal.Web/Css/Values/Generic/CommaSeparatedListHashSet.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -67,14 +68,14 @@ namespace krys::web::css::computed
     {
     }
 
-    NameScope(css::CommaSeparatedListHashSet<css::CustomIdentifier> &&names,
+    NameScope(css::CommaSeparated<ListHashSet<css::CustomIdentifier>> &&names,
               style::ScopeOrdinal scopeOrdinal) noexcept
         : Type {NameScope::Type::Ident}, Names {krys::move(names)}, ScopeOrdinal {scopeOrdinal}
     {
     }
 
     NameScope::Type Type {NameScope::Type::None};
-    css::CommaSeparatedListHashSet<css::CustomIdentifier> Names;
+    css::CommaSeparated<ListHashSet<css::CustomIdentifier>> Names;
     style::ScopeOrdinal ScopeOrdinal {style::ScopeOrdinal::Element};
 
     template <typename... F>

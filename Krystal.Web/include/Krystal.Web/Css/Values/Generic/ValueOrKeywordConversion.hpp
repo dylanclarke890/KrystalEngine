@@ -24,9 +24,10 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrDefault.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
@@ -61,7 +62,8 @@ namespace krys::web::css
   struct traits::ToComputed<T>
   {
     template <typename TValue>
-    KRYS_NODISCARD T operator()(const CommaSeparatedList<TValue> &value, style::BuilderState &state) noexcept
+    KRYS_NODISCARD T operator()(const CommaSeparated<SmallList<TValue, 0>> &value,
+                                style::BuilderState &state) noexcept
     {
       if (value.size() == 1uz && krys::HoldsAlternative<keywords::None>(value[0].Value))
       {
@@ -75,7 +77,8 @@ namespace krys::web::css
   struct traits::ToComputed<T>
   {
     template <typename TValue>
-    KRYS_NODISCARD T operator()(const CommaSeparatedList<TValue> &value, style::BuilderState &state) noexcept
+    KRYS_NODISCARD T operator()(const CommaSeparated<SmallList<TValue, 0>> &value,
+                                style::BuilderState &state) noexcept
     {
       return css::ToComputed<typename T::List>(value, state);
     }

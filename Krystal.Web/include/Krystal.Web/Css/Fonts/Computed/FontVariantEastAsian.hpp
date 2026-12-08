@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedTuple.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 
@@ -110,11 +110,8 @@ namespace krys::web::css::computed
         krys_unreachable();
       };
 
-      return visitor(css::SpaceSeparatedTuple {
-        variantValue(_platform.Variant),
-        widthValue(_platform.Width),
-        rubyValue(_platform.Ruby),
-      });
+      return visitor(css::CreateSpaceSeparated(variantValue(_platform.Variant), widthValue(_platform.Width),
+                                               rubyValue(_platform.Ruby)));
     }
 
     KRYS_NODISCARD constexpr bool operator==(const FontVariantEastAsian &) const noexcept = default;

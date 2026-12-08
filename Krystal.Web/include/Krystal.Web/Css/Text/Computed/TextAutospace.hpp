@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedTuple.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 #include "Krystal.Web/Text/TextSpacing.hpp"
 
@@ -118,7 +118,7 @@ namespace krys::web::css::computed
         if (HasIdeographNumeric())
         {
           return visitor(
-            css::SpaceSeparatedTuple {css::keywords::IdeographAlpha {}, css::keywords::IdeographNumeric {}});
+            css::CreateSpaceSeparated(css::keywords::IdeographAlpha {}, css::keywords::IdeographNumeric {}));
         }
         return visitor(css::keywords::IdeographAlpha {});
       }

@@ -26,7 +26,10 @@
 #pragma once
 
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedRectEdges.hpp"
+#include "Krystal.Web/Css/Values/Generic/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
+#include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
 namespace krys::web::css::specified
 {
@@ -93,7 +96,7 @@ namespace krys::web::css::computed
   struct BorderImageSlice
   {
     using Value = BorderImageSliceValue;
-    using Edges = css::MinimallySerialisingSpaceSeparatedRectEdges<Value>;
+    using Edges = css::SpaceSeparated<css::Coalescing<RectEdges<Value>>>;
 
     Edges Values {Value::Percentage {100}};
     Maybe<css::keywords::Fill> Fill;
@@ -155,6 +158,11 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
+  struct traits::Serialise<computed::BorderImageSlice> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+
+  template <>
   struct traits::ToComputed<computed::BorderImageSlice>
   {
     KRYS_NODISCARD computed::BorderImageSlice operator()(const specified::BorderImageSlice &,
@@ -192,5 +200,5 @@ namespace krys::web::css
   };
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::BorderImageSlice, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::BorderImageSlice, 2)
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::BorderImageSliceValue)

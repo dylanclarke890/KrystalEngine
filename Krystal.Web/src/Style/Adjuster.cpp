@@ -224,7 +224,8 @@ namespace krys::web::style
         return usedTouchAction;
       }
 
-      auto sharedTouchActions = *usedTouchActionEnumSet & *touchActionEnumSet;
+      css::computed::TouchActionValueEnumSet sharedTouchActions {**usedTouchActionEnumSet
+                                                                 & **touchActionEnumSet};
       if (sharedTouchActions.empty())
       {
         return css::keywords::None {};

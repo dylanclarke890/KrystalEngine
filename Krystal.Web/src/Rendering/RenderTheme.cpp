@@ -1304,19 +1304,19 @@ namespace krys::web
   {
     auto minimumControlSize = MinimumControlSize(appearance, fontCascade, minSize, zoom);
 
-    auto resultWidth = minimumControlSize.Width();
-    auto resultHeight = minimumControlSize.Height();
+    auto resultWidth = minimumControlSize->Width();
+    auto resultHeight = minimumControlSize->Height();
 
     // Other appearances are composed controls with shadow subtree.
     if (appearance == css::computed::Appearance::Radio || appearance == css::computed::Appearance::Checkbox)
     {
-      if (minSize.Width().IsIntrinsicOrAuto())
+      if (minSize->Width().IsIntrinsicOrAuto())
       {
-        resultWidth = preferredSize.Width().AsMinimumSize();
+        resultWidth = preferredSize->Width().AsMinimumSize();
       }
-      if (minSize.Height().IsIntrinsicOrAuto())
+      if (minSize->Height().IsIntrinsicOrAuto())
       {
-        resultHeight = preferredSize.Height().AsMinimumSize();
+        resultHeight = preferredSize->Height().AsMinimumSize();
       }
     }
 
@@ -1401,54 +1401,54 @@ namespace krys::web
     // Transpose for vertical writing mode:
     if (!style.GetWritingMode().IsHorizontal() && supportsVerticalWritingMode(appearance))
     {
-      borderBox = css::computed::LineWidthBox {borderBox.Left(), borderBox.Top(), borderBox.Right(),
-                                               borderBox.Bottom()};
+      borderBox = css::computed::LineWidthBox {borderBox->Left(), borderBox->Top(), borderBox->Right(),
+                                               borderBox->Bottom()};
     }
 
-    if (style::Evaluate<float>(borderBox.Top(), style::ZoomNeeded {})
+    if (style::Evaluate<float>(borderBox->Top(), style::ZoomNeeded {})
         != style::Evaluate<int32>(style.BorderTopWidth(), style::ZoomNeeded {}))
     {
-      if (!borderBox.Top().IsZero())
+      if (!borderBox->Top().IsZero())
       {
-        style.SetBorderTopWidth(borderBox.Top());
+        style.SetBorderTopWidth(borderBox->Top());
       }
       else
       {
         style.ResetBorderTop();
       }
     }
-    if (style::Evaluate<float>(borderBox.Right(), style::ZoomNeeded {})
+    if (style::Evaluate<float>(borderBox->Right(), style::ZoomNeeded {})
         != style::Evaluate<int32>(style.BorderRightWidth(), style::ZoomNeeded {}))
     {
-      if (!borderBox.Right().IsZero())
+      if (!borderBox->Right().IsZero())
       {
-        style.SetBorderRightWidth(borderBox.Right());
+        style.SetBorderRightWidth(borderBox->Right());
       }
       else
       {
         style.ResetBorderRight();
       }
     }
-    if (style::Evaluate<float>(borderBox.Bottom(), style::ZoomNeeded {})
+    if (style::Evaluate<float>(borderBox->Bottom(), style::ZoomNeeded {})
         != style::Evaluate<int32>(style.BorderBottomWidth(), style::ZoomNeeded {}))
     {
-      style.SetBorderBottomWidth(borderBox.Bottom());
-      if (!borderBox.Bottom().IsZero())
+      style.SetBorderBottomWidth(borderBox->Bottom());
+      if (!borderBox->Bottom().IsZero())
       {
-        style.SetBorderBottomWidth(borderBox.Bottom());
+        style.SetBorderBottomWidth(borderBox->Bottom());
       }
       else
       {
         style.ResetBorderBottom();
       }
     }
-    if (style::Evaluate<float>(borderBox.Left(), style::ZoomNeeded {})
+    if (style::Evaluate<float>(borderBox->Left(), style::ZoomNeeded {})
         != style::Evaluate<int32>(style.BorderLeftWidth(), style::ZoomNeeded {}))
     {
-      style.SetBorderLeftWidth(borderBox.Left());
-      if (!borderBox.Left().IsZero())
+      style.SetBorderLeftWidth(borderBox->Left());
+      if (!borderBox->Left().IsZero())
       {
-        style.SetBorderLeftWidth(borderBox.Left());
+        style.SetBorderLeftWidth(borderBox->Left());
       }
       else
       {
@@ -1476,13 +1476,13 @@ namespace krys::web
     auto zoomForDeterminingControlSize = UsedZoomForComputedStyle(style);
     auto controlSize =
       ControlSize(appearance, fontCascade, {style.Width(), style.Height()}, zoomForDeterminingControlSize);
-    if (controlSize.Width() != style.Width())
+    if (controlSize->Width() != style.Width())
     {
-      style.SetWidth(css::computed::PreferredSize {controlSize.Width()});
+      style.SetWidth(css::computed::PreferredSize {controlSize->Width()});
     }
-    if (controlSize.Height() != style.Height())
+    if (controlSize->Height() != style.Height())
     {
-      style.SetHeight(css::computed::PreferredSize {controlSize.Height()});
+      style.SetHeight(css::computed::PreferredSize {controlSize->Height()});
     }
 
     // Min-Width / Min-Height
@@ -1491,13 +1491,13 @@ namespace krys::web
                          {style.Width(), style.Height()}, zoomForDeterminingControlSize);
 
     auto usedZoomForLength = style.UsedZoomForLength();
-    if (ShouldOverrideMinimumSize(minimumControlSize.Width(), style.MinWidth(), usedZoomForLength))
+    if (ShouldOverrideMinimumSize(minimumControlSize->Width(), style.MinWidth(), usedZoomForLength))
     {
-      style.SetMinWidth(css::computed::MinimumSize(minimumControlSize.Width()));
+      style.SetMinWidth(css::computed::MinimumSize(minimumControlSize->Width()));
     }
-    if (ShouldOverrideMinimumSize(minimumControlSize.Height(), style.MinHeight(), usedZoomForLength))
+    if (ShouldOverrideMinimumSize(minimumControlSize->Height(), style.MinHeight(), usedZoomForLength))
     {
-      style.SetMinHeight(css::computed::MinimumSize(minimumControlSize.Height()));
+      style.SetMinHeight(css::computed::MinimumSize(minimumControlSize->Height()));
     }
 
     // Font

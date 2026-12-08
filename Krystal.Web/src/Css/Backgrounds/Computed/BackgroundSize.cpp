@@ -89,7 +89,7 @@ namespace krys::web::css
       {
         // FIXME: This should probably serialize just the first value if the second is `auto` but this
         // currently causes a WPT test to fail.
-        if (lengthSize.Width().IsAuto() && lengthSize.Height().IsAuto())
+        if (lengthSize->Width().IsAuto() && lengthSize->Height().IsAuto())
         {
           css::Serialise(builder, keywords::Auto {}, style);
         }
@@ -113,8 +113,7 @@ namespace krys::web::css
       return true;
     }
 
-    return css::CanBlend(a.TryLengthSize()->Width(), b.TryLengthSize()->Width())
-           && css::CanBlend(a.TryLengthSize()->Height(), b.TryLengthSize()->Height());
+    return css::CanBlend(*a.TryLengthSize(), *b.TryLengthSize());
   }
 
   computed::BackgroundSize
@@ -129,9 +128,6 @@ namespace krys::web::css
       return context.Progress ? b : a;
     }
 
-    return computed::BackgroundSize::LengthSize {
-      css::Blend(a.TryLengthSize()->Width(), b.TryLengthSize()->Width(), context),
-      css::Blend(a.TryLengthSize()->Height(), b.TryLengthSize()->Height(), context),
-    };
+    return css::Blend(*a.TryLengthSize(), *b.TryLengthSize(), context);
   }
 }

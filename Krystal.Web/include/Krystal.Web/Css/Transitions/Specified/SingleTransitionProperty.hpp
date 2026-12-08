@@ -1,9 +1,10 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Generic/PropertyIdentifier.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
@@ -29,7 +30,7 @@ namespace krys::web::css
   constexpr inline bool IsListItem<specified::SingleTransitionProperty> = true;
 
   // Instantiated in SingleTransitionProperty.cpp.
-  extern template struct SpecifiedType<CommaSeparatedList<specified::SingleTransitionProperty>>;
+  extern template struct SpecifiedType<CommaSeparated<SmallList<specified::SingleTransitionProperty, 0>>>;
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::SingleTransitionProperty);

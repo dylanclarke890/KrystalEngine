@@ -30,6 +30,9 @@
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 #include <algorithm>
+#include <cstddef>
+#include <tuple>
+#include <type_traits>
 
 namespace krys::web
 {
@@ -358,4 +361,26 @@ namespace krys::web
   {
     return blend(a, b, [](const T &a, const T &b, BoxSide) { return std::max(a, b); });
   }
+
+  /// @brief The top, right, bottom or left, in that order.
+  template <size_t I, typename T>
+  KRYS_NODISCARD const T &get(const RectEdges<T> &edges) noexcept
+  {
+    static_assert(I < 4uz);
+    return edges.At(static_cast<BoxSide>(I));
+  }
+}
+
+namespace std
+{
+  template <typename T>
+  struct tuple_size<krys::web::RectEdges<T>> : integral_constant<size_t, 4uz>
+  {
+  };
+
+  template <size_t I, typename T>
+  struct tuple_element<I, krys::web::RectEdges<T>>
+  {
+    using type = T;
+  };
 }

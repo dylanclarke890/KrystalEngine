@@ -33,6 +33,7 @@
 #include "Krystal.Web/Css/TextDecoration/Specified/TextEmphasisStyle.hpp"
 #include "Krystal.Web/Css/TextDecoration/Specified/TextShadowProperty.hpp"
 #include "Krystal.Web/Css/TextDecoration/Specified/TextUnderlinePosition.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
@@ -139,7 +140,7 @@ namespace krys::web::css::parse_property
         return {};
       }
 
-      list.Value.push_back(krys::move(*shadow));
+      list->push_back(krys::move(*shadow));
     } while (ConsumeComma(rangeCopy));
 
     tokens = rangeCopy;
@@ -272,7 +273,7 @@ namespace krys::web::css::parse_property
     }
     if (fill && mark)
     {
-      return SpaceSeparatedTuple {*fill, *mark};
+      return CreateSpaceSeparated(*fill, *mark);
     }
     return fill ? TextEmphasisStyle {*fill} : TextEmphasisStyle {*mark};
   }

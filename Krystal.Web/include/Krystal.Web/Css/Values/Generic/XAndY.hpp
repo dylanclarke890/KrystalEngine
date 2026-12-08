@@ -27,62 +27,66 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueSeparator.hpp"
 #include <cstddef>
 #include <tuple>
 #include <type_traits>
-#include <utility>
 
 namespace krys::web::css
 {
-  /// @brief Values of different types, with commas between them.
-  template <typename... Ts>
-  struct CommaSeparatedTuple
+  /// @brief A value for each axis. Unlike those of a `Point`, they can have any type.
+  template <typename T>
+  struct XAndY
   {
-    std::tuple<Ts...> Value;
+  private:
+    T _x;
+    T _y;
 
-    constexpr CommaSeparatedTuple(Ts &&...values) noexcept
-        : Value(std::make_tuple(std::forward<Ts>(values)...))
+  public:
+    constexpr XAndY(T x, T y) noexcept : _x(krys::move(x)), _y(krys::move(y))
     {
     }
 
-    constexpr CommaSeparatedTuple(const Ts &...values) noexcept : Value(std::make_tuple(values...))
+    KRYS_NODISCARD constexpr const T &x() const noexcept KRYS_LIFETIME_BOUND
     {
+      return _x;
     }
 
-    constexpr CommaSeparatedTuple(std::tuple<Ts...> &&tuple) noexcept : Value(krys::move(tuple))
+    KRYS_NODISCARD constexpr const T &y() const noexcept KRYS_LIFETIME_BOUND
     {
+      return _y;
     }
 
-    KRYS_NODISCARD constexpr bool operator==(const CommaSeparatedTuple<Ts...> &) const noexcept = default;
+    KRYS_NODISCARD constexpr bool operator==(const XAndY &) const noexcept = default;
   };
 
-  template <size_t I, typename... Ts>
-  KRYS_NODISCARD decltype(auto) get(const CommaSeparatedTuple<Ts...> &tuple) noexcept
+  template <size_t I, typename T>
+  KRYS_NODISCARD constexpr const T &get(const XAndY<T> &value) noexcept
   {
-    return std::get<I>(tuple.Value);
+    static_assert(I < 2uz);
+    if constexpr (I == 0uz)
+    {
+      return value.x();
+    }
+    else
+    {
+      return value.y();
+    }
   }
 
-  template <typename... Ts>
-  constexpr inline bool TreatAsTupleLike<CommaSeparatedTuple<Ts...>> = true;
-
-  template <typename... Ts>
-  constexpr inline Maybe<ValueSeparator> SerialisationSeparator<CommaSeparatedTuple<Ts...>> =
-    ValueSeparator::Comma;
+  template <typename T>
+  constexpr inline bool TreatAsTupleLike<XAndY<T>> = true;
 }
 
 namespace std
 {
-  template <typename... Ts>
-  class tuple_size<krys::web::css::CommaSeparatedTuple<Ts...>>
-      : public std::integral_constant<size_t, sizeof...(Ts)>
+  template <typename T>
+  struct tuple_size<krys::web::css::XAndY<T>> : integral_constant<size_t, 2uz>
   {
   };
 
-  template <size_t I, typename... Ts>
-  class tuple_element<I, krys::web::css::CommaSeparatedTuple<Ts...>>
+  template <size_t I, typename T>
+  struct tuple_element<I, krys::web::css::XAndY<T>>
   {
-  public:
-    using type = tuple_element_t<I, tuple<Ts...>>;
+    using type = T;
   };
 }

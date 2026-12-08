@@ -26,6 +26,7 @@
 
 #include "Krystal.Web/Css/Images/Computed/ImageWrapper.hpp"
 #include "Krystal.Web/Css/Shapes/Computed/BasicShape.hpp"
+#include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -213,6 +214,12 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
+  struct traits::Serialise<computed::ShapeOutside::ShapeAndShapeBox>
+      : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+
+  template <>
   struct traits::ToComputed<computed::ShapeOutside>
   {
     KRYS_NODISCARD computed::ShapeOutside operator()(const specified::ShapeOutside &,
@@ -231,7 +238,6 @@ namespace krys::web::css
   };
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::ShapeOutside::ShapeAndShapeBox,
-                                                   2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::ShapeOutside::ShapeAndShapeBox, 2)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::ShapeOutside::Image);
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ShapeOutside)

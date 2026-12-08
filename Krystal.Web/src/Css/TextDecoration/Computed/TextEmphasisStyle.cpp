@@ -23,8 +23,10 @@
  */
 
 #include "Krystal.Web/Css/TextDecoration/Computed/TextEmphasisStyle.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
+#include <tuple>
 
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/TextDecoration/Specified/TextEmphasisStyle.hpp"
@@ -137,7 +139,7 @@ namespace krys::web::css
       },
       [&](const specified::TextEmphasisMark &mark) -> Computed
       { return Computed::Shape {.Mark = css::ToComputed<TextEmphasisMark>(mark)}; },
-      [&](const SpaceSeparatedTuple<specified::TextEmphasisFill, specified::TextEmphasisMark> &shape)
+      [&](const SpaceSeparated<std::tuple<specified::TextEmphasisFill, specified::TextEmphasisMark>> &shape)
         -> Computed
       {
         return Computed::Shape {.Fill = css::ToComputed<TextEmphasisFill>(get<0>(shape)),

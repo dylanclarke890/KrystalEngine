@@ -23,6 +23,8 @@
  */
 
 #include "Krystal.Web/Css/Borders/Computed/BoxShadow.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
@@ -47,7 +49,8 @@ namespace krys::web::css
     return {
       .Color = value.Color ? css::ToComputed<computed::Color>(*value.Color, state)
                            : computed::Color::GetCurrentColor(),
-      .Location = css::ToComputed<SpaceSeparatedPoint<computed::Length<AllUnzoomed>>>(value.Location, state),
+      .Location =
+        css::ToComputed<SpaceSeparated<XAndY<computed::Length<AllUnzoomed>>>>(value.Location, state),
       .Blur = value.Blur ? css::ToComputed(*value.Blur, state) : 0_css_px,
       .Spread = value.Spread ? css::ToComputed(*value.Spread, state) : 0_css_px,
       .Inset = value.Inset,
@@ -74,8 +77,7 @@ namespace krys::web::css
                                                               const computed::BoxShadowList &value,
                                                               const RenderStyle &style) noexcept
   {
-    SerialiseOnRangeLike(builder, value | std::views::reverse,
-                         SerialisationSeparatorString<computed::BoxShadowList>, style);
+    SerialiseOnRangeLike(builder, value | std::views::reverse, ToCssText(ValueSeparator::Comma), style);
   }
 
   KRYS_NODISCARD static inline Maybe<keywords::Inset>
@@ -111,13 +113,13 @@ namespace krys::web::css
     {
       static NeverDestroyed<const computed::BoxShadow> defaultShadowData {
         computed::BoxShadow {.Color = {Colour::transparentBlack},
-                             .Location = {{0}, {0}},
+                             .Location = XAndY<computed::Length<AllUnzoomed>> {{0}, {0}},
                              .Blur = {0},
                              .Spread = {0},
                              .Inset = null}};
       static NeverDestroyed<const computed::BoxShadow> defaultInsetShadowData {
         computed::BoxShadow {.Color = {Colour::transparentBlack},
-                             .Location = {{0}, {0}},
+                             .Location = XAndY<computed::Length<AllUnzoomed>> {{0}, {0}},
                              .Blur = {0},
                              .Spread = {0},
                              .Inset = keywords::Inset {}}};

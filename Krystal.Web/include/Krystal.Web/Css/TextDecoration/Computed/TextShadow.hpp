@@ -31,13 +31,16 @@
 #include "Krystal.Web/Css/TextDecoration/Specified/TextShadow.hpp"
 #include "Krystal.Web/Css/TextDecoration/Specified/TextShadowProperty.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
 
 namespace krys::web::css::computed
 {
   struct TextShadow
   {
     css::computed::Color Color;
-    css::SpaceSeparatedPoint<css::computed::Length<css::AllUnzoomed>> Location;
+    css::SpaceSeparated<css::XAndY<css::computed::Length<css::AllUnzoomed>>> Location;
     css::computed::Length<css::NonNegativeUnzoomed> Blur;
 
     KRYS_NODISCARD bool operator==(const TextShadow &) const noexcept = default;
@@ -88,6 +91,11 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
+  struct traits::Serialise<computed::TextShadow> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+
+  template <>
   struct traits::ToComputed<computed::TextShadow>
   {
     KRYS_NODISCARD computed::TextShadow operator()(const specified::TextShadow &,
@@ -133,5 +141,5 @@ namespace krys::web::css
   };
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::TextShadow, 3)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::TextShadow, 3)
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TextShadows)

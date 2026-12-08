@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Shapes/ShapesParsing.hpp"
+#include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Web/Css/Backgrounds/BackgroundsParsing.hpp"
 #include "Krystal.Web/Css/Borders/BordersParsing.hpp"
 #include "Krystal.Web/Css/Images/ImagesParsing.hpp"
@@ -33,14 +34,15 @@
 #include "Krystal.Web/Css/Shapes/Specified/ShapeOutside.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Position.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Quads.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathByteStream.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathUtilities.hpp"
 
@@ -102,33 +104,13 @@ namespace krys::web::css::parse_property
     return result;
   }
 
-  template <typename Container>
-  KRYS_NODISCARD static Maybe<Container> ConsumePair(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    auto tokensCopy = tokens;
-
-    auto p1 = Parse<typename Container::value_type>(tokensCopy, state);
-    if (!p1)
-    {
-      return null;
-    }
-    auto p2 = Parse<typename Container::value_type>(tokensCopy, state);
-    if (!p2)
-    {
-      return null;
-    }
-
-    tokens = tokensCopy;
-    return Container {krys::move(*p1), krys::move(*p2)};
-  }
-
   KRYS_NODISCARD static Maybe<css::specified::CoordinatePair>
     ConsumeCoordinatePair(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <coordinate-pair> = <length-percentage>{2}
     // https://drafts.csswg.org/css-shapes-2/#typedef-shape-coordinate-pair
 
-    return ConsumePair<css::specified::CoordinatePair>(tokens, state);
+    return Parse<css::specified::CoordinatePair>(tokens, state);
   }
 
   KRYS_NODISCARD static Maybe<css::specified::ControlPointAnchor>
@@ -198,8 +180,8 @@ namespace krys::web::css::parse_property
     {
       return css::specified::AbsoluteControlPoint {
         .Offset = css::specified::Position {css::specified::TwoComponentPositionHorizontalVertical {
-          css::specified::TwoComponentPositionHorizontal {relativeControlPoint->Offset.x()},
-          css::specified::TwoComponentPositionVertical {relativeControlPoint->Offset.y()}}},
+          css::specified::TwoComponentPositionHorizontal {relativeControlPoint->Offset->x()},
+          css::specified::TwoComponentPositionVertical {relativeControlPoint->Offset->y()}}},
         .Anchor = relativeControlPoint->Anchor};
     }
     if (auto position = ConsumePosition(tokens, state))
@@ -346,7 +328,7 @@ namespace krys::web::css::parse_property
     // <radial-extent>  = closest-corner | closest-side | farthest-corner | farthest-side
     // Default to `closest-side closest-side` if no radial-size is provided.
 
-    auto ConsumeRadialSizePair = [&] -> Maybe<SpaceSeparatedPair<css::specified::Ellipse::RadialSize>>
+    auto ConsumeRadialSizePair = [&] -> Maybe<SpaceSeparated<Array<css::specified::Ellipse::RadialSize, 2>>>
     {
       if (auto radiusX = ConsumeEllipseRadialSize(args, state))
       {
@@ -355,11 +337,11 @@ namespace krys::web::css::parse_property
         {
           return null;
         }
-        return SpaceSeparatedPair<css::specified::Ellipse::RadialSize> {krys::move(*radiusX),
-                                                                        krys::move(*radiusY)};
+        return SpaceSeparated<Array<css::specified::Ellipse::RadialSize, 2>> {krys::move(*radiusX),
+                                                                              krys::move(*radiusY)};
       }
 
-      return SpaceSeparatedPair<css::specified::Ellipse::RadialSize> {
+      return SpaceSeparated<Array<css::specified::Ellipse::RadialSize, 2>> {
         css::specified::Ellipse::RadialSize {css::specified::Ellipse::Extent {keywords::ClosestSide {}}},
         css::specified::Ellipse::RadialSize {css::specified::Ellipse::Extent {keywords::ClosestSide {}}}};
     };
@@ -406,7 +388,7 @@ namespace krys::web::css::parse_property
     css::specified::Polygon::VerticesType::Container vertices;
     do
     {
-      auto vertex = ConsumePair<css::specified::Polygon::Vertex>(args, state);
+      auto vertex = Parse<css::specified::Polygon::Vertex>(args, state);
       if (!vertex)
       {
         return null;
@@ -1071,7 +1053,7 @@ namespace krys::web::css::parse_property
     return null;
   }
 
-  KRYS_NODISCARD static Maybe<SpaceSeparatedRectEdges<css::specified::RectShape::Edge>>
+  KRYS_NODISCARD static Maybe<SpaceSeparated<RectEdges<css::specified::RectShape::Edge>>>
     ConsumeBasicShapeRectEdges(TokenRange &args, PropertyParserState &state) noexcept
   {
     // <rect-edges> = <rect-edge>{4}
@@ -1096,8 +1078,8 @@ namespace krys::web::css::parse_property
     {
       return null;
     }
-    return SpaceSeparatedRectEdges<css::specified::RectShape::Edge> {krys::move(*top), krys::move(*right),
-                                                                     krys::move(*bottom), krys::move(*left)};
+    return SpaceSeparated<RectEdges<css::specified::RectShape::Edge>> {
+      krys::move(*top), krys::move(*right), krys::move(*bottom), krys::move(*left)};
   }
 
   KRYS_NODISCARD static Maybe<css::specified::RectShape>
@@ -1134,12 +1116,12 @@ namespace krys::web::css::parse_property
     // <xywh()> = xywh( <length-percentage>{2} <length-percentage [0,∞]>{2} [ round <'border-radius'> ]? )
     // https://drafts.csswg.org/css-shapes-1/#funcdef-basic-shape-xywh
 
-    auto location = ConsumePair<css::specified::Xywh::LocationType>(args, state);
+    auto location = Parse<css::specified::Xywh::LocationType>(args, state);
     if (!location)
     {
       return null;
     }
-    auto size = ConsumePair<css::specified::Xywh::SizeType>(args, state);
+    auto size = Parse<css::specified::Xywh::SizeType>(args, state);
     if (!size)
     {
       return null;
@@ -1162,47 +1144,13 @@ namespace krys::web::css::parse_property
 
   // MARK: - <inset()>
 
-  KRYS_NODISCARD static Maybe<css::specified::Inset::InsetsType>
-    ConsumeBasicShapeInsetInsets(TokenRange &args, PropertyParserState &state) noexcept
-  {
-    // <insets> = <length-percentage>{1,4}
-
-    auto inset1 = Parse<css::specified::LengthPercentage<>>(args, state);
-    if (!inset1)
-    {
-      return null;
-    }
-
-    auto inset2 = Parse<css::specified::LengthPercentage<>>(args, state);
-    if (!inset2)
-    {
-      return CompleteQuad<css::specified::Inset::InsetsType>(krys::move(*inset1));
-    }
-
-    auto inset3 = Parse<css::specified::LengthPercentage<>>(args, state);
-    if (!inset3)
-    {
-      return CompleteQuad<css::specified::Inset::InsetsType>(krys::move(*inset1), krys::move(*inset2));
-    }
-
-    auto inset4 = Parse<css::specified::LengthPercentage<>>(args, state);
-    if (!inset4)
-    {
-      return CompleteQuad<css::specified::Inset::InsetsType>(krys::move(*inset1), krys::move(*inset2),
-                                                             krys::move(*inset3));
-    }
-
-    return css::specified::Inset::InsetsType {krys::move(*inset1), krys::move(*inset2), krys::move(*inset3),
-                                              krys::move(*inset4)};
-  }
-
   KRYS_NODISCARD static Maybe<css::specified::Inset>
     ConsumeBasicShapeInsetFunctionParameters(TokenRange &args, PropertyParserState &state) noexcept
   {
     // <inset()> = inset( <length-percentage>{1,4} [ round <'border-radius'> ]? )
     // https://drafts.csswg.org/css-shapes-1/#funcdef-basic-shape-inset
 
-    auto insets = ConsumeBasicShapeInsetInsets(args, state);
+    auto insets = Parse<css::specified::Inset::InsetsType>(args, state);
     if (!insets)
     {
       return null;

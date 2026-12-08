@@ -53,10 +53,10 @@ namespace krys::web::css
     void operator()(StringBuilder &builder, const T &value, const TContext &...context) noexcept
     {
       // <'border-radius'> = <length-percentage [0,∞]>{1,4} [ / <length-percentage [0,∞]>{1,4} ]?
-      const std::tuple horizontal {value.TopLeft().Width(), value.TopRight().Width(),
-                                   value.BottomRight().Width(), value.BottomLeft().Width()};
-      const std::tuple vertical {value.TopLeft().Height(), value.TopRight().Height(),
-                                 value.BottomRight().Height(), value.BottomLeft().Height()};
+      const std::tuple horizontal {value.TopLeft()->Width(), value.TopRight()->Width(),
+                                   value.BottomRight()->Width(), value.BottomLeft()->Width()};
+      const std::tuple vertical {value.TopLeft()->Height(), value.TopRight()->Height(),
+                                 value.BottomRight()->Height(), value.BottomLeft()->Height()};
 
       SerialiseOnTupleLikeCoalescing(builder, horizontal, u8" ", context...);
       if (horizontal != vertical)
@@ -73,8 +73,8 @@ namespace krys::web::css
   {
     auto isDefault = [](const auto &corner)
     {
-      using Radius = remove_cvref_t<decltype(corner.Width())>;
-      return corner.Width() == Radius {0_css_px} && corner.Height() == Radius {0_css_px};
+      using Radius = remove_cvref_t<decltype(corner->Width())>;
+      return corner->Width() == Radius {0_css_px} && corner->Height() == Radius {0_css_px};
     };
     return isDefault(radii.TopLeft()) && isDefault(radii.TopRight()) && isDefault(radii.BottomRight())
            && isDefault(radii.BottomLeft());

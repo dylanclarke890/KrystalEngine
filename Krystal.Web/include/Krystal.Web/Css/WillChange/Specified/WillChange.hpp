@@ -1,9 +1,10 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Generic/PropertyIdentifier.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
@@ -20,7 +21,7 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-will-change/#propdef-will-change
   struct WillChange
   {
-    Variant<keywords::Auto, CommaSeparatedList<AnimateableFeature>> Value;
+    Variant<keywords::Auto, CommaSeparated<SmallList<AnimateableFeature, 0>>> Value;
 
     KRYS_NODISCARD bool operator==(const WillChange &) const noexcept = default;
   };

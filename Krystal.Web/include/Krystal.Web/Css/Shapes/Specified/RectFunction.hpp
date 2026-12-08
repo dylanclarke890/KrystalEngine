@@ -26,7 +26,7 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderRadius.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedRectEdges.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
@@ -38,7 +38,7 @@ namespace krys::web::css::specified
   {
     using Edge = Variant<LengthPercentage<>, keywords::Auto>;
 
-    SpaceSeparatedRectEdges<Edge> Edges;
+    SpaceSeparated<RectEdges<Edge>> Edges;
     css::specified::BorderRadius Radii;
 
     KRYS_NODISCARD bool operator==(const RectShape &) const noexcept = default;

@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Shapes/Computed/FillRule.hpp"
 #include "Krystal.Web/Css/Shapes/PathComputation.hpp"
 #include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"
@@ -31,13 +32,17 @@
 #include "Krystal.Web/Css/Shapes/WindRuleComputation.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Computed/Position.hpp"
+#include "Krystal.Web/Css/Values/Generic/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
+#include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
 
 namespace krys::web::css::computed
 {
   struct Path;
 
   // <coordinate-pair> = <length-percentage>{2}
-  using CoordinatePair = css::SpaceSeparatedPoint<css::computed::LengthPercentage<>>;
+  using CoordinatePair = css::SpaceSeparated<css::XAndY<css::computed::LengthPercentage<>>>;
 
   using CommandAffinity = css::specified::CommandAffinity;
   using ArcSweep = css::specified::ArcSweep;
@@ -377,7 +382,8 @@ namespace krys::web::css::computed
     using By = ByCoordinatePair;
     Variant<To, By> ToBy;
 
-    using SizeOfEllipse = css::MinimallySerialisingSpaceSeparatedSize<css::computed::LengthPercentage<>>;
+    using SizeOfEllipse =
+      css::SpaceSeparated<css::Coalescing<css::WidthAndHeight<css::computed::LengthPercentage<>>>>;
     SizeOfEllipse Size;
 
     css::computed::ArcSweep ArcSweep;
@@ -433,7 +439,7 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-shapes-2/#shape-function
   struct Shape
   {
-    using CommandsType = css::CommaSeparatedList<css::computed::ShapeCommand>;
+    using CommandsType = css::CommaSeparated<SmallList<css::computed::ShapeCommand, 0>>;
 
     Maybe<css::computed::FillRule> FillRule;
     // FIXME: The spec says this should be a <coordinate-pair>, but the tests and some comments indicate it

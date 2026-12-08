@@ -23,6 +23,8 @@
  */
 
 #include "Krystal.Web/Css/Grid/Computed/GridTemplateList.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
@@ -164,7 +166,7 @@ namespace krys::web::css
         }
       };
 
-      auto toRepeatList = [&](const SpaceSeparatedList<specified::GridRepeatItem> &repeated)
+      auto toRepeatList = [&](const SpaceSeparated<SmallList<specified::GridRepeatItem, 0>> &repeated)
       {
         computed::RepeatTrackList repeatList;
         for (const auto &item : repeated)

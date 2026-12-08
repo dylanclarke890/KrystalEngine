@@ -27,6 +27,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderStateInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
@@ -39,6 +40,7 @@
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 #include "Krystal.Web/Css/Values/Internals/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp"
@@ -172,8 +174,9 @@ namespace krys::web::style
   }
 
   template <auto propertyID, auto listMutableGetter, typename ItemType, typename ListType, typename Specified>
-  void ApplyValueCoordinatedValueListProperty(BuilderState &builderState,
-                                              const css::CommaSeparatedList<Specified> &value) noexcept
+  void
+    ApplyValueCoordinatedValueListProperty(BuilderState &builderState,
+                                           const css::CommaSeparated<SmallList<Specified, 0>> &value) noexcept
   {
     using PropertyAccessor = CoordinatedValueListPropertyAccessor<propertyID>;
 
@@ -436,7 +439,7 @@ namespace krys::web::style
                                                const css::specified::CounterDirectives &value) noexcept
   {
     const auto *specified =
-      std::get_if<css::SpaceSeparatedList<css::specified::CounterDirective>>(&value.Value);
+      std::get_if<css::SpaceSeparated<SmallList<css::specified::CounterDirective, 0>>>(&value.Value);
     if (!specified)
     {
       ApplyInitialCounter(builderState, list);
@@ -444,7 +447,7 @@ namespace krys::web::style
     }
 
     List<CounterDirective> directives;
-    for (const auto &directive : specified->Value)
+    for (const auto &directive : *specified)
     {
       const auto &name = directive.Name.Value;
       auto counterValue = static_cast<int32>(css::ToComputed(directive.Value, builderState).Value);

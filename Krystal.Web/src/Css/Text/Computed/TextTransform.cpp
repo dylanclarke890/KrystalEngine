@@ -41,18 +41,18 @@ namespace krys::web::css
         computed::TextTransform::Set result;
         if (combination.Case)
         {
-          result.Value.Add(krys::SwitchOn(
+          result->Add(krys::SwitchOn(
             *combination.Case, [](keywords::Capitalize) { return TextTransformValue::Capitalize; },
             [](keywords::Uppercase) { return TextTransformValue::Uppercase; },
             [](keywords::Lowercase) { return TextTransformValue::Lowercase; }));
         }
         if (combination.FullWidth)
         {
-          result.Value.Add(TextTransformValue::FullWidth);
+          result->Add(TextTransformValue::FullWidth);
         }
         if (combination.FullSizeKana)
         {
-          result.Value.Add(TextTransformValue::FullSizeKana);
+          result->Add(TextTransformValue::FullSizeKana);
         }
         return result;
       });

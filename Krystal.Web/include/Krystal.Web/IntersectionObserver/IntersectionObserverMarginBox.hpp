@@ -26,7 +26,9 @@
 #pragma once
 
 #include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedRectEdges.hpp"
+#include "Krystal.Web/Css/Values/Generic/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
 namespace krys::web
 {
@@ -36,5 +38,5 @@ namespace krys::web
   using IntersectionObserverMarginEdge = css::computed::LengthPercentage<>;
 
   using IntersectionObserverMarginBox =
-    css::MinimallySerialisingSpaceSeparatedRectEdges<IntersectionObserverMarginEdge>;
+    css::SpaceSeparated<css::Coalescing<RectEdges<IntersectionObserverMarginEdge>>>;
 }

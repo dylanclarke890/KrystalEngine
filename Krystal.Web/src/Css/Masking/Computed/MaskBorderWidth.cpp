@@ -48,8 +48,8 @@ namespace krys::web::css
         [&](const specified::Number<NonNegative> &number) -> computed::MaskBorderWidthValue
         { return css::ToComputed<computed::MaskBorderWidthValue::Number>(number, state); });
     };
-    return computed::MaskBorderWidth {convert(width.Values.Top()), convert(width.Values.Right()),
-                                      convert(width.Values.Bottom()), convert(width.Values.Left())};
+    return computed::MaskBorderWidth {convert(width.Values->Top()), convert(width.Values->Right()),
+                                      convert(width.Values->Bottom()), convert(width.Values->Left())};
   }
 
   inline bool

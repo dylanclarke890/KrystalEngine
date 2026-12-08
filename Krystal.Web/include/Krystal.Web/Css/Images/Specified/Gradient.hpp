@@ -28,18 +28,21 @@
 
 #include "Krystal.Colour/AlphaPremultiplication.hpp"
 #include "Krystal.Colour/ColourInterpolationMethod.hpp"
+#include "Krystal.Core/Containers/Array.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedArray.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include <tuple>
 
 namespace krys::web::css::specified
 {
@@ -76,7 +79,7 @@ namespace krys::web::css::specified
   // MARK: - Gradient Color Stop Definitions.
 
   template <typename Stop>
-  using GradientColorStopList = CommaSeparatedList<Stop, 2>;
+  using GradientColorStopList = CommaSeparated<SmallList<Stop, 2>>;
 
   template <typename C, typename P>
   struct GradientColorStop
@@ -121,7 +124,7 @@ namespace krys::web::css::specified
   struct LinearGradient
   {
     using GradientLineType =
-      Variant<Angle<>, Horizontal, Vertical, SpaceSeparatedTuple<Horizontal, Vertical>>;
+      Variant<Angle<>, Horizontal, Vertical, SpaceSeparated<std::tuple<Horizontal, Vertical>>>;
 
     GradientColorInterpolationMethod ColourInterpolationMethod;
     GradientLineType GradientLine;
@@ -155,7 +158,7 @@ namespace krys::web::css::specified
 
     struct Ellipse
     {
-      using SizeType = SpaceSeparatedArray<LengthPercentage<NonNegative>, 2>;
+      using SizeType = SpaceSeparated<Array<LengthPercentage<NonNegative>, 2>>;
 
       Variant<SizeType, Extent> Size;
       Maybe<web::css::specified::Position> Position;

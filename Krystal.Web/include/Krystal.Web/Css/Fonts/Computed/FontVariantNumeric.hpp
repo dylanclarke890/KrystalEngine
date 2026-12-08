@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedTuple.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 
@@ -132,13 +132,9 @@ namespace krys::web::css::computed
         krys_unreachable();
       };
 
-      return visitor(css::SpaceSeparatedTuple {
-        figureValue(_platform.Figure),
-        spacingValue(_platform.Spacing),
-        fractionValue(_platform.Fraction),
-        ordinalValue(_platform.Ordinal),
-        slashedZeroValue(_platform.SlashedZero),
-      });
+      return visitor(css::CreateSpaceSeparated(
+        figureValue(_platform.Figure), spacingValue(_platform.Spacing), fractionValue(_platform.Fraction),
+        ordinalValue(_platform.Ordinal), slashedZeroValue(_platform.SlashedZero)));
     }
 
     KRYS_NODISCARD constexpr bool operator==(const FontVariantNumeric &) const noexcept = default;

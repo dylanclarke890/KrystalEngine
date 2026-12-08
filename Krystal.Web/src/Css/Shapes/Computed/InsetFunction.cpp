@@ -61,16 +61,17 @@ namespace krys::web::style
   {
     auto boundingSize = boundingBox.Size();
 
-    auto left = Evaluate<float>(value.Insets.Left(), boundingSize.Width(), style::ZoomNeeded {});
-    auto top = Evaluate<float>(value.Insets.Top(), boundingSize.Height(), style::ZoomNeeded {});
+    auto left = Evaluate<float>(value.Insets->Left(), boundingSize.Width(), style::ZoomNeeded {});
+    auto top = Evaluate<float>(value.Insets->Top(), boundingSize.Height(), style::ZoomNeeded {});
     auto rect = RectF {
       left + boundingBox.X(), top + boundingBox.Y(),
       std::max<float>(boundingSize.Width() - left
-                        - Evaluate<float>(value.Insets.Right(), boundingSize.Width(), style::ZoomNeeded {}),
+                        - Evaluate<float>(value.Insets->Right(), boundingSize.Width(), style::ZoomNeeded {}),
                       0),
-      std::max<float>(boundingSize.Height() - top
-                        - Evaluate<float>(value.Insets.Bottom(), boundingSize.Height(), style::ZoomNeeded {}),
-                      0)};
+      std::max<float>(
+        boundingSize.Height() - top
+          - Evaluate<float>(value.Insets->Bottom(), boundingSize.Height(), style::ZoomNeeded {}),
+        0)};
 
     auto radii = Evaluate<RoundedRect::Radii>(value.Radii, boundingSize, style::ZoomNeeded {});
     radii.Scale(CalcBorderRadiiConstraintScaleFor(rect, radii));

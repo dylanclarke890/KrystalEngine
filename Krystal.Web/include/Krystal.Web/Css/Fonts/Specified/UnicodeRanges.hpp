@@ -25,8 +25,9 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 
@@ -45,7 +46,7 @@ namespace krys::web::css::specified
 
   // <'unicode-range'> = <urange>#
   // https://drafts.csswg.org/css-fonts-4/#descdef-font-face-unicode-range
-  using UnicodeRanges = CommaSeparatedList<UnicodeRange>;
+  using UnicodeRanges = CommaSeparated<SmallList<UnicodeRange, 0>>;
 }
 
 namespace krys::web::css

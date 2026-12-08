@@ -34,6 +34,7 @@
 #include "Krystal.Web/Css/Transitions/Specified/TransitionBehavior.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Generic/PropertyIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/List.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
@@ -118,14 +119,14 @@ namespace krys::web::css::parse_property
     return ConsumeSingleTransitionPropertyIdent(tokens, token);
   }
 
-  Maybe<CommaSeparatedList<css::specified::SingleTransitionProperty>>
+  Maybe<CommaSeparated<SmallList<css::specified::SingleTransitionProperty, 0>>>
     ConsumeTransitionProperty(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <'transition-property'> = none | <single-transition-property>#
     // https://drafts.csswg.org/css-transitions-1/#propdef-transition-property
     if (ConsumeIdent<ValueId::None>(tokens))
     {
-      return CommaSeparatedList<css::specified::SingleTransitionProperty> {
+      return CommaSeparated<SmallList<css::specified::SingleTransitionProperty, 0>> {
         {css::specified::SingleTransitionProperty {keywords::None {}}}};
     }
     return ConsumeCommaSeparatedList(

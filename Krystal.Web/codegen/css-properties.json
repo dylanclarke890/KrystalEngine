@@ -1705,7 +1705,7 @@
           "MiscData",
           "Animations"
         ],
-        "parser-function": "Parse<CommaSeparatedList<css::specified::SingleAnimationComposition>>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::SingleAnimationComposition, 0>>>",
         "parser-grammar": "[ replace | add | accumulate ]#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -1729,7 +1729,7 @@
           "Animations"
         ],
         "separator": ",",
-        "parser-function": "Parse<CommaSeparatedList<css::specified::Time<>>>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::Time<>, 0>>>",
         "parser-grammar": "<time>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -1754,7 +1754,7 @@
           "Animations"
         ],
         "separator": ",",
-        "parser-function": "Parse<CommaSeparatedList<css::specified::SingleAnimationDirection>>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::SingleAnimationDirection, 0>>>",
         "parser-grammar": "[ normal | reverse | alternate | alternate-reverse ]#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -1779,7 +1779,7 @@
         ],
         "style-extractor-custom": true,
         "separator": ",",
-        "parser-function": "Parse<CommaSeparatedList<css::specified::SingleAnimationDuration>>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::SingleAnimationDuration, 0>>>",
         "parser-grammar": "[ auto | <time [0,inf]> ]#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -1805,7 +1805,7 @@
           "Animations"
         ],
         "separator": ",",
-        "parser-function": "Parse<CommaSeparatedList<css::specified::SingleAnimationFillMode>>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::SingleAnimationFillMode, 0>>>",
         "parser-grammar": "[ none | forwards | backwards | both ]#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -1829,7 +1829,7 @@
           "Animations"
         ],
         "separator": ",",
-        "parser-function": "Parse<CommaSeparatedList<css::specified::SingleAnimationIterationCount>>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::SingleAnimationIterationCount, 0>>>",
         "parser-grammar": "[ infinite | <number [0,inf]> ]#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -1879,7 +1879,7 @@
           "Animations"
         ],
         "separator": ",",
-        "parser-function": "Parse<CommaSeparatedList<css::specified::SingleAnimationPlayState>>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::SingleAnimationPlayState, 0>>>",
         "parser-grammar": "[ running | paused ]#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -2066,7 +2066,7 @@
         ],
         "disables-native-appearance": true,
         "separator": ",",
-        "parser-function": "Parse<CommaSeparatedList<css::specified::BackgroundAttachment>>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::BackgroundAttachment, 0>>>",
         "parser-grammar": "[ scroll | fixed | local ]#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -2116,7 +2116,7 @@
           "Background"
         ],
         "separator": ",",
-        "parser-function": "Parse<CommaSeparatedList<css::specified::BackgroundBlendMode>>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::BackgroundBlendMode, 0>>>",
         "parser-grammar": "[ normal | multiply | screen | overlay | darken | lighten | color-dodge | color-burn | hard-light | soft-light | difference | exclusion | hue | saturation | color | luminosity ]#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -3883,7 +3883,7 @@
           "SurroundData",
           "Inset"
         ],
-        "render-style-storage-container": "physical-group",
+        "render-style-storage-container": "wrapped-physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::InsetEdge",
         "parser-function": "ConsumeInsetEdge",
@@ -5132,7 +5132,7 @@
           "SurroundData",
           "Inset"
         ],
-        "render-style-storage-container": "physical-group",
+        "render-style-storage-container": "wrapped-physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::InsetEdge",
         "parser-function": "ConsumeInsetEdge",
@@ -5498,7 +5498,7 @@
           "SurroundData",
           "Margin"
         ],
-        "render-style-storage-container": "physical-group",
+        "render-style-storage-container": "wrapped-physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::MarginEdge",
         "parser-function": "ConsumeMarginEdge",
@@ -5580,7 +5580,7 @@
           "SurroundData",
           "Margin"
         ],
-        "render-style-storage-container": "physical-group",
+        "render-style-storage-container": "wrapped-physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::MarginEdge",
         "parser-function": "ConsumeMarginEdge",
@@ -5609,7 +5609,7 @@
           "SurroundData",
           "Margin"
         ],
-        "render-style-storage-container": "physical-group",
+        "render-style-storage-container": "wrapped-physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::MarginEdge",
         "parser-function": "ConsumeMarginEdge",
@@ -5638,7 +5638,7 @@
           "SurroundData",
           "Margin"
         ],
-        "render-style-storage-container": "physical-group",
+        "render-style-storage-container": "wrapped-physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::MarginEdge",
         "parser-function": "ConsumeMarginEdge",
@@ -5967,7 +5967,7 @@
         "coordinated-value-list-property-item-type": "CompositeOperator",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
-        "parser-function": "Parse<CommaSeparatedList<css::specified::MaskComposite>>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::MaskComposite, 0>>>",
         "parser-grammar": "[ add | subtract | intersect | exclude ]#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -6008,7 +6008,7 @@
         "coordinated-value-list-property-item-type": "css::computed::MaskMode",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
-        "parser-function": "Parse<CommaSeparatedList<css::specified::MaskMode>>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::MaskMode, 0>>>",
         "parser-grammar": "[ alpha | luminance | match-source ]#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -7135,7 +7135,7 @@
           "SurroundData",
           "Padding"
         ],
-        "render-style-storage-container": "physical-group",
+        "render-style-storage-container": "wrapped-physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::PaddingEdge",
         "parser-function": "Parse<css::specified::LengthPercentage<NonNegativeUnzoomed>>",
@@ -7214,7 +7214,7 @@
           "SurroundData",
           "Padding"
         ],
-        "render-style-storage-container": "physical-group",
+        "render-style-storage-container": "wrapped-physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::PaddingEdge",
         "parser-function": "Parse<css::specified::LengthPercentage<NonNegativeUnzoomed>>",
@@ -7242,7 +7242,7 @@
           "SurroundData",
           "Padding"
         ],
-        "render-style-storage-container": "physical-group",
+        "render-style-storage-container": "wrapped-physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::PaddingEdge",
         "parser-function": "Parse<css::specified::LengthPercentage<NonNegativeUnzoomed>>",
@@ -7270,7 +7270,7 @@
           "SurroundData",
           "Padding"
         ],
-        "render-style-storage-container": "physical-group",
+        "render-style-storage-container": "wrapped-physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::PaddingEdge",
         "parser-function": "Parse<css::specified::LengthPercentage<NonNegativeUnzoomed>>",
@@ -7475,7 +7475,7 @@
           "SurroundData",
           "Inset"
         ],
-        "render-style-storage-container": "physical-group",
+        "render-style-storage-container": "wrapped-physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::InsetEdge",
         "parser-function": "ConsumeInsetEdge",
@@ -8173,7 +8173,7 @@
           "SurroundData",
           "Inset"
         ],
-        "render-style-storage-container": "physical-group",
+        "render-style-storage-container": "wrapped-physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::InsetEdge",
         "parser-function": "ConsumeInsetEdge",
@@ -8221,7 +8221,7 @@
           "Transitions"
         ],
         "separator": ",",
-        "parser-function": "Parse<CommaSeparatedList<css::specified::TransitionBehavior>>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::TransitionBehavior, 0>>>",
         "parser-grammar": "[ normal | allow-discrete ]#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -8245,7 +8245,7 @@
           "Transitions"
         ],
         "separator": ",",
-        "parser-function": "Parse<CommaSeparatedList<css::specified::Time<>>>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::Time<>, 0>>>",
         "parser-grammar": "<time>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -8269,7 +8269,7 @@
           "Transitions"
         ],
         "separator": ",",
-        "parser-function": "Parse<CommaSeparatedList<css::specified::Time<NonNegative>>>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::Time<NonNegative>, 0>>>",
         "parser-grammar": "<time [0,inf]>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -10840,7 +10840,7 @@
           "RareData",
           "ScrollMargin"
         ],
-        "render-style-storage-container": "physical-group",
+        "render-style-storage-container": "wrapped-physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ScrollMarginEdge",
         "parser-function": "Parse<css::specified::Length<>>",
@@ -10867,7 +10867,7 @@
           "RareData",
           "ScrollMargin"
         ],
-        "render-style-storage-container": "physical-group",
+        "render-style-storage-container": "wrapped-physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ScrollMarginEdge",
         "parser-function": "Parse<css::specified::Length<>>",
@@ -10894,7 +10894,7 @@
           "RareData",
           "ScrollMargin"
         ],
-        "render-style-storage-container": "physical-group",
+        "render-style-storage-container": "wrapped-physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ScrollMarginEdge",
         "parser-function": "Parse<css::specified::Length<>>",
@@ -10921,7 +10921,7 @@
           "RareData",
           "ScrollMargin"
         ],
-        "render-style-storage-container": "physical-group",
+        "render-style-storage-container": "wrapped-physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ScrollMarginEdge",
         "parser-function": "Parse<css::specified::Length<>>",
@@ -11073,7 +11073,7 @@
           "RareData",
           "ScrollPadding"
         ],
-        "render-style-storage-container": "physical-group",
+        "render-style-storage-container": "wrapped-physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ScrollPaddingEdge",
         "parser-function": "Parse<css::specified::LengthPercentageOrAuto<NonNegative>>",
@@ -11101,7 +11101,7 @@
           "RareData",
           "ScrollPadding"
         ],
-        "render-style-storage-container": "physical-group",
+        "render-style-storage-container": "wrapped-physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ScrollPaddingEdge",
         "parser-function": "Parse<css::specified::LengthPercentageOrAuto<NonNegative>>",
@@ -11129,7 +11129,7 @@
           "RareData",
           "ScrollPadding"
         ],
-        "render-style-storage-container": "physical-group",
+        "render-style-storage-container": "wrapped-physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ScrollPaddingEdge",
         "parser-function": "Parse<css::specified::LengthPercentageOrAuto<NonNegative>>",
@@ -11157,7 +11157,7 @@
           "RareData",
           "ScrollPadding"
         ],
-        "render-style-storage-container": "physical-group",
+        "render-style-storage-container": "wrapped-physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ScrollPaddingEdge",
         "parser-function": "Parse<css::specified::LengthPercentageOrAuto<NonNegative>>",
@@ -11368,7 +11368,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ProgressTimelineAxes",
-        "parser-function": "Parse<CommaSeparatedList<css::specified::ScrollTimelineAxis>>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::ScrollTimelineAxis, 0>>>",
         "parser-grammar": "[ block | inline | x | y ]#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -11555,7 +11555,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ProgressTimelineAxes",
-        "parser-function": "Parse<CommaSeparatedList<css::specified::ScrollTimelineAxis>>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::ScrollTimelineAxis, 0>>>",
         "parser-grammar": "[ block | inline | x | y ]#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."

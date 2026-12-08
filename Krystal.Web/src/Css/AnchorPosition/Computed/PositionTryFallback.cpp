@@ -25,12 +25,14 @@
  */
 
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionTryFallback.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionArea.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionTryFallback.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Syntax/ParserMode.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 
 namespace krys::web::css::computed
 {
@@ -92,10 +94,10 @@ namespace krys::web::css
         }
         if (fallback.Tactics)
         {
-          auto tactics = SpaceSeparatedList<Tactic> {};
+          auto tactics = SpaceSeparated<SmallList<Tactic, 0>> {};
           for (const auto &tactic : *fallback.Tactics)
           {
-            tactics.Value.push_back(krys::SwitchOn(
+            tactics->push_back(krys::SwitchOn(
               tactic, [](keywords::FlipBlock) { return Tactic::FlipBlock; }, [](keywords::FlipInline)
               { return Tactic::FlipInline; }, [](keywords::FlipStart) { return Tactic::FlipStart; },
               [](keywords::FlipX) { return Tactic::FlipX; }, [](keywords::FlipY) { return Tactic::FlipY; }));

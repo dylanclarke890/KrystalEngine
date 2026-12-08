@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Values/Computed/Ratio.hpp"
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedTuple.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 
 namespace krys::web::css::specified
 {
@@ -123,7 +123,7 @@ namespace krys::web::css::computed
         case AspectRatioType::Auto:         return visitor(keywords::Auto {});
         case AspectRatioType::AutoZero:
         case AspectRatioType::Ratio:        return visitor(_ratio);
-        case AspectRatioType::AutoAndRatio: return visitor(SpaceSeparatedTuple {keywords::Auto {}, _ratio});
+        case AspectRatioType::AutoAndRatio: return visitor(CreateSpaceSeparated(keywords::Auto {}, _ratio));
       }
       krys_unreachable();
     }

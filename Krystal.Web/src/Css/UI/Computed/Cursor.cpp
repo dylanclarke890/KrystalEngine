@@ -55,14 +55,14 @@ namespace krys::web::css
                                                                     style::BuilderState &state) noexcept
   {
     auto predefined = *FromValueId<computed::CursorType>(cursor.Predefined.Value);
-    if (cursor.Images.Value.empty())
+    if (cursor.Images.empty())
     {
       return computed::Cursor {predefined};
     }
 
     auto images = computed::CursorImageList(
       std::from_range,
-      cursor.Images.Value
+      cursor.Images
         | std::views::transform(
           [&](const specified::CursorImage &image)
           {
@@ -82,7 +82,7 @@ namespace krys::web::css
               {
                 return static_cast<int>(css::ToComputed(coordinate, state).Value);
               };
-              hotSpot = PointI {resolve(image.HotSpot->Value[0uz]), resolve(image.HotSpot->Value[1uz])};
+              hotSpot = PointI {resolve((**image.HotSpot)[0uz]), resolve((**image.HotSpot)[1uz])};
             }
 
             const auto *imageUrl = std::get_if<specified::ImageUrl>(&image.Source.Value);

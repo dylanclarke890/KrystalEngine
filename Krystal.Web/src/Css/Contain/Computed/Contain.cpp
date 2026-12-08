@@ -40,21 +40,21 @@ namespace krys::web::css
         computed::Contain::Set result;
         if (combination.Size)
         {
-          result.Value.Add(krys::SwitchOn(
+          result->Add(krys::SwitchOn(
             *combination.Size, [](keywords::Size) { return ContainValue::Size; },
             [](keywords::InlineSize) { return ContainValue::InlineSize; }));
         }
         if (combination.Layout)
         {
-          result.Value.Add(ContainValue::Layout);
+          result->Add(ContainValue::Layout);
         }
         if (combination.Style)
         {
-          result.Value.Add(ContainValue::Style);
+          result->Add(ContainValue::Style);
         }
         if (combination.Paint)
         {
-          result.Value.Add(ContainValue::Paint);
+          result->Add(ContainValue::Paint);
         }
         return result;
       },

@@ -27,7 +27,8 @@
 
 #include "Krystal.Web/Css/Borders/Specified/LineWidth.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedRectEdges.hpp"
+#include "Krystal.Web/Css/Values/Generic/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 #include <cmath>
@@ -78,7 +79,7 @@ namespace krys::web::css::computed
 
   KRYS_DEFINE_TYPE_WRAPPER_GET(LineWidth, Value);
 
-  using LineWidthBox = css::MinimallySerialisingSpaceSeparatedRectEdges<css::computed::LineWidth>;
+  using LineWidthBox = css::SpaceSeparated<css::Coalescing<RectEdges<css::computed::LineWidth>>>;
 }
 
 namespace krys::web::css

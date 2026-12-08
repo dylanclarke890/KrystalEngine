@@ -101,7 +101,7 @@ namespace krys::web::css::parse_property
           auto value = CSSOMStringAtom {tokens.Consume().IdentCodePoints()};
           tokens.DiscardWhitespace();
 
-          result->Schemes.Value.push_back(CustomIdentifier {krys::move(value)});
+          result->Schemes->push_back(CustomIdentifier {krys::move(value)});
           break;
         }
       }

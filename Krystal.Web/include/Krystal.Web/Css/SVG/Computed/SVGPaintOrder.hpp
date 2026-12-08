@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Enum.hpp"
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedTuple.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -44,7 +44,7 @@ namespace krys::web::css::computed
 
   // <'paint-order'> = normal | [ fill || stroke || markers ]
   // https://svgwg.org/svg2-draft/painting.html#PaintOrderProperty
-  // NOTE: A `css::SpaceSeparatedEnumSet` cannot be used here as the order of the
+  // NOTE: A `css::SpaceSeparated<EnumSet<T>>` cannot be used here as the order of the
   // values is relevant to the interpretation and serialization.
   struct SVGPaintOrder
   {
@@ -97,13 +97,13 @@ namespace krys::web::css::computed
         case Type::Normal:            return visitor(css::keywords::Normal {});
         case Type::FillStrokeMarkers: return visitor(css::keywords::Fill {});
         case Type::FillMarkersStroke:
-          return visitor(css::SpaceSeparatedTuple {css::keywords::Fill {}, css::keywords::Markers {}});
+          return visitor(css::CreateSpaceSeparated(css::keywords::Fill {}, css::keywords::Markers {}));
         case Type::StrokeFillMarkers: return visitor(css::keywords::Stroke {});
         case Type::StrokeMarkersFill:
-          return visitor(css::SpaceSeparatedTuple {css::keywords::Stroke {}, css::keywords::Markers {}});
+          return visitor(css::CreateSpaceSeparated(css::keywords::Stroke {}, css::keywords::Markers {}));
         case Type::MarkersFillStroke: return visitor(css::keywords::Markers {});
         case Type::MarkersStrokeFill:
-          return visitor(css::SpaceSeparatedTuple {css::keywords::Markers {}, css::keywords::Stroke {}});
+          return visitor(css::CreateSpaceSeparated(css::keywords::Markers {}, css::keywords::Stroke {}));
       }
       krys_unreachable();
     }

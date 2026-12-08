@@ -96,7 +96,7 @@ namespace krys::web
       if (scope.second
           && (scope.first.Type == css::computed::NameScope::Type::All
               || (scope.first.Type == css::computed::NameScope::Type::Ident
-                  && scope.first.Names.Value.contains(name))))
+                  && scope.first.Names.contains(name))))
       {
         timelineScopeElements.push_back(scope.second);
       }
@@ -222,7 +222,7 @@ namespace krys::web
       {
         if (timelineElement->Element.IsComposedTreeDescendantOf(entryElement->Element)
             && (entry.first.Type == css::computed::NameScope::Type::All
-                || entry.first.Names.Value.contains(css::CustomIdentifier {name})))
+                || entry.first.Names.contains(css::CustomIdentifier {name})))
         {
           auto alreadyMatched =
             std::ranges::any_of(matchedTimelineScopeElements,

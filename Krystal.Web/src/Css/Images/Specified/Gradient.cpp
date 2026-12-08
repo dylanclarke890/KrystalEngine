@@ -27,7 +27,9 @@
 #include "Krystal.Web/Css/Images/Specified/Gradient.hpp"
 #include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include <tuple>
 
 namespace krys::web::css
 {
@@ -154,7 +156,7 @@ namespace krys::web::css
         css::Serialise(builder, vertical);
         wroteSomething = true;
       },
-      [&](const SpaceSeparatedTuple<specified::Horizontal, specified::Vertical> &pair)
+      [&](const SpaceSeparated<std::tuple<specified::Horizontal, specified::Vertical>> &pair)
       {
         builder.Append(u8"to ");
         css::Serialise(builder, pair);

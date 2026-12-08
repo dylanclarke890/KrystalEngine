@@ -51,7 +51,7 @@
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedTuple.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
@@ -668,7 +668,7 @@ namespace krys::web::style
         {
           case css::computed::GridAutoFlow::Packing::Dense:
             css::Serialise(builder,
-                           css::SpaceSeparatedTuple {css::keywords::Column {}, css::keywords::Dense {}},
+                           css::CreateSpaceSeparated(css::keywords::Column {}, css::keywords::Dense {}),
                            state.Style);
             return;
           case css::computed::GridAutoFlow::Packing::Sparse:
@@ -685,7 +685,7 @@ namespace krys::web::style
                     || state.Style.Display() == css::computed::Display::InlineGridLanes))
             {
               css::Serialise(builder,
-                             css::SpaceSeparatedTuple {css::keywords::Row {}, css::keywords::Dense {}},
+                             css::CreateSpaceSeparated(css::keywords::Row {}, css::keywords::Dense {}),
                              state.Style);
               return;
             }
@@ -798,8 +798,8 @@ namespace krys::web::style
     }
 
     css::Serialise(builder,
-                   css::SpaceSeparatedTuple {blockStepSizeValue(), blockStepInsertValue(),
-                                             blockStepAlignValue(), blockStepRoundValue()},
+                   css::CreateSpaceSeparated(blockStepSizeValue(), blockStepInsertValue(),
+                                             blockStepAlignValue(), blockStepRoundValue()),
                    state.Style);
   }
 
@@ -831,7 +831,7 @@ namespace krys::web::style
       css::Serialise(builder, css::keywords::None {}, state.Style);
       return;
     }
-    css::Serialise(builder, css::SpaceSeparatedTuple {weightValue(), styleValue(), smallCapsValue()},
+    css::Serialise(builder, css::CreateSpaceSeparated(weightValue(), styleValue(), smallCapsValue()),
                    state.Style);
   }
 
@@ -844,7 +844,7 @@ namespace krys::web::style
       css::Serialise(builder, css::keywords::None {}, state.Style);
       return;
     }
-    css::Serialise(builder, css::SpaceSeparatedTuple {*maxLines, state.Style.BlockEllipsis()}, state.Style);
+    css::Serialise(builder, css::CreateSpaceSeparated(*maxLines, state.Style.BlockEllipsis()), state.Style);
   }
 
   inline void ExtractorCustom::ExtractMaskBorderShorthandSerialisation(ExtractorState &state,
@@ -865,12 +865,12 @@ namespace krys::web::style
       auto perspectiveOriginY = css::computed::Length<> {
         Evaluate<float>(state.Style.PerspectiveOriginY(), box.Height(), ZoomNeeded {})};
 
-      css::Serialise(builder, css::SpaceSeparatedTuple {perspectiveOriginX, perspectiveOriginY}, state.Style);
+      css::Serialise(builder, css::CreateSpaceSeparated(perspectiveOriginX, perspectiveOriginY), state.Style);
       return;
     }
 
     css::Serialise(
-      builder, css::SpaceSeparatedTuple {state.Style.PerspectiveOriginX(), state.Style.PerspectiveOriginY()},
+      builder, css::CreateSpaceSeparated(state.Style.PerspectiveOriginX(), state.Style.PerspectiveOriginY()),
       state.Style);
   }
 
@@ -899,7 +899,7 @@ namespace krys::web::style
       return;
     }
 
-    css::Serialise(builder, css::SpaceSeparatedTuple {textBoxTrim, textBoxEdge}, state.Style);
+    css::Serialise(builder, css::CreateSpaceSeparated(textBoxTrim, textBoxEdge), state.Style);
   }
 
   inline void ExtractorCustom::ExtractTextDecorationShorthandSerialisation(ExtractorState &state,
@@ -945,8 +945,8 @@ namespace krys::web::style
     }
 
     css::Serialise(builder,
-                   css::SpaceSeparatedTuple {textDecorationLineValue(), textDecorationThicknessValue(),
-                                             textDecorationStyleValue(), textDecorationColorValue()},
+                   css::CreateSpaceSeparated(textDecorationLineValue(), textDecorationThicknessValue(),
+                                             textDecorationStyleValue(), textDecorationColorValue()),
                    state.Style);
   }
 
@@ -968,7 +968,7 @@ namespace krys::web::style
       return;
     }
 
-    css::Serialise(builder, css::SpaceSeparatedTuple {textWrapMode, textWrapStyle}, state.Style);
+    css::Serialise(builder, css::CreateSpaceSeparated(textWrapMode, textWrapStyle), state.Style);
   }
 
   inline void ExtractorCustom::ExtractTransformOriginShorthandSerialisation(ExtractorState &state,
@@ -986,24 +986,24 @@ namespace krys::web::style
       if (auto transformOriginZ = state.Style.TransformOriginZ(); !transformOriginZ.IsZero())
       {
         css::Serialise(builder,
-                       css::SpaceSeparatedTuple {transformOriginX, transformOriginY, transformOriginZ},
+                       css::CreateSpaceSeparated(transformOriginX, transformOriginY, transformOriginZ),
                        state.Style);
         return;
       }
-      css::Serialise(builder, css::SpaceSeparatedTuple {transformOriginX, transformOriginY}, state.Style);
+      css::Serialise(builder, css::CreateSpaceSeparated(transformOriginX, transformOriginY), state.Style);
       return;
     }
 
     if (auto transformOriginZ = state.Style.TransformOriginZ(); !transformOriginZ.IsZero())
     {
       css::Serialise(builder,
-                     css::SpaceSeparatedTuple {state.Style.TransformOriginX(), state.Style.TransformOriginY(),
-                                               transformOriginZ},
+                     css::CreateSpaceSeparated(state.Style.TransformOriginX(), state.Style.TransformOriginY(),
+                                               transformOriginZ),
                      state.Style);
       return;
     }
     css::Serialise(builder,
-                   css::SpaceSeparatedTuple {state.Style.TransformOriginX(), state.Style.TransformOriginY()},
+                   css::CreateSpaceSeparated(state.Style.TransformOriginX(), state.Style.TransformOriginY()),
                    state.Style);
   }
 
@@ -1051,7 +1051,7 @@ namespace krys::web::style
       return;
     }
 
-    css::Serialise(builder, css::SpaceSeparatedTuple {whiteSpaceCollapse, textWrapMode}, state.Style);
+    css::Serialise(builder, css::CreateSpaceSeparated(whiteSpaceCollapse, textWrapMode), state.Style);
   }
 
   // MARK: - Utilities
@@ -1134,7 +1134,7 @@ namespace krys::web::style
       css::specified::GridLineNames lineNames;
       for (const auto &name : names)
       {
-        lineNames.Names.Value.push_back(css::CustomIdentifier {CSSOMStringAtom {name}});
+        lineNames.Names->push_back(css::CustomIdentifier {CSSOMStringAtom {name}});
       }
       return lineNames;
     };

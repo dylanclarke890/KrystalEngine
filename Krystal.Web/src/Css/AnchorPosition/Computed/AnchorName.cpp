@@ -1,6 +1,8 @@
 ﻿#include "Krystal.Web/Css/AnchorPosition/Computed/AnchorName.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/AnchorNames.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 
 namespace krys::web::css
 {
@@ -10,7 +12,7 @@ namespace krys::web::css
   {
     return krys::SwitchOn(
       value.Value, [](keywords::None) -> computed::AnchorNames { return keywords::None {}; },
-      [&](const CommaSeparatedList<CustomIdentifier> &names) -> computed::AnchorNames
+      [&](const CommaSeparated<SmallList<CustomIdentifier, 0>> &names) -> computed::AnchorNames
       {
         return computed::AnchorNameList(
           std::from_range,

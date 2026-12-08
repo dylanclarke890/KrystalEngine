@@ -26,7 +26,9 @@
  */
 
 #include "Krystal.Web/Css/Images/Computed/Gradient.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
+#include <tuple>
 
 #include "Krystal.Colour/ColourInterpolation.hpp"
 #include "Krystal.Maths/Extras.hpp"
@@ -925,7 +927,7 @@ namespace krys::web::style
           [&](css::keywords::Top) -> std::pair<PointF, PointF> { return {{0, size.Height()}, {0, 0}}; },
           [&](css::keywords::Bottom) -> std::pair<PointF, PointF> { return {{0, 0}, {0, size.Height()}}; });
       },
-      [&](const css::SpaceSeparatedTuple<css::computed::Horizontal, css::computed::Vertical> &pair)
+      [&](const css::SpaceSeparated<std::tuple<css::computed::Horizontal, css::computed::Vertical>> &pair)
         -> std::pair<PointF, PointF>
       {
         float rise = size.Width();

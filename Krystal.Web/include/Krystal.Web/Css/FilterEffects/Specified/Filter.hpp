@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/FilterEffects/Specified/BlurFunction.hpp"
 #include "Krystal.Web/Css/FilterEffects/Specified/BrightnessFunction.hpp"
 #include "Krystal.Web/Css/FilterEffects/Specified/ContrastFunction.hpp"
@@ -36,6 +37,7 @@
 #include "Krystal.Web/Css/FilterEffects/Specified/SaturateFunction.hpp"
 #include "Krystal.Web/Css/FilterEffects/Specified/SepiaFunction.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
@@ -65,7 +67,7 @@ namespace krys::web::css::specified
 
   // <filter-value-list> = [ <filter-function> | <url> ]+
   // https://drafts.csswg.org/filter-effects-1/#typedef-filter-value-list
-  using FilterValueList = SpaceSeparatedList<FilterData>;
+  using FilterValueList = SpaceSeparated<SmallList<FilterData, 0>>;
 
   // <'filter'> = none | <filter-value-list>
   // https://drafts.csswg.org/filter-effects-1/#propdef-filter

@@ -26,7 +26,8 @@
 
 #include "Krystal.Web/Css/Sizing/Specified/MaximumSize.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedSize.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
 
 namespace krys::web::css::computed
 {
@@ -95,7 +96,7 @@ namespace krys::web::css::computed
     }
   };
 
-  using MaximumSizePair = SpaceSeparatedSize<MaximumSize>;
+  using MaximumSizePair = SpaceSeparated<WidthAndHeight<MaximumSize>>;
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::MaximumSize)

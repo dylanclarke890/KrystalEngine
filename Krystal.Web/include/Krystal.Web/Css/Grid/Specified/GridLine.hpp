@@ -3,6 +3,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
@@ -66,8 +67,21 @@ namespace krys::web::css::specified
   using GridLine = Variant<keywords::Auto, CustomIdentifier, GridLineNumber, GridLineSpan>;
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::GridLineNumber, 2)
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::GridLineSpan, 3)
+namespace krys::web::css
+{
+  template <>
+  struct traits::Serialise<specified::GridLineNumber> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+
+  template <>
+  struct traits::Serialise<specified::GridLineSpan> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+}
+
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::GridLineNumber, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::GridLineSpan, 3)
 
 namespace krys::web::css
 {

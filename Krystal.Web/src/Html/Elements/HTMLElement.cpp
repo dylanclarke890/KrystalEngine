@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLElement.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
@@ -8,6 +9,7 @@
 #include "Krystal.Web/Css/Internals/ParserFastPaths.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorEnums.hpp"
 #include "Krystal.Web/Css/Sizing/Specified/AspectRatio.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Specified/Ratio.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
@@ -1539,8 +1541,8 @@ namespace krys::web
     {
       return;
     }
-    css::CommaSeparatedList<css::specified::ImageOrNone> images;
-    images.Value.push_back(css::specified::ImageOrNone {
+    css::CommaSeparated<SmallList<css::specified::ImageOrNone, 0>> images;
+    images->push_back(css::specified::ImageOrNone {
       css::specified::ImageAtUrl(NodeDocument().CompleteUrl(url), krys::move(initiatorType))});
     style.SetSpecifiedProperty(css::PropertyId::BackgroundImage, images);
   }

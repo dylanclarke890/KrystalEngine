@@ -24,9 +24,10 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 
 namespace krys::web::css::specified
 {
@@ -42,7 +43,7 @@ namespace krys::web::css
   {
     // MARK: <'position-try-fallbacks'>
     // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-try-fallbacks
-    KRYS_NODISCARD Maybe<CommaSeparatedList<css::specified::PositionTryFallback>>
+    KRYS_NODISCARD Maybe<CommaSeparated<SmallList<css::specified::PositionTryFallback, 0>>>
       ConsumePositionTryFallbacks(TokenRange &tokens, PropertyParserState &state) noexcept;
   }
 }

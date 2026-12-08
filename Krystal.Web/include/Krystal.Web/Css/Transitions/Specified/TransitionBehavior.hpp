@@ -1,7 +1,8 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 
@@ -18,5 +19,5 @@ namespace krys::web::css
   constexpr inline bool IsListItem<specified::TransitionBehavior> = true;
 
   // Instantiated in TransitionBehavior.cpp.
-  extern template struct SpecifiedType<CommaSeparatedList<specified::TransitionBehavior>>;
+  extern template struct SpecifiedType<CommaSeparated<SmallList<specified::TransitionBehavior, 0>>>;
 }

@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BorderImageOutset.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BorderImageSlice.hpp"
@@ -18,9 +19,12 @@
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
+#include <tuple>
 
 namespace krys::web::style::tests
 {
@@ -28,7 +32,7 @@ namespace krys::web::style::tests
 
   TEST_CASE("Css blending: member by member", "[Css][Blending]")
   {
-    using Size = css::SpaceSeparatedSize<css::computed::Number<>>;
+    using Size = css::SpaceSeparated<css::WidthAndHeight<css::computed::Number<>>>;
     const Size from {css::computed::Number<> {0}, css::computed::Number<> {10}};
     const Size to {css::computed::Number<> {4}, css::computed::Number<> {20}};
 
@@ -38,8 +42,8 @@ namespace krys::web::style::tests
     CHECK_FALSE(css::RequiresInterpolationForAccumulativeIteration(from, to));
 
     auto blended = css::Blend(from, to, BlendingContext(0.5));
-    CHECK(blended.Width() == css::computed::Number<> {2});
-    CHECK(blended.Height() == css::computed::Number<> {15});
+    CHECK(blended->Width() == css::computed::Number<> {2});
+    CHECK(blended->Height() == css::computed::Number<> {15});
 
     const Maybe<css::computed::Number<>> none;
     const Maybe<css::computed::Number<>> some {css::computed::Number<> {1}};
@@ -56,16 +60,16 @@ namespace krys::web::style::tests
                      BlendingContext(0.5))
           == Choice {css::computed::Number<> {1}});
 
-    const css::CommaSeparatedList<css::computed::Number<>> listFrom {css::computed::Number<> {0},
-                                                                     css::computed::Number<> {2}};
-    const css::CommaSeparatedList<css::computed::Number<>> listTo {css::computed::Number<> {2},
-                                                                   css::computed::Number<> {6}};
+    const css::CommaSeparated<SmallList<css::computed::Number<>, 0>> listFrom {css::computed::Number<> {0},
+                                                                               css::computed::Number<> {2}};
+    const css::CommaSeparated<SmallList<css::computed::Number<>, 0>> listTo {css::computed::Number<> {2},
+                                                                             css::computed::Number<> {6}};
     auto blendedList = css::Blend(listFrom, listTo, BlendingContext(0.5));
     REQUIRE(blendedList.size() == 2);
     CHECK(blendedList[0] == css::computed::Number<> {1});
     CHECK(blendedList[1] == css::computed::Number<> {4});
     CHECK_FALSE(css::CanBlend(
-      listFrom, css::CommaSeparatedList<css::computed::Number<>> {css::computed::Number<> {1}}));
+      listFrom, css::CommaSeparated<SmallList<css::computed::Number<>, 0>> {css::computed::Number<> {1}}));
 
     CHECK(css::Blend(css::keywords::Auto {}, css::keywords::Auto {}, BlendingContext(0.5))
           == css::keywords::Auto {});
@@ -130,7 +134,7 @@ namespace krys::web::style::tests
     blue.SetColor(Colour {SRGBA<uint8> {0, 0, 255}});
 
     // `currentcolor` is each style's own.
-    using Pair = css::SpaceSeparatedTuple<css::computed::Color, Maybe<css::computed::Color>>;
+    using Pair = css::SpaceSeparated<std::tuple<css::computed::Color, Maybe<css::computed::Color>>>;
     const Pair current {css::computed::Color {}, css::computed::Color {}};
     const Pair blues {css::computed::Color {Colour {SRGBA<uint8> {0, 0, 255}}},
                       css::computed::Color {Colour {SRGBA<uint8> {0, 0, 255}}}};

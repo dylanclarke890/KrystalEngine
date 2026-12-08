@@ -29,6 +29,9 @@
 #include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/InsetFunction.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Generic/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
 namespace krys::web
 {
@@ -39,7 +42,7 @@ namespace krys::web::css::computed
 {
   struct Inset
   {
-    using InsetsType = css::MinimallySerialisingSpaceSeparatedRectEdges<css::computed::LengthPercentage<>>;
+    using InsetsType = css::SpaceSeparated<css::Coalescing<RectEdges<css::computed::LengthPercentage<>>>>;
 
     InsetsType Insets;
     css::computed::BorderRadius Radii;

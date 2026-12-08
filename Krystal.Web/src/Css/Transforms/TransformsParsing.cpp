@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Transforms/TransformsParsing.hpp"
+#include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
@@ -35,6 +36,7 @@
 #include "Krystal.Web/Css/Transforms/Specified/Transform.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/Translate.hpp"
 #include "Krystal.Web/Css/Values/Generic/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Internals/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
@@ -46,6 +48,7 @@
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
+#include <tuple>
 
 namespace krys::web::css::parse_property
 {
@@ -53,119 +56,44 @@ namespace krys::web::css::parse_property
   {
     using css::specified::ScaleFactor;
 
-    /// @brief Consumes a @p T, with percentages of scale factors resolved to numbers.
+    /// @brief Resolves the percentages of scale factors to numbers.
     template <typename T>
-    KRYS_NODISCARD Maybe<T> ConsumeTransformArgument(TokenRange &args, PropertyParserState &state) noexcept
+    void ResolvePercentages(T &) noexcept
     {
-      if constexpr (SameType<T, ScaleFactor>)
+    }
+
+    void ResolvePercentages(ScaleFactor &factor) noexcept
+    {
+      if (auto percentage = factor.TryGet<css::specified::Percentage<>>())
       {
-        auto factor = Parse<css::specified::Number<>, css::specified::Percentage<>>(args, state);
-        if (!factor)
+        if (auto literal = percentage->GetLiteral())
         {
-          return null;
+          factor = ScaleFactor {css::specified::Number<>::Literal {literal->Value / 100.0}};
         }
-        if (const auto *percentage = std::get_if<css::specified::Percentage<>>(&*factor))
-        {
-          if (auto literal = percentage->GetLiteral())
-          {
-            return ScaleFactor {css::specified::Number<>::Literal {literal->Value / 100.0}};
-          }
-        }
-        return ScaleFactor {krys::move(*factor)};
-      }
-      else
-      {
-        return Parse<T>(args, state, {.AllowUnitlessZeroAngle = true});
       }
     }
 
-    /// @brief Consumes a transform function's arguments: one, or several separated by commas.
+    void ResolvePercentages(Maybe<ScaleFactor> &factor) noexcept
+    {
+      if (factor)
+      {
+        ResolvePercentages(*factor);
+      }
+    }
+
     template <typename T>
-    struct TransformArguments
+    void ResolvePercentages(CommaSeparated<T> &factors) noexcept
     {
-      KRYS_NODISCARD static Maybe<T> Consume(TokenRange &args, PropertyParserState &state) noexcept
-      {
-        return ConsumeTransformArgument<T>(args, state);
-      }
-    };
+      std::apply([](auto &...factor) { (ResolvePercentages(factor), ...); }, *factors);
+    }
 
-    template <typename... Ts>
-    struct TransformArguments<Variant<Ts...>>
+    KRYS_NODISCARD Maybe<ScaleFactor> ConsumeScaleFactor(TokenRange &tokens,
+                                                         PropertyParserState &state) noexcept
     {
-      KRYS_NODISCARD static Maybe<Variant<Ts...>> Consume(TokenRange &args,
-                                                          PropertyParserState &state) noexcept
-      {
-        return Parse<Ts...>(args, state);
-      }
-    };
-
-    template <typename T, size_t N>
-    struct TransformArguments<CommaSeparatedArray<T, N>>
-    {
-      KRYS_NODISCARD static Maybe<CommaSeparatedArray<T, N>> Consume(TokenRange &args,
-                                                                     PropertyParserState &state) noexcept
-      {
-        SmallList<T, N> arguments;
-        for (size_t i = 0uz; i < N; ++i)
-        {
-          if (i && !ConsumeComma(args))
-          {
-            return null;
-          }
-          auto argument = ConsumeTransformArgument<T>(args, state);
-          if (!argument)
-          {
-            return null;
-          }
-          arguments.push_back(krys::move(*argument));
-        }
-        return [&]<size_t... Is>(std::index_sequence<Is...>)
-        {
-          return CommaSeparatedArray<T, N> {krys::move(arguments[Is])...};
-        }(std::make_index_sequence<N> {});
-      }
-    };
-
-    /// @brief Arguments of different types, of which the last may be a `Maybe`.
-    template <typename... Ts>
-    struct TransformArguments<CommaSeparatedTuple<Ts...>>
-    {
-      KRYS_NODISCARD static Maybe<CommaSeparatedTuple<Ts...>> Consume(TokenRange &args,
-                                                                      PropertyParserState &state) noexcept
-      {
-        std::tuple<Maybe<Ts>...> arguments;
-        bool isFirst = true;
-        auto consume = [&]<typename T>(Maybe<T> &argument)
-        {
-          bool hasNext = std::exchange(isFirst, false) || ConsumeComma(args);
-          if constexpr (OptionalLike<T>)
-          {
-            if (!hasNext)
-            {
-              argument.emplace();
-              return true;
-            }
-            if (auto value = ConsumeTransformArgument<typename T::value_type>(args, state))
-            {
-              argument.emplace(krys::move(*value));
-            }
-          }
-          else if (hasNext)
-          {
-            argument = ConsumeTransformArgument<T>(args, state);
-          }
-          return argument.has_value();
-        };
-        bool consumedAll =
-          std::apply([&](auto &...argument) { return (consume(argument) && ...); }, arguments);
-        if (!consumedAll)
-        {
-          return null;
-        }
-        return std::apply([](auto &...argument) -> CommaSeparatedTuple<Ts...>
-                          { return std::tuple<Ts...> {krys::move(*argument)...}; }, arguments);
-      }
-    };
+      auto factor = Parse<ScaleFactor>(tokens, state);
+      ResolvePercentages(factor);
+      return factor;
+    }
 
     template <typename... TFunctions>
     KRYS_NODISCARD Maybe<css::specified::TransformFunction>
@@ -180,8 +108,9 @@ namespace krys::web::css::parse_property
           return false;
         }
         using Parameters = decltype(TFunction::Parameters);
-        if (auto parameters = TransformArguments<Parameters>::Consume(args, state))
+        if (auto parameters = Parse<Parameters>(args, state, {.AllowUnitlessZeroAngle = true}))
         {
+          ResolvePercentages(*parameters);
           result = TFunction {.Parameters = krys::move(*parameters)};
         }
         return true;
@@ -210,7 +139,7 @@ namespace krys::web::css::parse_property
     // A second argument of 0 is the same as none.
     if (auto *translate = std::get_if<css::specified::TranslateFunction>(&*function))
     {
-      auto &y = std::get<1>(translate->Parameters.Value);
+      auto &y = std::get<1>(*translate->Parameters);
       if (y && y->IsKnownZero())
       {
         y = null;
@@ -226,7 +155,7 @@ namespace krys::web::css::parse_property
     css::specified::TransformList list;
     while (auto function = ConsumeTransformFunction(tokens, state))
     {
-      list.Value.push_back(krys::move(*function));
+      list->push_back(krys::move(*function));
     }
     return list.empty() ? null : Maybe<css::specified::TransformList> {krys::move(list)};
   }
@@ -293,15 +222,17 @@ namespace krys::web::css::parse_property
       }
       if (!z->IsKnownZero())
       {
-        return create(SpaceSeparatedTuple<LengthPercentage, LengthPercentage, css::specified::Length<>> {
-          krys::move(*x), krys::move(*y), krys::move(*z)});
+        return create(
+          SpaceSeparated<std::tuple<LengthPercentage, LengthPercentage, css::specified::Length<>>> {
+            krys::move(*x), krys::move(*y), krys::move(*z)});
       }
     }
     if (yIsZero)
     {
       return create(krys::move(*x));
     }
-    return create(SpaceSeparatedTuple<LengthPercentage, LengthPercentage> {krys::move(*x), krys::move(*y)});
+    return create(
+      SpaceSeparated<std::tuple<LengthPercentage, LengthPercentage>> {krys::move(*x), krys::move(*y)});
   }
 
   Maybe<css::specified::Rotate> ConsumeRotate(TokenRange &tokens, PropertyParserState &state) noexcept
@@ -390,17 +321,17 @@ namespace krys::web::css::parse_property
       }
       else if (!isAlong(2uz))
       {
-        return create(SpaceSeparatedTuple<Number, Number, Number, Angle> {
+        return create(SpaceSeparated<std::tuple<Number, Number, Number, Angle>> {
           krys::move(vector[0]), krys::move(vector[1]), krys::move(vector[2]), krys::move(*angle)});
       }
     }
     if (axis == ValueId::X)
     {
-      return create(SpaceSeparatedTuple<keywords::X, Angle> {keywords::X {}, krys::move(*angle)});
+      return create(SpaceSeparated<std::tuple<keywords::X, Angle>> {keywords::X {}, krys::move(*angle)});
     }
     if (axis == ValueId::Y)
     {
-      return create(SpaceSeparatedTuple<keywords::Y, Angle> {keywords::Y {}, krys::move(*angle)});
+      return create(SpaceSeparated<std::tuple<keywords::Y, Angle>> {keywords::Y {}, krys::move(*angle)});
     }
     return create(krys::move(*angle));
   }
@@ -427,7 +358,7 @@ namespace krys::web::css::parse_property
     // If one or two values are given, this specifies a 2d scaling, equivalent to the scale() function.
     // If three values are given, this specifies a 3d scaling, equivalent to the scale3d() function.
 
-    auto x = ConsumeTransformArgument<ScaleFactor>(tokens, state);
+    auto x = ConsumeScaleFactor(tokens, state);
     if (!x)
     {
       return null;
@@ -437,7 +368,7 @@ namespace krys::web::css::parse_property
       return create(krys::move(*x));
     }
 
-    auto y = ConsumeTransformArgument<ScaleFactor>(tokens, state);
+    auto y = ConsumeScaleFactor(tokens, state);
     if (!y)
     {
       return null;
@@ -455,14 +386,14 @@ namespace krys::web::css::parse_property
     };
     if (!tokens.IsAtEnd())
     {
-      auto z = ConsumeTransformArgument<ScaleFactor>(tokens, state);
+      auto z = ConsumeScaleFactor(tokens, state);
       if (!z)
       {
         return null;
       }
       if (knownNumber(*z) != 1.0)
       {
-        return create(SpaceSeparatedTuple<ScaleFactor, ScaleFactor, ScaleFactor> {
+        return create(SpaceSeparated<std::tuple<ScaleFactor, ScaleFactor, ScaleFactor>> {
           krys::move(*x), krys::move(*y), krys::move(*z)});
       }
     }
@@ -470,7 +401,7 @@ namespace krys::web::css::parse_property
     {
       return create(krys::move(*x));
     }
-    return create(SpaceSeparatedTuple<ScaleFactor, ScaleFactor> {krys::move(*x), krys::move(*y)});
+    return create(SpaceSeparated<std::tuple<ScaleFactor, ScaleFactor>> {krys::move(*x), krys::move(*y)});
   }
 
   Maybe<css::computed::Transform> ParseTransformRaw(const CSSOMString &string,

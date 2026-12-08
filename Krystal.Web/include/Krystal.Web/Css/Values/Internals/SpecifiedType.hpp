@@ -121,7 +121,7 @@ namespace krys::web::css
       static void ConstructItem(std::byte *payload, const std::byte *from, size_t index) noexcept
       {
         T list;
-        list.Value.push_back(SpecifiedStorage::Get<T>(from)[index]);
+        list->push_back(SpecifiedStorage::Get<T>(from)[index]);
         SpecifiedStorage::Construct<T>(payload, krys::move(list));
       }
 
@@ -129,10 +129,10 @@ namespace krys::web::css
       {
         T list = SpecifiedStorage::Get<T>(a);
         const auto &added = SpecifiedStorage::Get<T>(b);
-        list.Value.reserve(list.size() + added.size());
+        list->reserve(list.size() + added.size());
         for (const auto &item : added)
         {
-          list.Value.push_back(item);
+          list->push_back(item);
         }
         SpecifiedStorage::Construct<T>(payload, krys::move(list));
       }

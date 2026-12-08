@@ -35,7 +35,7 @@ namespace krys::web::css::tests
     FontFaceSources Sources(auto... sources)
     {
       FontFaceSources list;
-      (list.Value.push_back(krys::move(sources)), ...);
+      (list->push_back(krys::move(sources)), ...);
       return list;
     }
 

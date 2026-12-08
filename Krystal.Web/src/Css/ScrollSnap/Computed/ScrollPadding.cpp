@@ -59,10 +59,10 @@ namespace krys::web::style
                                                const LayoutRect &rect, ZoomNeeded token) noexcept
   {
     return LayoutBoxExtent {
-      Evaluate<LayoutUnit>(padding.Top(), rect.Height(), token),
-      Evaluate<LayoutUnit>(padding.Right(), rect.Width(), token),
-      Evaluate<LayoutUnit>(padding.Bottom(), rect.Height(), token),
-      Evaluate<LayoutUnit>(padding.Left(), rect.Width(), token),
+      Evaluate<LayoutUnit>(padding->Top(), rect.Height(), token),
+      Evaluate<LayoutUnit>(padding->Right(), rect.Width(), token),
+      Evaluate<LayoutUnit>(padding->Bottom(), rect.Height(), token),
+      Evaluate<LayoutUnit>(padding->Left(), rect.Width(), token),
     };
   }
 }

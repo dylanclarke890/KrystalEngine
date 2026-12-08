@@ -40,17 +40,17 @@ namespace krys::web::css
         computed::HangingPunctuation::Set result;
         if (combination.First)
         {
-          result.Value.Add(HangingPunctuationValue::First);
+          result->Add(HangingPunctuationValue::First);
         }
         if (combination.End)
         {
-          result.Value.Add(krys::SwitchOn(
+          result->Add(krys::SwitchOn(
             *combination.End, [](keywords::ForceEnd) { return HangingPunctuationValue::ForceEnd; },
             [](keywords::AllowEnd) { return HangingPunctuationValue::AllowEnd; }));
         }
         if (combination.Last)
         {
-          result.Value.Add(HangingPunctuationValue::Last);
+          result->Add(HangingPunctuationValue::Last);
         }
         return result;
       });

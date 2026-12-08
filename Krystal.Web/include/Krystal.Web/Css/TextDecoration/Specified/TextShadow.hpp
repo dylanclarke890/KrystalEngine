@@ -27,7 +27,9 @@
 
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedPoint.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 
 namespace krys::web::css::specified
@@ -37,7 +39,7 @@ namespace krys::web::css::specified
   struct TextShadow
   {
     Markable<web::css::specified::Color> Color;
-    SpaceSeparatedPoint<Length<AllUnzoomed>> Location;
+    SpaceSeparated<XAndY<Length<AllUnzoomed>>> Location;
     Markable<Length<NonNegativeUnzoomed>> Blur;
 
     KRYS_NODISCARD bool operator==(const TextShadow &) const noexcept = default;
@@ -61,4 +63,12 @@ namespace krys::web::css::specified
   }
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::TextShadow, 3)
+namespace krys::web::css
+{
+  template <>
+  struct traits::Serialise<specified::TextShadow> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+}
+
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::TextShadow, 3)

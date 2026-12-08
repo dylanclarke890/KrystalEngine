@@ -34,6 +34,7 @@
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Shapes/ShapesParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
@@ -44,6 +45,7 @@
 #include "Krystal.Web/Css/Values/Parsing/Url.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -111,7 +113,7 @@ namespace krys::web::css::parse_property
     }
 
     tokens = rangeCopy;
-    return Clip {css::specified::ClipRect {CommaSeparatedRectEdges<css::specified::ClipEdge> {
+    return Clip {css::specified::ClipRect {CommaSeparated<RectEdges<css::specified::ClipEdge>> {
       krys::move(*top), krys::move(*right), krys::move(*bottom), krys::move(*left)}}};
   }
 
@@ -199,8 +201,8 @@ namespace krys::web::css::parse_property
   bool ConsumeMaskPositionShorthand(TokenRange &tokens, PropertyParserState &state,
                                     const PropertyShorthand &shorthand, ShorthandResult &result) noexcept
   {
-    CommaSeparatedList<css::specified::PositionX> x;
-    CommaSeparatedList<css::specified::PositionY> y;
+    CommaSeparated<SmallList<css::specified::PositionX, 0>> x;
+    CommaSeparated<SmallList<css::specified::PositionY, 0>> y;
     do
     {
       auto position = ConsumePosition(tokens, state);
@@ -210,8 +212,8 @@ namespace krys::web::css::parse_property
       }
 
       auto [positionX, positionY] = Split(krys::move(*position));
-      x.Value.push_back(krys::move(positionX));
-      y.Value.push_back(krys::move(positionY));
+      x->push_back(krys::move(positionX));
+      y->push_back(krys::move(positionY));
     } while (ConsumeComma(tokens));
 
     auto longhands = shorthand.Properties();

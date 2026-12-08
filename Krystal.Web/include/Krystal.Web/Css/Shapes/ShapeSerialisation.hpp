@@ -197,8 +197,7 @@ namespace krys::web::css
       if constexpr (requires { value.ArcSweep; })
       {
         builder.Append(u8" of ");
-        SerialiseOnTupleLikeCoalescing(builder, std::tuple {value.Size.Width(), value.Size.Height()}, u8" ",
-                                       context...);
+        css::Serialise(builder, value.Size, context...);
         if (!std::holds_alternative<keywords::Ccw>(value.ArcSweep))
         {
           builder.Append(u8" ");

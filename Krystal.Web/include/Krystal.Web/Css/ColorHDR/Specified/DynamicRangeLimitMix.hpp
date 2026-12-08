@@ -25,9 +25,11 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimit.hpp"
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedTuple.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include <tuple>
 
 namespace krys::web::css::specified
 {
@@ -36,8 +38,8 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-color-hdr/#dynamic-range-limit-mix
   using DynamicRangeLimitMixPercentage = css::specified::Percentage<Range {0, 100}>;
   using DynamicRangeLimitMixComponent =
-    SpaceSeparatedTuple<DynamicRangeLimit, DynamicRangeLimitMixPercentage>;
-  using DynamicRangeLimitMixParameters = CommaSeparatedList<DynamicRangeLimitMixComponent>;
+    SpaceSeparated<std::tuple<DynamicRangeLimit, DynamicRangeLimitMixPercentage>>;
+  using DynamicRangeLimitMixParameters = CommaSeparated<SmallList<DynamicRangeLimitMixComponent, 0>>;
 
   using DynamicRangeLimitMixFunctionValue =
     FunctionNotation<ValueId::DynamicRangeLimitMix, DynamicRangeLimitMixParameters>;

@@ -40,13 +40,13 @@ namespace krys::web::css
         computed::TextUnderlinePosition::Set result;
         if (combination.Vertical)
         {
-          result.Value.Add(krys::SwitchOn(
+          result->Add(krys::SwitchOn(
             *combination.Vertical, [](keywords::Under) { return TextUnderlinePositionValue::Under; },
             [](keywords::FromFont) { return TextUnderlinePositionValue::FromFont; }));
         }
         if (combination.Side)
         {
-          result.Value.Add(krys::SwitchOn(
+          result->Add(krys::SwitchOn(
             *combination.Side, [](keywords::Left) { return TextUnderlinePositionValue::Left; },
             [](keywords::Right) { return TextUnderlinePositionValue::Right; }));
         }

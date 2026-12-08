@@ -27,7 +27,7 @@
 #include "Krystal.Web/Animation/Timelines/TimelineRangeValue.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRangeName.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedTuple.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -125,7 +125,7 @@ namespace krys::web::css::computed
         {
           return visitor(keyword);
         }
-        return visitor(css::SpaceSeparatedTuple {keyword, _offset});
+        return visitor(css::CreateSpaceSeparated(keyword, _offset));
       };
 
       switch (_name)

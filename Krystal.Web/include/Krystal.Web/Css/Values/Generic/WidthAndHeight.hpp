@@ -27,62 +27,67 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueSeparator.hpp"
 #include <cstddef>
 #include <tuple>
 #include <type_traits>
-#include <utility>
 
 namespace krys::web::css
 {
-  /// @brief Values of different types, with spaces between them.
-  template <typename... Ts>
-  struct SpaceSeparatedTuple
+  /// @brief A value for each dimension. Unlike those of a `Size`, they can have any type.
+  template <typename T>
+  struct WidthAndHeight
   {
-    std::tuple<Ts...> Value;
+  private:
+    T _width;
+    T _height;
 
-    constexpr SpaceSeparatedTuple(Ts &&...values) noexcept
-        : Value(std::make_tuple(std::forward<Ts>(values)...))
+  public:
+    constexpr WidthAndHeight(T width, T height) noexcept
+        : _width(krys::move(width)), _height(krys::move(height))
     {
     }
 
-    constexpr SpaceSeparatedTuple(const Ts &...values) noexcept : Value(std::make_tuple(values...))
+    KRYS_NODISCARD constexpr const T &Width() const noexcept KRYS_LIFETIME_BOUND
     {
+      return _width;
     }
 
-    constexpr SpaceSeparatedTuple(std::tuple<Ts...> &&tuple) noexcept : Value(krys::move(tuple))
+    KRYS_NODISCARD constexpr const T &Height() const noexcept KRYS_LIFETIME_BOUND
     {
+      return _height;
     }
 
-    KRYS_NODISCARD constexpr bool operator==(const SpaceSeparatedTuple<Ts...> &) const = default;
+    KRYS_NODISCARD constexpr bool operator==(const WidthAndHeight &) const noexcept = default;
   };
 
-  template <size_t I, typename... Ts>
-  KRYS_NODISCARD decltype(auto) get(const SpaceSeparatedTuple<Ts...> &tuple) noexcept
+  template <size_t I, typename T>
+  KRYS_NODISCARD constexpr const T &get(const WidthAndHeight<T> &value) noexcept
   {
-    return std::get<I>(tuple.Value);
+    static_assert(I < 2uz);
+    if constexpr (I == 0uz)
+    {
+      return value.Width();
+    }
+    else
+    {
+      return value.Height();
+    }
   }
 
-  template <typename... Ts>
-  constexpr inline bool TreatAsTupleLike<SpaceSeparatedTuple<Ts...>> = true;
-
-  template <typename... Ts>
-  constexpr inline Maybe<ValueSeparator> SerialisationSeparator<SpaceSeparatedTuple<Ts...>> =
-    ValueSeparator::Space;
+  template <typename T>
+  constexpr inline bool TreatAsTupleLike<WidthAndHeight<T>> = true;
 }
 
 namespace std
 {
-  template <typename... Ts>
-  class tuple_size<krys::web::css::SpaceSeparatedTuple<Ts...>>
-      : public std::integral_constant<size_t, sizeof...(Ts)>
+  template <typename T>
+  struct tuple_size<krys::web::css::WidthAndHeight<T>> : integral_constant<size_t, 2uz>
   {
   };
 
-  template <size_t I, typename... Ts>
-  class tuple_element<I, krys::web::css::SpaceSeparatedTuple<Ts...>>
+  template <size_t I, typename T>
+  struct tuple_element<I, krys::web::css::WidthAndHeight<T>>
   {
-  public:
-    using type = tuple_element_t<I, tuple<Ts...>>;
+    using type = T;
   };
 }

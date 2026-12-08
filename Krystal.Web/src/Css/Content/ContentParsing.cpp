@@ -24,12 +24,14 @@
  */
 
 #include "Krystal.Web/Css/Content/ContentParsing.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Content/Specified/Content.hpp"
 #include "Krystal.Web/Css/Content/Specified/Quotes.hpp"
 #include "Krystal.Web/Css/CounterStyles/CounterStylesParsing.hpp"
 #include "Krystal.Web/Css/Images/ImagesParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Attr.hpp"
@@ -53,7 +55,7 @@ namespace krys::web::css::parse_property
       return krys::SwitchOn(*keyword, [](auto keyword) -> Maybe<Quotes> { return Quotes {keyword}; });
     }
 
-    SpaceSeparatedList<css::specified::QuotePair> pairs;
+    SpaceSeparated<SmallList<css::specified::QuotePair, 0>> pairs;
     while (!tokens.IsAtEnd())
     {
       auto open = ConsumeString(tokens);
@@ -62,9 +64,9 @@ namespace krys::web::css::parse_property
       {
         return null;
       }
-      pairs.Value.push_back({.Open = CSSOMString {*open}, .Close = CSSOMString {*close}});
+      pairs->push_back({.Open = CSSOMString {*open}, .Close = CSSOMString {*close}});
     }
-    if (pairs.Value.empty())
+    if (pairs.empty())
     {
       return null;
     }
@@ -197,7 +199,7 @@ namespace krys::web::css::parse_property
       {
         return null;
       }
-      content.Items.Value.push_back(krys::move(*item));
+      content.Items->push_back(krys::move(*item));
     } while (!tokens.IsAtEnd()
              && !(tokens.Peek().Type() == TokenType::Delim && tokens.Peek().Delimiter() == U'/'));
 
@@ -211,7 +213,7 @@ namespace krys::web::css::parse_property
         {
           return null;
         }
-        altText.Value.push_back(krys::move(*item));
+        altText->push_back(krys::move(*item));
       } while (!tokens.IsAtEnd());
     }
 

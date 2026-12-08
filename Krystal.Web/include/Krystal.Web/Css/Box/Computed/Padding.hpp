@@ -26,8 +26,10 @@
 #pragma once
 
 #include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedRectEdges.hpp"
+#include "Krystal.Web/Css/Values/Generic/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
+#include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
 namespace krys::web::css::computed
 {
@@ -37,5 +39,5 @@ namespace krys::web::css::computed
 
   // <'padding'> = <'padding-top'>{1,4}
   // https://drafts.csswg.org/css-box/#propdef-padding
-  using PaddingBox = MinimallySerialisingSpaceSeparatedRectEdges<PaddingEdge>;
+  using PaddingBox = SpaceSeparated<Coalescing<RectEdges<PaddingEdge>>>;
 }

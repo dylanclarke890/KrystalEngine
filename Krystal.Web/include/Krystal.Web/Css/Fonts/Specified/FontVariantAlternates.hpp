@@ -1,10 +1,12 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
@@ -13,10 +15,11 @@ namespace krys::web::css::specified
 {
   using StylisticFunction = FunctionNotation<ValueId::Stylistic, CustomIdentifier>;
 
-  using StylesetFunction = FunctionNotation<ValueId::Styleset, CommaSeparatedList<CustomIdentifier>>;
+  using StylesetFunction =
+    FunctionNotation<ValueId::Styleset, CommaSeparated<SmallList<CustomIdentifier, 0>>>;
 
   using CharacterVariantFunction =
-    FunctionNotation<ValueId::CharacterVariant, CommaSeparatedList<CustomIdentifier>>;
+    FunctionNotation<ValueId::CharacterVariant, CommaSeparated<SmallList<CustomIdentifier, 0>>>;
 
   using SwashFunction = FunctionNotation<ValueId::Swash, CustomIdentifier>;
 
@@ -79,8 +82,16 @@ namespace krys::web::css::specified
   using FontVariantAlternates = Variant<keywords::Normal, FontVariantAlternatesFeatures>;
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::FontVariantAlternatesFeatures,
-                                                   7)
+namespace krys::web::css
+{
+  template <>
+  struct traits::Serialise<specified::FontVariantAlternatesFeatures>
+      : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+}
+
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::FontVariantAlternatesFeatures, 7)
 
 namespace krys::web::css
 {

@@ -61,7 +61,7 @@ namespace krys::web
     KRYS_NODISCARD bool HasBorderRadius() const noexcept
     {
       return Radii.AnyOf([](const auto &corner)
-                         { return !corner.Width().IsKnownZero() && !corner.Height().IsKnownZero(); });
+                         { return !corner->Width().IsKnownZero() && !corner->Height().IsKnownZero(); });
     }
 
     template <BoxSide side>

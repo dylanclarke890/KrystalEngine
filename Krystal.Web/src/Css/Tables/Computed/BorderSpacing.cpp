@@ -10,6 +10,6 @@ namespace krys::web::css
     traits::ToComputed<computed::BorderSpacing>::operator()(const specified::BorderSpacing &value,
                                                             const style::BuilderState &state) noexcept
   {
-    return {css::ToComputed(value.Width(), state), css::ToComputed(value.Height(), state)};
+    return {css::ToComputed(value->Width(), state), css::ToComputed(value->Height(), state)};
   }
 }

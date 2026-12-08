@@ -470,9 +470,9 @@ namespace krys::web
         const auto &scrollPaddingBox = sourceRenderer->Style().GetScrollPaddingBox();
         if (edge == PaddingEdge::Start)
         {
-          return scrollDirection.IsVertical ? scrollPaddingBox.Top() : scrollPaddingBox.Left();
+          return scrollDirection.IsVertical ? scrollPaddingBox->Top() : scrollPaddingBox->Left();
         }
-        return scrollDirection.IsVertical ? scrollPaddingBox.Bottom() : scrollPaddingBox.Right();
+        return scrollDirection.IsVertical ? scrollPaddingBox->Bottom() : scrollPaddingBox->Right();
       };
 
       float insetStart = 0;

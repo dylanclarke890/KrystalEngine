@@ -25,10 +25,12 @@
 #pragma once
 
 #include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedRectEdges.hpp"
+#include "Krystal.Web/Css/Values/Generic/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
+#include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
 namespace krys::web::css::computed
 {
@@ -41,7 +43,7 @@ namespace krys::web::css::computed
 
   // <'scroll-padding'> = [ auto | <length-percentage [0,∞]> ]{1,4}
   // https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-padding
-  using ScrollPaddingBox = css::MinimallySerialisingSpaceSeparatedRectEdges<ScrollPaddingEdge>;
+  using ScrollPaddingBox = css::SpaceSeparated<css::Coalescing<RectEdges<ScrollPaddingEdge>>>;
 }
 
 namespace krys::web::style

@@ -23,6 +23,8 @@
  */
 
 #include "Krystal.Web/Css/Transforms/Computed/Rotate.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include <tuple>
 
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/Rotate.hpp"
@@ -72,9 +74,9 @@ namespace krys::web::css
       value, [](keywords::None keyword) -> Rotate { return keyword; },
       [&](const specified::Angle<> &angle) -> Rotate
       { return rotation(0_css_number, 0_css_number, 1_css_number, angle, Type::Rotate); },
-      [&](const SpaceSeparatedTuple<keywords::X, specified::Angle<>> &x) -> Rotate
+      [&](const SpaceSeparated<std::tuple<keywords::X, specified::Angle<>>> &x) -> Rotate
       { return rotation(1_css_number, 0_css_number, 0_css_number, get<1>(x), Type::RotateX); },
-      [&](const SpaceSeparatedTuple<keywords::Y, specified::Angle<>> &y) -> Rotate
+      [&](const SpaceSeparated<std::tuple<keywords::Y, specified::Angle<>>> &y) -> Rotate
       { return rotation(0_css_number, 1_css_number, 0_css_number, get<1>(y), Type::RotateY); },
       [&](const auto &vector) -> Rotate
       {

@@ -23,6 +23,8 @@
  */
 
 #include "Krystal.Web/Css/ScrollAnimations/Computed/ViewTimelineInsets.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
@@ -100,7 +102,7 @@ namespace krys::web::css
   }
 
   computed::ViewTimelineInsets traits::ToComputed<computed::ViewTimelineInsets>::operator()(
-    const CommaSeparatedList<specified::ViewTimelineInsetItem> &value,
+    const CommaSeparated<SmallList<specified::ViewTimelineInsetItem, 0>> &value,
     const style::BuilderState &state) noexcept
   {
     return computed::ViewTimelineInsetList(

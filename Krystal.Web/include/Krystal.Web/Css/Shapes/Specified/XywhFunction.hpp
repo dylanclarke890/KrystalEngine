@@ -26,7 +26,9 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderRadius.hpp"
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedPoint.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
+#include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 
 namespace krys::web::css::specified
@@ -35,8 +37,8 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-shapes-1/#funcdef-basic-shape-xywh
   struct Xywh
   {
-    using LocationType = SpaceSeparatedPoint<LengthPercentage<>>;
-    using SizeType = SpaceSeparatedSize<LengthPercentage<NonNegative>>;
+    using LocationType = SpaceSeparated<XAndY<LengthPercentage<>>>;
+    using SizeType = SpaceSeparated<WidthAndHeight<LengthPercentage<NonNegative>>>;
 
     LocationType Location;
     SizeType Size;

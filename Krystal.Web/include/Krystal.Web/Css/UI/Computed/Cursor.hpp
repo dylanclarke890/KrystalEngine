@@ -27,7 +27,9 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Maths/Geometry/Point.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedRefCountedFixedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Generic/SharedFixedList.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
@@ -49,7 +51,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const CursorImage &) const noexcept = default;
   };
 
-  using CursorImageList = css::CommaSeparatedRefCountedFixedList<CursorImage>;
+  using CursorImageList = css::CommaSeparated<css::SharedFixedList<CursorImage>>;
 
   // <'cursor'> = <cursor-image>#? <cursor-predefined>
   // https://drafts.csswg.org/css-ui-4/#propdef-cursor
@@ -99,6 +101,11 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
+  struct traits::Serialise<computed::Cursor> : SerialiseSeparated<ValueSeparator::Comma>
+  {
+  };
+
+  template <>
   struct traits::ToComputed<computed::Cursor>
   {
     KRYS_NODISCARD computed::Cursor operator()(const specified::Cursor &, style::BuilderState &) noexcept;
@@ -111,4 +118,4 @@ namespace krys::web::css
   };
 }
 
-KRYS_DEFINE_COMMA_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::Cursor, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::Cursor, 2)

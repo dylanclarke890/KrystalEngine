@@ -251,7 +251,7 @@ namespace krys::web
       {
         return null;
       }
-      list.Value.push_back(krys::move(*function));
+      list->push_back(krys::move(*function));
     }
     return css::Property(property, css::specified::Transform {krys::move(list)});
   }

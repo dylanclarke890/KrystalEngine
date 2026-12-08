@@ -24,8 +24,11 @@
  */
 
 #include "Krystal.Web/Css/AnchorPosition/Computed/NameScope.hpp"
+#include "Krystal.Core/Containers/ListHashSet.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/NameScope.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 
 namespace krys::web::css
 {
@@ -37,12 +40,12 @@ namespace krys::web::css
       value.Value, [](keywords::None) -> css::computed::NameScope { return keywords::None {}; },
       [&](keywords::All) -> css::computed::NameScope
       { return {keywords::All {}, state.StyleScopeOrdinal()}; },
-      [&](const CommaSeparatedList<CustomIdentifier> &names) -> css::computed::NameScope
+      [&](const CommaSeparated<SmallList<CustomIdentifier, 0>> &names) -> css::computed::NameScope
       {
-        CommaSeparatedListHashSet<CustomIdentifier> set;
+        CommaSeparated<ListHashSet<CustomIdentifier>> set;
         for (const auto &name : names)
         {
-          set.Value.insert(name);
+          set->insert(name);
         }
         return {krys::move(set), state.StyleScopeOrdinal()};
       });

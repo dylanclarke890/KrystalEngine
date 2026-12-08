@@ -26,6 +26,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
@@ -34,7 +35,8 @@
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionTryFallbackTactic.hpp"
 #include "Krystal.Web/Css/CSSOM/ImmutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -53,7 +55,7 @@ namespace krys::web::css::computed
     struct RuleAndTactics
     {
       Markable<css::computed::ScopedName> Rule;
-      Maybe<SpaceSeparatedList<Tactic>> Tactics;
+      Maybe<SpaceSeparated<SmallList<Tactic, 0>>> Tactics;
 
       KRYS_NODISCARD bool operator==(const RuleAndTactics &) const noexcept = default;
     };
@@ -131,6 +133,14 @@ namespace krys::web::style
   // `PositionTryFallback::PositionArea` is special-cased to handle `ImmutableStyleProperties`.
 }
 
+namespace krys::web::css
+{
+  template <>
+  struct traits::Serialise<computed::PositionTryFallback::RuleAndTactics>
+      : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+}
+
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::PositionTryFallback)
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(
-  krys::web::css::computed::PositionTryFallback::RuleAndTactics, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::PositionTryFallback::RuleAndTactics, 2)

@@ -356,7 +356,7 @@ namespace krys::web::css::parse_property
         return false;
       }
 
-      list.Value.push_back(krys::move(*value));
+      list->push_back(krys::move(*value));
       return true;
     };
 
@@ -364,7 +364,7 @@ namespace krys::web::css::parse_property
     {
       if (auto url = ConsumeUrl(rangeCopy, state, {}))
       {
-        list.Value.push_back(css::specified::FilterReference {krys::move(*url)});
+        list->push_back(css::specified::FilterReference {krys::move(*url)});
         continue;
       }
 

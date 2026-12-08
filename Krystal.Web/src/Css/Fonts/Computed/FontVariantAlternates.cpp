@@ -24,6 +24,8 @@
  */
 
 #include "Krystal.Web/Css/Fonts/Computed/FontVariantAlternates.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
@@ -56,7 +58,7 @@ namespace krys::web::style
         if (!names.empty())
         {
           function =
-            TFunction {.Parameters = css::CommaSeparatedList<css::CustomIdentifier>(
+            TFunction {.Parameters = css::CommaSeparated<SmallList<css::CustomIdentifier, 0>>(
                          std::from_range, names
                                             | std::views::transform(
                                               [](const CSSOMString &name)

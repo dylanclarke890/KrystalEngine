@@ -22,8 +22,8 @@ namespace krys::web::style::tests
     CHECK(Serialised(single) == "4px");
 
     auto pair = Convert<css::computed::BorderSpacing, PropertyId::BorderSpacing>(u8"4px 2px");
-    CHECK(pair.Width() == 4_css_px);
-    CHECK(pair.Height() == 2_css_px);
+    CHECK(pair->Width() == 4_css_px);
+    CHECK(pair->Height() == 2_css_px);
     CHECK(Serialised(pair) == "4px 2px");
 
     CHECK(ComputedStyle::InitialBorderSpacing() == css::computed::BorderSpacing {0_css_px});

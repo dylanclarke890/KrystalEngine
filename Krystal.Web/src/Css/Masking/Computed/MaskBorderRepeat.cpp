@@ -42,6 +42,6 @@ namespace krys::web::css
         [](const keywords::Round &) { return NinePieceImageRule::Round; },
         [](const keywords::Space &) { return NinePieceImageRule::Space; });
     };
-    return computed::MaskBorderRepeat {convert(repeat.Values.Width()), convert(repeat.Values.Height())};
+    return computed::MaskBorderRepeat {convert(repeat.Values->Width()), convert(repeat.Values->Height())};
   }
 }

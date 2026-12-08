@@ -26,7 +26,7 @@
 
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Values/Generic/EnumSetOrKeyword.hpp"
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedTuple.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -78,20 +78,20 @@ namespace krys::web::css::computed
       }
 
       // Handle "block", "inline" and "block inline" shorthands
-      if (_value.ContainsAll({MarginTrimSide::BlockStart, MarginTrimSide::BlockEnd})
-          && !_value.ContainsAny({MarginTrimSide::InlineStart, MarginTrimSide::InlineEnd}))
+      if (_value->ContainsAll({MarginTrimSide::BlockStart, MarginTrimSide::BlockEnd})
+          && !_value->ContainsAny({MarginTrimSide::InlineStart, MarginTrimSide::InlineEnd}))
       {
         return visitor(css::keywords::Block {});
       }
-      if (_value.ContainsAll({MarginTrimSide::InlineStart, MarginTrimSide::InlineEnd})
-          && !_value.ContainsAny({MarginTrimSide::BlockStart, MarginTrimSide::BlockEnd}))
+      if (_value->ContainsAll({MarginTrimSide::InlineStart, MarginTrimSide::InlineEnd})
+          && !_value->ContainsAny({MarginTrimSide::BlockStart, MarginTrimSide::BlockEnd}))
       {
         return visitor(css::keywords::Inline {});
       }
-      if (_value.ContainsAll({MarginTrimSide::BlockStart, MarginTrimSide::BlockEnd,
-                              MarginTrimSide::InlineStart, MarginTrimSide::InlineEnd}))
+      if (_value->ContainsAll({MarginTrimSide::BlockStart, MarginTrimSide::BlockEnd,
+                               MarginTrimSide::InlineStart, MarginTrimSide::InlineEnd}))
       {
-        return visitor(css::SpaceSeparatedTuple {css::keywords::Block {}, css::keywords::Inline {}});
+        return visitor(css::CreateSpaceSeparated(css::keywords::Block {}, css::keywords::Inline {}));
       }
 
       return visitor(_value);

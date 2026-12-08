@@ -24,12 +24,14 @@
  */
 
 #include "Krystal.Web/Css/CounterStyles/CounterStylesParsing.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleDescriptors.hpp"
 #include "Krystal.Web/Css/Images/ImagesParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
@@ -171,9 +173,9 @@ namespace krys::web::css::parse_property
     css::specified::CounterStyleSymbols symbols;
     while (auto symbol = ConsumeCounterStyleSymbol(tokens, state))
     {
-      symbols.Value.push_back(krys::move(*symbol));
+      symbols->push_back(krys::move(*symbol));
     }
-    if (symbols.Value.empty())
+    if (symbols.empty())
     {
       return null;
     }
@@ -307,7 +309,7 @@ namespace krys::web::css::parse_property
       return CounterStyleRangeDescriptor {keywords::Auto {}};
     }
 
-    CommaSeparatedList<css::specified::CounterStyleRange> ranges;
+    CommaSeparated<SmallList<css::specified::CounterStyleRange, 0>> ranges;
     do
     {
       auto lower = Parse<keywords::Infinite, css::specified::Integer<>>(tokens, state);
@@ -330,7 +332,7 @@ namespace krys::web::css::parse_property
       {
         return null;
       }
-      ranges.Value.push_back({.Lower = krys::move(*lower), .Upper = krys::move(*upper)});
+      ranges->push_back({.Lower = krys::move(*lower), .Upper = krys::move(*upper)});
     } while (ConsumeComma(tokens));
 
     if (!tokens.IsAtEnd())
@@ -346,7 +348,7 @@ namespace krys::web::css::parse_property
     // <'additive-symbols'> = [ <integer [0,∞]> && <symbol> ]#
     // https://drafts.csswg.org/css-counter-styles-3/#descdef-counter-style-additive-symbols
     Maybe<int64> lastWeight;
-    CommaSeparatedList<css::specified::AdditiveSymbol> symbols;
+    CommaSeparated<SmallList<css::specified::AdditiveSymbol, 0>> symbols;
     do
     {
       auto additiveSymbol = ConsumeIntegerAndSymbol(tokens, state);
@@ -363,7 +365,7 @@ namespace krys::web::css::parse_property
       }
       lastWeight = weightValue;
 
-      symbols.Value.push_back(
+      symbols->push_back(
         {.Weight = krys::move(additiveSymbol->first), .Symbol = krys::move(additiveSymbol->second)});
     } while (ConsumeComma(tokens));
 

@@ -29,7 +29,7 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include <limits>
@@ -51,7 +51,8 @@ namespace krys::web::css
       // NOLINTNEXTLINE(cppcoreguidelines-missing-std-forward): context, passed to each item.
       Args &&...args) noexcept
     {
-      using List = CommaSeparatedList<typename decltype(std::invoke(consumer, tokens, args...))::value_type>;
+      using List =
+        CommaSeparated<SmallList<typename decltype(std::invoke(consumer, tokens, args...))::value_type, 0>>;
       List list;
       do
       {
@@ -60,7 +61,7 @@ namespace krys::web::css
         {
           return Maybe<List> {};
         }
-        list.Value.push_back(krys::move(*item));
+        list->push_back(krys::move(*item));
       } while (ConsumeComma(tokens));
       return Maybe<List> {krys::move(list)};
     }
@@ -81,8 +82,8 @@ namespace krys::web::css
       {
         return null;
       }
-      CommaSeparatedList<T> list;
-      list.Value.push_back(krys::move(*item));
+      CommaSeparated<SmallList<T, 0>> list;
+      list->push_back(krys::move(*item));
       return Property(property, krys::move(list));
     }
 

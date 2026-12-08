@@ -2,6 +2,7 @@
 
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
+#include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
@@ -44,9 +45,14 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
+  template <>
+  struct traits::Serialise<specified::ScrollbarColorParts> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+
   // Instantiated in ScrollbarColor.cpp, with the serialisation and visitation of the types it holds.
   extern template struct SpecifiedType<specified::ScrollbarColor>;
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ScrollbarColorParts, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ScrollbarColorParts, 2)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::ScrollbarColor);

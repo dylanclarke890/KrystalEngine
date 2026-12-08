@@ -108,7 +108,7 @@ namespace krys::web
     auto paddingBox = RenderTheme::Singleton().PopupInternalPaddingBox(Style());
     if (!GetWritingMode().IsHorizontal())
     {
-      paddingBox = {paddingBox.Left(), paddingBox.Top(), paddingBox.Right(), paddingBox.Bottom()};
+      paddingBox = {paddingBox->Left(), paddingBox->Top(), paddingBox->Right(), paddingBox->Bottom()};
     }
     innerStyle.SetPaddingBox(krys::move(paddingBox));
 

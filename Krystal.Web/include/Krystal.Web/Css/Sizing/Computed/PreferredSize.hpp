@@ -26,7 +26,8 @@
 
 #include "Krystal.Web/Css/Sizing/Specified/PreferredSize.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedSize.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
 
 namespace krys::web::style
 {
@@ -113,7 +114,7 @@ namespace krys::web::css::computed
     friend struct MinimumSize;
   };
 
-  using PreferredSizePair = SpaceSeparatedSize<PreferredSize>;
+  using PreferredSizePair = SpaceSeparated<WidthAndHeight<PreferredSize>>;
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::PreferredSize)

@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Grid/GridParsing.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Text/Encodings/Decode.hpp"
 #include "Krystal.Text/Encodings/Encode.hpp"
 #include "Krystal.Text/Encodings/UTF.hpp"
@@ -39,6 +40,7 @@
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
@@ -278,7 +280,7 @@ namespace krys::web::css::parse_property
     css::specified::GridLineNames lineNames;
     while (auto name = ConsumeGridLineName(rangeCopy))
     {
-      lineNames.Names.Value.push_back(krys::move(*name));
+      lineNames.Names->push_back(krys::move(*name));
     }
     if (rangeCopy.ConsumeIncludingWhitespace().Type() != TokenType::CloseSquare)
     {
@@ -321,7 +323,7 @@ namespace krys::web::css::parse_property
       return null;
     }
 
-    SpaceSeparatedList<css::specified::GridRepeatItem> items;
+    SpaceSeparated<SmallList<css::specified::GridRepeatItem, 0>> items;
     size_t lineCount = 1uz;
     if (isSubgrid)
     {
@@ -332,14 +334,14 @@ namespace krys::web::css::parse_property
         {
           return null;
         }
-        items.Value.push_back(krys::move(*lineNames));
+        items->push_back(krys::move(*lineNames));
       } while (!args.IsAtEnd());
     }
     else
     {
       if (auto lineNames = ConsumeGridLineNames(args, state))
       {
-        items.Value.push_back(krys::move(*lineNames));
+        items->push_back(krys::move(*lineNames));
       }
       size_t trackCount = 0uz;
       while (!args.IsAtEnd())
@@ -350,11 +352,11 @@ namespace krys::web::css::parse_property
           return null;
         }
         list.AllTracksAreFixedSized = list.AllTracksAreFixedSized && IsGridTrackFixedSized(*trackSize);
-        items.Value.push_back(krys::move(*trackSize));
+        items->push_back(krys::move(*trackSize));
         ++trackCount;
         if (auto lineNames = ConsumeGridLineNames(args, state))
         {
-          items.Value.push_back(krys::move(*lineNames));
+          items->push_back(krys::move(*lineNames));
         }
       }
       // We should have found at least one <track-size> or else it is not a valid <track-list>.
@@ -386,7 +388,7 @@ namespace krys::web::css::parse_property
     GridTrackListState list;
     if (auto lineNames = ConsumeGridLineNames(tokens, state))
     {
-      tracks.Value.push_back(krys::move(*lineNames));
+      tracks->push_back(krys::move(*lineNames));
     }
     do
     {
@@ -397,12 +399,12 @@ namespace krys::web::css::parse_property
         {
           return null;
         }
-        tracks.Value.push_back(krys::move(*repeat));
+        tracks->push_back(krys::move(*repeat));
       }
       else if (auto size = ConsumeGridTrackSize(tokens, state))
       {
         list.AllTracksAreFixedSized = list.AllTracksAreFixedSized && IsGridTrackFixedSized(*size);
-        tracks.Value.push_back(krys::move(*size));
+        tracks->push_back(krys::move(*size));
       }
       else
       {
@@ -414,7 +416,7 @@ namespace krys::web::css::parse_property
       }
       if (auto lineNames = ConsumeGridLineNames(tokens, state))
       {
-        tracks.Value.push_back(krys::move(*lineNames));
+        tracks->push_back(krys::move(*lineNames));
       }
     } while (!tokens.IsAtEnd() && tokens.Peek().Type() != TokenType::Delim);
     return tracks;
@@ -453,7 +455,7 @@ namespace krys::web::css::parse_property
     css::specified::GridTrackSizes sizes;
     while (auto size = ConsumeGridTrackSize(tokens, state))
     {
-      sizes.Value.push_back(krys::move(*size));
+      sizes->push_back(krys::move(*size));
     }
     return sizes.empty() ? null : Maybe<css::specified::GridTrackSizes> {krys::move(sizes)};
   }
@@ -482,11 +484,11 @@ namespace krys::web::css::parse_property
           {
             return null;
           }
-          lines.Value.push_back(krys::move(*repeat));
+          lines->push_back(krys::move(*repeat));
         }
         else if (auto lineNames = ConsumeGridLineNames(tokens, state, AllowEmpty::Yes))
         {
-          lines.Value.push_back(krys::move(*lineNames));
+          lines->push_back(krys::move(*lineNames));
         }
         else
         {
@@ -666,12 +668,12 @@ namespace krys::web::css::parse_property
         if (lineNames)
         {
           // The previous row's trailing names are for the same line.
-          auto &names = std::get<css::specified::GridLineNames>(templateRows.Value.back()).Names.Value;
-          names.append_range(leadingLineNames->Names);
+          auto &names = std::get<css::specified::GridLineNames>(templateRows->back()).Names;
+          names->append_range(leadingLineNames->Names);
         }
         else
         {
-          templateRows.Value.push_back(krys::move(*leadingLineNames));
+          templateRows->push_back(krys::move(*leadingLineNames));
         }
       }
 
@@ -684,7 +686,7 @@ namespace krys::web::css::parse_property
 
       // Handle template-rows's track-size.
       auto trackSize = ConsumeGridTrackSize(tokens, state);
-      templateRows.Value.push_back(
+      templateRows->push_back(
         trackSize ? krys::move(*trackSize)
                   : css::specified::GridTrackSize {css::specified::GridTrackBreadth {keywords::Auto {}}});
 
@@ -692,7 +694,7 @@ namespace krys::web::css::parse_property
       lineNames = ConsumeGridLineNames(tokens, state);
       if (lineNames)
       {
-        templateRows.Value.push_back(*lineNames);
+        templateRows->push_back(*lineNames);
       }
     } while (!tokens.IsAtEnd()
              && !(tokens.Peek().Type() == TokenType::Delim && tokens.Peek().Delimiter() == U'/'));

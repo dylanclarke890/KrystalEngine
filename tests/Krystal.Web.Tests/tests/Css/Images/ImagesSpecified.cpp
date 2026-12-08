@@ -3,8 +3,10 @@
 #include "Krystal.Web.Tests/Css/PositionTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Images/Specified/Gradient.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include <tuple>
 
 namespace krys::web::css::tests
 {
@@ -81,8 +83,9 @@ namespace krys::web::css::tests
           == u8"linear-gradient(to top, red, blue)");
     CHECK(SerialiseForTest(Linear(css::specified::Horizontal {keywords::Left {}}))
           == u8"linear-gradient(to left, red, blue)");
-    CHECK(SerialiseForTest(Linear(SpaceSeparatedTuple<css::specified::Horizontal, css::specified::Vertical> {
-            keywords::Right {}, keywords::Top {}}))
+    CHECK(SerialiseForTest(
+            Linear(SpaceSeparated<std::tuple<css::specified::Horizontal, css::specified::Vertical>> {
+              keywords::Right {}, keywords::Top {}}))
           == u8"linear-gradient(to right top, red, blue)");
 
     // The interpolation method is only written when it isn't the default.

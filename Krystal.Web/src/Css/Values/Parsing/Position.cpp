@@ -123,10 +123,12 @@ namespace krys::web::css::parse_property
     {
       if (auto horizontal = ComponentAs<TwoComponentPositionHorizontal>(component))
       {
-        return css::specified::TwoComponentPositionHorizontalVertical {*horizontal, {keywords::Center {}}};
+        return css::specified::TwoComponentPositionHorizontalVertical {
+          *horizontal, TwoComponentPositionVertical {keywords::Center {}}};
       }
       return css::specified::TwoComponentPositionHorizontalVertical {
-        {keywords::Center {}}, *ComponentAs<TwoComponentPositionVertical>(component)};
+        TwoComponentPositionHorizontal {keywords::Center {}},
+        *ComponentAs<TwoComponentPositionVertical>(component)};
     }
 
     // <position-two>

@@ -88,7 +88,7 @@ namespace krys::web::css::computed
 
     constexpr void Add(krys::EnumSet<value_type> values) noexcept
     {
-      _value.Value.Add(values);
+      _value->Add(values);
     }
 
     template <typename... F>

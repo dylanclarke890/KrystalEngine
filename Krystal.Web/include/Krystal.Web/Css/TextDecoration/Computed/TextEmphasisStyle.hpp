@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/TextDecoration/Specified/TextEmphasisStyle.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -48,7 +49,7 @@ namespace krys::web::css::computed
         {
           return visitor(Mark);
         }
-        return visitor(css::SpaceSeparatedTuple {Fill, Mark});
+        return visitor(css::CreateSpaceSeparated(Fill, Mark));
       }
 
       KRYS_NODISCARD bool operator==(const Shape &) const noexcept = default;

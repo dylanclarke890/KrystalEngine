@@ -26,7 +26,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedTuple.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -78,7 +78,7 @@ namespace krys::web::css::computed
         case Type::Auto:   return visitor(css::keywords::Auto {});
         case Type::Stable: return visitor(css::keywords::Stable {});
         case Type::StableBothEdges:
-          return visitor(css::SpaceSeparatedTuple {css::keywords::Stable {}, css::keywords::BothEdges {}});
+          return visitor(css::CreateSpaceSeparated(css::keywords::Stable {}, css::keywords::BothEdges {}));
       }
       krys_unreachable();
     }

@@ -24,10 +24,13 @@
  */
 
 #include "Krystal.Web/Css/UI/UIParsing.hpp"
+#include "Krystal.Core/Containers/Array.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Images/ImagesParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/UI/Computed/CursorType.hpp"
 #include "Krystal.Web/Css/UI/Specified/Cursor.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
@@ -45,11 +48,11 @@ namespace krys::web::css::parse_property
     // all-scroll | zoom-in | zoom-out ] https://drafts.csswg.org/css-ui/#propdef-cursor
 
     using css::specified::Cursor;
-    CommaSeparatedList<css::specified::CursorImage> images;
+    CommaSeparated<SmallList<css::specified::CursorImage, 0>> images;
     while (auto image =
              ConsumeImage(tokens, state, {AllowedImageType::UrlFunction, AllowedImageType::ImageSet}))
     {
-      Maybe<SpaceSeparatedPair<css::specified::Number<>>> hotSpot;
+      Maybe<SpaceSeparated<Array<css::specified::Number<>, 2>>> hotSpot;
       if (auto x = Parse<css::specified::Number<>>(tokens, state))
       {
         auto y = Parse<css::specified::Number<>>(tokens, state);
@@ -58,10 +61,10 @@ namespace krys::web::css::parse_property
           return null;
         }
 
-        hotSpot = SpaceSeparatedPair<css::specified::Number<>> {krys::move(*x), krys::move(*y)};
+        hotSpot = SpaceSeparated<Array<css::specified::Number<>, 2>> {krys::move(*x), krys::move(*y)};
       }
 
-      images.Value.push_back(
+      images->push_back(
         css::specified::CursorImage {.Source = krys::move(*image), .HotSpot = krys::move(hotSpot)});
       if (!ConsumeComma(tokens))
       {

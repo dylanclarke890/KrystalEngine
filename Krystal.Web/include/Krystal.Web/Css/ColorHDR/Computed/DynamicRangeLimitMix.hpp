@@ -106,5 +106,4 @@ namespace krys::web::css
   };
 }
 
-KRYS_DEFINE_COMMA_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::DynamicRangeLimitMixParameters,
-                                                   3)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::DynamicRangeLimitMixParameters, 3)

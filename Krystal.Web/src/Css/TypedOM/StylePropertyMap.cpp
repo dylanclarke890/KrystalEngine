@@ -56,7 +56,7 @@ namespace krys::web
           return false;
         }
         auto joined = *tracks;
-        joined.Value.insert(joined.Value.end(), addedTracks->Value.begin(), addedTracks->Value.end());
+        joined->insert(joined->end(), (*addedTracks)->begin(), (*addedTracks)->end());
         declaration = css::Property(declaration.Id(), krys::move(joined));
         return true;
       }
@@ -73,8 +73,7 @@ namespace krys::web
           return false;
         }
         auto joined = *list;
-        joined.Items.Value.insert(joined.Items.Value.end(), addedList->Items.Value.begin(),
-                                  addedList->Items.Value.end());
+        joined.Items->insert(joined.Items->end(), addedList->Items->begin(), addedList->Items->end());
         joined.AltText = addedList->AltText;
         declaration = css::Property(declaration.Id(), css::specified::Content {krys::move(joined)});
         return true;

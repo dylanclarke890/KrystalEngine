@@ -508,10 +508,10 @@ namespace krys::web::css::tests
     auto mix = []
     {
       css::specified::DynamicRangeLimitMixParameters parameters;
-      parameters.Value.emplace_back(css::specified::DynamicRangeLimitMixComponent {
+      parameters->emplace_back(css::specified::DynamicRangeLimitMixComponent {
         css::specified::DynamicRangeLimit {keywords::Standard {}},
         css::specified::DynamicRangeLimitMixPercentage {40_css_percentage}});
-      parameters.Value.emplace_back(css::specified::DynamicRangeLimitMixComponent {
+      parameters->emplace_back(css::specified::DynamicRangeLimitMixComponent {
         css::specified::DynamicRangeLimit {keywords::NoLimit {}},
         css::specified::DynamicRangeLimitMixPercentage {60_css_percentage}});
       return css::specified::DynamicRangeLimit {css::specified::DynamicRangeLimitMixFunction {

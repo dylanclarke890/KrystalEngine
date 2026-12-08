@@ -24,11 +24,13 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Borders/BorderRadiusSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedArray.hpp"
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedSize.hpp"
+#include "Krystal.Web/Css/Values/Generic/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 
@@ -38,8 +40,8 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-backgrounds-3/#propdef-border-radius
   struct BorderRadius
   {
-    using Axis = SpaceSeparatedArray<LengthPercentage<NonNegative>, 4>;
-    using Corner = MinimallySerialisingSpaceSeparatedSize<LengthPercentage<NonNegative>>;
+    using Axis = SpaceSeparated<Coalescing<Array<LengthPercentage<NonNegative>, 4>>>;
+    using Corner = SpaceSeparated<Coalescing<WidthAndHeight<LengthPercentage<NonNegative>>>>;
 
     Axis Horizontal;
     Axis Vertical;
@@ -54,22 +56,22 @@ namespace krys::web::css::specified
 
     KRYS_NODISCARD Corner TopLeft() const noexcept
     {
-      return {Horizontal.Value[0], Vertical.Value[0]};
+      return {css::get<0>(Horizontal), css::get<0>(Vertical)};
     }
 
     KRYS_NODISCARD Corner TopRight() const noexcept
     {
-      return {Horizontal.Value[1], Vertical.Value[1]};
+      return {css::get<1>(Horizontal), css::get<1>(Vertical)};
     }
 
     KRYS_NODISCARD Corner BottomRight() const noexcept
     {
-      return {Horizontal.Value[2], Vertical.Value[2]};
+      return {css::get<2>(Horizontal), css::get<2>(Vertical)};
     }
 
     KRYS_NODISCARD Corner BottomLeft() const noexcept
     {
-      return {Horizontal.Value[3], Vertical.Value[3]};
+      return {css::get<3>(Horizontal), css::get<3>(Vertical)};
     }
 
     KRYS_NODISCARD bool operator==(const BorderRadius &) const noexcept = default;

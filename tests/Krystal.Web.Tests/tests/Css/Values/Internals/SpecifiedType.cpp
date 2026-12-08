@@ -1,9 +1,11 @@
 ﻿#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Shapes/ShapesParsing.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/ShapeOutside.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Internals/Indirect.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
 
@@ -27,7 +29,7 @@ namespace krys::web::css::tests
     CHECK(MayDependOnBaseUrlIn(Variant<keywords::None, specified::Url> {url(u8"a.png")}));
     CHECK_FALSE(MayDependOnBaseUrlIn(Variant<keywords::None, specified::Url> {keywords::None {}}));
     CHECK(MayDependOnBaseUrlIn(Indirect<specified::Url> {url(u8"a.png")}));
-    CHECK(MayDependOnBaseUrlIn(SpaceSeparatedPair<specified::Url> {url(u8"#a"), url(u8"a.png")}));
+    CHECK(MayDependOnBaseUrlIn(SpaceSeparated<Array<specified::Url, 2>> {url(u8"#a"), url(u8"a.png")}));
     CHECK_FALSE(MayDependOnBaseUrlIn(keywords::None {}));
   }
 }

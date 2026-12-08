@@ -228,8 +228,8 @@ namespace krys::web
         }
 
         const auto &zoomFactor = style.UsedZoomForLength();
-        SizeF shadowOffset(shadow.Location.x().ResolveZoom(zoomFactor),
-                           shadow.Location.y().ResolveZoom(zoomFactor));
+        SizeF shadowOffset(shadow.Location->x().ResolveZoom(zoomFactor),
+                           shadow.Location->y().ResolveZoom(zoomFactor));
         const float blur = shadow.Blur.ResolveZoom(zoomFactor);
         context.SetDropShadow(
           {.Offset = shadowOffset,
@@ -998,8 +998,8 @@ namespace krys::web
       {
         auto tileSize = positioningAreaSize;
 
-        const auto &layerWidth = size.Width();
-        const auto &layerHeight = size.Height();
+        const auto &layerWidth = size->Width();
+        const auto &layerHeight = size->Height();
 
         if (auto fixed = layerWidth.TryFixed())
         {
@@ -1078,8 +1078,8 @@ namespace krys::web
         continue;
       }
 
-      LayoutSize shadowOffset(LayoutUnit(shadow.Location.x().ResolveZoom(zoomFactor)),
-                              LayoutUnit(shadow.Location.y().ResolveZoom(zoomFactor)));
+      LayoutSize shadowOffset(LayoutUnit(shadow.Location->x().ResolveZoom(zoomFactor)),
+                              LayoutUnit(shadow.Location->y().ResolveZoom(zoomFactor)));
       LayoutUnit shadowPaintingExtent = css::computed::PaintingExtent(shadow, zoomFactor);
       LayoutUnit shadowSpread = LayoutUnit(shadow.Spread.ResolveZoom(zoomFactor));
       auto shadowRadius = shadow.Blur.ResolveZoom(zoomFactor);

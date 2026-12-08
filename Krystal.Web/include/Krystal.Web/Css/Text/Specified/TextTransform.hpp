@@ -2,6 +2,7 @@
 
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
@@ -50,9 +51,14 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
+  template <>
+  struct traits::Serialise<specified::TextTransformKeywords> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+
   // Instantiated in TextTransform.cpp.
   extern template struct SpecifiedType<specified::TextTransform>;
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::TextTransformKeywords, 3)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::TextTransformKeywords, 3)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::TextTransform);

@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
@@ -55,4 +56,12 @@ namespace krys::web::css::specified
   }
 }
 
-KRYS_DEFINE_SLASH_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::Ratio, 2)
+namespace krys::web::css
+{
+  template <>
+  struct traits::Serialise<specified::Ratio> : SerialiseSeparated<ValueSeparator::Slash>
+  {
+  };
+}
+
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::Ratio, 2)

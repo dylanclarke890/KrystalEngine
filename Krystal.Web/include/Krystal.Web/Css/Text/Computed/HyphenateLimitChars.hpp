@@ -2,6 +2,7 @@
 
 #include "Krystal.Web/Css/Text/Computed/HyphenateLimitEdge.hpp"
 #include "Krystal.Web/Css/Text/Specified/HyphenateLimits.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 
 namespace krys::web::css::computed
 {
@@ -39,9 +40,9 @@ namespace krys::web::css::computed
         {
           return visitor(Word);
         }
-        return visitor(css::SpaceSeparatedTuple {Word, Before});
+        return visitor(css::CreateSpaceSeparated(Word, Before));
       }
-      return visitor(css::SpaceSeparatedTuple {Word, Before, After});
+      return visitor(css::CreateSpaceSeparated(Word, Before, After));
     }
 
     KRYS_NODISCARD constexpr bool operator==(const HyphenateLimitChars &) const noexcept = default;

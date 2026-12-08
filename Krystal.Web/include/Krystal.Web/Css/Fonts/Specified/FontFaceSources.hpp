@@ -26,13 +26,14 @@
 #pragma once
 
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Fonts/FontTechnology.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
 #include "Krystal.Web/Css/Values/Traits/MayDependOnBaseUrlIn.hpp"
@@ -109,7 +110,7 @@ namespace krys::web::css::specified
 
   // <font-src-list> = <font-src>#
   // https://drafts.csswg.org/css-fonts-4/#descdef-font-face-src
-  using FontFaceSources = CommaSeparatedList<Variant<FontFaceSrcLocal, FontFaceSrcUrl>>;
+  using FontFaceSources = CommaSeparated<SmallList<Variant<FontFaceSrcLocal, FontFaceSrcUrl>, 0>>;
 }
 
 namespace krys::web::css

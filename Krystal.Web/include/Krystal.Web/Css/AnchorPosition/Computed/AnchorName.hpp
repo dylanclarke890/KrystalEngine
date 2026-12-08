@@ -24,9 +24,10 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedFixedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -41,7 +42,7 @@ namespace krys::web::css::computed
   using AnchorName = css::computed::ScopedName;
 
   // <anchor-name-list> = <single-anchor-name>#
-  using AnchorNameList = css::CommaSeparatedFixedList<AnchorName>;
+  using AnchorNameList = css::CommaSeparated<FixedList<AnchorName>>;
 
   // <'anchor-name'> = none | <anchor-name-list>
   // https://drafts.csswg.org/css-anchor-position-1/#propdef-anchor-name

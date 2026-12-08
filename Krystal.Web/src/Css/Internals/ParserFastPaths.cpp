@@ -30,6 +30,7 @@
 #include "Krystal.Web/Css/Internals/ParserFastPaths.hpp"
 #include "Krystal.Colour/ColourUtilities.hpp"
 #include "Krystal.Colour/NamedColours.hpp"
+#include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Css/Box/Specified/MarginEdge.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
@@ -54,6 +55,7 @@
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/Transform.hpp"
 #include "Krystal.Web/Css/Values/Generic/Range.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
@@ -1140,7 +1142,7 @@ namespace krys::web::css
     }
 
     template <typename T, size_t N>
-    KRYS_NODISCARD Maybe<CommaSeparatedArray<T, N>>
+    KRYS_NODISCARD Maybe<CommaSeparated<Array<T, N>>>
       ParseTransformNumberArguments(CSSOMStringView &buffer) noexcept
     {
       std::array<double, N> numbers;
@@ -1156,7 +1158,7 @@ namespace krys::web::css
       }
       return [&]<size_t... Is>(std::index_sequence<Is...>)
       {
-        return CommaSeparatedArray<T, N> {T {css::specified::Number<>::Literal {numbers[Is]}}...};
+        return CommaSeparated<Array<T, N>> {T {css::specified::Number<>::Literal {numbers[Is]}}...};
       }(std::make_index_sequence<N> {});
     }
 
@@ -1312,7 +1314,7 @@ namespace krys::web::css
           return null;
         }
 
-        list.Value.push_back(krys::move(*function));
+        list->push_back(krys::move(*function));
       }
 
       if (list.empty())

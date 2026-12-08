@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedTuple.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 
 namespace krys::web::css::specified
 {
@@ -134,9 +134,9 @@ namespace krys::web::css::computed
         case ContainIntrinsicSizeType::None:   return visitor(keywords::None {});
         case ContainIntrinsicSizeType::Length: return visitor(_length);
         case ContainIntrinsicSizeType::AutoAndLength:
-          return visitor(SpaceSeparatedTuple {keywords::Auto {}, _length});
+          return visitor(CreateSpaceSeparated(keywords::Auto {}, _length));
         case ContainIntrinsicSizeType::AutoAndNone:
-          return visitor(SpaceSeparatedTuple {keywords::Auto {}, keywords::None {}});
+          return visitor(CreateSpaceSeparated(keywords::Auto {}, keywords::None {}));
       }
       krys_unreachable();
     }

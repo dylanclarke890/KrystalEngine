@@ -1,9 +1,11 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Containers/Array.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedArray.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
@@ -28,7 +30,7 @@ namespace krys::web::css::specified
   struct CursorImage
   {
     Image Source;
-    Maybe<SpaceSeparatedPair<Number<>>> HotSpot;
+    Maybe<SpaceSeparated<Array<Number<>, 2>>> HotSpot;
 
     KRYS_NODISCARD bool operator==(const CursorImage &) const noexcept = default;
   };
@@ -50,13 +52,13 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-ui-4/#propdef-cursor
   struct Cursor
   {
-    CommaSeparatedList<CursorImage> Images;
+    CommaSeparated<SmallList<CursorImage, 0>> Images;
     CursorPredefined Predefined;
 
     /// @brief The keyword, when there are no images.
     KRYS_NODISCARD Maybe<CursorPredefined> Keyword() const noexcept
     {
-      return Images.Value.empty() ? Maybe<CursorPredefined> {Predefined} : null;
+      return Images.empty() ? Maybe<CursorPredefined> {Predefined} : null;
     }
 
     KRYS_NODISCARD bool operator==(const Cursor &) const noexcept = default;
@@ -78,6 +80,11 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
+  template <>
+  struct traits::Serialise<specified::CursorImage> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+
   template <>
   struct traits::Serialise<specified::CursorPredefined>
   {
@@ -107,5 +114,5 @@ namespace krys::web::css
   extern template struct SpecifiedType<specified::Cursor>;
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::CursorImage, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::CursorImage, 2)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::Cursor, 2)

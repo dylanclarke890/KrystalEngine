@@ -48,8 +48,8 @@ namespace krys::web::css
         [&](const specified::Number<NonNegative> &number) -> computed::BorderImageWidthValue
         { return css::ToComputed<computed::BorderImageWidthValue::Number>(number, state); });
     };
-    return computed::BorderImageWidth {convert(width.Values.Top()), convert(width.Values.Right()),
-                                       convert(width.Values.Bottom()), convert(width.Values.Left())};
+    return computed::BorderImageWidth {convert(width.Values->Top()), convert(width.Values->Right()),
+                                       convert(width.Values->Bottom()), convert(width.Values->Left())};
   }
 
   inline bool traits::Blend<computed::BorderImageWidthValue>::CanBlend(

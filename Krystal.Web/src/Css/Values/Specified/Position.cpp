@@ -23,6 +23,8 @@
  */
 
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 
@@ -98,7 +100,7 @@ namespace krys::web::css
 {
   template struct SpecifiedType<specified::Position>;
   template struct SpecifiedType<specified::PositionX>;
-  template struct SpecifiedType<CommaSeparatedList<specified::PositionX>>;
+  template struct SpecifiedType<CommaSeparated<SmallList<specified::PositionX, 0>>>;
   template struct SpecifiedType<specified::PositionY>;
-  template struct SpecifiedType<CommaSeparatedList<specified::PositionY>>;
+  template struct SpecifiedType<CommaSeparated<SmallList<specified::PositionY, 0>>>;
 }

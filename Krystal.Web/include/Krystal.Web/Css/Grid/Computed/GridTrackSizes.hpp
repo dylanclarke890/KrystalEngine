@@ -24,15 +24,16 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Web/Css/Grid/Computed/GridTrackSize.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridTrackSizes.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrDefault.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedFixedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
 {
-  using GridTrackSizeList = css::SpaceSeparatedFixedList<GridTrackSize>;
+  using GridTrackSizeList = css::SpaceSeparated<FixedList<GridTrackSize>>;
 
   // Default values for <'grid-auto-columns'>/<'grid-auto-rows'> is 'auto'.
   struct GridTrackSizeDefaulter
@@ -66,4 +67,4 @@ namespace krys::web::css
   };
 }
 
-KRYS_DEFINE_RANGE_LIKE_CONFORMANCE_FOR_LIST_OR_DEFAULT_DERIVED_TYPE(krys::web::css::computed::GridTrackSizes)
+KRYS_DEFINE_RANGE_LIKE_CONFORMANCE(krys::web::css::computed::GridTrackSizes)

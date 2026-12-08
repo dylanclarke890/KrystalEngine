@@ -1,8 +1,9 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
@@ -13,7 +14,7 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-conditional-5/#propdef-container-name
   struct ContainerNames
   {
-    Variant<keywords::None, SpaceSeparatedList<CustomIdentifier>> Value;
+    Variant<keywords::None, SpaceSeparated<SmallList<CustomIdentifier, 0>>> Value;
 
     KRYS_NODISCARD bool operator==(const ContainerNames &) const noexcept = default;
   };

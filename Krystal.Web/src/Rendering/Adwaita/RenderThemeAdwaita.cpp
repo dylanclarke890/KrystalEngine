@@ -357,7 +357,7 @@ namespace krys::web
                                     const css::computed::PreferredSizePair &zoomedSize,
                                     float zoomFactor) const noexcept
   {
-    if (!zoomedSize.Width().IsIntrinsicOrAuto() && !zoomedSize.Height().IsIntrinsicOrAuto())
+    if (!zoomedSize->Width().IsIntrinsicOrAuto() && !zoomedSize->Height().IsIntrinsicOrAuto())
     {
       return RenderTheme::ControlSize(appearance, fontCascade, zoomedSize, zoomFactor);
     }
@@ -367,8 +367,8 @@ namespace krys::web
       case css::computed::Appearance::Checkbox:
       case css::computed::Appearance::Radio:
       {
-        auto buttonSizeWidth = zoomedSize.Width();
-        auto buttonSizeHeight = zoomedSize.Height();
+        auto buttonSizeWidth = zoomedSize->Width();
+        auto buttonSizeHeight = zoomedSize->Height();
         if (buttonSizeWidth.IsIntrinsicOrAuto())
         {
           buttonSizeWidth = css::computed::PreferredSize::Fixed {12 * zoomFactor};
@@ -381,8 +381,8 @@ namespace krys::web
       }
       case css::computed::Appearance::InnerSpinButton:
       {
-        auto spinButtonSizeWidth = zoomedSize.Width();
-        auto spinButtonSizeHeight = zoomedSize.Height();
+        auto spinButtonSizeWidth = zoomedSize->Width();
+        auto spinButtonSizeHeight = zoomedSize->Height();
         if (spinButtonSizeWidth.IsIntrinsicOrAuto())
         {
           spinButtonSizeWidth = css::computed::PreferredSize::Fixed {
@@ -405,13 +405,13 @@ namespace krys::web
                                            const css::computed::MinimumSizePair &zoomedSize,
                                            float) const noexcept
   {
-    if (!zoomedSize.Width().IsIntrinsicOrAuto() && !zoomedSize.Height().IsIntrinsicOrAuto())
+    if (!zoomedSize->Width().IsIntrinsicOrAuto() && !zoomedSize->Height().IsIntrinsicOrAuto())
     {
       return zoomedSize;
     }
 
-    auto resultWidth = zoomedSize.Width();
-    auto resultHeight = zoomedSize.Height();
+    auto resultWidth = zoomedSize->Width();
+    auto resultHeight = zoomedSize->Height();
     if (resultWidth.IsIntrinsicOrAuto())
     {
       resultWidth = css::computed::MinimumSize::Fixed {0};

@@ -369,26 +369,19 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Computed/NumberEvaluation.cpp
   tests/Css/Values/Computed/Position.cpp
   tests/Css/Values/Computed/Url.cpp
-  tests/Css/Values/Generic/CommaSeparatedListHashSet.cpp
-  tests/Css/Values/Generic/CommaSeparatedTuple.cpp
+  tests/Css/Values/Generic/Coalescing.cpp
   tests/Css/Values/Generic/CustomIdentifier.cpp
   tests/Css/Values/Generic/EnumSetOrKeyword.cpp
   tests/Css/Values/Generic/FunctionNotation.cpp
   tests/Css/Values/Generic/ListOrDefault.cpp
   tests/Css/Values/Generic/ListOrNone.cpp
-  tests/Css/Values/Generic/MinimallySerialisingSpaceSeparatedPair.cpp
   tests/Css/Values/Generic/PropertyIdentifier.cpp
-  tests/Css/Values/Generic/SeparatedArray.cpp
-  tests/Css/Values/Generic/SeparatedFixedList.cpp
-  tests/Css/Values/Generic/SeparatedList.cpp
-  tests/Css/Values/Generic/SeparatedRectEdges.cpp
-  tests/Css/Values/Generic/SeparatedRefCountedFixedList.cpp
-  tests/Css/Values/Generic/SpaceSeparatedEnumSet.cpp
-  tests/Css/Values/Generic/SpaceSeparatedPoint.cpp
-  tests/Css/Values/Generic/SpaceSeparatedSize.cpp
-  tests/Css/Values/Generic/SpaceSeparatedTuple.cpp
+  tests/Css/Values/Generic/Separated.cpp
+  tests/Css/Values/Generic/SharedFixedList.cpp
   tests/Css/Values/Generic/TupleLike.cpp
   tests/Css/Values/Generic/ValueOrKeyword.cpp
+  tests/Css/Values/Generic/WidthAndHeight.cpp
+  tests/Css/Values/Generic/XAndY.cpp
   tests/Css/Values/Internals/Indirect.cpp
   tests/Css/Values/Internals/SideValues.cpp
   tests/Css/Values/Internals/SpecifiedType.cpp

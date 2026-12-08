@@ -61,10 +61,10 @@ namespace krys::web::css
 
     return {.Insets =
               {
-                convertLeadingEdge(value.Edges.Top()),
-                convertTrailingEdge(value.Edges.Right()),
-                convertTrailingEdge(value.Edges.Bottom()),
-                convertLeadingEdge(value.Edges.Left()),
+                convertLeadingEdge(value.Edges->Top()),
+                convertTrailingEdge(value.Edges->Right()),
+                convertTrailingEdge(value.Edges->Bottom()),
+                convertLeadingEdge(value.Edges->Left()),
               },
             .Radii = ToComputed<computed::BorderRadius>(value.Radii, state)};
   }

@@ -26,6 +26,7 @@
 
 #include "Krystal.Web/Css/Transforms/Computed/TransformFunctions.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/Translate.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 
 namespace krys::web::css::computed
 {
@@ -108,13 +109,13 @@ namespace krys::web::css::computed
     const auto &protectedValue = Value.Get<TranslateFunction>();
     if (!protectedValue.Z.IsZero())
     {
-      return visitor(css::SpaceSeparatedTuple {protectedValue.X, protectedValue.Y, protectedValue.Z});
+      return visitor(css::CreateSpaceSeparated(protectedValue.X, protectedValue.Y, protectedValue.Z));
     }
     if (!protectedValue.Y.IsKnownZero() || protectedValue.Y.IsPercent())
     {
-      return visitor(css::SpaceSeparatedTuple {protectedValue.X, protectedValue.Y});
+      return visitor(css::CreateSpaceSeparated(protectedValue.X, protectedValue.Y));
     }
-    return visitor(css::SpaceSeparatedTuple {protectedValue.X});
+    return visitor(css::CreateSpaceSeparated(protectedValue.X));
   }
 
   // MARK: Translate

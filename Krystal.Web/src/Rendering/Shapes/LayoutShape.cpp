@@ -149,17 +149,18 @@ namespace krys::web
       },
       [&](const css::computed::InsetFunction &inset) -> Ref<LayoutShape>
       {
-        auto left = style::Evaluate<float>(inset->Insets.Left(), boxWidth, style::ZoomNeeded {});
-        auto top = style::Evaluate<float>(inset->Insets.Top(), boxHeight, style::ZoomNeeded {});
+        auto left = style::Evaluate<float>(inset->Insets->Left(), boxWidth, style::ZoomNeeded {});
+        auto top = style::Evaluate<float>(inset->Insets->Top(), boxHeight, style::ZoomNeeded {});
 
         RectF rect {
           left, top,
           std::max<float>(boxWidth - left
-                            - style::Evaluate<float>(inset->Insets.Right(), boxWidth, style::ZoomNeeded {}),
+                            - style::Evaluate<float>(inset->Insets->Right(), boxWidth, style::ZoomNeeded {}),
                           0),
-          std::max<float>(boxHeight - top
-                            - style::Evaluate<float>(inset->Insets.Bottom(), boxHeight, style::ZoomNeeded {}),
-                          0)};
+          std::max<float>(
+            boxHeight - top
+              - style::Evaluate<float>(inset->Insets->Bottom(), boxHeight, style::ZoomNeeded {}),
+            0)};
 
         auto logicalRect = PhysicalRectToLogical(rect, logicalBoxSize.Height().ToFloat(), writingMode);
         logicalRect.MoveBy(borderBoxOffsetPoint);
@@ -206,8 +207,8 @@ namespace krys::web
         auto boxSize = SizeF {boxWidth, boxHeight};
 
         List<PointF> vertices;
-        vertices.reserve(polygon->Vertices.Value.size());
-        for (const auto &vertex : polygon->Vertices.Value)
+        vertices.reserve(polygon->Vertices.size());
+        for (const auto &vertex : polygon->Vertices)
         {
           vertices.push_back(
             PhysicalPointToLogical(style::Evaluate<PointF>(vertex, boxSize, style::ZoomNeeded {})

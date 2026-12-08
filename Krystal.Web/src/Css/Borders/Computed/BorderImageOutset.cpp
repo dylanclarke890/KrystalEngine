@@ -46,8 +46,8 @@ namespace krys::web::css
         [&](const computed::BorderImageOutsetValue::Number::CSS &numeric) -> computed::BorderImageOutsetValue
         { return css::ToComputed<computed::BorderImageOutsetValue::Number>(numeric, state); });
     };
-    return computed::BorderImageOutset {convert(outset.Values.Top()), convert(outset.Values.Right()),
-                                        convert(outset.Values.Bottom()), convert(outset.Values.Left())};
+    return computed::BorderImageOutset {convert(outset.Values->Top()), convert(outset.Values->Right()),
+                                        convert(outset.Values->Bottom()), convert(outset.Values->Left())};
   }
 
   inline bool traits::Blend<computed::BorderImageOutsetValue>::CanBlend(

@@ -38,8 +38,8 @@ namespace krys::web::css::tests
     auto schemes = ParseColorScheme(u8"  light dark  ", ParserContext {ParserMode::HTMLStandard});
     REQUIRE(schemes);
     REQUIRE(schemes->Schemes.size() == 2);
-    CHECK(schemes->Schemes.Value[0] == u8"light");
-    CHECK(schemes->Schemes.Value[1] == u8"dark");
+    CHECK(schemes->Schemes[0] == u8"light");
+    CHECK(schemes->Schemes[1] == u8"dark");
     CHECK_FALSE(schemes->Only);
 
     CHECK(SerialisedColorScheme(u8"normal") == "normal");

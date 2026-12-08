@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedTuple.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 
@@ -102,7 +102,7 @@ namespace krys::web::css::computed
         krys_unreachable();
       };
 
-      return visitor(css::SpaceSeparatedTuple {
+      return visitor(css::CreateSpaceSeparated(
         tupleValue.template operator()<css::keywords::CommonLigatures, css::keywords::NoCommonLigatures>(
           _platform.Common),
         tupleValue.template operator()<css::keywords::DiscretionaryLigatures,
@@ -110,8 +110,7 @@ namespace krys::web::css::computed
         tupleValue.template operator()<css::keywords::HistoricalLigatures,
                                        css::keywords::NoHistoricalLigatures>(_platform.Historical),
         tupleValue.template operator()<css::keywords::Contextual, css::keywords::NoContextual>(
-          _platform.Contextual),
-      });
+          _platform.Contextual)));
     }
 
     KRYS_NODISCARD constexpr bool operator==(const FontVariantLigatures &) const noexcept = default;

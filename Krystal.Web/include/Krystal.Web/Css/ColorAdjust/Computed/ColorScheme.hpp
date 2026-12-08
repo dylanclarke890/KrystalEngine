@@ -28,8 +28,10 @@
 #pragma once
 
 #include "Krystal.Core/Containers/EnumSet.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/ColorAdjust/Specified/ColorScheme.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -38,14 +40,14 @@ namespace krys::web::css::computed
   /// @brief A computed `color-scheme`.
   struct ColorScheme
   {
-    css::SpaceSeparatedList<css::CustomIdentifier> Schemes;
+    css::SpaceSeparated<SmallList<css::CustomIdentifier, 0>> Schemes;
     Maybe<css::keywords::Only> Only;
 
     ColorScheme(css::keywords::Normal) noexcept : Only {null}
     {
     }
 
-    ColorScheme(css::SpaceSeparatedList<css::CustomIdentifier> &&schemes,
+    ColorScheme(css::SpaceSeparated<SmallList<css::CustomIdentifier, 0>> &&schemes,
                 Maybe<css::keywords::Only> only) noexcept
         : Schemes {krys::move(schemes)}, Only {only}
     {

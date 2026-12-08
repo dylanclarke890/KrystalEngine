@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedTuple.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -87,7 +87,7 @@ namespace krys::web::css::computed
       {
         case css::computed::ScrollSnapStrictness::Proximity: return visitor(_value->Axis);
         case css::computed::ScrollSnapStrictness::Mandatory:
-          return visitor(css::SpaceSeparatedTuple {_value->Axis, css::keywords::Mandatory {}});
+          return visitor(css::CreateSpaceSeparated(_value->Axis, css::keywords::Mandatory {}));
       }
       krys_unreachable();
     }

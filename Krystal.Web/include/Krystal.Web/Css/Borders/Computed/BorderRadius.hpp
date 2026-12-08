@@ -28,14 +28,17 @@
 #include "Krystal.Web/Css/Borders/BorderRadiusSerialisation.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderRadius.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Generic/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRoundedRect.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectCorners.hpp"
 
 namespace krys::web::css::computed
 {
-  using BorderRadiusValue =
-    css::MinimallySerialisingSpaceSeparatedSize<css::computed::LengthPercentage<css::NonNegative>>;
+  using BorderRadiusValue = css::SpaceSeparated<
+    css::Coalescing<css::WidthAndHeight<css::computed::LengthPercentage<css::NonNegative>>>>;
 
   // <'border-radius'> = <length-percentage [0,∞]>{1,4} [ / <length-percentage [0,∞]>{1,4} ]?
   // https://drafts.csswg.org/css-backgrounds-3/#propdef-border-radius

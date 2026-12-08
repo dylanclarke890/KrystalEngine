@@ -47,8 +47,8 @@ namespace krys::web::css
           const computed::BorderImageSliceValue::Percentage::CSS &numeric) -> computed::BorderImageSliceValue
         { return css::ToComputed<computed::BorderImageSliceValue::Percentage>(numeric, state); });
     };
-    return computed::BorderImageSlice {convert(slice.Values.Top()), convert(slice.Values.Right()),
-                                       convert(slice.Values.Bottom()), convert(slice.Values.Left()),
+    return computed::BorderImageSlice {convert(slice.Values->Top()), convert(slice.Values->Right()),
+                                       convert(slice.Values->Bottom()), convert(slice.Values->Left()),
                                        slice.Fill};
   }
 

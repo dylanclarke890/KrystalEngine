@@ -52,6 +52,7 @@
 #include "Krystal.Web/Css/TypedOM/CSSUnparsedValue.hpp"
 #include "Krystal.Web/Css/TypedOM/Transform/CSSTransformValue.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Value.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitInfo.hpp"
@@ -82,7 +83,7 @@ namespace krys::web
     KRYS_NODISCARD const css::specified::Image *ImageOf(const css::Property &property) noexcept
     {
       const auto *image = property.TryGet<css::specified::ImageOrNone>();
-      const auto *images = property.TryGet<css::CommaSeparatedList<css::specified::ImageOrNone>>();
+      const auto *images = property.TryGet<css::CommaSeparated<SmallList<css::specified::ImageOrNone, 0>>>();
       if (images && images->size() == 1uz)
       {
         image = &(*images)[0];

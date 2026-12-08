@@ -26,7 +26,6 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Move.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueSeparator.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
 #include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
@@ -36,6 +35,21 @@
 #include <algorithm>
 #include <ranges>
 #include <utility>
+
+namespace krys
+{
+  template <typename E>
+  class EnumSet;
+
+  template <typename T>
+  class FixedList;
+
+  template <typename T, typename THash, typename TKeyEqual>
+  class ListHashSet;
+
+  template <typename T, unsigned N>
+  class SmallList;
+}
 
 namespace krys::web
 {
@@ -52,6 +66,18 @@ namespace krys::web::css
   template <typename T>
   concept RangeLike = TreatAsRangeLike<T>;
 
+  template <typename T, unsigned N>
+  constexpr inline bool TreatAsRangeLike<SmallList<T, N>> = true;
+
+  template <typename T>
+  constexpr inline bool TreatAsRangeLike<FixedList<T>> = true;
+
+  template <typename T, typename THash, typename TKeyEqual>
+  constexpr inline bool TreatAsRangeLike<ListHashSet<T, THash, TKeyEqual>> = true;
+
+  template <typename T>
+  constexpr inline bool TreatAsRangeLike<EnumSet<T>> = true;
+
   template <typename T, typename... TContext>
   void SerialiseOnRangeLike(StringBuilder &builder, const T &value,
                             // Passed to each element's conversion, so never forwarded.
@@ -65,17 +91,6 @@ namespace krys::web::css
       Serialise(builder, element, context...);
     }
   }
-
-  template <RangeLike T>
-  struct traits::Serialise<T>
-  {
-    template <typename... TContext>
-    void operator()(StringBuilder &builder, const T &value, TContext &&...context) noexcept
-    {
-      SerialiseOnRangeLike(builder, value, SerialisationSeparatorString<T>,
-                           std::forward<TContext>(context)...);
-    }
-  };
 
   template <RangeLike T>
   struct traits::CollectDependencies<T>
@@ -207,13 +222,3 @@ namespace krys::web::css
 #define KRYS_DEFINE_RANGE_LIKE_CONFORMANCE(T)                                                                \
   template <>                                                                                                \
   constexpr inline bool ::krys::web::css::TreatAsRangeLike<T> = true;
-
-/// @brief Defines range-like conformance and that the type should be serialized as space separated.
-#define KRYS_DEFINE_SPACE_SEPARATED_RANGE_LIKE_CONFORMANCE(T)                                                \
-  KRYS_DEFINE_RANGE_LIKE_CONFORMANCE(T)                                                                      \
-  KRYS_DEFINE_SERIALISATION_SEPARATOR_FOR_TYPE(T, krys::web::css::ValueSeparator::Space)
-
-/// @brief Defines a range-like conformance and that the type should be serialized as comma separated.
-#define KRYS_DEFINE_COMMA_SEPARATED_RANGE_LIKE_CONFORMANCE(T)                                                \
-  KRYS_DEFINE_RANGE_LIKE_CONFORMANCE(T)                                                                      \
-  KRYS_DEFINE_SERIALISATION_SEPARATOR_FOR_TYPE(T, krys::web::css::ValueSeparator::Comma)

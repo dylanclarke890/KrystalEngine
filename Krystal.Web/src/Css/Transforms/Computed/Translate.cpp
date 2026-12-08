@@ -23,6 +23,8 @@
  */
 
 #include "Krystal.Web/Css/Transforms/Computed/Translate.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include <tuple>
 
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/Translate.hpp"
@@ -91,12 +93,12 @@ namespace krys::web::css
     return krys::SwitchOn(
       value, [](keywords::None keyword) -> Translate { return keyword; }, [&](const LengthPercentage &x)
       { return translation(toComputed(x), 0_css_px, 0_css_px, Type::Translate); },
-      [&](const SpaceSeparatedTuple<LengthPercentage, LengthPercentage> &lengths)
+      [&](const SpaceSeparated<std::tuple<LengthPercentage, LengthPercentage>> &lengths)
       {
         return translation(toComputed(get<0>(lengths)), toComputed(get<1>(lengths)), 0_css_px,
                            Type::Translate);
       },
-      [&](const SpaceSeparatedTuple<LengthPercentage, LengthPercentage, specified::Length<>> &lengths)
+      [&](const SpaceSeparated<std::tuple<LengthPercentage, LengthPercentage, specified::Length<>>> &lengths)
       {
         return translation(toComputed(get<0>(lengths)), toComputed(get<1>(lengths)),
                            css::ToComputed(get<2>(lengths), state), Type::Translate3D);

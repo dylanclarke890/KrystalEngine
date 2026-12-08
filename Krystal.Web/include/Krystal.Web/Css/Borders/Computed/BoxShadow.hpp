@@ -31,6 +31,9 @@
 #include "Krystal.Web/Css/Borders/Specified/BoxShadowProperty.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 
 namespace krys::web::css::computed
@@ -38,7 +41,7 @@ namespace krys::web::css::computed
   struct BoxShadow
   {
     css::computed::Color Color;
-    css::SpaceSeparatedPoint<css::computed::Length<css::AllUnzoomed>> Location;
+    css::SpaceSeparated<css::XAndY<css::computed::Length<css::AllUnzoomed>>> Location;
     css::computed::Length<css::NonNegativeUnzoomed> Blur;
     css::computed::Length<css::AllUnzoomed> Spread;
     Maybe<css::keywords::Inset> Inset;
@@ -100,6 +103,11 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
+  struct traits::Serialise<computed::BoxShadow> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+
+  template <>
   struct traits::ToComputed<computed::BoxShadow>
   {
     KRYS_NODISCARD computed::BoxShadow operator()(const specified::BoxShadow &,
@@ -144,5 +152,5 @@ namespace krys::web::css
   };
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::BoxShadow, 5)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::BoxShadow, 5)
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::BoxShadows)

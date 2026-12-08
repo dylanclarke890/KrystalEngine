@@ -24,15 +24,17 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BoxShadow.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 
 namespace krys::web::css::specified
 {
   // <`box-shadow`> = none | <box-shadow>#
   // https://drafts.csswg.org/css-backgrounds-3/#propdef-box-shadow
-  using BoxShadowProperty = ListOrNone<CommaSeparatedList<BoxShadow>>;
+  using BoxShadowProperty = ListOrNone<CommaSeparated<SmallList<BoxShadow, 0>>>;
 }
 
 namespace krys::web::css

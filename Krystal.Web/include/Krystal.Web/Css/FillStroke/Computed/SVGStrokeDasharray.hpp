@@ -24,10 +24,11 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Web/Css/FillStroke/Specified/StrokeLength.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedFixedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 
 namespace krys::web::css::computed
 {
@@ -67,7 +68,7 @@ namespace krys::web::css::computed
   KRYS_DEFINE_TYPE_WRAPPER_GET(SVGStrokeDasharrayValue, Value);
 
   // <dasharray> = [ <dasharray-value>+ ]#
-  using SVGStrokeDasharrayList = css::CommaSeparatedFixedList<SVGStrokeDasharrayValue>;
+  using SVGStrokeDasharrayList = css::CommaSeparated<FixedList<SVGStrokeDasharrayValue>>;
 
   // <'stroke-dasharray'> = none | <dasharray>
   // NOTE: Unitless numbers come from SVG 2's definition; fill-stroke-3 takes only <length-percentage>.

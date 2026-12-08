@@ -1,5 +1,7 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web/Css/Grid/Computed/GridPosition.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include <tuple>
 
 namespace krys::web::style::tests
 {
@@ -91,7 +93,7 @@ namespace krys::web::style::tests
     CHECK(explicitParts == 1);
 
     auto spanParts = css::computed::GridPosition::Span {{1}, Ident(u8"x")}.SwitchOn(
-      [](const css::SpaceSeparatedTuple<css::keywords::Span, css::CustomIdentifier> &) { return 1; },
+      [](const css::SpaceSeparated<std::tuple<css::keywords::Span, css::CustomIdentifier>> &) { return 1; },
       [](const auto &) { return 2; });
     CHECK(spanParts == 1);
   }

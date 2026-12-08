@@ -74,8 +74,8 @@ namespace krys::web::css
       value.Value, [](const keywords::Auto &keyword) -> computed::Clip { return keyword; },
       [&](const specified::ClipRect &rect) -> computed::Clip
       {
-        return computed::ClipRect {convertEdge(rect->Top()), convertEdge(rect->Right()),
-                                   convertEdge(rect->Bottom()), convertEdge(rect->Left())};
+        return computed::ClipRect {convertEdge((*rect)->Top()), convertEdge((*rect)->Right()),
+                                   convertEdge((*rect)->Bottom()), convertEdge((*rect)->Left())};
       });
   }
 
@@ -121,7 +121,7 @@ namespace krys::web::css
                                                                    const BlendingContext &context) noexcept
   {
     auto edges = css::Blend(*a.Value, *b.Value, context);
-    return computed::ClipRect {edges.Top(), edges.Right(), edges.Bottom(), edges.Left()};
+    return computed::ClipRect {edges->Top(), edges->Right(), edges->Bottom(), edges->Left()};
   }
 
   bool traits::Blend<computed::Clip>::CanBlend(const computed::Clip &a, const computed::Clip &b) noexcept

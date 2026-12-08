@@ -24,8 +24,10 @@
  */
 
 #include "Krystal.Web/Css/FillStroke/FillStrokeParsing.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/FillStroke/Specified/StrokeLength.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
@@ -48,7 +50,7 @@ namespace krys::web::css::parse_property
       return StrokeDasharray {keywords::None {}};
     }
 
-    CommaSeparatedList<Dash> dashes;
+    CommaSeparated<SmallList<Dash, 0>> dashes;
     do
     {
       // FIXME: Figure out and document why overrideParserMode is explicitly set to HTMLStandardMode here or
@@ -70,7 +72,7 @@ namespace krys::web::css::parse_property
         return null;
       }
 
-      dashes.Value.push_back(krys::move(*dash));
+      dashes->push_back(krys::move(*dash));
     } while (!tokens.IsAtEnd());
 
     return StrokeDasharray {krys::move(dashes)};

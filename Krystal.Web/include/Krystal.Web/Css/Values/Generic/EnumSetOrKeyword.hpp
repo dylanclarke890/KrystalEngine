@@ -29,7 +29,7 @@
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedEnumSet.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include <initializer_list>
 #include <utility>
 
@@ -41,7 +41,7 @@ namespace krys::web::css
   struct EnumSetOrKeyword
   {
     using Base = EnumSetOrKeyword;
-    using Set = SpaceSeparatedEnumSet<TEnum>;
+    using Set = SpaceSeparated<EnumSet<TEnum>>;
     using Keyword = TKeyword;
     using value_type = TEnum;
 
@@ -65,14 +65,14 @@ namespace krys::web::css
     {
     }
 
-    KRYS_NODISCARD constexpr static TDerived FromRaw(typename Set::StorageType rawValue) noexcept
+    KRYS_NODISCARD constexpr static TDerived FromRaw(typename EnumSet<TEnum>::StorageType rawValue) noexcept
     {
-      return Set::FromRaw(rawValue);
+      return Set {EnumSet<TEnum>::FromRaw(rawValue)};
     }
 
-    KRYS_NODISCARD constexpr typename Set::StorageType ToRaw() const noexcept
+    KRYS_NODISCARD constexpr typename EnumSet<TEnum>::StorageType ToRaw() const noexcept
     {
-      return _value.ToRaw();
+      return _value->ToRaw();
     }
 
     KRYS_NODISCARD constexpr bool IsKeyword() const noexcept
@@ -87,7 +87,7 @@ namespace krys::web::css
 
     KRYS_NODISCARD constexpr bool ContainsAny(EnumSet<value_type> values) const noexcept
     {
-      return _value.ContainsAny(values);
+      return _value->ContainsAny(values);
     }
 
     template <typename... F>

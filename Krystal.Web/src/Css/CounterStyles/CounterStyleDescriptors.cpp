@@ -24,11 +24,13 @@
  */
 
 #include "Krystal.Web/Css/CounterStyles/CounterStyleDescriptors.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleDescriptors.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/Properties/Descriptors.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
 #include <algorithm>
 #include <limits>
@@ -127,7 +129,8 @@ namespace krys::web::css
 
   CounterStyleRanges ToCounterStyleRanges(const specified::CounterStyleRangeDescriptor &range) noexcept
   {
-    const auto *ranges = std::get_if<CommaSeparatedList<specified::CounterStyleRange>>(&range.Value);
+    const auto *ranges =
+      std::get_if<CommaSeparated<SmallList<specified::CounterStyleRange, 0>>>(&range.Value);
     if (!ranges)
     {
       return {};

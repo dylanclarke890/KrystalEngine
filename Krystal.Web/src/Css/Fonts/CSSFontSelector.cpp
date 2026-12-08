@@ -27,6 +27,7 @@
 #include "Krystal.Web/Css/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
@@ -45,6 +46,7 @@
 #include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/Properties/Descriptors.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCache.hpp"
@@ -52,6 +54,7 @@
 #include "Krystal.Web/Graphics/Fonts/FontFeatureValues.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include <algorithm>
+#include <tuple>
 
 namespace krys::web::css
 {
@@ -77,7 +80,7 @@ namespace krys::web::css
         weight, [](keywords::Normal) { return FontSelectionRange {NormalWeightValue()}; },
         [](keywords::Bold) { return FontSelectionRange {BoldWeightValue()}; },
         [&](const specified::FontWeightNumber &number) { return FontSelectionRange {resolve(number)}; },
-        [&](const SpaceSeparatedPair<specified::FontWeightNumber> &range)
+        [&](const SpaceSeparated<Array<specified::FontWeightNumber, 2>> &range)
         { return FontSelectionRange {resolve(get<0>(range)), resolve(get<1>(range))}; });
     }
 
@@ -90,7 +93,7 @@ namespace krys::web::css
       };
       return krys::SwitchOn(
         width, [&](const Percentage &percentage) { return FontSelectionRange {resolve(percentage)}; },
-        [&](const SpaceSeparatedPair<Percentage> &range)
+        [&](const SpaceSeparated<Array<Percentage, 2>> &range)
         { return FontSelectionRange {resolve(get<0>(range)), resolve(get<1>(range))}; },
         [](auto keyword) { return FontSelectionRange {*FontWidthValue(keyword.Value)}; });
     }
@@ -106,8 +109,8 @@ namespace krys::web::css
         [](keywords::Italic) { return FontSelectionRange {ItalicValue()}; }, [](keywords::Oblique)
         { return FontSelectionRange {ItalicValue()}; }, [&](const specified::FontObliqueWithAngle &oblique)
         { return FontSelectionRange {resolve(get<1>(oblique))}; },
-        [&](const SpaceSeparatedTuple<keywords::Oblique, specified::FontObliqueAngle,
-                                      specified::FontObliqueAngle> &oblique)
+        [&](const SpaceSeparated<
+            std::tuple<keywords::Oblique, specified::FontObliqueAngle, specified::FontObliqueAngle>> &oblique)
         { return FontSelectionRange {resolve(get<1>(oblique)), resolve(get<2>(oblique))}; });
     }
 
@@ -115,7 +118,8 @@ namespace krys::web::css
       FeatureSettings(const specified::FontFeatureSettings &settings) noexcept
     {
       FontFeatureSettings result;
-      if (const auto *features = std::get_if<CommaSeparatedList<specified::FontFeatureTagValue>>(&settings))
+      if (const auto *features =
+            std::get_if<CommaSeparated<SmallList<specified::FontFeatureTagValue, 0>>>(&settings))
       {
         for (const auto &feature : *features)
         {

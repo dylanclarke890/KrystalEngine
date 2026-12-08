@@ -28,7 +28,7 @@
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/TypeTraits.hpp"
 #include "Krystal.Web/Css/Values/Generic/RangeLike.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueSeparator.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include <cstddef>
 #include <memory>
 
@@ -96,18 +96,13 @@ namespace krys::web::css
   template <typename TList, typename TDefaulter>
   constexpr inline bool TreatAsRangeLike<ListOrDefault<TList, TDefaulter>> = true;
 
-  template <typename TList, typename TDefaulter>
-  constexpr inline Maybe<ValueSeparator> SerialisationSeparator<ListOrDefault<TList, TDefaulter>> =
-    SerialisationSeparator<TList>;
-
   /// @brief A type that derives from `ListOrDefault`.
   template <typename T>
   concept ListOrDefaultDerived = IsBaseOfTemplate<ListOrDefault, T>;
-}
 
-/// @brief Defines range-like conformance for a type that derives from `ListOrDefault`.
-#define KRYS_DEFINE_RANGE_LIKE_CONFORMANCE_FOR_LIST_OR_DEFAULT_DERIVED_TYPE(t)                               \
-  KRYS_DEFINE_RANGE_LIKE_CONFORMANCE(t)                                                                      \
-  template <>                                                                                                \
-  constexpr inline ::krys::Maybe<::krys::web::css::ValueSeparator>                                           \
-    krys::web::css::SerialisationSeparator<t> = krys::web::css::SerialisationSeparator<typename t::List>;
+  /// @brief What's between the items is up to the list.
+  template <ListOrDefaultDerived T>
+  struct traits::Serialise<T> : traits::Serialise<typename T::List>
+  {
+  };
+}

@@ -28,6 +28,7 @@
 #pragma once
 
 #include "Krystal.Core/Assert.hpp"
+#include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Strings/StringAtom.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
@@ -38,7 +39,7 @@
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedFixedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -142,7 +143,7 @@ namespace krys::web::css::computed
 
   // <filter-value-list> = [ <filter-function> | <url> ]+
   // https://drafts.csswg.org/filter-effects-1/#typedef-filter-value-list
-  using FilterValueList = css::SpaceSeparatedFixedList<FilterValue>;
+  using FilterValueList = css::SpaceSeparated<FixedList<FilterValue>>;
 
   // <'filter'> = none | <filter-value-list>
   // https://drafts.csswg.org/filter-effects-1/#propdef-filter

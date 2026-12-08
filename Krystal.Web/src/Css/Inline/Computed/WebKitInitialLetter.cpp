@@ -40,8 +40,8 @@ namespace krys::web::css
       [&](const auto &sizeAndSink) -> computed::WebkitInitialLetter
       {
         using Number = computed::Number<NonNegative, float>;
-        return {css::ToComputed<Number>(sizeAndSink.first(), state),
-                css::ToComputed<Number>(sizeAndSink.second(), state)};
+        return {css::ToComputed<Number>(get<0>(sizeAndSink), state),
+                css::ToComputed<Number>(get<1>(sizeAndSink), state)};
       });
   }
 }

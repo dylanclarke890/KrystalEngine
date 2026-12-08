@@ -24,11 +24,14 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/Array.hpp"
+#include "Krystal.Core/Containers/FixedList.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Generic/Coalescing.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrDefault.hpp"
-#include "Krystal.Web/Css/Values/Generic/MinimallySerialisingSpaceSeparatedPair.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedFixedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web
@@ -53,7 +56,7 @@ namespace krys::web::css::computed
       }
     };
 
-    css::MinimallySerialisingSpaceSeparatedPair<Length> Value;
+    css::SpaceSeparated<css::Coalescing<Array<Length, 2>>> Value;
 
     ViewTimelineInsetItem(css::keywords::Auto keyword) noexcept : Value {Length {keyword}, Length {keyword}}
     {
@@ -70,12 +73,12 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD const Length &Start() const noexcept
     {
-      return Value.first();
+      return css::get<0>(Value);
     }
 
     KRYS_NODISCARD const Length &End() const noexcept
     {
-      return Value.second();
+      return css::get<1>(Value);
     }
 
     KRYS_NODISCARD bool operator==(const ViewTimelineInsetItem &) const noexcept = default;
@@ -84,7 +87,7 @@ namespace krys::web::css::computed
   KRYS_DEFINE_TYPE_WRAPPER_GET(ViewTimelineInsetItem, Value);
 
   // <view-timeline-inset-list> = <single-view-timeline-inset-item>#
-  using ViewTimelineInsetList = css::CommaSeparatedFixedList<ViewTimelineInsetItem>;
+  using ViewTimelineInsetList = css::CommaSeparated<FixedList<ViewTimelineInsetItem>>;
 
   // Default value for <'view-timeline-inset'> is 'auto'.
   struct ViewTimelineInsetDefaulter
@@ -121,7 +124,7 @@ namespace krys::web::css
   struct traits::ToComputed<computed::ViewTimelineInsets>
   {
     KRYS_NODISCARD computed::ViewTimelineInsets
-      operator()(const CommaSeparatedList<specified::ViewTimelineInsetItem> &,
+      operator()(const CommaSeparated<SmallList<specified::ViewTimelineInsetItem, 0>> &,
                  const style::BuilderState &) noexcept;
   };
 }
@@ -136,7 +139,6 @@ namespace krys::web::style
     ToSpecifiedInsetItem(const css::computed::ViewTimelineInsetItem &item, const RenderStyle &style) noexcept;
 }
 
-KRYS_DEFINE_RANGE_LIKE_CONFORMANCE_FOR_LIST_OR_DEFAULT_DERIVED_TYPE(
-  krys::web::css::computed::ViewTimelineInsets)
+KRYS_DEFINE_RANGE_LIKE_CONFORMANCE(krys::web::css::computed::ViewTimelineInsets)
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ViewTimelineInsetItem::Length)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::ViewTimelineInsetItem)

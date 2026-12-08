@@ -23,11 +23,13 @@
  */
 
 #include "Krystal.Web/Css/AnchorPosition/PositionTryParsing.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionParsing.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionArea.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionTryFallback.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/List.hpp"
@@ -36,7 +38,7 @@
 
 namespace krys::web::css::parse_property
 {
-  Maybe<CommaSeparatedList<css::specified::PositionTryFallback>>
+  Maybe<CommaSeparated<SmallList<css::specified::PositionTryFallback, 0>>>
     ConsumePositionTryFallbacks(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <'position-try-fallbacks'> = none | [ [<dashed-ident> || <try-tactic>] | <'position-area'> ]#
@@ -44,7 +46,7 @@ namespace krys::web::css::parse_property
 
     if (ConsumeIdent<ValueId::None>(tokens))
     {
-      return CommaSeparatedList<css::specified::PositionTryFallback> {
+      return CommaSeparated<SmallList<css::specified::PositionTryFallback, 0>> {
         {css::specified::PositionTryFallback {keywords::None {}}}};
     }
 
@@ -75,7 +77,7 @@ namespace krys::web::css::parse_property
       auto tryRuleIdent = ConsumeDashedIdent(tokens);
 
       // The tactics keep their order, which they're applied in.
-      css::SpaceSeparatedList<css::specified::TryTactic> tactics;
+      css::SpaceSeparated<SmallList<css::specified::TryTactic, 0>> tactics;
       while (auto tactic = Parse<keywords::FlipBlock, keywords::FlipInline, keywords::FlipStart,
                                  keywords::FlipX, keywords::FlipY>(tokens, state))
       {
@@ -86,7 +88,7 @@ namespace krys::web::css::parse_property
             return null;
           }
         }
-        tactics.Value.push_back(krys::move(*tactic));
+        tactics->push_back(krys::move(*tactic));
       }
 
       if (!tryRuleIdent)
@@ -95,7 +97,7 @@ namespace krys::web::css::parse_property
       }
 
       // At least one @position-try rule ident or tactic must be present.
-      if (!tryRuleIdent && tactics.Value.empty())
+      if (!tryRuleIdent && tactics.empty())
       {
         return null;
       }
@@ -105,7 +107,7 @@ namespace krys::web::css::parse_property
       {
         fallback.Rule = CustomIdentifier {CSSOMStringAtom {*tryRuleIdent}};
       }
-      if (!tactics.Value.empty())
+      if (!tactics.empty())
       {
         fallback.Tactics = krys::move(tactics);
       }

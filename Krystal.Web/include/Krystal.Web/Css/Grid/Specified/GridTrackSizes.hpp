@@ -1,12 +1,13 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Generic/CommaSeparatedTuple.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include <tuple>
 
 namespace krys::web::css::specified
 {
@@ -20,7 +21,7 @@ namespace krys::web::css::specified
 
   // minmax( <inflexible-breadth> , <track-breadth> )
   using GridTrackMinMax =
-    FunctionNotation<ValueId::Minmax, CommaSeparatedTuple<GridInflexibleBreadth, GridTrackBreadth>>;
+    FunctionNotation<ValueId::Minmax, CommaSeparated<std::tuple<GridInflexibleBreadth, GridTrackBreadth>>>;
 
   // fit-content( <length-percentage [0,∞]> )
   using GridTrackFitContent = FunctionNotation<ValueId::FitContent, LengthPercentage<NonNegative>>;
@@ -33,7 +34,7 @@ namespace krys::web::css::specified
   /// @brief `grid-auto-columns`' and `grid-auto-rows`' value.
   // <track-size>+
   // https://drafts.csswg.org/css-grid-2/#propdef-grid-auto-columns
-  using GridTrackSizes = SpaceSeparatedList<GridTrackSize>;
+  using GridTrackSizes = SpaceSeparated<SmallList<GridTrackSize, 0>>;
 }
 
 namespace krys::web::css

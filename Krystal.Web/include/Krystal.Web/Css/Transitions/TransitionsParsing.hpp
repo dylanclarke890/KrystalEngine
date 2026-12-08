@@ -25,9 +25,10 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 
 namespace krys::web::css::specified
 {
@@ -55,7 +56,7 @@ namespace krys::web::css
 
     // <'transition-property'> = none | <single-transition-property>#
     // https://drafts.csswg.org/css-transitions-1/#propdef-transition-property
-    KRYS_NODISCARD Maybe<CommaSeparatedList<css::specified::SingleTransitionProperty>>
+    KRYS_NODISCARD Maybe<CommaSeparated<SmallList<css::specified::SingleTransitionProperty, 0>>>
       ConsumeTransitionProperty(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     /// @brief Parses the `transition` shorthand into its longhands.

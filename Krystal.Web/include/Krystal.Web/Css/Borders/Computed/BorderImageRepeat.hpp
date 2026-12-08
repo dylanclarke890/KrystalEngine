@@ -25,7 +25,9 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedSize.hpp"
+#include "Krystal.Web/Css/Values/Generic/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -40,11 +42,11 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-repeat
   struct BorderImageRepeat
   {
-    css::MinimallySerialisingSpaceSeparatedSize<NinePieceImageRule> Values {NinePieceImageRule::Stretch,
-                                                                            NinePieceImageRule::Stretch};
+    css::SpaceSeparated<css::Coalescing<css::WidthAndHeight<NinePieceImageRule>>> Values {
+      NinePieceImageRule::Stretch, NinePieceImageRule::Stretch};
 
     constexpr BorderImageRepeat(
-      css::MinimallySerialisingSpaceSeparatedSize<NinePieceImageRule> values) noexcept
+      css::SpaceSeparated<css::Coalescing<css::WidthAndHeight<NinePieceImageRule>>> values) noexcept
         : Values {values}
     {
     }
@@ -78,12 +80,12 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD constexpr NinePieceImageRule HorizontalRule() const noexcept
     {
-      return Values.Width();
+      return Values->Width();
     }
 
     KRYS_NODISCARD constexpr NinePieceImageRule VerticalRule() const noexcept
     {
-      return Values.Height();
+      return Values->Height();
     }
 
     KRYS_NODISCARD constexpr bool operator==(const BorderImageRepeat &) const noexcept = default;

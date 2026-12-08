@@ -24,6 +24,8 @@
 
 #include "Krystal.Web/Rendering/Painting/TextBoxPainter.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Editing/CompositionUnderline.hpp"
@@ -1228,28 +1230,28 @@ namespace krys::web
   }
 
   SizeF TextBoxPainter::RotateShadowOffset(
-    const css::SpaceSeparatedPoint<css::computed::Length<css::AllUnzoomed>> &offset, WritingMode writingMode,
-    const style::ZoomFactor &zoomFactor) noexcept
+    const css::SpaceSeparated<css::XAndY<css::computed::Length<css::AllUnzoomed>>> &offset,
+    WritingMode writingMode, const style::ZoomFactor &zoomFactor) noexcept
   {
     if (writingMode.IsHorizontal())
     {
       return {
-        offset.x().ResolveZoom(zoomFactor),
-        offset.y().ResolveZoom(zoomFactor),
+        offset->x().ResolveZoom(zoomFactor),
+        offset->y().ResolveZoom(zoomFactor),
       };
     }
 
     if (writingMode.IsLineOverLeft())
     { // sideways-lr
       return {
-        -offset.y().ResolveZoom(zoomFactor),
-        offset.x().ResolveZoom(zoomFactor),
+        -offset->y().ResolveZoom(zoomFactor),
+        offset->x().ResolveZoom(zoomFactor),
       };
     }
 
     return {
-      offset.y().ResolveZoom(zoomFactor),
-      -offset.x().ResolveZoom(zoomFactor),
+      offset->y().ResolveZoom(zoomFactor),
+      -offset->x().ResolveZoom(zoomFactor),
     };
   }
 }

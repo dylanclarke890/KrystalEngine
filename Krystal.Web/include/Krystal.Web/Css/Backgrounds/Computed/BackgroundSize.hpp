@@ -27,7 +27,8 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedSize.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
 
 namespace krys::web::css::specified
 {
@@ -59,7 +60,7 @@ namespace krys::web::css::computed
   // https://www.w3.org/TR/css-backgrounds-3/#typedef-bg-size
   struct BackgroundSize
   {
-    using LengthSize = css::SpaceSeparatedSize<BackgroundSizeLength>;
+    using LengthSize = css::SpaceSeparated<css::WidthAndHeight<BackgroundSizeLength>>;
 
     BackgroundSize(css::keywords::Auto keyword) noexcept : _value {LengthSize {keyword, keyword}}
     {
@@ -117,7 +118,7 @@ namespace krys::web::css::computed
     {
       if (auto *lengthSize = std::get_if<LengthSize>(&_value))
       {
-        return lengthSize->Width().IsKnownZeroOrAuto() || lengthSize->Height().IsKnownZeroOrAuto();
+        return (*lengthSize)->Width().IsKnownZeroOrAuto() || (*lengthSize)->Height().IsKnownZeroOrAuto();
       }
       return false;
     }
@@ -126,7 +127,7 @@ namespace krys::web::css::computed
     {
       if (auto *lengthSize = std::get_if<LengthSize>(&_value))
       {
-        return !lengthSize->Height().IsAuto();
+        return !(*lengthSize)->Height().IsAuto();
       }
       return false;
     }
@@ -135,7 +136,7 @@ namespace krys::web::css::computed
     {
       if (auto *lengthSize = std::get_if<LengthSize>(&_value))
       {
-        return !lengthSize->Width().IsAuto();
+        return !(*lengthSize)->Width().IsAuto();
       }
       return false;
     }

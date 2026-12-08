@@ -60,10 +60,10 @@ namespace krys::web::style
                                                const LayoutRect &rect) noexcept
   {
     return LayoutBoxExtent {
-      Evaluate<LayoutUnit>(margin.Top(), rect.Height(), ZoomNeeded {}),
-      Evaluate<LayoutUnit>(margin.Right(), rect.Width(), ZoomNeeded {}),
-      Evaluate<LayoutUnit>(margin.Bottom(), rect.Height(), ZoomNeeded {}),
-      Evaluate<LayoutUnit>(margin.Left(), rect.Width(), ZoomNeeded {}),
+      Evaluate<LayoutUnit>(margin->Top(), rect.Height(), ZoomNeeded {}),
+      Evaluate<LayoutUnit>(margin->Right(), rect.Width(), ZoomNeeded {}),
+      Evaluate<LayoutUnit>(margin->Bottom(), rect.Height(), ZoomNeeded {}),
+      Evaluate<LayoutUnit>(margin->Left(), rect.Width(), ZoomNeeded {}),
     };
   }
 }

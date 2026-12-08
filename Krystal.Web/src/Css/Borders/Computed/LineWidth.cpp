@@ -39,10 +39,10 @@ namespace krys::web::style
     const css::computed::LineWidthBox &value, ZoomNeeded zoom) noexcept
   {
     return {
-      Evaluate<float>(value.Top(), zoom),
-      Evaluate<float>(value.Right(), zoom),
-      Evaluate<float>(value.Bottom(), zoom),
-      Evaluate<float>(value.Left(), zoom),
+      Evaluate<float>(value->Top(), zoom),
+      Evaluate<float>(value->Right(), zoom),
+      Evaluate<float>(value->Bottom(), zoom),
+      Evaluate<float>(value->Left(), zoom),
     };
   }
 
@@ -50,10 +50,10 @@ namespace krys::web::style
     const css::computed::LineWidthBox &value, ZoomNeeded zoom) noexcept
   {
     return {
-      Evaluate<LayoutUnit>(value.Top(), zoom),
-      Evaluate<LayoutUnit>(value.Right(), zoom),
-      Evaluate<LayoutUnit>(value.Bottom(), zoom),
-      Evaluate<LayoutUnit>(value.Left(), zoom),
+      Evaluate<LayoutUnit>(value->Top(), zoom),
+      Evaluate<LayoutUnit>(value->Right(), zoom),
+      Evaluate<LayoutUnit>(value->Bottom(), zoom),
+      Evaluate<LayoutUnit>(value->Left(), zoom),
     };
   }
 }

@@ -24,15 +24,17 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/TextDecoration/Specified/TextShadow.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 
 namespace krys::web::css::specified
 {
   // <`text-shadow`> = none | <text-shadow>#
   // https://drafts.csswg.org/css-text-decor-3/#propdef-text-shadow
-  using TextShadowProperty = ListOrNone<CommaSeparatedList<TextShadow>>;
+  using TextShadowProperty = ListOrNone<CommaSeparated<SmallList<TextShadow, 0>>>;
 }
 
 namespace krys::web::css

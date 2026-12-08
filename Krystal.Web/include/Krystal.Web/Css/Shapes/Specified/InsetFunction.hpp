@@ -27,8 +27,10 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderRadius.hpp"
 #include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedRectEdges.hpp"
+#include "Krystal.Web/Css/Values/Generic/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
 namespace krys::web::css::specified
 {
@@ -36,7 +38,7 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-shapes-1/#funcdef-basic-shape-inset
   struct Inset
   {
-    using InsetsType = MinimallySerialisingSpaceSeparatedRectEdges<LengthPercentage<>>;
+    using InsetsType = SpaceSeparated<Coalescing<RectEdges<LengthPercentage<>>>>;
 
     InsetsType Insets;
     css::specified::BorderRadius Radii;

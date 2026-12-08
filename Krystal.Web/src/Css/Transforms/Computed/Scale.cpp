@@ -23,6 +23,8 @@
  */
 
 #include "Krystal.Web/Css/Transforms/Computed/Scale.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include <tuple>
 
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/Scale.hpp"
@@ -73,9 +75,9 @@ namespace krys::web::css
     return krys::SwitchOn(
       value, [](keywords::None keyword) -> Scale { return keyword; },
       [&](const ScaleFactor &factor) { return scaling(factor, factor, nullptr); },
-      [&](const SpaceSeparatedTuple<ScaleFactor, ScaleFactor> &factors)
+      [&](const SpaceSeparated<std::tuple<ScaleFactor, ScaleFactor>> &factors)
       { return scaling(get<0>(factors), get<1>(factors), nullptr); },
-      [&](const SpaceSeparatedTuple<ScaleFactor, ScaleFactor, ScaleFactor> &factors)
+      [&](const SpaceSeparated<std::tuple<ScaleFactor, ScaleFactor, ScaleFactor>> &factors)
       { return scaling(get<0>(factors), get<1>(factors), &get<2>(factors)); });
   }
 

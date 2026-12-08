@@ -25,10 +25,12 @@
 #pragma once
 
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedRectEdges.hpp"
+#include "Krystal.Web/Css/Values/Generic/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
+#include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web
@@ -86,7 +88,7 @@ namespace krys::web::css::computed
 
   // <'scroll-margin'> = <length>{1,4}
   // https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-margin
-  using ScrollMarginBox = css::MinimallySerialisingSpaceSeparatedRectEdges<ScrollMarginEdge>;
+  using ScrollMarginBox = css::SpaceSeparated<css::Coalescing<RectEdges<ScrollMarginEdge>>>;
 }
 
 namespace krys::web::css

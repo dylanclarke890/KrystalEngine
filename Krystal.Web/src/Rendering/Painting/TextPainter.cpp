@@ -80,7 +80,7 @@ namespace krys::web
 
   bool ShadowApplier::ShadowIsCompletelyCoveredByText(bool textIsOpaque) const noexcept
   {
-    return textIsOpaque && _shadow && _shadow->Location.x().IsZero() && _shadow->Location.y().IsZero()
+    return textIsOpaque && _shadow && _shadow->Location->x().IsZero() && _shadow->Location->y().IsZero()
            && _shadow->Blur.IsZero();
   }
 

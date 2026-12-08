@@ -2,8 +2,10 @@
 #include "Krystal.Web.Tests/Css/PositionTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/BasicShape.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
 namespace krys::web::css::tests
 {
@@ -102,7 +104,7 @@ namespace krys::web::css::tests
 
   TEST_CASE("RectFunction(Serialise)", "[CSS][Shapes][RectFunction]")
   {
-    SpaceSeparatedRectEdges<css::specified::RectShape::Edge> edges {
+    SpaceSeparated<RectEdges<css::specified::RectShape::Edge>> edges {
       css::specified::RectShape::Edge {LP {10_css_px}}, css::specified::RectShape::Edge {keywords::Auto {}},
       css::specified::RectShape::Edge {LP {20_css_percentage}},
       css::specified::RectShape::Edge {keywords::Auto {}}};

@@ -44,11 +44,9 @@
 #include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Pairs.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Quads.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeParser.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
@@ -147,32 +145,17 @@ namespace krys::web::css::parse_property
     // <'border-radius'> = <length-percentage [0,∞]>{1,4} [ / <length-percentage [0,∞]>{1,4} ]?
     // https://drafts.csswg.org/css-backgrounds/#propdef-border-radius
 
-    using OptionalRadiiForAxis = Array<Maybe<css::specified::LengthPercentage<NonNegative>>, 4uz>;
+    using Axis = css::specified::BorderRadius::Axis;
 
-    OptionalRadiiForAxis horizontalRadii;
-    size_t i = 0uz;
-    for (; i < 4uz && !tokens.IsAtEnd() && tokens.Peek().Type() != TokenType::Delim; ++i)
-    {
-      horizontalRadii[i] = Parse<css::specified::LengthPercentage<NonNegative>>(tokens, state);
-      if (!horizontalRadii[i])
-      {
-        return {};
-      }
-    }
-
-    if (!horizontalRadii[0])
+    auto horizontal = Parse<Axis>(tokens, state);
+    if (!horizontal)
     {
       return {};
     }
 
     if (tokens.IsAtEnd())
     {
-      auto horizontal =
-        CompleteQuadFromArray<css::specified::BorderRadius::Axis>(krys::move(horizontalRadii));
-      auto vertical = horizontal; // Copy `horizontal` radii to `vertical`.
-
-      return css::specified::BorderRadius {.Horizontal = krys::move(horizontal),
-                                           .Vertical = krys::move(vertical)};
+      return css::specified::BorderRadius {.Horizontal = *horizontal, .Vertical = *horizontal};
     }
 
     if (!ConsumeSlash(tokens))
@@ -180,67 +163,29 @@ namespace krys::web::css::parse_property
       return {};
     }
 
-    OptionalRadiiForAxis verticalRadii;
-    for (size_t j = 0uz; j < 4uz && !tokens.IsAtEnd(); ++j)
-    {
-      verticalRadii[j] = Parse<css::specified::LengthPercentage<NonNegative>>(tokens, state);
-      if (!verticalRadii[j])
-      {
-        return {};
-      }
-    }
-
-    if (!verticalRadii[0] || !tokens.IsAtEnd())
+    auto vertical = Parse<Axis>(tokens, state);
+    if (!vertical || !tokens.IsAtEnd())
     {
       return {};
     }
 
-    return css::specified::BorderRadius {
-      .Horizontal = CompleteQuadFromArray<css::specified::BorderRadius::Axis>(krys::move(horizontalRadii)),
-      .Vertical = CompleteQuadFromArray<css::specified::BorderRadius::Axis>(krys::move(verticalRadii))};
+    return css::specified::BorderRadius {.Horizontal = krys::move(*horizontal),
+                                         .Vertical = krys::move(*vertical)};
   }
 
   Maybe<css::specified::BorderRadius::Corner> ConsumeBorderRadiusCorner(TokenRange &tokens,
                                                                         PropertyParserState &state) noexcept
   {
-    using Corner = css::specified::BorderRadius::Corner;
-    auto corner = ConsumeOneOrTwo<Corner, Corner::value_type>(tokens, state);
-    if (!corner)
-    {
-      return null;
-    }
-    return krys::move(*corner);
+    return Parse<css::specified::BorderRadius::Corner>(tokens, state);
   }
 
   // MARK: - Border Image
-
-  /// @brief One to four edges, each consumed by @p consume, completed as the box edges are.
-  template <typename T, typename F>
-  KRYS_NODISCARD static Maybe<MinimallySerialisingSpaceSeparatedRectEdges<T>>
-    ConsumeBorderImageEdges(F consume) noexcept
-  {
-    Array<Maybe<T>, 4uz> edges;
-    for (auto &edge : edges)
-    {
-      edge = consume();
-      if (!edge)
-      {
-        break;
-      }
-    }
-    if (!edges[0])
-    {
-      return null;
-    }
-    return CompleteQuadFromArray<MinimallySerialisingSpaceSeparatedRectEdges<T>>(krys::move(edges));
-  }
 
   Maybe<css::specified::BorderImageSlice> ConsumeBorderImageSlice(TokenRange &tokens,
                                                                   PropertyParserState &state) noexcept
   {
     // <'border-image-slice'> = [<number [0,∞]> | <percentage [0,∞]>]{1,4} && fill?
     // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-slice
-    using css::specified::BorderImageSliceValue;
 
     Maybe<keywords::Fill> fill;
     if (ConsumeIdent<ValueId::Fill>(tokens))
@@ -248,19 +193,7 @@ namespace krys::web::css::parse_property
       fill = keywords::Fill {};
     }
 
-    auto slices = ConsumeBorderImageEdges<BorderImageSliceValue>(
-      [&] -> Maybe<BorderImageSliceValue>
-      {
-        if (auto percentage = Parse<css::specified::Percentage<NonNegative>>(tokens, state))
-        {
-          return BorderImageSliceValue {krys::move(*percentage)};
-        }
-        if (auto number = Parse<css::specified::Number<NonNegative>>(tokens, state))
-        {
-          return BorderImageSliceValue {krys::move(*number)};
-        }
-        return null;
-      });
+    auto slices = Parse<decltype(css::specified::BorderImageSlice::Values)>(tokens, state);
     if (!slices)
     {
       return null;
@@ -283,28 +216,9 @@ namespace krys::web::css::parse_property
   {
     // <'border-image-width'> = [ <length-percentage [0,∞]> | <number [0,∞]> | auto ]{1,4}
     // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-width
-    using css::specified::BorderImageWidthValue;
-
-    auto widths = ConsumeBorderImageEdges<BorderImageWidthValue>(
-      [&] -> Maybe<BorderImageWidthValue>
-      {
-        // A number comes first, so a unitless length is the number it's ambiguous with.
-        if (auto number = Parse<css::specified::Number<NonNegative>>(tokens, state))
-        {
-          return BorderImageWidthValue {krys::move(*number)};
-        }
-        // FIXME: Figure out and document why the parser mode is overridden here, or remove it.
-        if (auto length = Parse<css::specified::LengthPercentage<NonNegative>>(
-              tokens, state, {.OverrideParserMode = ParserMode::HTMLStandard}))
-        {
-          return BorderImageWidthValue {krys::move(*length)};
-        }
-        if (ConsumeIdent<ValueId::Auto>(tokens))
-        {
-          return BorderImageWidthValue {keywords::Auto {}};
-        }
-        return null;
-      });
+    // FIXME: Figure out and document why the parser mode is overridden here, or remove it.
+    auto widths = Parse<decltype(css::specified::BorderImageWidth::Values)>(
+      tokens, state, {.OverrideParserMode = ParserMode::HTMLStandard});
     if (!widths)
     {
       return null;
@@ -317,21 +231,7 @@ namespace krys::web::css::parse_property
   {
     // <'border-image-outset'> = [ <length [0,∞]> | <number [0,∞]> ]{1,4}
     // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-outset
-    using css::specified::BorderImageOutsetValue;
-
-    auto outsets = ConsumeBorderImageEdges<BorderImageOutsetValue>(
-      [&] -> Maybe<BorderImageOutsetValue>
-      {
-        if (auto number = Parse<css::specified::Number<NonNegative>>(tokens, state))
-        {
-          return BorderImageOutsetValue {krys::move(*number)};
-        }
-        if (auto length = Parse<css::specified::Length<NonNegative>>(tokens, state))
-        {
-          return BorderImageOutsetValue {krys::move(*length)};
-        }
-        return null;
-      });
+    auto outsets = Parse<decltype(css::specified::BorderImageOutset::Values)>(tokens, state);
     if (!outsets)
     {
       return null;
@@ -340,36 +240,16 @@ namespace krys::web::css::parse_property
   }
 
   Maybe<css::specified::BorderImageRepeat> ConsumeBorderImageRepeat(TokenRange &tokens,
-                                                                    PropertyParserState &) noexcept
+                                                                    PropertyParserState &state) noexcept
   {
     // <'border-image-repeat'> = [ stretch | repeat | round | space ]{1,2}
     // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-repeat
-    using css::specified::BorderImageRepeatRule;
-
-    auto consumeRule = [&] -> Maybe<BorderImageRepeatRule>
-    {
-      auto valueId = ConsumeIdent<ValueId::Stretch, ValueId::Repeat, ValueId::Round, ValueId::Space>(tokens);
-      if (!valueId)
-      {
-        return null;
-      }
-      switch (*valueId)
-      {
-        case ValueId::Stretch: return BorderImageRepeatRule {keywords::Stretch {}};
-        case ValueId::Repeat:  return BorderImageRepeatRule {keywords::Repeat {}};
-        case ValueId::Round:   return BorderImageRepeatRule {keywords::Round {}};
-        default:               return BorderImageRepeatRule {keywords::Space {}};
-      }
-    };
-
-    auto horizontal = consumeRule();
-    if (!horizontal)
+    auto rules = Parse<decltype(css::specified::BorderImageRepeat::Values)>(tokens, state);
+    if (!rules)
     {
       return null;
     }
-    // A single rule is for both directions.
-    auto vertical = consumeRule().value_or(*horizontal);
-    return css::specified::BorderImageRepeat {{krys::move(*horizontal), krys::move(vertical)}};
+    return css::specified::BorderImageRepeat {krys::move(*rules)};
   }
 
   Maybe<css::specified::BorderImage> ConsumeBorderImageComponents(TokenRange &tokens,
@@ -578,7 +458,7 @@ namespace krys::web::css::parse_property
         return {};
       }
 
-      list.Value.push_back(krys::move(*shadow));
+      list->push_back(krys::move(*shadow));
     } while (ConsumeComma(rangeCopy));
 
     tokens = rangeCopy;

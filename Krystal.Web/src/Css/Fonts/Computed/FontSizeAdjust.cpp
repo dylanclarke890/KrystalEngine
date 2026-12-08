@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Fonts/Computed/FontSizeAdjust.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
@@ -138,7 +139,7 @@ namespace krys::web::css
       return;
     }
 
-    css::Serialise(builder, SpaceSeparatedTuple {metric, computed::FontSizeAdjust::Number {*metricValue}},
+    css::Serialise(builder, CreateSpaceSeparated(metric, computed::FontSizeAdjust::Number {*metricValue}),
                    style);
   }
 

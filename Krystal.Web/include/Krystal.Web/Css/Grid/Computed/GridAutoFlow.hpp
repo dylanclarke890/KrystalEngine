@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedTuple.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -134,14 +134,14 @@ namespace krys::web::css::computed
         switch (GetPacking())
         {
           case Packing::Dense:
-            return visitor(css::SpaceSeparatedTuple {css::keywords::Column {}, css::keywords::Dense {}});
+            return visitor(css::CreateSpaceSeparated(css::keywords::Column {}, css::keywords::Dense {}));
           case Packing::Sparse: return visitor(css::keywords::Column {});
         }
       case Direction::Row:
         switch (GetPacking())
         {
           case Packing::Dense:
-            return visitor(css::SpaceSeparatedTuple {css::keywords::Row {}, css::keywords::Dense {}});
+            return visitor(css::CreateSpaceSeparated(css::keywords::Row {}, css::keywords::Dense {}));
           case Packing::Sparse: return visitor(css::keywords::Row {});
         }
       case Direction::Normal:

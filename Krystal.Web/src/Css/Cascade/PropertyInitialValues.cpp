@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Cascade/PropertyInitialValues.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Backgrounds/Specified/BackgroundSize.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderImageOutset.hpp"
@@ -34,6 +35,7 @@
 #include "Krystal.Web/Css/Motion/Specified/OffsetRotate.hpp"
 #include "Krystal.Web/Css/Properties/InitialValues.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 
 namespace krys::web::css
 {
@@ -73,7 +75,7 @@ namespace krys::web::css
       }
       case PropertyId::ViewTimelineInset:
       {
-        if (IsEqualTo(property, CommaSeparatedList<css::specified::ViewTimelineInsetItem> {
+        if (IsEqualTo(property, CommaSeparated<SmallList<css::specified::ViewTimelineInsetItem, 0>> {
                                   css::specified::ViewTimelineInsetItem {.Start = keywords::Auto {}}}))
         {
           return true;
@@ -93,7 +95,7 @@ namespace krys::web::css
       case PropertyId::BackgroundSize:
       case PropertyId::MaskSize:
       {
-        if (IsEqualTo(property, CommaSeparatedList<css::specified::BackgroundSize> {
+        if (IsEqualTo(property, CommaSeparated<SmallList<css::specified::BackgroundSize, 0>> {
                                   css::specified::BackgroundSize {css::specified::BackgroundSizeLengths {
                                     .Width = css::specified::BackgroundSizeLength {keywords::Auto {}}}}}))
         {

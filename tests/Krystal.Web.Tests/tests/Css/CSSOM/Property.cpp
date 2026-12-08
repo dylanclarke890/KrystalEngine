@@ -1,11 +1,13 @@
 ﻿#include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web.Tests/Css/StylePropertiesTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Backgrounds/Specified/FillBox.hpp"
 #include "Krystal.Web/Css/Borders/Specified/LineWidth.hpp"
 #include "Krystal.Web/Css/CSSOM/ParsedPropertyList.hpp"
 #include "Krystal.Web/Css/Inline/Specified/LineHeight.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 
 namespace krys::web::css::tests
 {
@@ -226,7 +228,7 @@ namespace krys::web::css::tests
 
   TEST_CASE("Property: lists", "[CSS][Properties][Property]")
   {
-    using FillBoxes = CommaSeparatedList<specified::FillBox>;
+    using FillBoxes = CommaSeparated<SmallList<specified::FillBox, 0>>;
     auto list = ParseDeclaredProperty(PropertyId::BackgroundOrigin, u8"border-box, content-box");
     REQUIRE(list.TryGet<FillBoxes>());
     REQUIRE(list.IsList());

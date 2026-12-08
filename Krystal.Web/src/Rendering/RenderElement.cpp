@@ -481,13 +481,13 @@ namespace krys::web
         [](const css::keywords::Cover &) { return true; },
         [&](const css::computed::BackgroundSize::LengthSize &size)
         {
-          if (size.Width().IsPercentOrCalculated() || size.Height().IsPercentOrCalculated())
+          if (size->Width().IsPercentOrCalculated() || size->Height().IsPercentOrCalculated())
           {
             return true;
           }
           // If the image has neither an intrinsic width nor an intrinsic height, its size is determined as
           // for 'contain'.
-          if ((size.Width().IsAuto() || size.Height().IsAuto()) && image->IsGeneratedImage())
+          if ((size->Width().IsAuto() || size->Height().IsAuto()) && image->IsGeneratedImage())
           {
             return true;
           }
@@ -880,9 +880,9 @@ namespace krys::web
           auto borderBoxWidth = renderBox->Width();
           return std::max({
             renderBox->BorderRight(),
-            style::Evaluate<LayoutUnit>(style.BorderRadii().TopRight().Width(), borderBoxWidth,
+            style::Evaluate<LayoutUnit>(style.BorderRadii().TopRight()->Width(), borderBoxWidth,
                                         style::ZoomNeeded {}),
-            style::Evaluate<LayoutUnit>(style.BorderRadii().BottomRight().Width(), borderBoxWidth,
+            style::Evaluate<LayoutUnit>(style.BorderRadii().BottomRight()->Width(), borderBoxWidth,
                                         style::ZoomNeeded {}),
           });
         };
@@ -943,9 +943,9 @@ namespace krys::web
           auto borderBoxHeight = renderBox->Height();
           return std::max({
             renderBox->BorderBottom(),
-            style::Evaluate<LayoutUnit>(style.BorderRadii().BottomLeft().Height(), borderBoxHeight,
+            style::Evaluate<LayoutUnit>(style.BorderRadii().BottomLeft()->Height(), borderBoxHeight,
                                         style::ZoomNeeded {}),
-            style::Evaluate<LayoutUnit>(style.BorderRadii().BottomRight().Height(), borderBoxHeight,
+            style::Evaluate<LayoutUnit>(style.BorderRadii().BottomRight()->Height(), borderBoxHeight,
                                         style::ZoomNeeded {}),
           });
         };

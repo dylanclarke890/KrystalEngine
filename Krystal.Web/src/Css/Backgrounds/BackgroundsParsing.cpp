@@ -37,6 +37,7 @@
 #include "Krystal.Web/Css/Masking/Specified/MaskLayerKeywords.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/List.hpp"
@@ -469,8 +470,8 @@ namespace krys::web::css::parse_property
   {
     krys_debug_assert(shorthand.Id() == state.CurrentProperty);
 
-    CommaSeparatedList<css::specified::PositionX> x;
-    CommaSeparatedList<css::specified::PositionY> y;
+    CommaSeparated<SmallList<css::specified::PositionX, 0>> x;
+    CommaSeparated<SmallList<css::specified::PositionY, 0>> y;
     do
     {
       auto position = ConsumeBackgroundPosition(tokens, state);
@@ -480,8 +481,8 @@ namespace krys::web::css::parse_property
       }
 
       auto [positionX, positionY] = Split(krys::move(*position));
-      x.Value.push_back(krys::move(positionX));
-      y.Value.push_back(krys::move(positionY));
+      x->push_back(krys::move(positionX));
+      y->push_back(krys::move(positionY));
     } while (ConsumeComma(tokens));
 
     auto longhands = shorthand.Properties();

@@ -1,6 +1,7 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/Values/Generic/SeparatedList.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
@@ -38,6 +39,6 @@ namespace krys::web::css
   extern template struct SpecifiedType<specified::LengthPercentage<NonNegativeUnzoomed>>;
   extern template struct SpecifiedType<specified::LengthPercentageOrAuto<AllUnzoomed>>;
   extern template struct SpecifiedType<specified::LengthPercentageOrAuto<NonNegative>>;
-  extern template struct SpecifiedType<CommaSeparatedList<specified::Time<>>>;
-  extern template struct SpecifiedType<CommaSeparatedList<specified::Time<NonNegative>>>;
+  extern template struct SpecifiedType<CommaSeparated<SmallList<specified::Time<>, 0>>>;
+  extern template struct SpecifiedType<CommaSeparated<SmallList<specified::Time<NonNegative>, 0>>>;
 }

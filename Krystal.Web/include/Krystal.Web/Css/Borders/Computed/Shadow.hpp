@@ -25,7 +25,9 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
@@ -45,7 +47,7 @@ namespace krys::web::css::computed
   };
 
   template <typename ShadowType>
-  using ShadowList = css::CommaSeparatedFixedList<ShadowType>;
+  using ShadowList = css::CommaSeparated<FixedList<ShadowType>>;
 
   template <typename ShadowType>
   struct Shadows : css::ListOrNone<ShadowList<ShadowType>>
@@ -87,13 +89,13 @@ namespace krys::web::css::computed
 
       auto extentAndSpread = PaintingExtentAndSpread(shadow, zoomFactor);
 
-      left =
-        std::min<LayoutUnit>(left, LayoutUnit(shadow.Location.x().ResolveZoom(zoomFactor)) - extentAndSpread);
-      right = std::max<LayoutUnit>(right,
-                                   LayoutUnit(shadow.Location.x().ResolveZoom(zoomFactor)) + extentAndSpread);
+      left = std::min<LayoutUnit>(left,
+                                  LayoutUnit(shadow.Location->x().ResolveZoom(zoomFactor)) - extentAndSpread);
+      right = std::max<LayoutUnit>(right, LayoutUnit(shadow.Location->x().ResolveZoom(zoomFactor))
+                                            + extentAndSpread);
       top =
-        std::min<LayoutUnit>(top, LayoutUnit(shadow.Location.y().ResolveZoom(zoomFactor)) - extentAndSpread);
-      bottom = std::max<LayoutUnit>(bottom, LayoutUnit(shadow.Location.y().ResolveZoom(zoomFactor))
+        std::min<LayoutUnit>(top, LayoutUnit(shadow.Location->y().ResolveZoom(zoomFactor)) - extentAndSpread);
+      bottom = std::max<LayoutUnit>(bottom, LayoutUnit(shadow.Location->y().ResolveZoom(zoomFactor))
                                               + extentAndSpread);
     }
 
@@ -119,13 +121,13 @@ namespace krys::web::css::computed
       auto extentAndSpread = PaintingExtentAndSpread(shadow, zoomFactor);
 
       top =
-        std::max<LayoutUnit>(top, LayoutUnit(shadow.Location.y().ResolveZoom(zoomFactor)) + extentAndSpread);
-      right = std::min<LayoutUnit>(right,
-                                   LayoutUnit(shadow.Location.x().ResolveZoom(zoomFactor)) - extentAndSpread);
-      bottom = std::min<LayoutUnit>(bottom, LayoutUnit(shadow.Location.y().ResolveZoom(zoomFactor))
+        std::max<LayoutUnit>(top, LayoutUnit(shadow.Location->y().ResolveZoom(zoomFactor)) + extentAndSpread);
+      right = std::min<LayoutUnit>(right, LayoutUnit(shadow.Location->x().ResolveZoom(zoomFactor))
+                                            - extentAndSpread);
+      bottom = std::min<LayoutUnit>(bottom, LayoutUnit(shadow.Location->y().ResolveZoom(zoomFactor))
                                               - extentAndSpread);
-      left =
-        std::max<LayoutUnit>(left, LayoutUnit(shadow.Location.x().ResolveZoom(zoomFactor)) + extentAndSpread);
+      left = std::max<LayoutUnit>(left,
+                                  LayoutUnit(shadow.Location->x().ResolveZoom(zoomFactor)) + extentAndSpread);
     }
 
     return {top, right, bottom, left};
@@ -147,10 +149,10 @@ namespace krys::web::css::computed
 
       auto extentAndSpread = PaintingExtentAndSpread(shadow, zoomFactor);
 
-      left =
-        std::min<LayoutUnit>(left, LayoutUnit(shadow.Location.x().ResolveZoom(zoomFactor)) - extentAndSpread);
-      right = std::max<LayoutUnit>(right,
-                                   LayoutUnit(shadow.Location.x().ResolveZoom(zoomFactor)) + extentAndSpread);
+      left = std::min<LayoutUnit>(left,
+                                  LayoutUnit(shadow.Location->x().ResolveZoom(zoomFactor)) - extentAndSpread);
+      right = std::max<LayoutUnit>(right, LayoutUnit(shadow.Location->x().ResolveZoom(zoomFactor))
+                                            + extentAndSpread);
     }
 
     return {left, right};
@@ -175,9 +177,9 @@ namespace krys::web::css::computed
       // FIXME: Why does this do a static cast to `int` but all of the other "extent" functions in this file
       // do not?
       top = std::min<LayoutUnit>(
-        top, LayoutUnit(static_cast<int>(shadow.Location.y().ResolveZoom(zoomFactor))) - extentAndSpread);
+        top, LayoutUnit(static_cast<int>(shadow.Location->y().ResolveZoom(zoomFactor))) - extentAndSpread);
       bottom = std::max<LayoutUnit>(
-        bottom, LayoutUnit(static_cast<int>(shadow.Location.y().ResolveZoom(zoomFactor))) + extentAndSpread);
+        bottom, LayoutUnit(static_cast<int>(shadow.Location->y().ResolveZoom(zoomFactor))) + extentAndSpread);
     }
 
     return {top, bottom};

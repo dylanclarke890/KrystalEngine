@@ -897,7 +897,7 @@ class StylePropertyCodeGenProperties:
                     json_value["render-style-initial-constexpr"] = True
 
         if "render-style-storage-container" in json_value:
-            valid_containers = ["data", "struct", "physical-group", "opaque"]
+            valid_containers = ["data", "struct", "physical-group", "wrapped-physical-group", "opaque"]
             if json_value["render-style-storage-container"] not in valid_containers:
                 raise Exception(f"{key_path} must be one of {valid_containers}.")
 
@@ -906,7 +906,7 @@ class StylePropertyCodeGenProperties:
                 json_value["render-style-setter-custom"] = True
 
         if "render-style-has-explicitly-set-storage-container" in json_value:
-            valid_containers = ["data", "struct", "physical-group", "opaque"]
+            valid_containers = ["data", "struct", "physical-group", "wrapped-physical-group", "opaque"]
             if json_value["render-style-has-explicitly-set-storage-container"] not in valid_containers:
                 raise Exception(f"{key_path} must be one of {valid_containers}.")
 
@@ -8456,6 +8456,11 @@ class GenerateStyleComputedStyleProperties:
             expression = (
                 f"{container}.{Name(property.codegen_properties.logical_property_group.resolver).id_without_prefix}()"
             )
+        elif container_kind == "wrapped-physical-group":
+            # The group is inside `css::Separated`.
+            expression = (
+                f"{container}->{Name(property.codegen_properties.logical_property_group.resolver).id_without_prefix}()"
+            )
 
         assert type(expression) is str, f"Expected expression to be a string, got {type(expression)}"
 
@@ -8497,6 +8502,8 @@ class GenerateStyleComputedStyleProperties:
             expression = f"{container}.{storage_name} = {rhs}"
         elif container_kind == "physical-group":
             expression = f"{container}.Set{Name(property.codegen_properties.logical_property_group.resolver).id_without_prefix}({rhs})"
+        elif container_kind == "wrapped-physical-group":
+            expression = f"{container}->Set{Name(property.codegen_properties.logical_property_group.resolver).id_without_prefix}({rhs})"
         assert type(expression) is str, f"Expected expression to be a string, got {type(expression)}"
 
         return expression
@@ -10097,13 +10104,14 @@ class GenerateStyleChangedAnimatablePropertiesGenerated:
                     expression = f"{property.codegen_properties.render_style_storage_name}"
                 elif tree_node.kind == "struct":
                     expression = f"{property.codegen_properties.render_style_storage_name}"
-                elif tree_node.kind == "physical-group":
+                elif tree_node.kind in ("physical-group", "wrapped-physical-group"):
                     expression = (
                         f"{Name(property.codegen_properties.logical_property_group.resolver).id_without_prefix}()"
                     )
                 assert type(expression) is str, f"Expected expression to be a string, got {type(expression)}"
 
-                to.write(f"if (a.{expression} != b.{expression})")
+                access = "->" if tree_node.kind == "wrapped-physical-group" else "."
+                to.write(f"if (a{access}{expression} != b{access}{expression})")
                 with to.indent():
                     to.write(f"changingProperties.Set(css::{property.id});")
 

@@ -24,8 +24,10 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
-#include "Krystal.Web/Css/Values/Generic/MinimallySerialisingSpaceSeparatedPair.hpp"
+#include "Krystal.Web/Css/Values/Generic/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 
 namespace krys::web::css::specified
 {
@@ -56,17 +58,17 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD constexpr bool IsNormal() const noexcept
     {
-      return _value.first().IsZero() && _value.second().IsZero();
+      return css::get<0>(_value).IsZero() && css::get<1>(_value).IsZero();
     }
 
     KRYS_NODISCARD constexpr float Height() const noexcept
     {
-      return _value.first().Value;
+      return css::get<0>(_value).Value;
     }
 
     KRYS_NODISCARD constexpr float Drop() const noexcept
     {
-      return _value.second().Value;
+      return css::get<1>(_value).Value;
     }
 
     template <typename... F>
@@ -84,7 +86,8 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const WebkitInitialLetter &) const noexcept = default;
 
   private:
-    css::MinimallySerialisingSpaceSeparatedPair<css::computed::Number<css::NonNegative, float>> _value {0, 0};
+    css::SpaceSeparated<css::Coalescing<Array<css::computed::Number<css::NonNegative, float>, 2>>> _value {0,
+                                                                                                           0};
   };
 }
 

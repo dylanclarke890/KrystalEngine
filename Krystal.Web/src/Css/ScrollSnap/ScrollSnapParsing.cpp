@@ -30,7 +30,6 @@
 #include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Pairs.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
@@ -67,14 +66,6 @@ namespace krys::web::css::parse_property
   Maybe<css::specified::ScrollSnapAlign> ConsumeScrollSnapAlign(TokenRange &tokens,
                                                                 PropertyParserState &state) noexcept
   {
-    using css::specified::ScrollSnapAlign;
-    auto align =
-      ConsumeOneOrTwo<ScrollSnapAlign, keywords::None, keywords::Start, keywords::End, keywords::Center>(
-        tokens, state);
-    if (!align)
-    {
-      return null;
-    }
-    return krys::move(*align);
+    return Parse<css::specified::ScrollSnapAlign>(tokens, state);
   }
 }

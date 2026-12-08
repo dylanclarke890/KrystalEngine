@@ -26,8 +26,9 @@
 
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedRectEdges.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
+#include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -62,27 +63,28 @@ namespace krys::web::css::computed
   // <rect()> = rect( <clip-edge> , <clip-edge> , <clip-edge> , <clip-edge> )
   struct ClipRect
   {
-    css::FunctionNotation<css::ValueId::Rect, css::CommaSeparatedRectEdges<ClipEdge>> Value;
+    css::FunctionNotation<css::ValueId::Rect, css::CommaSeparated<RectEdges<ClipEdge>>> Value;
 
-    ClipRect(css::keywords::Auto keyword) noexcept : Value {css::CommaSeparatedRectEdges<ClipEdge> {keyword}}
+    ClipRect(css::keywords::Auto keyword) noexcept
+        : Value {css::CommaSeparated<RectEdges<ClipEdge>> {RectEdges<ClipEdge> {ClipEdge {keyword}}}}
     {
     }
 
     template <typename T>
     ClipRect(T top, T right, T bottom, T left) noexcept
-        : Value {css::CommaSeparatedRectEdges<ClipEdge> {krys::move(top), krys::move(right),
-                                                         krys::move(bottom), krys::move(left)}}
+        : Value {css::CommaSeparated<RectEdges<ClipEdge>> {krys::move(top), krys::move(right),
+                                                           krys::move(bottom), krys::move(left)}}
     {
     }
 
     KRYS_NODISCARD bool IsAllAuto() const noexcept
     {
-      return Value->AllOf([](auto &side) { return side.IsAuto(); });
+      return (*Value)->AllOf([](auto &side) { return side.IsAuto(); });
     }
 
     KRYS_NODISCARD bool IsAnyAuto() const noexcept
     {
-      return Value->AnyOf([](auto &side) { return side.IsAuto(); });
+      return (*Value)->AnyOf([](auto &side) { return side.IsAuto(); });
     }
 
     KRYS_NODISCARD bool operator==(const ClipRect &) const noexcept = default;

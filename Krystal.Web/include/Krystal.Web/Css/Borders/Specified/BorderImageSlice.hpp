@@ -1,11 +1,14 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedRectEdges.hpp"
+#include "Krystal.Web/Css/Values/Generic/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
 namespace krys::web::css::specified
 {
@@ -17,7 +20,7 @@ namespace krys::web::css::specified
   /// @brief Also `mask-border-slice`'s value.
   struct BorderImageSlice
   {
-    MinimallySerialisingSpaceSeparatedRectEdges<BorderImageSliceValue> Values;
+    SpaceSeparated<Coalescing<RectEdges<BorderImageSliceValue>>> Values;
     Maybe<keywords::Fill> Fill;
 
     KRYS_NODISCARD bool operator==(const BorderImageSlice &) const noexcept = default;
@@ -39,8 +42,13 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
+  template <>
+  struct traits::Serialise<specified::BorderImageSlice> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+
   // Instantiated in BorderImageSlice.cpp, with the serialisation and visitation of the types it holds.
   extern template struct SpecifiedType<specified::BorderImageSlice>;
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::BorderImageSlice, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::BorderImageSlice, 2)

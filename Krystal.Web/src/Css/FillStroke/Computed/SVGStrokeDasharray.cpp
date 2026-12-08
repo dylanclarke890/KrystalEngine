@@ -23,6 +23,8 @@
  */
 
 #include "Krystal.Web/Css/FillStroke/Computed/SVGStrokeDasharray.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/FillStroke/Specified/StrokeLength.hpp"
@@ -55,7 +57,7 @@ namespace krys::web::css
     traits::ToComputed<computed::SVGStrokeDasharray>::operator()(const specified::StrokeDasharray &value,
                                                                  const style::BuilderState &state) noexcept
   {
-    using Dashes = CommaSeparatedList<specified::StrokeLength<NonNegative>>;
+    using Dashes = CommaSeparated<SmallList<specified::StrokeLength<NonNegative>, 0>>;
     const auto *dashes = std::get_if<Dashes>(&value);
     if (!dashes)
     {
@@ -63,7 +65,7 @@ namespace krys::web::css
     }
     return computed::SVGStrokeDasharrayList {
       std::from_range,
-      dashes->Value | std::views::transform([&](const auto &dash) { return ConvertDash(state, dash); })};
+      *dashes | std::views::transform([&](const auto &dash) { return ConvertDash(state, dash); })};
   }
 
   computed::SVGStrokeDasharray

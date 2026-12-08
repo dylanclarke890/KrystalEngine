@@ -33,6 +33,7 @@
 #include "Krystal.Web/Css/Images/Specified/ImageOrNone.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Internals/Indirect.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
@@ -43,6 +44,7 @@
 #include "Krystal.Web/Css/Values/Parsing/Url.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include <tuple>
 
 namespace krys::web::css
 {
@@ -326,8 +328,8 @@ namespace krys::web::css
       {
         if (auto vertical = ConsumeIdentUsingMapping(tokens, VerticalFromValueId))
         {
-          return SpaceSeparatedTuple<css::specified::Horizontal, css::specified::Vertical> {knownHorizontal,
-                                                                                            *vertical};
+          return SpaceSeparated<std::tuple<css::specified::Horizontal, css::specified::Vertical>> {
+            knownHorizontal, *vertical};
         }
         return knownHorizontal;
       };
@@ -337,8 +339,8 @@ namespace krys::web::css
       {
         if (auto horizontal = ConsumeIdentUsingMapping(tokens, HorizontalFromValueId))
         {
-          return SpaceSeparatedTuple<css::specified::Horizontal, css::specified::Vertical> {*horizontal,
-                                                                                            knownVertical};
+          return SpaceSeparated<std::tuple<css::specified::Horizontal, css::specified::Vertical>> {
+            *horizontal, knownVertical};
         }
         return knownVertical;
       };
@@ -831,7 +833,7 @@ namespace krys::web::css
           weight = Parse<Weight>(args, state);
         }
 
-        crossFade.Images.Value.push_back(
+        crossFade.Images->push_back(
           css::specified::CrossFadeImage {.Source = krys::move(*source), .Weight = krys::move(weight)});
       } while (ConsumeComma(args));
 
@@ -945,7 +947,7 @@ namespace krys::web::css
           return null;
         }
 
-        imageSet.Options.Value.push_back(krys::move(*option));
+        imageSet.Options->push_back(krys::move(*option));
       } while (ConsumeComma(args));
 
       return css::specified::Image {css::Indirect<css::specified::ImageSetFunction> {

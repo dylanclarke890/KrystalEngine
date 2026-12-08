@@ -25,13 +25,15 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Web/Css/CounterStyles/Computed/CounterStyle.hpp"
 #include "Krystal.Web/Css/Images/Computed/ImageWrapper.hpp"
-#include "Krystal.Web/Css/Values/Generic/CommaSeparatedTuple.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedFixedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
+#include <tuple>
 
 namespace krys::web::css::specified
 {
@@ -95,7 +97,7 @@ namespace krys::web::css::computed
     };
 
     using ListItem = Variant<Text, Image, Counter, Quote>;
-    using ListType = css::SpaceSeparatedFixedList<ListItem>;
+    using ListType = css::SpaceSeparated<FixedList<ListItem>>;
 
     // FIXME: This struct could be optimized down to a pointer when unused by using TrailingArray.
     struct Data
@@ -176,10 +178,11 @@ namespace krys::web::css::computed
 
     using CounterFunction = css::FunctionNotation<
       css::ValueId::Counter,
-      css::CommaSeparatedTuple<css::CustomIdentifier, Maybe<css::computed::CounterStyle>>>;
-    using CountersFunction = css::FunctionNotation<
-      css::ValueId::Counters,
-      css::CommaSeparatedTuple<css::CustomIdentifier, CSSOMStringAtom, Maybe<css::computed::CounterStyle>>>;
+      css::CommaSeparated<std::tuple<css::CustomIdentifier, Maybe<css::computed::CounterStyle>>>>;
+    using CountersFunction =
+      css::FunctionNotation<css::ValueId::Counters,
+                            css::CommaSeparated<std::tuple<css::CustomIdentifier, CSSOMStringAtom,
+                                                           Maybe<css::computed::CounterStyle>>>>;
 
     if (Separator.View().empty())
     {
@@ -201,13 +204,18 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   template <>
+  struct traits::Serialise<computed::Content::Data> : SerialiseSeparated<ValueSeparator::Slash>
+  {
+  };
+
+  template <>
   struct traits::ToComputed<computed::Content>
   {
     KRYS_NODISCARD computed::Content operator()(const specified::Content &, style::BuilderState &) noexcept;
   };
 }
 
-KRYS_DEFINE_SLASH_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::Content::Data, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::Content::Data, 2)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::Content::Text)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::Content::Image)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::Content::Quote)

@@ -39,7 +39,7 @@ namespace krys::web::css
         {
           if (keyword)
           {
-            result.Value.Add(css::ToComputed<computed::PositionVisibilityValue>(*keyword));
+            result->Add(css::ToComputed<computed::PositionVisibilityValue>(*keyword));
           }
         };
         krys::apply([&](const auto &...keyword) { (add(keyword), ...); }, keywords);

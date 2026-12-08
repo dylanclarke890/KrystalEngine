@@ -30,6 +30,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Masking/Specified/GeometryBox.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Rendering/PathOperation.hpp"
 
 namespace krys::web::css::computed
@@ -76,7 +77,7 @@ namespace krys::web::css::computed
       {
         return visitor(Ray());
       }
-      return visitor(css::SpaceSeparatedTuple {Ray(), ReferenceBox()});
+      return visitor(css::CreateSpaceSeparated(Ray(), ReferenceBox()));
     }
 
     KRYS_NODISCARD bool operator==(const RayPath &other) const noexcept
@@ -129,7 +130,7 @@ namespace krys::web::css::computed
       {
         return visitor(Url());
       }
-      return visitor(css::SpaceSeparatedTuple {Url(), ReferenceBox()});
+      return visitor(css::CreateSpaceSeparated(Url(), ReferenceBox()));
     }
 
     KRYS_NODISCARD bool operator==(const ReferencePath &other) const noexcept
@@ -176,7 +177,7 @@ namespace krys::web::css::computed
       {
         return visitor(GetShape());
       }
-      return visitor(css::SpaceSeparatedTuple {GetShape(), ReferenceBox()});
+      return visitor(css::CreateSpaceSeparated(GetShape(), ReferenceBox()));
     }
 
     KRYS_NODISCARD bool operator==(const BasicShapePath &other) const noexcept

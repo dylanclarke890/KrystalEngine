@@ -1,15 +1,15 @@
-﻿#include "Krystal.Web/Css/Values/Generic/SeparatedRefCountedFixedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/SharedFixedList.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include <algorithm>
 
 namespace krys::web::css::tests
 {
-  TEST_CASE("SeparatedRefCountedFixedList", "[CSS][Generic]")
+  TEST_CASE("SharedFixedList", "[CSS][Generic]")
   {
-    using SharedList = CommaSeparatedRefCountedFixedList<int>;
-    STATIC_CHECK(SerialisationSeparator<SharedList> == ValueSeparator::Comma);
-    STATIC_CHECK(SerialisationSeparator<SpaceSeparatedRefCountedFixedList<int>> == ValueSeparator::Space);
+    using SharedList = CommaSeparated<SharedFixedList<int>>;
+    STATIC_CHECK(RangeLike<SharedList>);
 
     SharedList list {1, 2, 3};
     CHECK(list.front() == 1);

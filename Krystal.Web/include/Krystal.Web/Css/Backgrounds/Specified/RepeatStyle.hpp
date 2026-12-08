@@ -1,9 +1,11 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Generic/SeparatedList.hpp"
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedPoint.hpp"
+#include "Krystal.Web/Css/Values/Generic/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
+#include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 
@@ -19,16 +21,16 @@ namespace krys::web::css::specified
   /// repeat`, and they serialise as the keywords again.
   struct RepeatStyle
   {
-    MinimallySerialisingSpaceSeparatedPoint<Repetition> Values;
+    SpaceSeparated<Coalescing<XAndY<Repetition>>> Values;
 
     KRYS_NODISCARD const Repetition &X() const noexcept
     {
-      return Values.x();
+      return Values->x();
     }
 
     KRYS_NODISCARD const Repetition &Y() const noexcept
     {
-      return Values.y();
+      return Values->y();
     }
 
     template <typename... F>
@@ -61,7 +63,7 @@ namespace krys::web::css
   constexpr inline bool IsListItem<specified::RepeatStyle> = true;
 
   // Instantiated in RepeatStyle.cpp.
-  extern template struct SpecifiedType<CommaSeparatedList<specified::RepeatStyle>>;
+  extern template struct SpecifiedType<CommaSeparated<SmallList<specified::RepeatStyle, 0>>>;
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::RepeatStyle)

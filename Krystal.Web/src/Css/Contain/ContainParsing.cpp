@@ -29,12 +29,14 @@
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "Krystal.Web/Css/Contain/ContainParsing.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Contain/Specified/Contain.hpp"
 #include "Krystal.Web/Css/Contain/Specified/ContainerNames.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
@@ -122,12 +124,12 @@ namespace krys::web::css::parse_property
       return ContainerNames {keywords::None {}};
     }
 
-    SpaceSeparatedList<CustomIdentifier> names;
+    SpaceSeparated<SmallList<CustomIdentifier, 0>> names;
     while (auto name = ConsumeSingleContainerName(tokens))
     {
-      names.Value.push_back(krys::move(*name));
+      names->push_back(krys::move(*name));
     }
-    if (names.Value.empty())
+    if (names.empty())
     {
       return null;
     }

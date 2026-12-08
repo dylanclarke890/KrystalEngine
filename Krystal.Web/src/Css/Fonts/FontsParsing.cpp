@@ -27,6 +27,8 @@
  */
 
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
+#include "Krystal.Core/Containers/Array.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Color/ColorParsing.hpp"
@@ -58,6 +60,7 @@
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRangeGuard.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp"
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
@@ -353,7 +356,7 @@ namespace krys::web::css::parse_property
                                keywords::Monospace, keywords::SystemUi, keywords::Math>(tokens, state))
       {
         krys::SwitchOn(*generic,
-                       [&](auto keyword) { families.Value.push_back(css::specified::FontFamily {keyword}); });
+                       [&](auto keyword) { families->push_back(css::specified::FontFamily {keyword}); });
         continue;
       }
       auto name = ConsumeFamilyNameUnresolved(tokens);
@@ -361,7 +364,7 @@ namespace krys::web::css::parse_property
       {
         return null;
       }
-      families.Value.push_back(css::specified::FontFamilyName {krys::move(*name)});
+      families->push_back(css::specified::FontFamilyName {krys::move(*name)});
     } while (ConsumeComma(tokens));
     return krys::move(families);
   }
@@ -716,14 +719,14 @@ namespace krys::web::css::parse_property
       {
         if (auto url = ConsumeFontFaceSrcUrl(tokens, state))
         {
-          sources.Value.push_back(krys::move(*url));
+          sources->push_back(krys::move(*url));
         }
       }
       else if (token.FunctionId() == ValueId::Local)
       {
         if (auto local = ConsumeFontFaceSrcLocal(tokens))
         {
-          sources.Value.push_back(krys::move(*local));
+          sources->push_back(krys::move(*local));
         }
       }
     };
@@ -741,7 +744,7 @@ namespace krys::web::css::parse_property
         tokens.DiscardIncludingWhitespace();
       }
     }
-    if (sources.Value.empty())
+    if (sources.empty())
     {
       return null;
     }
@@ -805,7 +808,7 @@ namespace krys::web::css::parse_property
       return null;
     }
     return create(
-      SpaceSeparatedTuple {keywords::Oblique {}, krys::move(*firstAngle), krys::move(*secondAngle)});
+      CreateSpaceSeparated(keywords::Oblique {}, krys::move(*firstAngle), krys::move(*secondAngle)));
   }
 
   // MARK: @font-face 'font-weight' and 'font-width'
@@ -831,7 +834,7 @@ namespace krys::web::css::parse_property
     }
     if (auto second = Parse<TNumeric>(tokens, state))
     {
-      return create(SpaceSeparatedPair<TNumeric> {krys::move(*first), krys::move(*second)});
+      return create(SpaceSeparated<Array<TNumeric, 2>> {krys::move(*first), krys::move(*second)});
     }
     return create(krys::move(*first));
   }
@@ -870,7 +873,7 @@ namespace krys::web::css::parse_property
       {
         return null;
       }
-      ranges.Value.push_back(*range);
+      ranges->push_back(*range);
     } while (ConsumeComma(tokens));
     return krys::move(ranges);
   }
@@ -890,7 +893,7 @@ namespace krys::web::css::parse_property
       {
         return null;
       }
-      families.Value.push_back({krys::move(*familyName)});
+      families->push_back({krys::move(*familyName)});
     } while (ConsumeComma(tokens));
     return krys::move(families);
   }
@@ -978,7 +981,7 @@ namespace krys::web::css::parse_property
       return FontFeatureSettings {keywords::Normal {}};
     }
 
-    CommaSeparatedList<css::specified::FontFeatureTagValue> features;
+    CommaSeparated<SmallList<css::specified::FontFeatureTagValue, 0>> features;
     do
     {
       auto feature = ConsumeFeatureTagValue(tokens, state);
@@ -986,7 +989,7 @@ namespace krys::web::css::parse_property
       {
         return null;
       }
-      features.Value.push_back(krys::move(*feature));
+      features->push_back(krys::move(*feature));
     } while (ConsumeComma(tokens));
     return FontFeatureSettings {krys::move(features)};
   }
@@ -1005,7 +1008,7 @@ namespace krys::web::css::parse_property
       return FontVariationSettings {keywords::Normal {}};
     }
 
-    CommaSeparatedList<css::specified::FontVariationTagValue> variations;
+    CommaSeparated<SmallList<css::specified::FontVariationTagValue, 0>> variations;
     do
     {
       auto tag = ConsumeFontOpenTypeTag(tokens);
@@ -1018,7 +1021,7 @@ namespace krys::web::css::parse_property
       {
         return null;
       }
-      variations.Value.push_back({.Tag = {krys::move(*tag)}, .Value = krys::move(*value)});
+      variations->push_back({.Tag = {krys::move(*tag)}, .Value = krys::move(*value)});
     } while (ConsumeComma(tokens));
     return FontVariationSettings {krys::move(variations)};
   }
@@ -1066,7 +1069,7 @@ namespace krys::web::css::parse_property
     }
     else
     {
-      CommaSeparatedList<CustomIdentifier> names;
+      CommaSeparated<SmallList<CustomIdentifier, 0>> names;
       do
       {
         auto name = consumeName();
@@ -1074,7 +1077,7 @@ namespace krys::web::css::parse_property
         {
           return null;
         }
-        names.Value.push_back(krys::move(*name));
+        names->push_back(krys::move(*name));
       } while (ConsumeComma(args));
       result = TFunction {.Parameters = krys::move(names)};
     }
@@ -1486,7 +1489,7 @@ namespace krys::web::css::parse_property
   Maybe<css::specified::OverrideColors> ConsumeOverrideColors(TokenRange &tokens,
                                                               PropertyParserState &state) noexcept
   {
-    CommaSeparatedList<css::specified::OverrideColor> colors;
+    CommaSeparated<SmallList<css::specified::OverrideColor, 0>> colors;
     do
     {
       auto index = Parse<css::specified::Integer<NonNegative>>(tokens, state);
@@ -1499,7 +1502,7 @@ namespace krys::web::css::parse_property
       {
         return null;
       }
-      colors.Value.push_back({.Index = krys::move(*index), .Color = krys::move(*color)});
+      colors->push_back({.Index = krys::move(*index), .Color = krys::move(*color)});
     } while (ConsumeComma(tokens));
     return css::specified::OverrideColors {krys::move(colors)};
   }

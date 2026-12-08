@@ -478,13 +478,13 @@ namespace krys::web
   LayoutBoxExtent RenderStyle::ImageOutsets(const css::computed::BorderImage &image) const noexcept
   {
     return {
-      ComputeOutset(image.Outset.Values.Top(),
+      ComputeOutset(image.Outset.Values->Top(),
                     style::Evaluate<LayoutUnit>(BorderTopWidth(), style::ZoomNeeded {})),
-      ComputeOutset(image.Outset.Values.Right(),
+      ComputeOutset(image.Outset.Values->Right(),
                     style::Evaluate<LayoutUnit>(BorderRightWidth(), style::ZoomNeeded {})),
-      ComputeOutset(image.Outset.Values.Bottom(),
+      ComputeOutset(image.Outset.Values->Bottom(),
                     style::Evaluate<LayoutUnit>(BorderBottomWidth(), style::ZoomNeeded {})),
-      ComputeOutset(image.Outset.Values.Left(),
+      ComputeOutset(image.Outset.Values->Left(),
                     style::Evaluate<LayoutUnit>(BorderLeftWidth(), style::ZoomNeeded {})),
     };
   }
@@ -492,13 +492,13 @@ namespace krys::web
   LayoutBoxExtent RenderStyle::ImageOutsets(const css::computed::MaskBorder &image) const noexcept
   {
     return {
-      ComputeOutset(image.Outset.Values.Top(),
+      ComputeOutset(image.Outset.Values->Top(),
                     style::Evaluate<LayoutUnit>(BorderTopWidth(), style::ZoomNeeded {})),
-      ComputeOutset(image.Outset.Values.Right(),
+      ComputeOutset(image.Outset.Values->Right(),
                     style::Evaluate<LayoutUnit>(BorderRightWidth(), style::ZoomNeeded {})),
-      ComputeOutset(image.Outset.Values.Bottom(),
+      ComputeOutset(image.Outset.Values->Bottom(),
                     style::Evaluate<LayoutUnit>(BorderBottomWidth(), style::ZoomNeeded {})),
-      ComputeOutset(image.Outset.Values.Left(),
+      ComputeOutset(image.Outset.Values->Left(),
                     style::Evaluate<LayoutUnit>(BorderLeftWidth(), style::ZoomNeeded {})),
     };
   }

@@ -24,16 +24,18 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Animation/Timelines/ViewTimeline.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
 {
   // <'view-timeline'> = [ <'view-timeline-name'> <'view-timeline-axis'>? ]#
   // https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline
-  struct ViewTimelines : css::CommaSeparatedFixedList<Ref<ViewTimeline>>
+  struct ViewTimelines : css::CommaSeparated<FixedList<Ref<ViewTimeline>>>
   {
-    using css::CommaSeparatedFixedList<Ref<ViewTimeline>>::CommaSeparatedFixedList;
+    using css::CommaSeparated<FixedList<Ref<ViewTimeline>>>::CommaSeparated;
   };
 }

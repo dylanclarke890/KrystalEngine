@@ -140,7 +140,7 @@ namespace krys::web::style
       { return StyleGradientImage::Create(css::ToComputed<css::computed::Gradient>(gradient, *this)); },
       [&](const css::Indirect<css::specified::ImageSetFunction> &imageSet) -> RefPtr<StyleImage>
       {
-        const auto &options = (*imageSet)->Options.Value;
+        const auto &options = (*imageSet)->Options;
         List<ImageWithScale> images;
         images.reserve(options.size());
         for (const auto &option : options)
@@ -165,7 +165,7 @@ namespace krys::web::style
       },
       [&](const css::Indirect<css::specified::CrossFadeFunction> &crossFade) -> RefPtr<StyleImage>
       {
-        const auto &images = (*crossFade)->Images.Value;
+        const auto &images = (*crossFade)->Images;
         auto styleImageOf = [&](const css::specified::CrossFadeImage &image) -> RefPtr<StyleImage>
         {
           // FIXME: Colours, as solid colour images.

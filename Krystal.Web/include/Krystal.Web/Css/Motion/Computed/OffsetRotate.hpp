@@ -27,7 +27,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedTuple.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -74,7 +74,7 @@ namespace krys::web::css::computed
 
       if (_autoKeyword)
       {
-        return visitor(css::SpaceSeparatedTuple {*_autoKeyword, _angle});
+        return visitor(css::CreateSpaceSeparated(*_autoKeyword, _angle));
       }
       return visitor(_angle);
     }

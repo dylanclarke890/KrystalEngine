@@ -24,10 +24,12 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Easing/Specified/CubicBezierEasingFunction.hpp"
 #include "Krystal.Web/Css/Easing/Specified/LinearEasingFunction.hpp"
 #include "Krystal.Web/Css/Easing/Specified/StepsEasingFunction.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 
 namespace krys::web::css::specified
@@ -67,7 +69,7 @@ namespace krys::web::css
   constexpr inline bool IsListItem<specified::EasingFunction> = true;
 
   // Instantiated in EasingFunction.cpp, with the serialisation and visitation of the types it holds.
-  extern template struct SpecifiedType<CommaSeparatedList<specified::EasingFunction>>;
+  extern template struct SpecifiedType<CommaSeparated<SmallList<specified::EasingFunction, 0>>>;
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::EasingFunction)

@@ -24,8 +24,8 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedEnumSet.hpp"
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedTuple.hpp"
+#include "Krystal.Core/Containers/EnumSet.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -57,35 +57,36 @@ namespace krys::web::css::computed
     });
   }
 
-  using TextEmphasisPositionValueEnumSet = css::SpaceSeparatedEnumSet<TextEmphasisPositionValue>;
+  using TextEmphasisPositionValueEnumSet = css::SpaceSeparated<EnumSet<TextEmphasisPositionValue>>;
 
   // FIXME: This could be packed into 2 bits if we didn't use an EnumSet.
   struct TextEmphasisPosition
   {
-    using EnumSet = TextEmphasisPositionValueEnumSet;
+    using Set = EnumSet<TextEmphasisPositionValue>;
     using value_type = TextEmphasisPositionValueEnumSet::value_type;
 
-    constexpr TextEmphasisPosition(EnumSet &&set) noexcept : _value {krys::move(set)}
+    constexpr TextEmphasisPosition(TextEmphasisPositionValueEnumSet &&set) noexcept : _value {krys::move(set)}
     {
     }
 
-    constexpr TextEmphasisPosition(value_type value) noexcept : TextEmphasisPosition {EnumSet {value}}
+    constexpr TextEmphasisPosition(value_type value) noexcept
+        : TextEmphasisPosition {TextEmphasisPositionValueEnumSet {value}}
     {
     }
 
     constexpr TextEmphasisPosition(std::initializer_list<value_type> initializerList) noexcept
-        : TextEmphasisPosition {EnumSet {initializerList}}
+        : TextEmphasisPosition {TextEmphasisPositionValueEnumSet {initializerList}}
     {
     }
 
-    KRYS_NODISCARD constexpr static TextEmphasisPosition FromRaw(EnumSet::StorageType rawValue) noexcept
+    KRYS_NODISCARD constexpr static TextEmphasisPosition FromRaw(Set::StorageType rawValue) noexcept
     {
-      return EnumSet::FromRaw(rawValue);
+      return TextEmphasisPositionValueEnumSet {Set::FromRaw(rawValue)};
     }
 
-    KRYS_NODISCARD constexpr EnumSet::StorageType ToRaw() const noexcept
+    KRYS_NODISCARD constexpr Set::StorageType ToRaw() const noexcept
     {
-      return _value.ToRaw();
+      return _value->ToRaw();
     }
 
     KRYS_NODISCARD constexpr bool Contains(TextEmphasisPositionValue e) const noexcept
@@ -93,19 +94,19 @@ namespace krys::web::css::computed
       return _value.contains(e);
     }
 
-    KRYS_NODISCARD constexpr bool ContainsAny(EnumSet other) const noexcept
+    KRYS_NODISCARD constexpr bool ContainsAny(Set other) const noexcept
     {
-      return _value.ContainsAny(other.Value);
+      return _value->ContainsAny(other);
     }
 
-    KRYS_NODISCARD constexpr bool ContainsAll(EnumSet other) const noexcept
+    KRYS_NODISCARD constexpr bool ContainsAll(Set other) const noexcept
     {
-      return _value.ContainsAll(other.Value);
+      return _value->ContainsAll(other);
     }
 
-    KRYS_NODISCARD constexpr bool ContainsOnly(EnumSet other) const noexcept
+    KRYS_NODISCARD constexpr bool ContainsOnly(Set other) const noexcept
     {
-      return _value.ContainsOnly(other.Value);
+      return _value->ContainsOnly(other);
     }
 
     template <typename... F>
@@ -117,22 +118,22 @@ namespace krys::web::css::computed
       {
         if (Contains(TextEmphasisPositionValue::Left))
         {
-          return visitor(css::SpaceSeparatedTuple {css::keywords::Over {}, css::keywords::Left {}});
+          return visitor(css::CreateSpaceSeparated(css::keywords::Over {}, css::keywords::Left {}));
         }
-        return visitor(css::SpaceSeparatedTuple {css::keywords::Over {}});
+        return visitor(css::CreateSpaceSeparated(css::keywords::Over {}));
       }
 
       if (Contains(TextEmphasisPositionValue::Left))
       {
-        return visitor(css::SpaceSeparatedTuple {css::keywords::Under {}, css::keywords::Left {}});
+        return visitor(css::CreateSpaceSeparated(css::keywords::Under {}, css::keywords::Left {}));
       }
-      return visitor(css::SpaceSeparatedTuple {css::keywords::Under {}});
+      return visitor(css::CreateSpaceSeparated(css::keywords::Under {}));
     }
 
     KRYS_NODISCARD constexpr bool operator==(const TextEmphasisPosition &) const noexcept = default;
 
   private:
-    EnumSet _value;
+    TextEmphasisPositionValueEnumSet _value;
   };
 }
 

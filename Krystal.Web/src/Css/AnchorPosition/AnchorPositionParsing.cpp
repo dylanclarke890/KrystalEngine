@@ -25,6 +25,7 @@
  */
 
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionParsing.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/AnchorNames.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/NameScope.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionAnchor.hpp"
@@ -34,6 +35,7 @@
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
@@ -478,7 +480,7 @@ namespace krys::web::css::parse_property
       return krys::SwitchOn(*keyword, [](auto keyword) -> Maybe<NameScope> { return NameScope {keyword}; });
     }
 
-    CommaSeparatedList<CustomIdentifier> names;
+    CommaSeparated<SmallList<CustomIdentifier, 0>> names;
     do
     {
       auto name = ConsumeDashedIdent(tokens);
@@ -486,7 +488,7 @@ namespace krys::web::css::parse_property
       {
         return null;
       }
-      names.Value.push_back(CustomIdentifier {CSSOMStringAtom {*name}});
+      names->push_back(CustomIdentifier {CSSOMStringAtom {*name}});
     } while (ConsumeComma(tokens));
     return NameScope {krys::move(names)};
   }
@@ -499,7 +501,7 @@ namespace krys::web::css::parse_property
       return AnchorNames {keywords::None {}};
     }
 
-    CommaSeparatedList<CustomIdentifier> names;
+    CommaSeparated<SmallList<CustomIdentifier, 0>> names;
     do
     {
       auto name = ConsumeDashedIdent(tokens);
@@ -507,7 +509,7 @@ namespace krys::web::css::parse_property
       {
         return null;
       }
-      names.Value.push_back(CustomIdentifier {CSSOMStringAtom {*name}});
+      names->push_back(CustomIdentifier {CSSOMStringAtom {*name}});
     } while (ConsumeComma(tokens));
     return AnchorNames {krys::move(names)};
   }

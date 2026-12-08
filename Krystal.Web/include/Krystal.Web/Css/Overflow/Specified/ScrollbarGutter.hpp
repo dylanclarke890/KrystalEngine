@@ -1,10 +1,11 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedTuple.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include <tuple>
 
 namespace krys::web::css::specified
 {
@@ -12,7 +13,8 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-overflow-3/#propdef-scrollbar-gutter
   struct ScrollbarGutter
   {
-    Variant<keywords::Auto, keywords::Stable, SpaceSeparatedTuple<keywords::Stable, keywords::BothEdges>>
+    Variant<keywords::Auto, keywords::Stable,
+            SpaceSeparated<std::tuple<keywords::Stable, keywords::BothEdges>>>
       Value;
 
     KRYS_NODISCARD bool operator==(const ScrollbarGutter &) const noexcept = default;

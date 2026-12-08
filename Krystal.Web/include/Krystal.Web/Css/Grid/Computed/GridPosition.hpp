@@ -37,7 +37,7 @@
 #include "Krystal.Web/Css/Grid/GridPositionSide.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridLine.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
-#include "Krystal.Web/Css/Values/Generic/SpaceSeparatedTuple.hpp"
+#include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -63,7 +63,7 @@ namespace krys::web::css::computed
         return visitor(Position);
       }
 
-      return visitor(css::SpaceSeparatedTuple {Position, Name});
+      return visitor(css::CreateSpaceSeparated(Position, Name));
     }
 
     KRYS_NODISCARD bool operator==(const GridPositionExplicit &) const noexcept = default;
@@ -84,15 +84,15 @@ namespace krys::web::css::computed
 
       if (Name.Value == null)
       {
-        return visitor(css::SpaceSeparatedTuple {css::keywords::Span {}, Position});
+        return visitor(css::CreateSpaceSeparated(css::keywords::Span {}, Position));
       }
 
       if (Position.Value == 1)
       {
-        return visitor(css::SpaceSeparatedTuple {css::keywords::Span {}, Name});
+        return visitor(css::CreateSpaceSeparated(css::keywords::Span {}, Name));
       }
 
-      return visitor(css::SpaceSeparatedTuple {css::keywords::Span {}, Position, Name});
+      return visitor(css::CreateSpaceSeparated(css::keywords::Span {}, Position, Name));
     }
 
     KRYS_NODISCARD bool operator==(const GridPositionSpan &) const noexcept = default;
