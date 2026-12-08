@@ -625,7 +625,7 @@ namespace krys::web
             .Kind = css::NumericKind::LengthPercentage,
             .Range = css::All,
             .AllowedSymbols = {},
-            .PropertyOptions = {},
+            .NumberOptions = {},
           };
           auto simplificationOptions = css::specified::calc::SimplificationOptions {
             .Kind = css::NumericKind::LengthPercentage,

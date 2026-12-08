@@ -234,9 +234,9 @@ namespace krys::web::css::parse_property
 
     for (size_t i = 0uz; i < longhandCount; ++i)
     {
-      result.AddPropertyForCurrentShorthand(state, shorthandProperties[i], krys::move(longhands[i]));
+      result.Add(shorthandProperties[i], krys::move(longhands[i]));
     }
 
-    return tokens.IsAtEnd();
+    return true;
   }
 }

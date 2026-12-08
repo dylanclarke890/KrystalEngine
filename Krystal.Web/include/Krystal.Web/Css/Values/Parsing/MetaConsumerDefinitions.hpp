@@ -31,7 +31,7 @@
 #include "Krystal.Web/Css/Syntax/Token.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Generic/Range.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserOptions.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/AllowedSymbols.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Value.hpp"
@@ -74,7 +74,7 @@ namespace krys::web::css
     constexpr static TokenType TokenType = TokenType::Ident;
 
     KRYS_NODISCARD static Maybe<T> Consume(TokenRange &tokens, PropertyParserState &, const AllowedSymbols &,
-                                           PropertyParserOptions) noexcept
+                                           NumberParsingOptions) noexcept
     {
       krys_debug_assert(tokens.Peek().Type() == TokenType::Ident);
 

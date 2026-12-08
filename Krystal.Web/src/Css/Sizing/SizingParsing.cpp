@@ -9,7 +9,7 @@
 #include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserOptions.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ratio.hpp"
 
@@ -21,8 +21,7 @@ namespace krys::web::css::parse_property
     using css::specified::PreferredSize;
     auto size = MetaConsumer<keywords::Auto, keywords::MinContent, keywords::MaxContent, keywords::FitContent,
                              keywords::Stretch, css::specified::LengthPercentage<NonNegativeUnzoomed>>::
-      Consume(tokens, state, {},
-              {.AnchorSizePolicy = AllowAnchorSize(true), .UnitlessZeroLength = AllowUnitlessZero(true)},
+      Consume(tokens, state, {}, {.AllowAnchorSize = true},
               [](auto value) -> PreferredSize { return PreferredSize {krys::move(value)}; });
     return size;
   }
@@ -33,8 +32,7 @@ namespace krys::web::css::parse_property
     using css::specified::MaximumSize;
     auto size = MetaConsumer<keywords::None, keywords::MinContent, keywords::MaxContent, keywords::FitContent,
                              keywords::Stretch, css::specified::LengthPercentage<NonNegativeUnzoomed>>::
-      Consume(tokens, state, {},
-              {.AnchorSizePolicy = AllowAnchorSize(true), .UnitlessZeroLength = AllowUnitlessZero(true)},
+      Consume(tokens, state, {}, {.AllowAnchorSize = true},
               [](auto value) -> MaximumSize { return MaximumSize {krys::move(value)}; });
     return size;
   }

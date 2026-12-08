@@ -462,7 +462,7 @@ namespace krys::web::css::parse_property
 
     for (size_t i = 0uz; i < longhandCount; ++i)
     {
-      result.AddPropertyForCurrentShorthand(state, shorthandProperties[i], krys::move(longhands[i]));
+      result.Add(shorthandProperties[i], krys::move(longhands[i]));
     }
 
     return true;
@@ -489,14 +489,9 @@ namespace krys::web::css::parse_property
       y.Value.push_back(krys::move(positionY));
     } while (ConsumeComma(tokens));
 
-    if (!tokens.IsAtEnd())
-    {
-      return false;
-    }
-
     auto longhands = shorthand.Properties();
-    result.AddPropertyForCurrentShorthand(state, longhands[0], krys::move(x));
-    result.AddPropertyForCurrentShorthand(state, longhands[1], krys::move(y));
+    result.Add(longhands[0], krys::move(x));
+    result.Add(longhands[1], krys::move(y));
 
     return true;
   }

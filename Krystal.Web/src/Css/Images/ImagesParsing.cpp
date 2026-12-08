@@ -239,8 +239,8 @@ namespace krys::web::css
         tokens, state,
         [&](TokenRange &tokens)
         {
-          return MetaConsumer<css::specified::AnglePercentage<>>::Consume(
-            tokens, state, {.UnitlessZeroAngle = AllowUnitlessZero::Yes});
+          return MetaConsumer<css::specified::AnglePercentage<>>::Consume(tokens, state,
+                                                                          {.AllowUnitlessZeroAngle = true});
         });
     }
 
@@ -402,8 +402,8 @@ namespace krys::web::css
       // NOTE: Linear gradient <angle> specifiers accept unitless zero values.
       // https://drafts.csswg.org/css-images-4/#typedef-linear-gradient-syntax
 
-      if (auto angle = MetaConsumer<css::specified::Angle<>>::Consume(
-            tokens, state, {.UnitlessZeroAngle = AllowUnitlessZero::Yes}))
+      if (auto angle =
+            MetaConsumer<css::specified::Angle<>>::Consume(tokens, state, {.AllowUnitlessZeroAngle = true}))
       {
         gradientLine = GradientLine {krys::move(*angle)};
       }
@@ -751,8 +751,8 @@ namespace krys::web::css
       Maybe<css::specified::Angle<>> angle;
       if (ConsumeIdentRaw<ValueId::From>(tokens))
       {
-        angle = MetaConsumer<css::specified::Angle<>>::Consume(tokens, state,
-                                                               {.UnitlessZeroAngle = AllowUnitlessZero::Yes});
+        angle =
+          MetaConsumer<css::specified::Angle<>>::Consume(tokens, state, {.AllowUnitlessZeroAngle = true});
         if (!angle)
         {
           return null;
@@ -891,7 +891,7 @@ namespace krys::web::css
 
       KRYS_NODISCARD static Maybe<ImageSetTypeFunctionRaw> Consume(TokenRange &tokens, PropertyParserState &,
                                                                    const AllowedSymbols &,
-                                                                   PropertyParserOptions) noexcept
+                                                                   NumberParsingOptions) noexcept
       {
         krys_debug_assert(tokens.Peek().Type() == TokenType::Function);
         if (tokens.Peek().FunctionId() != ValueId::Type)

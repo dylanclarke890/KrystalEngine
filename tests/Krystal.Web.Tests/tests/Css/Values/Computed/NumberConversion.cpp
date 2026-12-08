@@ -7,7 +7,7 @@
 #include "Krystal.Web/Css/Values/Computed/NumberCalc.hpp"
 #include "Krystal.Web/Css/Values/Internals/NoConversionDataRequiredTag.hpp"
 #include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserOptions.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/AllowedSymbols.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Value.hpp"
@@ -32,7 +32,7 @@ namespace krys::web::style::tests
       css::PropertyParserState state {.Context = context};
       auto tokens = tokenizer.Tokens();
       auto value = css::specified::calc::Value::Parse(tokens, state, kind, css::All, css::AllowedSymbols {},
-                                                      css::PropertyParserOptions {});
+                                                      css::NumberParsingOptions {});
       REQUIRE(value);
       return CalcType {*value};
     }

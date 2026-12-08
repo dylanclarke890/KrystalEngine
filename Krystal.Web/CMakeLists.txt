@@ -864,6 +864,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Position/PositionParsing.hpp
   include/Krystal.Web/Css/Position/Specified/InsetEdge.hpp
   include/Krystal.Web/Css/PropertiesValuesApi/CSSPropertyRule.hpp
+  include/Krystal.Web/Css/PropertiesValuesApi/CustomPropertyParsing.hpp
   include/Krystal.Web/Css/PropertiesValuesApi/CustomPropertyRegistry.hpp
   include/Krystal.Web/Css/PropertiesValuesApi/CustomPropertySyntax.hpp
   include/Krystal.Web/Css/PropertiesValuesApi/RegisteredCustomProperty.hpp
@@ -1226,14 +1227,14 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp
   include/Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp
   include/Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp
+  include/Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp
   include/Krystal.Web/Css/Values/Parsing/Pairs.hpp
   include/Krystal.Web/Css/Values/Parsing/Position.hpp
   include/Krystal.Web/Css/Values/Parsing/Primitives.hpp
   include/Krystal.Web/Css/Values/Parsing/Properties/PropertyParser.hpp
-  include/Krystal.Web/Css/Values/Parsing/Properties/PropertyParserCustom.hpp
-  include/Krystal.Web/Css/Values/Parsing/Properties/PropertyParserOptions.hpp
   include/Krystal.Web/Css/Values/Parsing/Properties/PropertyParserResult.hpp
   include/Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp
+  include/Krystal.Web/Css/Values/Parsing/Properties/ShorthandParsing.hpp
   include/Krystal.Web/Css/Values/Parsing/Quads.hpp
   include/Krystal.Web/Css/Values/Parsing/Ratio.hpp
   include/Krystal.Web/Css/Values/Parsing/SizesCalcParser.hpp
@@ -1707,6 +1708,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/PointerEvents/Specified/TouchAction.cpp
   src/Css/Position/PositionParsing.cpp
   src/Css/PropertiesValuesApi/CSSPropertyRule.cpp
+  src/Css/PropertiesValuesApi/CustomPropertyParsing.cpp
   src/Css/PropertiesValuesApi/CustomPropertyRegistry.cpp
   src/Css/PropertiesValuesApi/CustomPropertySyntax.cpp
   src/Css/PropertiesValuesApi/Specified/PropertyDescriptors.cpp
@@ -1913,6 +1915,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/Parsing/Primitives.cpp
   src/Css/Values/Parsing/Properties/PropertyParser.cpp
   src/Css/Values/Parsing/Properties/PropertyParserResult.cpp
+  src/Css/Values/Parsing/Properties/ShorthandParsing.cpp
   src/Css/Values/Parsing/Ratio.cpp
   src/Css/Values/Parsing/SizesCalcParser.cpp
   src/Css/Values/Parsing/String.cpp

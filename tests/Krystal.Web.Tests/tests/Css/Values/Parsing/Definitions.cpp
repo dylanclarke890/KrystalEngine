@@ -12,7 +12,7 @@ namespace krys::web::css::tests
     /// @brief Consumes a single `T` from `css`, requiring the whole input to be consumed on success.
     template <typename T>
     Maybe<T> ConsumeAll(utf8_stringview css, ParserMode mode = ParserMode::HTMLStandard,
-                        PropertyId property = PropertyId::Invalid, PropertyParserOptions options = {})
+                        PropertyId property = PropertyId::Invalid, NumberParsingOptions options = {})
     {
       ParserContext context {mode};
       PropertyParserState state {.Context = context, .CurrentProperty = property};
@@ -58,7 +58,7 @@ namespace krys::web::css::tests
     // Unitless values: zero (unless disallowed), SVG attributes, and quirky properties in quirks mode.
     CHECK(ConsumeAll<css::specified::Length<>>(u8"0"));
     CHECK_FALSE(ConsumeAll<css::specified::Length<>>(u8"0", ParserMode::HTMLStandard, PropertyId::Invalid,
-                                                     {.UnitlessZeroLength = AllowUnitlessZero::No}));
+                                                     {.AllowUnitlessZeroLength = false}));
     CHECK_FALSE(ConsumeAll<css::specified::Length<>>(u8"5"));
     CHECK(ConsumeAll<css::specified::Length<>>(u8"5", ParserMode::SVGAttribute).value().GetLiteral()->Unit
           == LengthUnit::Px);
@@ -102,7 +102,7 @@ namespace krys::web::css::tests
     CHECK_FALSE(ConsumeAll<css::specified::AnglePercentage<>>(u8"5px"));
 
     CHECK(ConsumeAll<css::specified::AnglePercentage<>>(u8"0", ParserMode::HTMLStandard, PropertyId::Invalid,
-                                                        {.UnitlessZeroAngle = AllowUnitlessZero::Yes})
+                                                        {.AllowUnitlessZeroAngle = true})
             .value()
             .GetLiteral()
             ->Unit

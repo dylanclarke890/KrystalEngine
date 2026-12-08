@@ -181,7 +181,7 @@ namespace krys::web::css::parse_property
     return null;
   }
 
-  bool ConsumeTextDecorationSkipShorthand(TokenRange &tokens, PropertyParserState &state,
+  bool ConsumeTextDecorationSkipShorthand(TokenRange &tokens, PropertyParserState &,
                                           const PropertyShorthand &, PropertyParserResult &result) noexcept
   {
     if (auto skip = ConsumeIdentRaw<ValueId::None, ValueId::Auto, ValueId::Ink>(tokens))
@@ -190,18 +190,16 @@ namespace krys::web::css::parse_property
       {
         case ValueId::None:
         {
-          result.AddPropertyForCurrentShorthand(
-            state, PropertyId::TextDecorationSkipInk,
-            PropertyParsing::CreateKeywordProperty(PropertyId::TextDecorationSkipInk, ValueId::None));
-          return tokens.IsAtEnd();
+          result.Add(PropertyId::TextDecorationSkipInk, PropertyParsing::CreateKeywordProperty(
+                                                          PropertyId::TextDecorationSkipInk, ValueId::None));
+          return true;
         }
         case ValueId::Auto:
         case ValueId::Ink:
         {
-          result.AddPropertyForCurrentShorthand(
-            state, PropertyId::TextDecorationSkipInk,
-            PropertyParsing::CreateKeywordProperty(PropertyId::TextDecorationSkipInk, ValueId::Auto));
-          return tokens.IsAtEnd();
+          result.Add(PropertyId::TextDecorationSkipInk, PropertyParsing::CreateKeywordProperty(
+                                                          PropertyId::TextDecorationSkipInk, ValueId::Auto));
+          return true;
         }
         default:
         {

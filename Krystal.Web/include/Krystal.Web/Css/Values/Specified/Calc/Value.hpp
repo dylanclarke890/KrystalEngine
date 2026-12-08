@@ -57,7 +57,7 @@ namespace krys::web::css
 
   struct ComputedStyleDependencies;
   struct NoConversionDataRequiredTag;
-  struct PropertyParserOptions;
+  struct NumberParsingOptions;
   struct PropertyParserState;
 
   enum class NumericKind : uint8;
@@ -76,7 +76,7 @@ namespace krys::web::css::specified::calc
 
   public:
     KRYS_NODISCARD static RefPtr<Value> Parse(TokenRange &, PropertyParserState &, css::NumericKind,
-                                              css::Range, AllowedSymbols, PropertyParserOptions) noexcept;
+                                              css::Range, AllowedSymbols, NumberParsingOptions) noexcept;
 
     KRYS_NODISCARD static Ref<Value> Create(const css::computed::calc::Value &, const RenderStyle &) noexcept;
 

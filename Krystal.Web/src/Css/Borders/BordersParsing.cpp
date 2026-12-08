@@ -296,7 +296,7 @@ namespace krys::web::css::parse_property
         }
         // FIXME: Figure out and document why the parser mode is overridden here, or remove it.
         if (auto length = MetaConsumer<css::specified::LengthPercentage<NonNegative>>::Consume(
-              tokens, state, PropertyParserOptions {.OverrideParserMode = ParserMode::HTMLStandard}))
+              tokens, state, NumberParsingOptions {.OverrideParserMode = ParserMode::HTMLStandard}))
         {
           return BorderImageWidthValue {krys::move(*length)};
         }
@@ -441,15 +441,14 @@ namespace krys::web::css::parse_property
 
   /// @brief The longhands of `border-image` or `mask-border`, @p longhands in its order: each part as its
   /// typed value, or null (its initial value) when it's left out.
-  void AddBorderImageLonghands(PropertyParserState &state, PropertyParserResult &result,
-                               const css::specified::BorderImage &components,
+  void AddBorderImageLonghands(PropertyParserResult &result, const css::specified::BorderImage &components,
                                const Array<PropertyId, 5uz> &longhands) noexcept
   {
-    result.AddPropertyForCurrentShorthand(state, longhands[0uz], components.Source);
-    result.AddPropertyForCurrentShorthand(state, longhands[1uz], components.Slice);
-    result.AddPropertyForCurrentShorthand(state, longhands[2uz], components.Width);
-    result.AddPropertyForCurrentShorthand(state, longhands[3uz], components.Outset);
-    result.AddPropertyForCurrentShorthand(state, longhands[4uz], components.Repeat);
+    result.Add(longhands[0uz], components.Source);
+    result.Add(longhands[1uz], components.Slice);
+    result.Add(longhands[2uz], components.Width);
+    result.Add(longhands[3uz], components.Outset);
+    result.Add(longhands[4uz], components.Repeat);
   }
 
   // MARK: - Box Shadows
@@ -633,16 +632,13 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    result.AddPropertyForAllLonghandsOfShorthand(state, PropertyId::BorderWidth,
-                                                 krys::move(components->Width), state.Important);
-    result.AddPropertyForAllLonghandsOfShorthand(state, PropertyId::BorderStyle,
-                                                 krys::move(components->Style), state.Important);
-    result.AddPropertyForAllLonghandsOfShorthand(state, PropertyId::BorderColor,
-                                                 krys::move(components->Color), state.Important);
+    result.AddLonghandsOf(PropertyId::BorderWidth, krys::move(components->Width));
+    result.AddLonghandsOf(PropertyId::BorderStyle, krys::move(components->Style));
+    result.AddLonghandsOf(PropertyId::BorderColor, krys::move(components->Color));
 
     for (auto longhand : BorderImageShorthand())
     {
-      result.AddPropertyForCurrentShorthand(state, longhand, null);
+      result.Add(longhand, null);
     }
 
     return true;
@@ -657,12 +653,9 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    result.AddPropertyForAllLonghandsOfShorthand(state, PropertyId::BorderInlineWidth,
-                                                 krys::move(components->Width), state.Important);
-    result.AddPropertyForAllLonghandsOfShorthand(state, PropertyId::BorderInlineStyle,
-                                                 krys::move(components->Style), state.Important);
-    result.AddPropertyForAllLonghandsOfShorthand(state, PropertyId::BorderInlineColor,
-                                                 krys::move(components->Color), state.Important);
+    result.AddLonghandsOf(PropertyId::BorderInlineWidth, krys::move(components->Width));
+    result.AddLonghandsOf(PropertyId::BorderInlineStyle, krys::move(components->Style));
+    result.AddLonghandsOf(PropertyId::BorderInlineColor, krys::move(components->Color));
 
     return true;
   }
@@ -676,7 +669,7 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    AddBorderImageLonghands(state, result, *components,
+    AddBorderImageLonghands(result, *components,
                             {PropertyId::BorderImageSource, PropertyId::BorderImageSlice,
                              PropertyId::BorderImageWidth, PropertyId::BorderImageOutset,
                              PropertyId::BorderImageRepeat});
@@ -693,12 +686,9 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    result.AddPropertyForAllLonghandsOfShorthand(state, PropertyId::BorderBlockWidth,
-                                                 krys::move(components->Width), state.Important);
-    result.AddPropertyForAllLonghandsOfShorthand(state, PropertyId::BorderBlockStyle,
-                                                 krys::move(components->Style), state.Important);
-    result.AddPropertyForAllLonghandsOfShorthand(state, PropertyId::BorderBlockColor,
-                                                 krys::move(components->Color), state.Important);
+    result.AddLonghandsOf(PropertyId::BorderBlockWidth, krys::move(components->Width));
+    result.AddLonghandsOf(PropertyId::BorderBlockStyle, krys::move(components->Style));
+    result.AddLonghandsOf(PropertyId::BorderBlockColor, krys::move(components->Color));
     return true;
   }
 
@@ -711,12 +701,10 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    result.AddPropertyForCurrentShorthand(state, PropertyId::BorderTopLeftRadius, borderRadius->TopLeft());
-    result.AddPropertyForCurrentShorthand(state, PropertyId::BorderTopRightRadius, borderRadius->TopRight());
-    result.AddPropertyForCurrentShorthand(state, PropertyId::BorderBottomRightRadius,
-                                          borderRadius->BottomRight());
-    result.AddPropertyForCurrentShorthand(state, PropertyId::BorderBottomLeftRadius,
-                                          borderRadius->BottomLeft());
+    result.Add(PropertyId::BorderTopLeftRadius, borderRadius->TopLeft());
+    result.Add(PropertyId::BorderTopRightRadius, borderRadius->TopRight());
+    result.Add(PropertyId::BorderBottomRightRadius, borderRadius->BottomRight());
+    result.Add(PropertyId::BorderBottomLeftRadius, borderRadius->BottomLeft());
 
     return true;
   }

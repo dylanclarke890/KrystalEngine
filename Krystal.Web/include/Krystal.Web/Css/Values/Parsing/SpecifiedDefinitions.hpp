@@ -6,7 +6,7 @@
 #include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserOptions.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Specified.hpp"
 #include "Krystal.Web/Css/Values/Parsing/StringDefinitions.hpp"
@@ -41,7 +41,7 @@ namespace krys::web::css::parse_property
   /// @brief As `ConsumeSpecified`, with @p options.
   template <typename T>
   KRYS_NODISCARD Maybe<T> ConsumeSpecifiedWithOptions(TokenRange &tokens, PropertyParserState &state,
-                                                      PropertyParserOptions options) noexcept
+                                                      NumberParsingOptions options) noexcept
   {
     return detail::SpecifiedConsumer<T>::type::Consume(tokens, state, AllowedSymbols {}, options,
                                                        [](auto value) -> T { return T {krys::move(value)}; });

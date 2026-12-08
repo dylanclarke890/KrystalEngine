@@ -30,6 +30,7 @@
 #include "Krystal.Web/Css/Variables/VariableReference.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/Builder.hpp"
 #include "Krystal.Web/Css/Internals/Scope.hpp"
+#include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyParsing.hpp"
 #include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyRegistry.hpp"
 #include "Krystal.Web/Css/PropertiesValuesApi/RegisteredCustomProperty.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParser.hpp"
@@ -99,9 +100,7 @@ namespace krys::web::css
         // https://drafts.css-houdini.org/css-properties-values-api/#fallbacks-in-var-references
         // The fallback value must match the syntax definition of the custom property being referenced,
         // otherwise the declaration is invalid at computed-value time
-        if (!tokens
-            || !PropertyParser::IsValidCustomPropertyValueForSyntax(registered->Syntax,
-                                                                    css::TokenRange(*tokens), Context()))
+        if (!tokens || !IsValidCustomPropertyValue(registered->Syntax, css::TokenRange(*tokens), Context()))
         {
           return {FallbackResult::Invalid, {}};
         }

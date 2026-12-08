@@ -29,7 +29,7 @@ namespace krys::web::css
   Maybe<specified::ChannelKeyword>
     ChannelKeywordKnownTokenTypeIdentConsumer::Consume(TokenRange &tokens, PropertyParserState &,
                                                        const AllowedSymbols &symbolsAllowed,
-                                                       PropertyParserOptions) noexcept
+                                                       NumberParsingOptions) noexcept
   {
     krys_debug_assert(tokens.Peek().Type() == TokenType::Ident);
 

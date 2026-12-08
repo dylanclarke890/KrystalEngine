@@ -157,11 +157,11 @@ namespace krys::web::css::parse_property
       }
     }
 
-    result.AddPropertyForCurrentShorthand(state, PropertyId::ListStylePosition, krys::move(position));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::ListStyleImage, krys::move(image));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::ListStyleType, krys::move(type));
+    result.Add(PropertyId::ListStylePosition, krys::move(position));
+    result.Add(PropertyId::ListStyleImage, krys::move(image));
+    result.Add(PropertyId::ListStyleType, krys::move(type));
 
-    return tokens.IsAtEnd();
+    return true;
   }
 
   Maybe<css::specified::ListStyleType> ConsumeListStyleType(TokenRange &tokens,

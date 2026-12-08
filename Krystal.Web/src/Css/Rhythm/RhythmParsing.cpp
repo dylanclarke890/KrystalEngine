@@ -69,11 +69,6 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    if (!tokens.IsAtEnd())
-    {
-      return false;
-    }
-
     // Fill in default values if one was missing.
     if (!size)
     {
@@ -95,10 +90,10 @@ namespace krys::web::css::parse_property
       round = PropertyParsing::CreateKeywordProperty(PropertyId::BlockStepRound, ValueId::Up);
     }
 
-    result.AddPropertyForCurrentShorthand(state, PropertyId::BlockStepSize, krys::move(size));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::BlockStepInsert, krys::move(insert));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::BlockStepAlign, krys::move(align));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::BlockStepRound, krys::move(round));
+    result.Add(PropertyId::BlockStepSize, krys::move(size));
+    result.Add(PropertyId::BlockStepInsert, krys::move(insert));
+    result.Add(PropertyId::BlockStepAlign, krys::move(align));
+    result.Add(PropertyId::BlockStepRound, krys::move(round));
 
     return true;
   }

@@ -170,14 +170,14 @@ namespace krys::web::css::parse_property
                               PropertyParserResult &result) noexcept
   {
     auto marker = PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::MarkerStart, state);
-    if (!marker || !tokens.IsAtEnd())
+    if (!marker)
     {
       return false;
     }
 
-    result.AddPropertyForCurrentShorthand(state, PropertyId::MarkerStart, marker);
-    result.AddPropertyForCurrentShorthand(state, PropertyId::MarkerMid, marker);
-    result.AddPropertyForCurrentShorthand(state, PropertyId::MarkerEnd, marker);
+    result.Add(PropertyId::MarkerStart, marker);
+    result.Add(PropertyId::MarkerMid, marker);
+    result.Add(PropertyId::MarkerEnd, marker);
 
     return true;
   }

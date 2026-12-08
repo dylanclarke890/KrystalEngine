@@ -1191,8 +1191,7 @@ namespace krys::web::css::parse_property
       // inside Style::BuilderCustom and Style::BuilderConverter.
       for (auto longhand : shorthand)
       {
-        result.AddPropertyForCurrentShorthand(
-          state, longhand, Property::CreateSystemFont(longhand, systemFont), IsImplicit::Yes);
+        result.Add(longhand, Property::CreateSystemFont(longhand, systemFont), IsImplicit::Yes);
       }
 
       return true;
@@ -1275,7 +1274,7 @@ namespace krys::web::css::parse_property
     }
 
     fontFamily = PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::FontFamily, state);
-    if (!fontFamily || !tokens.IsAtEnd())
+    if (!fontFamily)
     {
       return false;
     }
@@ -1285,12 +1284,12 @@ namespace krys::web::css::parse_property
     auto shorthandProperties = shorthand.Properties();
     for (auto &&[value, longhand] : std::views::zip(values, shorthandProperties.first(values.size())))
     {
-      result.AddPropertyForCurrentShorthand(state, longhand, krys::move(value), IsImplicit::Yes);
+      result.Add(longhand, krys::move(value), IsImplicit::Yes);
     }
 
     for (auto longhand : shorthandProperties.subspan(values.size()))
     {
-      result.AddPropertyForCurrentShorthand(state, longhand, null, IsImplicit::Yes);
+      result.Add(longhand, null, IsImplicit::Yes);
     }
 
     return true;
@@ -1301,16 +1300,15 @@ namespace krys::web::css::parse_property
   {
     if (IdentMatches<ValueId::Normal, ValueId::None>(tokens.Peek().ValueId()))
     {
-      result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantLigatures,
-                                            ConsumeFontVariantLigatures(tokens, state));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantCaps, null);
-      result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantAlternates, null);
-      result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantNumeric, null);
-      result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantEastAsian, null);
-      result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantPosition, null);
-      result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantEmoji, null);
+      result.Add(PropertyId::FontVariantLigatures, ConsumeFontVariantLigatures(tokens, state));
+      result.Add(PropertyId::FontVariantCaps, null);
+      result.Add(PropertyId::FontVariantAlternates, null);
+      result.Add(PropertyId::FontVariantNumeric, null);
+      result.Add(PropertyId::FontVariantEastAsian, null);
+      result.Add(PropertyId::FontVariantPosition, null);
+      result.Add(PropertyId::FontVariantEmoji, null);
 
-      return tokens.IsAtEnd();
+      return true;
     }
 
     Maybe<Property> capsValue;
@@ -1386,43 +1384,37 @@ namespace krys::web::css::parse_property
 
     using css::specified::FontVariantLigatures;
     using css::specified::FontVariantNumeric;
-    result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantLigatures,
-                                          implicitLigatures == IsImplicit::Yes
-                                            ? FontVariantLigatures {keywords::Normal {}}
-                                            : FontVariantLigatures {krys::move(ligatures)},
-                                          implicitLigatures);
-    result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantCaps, krys::move(capsValue));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantAlternates,
-                                          krys::move(alternatesValue));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantNumeric,
-                                          implicitNumeric == IsImplicit::Yes
-                                            ? FontVariantNumeric {keywords::Normal {}}
-                                            : FontVariantNumeric {krys::move(numeric)},
-                                          implicitNumeric);
-    result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantEastAsian,
-                                          krys::move(eastAsianValue));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantPosition, krys::move(positionValue));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantEmoji, krys::move(emojiValue));
+    result.Add(PropertyId::FontVariantLigatures,
+               implicitLigatures == IsImplicit::Yes ? FontVariantLigatures {keywords::Normal {}}
+                                                    : FontVariantLigatures {krys::move(ligatures)},
+               implicitLigatures);
+    result.Add(PropertyId::FontVariantCaps, krys::move(capsValue));
+    result.Add(PropertyId::FontVariantAlternates, krys::move(alternatesValue));
+    result.Add(PropertyId::FontVariantNumeric,
+               implicitNumeric == IsImplicit::Yes ? FontVariantNumeric {keywords::Normal {}}
+                                                  : FontVariantNumeric {krys::move(numeric)},
+               implicitNumeric);
+    result.Add(PropertyId::FontVariantEastAsian, krys::move(eastAsianValue));
+    result.Add(PropertyId::FontVariantPosition, krys::move(positionValue));
+    result.Add(PropertyId::FontVariantEmoji, krys::move(emojiValue));
 
     return true;
   }
 
-  bool ConsumeFontSynthesisShorthand(TokenRange &tokens, PropertyParserState &state,
-                                     const PropertyShorthand &, PropertyParserResult &result) noexcept
+  bool ConsumeFontSynthesisShorthand(TokenRange &tokens, PropertyParserState &, const PropertyShorthand &,
+                                     PropertyParserResult &result) noexcept
   {
     // none | [ weight || style || small-caps ]
     if (tokens.Peek().ValueId() == ValueId::None)
     {
-      result.AddPropertyForCurrentShorthand(
-        state, PropertyId::FontSynthesisSmallCaps,
+      result.Add(
+        PropertyId::FontSynthesisSmallCaps,
         PropertyParsing::CreateKeywordProperty(PropertyId::FontSynthesisSmallCaps, ConsumeIdentRaw(tokens)));
-      result.AddPropertyForCurrentShorthand(
-        state, PropertyId::FontSynthesisStyle,
-        PropertyParsing::CreateKeywordProperty(PropertyId::FontSynthesisStyle, ValueId::None));
-      result.AddPropertyForCurrentShorthand(
-        state, PropertyId::FontSynthesisWeight,
-        PropertyParsing::CreateKeywordProperty(PropertyId::FontSynthesisWeight, ValueId::None));
-      return tokens.IsAtEnd();
+      result.Add(PropertyId::FontSynthesisStyle,
+                 PropertyParsing::CreateKeywordProperty(PropertyId::FontSynthesisStyle, ValueId::None));
+      result.Add(PropertyId::FontSynthesisWeight,
+                 PropertyParsing::CreateKeywordProperty(PropertyId::FontSynthesisWeight, ValueId::None));
+      return true;
     }
 
     bool foundWeight = false;
@@ -1484,18 +1476,15 @@ namespace krys::web::css::parse_property
       }
     }
 
-    result.AddPropertyForCurrentShorthand(
-      state, PropertyId::FontSynthesisWeight,
-      PropertyParsing::CreateKeywordProperty(PropertyId::FontSynthesisWeight,
-                                             foundWeight ? ValueId::Auto : ValueId::None));
-    result.AddPropertyForCurrentShorthand(
-      state, PropertyId::FontSynthesisStyle,
-      PropertyParsing::CreateKeywordProperty(PropertyId::FontSynthesisStyle,
-                                             foundStyle ? ValueId::Auto : ValueId::None));
-    result.AddPropertyForCurrentShorthand(
-      state, PropertyId::FontSynthesisSmallCaps,
-      PropertyParsing::CreateKeywordProperty(PropertyId::FontSynthesisSmallCaps,
-                                             foundSmallCaps ? ValueId::Auto : ValueId::None));
+    result.Add(PropertyId::FontSynthesisWeight,
+               PropertyParsing::CreateKeywordProperty(PropertyId::FontSynthesisWeight,
+                                                      foundWeight ? ValueId::Auto : ValueId::None));
+    result.Add(PropertyId::FontSynthesisStyle,
+               PropertyParsing::CreateKeywordProperty(PropertyId::FontSynthesisStyle,
+                                                      foundStyle ? ValueId::Auto : ValueId::None));
+    result.Add(PropertyId::FontSynthesisSmallCaps,
+               PropertyParsing::CreateKeywordProperty(PropertyId::FontSynthesisSmallCaps,
+                                                      foundSmallCaps ? ValueId::Auto : ValueId::None));
 
     return true;
   }

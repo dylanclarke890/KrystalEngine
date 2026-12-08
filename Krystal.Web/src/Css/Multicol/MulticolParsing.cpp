@@ -67,13 +67,8 @@ namespace krys::web::css::parse_property
       }
     }
 
-    if (!tokens.IsAtEnd())
-    {
-      return false;
-    }
-
-    result.AddPropertyForCurrentShorthand(state, PropertyId::ColumnWidth, krys::move(columnWidth));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::ColumnCount, krys::move(columnCount));
+    result.Add(PropertyId::ColumnWidth, krys::move(columnWidth));
+    result.Add(PropertyId::ColumnCount, krys::move(columnCount));
 
     return true;
   }

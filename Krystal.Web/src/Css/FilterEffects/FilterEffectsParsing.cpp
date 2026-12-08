@@ -236,8 +236,8 @@ namespace krys::web::css::parse_property
       return css::specified::HueRotateFunction {.Parameters = {}};
     }
 
-    auto parsedValue = MetaConsumer<css::specified::Angle<>>::Consume(
-      args, state, {.UnitlessZeroAngle = AllowUnitlessZero::Yes});
+    auto parsedValue =
+      MetaConsumer<css::specified::Angle<>>::Consume(args, state, {.AllowUnitlessZeroAngle = true});
     if (!parsedValue || !args.IsAtEnd())
     {
       return {};

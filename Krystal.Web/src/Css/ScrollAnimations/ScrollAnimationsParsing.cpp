@@ -318,10 +318,10 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    result.AddPropertyForCurrentShorthand(state, PropertyId::ScrollTimelineName, krys::move(namesList));
+    result.Add(PropertyId::ScrollTimelineName, krys::move(namesList));
     if (!axesList.empty())
     {
-      result.AddPropertyForCurrentShorthand(state, PropertyId::ScrollTimelineAxis, krys::move(axesList));
+      result.Add(PropertyId::ScrollTimelineAxis, krys::move(axesList));
     }
 
     return true;
@@ -399,9 +399,9 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    result.AddPropertyForCurrentShorthand(state, PropertyId::ViewTimelineName, krys::move(namesList));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::ViewTimelineAxis, krys::move(axesList));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::ViewTimelineInset, krys::move(insetsList));
+    result.Add(PropertyId::ViewTimelineName, krys::move(namesList));
+    result.Add(PropertyId::ViewTimelineAxis, krys::move(axesList));
+    result.Add(PropertyId::ViewTimelineInset, krys::move(insetsList));
 
     return true;
   }
@@ -451,13 +451,8 @@ namespace krys::web::css::parse_property
       endList.Value.push_back(krys::move(*end));
     } while (ConsumeComma(tokens));
 
-    if (!tokens.IsAtEnd())
-    {
-      return false;
-    }
-
-    result.AddPropertyForCurrentShorthand(state, PropertyId::AnimationRangeStart, krys::move(startList));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::AnimationRangeEnd, krys::move(endList));
+    result.Add(PropertyId::AnimationRangeStart, krys::move(startList));
+    result.Add(PropertyId::AnimationRangeEnd, krys::move(endList));
 
     return true;
   }

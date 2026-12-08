@@ -349,12 +349,12 @@ namespace krys::web::css::parse_property
       }
     }
 
-    result.AddPropertyForCurrentShorthand(state, PropertyId::OffsetPath, krys::move(offsetPath));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::OffsetDistance, krys::move(offsetDistance));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::OffsetPosition, krys::move(offsetPosition));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::OffsetAnchor, krys::move(offsetAnchor));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::OffsetRotate, krys::move(offsetRotate));
+    result.Add(PropertyId::OffsetPath, krys::move(offsetPath));
+    result.Add(PropertyId::OffsetDistance, krys::move(offsetDistance));
+    result.Add(PropertyId::OffsetPosition, krys::move(offsetPosition));
+    result.Add(PropertyId::OffsetAnchor, krys::move(offsetAnchor));
+    result.Add(PropertyId::OffsetRotate, krys::move(offsetRotate));
 
-    return tokens.IsAtEnd();
+    return true;
   }
 }

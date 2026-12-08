@@ -42,7 +42,7 @@
 
 namespace krys::web::css::parse_property
 {
-  bool ConsumeTextWrapShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
+  bool ConsumeTextWrapShorthand(TokenRange &tokens, PropertyParserState &, const PropertyShorthand &,
                                 PropertyParserResult &result) noexcept
   {
     Maybe<Property> mode;
@@ -64,11 +64,6 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    if (!tokens.IsAtEnd())
-    {
-      return false;
-    }
-
     // Fill in default values if one was missing from the multi-value syntax.
     if (!mode)
     {
@@ -80,13 +75,13 @@ namespace krys::web::css::parse_property
       style = PropertyParsing::CreateKeywordProperty(PropertyId::TextWrapStyle, ValueId::Auto);
     }
 
-    result.AddPropertyForCurrentShorthand(state, PropertyId::TextWrapMode, krys::move(mode));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::TextWrapStyle, krys::move(style));
+    result.Add(PropertyId::TextWrapMode, krys::move(mode));
+    result.Add(PropertyId::TextWrapStyle, krys::move(style));
 
     return true;
   }
 
-  bool ConsumeWhiteSpaceShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
+  bool ConsumeWhiteSpaceShorthand(TokenRange &tokens, PropertyParserState &, const PropertyShorthand &,
                                   PropertyParserResult &result) noexcept
   {
     Maybe<Property> whiteSpaceCollapse;
@@ -155,11 +150,6 @@ namespace krys::web::css::parse_property
       }
     }
 
-    if (!tokens.IsAtEnd())
-    {
-      return false;
-    }
-
     // Fill in default values if one was missing from the multi-value syntax.
     if (!whiteSpaceCollapse)
     {
@@ -172,9 +162,8 @@ namespace krys::web::css::parse_property
       textWrapMode = PropertyParsing::CreateKeywordProperty(PropertyId::TextWrapMode, ValueId::Wrap);
     }
 
-    result.AddPropertyForCurrentShorthand(state, PropertyId::WhiteSpaceCollapse,
-                                          krys::move(whiteSpaceCollapse));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::TextWrapMode, krys::move(textWrapMode));
+    result.Add(PropertyId::WhiteSpaceCollapse, krys::move(whiteSpaceCollapse));
+    result.Add(PropertyId::TextWrapMode, krys::move(textWrapMode));
 
     return true;
   }

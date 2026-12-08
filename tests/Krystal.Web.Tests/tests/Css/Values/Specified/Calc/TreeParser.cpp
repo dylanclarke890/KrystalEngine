@@ -6,7 +6,7 @@
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Values/Internals/NoConversionDataRequiredTag.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserOptions.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/AllowedSymbols.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
@@ -26,7 +26,7 @@ namespace krys::web::css::specified::calc::tests
       css::Range Range {All};
       ParserContext Context {ParserMode::HTMLStandard};
       css::AllowedSymbols Symbols {};
-      PropertyParserOptions PropertyOptions {};
+      NumberParsingOptions NumberOptions {};
       RuleType Rule {RuleType::Style};
       PropertyId Property {PropertyId::Width};
     };
@@ -55,7 +55,7 @@ namespace krys::web::css::specified::calc::tests
       };
 
       parsed.Result =
-        Value::Parse(tokens, state, options.Kind, options.Range, options.Symbols, options.PropertyOptions);
+        Value::Parse(tokens, state, options.Kind, options.Range, options.Symbols, options.NumberOptions);
       parsed.AtEnd = tokens.IsAtEnd();
       parsed.RandomFunctionCount = state.CSSRandomFunctionCount;
       return parsed;
@@ -421,7 +421,7 @@ namespace krys::web::css::specified::calc::tests
     auto options = WithKind(css::NumericKind::LengthPercentage);
     CHECK_FALSE(ParseValue(u8"anchor(--a top)", options));
 
-    options.PropertyOptions.AnchorPolicy = AllowAnchor::Yes;
+    options.NumberOptions.AllowAnchor = true;
 
     auto value = ParseValue(u8"anchor(--a top)", options);
     REQUIRE(value);
@@ -462,7 +462,7 @@ namespace krys::web::css::specified::calc::tests
     auto options = WithKind(css::NumericKind::LengthPercentage);
     CHECK_FALSE(ParseValue(u8"anchor-size(width)", options));
 
-    options.PropertyOptions.AnchorSizePolicy = AllowAnchorSize::Yes;
+    options.NumberOptions.AllowAnchorSize = true;
     auto value = ParseValue(u8"anchor-size(--a height, 10px)", options);
     REQUIRE(value);
     CHECK(value->RequiresConversionData());

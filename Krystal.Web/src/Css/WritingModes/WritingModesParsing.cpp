@@ -32,19 +32,18 @@ namespace krys::web::css::parse_property
     return ValueId::Invalid;
   }
 
-  bool ConsumeGlyphOrientationVerticalShorthand(TokenRange &tokens, PropertyParserState &state,
+  bool ConsumeGlyphOrientationVerticalShorthand(TokenRange &tokens, PropertyParserState &,
                                                 const PropertyShorthand &,
                                                 PropertyParserResult &result) noexcept
   {
     auto value = TextOrientationForGlyphOrientation(tokens.ConsumeIncludingWhitespace());
-    if (value == ValueId::Invalid || !tokens.IsAtEnd())
+    if (value == ValueId::Invalid)
     {
       return false;
     }
 
-    result.AddPropertyForCurrentShorthand(
-      state, PropertyId::TextOrientation,
-      PropertyParsing::CreateKeywordProperty(PropertyId::TextOrientation, value));
+    result.Add(PropertyId::TextOrientation,
+               PropertyParsing::CreateKeywordProperty(PropertyId::TextOrientation, value));
     return true;
   }
 }

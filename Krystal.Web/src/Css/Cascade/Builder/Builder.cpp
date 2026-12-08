@@ -39,6 +39,7 @@
 #include "Krystal.Web/Css/Internals/Rules/RuleSet.hpp"
 #include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
+#include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyParsing.hpp"
 #include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyRegistry.hpp"
 #include "Krystal.Web/Css/PropertiesValuesApi/RegisteredCustomProperty.hpp"
 #include "Krystal.Web/Css/UI/InternalAutoBase.hpp"
@@ -742,7 +743,7 @@ namespace krys::web::style
         css::computed::CustomProperty::CreateForVariableData(name, krys::move(data))};
     }
 
-    auto dependencies = css::PropertyParser::CollectParsedCustomPropertyValueDependencies(
+    auto dependencies = css::CollectCustomPropertyValueDependencies(
       registered->Syntax, resolvedData->TokenRange(), resolvedData->Context());
 
     // https://drafts.css-houdini.org/css-properties-values-api/#dependency-cycles
@@ -782,8 +783,8 @@ namespace krys::web::style
       _state->UpdateFont();
     }
 
-    return css::PropertyParser::ParseTypedCustomPropertyValue(
-      name, registered->Syntax, resolvedData->TokenRange(), *_state, resolvedData->Context());
+    return css::ParseCustomPropertyValue(name, registered->Syntax, resolvedData->TokenRange(), *_state,
+                                         resolvedData->Context());
   }
 
   const PropertyCascade *Builder::EnsureRollbackCascadeForRevert() noexcept

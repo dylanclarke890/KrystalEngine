@@ -92,8 +92,7 @@ namespace krys::web::css
 
     /// @brief Adds the longhands of `border-image` or `mask-border` (@p longhands, in its order) for
     /// @p components: each part as its typed value, or null (its initial value) when it's left out.
-    void AddBorderImageLonghands(PropertyParserState &state, PropertyParserResult &result,
-                                 const css::specified::BorderImage &components,
+    void AddBorderImageLonghands(PropertyParserResult &result, const css::specified::BorderImage &components,
                                  const Array<PropertyId, 5uz> &longhands) noexcept;
 
     // MARK: - Shadows

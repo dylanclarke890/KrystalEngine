@@ -346,9 +346,9 @@ namespace krys::web::css::parse_property
     for (size_t i = 0uz; i < longhandCount; ++i)
     {
       // A reset-only longhand has no items, and gets its initial value.
-      result.AddPropertyForCurrentShorthand(state, shorthandProperties[i], krys::move(longhands[i]));
+      result.Add(shorthandProperties[i], krys::move(longhands[i]));
     }
 
-    return tokens.IsAtEnd();
+    return true;
   }
 }

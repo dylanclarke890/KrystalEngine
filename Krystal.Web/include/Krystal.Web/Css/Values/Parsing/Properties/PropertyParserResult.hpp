@@ -26,7 +26,6 @@
 
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/CSSOM/IsImplicit.hpp"
-#include "Krystal.Web/Css/CSSOM/IsImportant.hpp"
 #include "Krystal.Web/Css/CSSOM/ParsedPropertyList.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
@@ -34,67 +33,50 @@
 
 namespace krys::web::css
 {
-  /// @brief Represents the result of parsing a CSS property.
+  /// @brief Takes the longhands that a shorthand's value sets.
   struct PropertyParserResult
   {
     ParsedPropertyList &ParsedProperties;
 
-    void AddProperty(Property property) noexcept;
+    /// @brief What's being parsed, whose property is the shorthand.
+    const PropertyParserState &State;
 
     /// @brief Adds a declaration of @p longhand with @p property's value, or its implicit initial value if
     /// that's null.
-    void AddProperty(PropertyParserState &state, PropertyId longhand, PropertyId currentShorthand,
-                     Maybe<Property> property, IsImportant important,
-                     IsImplicit implicit = IsImplicit::No) noexcept;
-
-    /// @brief As above, with the shorthand being parsed.
-    void AddPropertyForCurrentShorthand(PropertyParserState &state, PropertyId longhand,
-                                        Maybe<Property> property,
-                                        IsImplicit implicit = IsImplicit::No) noexcept;
+    void Add(PropertyId longhand, Maybe<Property> property, IsImplicit implicit = IsImplicit::No) noexcept;
 
     /// @brief As above, with @p value of @p longhand's specified type.
     template <typename T>
     requires(!SameType<T, Property>)
-    void AddPropertyForCurrentShorthand(PropertyParserState &state, PropertyId longhand, Maybe<T> value,
-                                        IsImplicit implicit = IsImplicit::No) noexcept
+    void Add(PropertyId longhand, Maybe<T> value, IsImplicit implicit = IsImplicit::No) noexcept
     {
-      AddPropertyForCurrentShorthand(state, longhand, Property::Create(longhand, krys::move(value)),
-                                     implicit);
+      Add(longhand, Property::Create(longhand, krys::move(value)), implicit);
     }
 
     template <typename T>
     requires(!ConvertibleTo<T, Maybe<Property>>)
-    void AddPropertyForCurrentShorthand(PropertyParserState &state, PropertyId longhand, T value,
-                                        IsImplicit implicit = IsImplicit::No) noexcept
+    void Add(PropertyId longhand, T value, IsImplicit implicit = IsImplicit::No) noexcept
     {
-      AddPropertyForCurrentShorthand(state, longhand, Maybe<Property> {Property(longhand, krys::move(value))},
-                                     implicit);
+      Add(longhand, Maybe<Property> {Property(longhand, krys::move(value))}, implicit);
     }
 
-    /// @brief Adds a declaration of each of @p shorthand's longhands, which share a specified type, with @p
-    /// property's value, or their implicit initial values if that's null.
-    void AddPropertyForAllLonghandsOfShorthand(PropertyParserState &state, PropertyId shorthand,
-                                               const Maybe<Property> &property, IsImportant important,
-                                               IsImplicit implicit = IsImplicit::No) noexcept;
-
-    /// @brief Adds a declaration of each of @p shorthand's longhands with @p value, which any property
+    /// @brief Adds a declaration of each of the shorthand's longhands with @p value, which any property
     /// takes: a CSS-wide keyword or a pending substitution.
     template <typename T>
-    void AddPropertyForAllLonghandsOfShorthand(PropertyParserState &state, PropertyId shorthand,
-                                               const T &value, IsImportant important,
-                                               IsImplicit implicit = IsImplicit::No) noexcept
+    void AddToAllLonghands(const T &value) noexcept
     {
-      for (auto longhand : ShorthandForProperty(shorthand))
+      for (auto longhand : ShorthandForProperty(State.CurrentProperty))
       {
-        AddProperty(state, longhand, shorthand, Property(longhand, value), important, implicit);
+        Add(longhand, value);
       }
     }
 
-    template <typename T>
-    void AddPropertyForAllLonghandsOfCurrentShorthand(PropertyParserState &state, const T &value,
-                                                      IsImplicit implicit = IsImplicit::No) noexcept
-    {
-      AddPropertyForAllLonghandsOfShorthand(state, state.CurrentProperty, value, state.Important, implicit);
-    }
+    /// @brief Adds a declaration of each longhand of @p shorthand, such as `border-width` in `border`. They
+    /// share a specified type, and get @p property's value, or their implicit initial values if that's null.
+    void AddLonghandsOf(PropertyId shorthand, const Maybe<Property> &property) noexcept;
+
+  private:
+    void AddFromShorthand(PropertyId shorthand, PropertyId longhand, Maybe<Property> property,
+                          IsImplicit implicit) noexcept;
   };
 }

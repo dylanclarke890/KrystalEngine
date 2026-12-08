@@ -465,9 +465,9 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    result.AddPropertyForCurrentShorthand(state, PropertyId::PositionTryOrder, krys::move(order));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::PositionTryFallbacks, krys::move(fallbacks));
-    return tokens.IsAtEnd();
+    result.Add(PropertyId::PositionTryOrder, krys::move(order));
+    result.Add(PropertyId::PositionTryFallbacks, krys::move(fallbacks));
+    return true;
   }
 
   Maybe<css::specified::NameScope> ConsumeNameScope(TokenRange &tokens, PropertyParserState &state) noexcept

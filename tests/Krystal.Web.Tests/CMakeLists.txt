@@ -307,6 +307,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/PointerEvents/PointerEventsComputed.cpp
   tests/Css/Position/PositionComputed.cpp
   tests/Css/PropertiesValuesApi/CSSPropertyRule.cpp
+  tests/Css/PropertiesValuesApi/CustomPropertyParsing.cpp
   tests/Css/PropertiesValuesApi/CustomPropertyRegistry.cpp
   tests/Css/PropertiesValuesApi/CustomPropertySyntax.cpp
   tests/Css/Rhythm/RhythmComputed.cpp
@@ -404,8 +405,8 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Parsing/Position.cpp
   tests/Css/Values/Parsing/Primitives.cpp
   tests/Css/Values/Parsing/Properties/PropertyParser.cpp
-  tests/Css/Values/Parsing/Properties/PropertyParserCustom.cpp
   tests/Css/Values/Parsing/Properties/PropertyParserResult.cpp
+  tests/Css/Values/Parsing/Properties/ShorthandParsing.cpp
   tests/Css/Values/Parsing/Ratio.cpp
   tests/Css/Values/Parsing/String.cpp
   tests/Css/Values/Parsing/Url.cpp

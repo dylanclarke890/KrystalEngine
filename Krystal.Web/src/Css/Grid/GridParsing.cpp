@@ -606,14 +606,9 @@ namespace krys::web::css::parse_property
       }
     }
 
-    if (!tokens.IsAtEnd())
-    {
-      return false;
-    }
-
     auto longhands = shorthand.Properties();
-    result.AddPropertyForCurrentShorthand(state, longhands[0], krys::move(startValue));
-    result.AddPropertyForCurrentShorthand(state, longhands[1], krys::move(endValue));
+    result.Add(longhands[0], krys::move(startValue));
+    result.Add(longhands[1], krys::move(endValue));
 
     return true;
   }
@@ -628,12 +623,9 @@ namespace krys::web::css::parse_property
     // 1- 'none' case.
     if (rowsAreNone && tokens.IsAtEnd())
     {
-      result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateRows,
-                                            CreateGridTemplateValue(keywords::None {}));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateColumns,
-                                            CreateGridTemplateValue(keywords::None {}));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateAreas,
-                                            css::specified::GridTemplateAreas {keywords::None {}});
+      result.Add(PropertyId::GridTemplateRows, CreateGridTemplateValue(keywords::None {}));
+      result.Add(PropertyId::GridTemplateColumns, CreateGridTemplateValue(keywords::None {}));
+      result.Add(PropertyId::GridTemplateAreas, css::specified::GridTemplateAreas {keywords::None {}});
 
       return true;
     }
@@ -652,10 +644,9 @@ namespace krys::web::css::parse_property
         return false;
       }
 
-      result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateRows, krys::move(rowsValue));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateColumns, krys::move(columnsValue));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateAreas,
-                                            css::specified::GridTemplateAreas {keywords::None {}});
+      result.Add(PropertyId::GridTemplateRows, krys::move(rowsValue));
+      result.Add(PropertyId::GridTemplateColumns, krys::move(columnsValue));
+      result.Add(PropertyId::GridTemplateAreas, css::specified::GridTemplateAreas {keywords::None {}});
 
       return true;
     }
@@ -730,11 +721,9 @@ namespace krys::web::css::parse_property
       columnsValue = CreateGridTemplateValue(keywords::None {});
     }
 
-    result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateRows,
-                                          CreateGridTemplateValue(krys::move(templateRows)));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateColumns, krys::move(columnsValue));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateAreas,
-                                          css::specified::GridTemplateAreas {krys::move(gridAreaMap)});
+    result.Add(PropertyId::GridTemplateRows, CreateGridTemplateValue(krys::move(templateRows)));
+    result.Add(PropertyId::GridTemplateColumns, krys::move(columnsValue));
+    result.Add(PropertyId::GridTemplateAreas, css::specified::GridTemplateAreas {krys::move(gridAreaMap)});
 
     return true;
   }
@@ -767,10 +756,9 @@ namespace krys::web::css::parse_property
       // It can only be specified the explicit or the implicit grid properties in a single grid
       // declaration .
       // The sub-properties not specified are set to their initial value, as normal for shorthands.
-      result.AddPropertyForCurrentShorthand(state, PropertyId::GridAutoFlow,
-                                            CreateGridShorthandAutoFlow(ValueId::Row, false));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::GridAutoColumns, CreateGridAutoTracksAuto());
-      result.AddPropertyForCurrentShorthand(state, PropertyId::GridAutoRows, CreateGridAutoTracksAuto());
+      result.Add(PropertyId::GridAutoFlow, CreateGridShorthandAutoFlow(ValueId::Row, false));
+      result.Add(PropertyId::GridAutoColumns, CreateGridAutoTracksAuto());
+      result.Add(PropertyId::GridAutoRows, CreateGridAutoTracksAuto());
 
       return true;
     }
@@ -861,21 +849,14 @@ namespace krys::web::css::parse_property
       autoRowsValue = CreateGridAutoTracksAuto();
     }
 
-    if (!tokens.IsAtEnd())
-    {
-      return false;
-    }
-
     // It can only be specified the explicit or the implicit grid properties in a single grid declaration.
     // The sub-properties not specified are set to their initial value, as normal for shorthands.
-    result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateColumns,
-                                          krys::move(templateColumns));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateRows, krys::move(templateRows));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::GridTemplateAreas,
-                                          css::specified::GridTemplateAreas {keywords::None {}});
-    result.AddPropertyForCurrentShorthand(state, PropertyId::GridAutoFlow, krys::move(gridAutoFlow));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::GridAutoColumns, krys::move(autoColumnsValue));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::GridAutoRows, krys::move(autoRowsValue));
+    result.Add(PropertyId::GridTemplateColumns, krys::move(templateColumns));
+    result.Add(PropertyId::GridTemplateRows, krys::move(templateRows));
+    result.Add(PropertyId::GridTemplateAreas, css::specified::GridTemplateAreas {keywords::None {}});
+    result.Add(PropertyId::GridAutoFlow, krys::move(gridAutoFlow));
+    result.Add(PropertyId::GridAutoColumns, krys::move(autoColumnsValue));
+    result.Add(PropertyId::GridAutoRows, krys::move(autoRowsValue));
 
     return true;
   }
@@ -920,11 +901,6 @@ namespace krys::web::css::parse_property
       }
     }
 
-    if (!tokens.IsAtEnd())
-    {
-      return false;
-    }
-
     bool rowStartIsCustomIdent = IsGridLineOnlyName(*rowStartValue);
     if (!columnStartValue)
     {
@@ -962,10 +938,10 @@ namespace krys::web::css::parse_property
       }
     }
 
-    result.AddPropertyForCurrentShorthand(state, PropertyId::GridRowStart, krys::move(rowStartValue));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::GridColumnStart, krys::move(columnStartValue));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::GridRowEnd, krys::move(rowEndValue));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::GridColumnEnd, krys::move(columnEndValue));
+    result.Add(PropertyId::GridRowStart, krys::move(rowStartValue));
+    result.Add(PropertyId::GridColumnStart, krys::move(columnStartValue));
+    result.Add(PropertyId::GridRowEnd, krys::move(rowEndValue));
+    result.Add(PropertyId::GridColumnEnd, krys::move(columnEndValue));
 
     return true;
   }

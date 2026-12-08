@@ -27,7 +27,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Values/Generic/Range.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserOptions.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/AllowedSymbols.hpp"
 
 namespace krys::web::css
@@ -58,7 +58,7 @@ namespace krys::web::css::specified::calc
     css::AllowedSymbols AllowedSymbols;
 
     /// @brief Contains options about the specific property the calc() is intended to be used with.
-    css::PropertyParserOptions PropertyOptions;
+    css::NumberParsingOptions NumberOptions;
   };
 
   /// @brief Parses and simplifies the provided TokenRange into a Tree. Returns `null` on failure.

@@ -63,11 +63,11 @@ namespace krys::web::css::parse_property
     }
   }
 
-  bool ConsumePageBreakAfterShorthand(TokenRange &tokens, PropertyParserState &state,
-                                      const PropertyShorthand &, PropertyParserResult &result) noexcept
+  bool ConsumePageBreakAfterShorthand(TokenRange &tokens, PropertyParserState &, const PropertyShorthand &,
+                                      PropertyParserResult &result) noexcept
   {
     auto keyword = ConsumeIdentRaw(tokens);
-    if (!keyword || !tokens.IsAtEnd())
+    if (!keyword)
     {
       return false;
     }
@@ -78,17 +78,16 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    result.AddPropertyForCurrentShorthand(
-      state, PropertyId::BreakAfter, PropertyParsing::CreateKeywordProperty(PropertyId::BreakAfter, value));
+    result.Add(PropertyId::BreakAfter, PropertyParsing::CreateKeywordProperty(PropertyId::BreakAfter, value));
 
     return true;
   }
 
-  bool ConsumePageBreakBeforeShorthand(TokenRange &tokens, PropertyParserState &state,
-                                       const PropertyShorthand &, PropertyParserResult &result) noexcept
+  bool ConsumePageBreakBeforeShorthand(TokenRange &tokens, PropertyParserState &, const PropertyShorthand &,
+                                       PropertyParserResult &result) noexcept
   {
     auto keyword = ConsumeIdentRaw(tokens);
-    if (!keyword || !tokens.IsAtEnd())
+    if (!keyword)
     {
       return false;
     }
@@ -99,17 +98,17 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    result.AddPropertyForCurrentShorthand(
-      state, PropertyId::BreakBefore, PropertyParsing::CreateKeywordProperty(PropertyId::BreakBefore, value));
+    result.Add(PropertyId::BreakBefore,
+               PropertyParsing::CreateKeywordProperty(PropertyId::BreakBefore, value));
 
     return true;
   }
 
-  bool ConsumePageBreakInsideShorthand(TokenRange &tokens, PropertyParserState &state,
-                                       const PropertyShorthand &, PropertyParserResult &result) noexcept
+  bool ConsumePageBreakInsideShorthand(TokenRange &tokens, PropertyParserState &, const PropertyShorthand &,
+                                       PropertyParserResult &result) noexcept
   {
     auto keyword = ConsumeIdentRaw(tokens);
-    if (!keyword || !tokens.IsAtEnd())
+    if (!keyword)
     {
       return false;
     }
@@ -120,8 +119,8 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    result.AddPropertyForCurrentShorthand(
-      state, PropertyId::BreakInside, PropertyParsing::CreateKeywordProperty(PropertyId::BreakInside, value));
+    result.Add(PropertyId::BreakInside,
+               PropertyParsing::CreateKeywordProperty(PropertyId::BreakInside, value));
 
     return true;
   }

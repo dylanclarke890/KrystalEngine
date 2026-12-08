@@ -32,8 +32,8 @@
 #include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserOptions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
@@ -43,12 +43,15 @@ namespace krys::web::css::parse_property
   Maybe<css::specified::FlexBasis> ConsumeFlexBasis(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     using css::specified::FlexBasis;
-    auto size = MetaConsumer<keywords::Content, keywords::Auto, keywords::MinContent, keywords::MaxContent,
-                             keywords::FitContent, keywords::Stretch,
-                             css::specified::LengthPercentage<NonNegativeUnzoomed>>::
-      Consume(tokens, state, {},
-              {.AnchorSizePolicy = AllowAnchorSize(false), .UnitlessZeroLength = AllowUnitlessZero(true)},
-              [](auto value) -> FlexBasis { return FlexBasis {krys::move(value)}; });
+    auto size =
+      MetaConsumer<keywords::Content, keywords::Auto, keywords::MinContent, keywords::MaxContent,
+                   keywords::FitContent, keywords::Stretch,
+                   css::specified::LengthPercentage<NonNegativeUnzoomed>>::Consume(tokens, state, {}, {},
+                                                                                   [](auto value) -> FlexBasis
+                                                                                   {
+                                                                                     return FlexBasis {
+                                                                                       krys::move(value)};
+                                                                                   });
     return size;
   }
 
@@ -142,14 +145,9 @@ namespace krys::web::css::parse_property
       }
     }
 
-    if (!tokens.IsAtEnd())
-    {
-      return false;
-    }
-
-    result.AddPropertyForCurrentShorthand(state, PropertyId::FlexGrow, krys::move(flexGrow));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::FlexShrink, krys::move(flexShrink));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::FlexBasis, krys::move(flexBasis));
+    result.Add(PropertyId::FlexGrow, krys::move(flexGrow));
+    result.Add(PropertyId::FlexShrink, krys::move(flexShrink));
+    result.Add(PropertyId::FlexBasis, krys::move(flexBasis));
 
     return true;
   }

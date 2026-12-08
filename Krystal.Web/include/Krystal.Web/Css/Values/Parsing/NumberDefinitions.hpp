@@ -36,7 +36,7 @@
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Generic/Range.hpp"
 #include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserOptions.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/AllowedSymbols.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Value.hpp"
@@ -148,7 +148,7 @@ namespace krys::web::css
   {
     KRYS_NODISCARD static Maybe<typename T::Literal> Consume(TokenRange &tokens, PropertyParserState &state,
                                                              const AllowedSymbols &,
-                                                             PropertyParserOptions options) noexcept
+                                                             NumberParsingOptions options) noexcept
     {
       krys_debug_assert(tokens.Peek().Type() == TokenType::Dimension);
 
@@ -178,7 +178,7 @@ namespace krys::web::css
   {
     KRYS_NODISCARD static Maybe<typename T::Literal> Consume(TokenRange &tokens, PropertyParserState &,
                                                              const AllowedSymbols &,
-                                                             PropertyParserOptions) noexcept
+                                                             NumberParsingOptions) noexcept
     {
       krys_debug_assert(tokens.Peek().Type() == TokenType::Percentage);
 
@@ -193,7 +193,7 @@ namespace krys::web::css
   {
     KRYS_NODISCARD static Maybe<typename T::Literal> Consume(TokenRange &tokens, PropertyParserState &,
                                                              const AllowedSymbols &,
-                                                             PropertyParserOptions) noexcept
+                                                             NumberParsingOptions) noexcept
     {
       krys_debug_assert(tokens.Peek().Type() == TokenType::Number);
 
@@ -215,7 +215,7 @@ namespace krys::web::css
   {
     KRYS_NODISCARD static Maybe<typename T::Literal> Consume(TokenRange &tokens, PropertyParserState &state,
                                                              const AllowedSymbols &,
-                                                             PropertyParserOptions options) noexcept
+                                                             NumberParsingOptions options) noexcept
     {
       krys_debug_assert(tokens.Peek().Type() == TokenType::Number);
 
@@ -230,12 +230,11 @@ namespace krys::web::css
 
   private:
     KRYS_NODISCARD static bool IsAllowed(double value, const PropertyParserState &state,
-                                         const PropertyParserOptions &options) noexcept
+                                         const NumberParsingOptions &options) noexcept
     {
       constexpr bool IsLength = detail_number_definitions::IsLength<T>;
 
-      if (!value
-          && (IsLength ? options.UnitlessZeroLength : options.UnitlessZeroAngle) == AllowUnitlessZero::Yes)
+      if (!value && (IsLength ? options.AllowUnitlessZeroLength : options.AllowUnitlessZeroAngle))
       {
         return true;
       }
@@ -255,7 +254,7 @@ namespace krys::web::css
   {
     KRYS_NODISCARD static Maybe<typename T::Calc> Consume(TokenRange &tokens, PropertyParserState &state,
                                                           AllowedSymbols symbolsAllowed,
-                                                          PropertyParserOptions options) noexcept
+                                                          NumberParsingOptions options) noexcept
     {
       krys_debug_assert(tokens.Peek().Type() == TokenType::Function);
 

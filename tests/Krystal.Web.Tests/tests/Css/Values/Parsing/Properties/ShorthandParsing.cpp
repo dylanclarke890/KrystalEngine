@@ -1,7 +1,8 @@
-﻿#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserCustom.hpp"
+﻿#include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandParsing.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserResult.hpp"
 #include <string>
 
 namespace krys::web::css::tests
@@ -16,11 +17,11 @@ namespace krys::web::css::tests
     {
       PropertyParserState state {.Context = context, .CurrentProperty = shorthand};
       ParsedPropertyList properties;
-      PropertyParserResult result {.ParsedProperties = properties};
+      PropertyParserResult result {.ParsedProperties = properties, .State = state};
 
       Tokens tokens {css};
       auto range = tokens.Tokenizer.Tokens();
-      if (!PropertyParsing::ParseStylePropertyShorthand(range, shorthand, state, result))
+      if (!PropertyParsing::ParseStylePropertyShorthand(range, shorthand, state, result) || !range.IsAtEnd())
       {
         return "<null>";
       }
@@ -101,7 +102,7 @@ namespace krys::web::css::tests
     CHECK(ConsumeLonghandToText(u8"miter bevel", PropertyId::StrokeLinejoin) == "<partial>");
   }
 
-  TEST_CASE("PropertyParserCustom", "[CSS][Properties][PropertyParserCustom]")
+  TEST_CASE("PropertyParsing shorthands", "[CSS][Properties][PropertyParsing]")
   {
     SECTION("border-radius")
     {

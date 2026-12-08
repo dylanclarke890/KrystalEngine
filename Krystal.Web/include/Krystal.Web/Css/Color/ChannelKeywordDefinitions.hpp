@@ -36,7 +36,7 @@ namespace krys::web::css
     KRYS_NODISCARD static Maybe<specified::ChannelKeyword> Consume(TokenRange &tokens,
                                                                    PropertyParserState &state,
                                                                    const AllowedSymbols &symbolsAllowed,
-                                                                   PropertyParserOptions options) noexcept;
+                                                                   NumberParsingOptions options) noexcept;
   };
 
   template <>

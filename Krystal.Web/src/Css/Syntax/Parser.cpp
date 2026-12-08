@@ -52,6 +52,7 @@
 #include "Krystal.Web/Css/Internals/Rules/PositionTryRule.hpp"
 #include "Krystal.Web/Css/MediaQueries/MediaQueryParser.hpp"
 #include "Krystal.Web/Css/Properties/Descriptors.hpp"
+#include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyParsing.hpp"
 #include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertySyntax.hpp"
 #include "Krystal.Web/Css/Selectors/MutableSelector.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorParser.hpp"
@@ -1183,7 +1184,7 @@ namespace krys::web::css
           // "If a default value and a parameter type are both provided, then the default value must parse
           // successfully according to that parameter type's syntax. Otherwise, the @function rule is
           // invalid."
-          if (!PropertyParser::IsValidCustomPropertyValueForSyntax(parameter.Type, defaultRange, _context))
+          if (!IsValidCustomPropertyValue(parameter.Type, defaultRange, _context))
           {
             return null;
           }
@@ -1469,8 +1470,7 @@ namespace krys::web::css
       {
         return false;
       }
-      auto dependencies =
-        PropertyParser::CollectParsedCustomPropertyValueDependencies(*syntax, tokens, _context);
+      auto dependencies = CollectCustomPropertyValueDependencies(*syntax, tokens, _context);
       if (!dependencies.IsComputationallyIndependent())
       {
         return false;

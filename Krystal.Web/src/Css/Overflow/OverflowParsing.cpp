@@ -65,15 +65,10 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    if (!tokens.IsAtEnd())
-    {
-      return false;
-    }
-
-    result.AddPropertyForCurrentShorthand(
-      state, PropertyId::OverflowX, PropertyParsing::CreateKeywordProperty(PropertyId::OverflowX, xValueId));
-    result.AddPropertyForCurrentShorthand(
-      state, PropertyId::OverflowY, PropertyParsing::CreateKeywordProperty(PropertyId::OverflowY, yValueId));
+    result.Add(PropertyId::OverflowX,
+               PropertyParsing::CreateKeywordProperty(PropertyId::OverflowX, xValueId));
+    result.Add(PropertyId::OverflowY,
+               PropertyParsing::CreateKeywordProperty(PropertyId::OverflowY, yValueId));
 
     return true;
   }
@@ -84,17 +79,14 @@ namespace krys::web::css::parse_property
     if (tokens.Peek().ValueId() == ValueId::None)
     {
       // Sets max-lines to none, continue to auto, and block-ellipsis to none.
-      result.AddPropertyForCurrentShorthand(state, PropertyId::MaxLines,
-                                            css::specified::MaximumLines {keywords::None {}});
-      result.AddPropertyForCurrentShorthand(
-        state, PropertyId::Continue,
-        PropertyParsing::CreateKeywordProperty(PropertyId::Continue, ValueId::Auto));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::BlockEllipsis,
-                                            css::specified::BlockEllipsis {keywords::None {}});
+      result.Add(PropertyId::MaxLines, css::specified::MaximumLines {keywords::None {}});
+      result.Add(PropertyId::Continue,
+                 PropertyParsing::CreateKeywordProperty(PropertyId::Continue, ValueId::Auto));
+      result.Add(PropertyId::BlockEllipsis, css::specified::BlockEllipsis {keywords::None {}});
 
       DiscardIdent(tokens);
 
-      return tokens.IsAtEnd();
+      return true;
     }
 
     Maybe<css::specified::MaximumLines> maxLines;
@@ -126,12 +118,11 @@ namespace krys::web::css::parse_property
       maxLines = css::specified::MaximumLines {keywords::None {}};
     }
 
-    result.AddPropertyForCurrentShorthand(state, PropertyId::MaxLines, krys::move(maxLines));
-    result.AddPropertyForCurrentShorthand(
-      state, PropertyId::Continue,
-      PropertyParsing::CreateKeywordProperty(PropertyId::Continue, ValueId::Discard));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::BlockEllipsis, krys::move(blockEllipsis));
-    return tokens.IsAtEnd();
+    result.Add(PropertyId::MaxLines, krys::move(maxLines));
+    result.Add(PropertyId::Continue,
+               PropertyParsing::CreateKeywordProperty(PropertyId::Continue, ValueId::Discard));
+    result.Add(PropertyId::BlockEllipsis, krys::move(blockEllipsis));
+    return true;
   }
 
   Maybe<css::specified::ScrollbarGutter> ConsumeScrollbarGutter(TokenRange &tokens,

@@ -76,7 +76,7 @@ namespace krys::web::css::parse_property
       else
       {
         return MetaConsumer<T>::Consume(args, state, AllowedSymbols {},
-                                        PropertyParserOptions {.UnitlessZeroAngle = AllowUnitlessZero::Yes});
+                                        NumberParsingOptions {.AllowUnitlessZeroAngle = true});
       }
     }
 
@@ -517,19 +517,12 @@ namespace krys::web::css::parse_property
   {
     if (auto position = ConsumeOneOrTwoComponentPositionUnresolved(tokens, state))
     {
-      tokens.DiscardWhitespace();
-
-      bool atEnd = tokens.IsAtEnd();
       auto resultZ = ConsumeSpecified<css::specified::Length<>>(tokens, state);
-      if ((!resultZ && !atEnd) || !tokens.IsAtEnd())
-      {
-        return false;
-      }
 
       auto [positionX, positionY] = Split(krys::move(*position));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::TransformOriginX, krys::move(positionX));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::TransformOriginY, krys::move(positionY));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::TransformOriginZ, resultZ);
+      result.Add(PropertyId::TransformOriginX, krys::move(positionX));
+      result.Add(PropertyId::TransformOriginY, krys::move(positionY));
+      result.Add(PropertyId::TransformOriginZ, resultZ);
 
       return true;
     }
@@ -543,8 +536,8 @@ namespace krys::web::css::parse_property
     if (auto position = ConsumePositionUnresolved(tokens, state))
     {
       auto [positionX, positionY] = Split(krys::move(*position));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::PerspectiveOriginX, krys::move(positionX));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::PerspectiveOriginY, krys::move(positionY));
+      result.Add(PropertyId::PerspectiveOriginX, krys::move(positionX));
+      result.Add(PropertyId::PerspectiveOriginY, krys::move(positionY));
       return true;
     }
 

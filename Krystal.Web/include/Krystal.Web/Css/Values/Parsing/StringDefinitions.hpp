@@ -4,7 +4,7 @@
 #include "Krystal.Web/Css/Syntax/Token.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserOptions.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/String.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/AllowedSymbols.hpp"
 
@@ -16,7 +16,7 @@ namespace krys::web::css
 
     KRYS_NODISCARD static Maybe<CSSOMStringAtom> Consume(TokenRange &tokens, PropertyParserState &,
                                                          const AllowedSymbols &,
-                                                         PropertyParserOptions) noexcept
+                                                         NumberParsingOptions) noexcept
     {
       return CSSOMStringAtom {parse_property::ConsumeStringRaw(tokens)};
     }

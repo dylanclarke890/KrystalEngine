@@ -34,7 +34,7 @@
 #include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserOptions.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -42,8 +42,7 @@ namespace krys::web::css::parse_property
   {
     using css::specified::MarginEdge;
     auto edge = MetaConsumer<keywords::Auto, css::specified::LengthPercentage<AllUnzoomed>>::Consume(
-      tokens, state, {},
-      {.AnchorSizePolicy = AllowAnchorSize(true), .UnitlessZeroLength = AllowUnitlessZero(true)},
+      tokens, state, {}, {.AllowAnchorSize = true},
       [](auto value) -> MarginEdge { return MarginEdge {krys::move(value)}; });
     return edge;
   }

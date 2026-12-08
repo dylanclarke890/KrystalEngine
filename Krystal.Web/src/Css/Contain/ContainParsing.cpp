@@ -76,8 +76,8 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    result.AddPropertyForCurrentShorthand(state, PropertyId::ContainerName, krys::move(name));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::ContainerType, krys::move(type));
+    result.Add(PropertyId::ContainerName, krys::move(name));
+    result.Add(PropertyId::ContainerType, krys::move(type));
 
     return true;
   }

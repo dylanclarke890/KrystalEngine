@@ -56,7 +56,7 @@ namespace krys::web::css::parse_property
       Maybe<Dash> dash = MetaConsumer<css::specified::LengthPercentage<NonNegative>>::Consume(
         tokens, state, {},
         {
-          .UnitlessZeroLength = AllowUnitlessZero::No,
+          .AllowUnitlessZeroLength = false,
           .OverrideParserMode = ParserMode::HTMLStandard,
         },
         [](auto value) { return Dash {krys::move(value)}; });

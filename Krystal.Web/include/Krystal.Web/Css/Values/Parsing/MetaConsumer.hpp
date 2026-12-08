@@ -31,7 +31,7 @@
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Generic/Range.hpp"
 #include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserOptions.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/AllowedSymbols.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
@@ -136,7 +136,7 @@ namespace krys::web::css
     template <TokenType, typename ResultType>
     KRYS_NODISCARD static std::nullopt_t Consume(TokenRange &tokens, PropertyParserState &state,
                                                  const AllowedSymbols &allowedSymbols,
-                                                 PropertyParserOptions options) noexcept
+                                                 NumberParsingOptions options) noexcept
     {
       (void)tokens;
       (void)state;
@@ -148,7 +148,7 @@ namespace krys::web::css
     template <TokenType, typename ResultType, typename F>
     KRYS_NODISCARD static std::nullopt_t Consume(TokenRange &tokens, PropertyParserState &state,
                                                  const AllowedSymbols &allowedSymbols,
-                                                 PropertyParserOptions options, F func) noexcept
+                                                 NumberParsingOptions options, F func) noexcept
     {
       (void)tokens;
       (void)state;
@@ -168,7 +168,7 @@ namespace krys::web::css
     template <TokenType TokenType, typename ResultType>
     KRYS_NODISCARD static Maybe<ResultType> Consume(TokenRange &tokens, PropertyParserState &state,
                                                     const AllowedSymbols &symbolsAllowed,
-                                                    PropertyParserOptions options) noexcept
+                                                    NumberParsingOptions options) noexcept
     {
       using Consumer = MetaConsumerDispatcher<TokenType, ConsumerDefinition<T>>;
       if constexpr (Consumer::Supported)
@@ -185,7 +185,7 @@ namespace krys::web::css
     template <TokenType TokenType, typename ResultType, typename F>
     KRYS_NODISCARD static Maybe<ResultType> Consume(TokenRange &tokens, PropertyParserState &state,
                                                     const AllowedSymbols &symbolsAllowed,
-                                                    PropertyParserOptions options, F func) noexcept
+                                                    NumberParsingOptions options, F func) noexcept
     {
       using Consumer = MetaConsumerDispatcher<TokenType, ConsumerDefinition<T>>;
       if constexpr (Consumer::Supported)
@@ -241,7 +241,7 @@ namespace krys::web::css
     // NOLINTBEGIN(performance-unnecessary-value-param)
     template <typename... F>
     KRYS_NODISCARD static decltype(auto) Consume(TokenRange &tokens, PropertyParserState &state,
-                                                 AllowedSymbols symbolsAllowed, PropertyParserOptions options,
+                                                 AllowedSymbols symbolsAllowed, NumberParsingOptions options,
                                                  F &&...f) noexcept
     {
       auto visitor = CreateVisitor(std::forward<F>(f)...);
@@ -286,7 +286,7 @@ namespace krys::web::css
       }
     }
 
-    // Overloaded with the `PropertyParserOptions` parameter removed so it can be defaulted when using the
+    // Overloaded with the `NumberParsingOptions` parameter removed so it can be defaulted when using the
     // continuation functor parameters.
     template <typename... F>
     KRYS_NODISCARD static decltype(auto) Consume(TokenRange &tokens, PropertyParserState &state,
@@ -299,12 +299,12 @@ namespace krys::web::css
     // continuation functor parameters.
     template <typename... F>
     KRYS_NODISCARD static decltype(auto) Consume(TokenRange &tokens, PropertyParserState &state,
-                                                 PropertyParserOptions options, F &&...f) noexcept
+                                                 NumberParsingOptions options, F &&...f) noexcept
     {
       return Consume(tokens, state, {}, options, std::forward<F>(f)...);
     }
 
-    // Overloaded with the `PropertyParserOptions` and `AllowedSymbols` parameters removed so they
+    // Overloaded with the `NumberParsingOptions` and `AllowedSymbols` parameters removed so they
     // can be defaulted when using the continuation functor parameters.
     template <typename... F>
     KRYS_NODISCARD static decltype(auto) Consume(TokenRange &tokens, PropertyParserState &state,
@@ -317,7 +317,7 @@ namespace krys::web::css
     // single value / or Variant is acceptable.
     KRYS_NODISCARD static decltype(auto) Consume(TokenRange &tokens, PropertyParserState &state,
                                                  AllowedSymbols symbolsAllowed = {},
-                                                 PropertyParserOptions options = {}) noexcept
+                                                 NumberParsingOptions options = {}) noexcept
     {
       using ResultType = typename MetaConsumeResult<T, Ts...>::type;
 

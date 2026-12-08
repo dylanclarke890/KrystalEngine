@@ -30,39 +30,20 @@
 
 namespace krys::web::css
 {
-  enum class AllowAnchor : bool
+  /// @brief What's allowed where a number or a `calc()` is parsed.
+  struct NumberParsingOptions
   {
-    No,
-    Yes,
-  };
+    bool AllowAnchor {false};
 
-  enum class AllowAnchorSize : bool
-  {
-    No,
-    Yes,
-  };
+    bool AllowAnchorSize {false};
 
-  enum class AllowUnitlessZero : bool
-  {
-    No,
-    Yes,
-  };
-
-  struct PropertyParserOptions
-  {
-    AllowAnchor AnchorPolicy {AllowAnchor::No};
-
-    AllowAnchorSize AnchorSizePolicy {AllowAnchorSize::No};
-
-    /// @brief Generally, unitless zero is forbidden for <angle> values, but in a few legacy cases, it is
-    /// it can be allowed.
+    /// @brief Whether 0 is an <angle>. That's only so in a few legacy cases.
     /// @see https://drafts.csswg.org/css-values-4/#angles
-    AllowUnitlessZero UnitlessZeroAngle {AllowUnitlessZero::No};
+    bool AllowUnitlessZeroAngle {false};
 
-    /// @brief Generally, unitless zero is allowed for <length> values, but in a few cases, when it is
-    /// ambiguous with a <number> production, it can be forbidden.
+    /// @brief Whether 0 is a <length>. It isn't where that would be ambiguous with a <number>.
     /// @see https://drafts.csswg.org/css-values-4/#lengths
-    AllowUnitlessZero UnitlessZeroLength {AllowUnitlessZero::Yes};
+    bool AllowUnitlessZeroLength {true};
 
     Maybe<ParserMode> OverrideParserMode {null};
   };

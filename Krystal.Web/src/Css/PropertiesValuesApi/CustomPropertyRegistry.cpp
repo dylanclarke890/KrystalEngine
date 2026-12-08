@@ -29,7 +29,7 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Internals/Scope.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParser.hpp"
+#include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyParsing.hpp"
 #include "Krystal.Web/Css/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -226,8 +226,8 @@ namespace krys::web::style
                 ParseInitialValueError>
   {
     // FIXME: This parses twice.
-    auto dependencies = css::PropertyParser::CollectParsedCustomPropertyValueDependencies(
-      syntax, tokenRange, document.CssParserContext());
+    auto dependencies =
+      css::CollectCustomPropertyValueDependencies(syntax, tokenRange, document.CssParserContext());
     if (!dependencies.IsComputationallyIndependent())
     {
       return Unexpected<ParseInitialValueError> {ParseInitialValueError::NotComputationallyIndependent};
@@ -239,8 +239,8 @@ namespace krys::web::style
     auto dummyState =
       CreateUnique<BuilderState>(placeholderStyle, BuilderContext {.Document = ShareRef(document)});
 
-    auto initialValue = css::PropertyParser::ParseTypedCustomPropertyInitialValue(
-      propertyName, syntax, tokenRange, *dummyState, document.CssParserContext());
+    auto initialValue = css::ParseCustomPropertyInitialValue(propertyName, syntax, tokenRange, *dummyState,
+                                                             document.CssParserContext());
     if (!initialValue)
     {
       return Unexpected<ParseInitialValueError> {ParseInitialValueError::DidNotParse};

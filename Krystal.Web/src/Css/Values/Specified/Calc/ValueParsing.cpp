@@ -39,13 +39,13 @@ namespace krys::web::css::specified::calc
 {
   RefPtr<Value> Value::Parse(TokenRange &tokens, PropertyParserState &state, css::NumericKind kind,
                              css::Range range, AllowedSymbols symbolsAllowed,
-                             PropertyParserOptions propertyOptions) noexcept
+                             NumberParsingOptions numberOptions) noexcept
   {
     auto parserOptions = ParserOptions {
       .Kind = kind,
       .Range = range,
       .AllowedSymbols = krys::move(symbolsAllowed),
-      .PropertyOptions = propertyOptions,
+      .NumberOptions = numberOptions,
     };
     auto simplificationOptions = SimplificationOptions {
       .Kind = kind,

@@ -1000,7 +1000,7 @@ namespace krys::web::css::specified::calc
   {
     // <anchor()> = anchor( <anchor-element>? && <anchor-side>, <length-percentage>? )
 
-    if (state.ParserOptions.PropertyOptions.AnchorPolicy == AllowAnchor::No)
+    if (!state.ParserOptions.NumberOptions.AllowAnchor)
     {
       return null;
     }
@@ -1024,7 +1024,7 @@ namespace krys::web::css::specified::calc
         .Kind = NumericKind::Percentage,
         .Range = All,
         .AllowedSymbols = {},
-        .PropertyOptions = {},
+        .NumberOptions = {},
       };
       auto percentageState = ParserState {
         .PropertyParserState = state.PropertyParserState,
@@ -1116,7 +1116,7 @@ namespace krys::web::css::specified::calc
     // <anchor-element> = <dashed-ident>
     // <anchor-size> = width | height | block | inline | self-block | self-inline
 
-    if (state.ParserOptions.PropertyOptions.AnchorSizePolicy == AllowAnchorSize::No)
+    if (!state.ParserOptions.NumberOptions.AllowAnchorSize)
     {
       return null;
     }

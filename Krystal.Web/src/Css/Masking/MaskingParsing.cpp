@@ -190,7 +190,7 @@ namespace krys::web::css::parse_property
 
     for (auto longhand : MaskBorderShorthand())
     {
-      result.AddPropertyForCurrentShorthand(state, longhand, null);
+      result.Add(longhand, null);
     }
 
     return true;
@@ -214,14 +214,9 @@ namespace krys::web::css::parse_property
       y.Value.push_back(krys::move(positionY));
     } while (ConsumeComma(tokens));
 
-    if (!tokens.IsAtEnd())
-    {
-      return false;
-    }
-
     auto longhands = shorthand.Properties();
-    result.AddPropertyForCurrentShorthand(state, longhands[0], krys::move(x));
-    result.AddPropertyForCurrentShorthand(state, longhands[1], krys::move(y));
+    result.Add(longhands[0], krys::move(x));
+    result.Add(longhands[1], krys::move(y));
 
     return true;
   }
@@ -235,7 +230,7 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    AddBorderImageLonghands(state, result, *components,
+    AddBorderImageLonghands(result, *components,
                             {PropertyId::MaskBorderSource, PropertyId::MaskBorderSlice,
                              PropertyId::MaskBorderWidth, PropertyId::MaskBorderOutset,
                              PropertyId::MaskBorderRepeat});

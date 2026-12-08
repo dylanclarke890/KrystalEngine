@@ -238,13 +238,13 @@ namespace krys::web::css::parse_property
     }
 
     auto prop2 = PropertyParsing::ParseStylePropertyLonghand(tokens, longhands[1], state);
-    if (!prop2 || !tokens.IsAtEnd())
+    if (!prop2)
     {
       return false;
     }
 
-    result.AddPropertyForCurrentShorthand(state, longhands[0], krys::move(prop1));
-    result.AddPropertyForCurrentShorthand(state, longhands[1], krys::move(prop2));
+    result.Add(longhands[0], krys::move(prop1));
+    result.Add(longhands[1], krys::move(prop2));
 
     return true;
   }
