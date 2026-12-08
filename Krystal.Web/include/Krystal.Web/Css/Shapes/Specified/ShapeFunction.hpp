@@ -29,6 +29,7 @@
 #include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/FillRule.hpp"
 #include "Krystal.Web/Css/Values/Generic/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
 #include "Krystal.Web/Css/Values/Generic/XAndY.hpp"

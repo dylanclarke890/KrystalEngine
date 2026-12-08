@@ -2,9 +2,10 @@
 
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Web/Css/Values/Generic/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include <utility>
 
@@ -287,17 +288,6 @@ namespace krys::web::css::traits
   struct Serialise<specified::LegacyAlignment> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
-}
-
-namespace krys::web::css
-{
-  // Instantiated in Alignment.cpp, with the serialisation and visitation of the types they hold.
-  extern template struct SpecifiedType<specified::AlignContent>;
-  extern template struct SpecifiedType<specified::JustifyContent>;
-  extern template struct SpecifiedType<specified::AlignSelf>;
-  extern template struct SpecifiedType<specified::JustifySelf>;
-  extern template struct SpecifiedType<specified::AlignItems>;
-  extern template struct SpecifiedType<specified::JustifyItems>;
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::BaselinePosition, 2)

@@ -2,7 +2,7 @@
 
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
 
@@ -19,12 +19,6 @@ namespace krys::web::css::specified
   };
 
   KRYS_DEFINE_TYPE_WRAPPER_GET(SVGMarkerResource, Value);
-}
-
-namespace krys::web::css
-{
-  // Instantiated in SVGMarkerResource.cpp.
-  extern template struct SpecifiedType<specified::SVGMarkerResource>;
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::SVGMarkerResource);

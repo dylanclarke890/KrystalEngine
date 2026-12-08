@@ -5,8 +5,8 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Generic/Range.hpp"
 #include "Krystal.Web/Css/Values/Generic/Separated.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Specified/ListItem.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
 
@@ -28,9 +28,4 @@ namespace krys::web::css
 
   template <>
   constexpr inline bool IsListItem<specified::SingleAnimationIterationCount> = true;
-
-  // Instantiated in SingleAnimationTiming.cpp.
-  extern template struct SpecifiedType<CommaSeparated<SmallList<specified::SingleAnimationDuration, 0>>>;
-  extern template struct SpecifiedType<
-    CommaSeparated<SmallList<specified::SingleAnimationIterationCount, 0>>>;
 }

@@ -2,7 +2,8 @@
 
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Generic/Separated.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include <tuple>
 
@@ -19,10 +20,4 @@ namespace krys::web::css::specified
   using TextEmphasisStyle =
     Variant<keywords::None, TextEmphasisFill, TextEmphasisMark,
             SpaceSeparated<std::tuple<TextEmphasisFill, TextEmphasisMark>>, CSSOMStringAtom>;
-}
-
-namespace krys::web::css
-{
-  // Instantiated in TextEmphasisStyle.cpp.
-  extern template struct SpecifiedType<specified::TextEmphasisStyle>;
 }

@@ -3,9 +3,10 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Web/Css/Values/Generic/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
@@ -78,12 +79,6 @@ namespace krys::web::css::traits
     {
     }
   };
-}
-
-namespace krys::web::css
-{
-  // Instantiated in PositionArea.cpp, with the serialisation and visitation of the types it holds.
-  extern template struct SpecifiedType<specified::PositionArea>;
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::PositionAreaKeywords, 2)

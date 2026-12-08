@@ -58,8 +58,3 @@ namespace krys::web::css::specified
 
   bool DynamicRangeLimit::operator==(const DynamicRangeLimit &) const noexcept = default;
 }
-
-namespace krys::web::css
-{
-  template struct SpecifiedType<specified::DynamicRangeLimit>;
-}

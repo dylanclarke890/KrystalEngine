@@ -1,7 +1,12 @@
 ﻿#pragma once
 
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Generic/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Generic/RangeLike.hpp"
+#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include <string>
 
 namespace krys::web::css::tests

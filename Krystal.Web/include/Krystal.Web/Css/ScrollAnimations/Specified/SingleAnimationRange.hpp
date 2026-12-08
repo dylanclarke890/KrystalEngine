@@ -3,11 +3,13 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Web/Css/Values/Generic/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Specified/ListItem.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 
 namespace krys::web::css::specified
@@ -69,9 +71,6 @@ namespace krys::web::css
 {
   template <>
   constexpr inline bool IsListItem<specified::SingleAnimationRange> = true;
-
-  // Instantiated in SingleAnimationRange.cpp, with the serialisation and visitation of the types it holds.
-  extern template struct SpecifiedType<CommaSeparated<SmallList<specified::SingleAnimationRange, 0>>>;
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::NamedAnimationRange, 2)

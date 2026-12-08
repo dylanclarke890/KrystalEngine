@@ -3,7 +3,6 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Generic/Range.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
@@ -14,10 +13,4 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-grid-3/#item-tolerance
   using ItemTolerance =
     NumericVariant<LengthPercentage<NonNegativeUnzoomed>, keywords::Normal, keywords::Infinite>;
-}
-
-namespace krys::web::css
-{
-  // Instantiated in ItemTolerance.cpp.
-  extern template struct SpecifiedType<specified::ItemTolerance>;
 }

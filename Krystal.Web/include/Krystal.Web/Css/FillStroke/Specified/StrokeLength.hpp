@@ -5,7 +5,7 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Generic/Range.hpp"
 #include "Krystal.Web/Css/Values/Generic/Separated.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
@@ -27,12 +27,4 @@ namespace krys::web::css::specified
   // <'stroke-dasharray'> = none | [ [ <length-percentage [0,∞]> | <number [0,∞]> ]+ ]#
   // https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-dasharray
   using StrokeDasharray = Variant<keywords::None, CommaSeparated<SmallList<StrokeLength<NonNegative>, 0>>>;
-}
-
-namespace krys::web::css
-{
-  // Instantiated in StrokeLength.cpp.
-  extern template struct SpecifiedType<specified::StrokeWidth>;
-  extern template struct SpecifiedType<specified::StrokeDashoffset>;
-  extern template struct SpecifiedType<specified::StrokeDasharray>;
 }

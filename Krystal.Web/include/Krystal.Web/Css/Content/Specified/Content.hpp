@@ -6,10 +6,12 @@
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Generic/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Generic/String.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Attr.hpp"
 #include <tuple>
@@ -77,12 +79,6 @@ namespace krys::web::css::traits
   struct Serialise<specified::ContentList> : SerialiseSeparated<ValueSeparator::Slash>
   {
   };
-}
-
-namespace krys::web::css
-{
-  // Instantiated in Content.cpp.
-  extern template struct SpecifiedType<specified::Content>;
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ContentList, 2)

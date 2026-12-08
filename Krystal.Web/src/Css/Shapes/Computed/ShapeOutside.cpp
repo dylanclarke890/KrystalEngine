@@ -29,7 +29,6 @@
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/ShapeOutside.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::css::computed

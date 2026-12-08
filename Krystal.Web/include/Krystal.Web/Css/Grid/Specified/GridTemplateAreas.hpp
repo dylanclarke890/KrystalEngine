@@ -26,8 +26,8 @@
 
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridNamedAreaMap.hpp"
+#include "Krystal.Web/Css/Values/Generic/String.hpp"
 #include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 
 namespace krys::web::css::specified
@@ -73,12 +73,6 @@ namespace krys::web::css::specified
 
     KRYS_NODISCARD bool operator==(const GridTemplateAreas &) const noexcept = default;
   };
-}
-
-namespace krys::web::css
-{
-  // Instantiated in GridTemplateAreas.cpp.
-  extern template struct SpecifiedType<specified::GridTemplateAreas>;
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::GridTemplateAreas)

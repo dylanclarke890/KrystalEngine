@@ -253,6 +253,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/CSSOM/Markup.cpp
   tests/Css/CSSOM/MediaList.cpp
   tests/Css/CSSOM/Property.cpp
+  tests/Css/CSSOM/PropertyValueStorage.cpp
   tests/Css/CSSOM/RuleCSSDescriptors.cpp
   tests/Css/CSSOM/ShorthandSerialiser.cpp
   tests/Css/CSSOM/StyleProperties.cpp
@@ -384,7 +385,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Generic/XAndY.cpp
   tests/Css/Values/Internals/Indirect.cpp
   tests/Css/Values/Internals/SideValues.cpp
-  tests/Css/Values/Internals/SpecifiedType.cpp
   tests/Css/Values/Interpolation/Interpolation.cpp
   tests/Css/Values/Keywords/KeywordEnum.cpp
   tests/Css/Values/Parsing/Attr.cpp
@@ -418,6 +418,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Traits/Blend.cpp
   tests/Css/Values/Traits/CollectDependencies.cpp
   tests/Css/Values/Traits/Conversions.cpp
+  tests/Css/Values/Traits/MayDependOnBaseUrlIn.cpp
   tests/Css/Values/Traits/Parse.cpp
   tests/Css/Values/Traits/Serialise.cpp
   tests/Css/Values/TypedProperties.cpp

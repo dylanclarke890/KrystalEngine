@@ -27,6 +27,7 @@
 
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimit.hpp"
+#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include <tuple>

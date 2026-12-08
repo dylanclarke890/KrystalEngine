@@ -6,8 +6,8 @@
 #include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Specified/ListItem.hpp"
 
 namespace krys::web::css::specified
 {
@@ -61,9 +61,6 @@ namespace krys::web::css
 {
   template <>
   constexpr inline bool IsListItem<specified::RepeatStyle> = true;
-
-  // Instantiated in RepeatStyle.cpp.
-  extern template struct SpecifiedType<CommaSeparated<SmallList<specified::RepeatStyle, 0>>>;
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::RepeatStyle)

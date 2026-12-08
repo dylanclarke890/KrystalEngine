@@ -5,9 +5,10 @@
 #include "Krystal.Web/Css/Masking/Specified/GeometryBox.hpp"
 #include "Krystal.Web/Css/Motion/Specified/RayFunction.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/BasicShape.hpp"
+#include "Krystal.Web/Css/Values/Generic/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
 
@@ -60,12 +61,6 @@ namespace krys::web::css::traits
   struct Serialise<specified::OffsetPath::PathAndBox> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
-}
-
-namespace krys::web::css
-{
-  // Instantiated in OffsetPath.cpp, with the serialisation and visitation of the types it holds.
-  extern template struct SpecifiedType<specified::OffsetPath>;
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::OffsetPath::PathAndBox, 2)

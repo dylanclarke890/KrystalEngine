@@ -1,7 +1,6 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
@@ -15,10 +14,4 @@ namespace krys::web::css::specified
                                   keywords::Large, keywords::XLarge, keywords::XxLarge, keywords::XxxLarge,
                                   keywords::Larger, keywords::Smaller, keywords::Math,
                                   keywords::InternalRubyText, LengthPercentage<NonNegative>>;
-}
-
-namespace krys::web::css
-{
-  // Instantiated in FontSize.cpp.
-  extern template struct SpecifiedType<specified::FontSize>;
 }

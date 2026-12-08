@@ -1,7 +1,8 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Values/Generic/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Generic/String.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParser.hpp"
 
 namespace krys::web::css::tests
@@ -14,7 +15,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE("Properties parse into their specified types", "[CSS][Parser][SpecifiedType]")
+  TEST_CASE("Properties parse into their specified types", "[CSS][Parser][CSSOM]")
   {
     struct Case
     {
@@ -188,7 +189,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE("Properties reject what their grammars don't take", "[CSS][Parser][SpecifiedType]")
+  TEST_CASE("Properties reject what their grammars don't take", "[CSS][Parser][CSSOM]")
   {
     struct Case
     {
@@ -275,7 +276,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE("A specified value's keyword", "[CSS][Values][SpecifiedType]")
+  TEST_CASE("A specified value's keyword", "[CSS][Values][CSSOM]")
   {
     CHECK(ParseTypedProperty(PropertyId::TextEmphasisStyle, u8"dot")->ValueId() == ValueId::Dot);
     CHECK(ParseTypedProperty(PropertyId::Display, u8"inline flow")->ValueId() == ValueId::Inline);
@@ -287,7 +288,7 @@ namespace krys::web::css::tests
     CHECK_FALSE(superellipse->IsValueId());
   }
 
-  TEST_CASE("The fast paths make the parser's values", "[CSS][Parser][SpecifiedType]")
+  TEST_CASE("The fast paths make the parser's values", "[CSS][Parser][CSSOM]")
   {
     for (const auto &[property, text] : std::initializer_list<std::pair<PropertyId, utf8_stringview>> {
            {PropertyId::Display, u8"inline-block"},

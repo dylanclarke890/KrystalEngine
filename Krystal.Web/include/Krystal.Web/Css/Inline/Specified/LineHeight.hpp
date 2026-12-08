@@ -3,7 +3,6 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Generic/Range.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
@@ -14,10 +13,4 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-inline/#propdef-line-height
   using LineHeight =
     NumericVariant<keywords::Normal, Number<NonNegative>, LengthPercentage<NonNegativeUnzoomed>>;
-}
-
-namespace krys::web::css
-{
-  // Instantiated in LineHeight.cpp.
-  extern template struct SpecifiedType<specified::LineHeight>;
 }

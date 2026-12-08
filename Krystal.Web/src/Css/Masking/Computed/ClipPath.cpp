@@ -28,7 +28,6 @@
 #include "Krystal.Web/Css/Masking/Specified/ClipPath.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 
 namespace krys::web::css::traits
 {

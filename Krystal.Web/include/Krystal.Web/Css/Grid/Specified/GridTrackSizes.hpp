@@ -4,7 +4,7 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Generic/Separated.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include <tuple>
@@ -35,10 +35,4 @@ namespace krys::web::css::specified
   // <track-size>+
   // https://drafts.csswg.org/css-grid-2/#propdef-grid-auto-columns
   using GridTrackSizes = SpaceSeparated<SmallList<GridTrackSize, 0>>;
-}
-
-namespace krys::web::css
-{
-  // Instantiated in GridTrackSizes.cpp.
-  extern template struct SpecifiedType<specified::GridTrackSizes>;
 }

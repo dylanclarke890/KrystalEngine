@@ -6886,8 +6886,10 @@ class GeneratePropertyParsing:
             writer.hpp_prelude(
                 generator_name=GENERATOR_NAME,
                 headers=[
+                    "Krystal.Core/Attributes.hpp",
                     "Krystal.Core/Types/Variant.hpp",
-                    "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp",
+                    "Krystal.Web/Css/Values/Generic/TupleLike.hpp",
+                    "Krystal.Web/Css/Values/Generic/VariantLike.hpp",
                     "Krystal.Web/Css/Values/Keywords/ValueId.hpp",
                 ],
             )
@@ -6914,14 +6916,6 @@ class GeneratePropertyParsing:
                     writer.write(f"KRYS_DEFINE_TYPE_WRAPPER_GET({name}, Value);")
                     writer.newline()
 
-            with writer.namespace(namespace="krys::web::css"):
-                writer.write("// Instantiated in KeywordValues.cpp.")
-                for consumer in consumers:
-                    writer.write(
-                        f"extern template struct SpecifiedType<specified::{self._keyword_value_type_name(consumer.property)}>;"
-                    )
-            writer.newline()
-
             for consumer in consumers:
                 writer.write(
                     f"KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::{self._keyword_value_type_name(consumer.property)});"
@@ -6935,18 +6929,11 @@ class GeneratePropertyParsing:
                 for_header="Krystal.Web/Css/Properties/KeywordValues.hpp",
                 headers=[
                     "Krystal.Web/Css/Properties/PropertyParsing.hpp",
-                    "Krystal.Web/Css/Values/Specified/Number.hpp",
-                    "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp",
                 ],
             )
 
             consumers = self.keyword_only_style_property_consumers
             with writer.namespace(namespace="krys::web::css"):
-                for consumer in self.keyword_value_type_consumers:
-                    writer.write(
-                        f"template struct SpecifiedType<specified::{self._keyword_value_type_name(consumer.property)}>;"
-                    )
-                writer.newline()
 
                 with writer.function_block(
                     signature="Maybe<Property> PropertyParsing::CreateKeywordProperty(PropertyId id, Maybe<ValueId> keyword) noexcept"
@@ -7025,27 +7012,32 @@ class GeneratePropertyParsing:
             writer.cpp_prelude(
                 generator_name=GENERATOR_NAME,
                 for_header="Krystal.Web/Css/Properties/PropertySpecified.hpp",
-                headers=["Krystal.Core/Containers/Array.hpp"],
+                headers=[
+                    "Krystal.Core/Containers/Array.hpp",
+                    "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimitMix.hpp",
+                    "Krystal.Web/Css/CSSOM/PropertyValueVTableFor.hpp",
+                    "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp",
+                ],
             )
 
             with writer.namespace(namespace="krys::web::css"):
                 with writer.function_block(
-                    signature="const SpecifiedOperations &OperationsOfProperty(PropertyId id) noexcept"
+                    signature="const PropertyValueVTable &VTableOfProperty(PropertyId id) noexcept"
                 ):
                     writer.write("// Indexed by id.")
-                    writer.write("constexpr static Array<const SpecifiedOperations *, ToUnderlying(LastLogicalGroupProperty) + 1> operations = []")
+                    writer.write("constexpr static Array<const PropertyValueVTable *, ToUnderlying(LastLogicalGroupProperty) + 1> tables = []")
                     writer.write("{")
                     with writer.indent():
-                        writer.write("Array<const SpecifiedOperations *, ToUnderlying(LastLogicalGroupProperty) + 1> table {};")
-                        writer.write("table[ToUnderlying(PropertyId::Custom)] = &SpecifiedType<PropertySpecified<PropertyId::Custom>>::Operations;")
+                        writer.write("Array<const PropertyValueVTable *, ToUnderlying(LastLogicalGroupProperty) + 1> table {};")
+                        writer.write("table[ToUnderlying(PropertyId::Custom)] = &PropertyValueVTableFor<PropertySpecified<PropertyId::Custom>>;")
                         for consumer in self.all_property_consumers:
                             if isinstance(consumer, (FastPathKeywordOnlyPropertyConsumer, CustomPropertyConsumer)):
                                 id = consumer.property.id
-                                writer.write(f"table[ToUnderlying({id})] = &SpecifiedType<PropertySpecified<{id}>>::Operations;")
+                                writer.write(f"table[ToUnderlying({id})] = &PropertyValueVTableFor<PropertySpecified<{id}>>;")
                         writer.write("return table;")
                     writer.write("}();")
-                    writer.write("krys_debug_assert(operations[ToUnderlying(id)]);")
-                    writer.write("return *operations[ToUnderlying(id)];")
+                    writer.write("krys_debug_assert(tables[ToUnderlying(id)]);")
+                    writer.write("return *tables[ToUnderlying(id)];")
 
     def _generate_property_parsing_hpp(self):
         with open(self.generation_context.output_hpp_path("Krystal.Web/Css/Properties/PropertyParsing.hpp"), "w") as output_file:

@@ -95,12 +95,3 @@ namespace krys::web::css::specified
       });
   }
 }
-
-namespace krys::web::css
-{
-  template struct SpecifiedType<specified::Position>;
-  template struct SpecifiedType<specified::PositionX>;
-  template struct SpecifiedType<CommaSeparated<SmallList<specified::PositionX, 0>>>;
-  template struct SpecifiedType<specified::PositionY>;
-  template struct SpecifiedType<CommaSeparated<SmallList<specified::PositionY, 0>>>;
-}

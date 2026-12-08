@@ -3,7 +3,7 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Generic/Range.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
@@ -18,10 +18,4 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-borders-4/#typedef-corner-shape-value
   using CornerShapeValue = Variant<keywords::Round, keywords::Scoop, keywords::Bevel, keywords::Notch,
                                    keywords::Straight, keywords::Squircle, SuperellipseFunction>;
-}
-
-namespace krys::web::css
-{
-  // Instantiated in CornerShapeValue.cpp.
-  extern template struct SpecifiedType<specified::CornerShapeValue>;
 }

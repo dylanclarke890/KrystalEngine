@@ -3,7 +3,6 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Generic/Range.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
@@ -13,10 +12,4 @@ namespace krys::web::css::specified
   // <'max-lines'> = none | <integer [1,∞]>
   // https://drafts.csswg.org/css-overflow-4/#propdef-max-lines
   using MaximumLines = NumericVariant<Integer<Positive>, keywords::None>;
-}
-
-namespace krys::web::css
-{
-  // Instantiated in MaximumLines.cpp.
-  extern template struct SpecifiedType<specified::MaximumLines>;
 }

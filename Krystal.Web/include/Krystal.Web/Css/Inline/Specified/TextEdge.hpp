@@ -2,9 +2,10 @@
 
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Web/Css/Values/Generic/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 
 namespace krys::web::css::specified
@@ -72,13 +73,6 @@ namespace krys::web::css::traits
   struct Serialise<specified::TextEdge> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
-}
-
-namespace krys::web::css
-{
-  // Instantiated in TextEdge.cpp, with the serialisation and visitation of the types they hold.
-  extern template struct SpecifiedType<specified::TextBoxEdge>;
-  extern template struct SpecifiedType<specified::LineFitEdge>;
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::TextEdge, 2)

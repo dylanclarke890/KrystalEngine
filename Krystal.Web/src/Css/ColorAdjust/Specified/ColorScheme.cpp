@@ -46,8 +46,3 @@ namespace krys::web::css::traits
     }
   }
 }
-
-namespace krys::web::css
-{
-  template struct SpecifiedType<specified::ColorScheme>;
-}

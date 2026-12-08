@@ -15,8 +15,3 @@ namespace krys::web::css::traits
     css::Serialise(builder, value.Predefined);
   }
 }
-
-namespace krys::web::css
-{
-  template struct SpecifiedType<specified::Cursor>;
-}

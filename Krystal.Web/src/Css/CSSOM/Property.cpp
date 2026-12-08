@@ -73,7 +73,7 @@ namespace krys::web::css
       case Content::SystemFont:      break;
       case Content::Specified:
       {
-        if (auto *copy = Operations().Copy)
+        if (auto *copy = VTable().Copy)
         {
           copy(_payload.data(), other._payload.data());
         }
@@ -87,7 +87,7 @@ namespace krys::web::css
 
   void Property::RelocateSpecified(Property &from) noexcept
   {
-    if (auto *relocate = Operations().Relocate)
+    if (auto *relocate = VTable().Relocate)
     {
       relocate(_payload.data(), from._payload.data());
     }
@@ -103,7 +103,7 @@ namespace krys::web::css
       case Content::SystemFont:      break;
       case Content::Specified:
       {
-        if (auto *destroy = Operations().Destroy)
+        if (auto *destroy = VTable().Destroy)
         {
           destroy(_payload.data());
         }
@@ -138,7 +138,7 @@ namespace krys::web::css
 
   Property Property::WithId(PropertyId id) const noexcept
   {
-    krys_debug_assert(!HasSpecified() || &OperationsOfProperty(id) == &Operations());
+    krys_debug_assert(!HasSpecified() || &VTableOfProperty(id) == &VTable());
     Property property {*this};
     property._id = id;
     property._flags = {};
@@ -173,7 +173,7 @@ namespace krys::web::css
       case Content::GlobalKeyword:
       case Content::ImplicitInitial:
       case Content::SystemFont:      return Keyword();
-      case Content::Specified:       return Operations().Keyword(Specified());
+      case Content::Specified:       return VTable().Keyword(Specified());
       default:                       return css::ValueId::Invalid;
     }
   }
@@ -185,18 +185,18 @@ namespace krys::web::css
 
   Maybe<ValueNumber> Property::Number() const noexcept
   {
-    return HasSpecified() ? Operations().Number(Specified()) : null;
+    return HasSpecified() ? VTable().Number(Specified()) : null;
   }
 
   bool Property::IsList() const noexcept
   {
-    return HasSpecified() && Operations().ItemCount;
+    return HasSpecified() && VTable().ItemCount;
   }
 
   size_t Property::ItemCount() const noexcept
   {
     krys_debug_assert(IsList());
-    return Operations().ItemCount(Specified());
+    return VTable().ItemCount(Specified());
   }
 
   Property Property::Item(size_t index) const noexcept
@@ -209,7 +209,7 @@ namespace krys::web::css
     Property item(_id, Content::Specified, css::IsImportant::No);
     item._flags = _flags;
     item._shorthandIndex = _shorthandIndex;
-    Operations().ConstructItem(item._payload.data(), Specified(), index);
+    VTable().ConstructItem(item._payload.data(), Specified(), index);
     return item;
   }
 
@@ -230,11 +230,11 @@ namespace krys::web::css
 
   void Property::AppendItems(const Property &other) noexcept
   {
-    krys_debug_assert(IsList() && other.IsList() && &Operations() == &other.Operations());
+    krys_debug_assert(IsList() && other.IsList() && &VTable() == &other.VTable());
     Property joined(_id, Content::Specified, css::IsImportant::No);
     joined._flags = _flags;
     joined._shorthandIndex = _shorthandIndex;
-    Operations().ConstructJoined(joined._payload.data(), Specified(), other.Specified());
+    VTable().ConstructJoined(joined._payload.data(), Specified(), other.Specified());
     *this = krys::move(joined);
   }
 
@@ -246,7 +246,7 @@ namespace krys::web::css
       case Content::GlobalKeyword:
       case Content::SystemFont:          return CSSOMString(ToString(Keyword()));
       case Content::ImplicitInitial:     return CSSOMString(InitialValueTextForLonghand(_id));
-      case Content::Specified:           return Operations().CssText(Specified());
+      case Content::Specified:           return VTable().CssText(Specified());
       case Content::VariableReference:   return Pointer<css::VariableReference>()->CssText();
       // The value is the shorthand's to serialise.
       case Content::PendingSubstitution: return {};
@@ -273,7 +273,7 @@ namespace krys::web::css
       case Content::SystemFont:      return Keyword() == other.Keyword();
       case Content::Specified:
       {
-        return &Operations() == &other.Operations() && Operations().Equals(Specified(), other.Specified());
+        return &VTable() == &other.VTable() && VTable().Equals(Specified(), other.Specified());
       }
       case Content::VariableReference:
       {
@@ -321,7 +321,7 @@ namespace krys::web::css
   {
     if (HasSpecified())
     {
-      Operations().CollectDependencies(Specified(), dependencies);
+      VTable().CollectDependencies(Specified(), dependencies);
     }
     else if (const auto *autoBase = TryInternalAutoBase())
     {
@@ -334,7 +334,7 @@ namespace krys::web::css
   {
     if (HasSpecified())
     {
-      return Operations().MayDependOnBaseUrl(Specified());
+      return VTable().MayDependOnBaseUrl(Specified());
     }
     const auto *autoBase = TryInternalAutoBase();
     return autoBase && (autoBase->Auto().MayDependOnBaseUrl() || autoBase->Base().MayDependOnBaseUrl());
@@ -344,7 +344,7 @@ namespace krys::web::css
   {
     if (HasSpecified())
     {
-      return Operations().TraverseSubresources(Specified(), handler);
+      return VTable().TraverseSubresources(Specified(), handler);
     }
     const auto *autoBase = TryInternalAutoBase();
     return autoBase

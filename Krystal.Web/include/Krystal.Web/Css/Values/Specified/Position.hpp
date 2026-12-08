@@ -30,8 +30,9 @@
 #include "Krystal.Core/TypeTraits.hpp"
 #include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Specified/ListItem.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include <tuple>
 
@@ -197,13 +198,6 @@ namespace krys::web::css
 
   template <>
   constexpr inline bool IsListItem<specified::PositionY> = true;
-
-  // Instantiated in Position.cpp, with the serialisation and visitation of the types they hold.
-  extern template struct SpecifiedType<specified::Position>;
-  extern template struct SpecifiedType<specified::PositionX>;
-  extern template struct SpecifiedType<CommaSeparated<SmallList<specified::PositionX, 0>>>;
-  extern template struct SpecifiedType<specified::PositionY>;
-  extern template struct SpecifiedType<CommaSeparated<SmallList<specified::PositionY, 0>>>;
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::TwoComponentPositionHorizontal, 1)

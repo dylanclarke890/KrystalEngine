@@ -29,6 +29,7 @@
 
 #include "Krystal.Web/Css/TypedOM/Transform/CSSTransformComponent.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSStyleValueFactory.hpp"
+#include "Krystal.Web/Css/Values/Internals/TypedNumber.hpp"
 
 namespace krys::web
 {
@@ -48,7 +49,7 @@ namespace krys::web
     bool areNumeric = true;
     auto reify = [&](const auto &argument)
     {
-      auto number = css::detail::TypedNumber(argument);
+      auto number = css::TypedNumber(argument);
       auto value = number ? CSSStyleValueFactory::ReifyNumber(*number)
                           : ExceptionOr<RefPtr<CSSNumericValue>> {RefPtr<CSSNumericValue> {}};
       auto numericValue = value.HasException() ? nullptr : value.ReleaseValue();

@@ -1,6 +1,5 @@
 ﻿#include "Krystal.Web/Css/Fonts/Specified/FontFamilies.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 
 namespace krys::web::css::traits
@@ -10,9 +9,4 @@ namespace krys::web::css::traits
   {
     builder.Append(SerialiseFontFamily(value.Value.ToString()));
   }
-}
-
-namespace krys::web::css
-{
-  template struct SpecifiedType<specified::FontFamilies>;
 }

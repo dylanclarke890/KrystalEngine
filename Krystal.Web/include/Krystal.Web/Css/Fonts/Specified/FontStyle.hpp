@@ -2,7 +2,7 @@
 
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Generic/Separated.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include <tuple>
@@ -17,10 +17,4 @@ namespace krys::web::css::specified
   // <'font-style'> = normal | italic | oblique <angle [-90deg,90deg]>?
   // https://drafts.csswg.org/css-fonts-4/#propdef-font-style
   using FontStyle = Variant<keywords::Normal, keywords::Italic, keywords::Oblique, FontObliqueWithAngle>;
-}
-
-namespace krys::web::css
-{
-  // Instantiated in FontStyle.cpp.
-  extern template struct SpecifiedType<specified::FontStyle>;
 }

@@ -96,8 +96,3 @@ namespace krys::web::css::traits
       [&](GlobalKeyword keyword) { builder.Append(ToLower(ToValueId(keyword))); });
   }
 }
-
-namespace krys::web::css
-{
-  template struct SpecifiedType<specified::CustomProperty>;
-}

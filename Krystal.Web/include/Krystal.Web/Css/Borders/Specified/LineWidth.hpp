@@ -3,7 +3,6 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Generic/Range.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
@@ -13,10 +12,4 @@ namespace krys::web::css::specified
   // <line-width> = <length [0,∞]> | thin | medium | thick
   // https://drafts.csswg.org/css-backgrounds/#typedef-line-width
   using LineWidth = NumericVariant<Length<NonNegative>, keywords::Thin, keywords::Medium, keywords::Thick>;
-}
-
-namespace krys::web::css
-{
-  // Instantiated in LineWidth.cpp.
-  extern template struct SpecifiedType<specified::LineWidth>;
 }

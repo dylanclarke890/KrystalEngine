@@ -4,8 +4,9 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Generic/Separated.hpp"
+#include "Krystal.Web/Css/Values/Generic/String.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 
@@ -42,10 +43,4 @@ namespace krys::web::css::traits
   {
     void operator()(StringBuilder &builder, const specified::FontFamilyName &value) noexcept;
   };
-}
-
-namespace krys::web::css
-{
-  // Instantiated in FontFamilies.cpp.
-  extern template struct SpecifiedType<specified::FontFamilies>;
 }

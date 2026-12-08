@@ -41,8 +41,3 @@ namespace krys::web::css::specified
     return krys::move(builder).ToString();
   }
 }
-
-namespace krys::web::css
-{
-  template struct SpecifiedType<specified::GridTemplateAreas>;
-}

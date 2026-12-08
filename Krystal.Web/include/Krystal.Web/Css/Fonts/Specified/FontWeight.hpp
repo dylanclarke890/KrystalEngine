@@ -1,7 +1,6 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
@@ -14,10 +13,4 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-fonts-4/#propdef-font-weight
   using FontWeight =
     NumericVariant<keywords::Normal, keywords::Bold, keywords::Bolder, keywords::Lighter, FontWeightNumber>;
-}
-
-namespace krys::web::css
-{
-  // Instantiated in FontWeight.cpp.
-  extern template struct SpecifiedType<specified::FontWeight>;
 }

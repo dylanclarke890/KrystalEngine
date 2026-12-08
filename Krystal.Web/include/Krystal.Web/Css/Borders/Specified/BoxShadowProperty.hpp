@@ -28,17 +28,10 @@
 #include "Krystal.Web/Css/Borders/Specified/BoxShadow.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
 #include "Krystal.Web/Css/Values/Generic/Separated.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 
 namespace krys::web::css::specified
 {
   // <`box-shadow`> = none | <box-shadow>#
   // https://drafts.csswg.org/css-backgrounds-3/#propdef-box-shadow
   using BoxShadowProperty = ListOrNone<CommaSeparated<SmallList<BoxShadow, 0>>>;
-}
-
-namespace krys::web::css
-{
-  // Instantiated in BoxShadowProperty.cpp, with the serialisation and visitation of the types it holds.
-  extern template struct SpecifiedType<specified::BoxShadowProperty>;
 }

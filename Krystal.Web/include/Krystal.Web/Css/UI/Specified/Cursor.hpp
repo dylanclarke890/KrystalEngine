@@ -4,10 +4,10 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
+#include "Krystal.Web/Css/Values/Generic/OptionalLike.hpp"
 #include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
@@ -109,12 +109,6 @@ namespace krys::web::css::traits
   {
     void operator()(StringBuilder &builder, const specified::Cursor &value) noexcept;
   };
-}
-
-namespace krys::web::css
-{
-  // Instantiated in Cursor.cpp, with the serialisation and visitation of the types it holds.
-  extern template struct SpecifiedType<specified::Cursor>;
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::CursorImage, 2)

@@ -5,7 +5,7 @@
 #include "Krystal.Web/Css/Values/Generic/Coalescing.hpp"
 #include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include "Krystal.Web/Css/Values/Generic/TupleLike.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Values/Generic/VariantLike.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 
@@ -22,12 +22,6 @@ namespace krys::web::css::specified
   };
 
   KRYS_DEFINE_TYPE_WRAPPER_GET(InitialLetter, Value);
-}
-
-namespace krys::web::css
-{
-  // Instantiated in InitialLetter.cpp, with the serialisation and visitation of the types it holds.
-  extern template struct SpecifiedType<specified::InitialLetter>;
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::InitialLetter);

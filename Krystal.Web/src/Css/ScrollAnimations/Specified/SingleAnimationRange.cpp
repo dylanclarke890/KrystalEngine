@@ -14,8 +14,3 @@ namespace krys::web::css::specified
       { return krys::SwitchOn(named.Name, [](auto keyword) { return keyword.Value; }); });
   }
 }
-
-namespace krys::web::css
-{
-  template struct SpecifiedType<CommaSeparated<SmallList<specified::SingleAnimationRange, 0>>>;
-}

@@ -3,7 +3,6 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Generic/Range.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
@@ -16,10 +15,4 @@ namespace krys::web::css::specified
   using VerticalAlign = NumericVariant<LengthPercentage<>, keywords::Baseline, keywords::Sub, keywords::Super,
                                        keywords::Top, keywords::TextTop, keywords::Middle, keywords::Bottom,
                                        keywords::TextBottom, keywords::InternalBaselineMiddle>;
-}
-
-namespace krys::web::css
-{
-  // Instantiated in VerticalAlign.cpp.
-  extern template struct SpecifiedType<specified::VerticalAlign>;
 }
