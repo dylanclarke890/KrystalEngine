@@ -36,14 +36,11 @@
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/KeywordDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Specified.hpp"
+#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -85,15 +82,15 @@ namespace krys::web::css::parse_property
     KRYS_NODISCARD Maybe<css::specified::ViewTimelineInsetItem>
       ConsumeInsetItem(TokenRange &tokens, PropertyParserState &state) noexcept
     {
-      using Consumer = MetaConsumer<keywords::Auto, css::specified::LengthPercentage<>>;
-      auto start = Consumer::Consume(tokens, state);
+      auto start = ConsumeSpecified<keywords::Auto, css::specified::LengthPercentage<>>(tokens, state);
       if (!start)
       {
         return null;
       }
 
       css::specified::ViewTimelineInsetItem item {.Start = krys::move(*start)};
-      if (auto end = Consumer::Consume(tokens, state); end && *end != item.Start)
+      if (auto end = ConsumeSpecified<keywords::Auto, css::specified::LengthPercentage<>>(tokens, state);
+          end && *end != item.Start)
       {
         item.End = krys::move(*end);
       }
@@ -217,11 +214,11 @@ namespace krys::web::css::parse_property
       return SingleAnimationRange {keywords::Normal {}};
     }
 
-    if (auto name = MetaConsumer<keywords::Cover, keywords::Contain, keywords::Entry, keywords::Exit,
-                                 keywords::EntryCrossing, keywords::ExitCrossing>::Consume(tokens, state))
+    if (auto name = ConsumeSpecified<keywords::Cover, keywords::Contain, keywords::Entry, keywords::Exit,
+                                     keywords::EntryCrossing, keywords::ExitCrossing>(tokens, state))
     {
       css::specified::NamedAnimationRange named {.Name = krys::move(*name)};
-      if (auto offset = MetaConsumer<LengthPercentage>::Consume(tokens, state))
+      if (auto offset = ConsumeSpecified<LengthPercentage>(tokens, state))
       {
         // The edge's default offset is left out.
         auto defaultOffset = type == css::computed::SingleAnimationRangeType::Start
@@ -235,7 +232,7 @@ namespace krys::web::css::parse_property
       return SingleAnimationRange {krys::move(named)};
     }
 
-    if (auto offset = MetaConsumer<LengthPercentage>::Consume(tokens, state))
+    if (auto offset = ConsumeSpecified<LengthPercentage>(tokens, state))
     {
       return SingleAnimationRange {krys::move(*offset)};
     }

@@ -36,12 +36,11 @@
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Position.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
+#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Url.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
 
@@ -72,7 +71,7 @@ namespace krys::web::css::parse_property
       {
         return css::specified::ClipEdge {keywords::Auto {}};
       }
-      if (auto length = MetaConsumer<css::specified::Length<>>::Consume(args, state))
+      if (auto length = ConsumeSpecified<css::specified::Length<>>(args, state))
       {
         return css::specified::ClipEdge {krys::move(*length)};
       }

@@ -30,11 +30,9 @@
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ratio.hpp"
+#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Specified/Ratio.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Css/Variables/VariableParser.hpp"
@@ -311,21 +309,21 @@ namespace krys::web::css::mq
     {
       return FeatureValue {krys::move(*value)};
     }
-    if (auto value = MetaConsumer<specified::Integer<>>::Consume(tokens, state))
+    if (auto value = ConsumeSpecified<specified::Integer<>>(tokens, state))
     {
       return FeatureValue {krys::move(*value)};
     }
-    if (auto value = MetaConsumer<specified::Number<>>::Consume(tokens, state))
+    if (auto value = ConsumeSpecified<specified::Number<>>(tokens, state))
     {
       return FeatureValue {krys::move(*value)};
     }
     // FIXME: Figure out and document why overrideParserMode is explicitly set to HTMLStandardMode here.
-    if (auto value = MetaConsumer<specified::Length<>>::Consume(
-          tokens, state, AllowedSymbols {}, {.OverrideParserMode = ParserMode::HTMLStandard}))
+    if (auto value = ConsumeSpecified<specified::Length<>>(tokens, state,
+                                                           {.OverrideParserMode = ParserMode::HTMLStandard}))
     {
       return FeatureValue {krys::move(*value)};
     }
-    if (auto value = MetaConsumer<specified::Resolution<>>::Consume(tokens, state))
+    if (auto value = ConsumeSpecified<specified::Resolution<>>(tokens, state))
     {
       return FeatureValue {krys::move(*value)};
     }

@@ -34,11 +34,10 @@
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Internals/Indirect.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Position.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/String.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Url.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
@@ -225,7 +224,7 @@ namespace krys::web::css
     {
       return ConsumeColorStopList<TSupportsColorHints, css::specified::GradientLinearColorStop>(
         tokens, state, [&](TokenRange &tokens)
-        { return MetaConsumer<css::specified::LengthPercentage<>>::Consume(tokens, state); });
+        { return ConsumeSpecified<css::specified::LengthPercentage<>>(tokens, state); });
     }
 
     template <SupportsColorHints TSupportsColorHints>
@@ -239,8 +238,8 @@ namespace krys::web::css
         tokens, state,
         [&](TokenRange &tokens)
         {
-          return MetaConsumer<css::specified::AnglePercentage<>>::Consume(tokens, state,
-                                                                          {.AllowUnitlessZeroAngle = true});
+          return ConsumeSpecified<css::specified::AnglePercentage<>>(tokens, state,
+                                                                     {.AllowUnitlessZeroAngle = true});
         });
     }
 
@@ -398,7 +397,7 @@ namespace krys::web::css
       // https://drafts.csswg.org/css-images-4/#typedef-linear-gradient-syntax
 
       if (auto angle =
-            MetaConsumer<css::specified::Angle<>>::Consume(tokens, state, {.AllowUnitlessZeroAngle = true}))
+            ConsumeSpecified<css::specified::Angle<>>(tokens, state, {.AllowUnitlessZeroAngle = true}))
       {
         gradientLine = GradientLine {krys::move(*angle)};
       }
@@ -517,8 +516,7 @@ namespace krys::web::css
         else
         {
           auto rangeCopy = tokens;
-          auto length1 =
-            MetaConsumer<css::specified::LengthPercentage<NonNegative>>::Consume(rangeCopy, state);
+          auto length1 = ConsumeSpecified<css::specified::LengthPercentage<NonNegative>>(rangeCopy, state);
           if (!length1)
           {
             break;
@@ -530,7 +528,7 @@ namespace krys::web::css
           }
 
           if (auto length2 =
-                MetaConsumer<css::specified::LengthPercentage<NonNegative>>::Consume(rangeCopy, state))
+                ConsumeSpecified<css::specified::LengthPercentage<NonNegative>>(rangeCopy, state))
           {
             size = Size {EllipseSize {krys::move(*length1), krys::move(*length2)}};
             tokens = rangeCopy;
@@ -543,7 +541,7 @@ namespace krys::web::css
             // Reset to before the first length-percentage, and re-parse to make sure it is a valid
             // <length [0,∞]> production.
             rangeCopy = tokens;
-            auto length = MetaConsumer<css::specified::Length<NonNegative>>::Consume(rangeCopy, state);
+            auto length = ConsumeSpecified<css::specified::Length<NonNegative>>(rangeCopy, state);
             if (!length)
             {
               return null;
@@ -744,8 +742,7 @@ namespace krys::web::css
       Maybe<css::specified::Angle<>> angle;
       if (ConsumeIdent<ValueId::From>(tokens))
       {
-        angle =
-          MetaConsumer<css::specified::Angle<>>::Consume(tokens, state, {.AllowUnitlessZeroAngle = true});
+        angle = ConsumeSpecified<css::specified::Angle<>>(tokens, state, {.AllowUnitlessZeroAngle = true});
         if (!angle)
         {
           return null;
@@ -814,7 +811,7 @@ namespace krys::web::css
       css::specified::CrossFade crossFade;
       do
       {
-        auto weight = MetaConsumer<Weight>::Consume(args, state);
+        auto weight = ConsumeSpecified<Weight>(args, state);
 
         Maybe<Source> source;
         if (auto image = ConsumeImage(args, state, AllImageTypes - AllowedImageType::RawStringAsUrl))
@@ -832,7 +829,7 @@ namespace krys::web::css
 
         if (!weight)
         {
-          weight = MetaConsumer<Weight>::Consume(args, state);
+          weight = ConsumeSpecified<Weight>(args, state);
         }
 
         crossFade.Images.Value.push_back(
@@ -869,51 +866,26 @@ namespace krys::web::css
 
     // MARK: <image-set()>
 
-    struct ImageSetTypeFunctionRaw
+    KRYS_NODISCARD static Maybe<css::specified::ImageSetTypeFunction>
+      ConsumeImageSetTypeFunction(TokenRange &tokens) noexcept
     {
-      CSSOMString Value;
-
-      KRYS_NODISCARD bool operator==(const ImageSetTypeFunctionRaw &) const noexcept = default;
-    };
-
-    using ImageSetTypeFunction = ImageSetTypeFunctionRaw;
-
-    struct ImageSetTypeFunctionRawKnownTokenTypeFunctionConsumer
-    {
-      constexpr static TokenType TokenType = TokenType::Function;
-
-      KRYS_NODISCARD static Maybe<ImageSetTypeFunctionRaw> Consume(TokenRange &tokens, PropertyParserState &,
-                                                                   const AllowedSymbols &,
-                                                                   NumberParsingOptions) noexcept
+      if (tokens.Peek().FunctionId() != ValueId::Type)
       {
-        krys_debug_assert(tokens.Peek().Type() == TokenType::Function);
-        if (tokens.Peek().FunctionId() != ValueId::Type)
-        {
-          return null;
-        }
-
-        auto rangeCopy = tokens;
-        auto typeArg = ConsumeFunction(rangeCopy);
-        auto result = ConsumeString(typeArg);
-        if (!result || !typeArg.IsAtEnd())
-        {
-          return null;
-        }
-
-        tokens = rangeCopy;
-        return ImageSetTypeFunctionRaw {CSSOMString(*result)};
+        return null;
       }
-    };
-  }
 
-  template <>
-  struct ConsumerDefinition<parse_property::ImageSetTypeFunction>
-  {
-    using FunctionToken = parse_property::ImageSetTypeFunctionRawKnownTokenTypeFunctionConsumer;
-  };
+      auto rangeCopy = tokens;
+      auto args = ConsumeFunction(rangeCopy);
+      auto type = ConsumeString(args);
+      if (!type || !args.IsAtEnd())
+      {
+        return null;
+      }
 
-  namespace parse_property
-  {
+      tokens = rangeCopy;
+      return css::specified::ImageSetTypeFunction {CSSOMString(*type)};
+    }
+
     // https://drafts.csswg.org/css-images-4/#image-set-notation
     KRYS_NODISCARD static Maybe<css::specified::ImageSetOption>
       ConsumeImageSetOption(TokenRange &tokens, PropertyParserState &state,
@@ -932,7 +904,7 @@ namespace krys::web::css
       {
         if (!density)
         {
-          if (auto resolution = MetaConsumer<css::specified::Resolution<>>::Consume(tokens, state))
+          if (auto resolution = ConsumeSpecified<css::specified::Resolution<>>(tokens, state))
           {
             density = krys::move(*resolution);
             continue;
@@ -940,9 +912,9 @@ namespace krys::web::css
         }
         if (!type)
         {
-          if (auto typeFunction = MetaConsumer<ImageSetTypeFunction>::Consume(tokens, state))
+          if (auto typeFunction = ConsumeImageSetTypeFunction(tokens))
           {
-            type = css::specified::ImageSetTypeFunction {krys::move(typeFunction->Value)};
+            type = krys::move(*typeFunction);
             continue;
           }
         }

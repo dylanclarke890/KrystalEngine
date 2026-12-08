@@ -25,9 +25,8 @@
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
@@ -399,7 +398,8 @@ namespace krys::web
     tokenizer.PumpTokenizer();
     auto tokenRange = tokenizer.Tokens();
 
-    if (auto number = css::MetaConsumer<css::specified::Number<>>::Consume(tokenRange, parserState))
+    if (auto number =
+          css::parse_property::ConsumeSpecified<css::specified::Number<>>(tokenRange, parserState))
     {
       if (!tokenRange.IsAtEnd())
       {
@@ -412,7 +412,8 @@ namespace krys::web
     }
 
     tokenRange = tokenizer.Tokens();
-    if (auto length = css::MetaConsumer<css::specified::LengthPercentage<>>::Consume(tokenRange, parserState))
+    if (auto length =
+          css::parse_property::ConsumeSpecified<css::specified::LengthPercentage<>>(tokenRange, parserState))
     {
       if (!tokenRange.IsAtEnd())
       {

@@ -30,21 +30,14 @@
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/KeywordDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp"
+#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
   Maybe<css::specified::MarginEdge> ConsumeMarginEdge(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    using css::specified::MarginEdge;
-    auto edge = MetaConsumer<keywords::Auto, css::specified::LengthPercentage<AllUnzoomed>>::Consume(
-      tokens, state, {}, {.AllowAnchorSize = true},
-      [](auto value) -> MarginEdge { return MarginEdge {krys::move(value)}; });
-    return edge;
+    return ConsumeSpecified<css::specified::MarginEdge>(tokens, state, {.AllowAnchorSize = true});
   }
 
   Maybe<css::specified::MarginTrim> ConsumeMarginTrim(TokenRange &tokens, PropertyParserState &state) noexcept

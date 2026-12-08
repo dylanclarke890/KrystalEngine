@@ -35,11 +35,9 @@
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Quads.hpp"
+#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
@@ -89,7 +87,7 @@ namespace krys::web
       auto consumeEdge = [&] -> ExceptionOr<IntersectionObserverMarginEdge>
       {
         using LengthPercentage = css::specified::LengthPercentage<>;
-        auto parsedValue = css::MetaConsumer<LengthPercentage>::Consume(tokenRange, parserState);
+        auto parsedValue = css::parse_property::ConsumeSpecified<LengthPercentage>(tokenRange, parserState);
         if (auto literal = parsedValue ? parsedValue->GetLiteral() : null)
         {
           if (literal->Unit == css::LengthPercentageUnit::Percentage)

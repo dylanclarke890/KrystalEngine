@@ -60,11 +60,7 @@
 #include "Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp"
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/KeywordDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/List.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
@@ -104,7 +100,7 @@ namespace krys::web::css::parse_property
     ConsumeFontWeightNumberUnresolved(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     auto tokensCopy = tokens;
-    auto number = MetaConsumer<UnresolvedFontWeightNumber>::Consume(tokensCopy, state);
+    auto number = ConsumeSpecified<UnresolvedFontWeightNumber>(tokensCopy, state);
     if (!number)
     {
       return null;
@@ -139,7 +135,7 @@ namespace krys::web::css::parse_property
   {
     auto tokensCopy = tokens;
 
-    auto angle = MetaConsumer<UnresolvedFontStyleObliqueAngle>::Consume(tokensCopy, state);
+    auto angle = ConsumeSpecified<UnresolvedFontStyleObliqueAngle>(tokensCopy, state);
     if (!angle)
     {
       return null;
@@ -172,8 +168,7 @@ namespace krys::web::css::parse_property
   Maybe<css::specified::FontStyle> ConsumeFontStyle(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     using css::specified::FontStyle;
-    auto keyword =
-      MetaConsumer<keywords::Normal, keywords::Italic, keywords::Oblique>::Consume(tokens, state);
+    auto keyword = ConsumeSpecified<keywords::Normal, keywords::Italic, keywords::Oblique>(tokens, state);
     if (!keyword)
     {
       return null;
@@ -353,8 +348,8 @@ namespace krys::web::css::parse_property
     do
     {
       if (auto generic =
-            MetaConsumer<keywords::Serif, keywords::SansSerif, keywords::Cursive, keywords::Fantasy,
-                         keywords::Monospace, keywords::SystemUi, keywords::Math>::Consume(tokens, state))
+            ConsumeSpecified<keywords::Serif, keywords::SansSerif, keywords::Cursive, keywords::Fantasy,
+                             keywords::Monospace, keywords::SystemUi, keywords::Math>(tokens, state))
       {
         krys::SwitchOn(*generic,
                        [&](auto keyword) { families.Value.push_back(css::specified::FontFamily {keyword}); });
@@ -395,7 +390,7 @@ namespace krys::web::css::parse_property
     auto tokensCopy = tokens;
 
     auto lengthPercentage =
-      MetaConsumer<css::specified::LengthPercentage<NonNegative>>::Consume(tokensCopy, state);
+      ConsumeSpecified<css::specified::LengthPercentage<NonNegative>>(tokensCopy, state);
     if (!lengthPercentage)
     {
       return null;
@@ -413,12 +408,15 @@ namespace krys::web::css::parse_property
     // <'line-height'> = normal | <number [0,∞]> | <length-percentage [0,∞]>
     // https://www.w3.org/TR/css-inline-3/#line-height-property
 
-    using Consumer = MetaConsumer<keywords::Normal, css::specified::Number<NonNegative>,
-                                  css::specified::LengthPercentage<NonNegative>>;
-
-    return Consumer::Consume(
-      tokens, state, [&](keywords::Normal) { return UnresolvedFontLineHeight {ValueId::Normal}; },
-      [&](auto &&value) { return UnresolvedFontLineHeight {krys::move(value)}; });
+    auto value = ConsumeSpecified<keywords::Normal, css::specified::Number<NonNegative>,
+                                  css::specified::LengthPercentage<NonNegative>>(tokens, state);
+    if (!value)
+    {
+      return null;
+    }
+    return krys::SwitchOn(
+      *value, [](keywords::Normal) { return UnresolvedFontLineHeight {ValueId::Normal}; },
+      [](const auto &number) { return UnresolvedFontLineHeight {number}; });
   }
 
   // MARK: 'font' (shorthand)
@@ -537,8 +535,8 @@ namespace krys::web::css::parse_property
     }
 
     css::specified::FontSizeAdjustValue adjust {.Value = keywords::FromFont {}};
-    if (auto metric = MetaConsumer<keywords::ExHeight, keywords::CapHeight, keywords::ChWidth,
-                                   keywords::IcWidth, keywords::IcHeight>::Consume(tokens, state))
+    if (auto metric = ConsumeSpecified<keywords::ExHeight, keywords::CapHeight, keywords::ChWidth,
+                                       keywords::IcWidth, keywords::IcHeight>(tokens, state))
     {
       // ex-height is the default, so it's left out.
       if (!krys::HoldsAlternative<keywords::ExHeight>(*metric))
@@ -546,8 +544,7 @@ namespace krys::web::css::parse_property
         adjust.Metric = krys::move(*metric);
       }
     }
-    auto value =
-      MetaConsumer<keywords::FromFont, css::specified::Number<NonNegative>>::Consume(tokens, state);
+    auto value = ConsumeSpecified<keywords::FromFont, css::specified::Number<NonNegative>>(tokens, state);
     if (!value)
     {
       return null;
@@ -779,7 +776,7 @@ namespace krys::web::css::parse_property
       return FontFaceStyle {krys::move(style)};
     };
 
-    if (auto keyword = MetaConsumer<keywords::Normal, keywords::Italic>::Consume(tokens, state))
+    if (auto keyword = ConsumeSpecified<keywords::Normal, keywords::Italic>(tokens, state))
     {
       return krys::SwitchOn(*keyword, create);
     }
@@ -823,16 +820,16 @@ namespace krys::web::css::parse_property
       return T {krys::move(value)};
     };
 
-    if (auto keyword = MetaConsumer<Ks...>::Consume(tokens, state))
+    if (auto keyword = ConsumeSpecified<Ks...>(tokens, state))
     {
       return krys::SwitchOn(*keyword, create);
     }
-    auto first = MetaConsumer<TNumeric>::Consume(tokens, state);
+    auto first = ConsumeSpecified<TNumeric>(tokens, state);
     if (!first)
     {
       return null;
     }
-    if (auto second = MetaConsumer<TNumeric>::Consume(tokens, state))
+    if (auto second = ConsumeSpecified<TNumeric>(tokens, state))
     {
       return create(SpaceSeparatedPair<TNumeric> {krys::move(*first), krys::move(*second)});
     }
@@ -959,7 +956,7 @@ namespace krys::web::css::parse_property
       return result;
     }
 
-    auto value = MetaConsumer<css::specified::Integer<NonNegative>>::Consume(tokens, state);
+    auto value = ConsumeSpecified<css::specified::Integer<NonNegative>>(tokens, state);
     if (!value)
     {
       return null;
@@ -1016,7 +1013,7 @@ namespace krys::web::css::parse_property
       {
         return null;
       }
-      auto value = MetaConsumer<css::specified::Number<All>>::Consume(tokens, state);
+      auto value = ConsumeSpecified<css::specified::Number<All>>(tokens, state);
       if (!value)
       {
         return null;
@@ -1032,8 +1029,7 @@ namespace krys::web::css::parse_property
                                                         PropertyParserState &state) noexcept
   {
     using css::specified::FontPalette;
-    if (auto keyword =
-          MetaConsumer<keywords::Normal, keywords::Light, keywords::Dark>::Consume(tokens, state))
+    if (auto keyword = ConsumeSpecified<keywords::Normal, keywords::Light, keywords::Dark>(tokens, state))
     {
       return krys::SwitchOn(*keyword,
                             [](auto keyword) -> Maybe<FontPalette> { return FontPalette {keyword}; });
@@ -1493,7 +1489,7 @@ namespace krys::web::css::parse_property
     CommaSeparatedList<css::specified::OverrideColor> colors;
     do
     {
-      auto index = MetaConsumer<css::specified::Integer<NonNegative>>::Consume(tokens, state);
+      auto index = ConsumeSpecified<css::specified::Integer<NonNegative>>(tokens, state);
       if (!index)
       {
         return null;
@@ -1512,7 +1508,7 @@ namespace krys::web::css::parse_property
                                                                           PropertyParserState &state) noexcept
   {
     using css::specified::FontVariantLigatures;
-    if (auto keyword = MetaConsumer<keywords::Normal, keywords::None>::Consume(tokens, state))
+    if (auto keyword = ConsumeSpecified<keywords::Normal, keywords::None>(tokens, state))
     {
       return krys::SwitchOn(*keyword, [](auto keyword) -> Maybe<FontVariantLigatures>
                             { return FontVariantLigatures {keyword}; });

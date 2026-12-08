@@ -25,23 +25,24 @@
 #pragma once
 
 #include "Krystal.Web/Css/Color/Specified/ChannelKeyword.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Parsing/SpecifiedConsumer.hpp"
 
 namespace krys::web::css
 {
-  struct ChannelKeywordKnownTokenTypeIdentConsumer
-  {
-    constexpr static TokenType TokenType = TokenType::Ident;
-
-    KRYS_NODISCARD static Maybe<specified::ChannelKeyword> Consume(TokenRange &tokens,
-                                                                   PropertyParserState &state,
-                                                                   const AllowedSymbols &symbolsAllowed,
-                                                                   NumberParsingOptions options) noexcept;
-  };
-
   template <>
-  struct ConsumerDefinition<specified::ChannelKeyword>
+  struct SpecifiedConsumer<specified::ChannelKeyword>
   {
-    using IdentToken = ChannelKeywordKnownTokenTypeIdentConsumer;
+    KRYS_NODISCARD static Maybe<specified::ChannelKeyword> Consume(TokenRange &tokens, PropertyParserState &,
+                                                                   const NumberParsingOptions &,
+                                                                   const AllowedSymbols &symbols) noexcept
+    {
+      const auto &token = tokens.Peek();
+      if (token.Type() != TokenType::Ident || !symbols.Contains(token.ValueId()))
+      {
+        return null;
+      }
+
+      return specified::ChannelKeyword {tokens.ConsumeIncludingWhitespace().ValueId()};
+    }
   };
 }

@@ -36,7 +36,6 @@
 #include "Krystal.Web/Css/Transforms/Specified/Translate.hpp"
 #include "Krystal.Web/Css/Values/Internals/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Position.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
@@ -58,8 +57,7 @@ namespace krys::web::css::parse_property
     {
       if constexpr (SameType<T, ScaleFactor>)
       {
-        auto factor =
-          MetaConsumer<css::specified::Number<>, css::specified::Percentage<>>::Consume(args, state);
+        auto factor = ConsumeSpecified<css::specified::Number<>, css::specified::Percentage<>>(args, state);
         if (!factor)
         {
           return null;
@@ -75,8 +73,7 @@ namespace krys::web::css::parse_property
       }
       else
       {
-        return MetaConsumer<T>::Consume(args, state, AllowedSymbols {},
-                                        NumberParsingOptions {.AllowUnitlessZeroAngle = true});
+        return ConsumeSpecified<T>(args, state, {.AllowUnitlessZeroAngle = true});
       }
     }
 
@@ -96,7 +93,7 @@ namespace krys::web::css::parse_property
       KRYS_NODISCARD static Maybe<Variant<Ts...>> Consume(TokenRange &args,
                                                           PropertyParserState &state) noexcept
       {
-        return MetaConsumer<Ts...>::Consume(args, state);
+        return ConsumeSpecified<Ts...>(args, state);
       }
     };
 
@@ -267,7 +264,7 @@ namespace krys::web::css::parse_property
     // this specifies a 3d translation, equivalent to the translate3d() function.
 
     using LengthPercentage = css::specified::LengthPercentage<>;
-    auto x = MetaConsumer<LengthPercentage>::Consume(tokens, state);
+    auto x = ConsumeSpecified<LengthPercentage>(tokens, state);
     if (!x)
     {
       return null;
@@ -277,7 +274,7 @@ namespace krys::web::css::parse_property
       return create(krys::move(*x));
     }
 
-    auto y = MetaConsumer<LengthPercentage>::Consume(tokens, state);
+    auto y = ConsumeSpecified<LengthPercentage>(tokens, state);
     if (!y)
     {
       return null;
@@ -287,7 +284,7 @@ namespace krys::web::css::parse_property
     bool yIsZero = yLiteral && yLiteral->Value == 0 && yLiteral->Unit != LengthPercentageUnit::Percentage;
     if (!tokens.IsAtEnd())
     {
-      auto z = MetaConsumer<css::specified::Length<>>::Consume(tokens, state);
+      auto z = ConsumeSpecified<css::specified::Length<>>(tokens, state);
       if (!z)
       {
         return null;
@@ -342,7 +339,7 @@ namespace krys::web::css::parse_property
       }
       while (vector.size() < 3uz)
       {
-        auto number = MetaConsumer<Number>::Consume(tokens, state);
+        auto number = ConsumeSpecified<Number>(tokens, state);
         if (!number)
         {
           // None, or too few.
@@ -357,7 +354,7 @@ namespace krys::web::css::parse_property
     {
       return null;
     }
-    auto angle = MetaConsumer<Angle>::Consume(tokens, state);
+    auto angle = ConsumeSpecified<Angle>(tokens, state);
     if (!angle)
     {
       return null;

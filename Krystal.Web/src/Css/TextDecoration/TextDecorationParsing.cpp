@@ -35,13 +35,10 @@
 #include "Krystal.Web/Css/TextDecoration/Specified/TextUnderlinePosition.hpp"
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/KeywordDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/List.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
+#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/String.hpp"
 
 namespace krys::web::css::parse_property
@@ -87,19 +84,19 @@ namespace krys::web::css::parse_property
         return false;
       }
 
-      x = MetaConsumer<css::specified::Length<AllUnzoomed>>::Consume(rangeCopy, state);
+      x = ConsumeSpecified<css::specified::Length<AllUnzoomed>>(rangeCopy, state);
       if (!x)
       {
         return false;
       }
 
-      y = MetaConsumer<css::specified::Length<AllUnzoomed>>::Consume(rangeCopy, state);
+      y = ConsumeSpecified<css::specified::Length<AllUnzoomed>>(rangeCopy, state);
       if (!y)
       {
         return false;
       }
 
-      blur = MetaConsumer<css::specified::Length<NonNegativeUnzoomed>>::Consume(rangeCopy, state);
+      blur = ConsumeSpecified<css::specified::Length<NonNegativeUnzoomed>>(rangeCopy, state);
 
       return true;
     };
@@ -204,8 +201,8 @@ namespace krys::web::css::parse_property
                                                                       PropertyParserState &state) noexcept
   {
     using css::specified::TextDecorationLine;
-    if (auto keyword = MetaConsumer<keywords::None, keywords::SpellingError, keywords::GrammarError>::Consume(
-          tokens, state))
+    if (auto keyword =
+          ConsumeSpecified<keywords::None, keywords::SpellingError, keywords::GrammarError>(tokens, state))
     {
       return krys::SwitchOn(*keyword, [](auto keyword) -> Maybe<TextDecorationLine>
                             { return TextDecorationLine {keyword}; });

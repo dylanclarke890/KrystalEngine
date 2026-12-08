@@ -398,16 +398,16 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Interpolation/Interpolation.cpp
   tests/Css/Values/Keywords/KeywordEnum.cpp
   tests/Css/Values/Parsing/Attr.cpp
-  tests/Css/Values/Parsing/Definitions.cpp
   tests/Css/Values/Parsing/Ident.cpp
   tests/Css/Values/Parsing/List.cpp
-  tests/Css/Values/Parsing/MetaConsumer.cpp
+  tests/Css/Values/Parsing/NumberConsumer.cpp
   tests/Css/Values/Parsing/Position.cpp
   tests/Css/Values/Parsing/Primitives.cpp
   tests/Css/Values/Parsing/Properties/PropertyParser.cpp
   tests/Css/Values/Parsing/Properties/ShorthandParsing.cpp
   tests/Css/Values/Parsing/Properties/ShorthandResult.cpp
   tests/Css/Values/Parsing/Ratio.cpp
+  tests/Css/Values/Parsing/SpecifiedConsumer.cpp
   tests/Css/Values/Parsing/String.cpp
   tests/Css/Values/Parsing/Url.cpp
   tests/Css/Values/Specified/Calc/CalcType.cpp

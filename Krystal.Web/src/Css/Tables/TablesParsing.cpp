@@ -1,9 +1,7 @@
 ﻿#include "Krystal.Web/Css/Tables/TablesParsing.hpp"
 #include "Krystal.Web/Css/Tables/Specified/BorderSpacing.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Pairs.hpp"
+#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {

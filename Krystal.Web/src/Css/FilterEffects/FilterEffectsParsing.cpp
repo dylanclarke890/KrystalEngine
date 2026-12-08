@@ -33,10 +33,9 @@
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Url.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
@@ -49,14 +48,13 @@ namespace krys::web::css::parse_property
   {
     if constexpr (FilterFunctionAllowsValuesGreaterThanOne<FilterFunction>())
     {
-      return MetaConsumer<css::specified::Number<NonNegative>,
-                          css::specified::Percentage<NonNegative>>::Consume(args, state, {});
+      return ConsumeSpecified<css::specified::Number<NonNegative>, css::specified::Percentage<NonNegative>>(
+        args, state);
     }
     else
     {
-      return MetaConsumer<css::specified::Number<ClosedUnitRangeClampUpper>,
-                          css::specified::Percentage<ClosedPercentageRangeClampUpper>>::Consume(args, state,
-                                                                                                {});
+      return ConsumeSpecified<css::specified::Number<ClosedUnitRangeClampUpper>,
+                              css::specified::Percentage<ClosedPercentageRangeClampUpper>>(args, state);
     }
   }
 
@@ -72,7 +70,7 @@ namespace krys::web::css::parse_property
       return {css::specified::BlurFunction {.Parameters = {}}};
     }
 
-    auto parsedValue = MetaConsumer<css::specified::Length<NonNegative>>::Consume(args, state);
+    auto parsedValue = ConsumeSpecified<css::specified::Length<NonNegative>>(args, state);
     if (!parsedValue || !args.IsAtEnd())
     {
       return {};
@@ -165,19 +163,19 @@ namespace krys::web::css::parse_property
         return false;
       }
 
-      x = MetaConsumer<css::specified::Length<AllUnzoomed>>::Consume(args, state);
+      x = ConsumeSpecified<css::specified::Length<AllUnzoomed>>(args, state);
       if (!x)
       {
         return false;
       }
 
-      y = MetaConsumer<css::specified::Length<AllUnzoomed>>::Consume(args, state);
+      y = ConsumeSpecified<css::specified::Length<AllUnzoomed>>(args, state);
       if (!y)
       {
         return false;
       }
 
-      stdDeviation = MetaConsumer<css::specified::Length<NonNegativeUnzoomed>>::Consume(args, state);
+      stdDeviation = ConsumeSpecified<css::specified::Length<NonNegativeUnzoomed>>(args, state);
       return true;
     };
 
@@ -237,7 +235,7 @@ namespace krys::web::css::parse_property
     }
 
     auto parsedValue =
-      MetaConsumer<css::specified::Angle<>>::Consume(args, state, {.AllowUnitlessZeroAngle = true});
+      ConsumeSpecified<css::specified::Angle<>>(args, state, {.AllowUnitlessZeroAngle = true});
     if (!parsedValue || !args.IsAtEnd())
     {
       return {};

@@ -10,11 +10,9 @@ namespace krys::web::css::parse_property
   {
     using css::specified::Integer;
     using css::specified::MathDepth;
-    auto depth = MetaConsumer<keywords::AutoAdd, Integer<>>::Consume(
-      tokens, state, {}, {}, [](auto value) -> MathDepth { return MathDepth {krys::move(value)}; });
-    if (depth)
+    if (auto depth = ConsumeSpecified<keywords::AutoAdd, Integer<>>(tokens, state))
     {
-      return *depth;
+      return krys::SwitchOn(*depth, [](const auto &value) { return MathDepth {value}; });
     }
 
     if (tokens.Peek().FunctionId() != ValueId::Add)
@@ -23,7 +21,7 @@ namespace krys::web::css::parse_property
     }
     auto tokensCopy = tokens;
     auto arguments = ConsumeFunction(tokensCopy);
-    auto addend = MetaConsumer<Integer<>>::Consume(arguments, state);
+    auto addend = ConsumeSpecified<Integer<>>(arguments, state);
     if (!addend || !arguments.IsAtEnd())
     {
       return null;

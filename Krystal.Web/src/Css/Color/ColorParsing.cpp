@@ -27,7 +27,7 @@
 #include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Colour/ColourInterpolationMethod.hpp"
 #include "Krystal.Colour/ColourSerialisation.hpp"
-#include "Krystal.Web/Css/Color/ChannelKeywordDefinitions.hpp"
+#include "Krystal.Web/Css/Color/ChannelKeywordConsumer.hpp"
 #include "Krystal.Web/Css/Color/ColorDescriptors.hpp"
 #include "Krystal.Web/Css/Color/ColorInterpolationMethodParsing.hpp"
 #include "Krystal.Web/Css/Color/Convert/Normalise.hpp"
@@ -55,9 +55,6 @@
 #include "Krystal.Web/Css/Values/Internals/NoConversionDataRequiredTag.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/KeywordDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
@@ -114,31 +111,22 @@ namespace krys::web::css::parse_property
 
     // MARK: - Generic component consumption
 
-    // Conveniences that invokes a Consumer operator for the component at `Index`.
-
-    template <typename... Ts>
-    using MetaConsumerWrapper = MetaConsumer<Ts...>;
-
     template <typename Descriptor, size_t Index>
     KRYS_NODISCARD Maybe<css::specified::AbsoluteColorComponent<Descriptor, Index>>
       ConsumeAbsoluteComponent(TokenRange &tokens, ColorParserState &state) noexcept
     {
-      using ComponentTypes = GetCSSColorParseTypeWithCalcComponentTypeList<Descriptor, Index>;
-      using Consumer = ApplyTypeList<ComponentTypes, MetaConsumerWrapper>;
-
-      return Consumer::Consume(tokens, state.PropertyParserState);
+      return ConsumeSpecified<css::specified::AbsoluteColorComponent<Descriptor, Index>>(
+        tokens, state.PropertyParserState);
     }
 
     template <typename Descriptor, size_t Index>
     KRYS_NODISCARD Maybe<css::specified::RelativeColorComponent<Descriptor, Index>>
       ConsumeRelativeComponent(TokenRange &tokens, ColorParserState &state,
-                               AllowedSymbols symbolsAllowed) noexcept
+                               const AllowedSymbols &symbolsAllowed) noexcept
     {
       // These types include `ChannelKeyword`, so that a keyword can be a component on its own.
-      using ComponentTypes = GetCSSColorParseTypeWithCalcAndSymbolsComponentTypeList<Descriptor, Index>;
-      using Consumer = ApplyTypeList<ComponentTypes, MetaConsumerWrapper>;
-
-      return Consumer::Consume(tokens, state.PropertyParserState, krys::move(symbolsAllowed));
+      return ConsumeSpecified<css::specified::RelativeColorComponent<Descriptor, Index>>(
+        tokens, state.PropertyParserState, {}, symbolsAllowed);
     }
 
     template <typename Descriptor>
@@ -649,7 +637,7 @@ namespace krys::web::css::parse_property
     {
       // [ <color> && <percentage [0,100]>? ]
 
-      auto percentage = MetaConsumer<css::specified::ColorMix::Component::PercentageType>::Consume(
+      auto percentage = ConsumeSpecified<css::specified::ColorMix::Component::PercentageType>(
         args, state.PropertyParserState);
 
       auto originColor = ConsumeColor(args, state);
@@ -660,7 +648,7 @@ namespace krys::web::css::parse_property
 
       if (!percentage)
       {
-        if (auto percent = MetaConsumer<css::specified::ColorMix::Component::PercentageType>::Consume(
+        if (auto percent = ConsumeSpecified<css::specified::ColorMix::Component::PercentageType>(
               args, state.PropertyParserState))
         {
           percentage = percent;
@@ -1008,8 +996,7 @@ namespace krys::web::css::parse_property
 
       auto rangeCopy = tokens;
 
-      auto percentage =
-        MetaConsumer<css::specified::DynamicRangeLimitMixPercentage>::Consume(rangeCopy, state);
+      auto percentage = ConsumeSpecified<css::specified::DynamicRangeLimitMixPercentage>(rangeCopy, state);
       auto limit = ConsumeDynamicRangeLimit(rangeCopy, state);
       if (!limit)
       {
@@ -1018,7 +1005,7 @@ namespace krys::web::css::parse_property
 
       if (!percentage)
       {
-        percentage = MetaConsumer<css::specified::DynamicRangeLimitMixPercentage>::Consume(rangeCopy, state);
+        percentage = ConsumeSpecified<css::specified::DynamicRangeLimitMixPercentage>(rangeCopy, state);
         if (!percentage)
         {
           return null;
@@ -1257,17 +1244,17 @@ namespace krys::web::css::parse_property
     using css::specified::Number;
     using css::specified::OpacityValue;
     using css::specified::Percentage;
-    auto opacity = MetaConsumer<Number<>, Percentage<>>::Consume(
-      tokens, state, {}, {},
-      [](Number<> number) -> OpacityValue { return OpacityValue {krys::move(number)}; },
-      [](Percentage<> percentage) -> Maybe<OpacityValue>
+    auto opacity = ConsumeSpecified<OpacityValue>(tokens, state);
+    if (opacity)
+    {
+      if (auto percentage = opacity->TryGet<Percentage<>>())
       {
-        if (auto literal = percentage.GetLiteral())
+        if (auto literal = percentage->GetLiteral())
         {
           return OpacityValue {Number<> {literal->Value / 100.0}};
         }
-        return OpacityValue {krys::move(percentage)};
-      });
+      }
+    }
     return opacity;
   }
 }

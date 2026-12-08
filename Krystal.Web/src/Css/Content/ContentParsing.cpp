@@ -32,11 +32,9 @@
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Attr.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/KeywordDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/String.hpp"
 
 namespace krys::web::css::parse_property
@@ -48,7 +46,7 @@ namespace krys::web::css::parse_property
 
     // FIXME: Support `match-parent`.
     using css::specified::Quotes;
-    if (auto keyword = MetaConsumer<keywords::Auto, keywords::None>::Consume(tokens, state))
+    if (auto keyword = ConsumeSpecified<keywords::Auto, keywords::None>(tokens, state))
     {
       return krys::SwitchOn(*keyword, [](auto keyword) -> Maybe<Quotes> { return Quotes {keyword}; });
     }
@@ -156,8 +154,8 @@ namespace krys::web::css::parse_property
       {
         return ConsumeTextItem<ContentItem>(tokens, state);
       }
-      if (auto quote = MetaConsumer<keywords::OpenQuote, keywords::CloseQuote, keywords::NoOpenQuote,
-                                    keywords::NoCloseQuote>::Consume(tokens, state))
+      if (auto quote = ConsumeSpecified<keywords::OpenQuote, keywords::CloseQuote, keywords::NoOpenQuote,
+                                        keywords::NoCloseQuote>(tokens, state))
       {
         return krys::SwitchOn(*quote, [](auto keyword) { return ContentItem {keyword}; });
       }

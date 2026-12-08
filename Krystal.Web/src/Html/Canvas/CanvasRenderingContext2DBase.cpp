@@ -44,9 +44,8 @@
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Geometry/DOMMatrix.hpp"
@@ -922,7 +921,8 @@ namespace krys::web::html
     auto parserContext = css::ParserContext {css::ParserMode::HTMLStandard};
     auto parserState = css::PropertyParserState {.Context = parserContext};
 
-    auto parsedValue = css::MetaConsumer<css::specified::Length<>>::Consume(tokenRange, parserState);
+    auto parsedValue =
+      css::parse_property::ConsumeSpecified<css::specified::Length<>>(tokenRange, parserState);
     if (!parsedValue)
     {
       return null;

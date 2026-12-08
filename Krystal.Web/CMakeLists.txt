@@ -513,7 +513,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Cascade/PropertyCascade.hpp
   include/Krystal.Web/Css/Cascade/PropertyInitialValues.hpp
   include/Krystal.Web/Css/Cascade/PropertyShorthand.hpp
-  include/Krystal.Web/Css/Color/ChannelKeywordDefinitions.hpp
+  include/Krystal.Web/Css/Color/ChannelKeywordConsumer.hpp
   include/Krystal.Web/Css/Color/ColorDescriptors.hpp
   include/Krystal.Web/Css/Color/ColorInterpolationMethodParsing.hpp
   include/Krystal.Web/Css/Color/ColorOptions.hpp
@@ -1220,11 +1220,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Parsing/AnyOrder.hpp
   include/Krystal.Web/Css/Values/Parsing/Attr.hpp
   include/Krystal.Web/Css/Values/Parsing/Ident.hpp
-  include/Krystal.Web/Css/Values/Parsing/KeywordDefinitions.hpp
   include/Krystal.Web/Css/Values/Parsing/List.hpp
-  include/Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp
-  include/Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp
-  include/Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp
+  include/Krystal.Web/Css/Values/Parsing/NumberConsumer.hpp
   include/Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp
   include/Krystal.Web/Css/Values/Parsing/Pairs.hpp
   include/Krystal.Web/Css/Values/Parsing/Position.hpp
@@ -1235,8 +1232,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp
   include/Krystal.Web/Css/Values/Parsing/Quads.hpp
   include/Krystal.Web/Css/Values/Parsing/Ratio.hpp
+  include/Krystal.Web/Css/Values/Parsing/SpecifiedConsumer.hpp
   include/Krystal.Web/Css/Values/Parsing/String.hpp
-  include/Krystal.Web/Css/Values/Parsing/StringDefinitions.hpp
   include/Krystal.Web/Css/Values/Parsing/Specified.hpp
   include/Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp
   include/Krystal.Web/Css/Values/Parsing/Url.hpp
@@ -1451,7 +1448,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Cascade/PropertyCascade.cpp
   src/Css/Cascade/PropertyInitialValues.cpp
   src/Css/Cascade/PropertyShorthand.cpp
-  src/Css/Color/ChannelKeywordDefinitions.cpp
   src/Css/Color/ColorInterpolationMethodParsing.cpp
   src/Css/Color/ColorParsing.cpp
   src/Css/Color/Computed/Color.cpp

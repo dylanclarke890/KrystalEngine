@@ -40,10 +40,6 @@
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/KeywordDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
@@ -155,13 +151,12 @@ namespace krys::web::css::parse_property
       return GridLine {keywords::Auto {}};
     }
 
-    using IntegerConsumer = MetaConsumer<css::specified::Integer<>>;
     bool hasSpan = ConsumeIdent<ValueId::Span>(tokens).has_value();
-    auto number = IntegerConsumer::Consume(tokens, state);
+    auto number = ConsumeSpecified<css::specified::Integer<>>(tokens, state);
     auto name = ConsumeGridLineName(tokens);
     if (!number && name)
     {
-      number = IntegerConsumer::Consume(tokens, state);
+      number = ConsumeSpecified<css::specified::Integer<>>(tokens, state);
     }
     if (!number && !name)
     {
@@ -224,8 +219,8 @@ namespace krys::web::css::parse_property
     using css::specified::GridTrackSize;
     auto consumeBreadth = [&](TokenRange &range)
     {
-      return MetaConsumer<LengthPercentage, css::specified::Flex<NonNegative>, keywords::MinContent,
-                          keywords::MaxContent, keywords::Auto>::Consume(range, state);
+      return ConsumeSpecified<LengthPercentage, css::specified::Flex<NonNegative>, keywords::MinContent,
+                              keywords::MaxContent, keywords::Auto>(range, state);
     };
 
     if (tokens.Peek().FunctionId() == ValueId::Minmax)
@@ -233,8 +228,8 @@ namespace krys::web::css::parse_property
       TokenRange rangeCopy = tokens;
       TokenRange args = ConsumeFunction(rangeCopy);
       auto min =
-        MetaConsumer<LengthPercentage, keywords::MinContent, keywords::MaxContent, keywords::Auto>::Consume(
-          args, state);
+        ConsumeSpecified<LengthPercentage, keywords::MinContent, keywords::MaxContent, keywords::Auto>(args,
+                                                                                                       state);
       if (!min || !ConsumeComma(args))
       {
         return null;
@@ -253,7 +248,7 @@ namespace krys::web::css::parse_property
     {
       TokenRange rangeCopy = tokens;
       TokenRange args = ConsumeFunction(rangeCopy);
-      auto length = MetaConsumer<LengthPercentage>::Consume(args, state);
+      auto length = ConsumeSpecified<LengthPercentage>(args, state);
       if (!length || !args.IsAtEnd())
       {
         return null;
@@ -314,7 +309,7 @@ namespace krys::web::css::parse_property
                               GridTrackListState &list) noexcept
   {
     TokenRange args = ConsumeFunction(tokens);
-    auto count = MetaConsumer<GridRepeatInteger, keywords::AutoFill, keywords::AutoFit>::Consume(args, state);
+    auto count = ConsumeSpecified<GridRepeatInteger, keywords::AutoFill, keywords::AutoFit>(args, state);
     if (!count || !ConsumeComma(args) || (isSubgrid && krys::HoldsAlternative<keywords::AutoFit>(*count)))
     {
       return null;

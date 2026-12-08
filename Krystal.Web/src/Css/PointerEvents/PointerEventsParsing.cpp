@@ -2,9 +2,7 @@
 #include "Krystal.Web/Css/PointerEvents/Specified/TouchAction.hpp"
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/KeywordDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -13,7 +11,7 @@ namespace krys::web::css::parse_property
   {
     using css::specified::TouchAction;
     if (auto keyword =
-          MetaConsumer<keywords::Auto, keywords::None, keywords::Manipulation>::Consume(tokens, state))
+          ConsumeSpecified<keywords::Auto, keywords::None, keywords::Manipulation>(tokens, state))
     {
       return krys::SwitchOn(*keyword,
                             [](auto keyword) -> Maybe<TouchAction> { return TouchAction {keyword}; });

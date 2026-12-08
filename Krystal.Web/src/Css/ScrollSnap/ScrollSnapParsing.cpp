@@ -29,11 +29,9 @@
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/KeywordDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Pairs.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -48,9 +46,8 @@ namespace krys::web::css::parse_property
       return ScrollSnapType {keywords::None {}};
     }
 
-    auto axis =
-      MetaConsumer<keywords::X, keywords::Y, keywords::Block, keywords::Inline, keywords::Both>::Consume(
-        tokens, state);
+    auto axis = ConsumeSpecified<keywords::X, keywords::Y, keywords::Block, keywords::Inline, keywords::Both>(
+      tokens, state);
     if (!axis)
     {
       return null;

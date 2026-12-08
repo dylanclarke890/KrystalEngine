@@ -25,10 +25,9 @@
 #include "Krystal.Web/Css/Values/Parsing/Url.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRangeGuard.hpp"
-#include "Krystal.Web/Css/Values/Parsing/KeywordDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/String.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
 
@@ -104,7 +103,7 @@ namespace krys::web::css::parse_property
 
               auto crossOriginArgs = ConsumeFunction(args);
               auto crossOriginValue =
-                MetaConsumer<keywords::Anonymous, keywords::UseCredentials>::Consume(crossOriginArgs, state);
+                ConsumeSpecified<keywords::Anonymous, keywords::UseCredentials>(crossOriginArgs, state);
 
               if (!crossOriginValue || !crossOriginArgs.IsAtEnd())
               {
@@ -154,10 +153,10 @@ namespace krys::web::css::parse_property
 
               auto referrerPolicyArgs = ConsumeFunction(args);
               auto referrerPolicyValue =
-                MetaConsumer<keywords::NoReferrer, keywords::NoReferrerWhenDowngrade, keywords::SameOrigin,
-                             keywords::Origin, keywords::StrictOrigin, keywords::OriginWhenCrossOrigin,
-                             keywords::StrictOriginWhenCrossOrigin,
-                             keywords::UnsafeUrl>::Consume(referrerPolicyArgs, state);
+                ConsumeSpecified<keywords::NoReferrer, keywords::NoReferrerWhenDowngrade,
+                                 keywords::SameOrigin, keywords::Origin, keywords::StrictOrigin,
+                                 keywords::OriginWhenCrossOrigin, keywords::StrictOriginWhenCrossOrigin,
+                                 keywords::UnsafeUrl>(referrerPolicyArgs, state);
 
               if (!referrerPolicyValue || !referrerPolicyArgs.IsAtEnd())
               {

@@ -29,10 +29,8 @@
 #include "Krystal.Web/Css/MediaQueries/GenericMediaQueryEvaluator.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -302,10 +300,6 @@ namespace krys::web::css::cq
           return mq::EvaluationResult::False;
         }
 
-        using Consumer =
-          MetaConsumer<specified::Number<>, specified::Percentage<>, specified::Length<>, specified::Angle<>,
-                       specified::Time<>, specified::Frequency<>, specified::Resolution<>>;
-
         // Each value's type, and its number in that type's canonical unit.
         List<Pair<NumericKind, double>> values;
         for (auto &rangeValue : range.Values)
@@ -331,7 +325,11 @@ namespace krys::web::css::cq
           TokenRange tokens {Span<const Token>(substituted->Tokens())};
           tokens.DiscardWhitespace();
           auto state = PropertyParserState {.Context = StrictParserContext()};
-          auto value = Consumer::Consume(tokens, state);
+          auto value =
+            css::parse_property::ConsumeSpecified<specified::Number<>, specified::Percentage<>,
+                                                  specified::Length<>, specified::Angle<>, specified::Time<>,
+                                                  specified::Frequency<>, specified::Resolution<>>(tokens,
+                                                                                                   state);
           tokens.DiscardWhitespace();
           if (!value || !tokens.IsAtEnd())
           {

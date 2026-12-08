@@ -42,13 +42,11 @@
 #include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/List.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Specified.hpp"
+#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 
 namespace krys::web::css::parse_property
@@ -71,7 +69,7 @@ namespace krys::web::css::parse_property
       // FIXME: The percentage resolves without an element, so a calc() with font-relative or viewport units
       // resolves against initial values. Keep the CSS value on the BlendingKeyframe and resolve it once the
       // keyframes have a target element.
-      if (auto percentage = MetaConsumer<css::specified::Percentage<>>::Consume(tokens, state))
+      if (auto percentage = ConsumeSpecified<css::specified::Percentage<>>(tokens, state))
       {
         auto resolvedPercentage =
           ConvertToComputed(*percentage, css::ToLengthConversionData::WithoutElement()).Value;

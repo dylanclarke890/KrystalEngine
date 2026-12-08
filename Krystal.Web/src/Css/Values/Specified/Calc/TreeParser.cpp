@@ -29,10 +29,9 @@
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRangeGuard.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Operator.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
@@ -605,7 +604,8 @@ namespace krys::web::css::specified::calc
     auto numberParsingState = css::PropertyParserState {
       .Context = state.PropertyParserState.Context,
     };
-    auto number = MetaConsumer<css::specified::Number<ClosedUnitRange>>::Consume(tokens, numberParsingState);
+    auto number = css::parse_property::ConsumeSpecified<css::specified::Number<ClosedUnitRange>>(
+      tokens, numberParsingState);
     if (!number)
     {
       return null;

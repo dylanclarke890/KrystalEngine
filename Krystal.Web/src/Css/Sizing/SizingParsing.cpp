@@ -5,36 +5,23 @@
 #include "Krystal.Web/Css/Sizing/Specified/PreferredSize.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/KeywordDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ratio.hpp"
+#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
   Maybe<css::specified::PreferredSize> ConsumePreferredSize(TokenRange &tokens,
                                                             PropertyParserState &state) noexcept
   {
-    using css::specified::PreferredSize;
-    auto size = MetaConsumer<keywords::Auto, keywords::MinContent, keywords::MaxContent, keywords::FitContent,
-                             keywords::Stretch, css::specified::LengthPercentage<NonNegativeUnzoomed>>::
-      Consume(tokens, state, {}, {.AllowAnchorSize = true},
-              [](auto value) -> PreferredSize { return PreferredSize {krys::move(value)}; });
-    return size;
+    return ConsumeSpecified<css::specified::PreferredSize>(tokens, state, {.AllowAnchorSize = true});
   }
 
   Maybe<css::specified::MaximumSize> ConsumeMaximumSize(TokenRange &tokens,
                                                         PropertyParserState &state) noexcept
   {
-    using css::specified::MaximumSize;
-    auto size = MetaConsumer<keywords::None, keywords::MinContent, keywords::MaxContent, keywords::FitContent,
-                             keywords::Stretch, css::specified::LengthPercentage<NonNegativeUnzoomed>>::
-      Consume(tokens, state, {}, {.AllowAnchorSize = true},
-              [](auto value) -> MaximumSize { return MaximumSize {krys::move(value)}; });
-    return size;
+    return ConsumeSpecified<css::specified::MaximumSize>(tokens, state, {.AllowAnchorSize = true});
   }
 
   Maybe<css::specified::AspectRatio> ConsumeAspectRatio(TokenRange &tokens,
@@ -70,7 +57,7 @@ namespace krys::web::css::parse_property
     {
       autoKeyword = keywords::Auto {};
     }
-    auto size = MetaConsumer<keywords::None, css::specified::Length<NonNegative>>::Consume(tokens, state);
+    auto size = ConsumeSpecified<keywords::None, css::specified::Length<NonNegative>>(tokens, state);
     if (!size)
     {
       return null;

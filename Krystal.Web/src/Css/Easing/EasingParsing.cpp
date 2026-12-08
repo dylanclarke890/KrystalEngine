@@ -29,10 +29,9 @@
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -61,7 +60,7 @@ namespace krys::web::css::parse_property
     // Stash args so we can re-parse if we get `jump-none`.
     auto stashedArgs = args;
 
-    auto steps = MetaConsumer<css::specified::Integer<Range {1, Range::Inf}>>::Consume(args, state);
+    auto steps = ConsumeSpecified<css::specified::Integer<Range {1, Range::Inf}>>(args, state);
     if (!steps)
     {
       return {};
@@ -91,7 +90,7 @@ namespace krys::web::css::parse_property
 
           // Re-parse `steps` to account for different type requirement.
           auto stepsJumpNone =
-            MetaConsumer<css::specified::Integer<Range {2, Range::Inf}>>::Consume(stashedArgs, state);
+            ConsumeSpecified<css::specified::Integer<Range {2, Range::Inf}>>(stashedArgs, state);
           if (!stepsJumpNone)
           {
             return {};
@@ -145,13 +144,13 @@ namespace krys::web::css::parse_property
   {
     // <linear-easing-function-stop-length> = <percentage>{0,2}
 
-    auto input = MetaConsumer<css::specified::Percentage<>>::Consume(args, state);
+    auto input = ConsumeSpecified<css::specified::Percentage<>>(args, state);
     if (!input)
     {
       return {};
     }
 
-    auto extra = MetaConsumer<css::specified::Percentage<>>::Consume(args, state);
+    auto extra = ConsumeSpecified<css::specified::Percentage<>>(args, state);
 
     return css::specified::LinearEasingParameters::Stop::Length {.Input = krys::move(*input),
                                                                  .Extra = krys::move(extra)};
@@ -162,7 +161,7 @@ namespace krys::web::css::parse_property
   {
     // <linear-easing-function-stop> = <number> && <percentage>{0,2}
 
-    auto output = MetaConsumer<css::specified::Number<>>::Consume(args, state);
+    auto output = ConsumeSpecified<css::specified::Number<>>(args, state);
     if (!output)
     {
       return {};
@@ -230,7 +229,7 @@ namespace krys::web::css::parse_property
     auto rangeCopy = tokens;
     auto args = ConsumeFunction(rangeCopy);
 
-    auto x1 = MetaConsumer<css::specified::Number<ClosedUnitRange>>::Consume(args, state);
+    auto x1 = ConsumeSpecified<css::specified::Number<ClosedUnitRange>>(args, state);
     if (!x1)
     {
       return {};
@@ -241,7 +240,7 @@ namespace krys::web::css::parse_property
       return {};
     }
 
-    auto y1 = MetaConsumer<css::specified::Number<>>::Consume(args, state);
+    auto y1 = ConsumeSpecified<css::specified::Number<>>(args, state);
     if (!y1)
     {
       return {};
@@ -252,7 +251,7 @@ namespace krys::web::css::parse_property
       return {};
     }
 
-    auto x2 = MetaConsumer<css::specified::Number<ClosedUnitRange>>::Consume(args, state);
+    auto x2 = ConsumeSpecified<css::specified::Number<ClosedUnitRange>>(args, state);
     if (!x2)
     {
       return {};
@@ -263,7 +262,7 @@ namespace krys::web::css::parse_property
       return {};
     }
 
-    auto y2 = MetaConsumer<css::specified::Number<>>::Consume(args, state);
+    auto y2 = ConsumeSpecified<css::specified::Number<>>(args, state);
     if (!y2)
     {
       return {};

@@ -25,10 +25,9 @@
 
 #include "Krystal.Web/Css/Values/Parsing/Ratio.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Specified/Ratio.hpp"
 
 namespace krys::web::css::parse_property
@@ -43,7 +42,7 @@ namespace krys::web::css::parse_property
     }
 
     auto rangeCopy = tokens;
-    auto numerator = MetaConsumer<css::specified::Number<NonNegative>>::Consume(rangeCopy, state);
+    auto numerator = ConsumeSpecified<css::specified::Number<NonNegative>>(rangeCopy, state);
     if (!numerator || ConsumeSlash(rangeCopy))
     {
       return null;
@@ -57,13 +56,13 @@ namespace krys::web::css::parse_property
     ConsumeRatioWithBothNumeratorAndDenominator(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     auto rangeCopy = tokens;
-    auto numerator = MetaConsumer<css::specified::Number<NonNegative>>::Consume(rangeCopy, state);
+    auto numerator = ConsumeSpecified<css::specified::Number<NonNegative>>(rangeCopy, state);
     if (!numerator || !ConsumeSlash(rangeCopy))
     {
       return null;
     }
 
-    auto denominator = MetaConsumer<css::specified::Number<NonNegative>>::Consume(rangeCopy, state);
+    auto denominator = ConsumeSpecified<css::specified::Number<NonNegative>>(rangeCopy, state);
     if (!denominator)
     {
       return null;

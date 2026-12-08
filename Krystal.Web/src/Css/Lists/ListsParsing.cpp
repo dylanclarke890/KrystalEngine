@@ -31,11 +31,9 @@
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
+#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/String.hpp"
 
 namespace krys::web::css::parse_property
@@ -58,7 +56,7 @@ namespace krys::web::css::parse_property
         return null;
       }
 
-      auto value = MetaConsumer<css::specified::Integer<>>::Consume(range, state);
+      auto value = ConsumeSpecified<css::specified::Integer<>>(range, state);
       directives.Value.push_back(css::specified::CounterDirective {
         .Name = CustomIdentifier {CSSOMStringAtom {*name}},
         .Value =

@@ -28,11 +28,9 @@
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionTryFallback.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/KeywordDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/List.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -76,8 +74,8 @@ namespace krys::web::css::parse_property
 
       // The tactics keep their order, which they're applied in.
       css::SpaceSeparatedList<css::specified::TryTactic> tactics;
-      while (auto tactic = MetaConsumer<keywords::FlipBlock, keywords::FlipInline, keywords::FlipStart,
-                                        keywords::FlipX, keywords::FlipY>::Consume(tokens, state))
+      while (auto tactic = ConsumeSpecified<keywords::FlipBlock, keywords::FlipInline, keywords::FlipStart,
+                                            keywords::FlipX, keywords::FlipY>(tokens, state))
       {
         for (const auto &seen : tactics)
         {

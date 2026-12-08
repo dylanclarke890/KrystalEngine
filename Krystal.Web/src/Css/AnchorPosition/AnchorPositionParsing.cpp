@@ -35,12 +35,10 @@
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/KeywordDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
+#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -473,7 +471,7 @@ namespace krys::web::css::parse_property
   Maybe<css::specified::NameScope> ConsumeNameScope(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     using css::specified::NameScope;
-    if (auto keyword = MetaConsumer<keywords::None, keywords::All>::Consume(tokens, state))
+    if (auto keyword = ConsumeSpecified<keywords::None, keywords::All>(tokens, state))
     {
       return krys::SwitchOn(*keyword, [](auto keyword) -> Maybe<NameScope> { return NameScope {keyword}; });
     }

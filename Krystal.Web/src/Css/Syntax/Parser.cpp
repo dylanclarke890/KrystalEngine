@@ -64,12 +64,10 @@
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParser.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Css/Variables/VariableData.hpp"
 #include "Krystal.Web/Css/Variables/VariableParser.hpp"
@@ -904,7 +902,8 @@ namespace krys::web::css
       List<uint32> values;
       while (!tokens.IsAtEnd())
       {
-        auto value = MetaConsumer<css::specified::Integer<NonNegative>>::Consume(tokens, state);
+        auto value =
+          css::parse_property::ConsumeSpecified<css::specified::Integer<NonNegative>>(tokens, state);
         if (!value)
         {
           return null;

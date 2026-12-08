@@ -28,31 +28,18 @@
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/KeywordDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
+#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 
 namespace krys::web::css::parse_property
 {
   Maybe<css::specified::FlexBasis> ConsumeFlexBasis(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    using css::specified::FlexBasis;
-    auto size =
-      MetaConsumer<keywords::Content, keywords::Auto, keywords::MinContent, keywords::MaxContent,
-                   keywords::FitContent, keywords::Stretch,
-                   css::specified::LengthPercentage<NonNegativeUnzoomed>>::Consume(tokens, state, {}, {},
-                                                                                   [](auto value) -> FlexBasis
-                                                                                   {
-                                                                                     return FlexBasis {
-                                                                                       krys::move(value)};
-                                                                                   });
-    return size;
+    return ConsumeSpecified<css::specified::FlexBasis>(tokens, state);
   }
 
   bool ConsumeFlexShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
@@ -89,7 +76,7 @@ namespace krys::web::css::parse_property
       size_t index = 0uz;
       while (!tokens.IsAtEnd() && index++ < 3uz)
       {
-        if (auto number = MetaConsumer<Factor>::Consume(tokens, state))
+        if (auto number = ConsumeSpecified<Factor>(tokens, state))
         {
           if (!flexGrow)
           {

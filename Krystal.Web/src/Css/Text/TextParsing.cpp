@@ -33,9 +33,6 @@
 #include "Krystal.Web/Css/Text/Specified/TextTransform.hpp"
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/KeywordDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
@@ -172,7 +169,7 @@ namespace krys::web::css::parse_property
                                                             PropertyParserState &state) noexcept
   {
     using css::specified::TextTransform;
-    if (auto keyword = MetaConsumer<keywords::None, keywords::MathAuto>::Consume(tokens, state))
+    if (auto keyword = ConsumeSpecified<keywords::None, keywords::MathAuto>(tokens, state))
     {
       return krys::SwitchOn(*keyword,
                             [](auto keyword) -> Maybe<TextTransform> { return TextTransform {keyword}; });
@@ -208,7 +205,7 @@ namespace krys::web::css::parse_property
   {
     using css::specified::TextAutospace;
     if (auto keyword =
-          MetaConsumer<keywords::Normal, keywords::Auto, keywords::NoAutospace>::Consume(tokens, state))
+          ConsumeSpecified<keywords::Normal, keywords::Auto, keywords::NoAutospace>(tokens, state))
     {
       return krys::SwitchOn(*keyword,
                             [](auto keyword) -> Maybe<TextAutospace> { return TextAutospace {keyword}; });
@@ -247,7 +244,7 @@ namespace krys::web::css::parse_property
       }
       if (!length)
       {
-        length = MetaConsumer<TextIndentLength>::Consume(tokens, state);
+        length = ConsumeSpecified<TextIndentLength>(tokens, state);
         if (length)
         {
           continue;
@@ -275,8 +272,7 @@ namespace krys::web::css::parse_property
 
     auto consumeEdge = [&]() -> Maybe<Edge>
     {
-      return MetaConsumer<keywords::Auto, css::specified::Integer<NonNegative>>::Consume(
-        tokens, state, {}, {}, [](auto value) { return Edge {krys::move(value)}; });
+      return ConsumeSpecified<Edge>(tokens, state);
     };
 
     auto word = consumeEdge();

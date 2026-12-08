@@ -29,10 +29,9 @@
 #include "Krystal.Web/Css/UI/Computed/CursorType.hpp"
 #include "Krystal.Web/Css/UI/Specified/Cursor.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -50,9 +49,9 @@ namespace krys::web::css::parse_property
              ConsumeImage(tokens, state, {AllowedImageType::UrlFunction, AllowedImageType::ImageSet}))
     {
       Maybe<SpaceSeparatedPair<css::specified::Number<>>> hotSpot;
-      if (auto x = MetaConsumer<css::specified::Number<>>::Consume(tokens, state))
+      if (auto x = ConsumeSpecified<css::specified::Number<>>(tokens, state))
       {
-        auto y = MetaConsumer<css::specified::Number<>>::Consume(tokens, state);
+        auto y = ConsumeSpecified<css::specified::Number<>>(tokens, state);
         if (!y)
         {
           return null;

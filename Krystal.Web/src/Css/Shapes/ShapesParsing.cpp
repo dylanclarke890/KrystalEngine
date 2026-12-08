@@ -34,12 +34,11 @@
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Position.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Quads.hpp"
+#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathByteStream.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathUtilities.hpp"
 
@@ -106,12 +105,12 @@ namespace krys::web::css::parse_property
   {
     auto tokensCopy = tokens;
 
-    auto p1 = MetaConsumer<typename Container::value_type>::Consume(tokensCopy, state);
+    auto p1 = ConsumeSpecified<typename Container::value_type>(tokensCopy, state);
     if (!p1)
     {
       return null;
     }
-    auto p2 = MetaConsumer<typename Container::value_type>::Consume(tokensCopy, state);
+    auto p2 = ConsumeSpecified<typename Container::value_type>(tokensCopy, state);
     if (!p2)
     {
       return null;
@@ -268,7 +267,7 @@ namespace krys::web::css::parse_property
       return DefaultValue();
     }
 
-    auto length = MetaConsumer<css::specified::LengthPercentage<NonNegative>>::Consume(tokens, state);
+    auto length = ConsumeSpecified<css::specified::LengthPercentage<NonNegative>>(tokens, state);
     if (!length)
     {
       return DefaultValue();
@@ -321,7 +320,7 @@ namespace krys::web::css::parse_property
       return null;
     }
 
-    auto length = MetaConsumer<css::specified::LengthPercentage<NonNegative>>::Consume(tokens, state);
+    auto length = ConsumeSpecified<css::specified::LengthPercentage<NonNegative>>(tokens, state);
     if (!length)
     {
       return null;
@@ -586,8 +585,7 @@ namespace krys::web::css::parse_property
                         },
                         [&](keywords::By) -> Maybe<css::specified::HLineCommand>
                         {
-                          auto offset =
-                            MetaConsumer<css::specified::LengthPercentage<>>::Consume(tokens, state);
+                          auto offset = ConsumeSpecified<css::specified::LengthPercentage<>>(tokens, state);
                           if (!offset)
                           {
                             return null;
@@ -623,8 +621,7 @@ namespace krys::web::css::parse_property
                         },
                         [&](keywords::By) -> Maybe<css::specified::VLineCommand>
                         {
-                          auto offset =
-                            MetaConsumer<css::specified::LengthPercentage<>>::Consume(tokens, state);
+                          auto offset = ConsumeSpecified<css::specified::LengthPercentage<>>(tokens, state);
                           if (!offset)
                           {
                             return null;
@@ -828,12 +825,12 @@ namespace krys::web::css::parse_property
       return null;
     }
 
-    auto length1 = MetaConsumer<css::specified::LengthPercentage<>>::Consume(tokens, state);
+    auto length1 = ConsumeSpecified<css::specified::LengthPercentage<>>(tokens, state);
     if (!length1)
     {
       return null;
     }
-    auto length2 = MetaConsumer<css::specified::LengthPercentage<>>::Consume(tokens, state);
+    auto length2 = ConsumeSpecified<css::specified::LengthPercentage<>>(tokens, state);
     if (!length2)
     {
       length2 = length1; // Copy `length1` to `length2` if there is only one length consumed.
@@ -902,7 +899,7 @@ namespace krys::web::css::parse_property
             return null;
           }
 
-          angle = MetaConsumer<css::specified::Angle<>>::Consume(tokens, state);
+          angle = ConsumeSpecified<css::specified::Angle<>>(tokens, state);
           if (!angle)
           {
             return null;
@@ -1064,7 +1061,7 @@ namespace krys::web::css::parse_property
       return null;
     }
 
-    if (auto edge = MetaConsumer<css::specified::LengthPercentage<>>::Consume(args, state))
+    if (auto edge = ConsumeSpecified<css::specified::LengthPercentage<>>(args, state))
     {
       return css::specified::RectShape::Edge {krys::move(*edge)};
     }
@@ -1168,25 +1165,25 @@ namespace krys::web::css::parse_property
   {
     // <insets> = <length-percentage>{1,4}
 
-    auto inset1 = MetaConsumer<css::specified::LengthPercentage<>>::Consume(args, state);
+    auto inset1 = ConsumeSpecified<css::specified::LengthPercentage<>>(args, state);
     if (!inset1)
     {
       return null;
     }
 
-    auto inset2 = MetaConsumer<css::specified::LengthPercentage<>>::Consume(args, state);
+    auto inset2 = ConsumeSpecified<css::specified::LengthPercentage<>>(args, state);
     if (!inset2)
     {
       return CompleteQuad<css::specified::Inset::InsetsType>(krys::move(*inset1));
     }
 
-    auto inset3 = MetaConsumer<css::specified::LengthPercentage<>>::Consume(args, state);
+    auto inset3 = ConsumeSpecified<css::specified::LengthPercentage<>>(args, state);
     if (!inset3)
     {
       return CompleteQuad<css::specified::Inset::InsetsType>(krys::move(*inset1), krys::move(*inset2));
     }
 
-    auto inset4 = MetaConsumer<css::specified::LengthPercentage<>>::Consume(args, state);
+    auto inset4 = ConsumeSpecified<css::specified::LengthPercentage<>>(args, state);
     if (!inset4)
     {
       return CompleteQuad<css::specified::Inset::InsetsType>(krys::move(*inset1), krys::move(*inset2),

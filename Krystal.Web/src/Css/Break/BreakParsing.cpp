@@ -131,7 +131,7 @@ namespace krys::web::css::parse_property
   Maybe<css::specified::CountOrAuto> ConsumeCount(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     using css::specified::CountOrAuto;
-    auto count = MetaConsumer<css::specified::Integer<Positive>>::Consume(tokens, state);
+    auto count = ConsumeSpecified<css::specified::Integer<Positive>>(tokens, state);
     if (!count)
     {
       return null;

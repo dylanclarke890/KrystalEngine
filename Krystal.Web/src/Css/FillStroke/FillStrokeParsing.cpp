@@ -27,7 +27,6 @@
 #include "Krystal.Web/Css/FillStroke/Specified/StrokeLength.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
@@ -53,17 +52,16 @@ namespace krys::web::css::parse_property
     {
       // FIXME: Figure out and document why overrideParserMode is explicitly set to HTMLStandardMode here or
       // remove the special case.
-      Maybe<Dash> dash = MetaConsumer<css::specified::LengthPercentage<NonNegative>>::Consume(
-        tokens, state, {},
-        {
-          .AllowUnitlessZeroLength = false,
-          .OverrideParserMode = ParserMode::HTMLStandard,
-        },
-        [](auto value) { return Dash {krys::move(value)}; });
-      if (!dash)
+      Maybe<Dash> dash;
+      if (auto length = ConsumeSpecified<css::specified::LengthPercentage<NonNegative>>(
+            tokens, state,
+            {.AllowUnitlessZeroLength = false, .OverrideParserMode = ParserMode::HTMLStandard}))
       {
-        dash = MetaConsumer<css::specified::Number<NonNegative>>::Consume(
-          tokens, state, {}, {}, [](auto value) { return Dash {krys::move(value)}; });
+        dash = Dash {krys::move(*length)};
+      }
+      else if (auto number = ConsumeSpecified<css::specified::Number<NonNegative>>(tokens, state))
+      {
+        dash = Dash {krys::move(*number)};
       }
 
       if (!dash || (ConsumeComma(tokens) && tokens.IsAtEnd()))

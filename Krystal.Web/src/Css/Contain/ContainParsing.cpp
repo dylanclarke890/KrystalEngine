@@ -36,11 +36,9 @@
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/KeywordDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
+#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -85,8 +83,7 @@ namespace krys::web::css::parse_property
   Maybe<css::specified::Contain> ConsumeContain(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     using css::specified::Contain;
-    if (auto keyword =
-          MetaConsumer<keywords::None, keywords::Strict, keywords::Content>::Consume(tokens, state))
+    if (auto keyword = ConsumeSpecified<keywords::None, keywords::Strict, keywords::Content>(tokens, state))
     {
       return krys::SwitchOn(*keyword, [](auto keyword) -> Maybe<Contain> { return Contain {keyword}; });
     }

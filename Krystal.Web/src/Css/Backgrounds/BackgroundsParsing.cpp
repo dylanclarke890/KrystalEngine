@@ -38,15 +38,12 @@
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/KeywordDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Position.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Specified.hpp"
+#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeParser.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
 
@@ -72,8 +69,8 @@ namespace krys::web::css::parse_property
       return BackgroundSize {keywords::Contain {}};
     }
 
-    using Consumer = MetaConsumer<keywords::Auto, css::specified::LengthPercentage<NonNegative>>;
-    auto width = Consumer::Consume(tokens, state);
+    auto width =
+      ConsumeSpecified<keywords::Auto, css::specified::LengthPercentage<NonNegative>>(tokens, state);
     if (!width)
     {
       return null;
@@ -81,7 +78,8 @@ namespace krys::web::css::parse_property
 
     css::specified::BackgroundSizeLengths lengths {.Width = krys::move(*width)};
     bool widthIsAuto = krys::HoldsAlternative<keywords::Auto>(lengths.Width);
-    if (auto height = Consumer::Consume(tokens, state))
+    if (auto height =
+          ConsumeSpecified<keywords::Auto, css::specified::LengthPercentage<NonNegative>>(tokens, state))
     {
       // `auto auto` is `auto`.
       if (!widthIsAuto || !krys::HoldsAlternative<keywords::Auto>(*height))
@@ -173,7 +171,7 @@ namespace krys::web::css::parse_property
                                                                  PropertyParserState &state) noexcept
     {
       using css::specified::FillBox;
-      auto box = MetaConsumer<Keywords...>::Consume(tokens, state);
+      auto box = ConsumeSpecified<Keywords...>(tokens, state);
       return box ? krys::SwitchOn(*box, [](auto keyword) -> Maybe<FillBox> { return FillBox {keyword}; })
                  : null;
     }
