@@ -37,7 +37,7 @@
 #include "Krystal.Web/Css/Values/Specified/PrimitiveNumeric.hpp"
 #include "Krystal.Web/Css/Values/UnitType.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::specified
 {
   enum class AnchorSizeDimension : uint8;
 }
@@ -870,8 +870,8 @@ namespace krys::web::css::specified::calc
 
     // Can't use Style::ScopedName here, since the scope ordinal is not available at
     // parsing time.
-    CSSOMStringAtom ElementName;                 // <anchor-element>
-    Maybe<style::AnchorSizeDimension> Dimension; // <anchor-size>
+    CSSOMStringAtom ElementName;                          // <anchor-element>
+    Maybe<css::specified::AnchorSizeDimension> Dimension; // <anchor-size>
     Maybe<Child> Fallback;
 
     bool operator==(const AnchorSize &) const noexcept = default;

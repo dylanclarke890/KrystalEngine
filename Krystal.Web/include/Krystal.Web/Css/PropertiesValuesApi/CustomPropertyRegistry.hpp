@@ -39,9 +39,13 @@ namespace krys::web
   class RenderStyle;
 }
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   class CustomProperty;
+}
+
+namespace krys::web::style
+{
   class Scope;
 
   /// @brief The custom properties registered in a scope, from the API and from `@property` rules, and a style
@@ -91,7 +95,7 @@ namespace krys::web::style
 
     bool InvalidatePropertiesWithViewportUnits(Document &) noexcept;
 
-    KRYS_NODISCARD static Expected<Pair<RefPtr<const CustomProperty>, ViewportUnitDependency>,
+    KRYS_NODISCARD static Expected<Pair<RefPtr<const css::computed::CustomProperty>, ViewportUnitDependency>,
                                    ParseInitialValueError>
       ParseInitialValue(const Document &, const CSSOMStringAtom &propertyName,
                         const css::CustomPropertySyntax &, css::TokenRange) noexcept;

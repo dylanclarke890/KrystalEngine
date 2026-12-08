@@ -70,7 +70,7 @@ namespace krys::web
     };
 
     List<Ref<CSSAnimation>> _cssAnimationsPendingAttachment;
-    List<Pair<style::NameScope, style::WeakStyleable>> _timelineScopeEntries;
+    List<Pair<css::computed::NameScope, style::WeakStyleable>> _timelineScopeEntries;
     HashMap<CSSOMStringAtom, List<Ref<ScrollTimeline>>> _nameToTimelineMap;
     ListHashSet<Ref<ScrollTimeline>> _removedTimelines;
 
@@ -90,7 +90,7 @@ namespace krys::web
 
     void AttachAnimation(CSSAnimation &animation) noexcept;
 
-    void UpdateNamedTimelineMapForTimelineScope(const style::NameScope &scope,
+    void UpdateNamedTimelineMapForTimelineScope(const css::computed::NameScope &scope,
                                                 const style::Styleable &styleable) noexcept;
 
     void UpdateTimelineForTimelineScope(const Ref<ScrollTimeline> &timeline,

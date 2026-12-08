@@ -30,7 +30,7 @@
 #include "Krystal.Web/Animation/StyleOriginatedAnimation.hpp"
 #include "Krystal.Web/Animation/Timing/OptionalEffectTiming.hpp"
 #include "Krystal.Web/Css/Animations/Computed/Animation.hpp"
-#include "Krystal.Web/Css/Scoping/ScopedName.hpp"
+#include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
 
 namespace krys::web
 {
@@ -65,12 +65,12 @@ namespace krys::web
     using Property = CSSAnimationProperty;
 
   private:
-    style::ScopedName _animationName;
+    css::computed::ScopedName _animationName;
     EnumSet<Property> _overriddenProperties;
     Maybe<css::computed::AnimationPlayState> _lastStyleOriginatedPlayState;
     css::computed::Animation _backingStyleAnimation;
 
-    CSSAnimation(const style::Styleable &styleable, style::ScopedName &&animationName,
+    CSSAnimation(const style::Styleable &styleable, css::computed::ScopedName &&animationName,
                  css::computed::Animation &&backingStyleAnimation) noexcept;
 
   public:
@@ -93,7 +93,7 @@ namespace krys::web
       return _animationName.Name;
     }
 
-    KRYS_NODISCARD const style::ScopedName &ScopedAnimationName() const noexcept
+    KRYS_NODISCARD const css::computed::ScopedName &ScopedAnimationName() const noexcept
     {
       return _animationName;
     }

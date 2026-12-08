@@ -399,7 +399,8 @@ namespace krys::web::style
 
   namespace
   {
-    bool KeyframesRuleExistsForAnimation(web::Element &element, const ScopedName &animationName) noexcept
+    bool KeyframesRuleExistsForAnimation(web::Element &element,
+                                         const css::computed::ScopedName &animationName) noexcept
     {
       return Scope::ResolveTreeScopedReference(element, animationName,
                                                [](const Scope &scope, const CSSOMStringAtom &name) -> bool

@@ -25,7 +25,7 @@
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeSerialisation.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/AnchorPosition/Computed/AnchorSizeDimension.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/AnchorSizeDimension.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
@@ -585,36 +585,36 @@ namespace krys::web::css::specified::calc
   }
 
   static void SerialiseAnchorSizeDimension(StringBuilder &builder,
-                                           style::AnchorSizeDimension dimension) noexcept
+                                           css::specified::AnchorSizeDimension dimension) noexcept
   {
     switch (dimension)
     {
-      case style::AnchorSizeDimension::Width:
+      case css::specified::AnchorSizeDimension::Width:
       {
         builder.Append(u8"width");
         break;
       }
-      case style::AnchorSizeDimension::Height:
+      case css::specified::AnchorSizeDimension::Height:
       {
         builder.Append(u8"height");
         break;
       }
-      case style::AnchorSizeDimension::Block:
+      case css::specified::AnchorSizeDimension::Block:
       {
         builder.Append(u8"block");
         break;
       }
-      case style::AnchorSizeDimension::Inline:
+      case css::specified::AnchorSizeDimension::Inline:
       {
         builder.Append(u8"inline");
         break;
       }
-      case style::AnchorSizeDimension::SelfBlock:
+      case css::specified::AnchorSizeDimension::SelfBlock:
       {
         builder.Append(u8"self-block");
         break;
       }
-      case style::AnchorSizeDimension::SelfInline:
+      case css::specified::AnchorSizeDimension::SelfInline:
       {
         builder.Append(u8"self-inline");
         break;

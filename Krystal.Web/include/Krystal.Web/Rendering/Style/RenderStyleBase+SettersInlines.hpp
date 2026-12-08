@@ -202,7 +202,7 @@ namespace krys::web
 
   // MARK: - Custom properties
 
-  inline void RenderStyleBase::SetCustomPropertyValue(Ref<const style::CustomProperty> &&value,
+  inline void RenderStyleBase::SetCustomPropertyValue(Ref<const css::computed::CustomProperty> &&value,
                                                       bool isInherited) noexcept
   {
     _computedStyle.SetCustomPropertyValue(krys::move(value), isInherited);

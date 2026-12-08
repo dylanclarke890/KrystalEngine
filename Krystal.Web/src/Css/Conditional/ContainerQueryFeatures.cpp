@@ -318,7 +318,7 @@ namespace krys::web::css::cq
         {
           // A custom property name is substituted as if it were var(), and other values have their
           // substitution functions replaced.
-          auto substituted = [&]() -> RefPtr<const style::CustomProperty>
+          auto substituted = [&]() -> RefPtr<const css::computed::CustomProperty>
           {
             if (!rangeValue.Value)
             {
@@ -402,7 +402,7 @@ namespace krys::web::css::cq
       }
 
       /// @brief Resolves a queried value for var() references, CSS-wide keywords and registered properties.
-      KRYS_NODISCARD static RefPtr<const style::CustomProperty>
+      KRYS_NODISCARD static RefPtr<const css::computed::CustomProperty>
         ResolveQueriedValue(const specified::CustomProperty &value,
                             const mq::FeatureEvaluationContext &context) noexcept
       {

@@ -22,7 +22,7 @@ namespace krys::web::style::tests
       return css::VariableData::Create(tokenizer.Tokens());
     }
 
-    KRYS_NODISCARD std::string Serialised(const CustomProperty &property) noexcept
+    KRYS_NODISCARD std::string Serialised(const css::computed::CustomProperty &property) noexcept
     {
       auto text = property.PropertyValueSerialisation(RenderStyle::DefaultStyleSingleton());
       return {text.begin(), text.end()};
@@ -33,22 +33,25 @@ namespace krys::web::style::tests
   {
     const CSSOMStringAtom name {u8"--x"};
 
-    auto invalid = CustomProperty::CreateForGuaranteedInvalid(name);
+    auto invalid = css::computed::CustomProperty::CreateForGuaranteedInvalid(name);
     CHECK(invalid->IsGuaranteedInvalid());
     CHECK_FALSE(invalid->IsAnimatable());
     CHECK(Serialised(*invalid).empty());
     CHECK(invalid->Tokens().empty());
 
-    auto tokens = CustomProperty::CreateForVariableData(name, VariableData(u8"1px  solid"));
+    auto tokens = css::computed::CustomProperty::CreateForVariableData(name, VariableData(u8"1px  solid"));
     CHECK(tokens->IsVariableData());
     CHECK(tokens->GetName() == name);
     CHECK_FALSE(tokens->IsAnimatable());
     CHECK(Serialised(*tokens) == "1px  solid");
     CHECK(tokens->Tokens().size() == 3);
-    CHECK(*tokens == *CustomProperty::CreateForVariableData(name, VariableData(u8"1px  solid")));
-    CHECK_FALSE(*tokens == *CustomProperty::CreateForVariableData(name, VariableData(u8"2px")));
+    CHECK(*tokens
+          == *css::computed::CustomProperty::CreateForVariableData(name, VariableData(u8"1px  solid")));
+    CHECK_FALSE(*tokens
+                == *css::computed::CustomProperty::CreateForVariableData(name, VariableData(u8"2px")));
 
-    auto length = CustomProperty::CreateForValue(name, CustomProperty::Value {css::computed::Length<> {10}});
+    auto length = css::computed::CustomProperty::CreateForValue(
+      name, css::computed::CustomProperty::Value {css::computed::Length<> {10}});
     CHECK(length->IsValue());
     CHECK(length->IsAnimatable());
     CHECK(Serialised(*length) == "10px");
@@ -56,28 +59,30 @@ namespace krys::web::style::tests
     REQUIRE(length->Tokens().size() == 1);
     CHECK(length->Tokens()[0].Type() == css::TokenType::Dimension);
 
-    auto list = CustomProperty::CreateForValueList(
-      name, CustomProperty::ValueList {.Values = {css::computed::Length<> {1}, css::computed::Length<> {2}},
-                                       .Separator = css::ValueSeparator::Comma});
+    auto list = css::computed::CustomProperty::CreateForValueList(
+      name, css::computed::CustomProperty::ValueList {
+              .Values = {css::computed::Length<> {1}, css::computed::Length<> {2}},
+              .Separator = css::ValueSeparator::Comma});
     CHECK(list->IsValueList());
     CHECK(Serialised(*list) == "1px, 2px");
 
     CHECK_FALSE(*length == *list);
-    CHECK_FALSE(
-      *length
-      == *CustomProperty::CreateForValue(u8"--y", CustomProperty::Value {css::computed::Length<> {10}}));
+    CHECK_FALSE(*length
+                == *css::computed::CustomProperty::CreateForValue(
+                  u8"--y", css::computed::CustomProperty::Value {css::computed::Length<> {10}}));
   }
 
   TEST_CASE("Custom property data", "[Style][CustomProperty]")
   {
     auto value = [](float px)
     {
-      return CustomProperty::CreateForValue(u8"--a", CustomProperty::Value {css::computed::Length<> {px}});
+      return css::computed::CustomProperty::CreateForValue(
+        u8"--a", css::computed::CustomProperty::Value {css::computed::Length<> {px}});
     };
     auto named = [](const char8_t *name, float px)
     {
-      return CustomProperty::CreateForValue(CSSOMStringAtom {name},
-                                            CustomProperty::Value {css::computed::Length<> {px}});
+      return css::computed::CustomProperty::CreateForValue(
+        CSSOMStringAtom {name}, css::computed::CustomProperty::Value {css::computed::Length<> {px}});
     };
 
     auto root = CustomPropertyData::Create();

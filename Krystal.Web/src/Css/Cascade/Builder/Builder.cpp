@@ -260,7 +260,7 @@ namespace krys::web::style
       // The computed value is the guaranteed-invalid value.
       if (!registered || registered->Syntax.IsUniversal())
       {
-        return CustomProperty::CreateForGuaranteedInvalid(name);
+        return css::computed::CustomProperty::CreateForGuaranteedInvalid(name);
       }
       // Otherwise:
       // ...as if the property’s value had been specified as the unset keyword.
@@ -343,7 +343,7 @@ namespace krys::web::style
       auto resolvedValue = ResolveCustomPropertyValue(customProperty);
       if (!resolvedValue)
       {
-        resolvedValue = CustomProperty::CreateForGuaranteedInvalid(name);
+        resolvedValue = css::computed::CustomProperty::CreateForGuaranteedInvalid(name);
       }
 
       ApplyCustomProperty(name, krys::move(*resolvedValue));
@@ -483,7 +483,7 @@ namespace krys::web::style
 
     const auto *registeredCustomProperty = Registry(*_state).Get(name);
 
-    auto applyValue = [&](Ref<const CustomProperty> &&valueToApply)
+    auto applyValue = [&](Ref<const css::computed::CustomProperty> &&valueToApply)
     {
       bool isInherited = !registeredCustomProperty || registeredCustomProperty->Inherits;
       _state->Style().SetCustomPropertyValue(krys::move(valueToApply), isInherited);
@@ -496,7 +496,7 @@ namespace krys::web::style
         applyValue(registeredCustomProperty->InitialValue);
         return;
       }
-      applyValue(CustomProperty::CreateForGuaranteedInvalid(name));
+      applyValue(css::computed::CustomProperty::CreateForGuaranteedInvalid(name));
     };
 
     auto applyInherit = [&]
@@ -588,7 +588,7 @@ namespace krys::web::style
           case ApplyValueType::Value:   krys_debug_assert(false); break;
         }
       },
-      [&](Ref<const CustomProperty> &&resolved) { applyValue(krys::move(resolved)); });
+      [&](Ref<const css::computed::CustomProperty> &&resolved) { applyValue(krys::move(resolved)); });
   }
 
   const css::Property &Builder::ResolveInternalAutoBase(const css::Property &declaration) noexcept
@@ -624,33 +624,33 @@ namespace krys::web::style
     return *resolved;
   }
 
-  RefPtr<const CustomProperty>
+  RefPtr<const css::computed::CustomProperty>
     Builder::ResolveCustomPropertyForContainerQueries(const css::specified::CustomProperty &value) noexcept
   {
     auto resolvedValue = ResolveCustomPropertyValue(value);
     if (!resolvedValue)
     {
-      return CustomProperty::CreateForGuaranteedInvalid(value.Name);
+      return css::computed::CustomProperty::CreateForGuaranteedInvalid(value.Name);
     }
 
     return krys::SwitchOn(
       *resolvedValue,
-      [&](css::GlobalKeyword keyword) -> RefPtr<const CustomProperty>
+      [&](css::GlobalKeyword keyword) -> RefPtr<const css::computed::CustomProperty>
       {
         const auto &name = value.Name;
         const auto *registered = Registry(*_state).Get(name);
         bool isInherited = !registered || registered->Inherits;
 
-        auto initial = [&]() -> RefPtr<const CustomProperty>
+        auto initial = [&]() -> RefPtr<const css::computed::CustomProperty>
         {
           if (registered)
           {
             return registered->InitialValue;
           }
-          return CustomProperty::CreateForGuaranteedInvalid(name);
+          return css::computed::CustomProperty::CreateForGuaranteedInvalid(name);
         };
 
-        auto inherit = [&]() -> RefPtr<const CustomProperty>
+        auto inherit = [&]() -> RefPtr<const css::computed::CustomProperty>
         {
           const auto *parentValue = isInherited
                                       ? _state->ParentStyle().InheritedCustomProperties().Get(name)
@@ -677,8 +677,8 @@ namespace krys::web::style
         }
         krys_unreachable();
       },
-      [](const Ref<const CustomProperty> &resolvedValue) -> RefPtr<const CustomProperty>
-      { return resolvedValue; });
+      [](const Ref<const css::computed::CustomProperty> &resolvedValue)
+        -> RefPtr<const css::computed::CustomProperty> { return resolvedValue; });
   }
 
   auto Builder::ResolveCustomPropertyValue(const css::specified::CustomProperty &value) noexcept
@@ -700,7 +700,8 @@ namespace krys::web::style
       {
         if (!registered)
         {
-          return ResolvedCustomProperty {CustomProperty::CreateForVariableData(name, Ref {data})};
+          return ResolvedCustomProperty {
+            css::computed::CustomProperty::CreateForVariableData(name, Ref {data})};
         }
         return std::nullopt;
       },
@@ -737,7 +738,8 @@ namespace krys::web::style
       }
 
       Ref<css::VariableData> data = krys::move(resolvedData);
-      return ResolvedCustomProperty {CustomProperty::CreateForVariableData(name, krys::move(data))};
+      return ResolvedCustomProperty {
+        css::computed::CustomProperty::CreateForVariableData(name, krys::move(data))};
     }
 
     auto dependencies = css::PropertyParser::CollectParsedCustomPropertyValueDependencies(

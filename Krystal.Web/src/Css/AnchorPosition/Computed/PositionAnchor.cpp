@@ -11,6 +11,6 @@ namespace krys::web::css
     return krys::SwitchOn(
       value.Value, [](keywords::Auto) -> computed::PositionAnchor { return keywords::Auto {}; },
       [&](const CustomIdentifier &name) -> computed::PositionAnchor
-      { return style::ScopedName {name.Value, state.StyleScopeOrdinal()}; });
+      { return css::computed::ScopedName {name.Value, state.StyleScopeOrdinal()}; });
   }
 }

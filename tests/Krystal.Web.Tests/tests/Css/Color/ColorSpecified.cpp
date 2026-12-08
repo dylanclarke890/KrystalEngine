@@ -481,8 +481,8 @@ namespace krys::web::css::tests
     // No appearance: the invalid colour.
     CHECK_FALSE(ResolveColour(color).IsValid());
 
-    CHECK(ResolveColour(color, {.Appearance = LightDarkColorAppearance::Light}) == Colour::white);
-    CHECK(ResolveColour(color, {.Appearance = LightDarkColorAppearance::Dark}) == Colour::black);
+    CHECK(ResolveColour(color, {.Appearance = specified::LightDarkColorAppearance::Light}) == Colour::white);
+    CHECK(ResolveColour(color, {.Appearance = specified::LightDarkColorAppearance::Dark}) == Colour::black);
     CHECK(SerialiseForTest(color) == u8"light-dark(white, black)");
     CHECK(ContainsColorSchemeDependentColor(color));
     CHECK_FALSE(ContainsCurrentColor(color));

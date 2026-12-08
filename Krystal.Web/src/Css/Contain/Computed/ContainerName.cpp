@@ -16,8 +16,9 @@ namespace krys::web::css
         return computed::ContainerNameList(
           std::from_range,
           names
-            | std::views::transform([&](const CustomIdentifier &name)
-                                    { return style::ScopedName {name.Value, state.StyleScopeOrdinal()}; }));
+            | std::views::transform(
+              [&](const CustomIdentifier &name)
+              { return css::computed::ScopedName {name.Value, state.StyleScopeOrdinal()}; }));
       });
   }
 }

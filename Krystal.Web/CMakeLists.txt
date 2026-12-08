@@ -397,7 +397,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp
   include/Krystal.Web/Css/AnchorPosition/AnchorPositionParsing.hpp
   include/Krystal.Web/Css/AnchorPosition/Computed/AnchorName.hpp
-  include/Krystal.Web/Css/AnchorPosition/Computed/AnchorSizeDimension.hpp
   include/Krystal.Web/Css/AnchorPosition/Computed/NameScope.hpp
   include/Krystal.Web/Css/AnchorPosition/Computed/PositionAnchor.hpp
   include/Krystal.Web/Css/AnchorPosition/Computed/PositionArea.hpp
@@ -414,6 +413,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/AnchorPosition/CSSPositionTryRule.hpp
   include/Krystal.Web/Css/AnchorPosition/PositionTryParsing.hpp
   include/Krystal.Web/Css/AnchorPosition/Specified/AnchorNames.hpp
+  include/Krystal.Web/Css/AnchorPosition/Specified/AnchorSizeDimension.hpp
   include/Krystal.Web/Css/AnchorPosition/Specified/NameScope.hpp
   include/Krystal.Web/Css/AnchorPosition/Specified/PositionAnchor.hpp
   include/Krystal.Web/Css/AnchorPosition/Specified/PositionArea.hpp
@@ -461,7 +461,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Borders/Computed/BoxShadow.hpp
   include/Krystal.Web/Css/Borders/Computed/CornerShapeValue.hpp
   include/Krystal.Web/Css/Borders/Computed/LineWidth.hpp
-  include/Krystal.Web/Css/Borders/Shadow.hpp
+  include/Krystal.Web/Css/Borders/Computed/Shadow.hpp
   include/Krystal.Web/Css/Borders/ShadowInterpolation.hpp
   include/Krystal.Web/Css/Borders/Specified/BorderImage.hpp
   include/Krystal.Web/Css/Borders/Specified/BorderImageOutset.hpp
@@ -869,8 +869,8 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Rhythm/Computed/BlockStepRound.hpp
   include/Krystal.Web/Css/Rhythm/Computed/BlockStepSize.hpp
   include/Krystal.Web/Css/Rhythm/RhythmParsing.hpp
+  include/Krystal.Web/Css/Scoping/Computed/ScopedName.hpp
   include/Krystal.Web/Css/Scoping/ResolvedScopedName.hpp
-  include/Krystal.Web/Css/Scoping/ScopedName.hpp
   include/Krystal.Web/Css/Scoping/ScopeIdentifier.hpp
   include/Krystal.Web/Css/Scoping/ScopeOrdinal.hpp
   include/Krystal.Web/Css/ScrollAnimations/Computed/ProgressTimelineAxes.hpp

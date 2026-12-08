@@ -98,7 +98,7 @@ namespace krys::web::style
 
     auto &document = _scope.Document();
 
-    RefPtr<const CustomProperty> initialValue;
+    RefPtr<const css::computed::CustomProperty> initialValue;
     RefPtr<const css::VariableData> initialValueTokensForViewportUnits;
 
     if (descriptor.InitialValue)
@@ -123,7 +123,7 @@ namespace krys::web::style
       // "If the value of the syntax descriptor is the universal syntax definition, then the initial-value
       // descriptor is optional. If omitted, the initial value of the property is the guaranteed-invalid
       // value." https://drafts.css-houdini.org/css-properties-values-api/#initial-value-descriptor
-      initialValue = CustomProperty::CreateForGuaranteedInvalid(descriptor.Name);
+      initialValue = css::computed::CustomProperty::CreateForGuaranteedInvalid(descriptor.Name);
     }
     else
     {
@@ -174,7 +174,7 @@ namespace krys::web::style
         {
           if (property->InitialValue && !property->InitialValue->IsGuaranteedInvalid())
           {
-            Ref<const CustomProperty> initialValue = property->InitialValue;
+            Ref<const css::computed::CustomProperty> initialValue = property->InitialValue;
             _initialValuePrototypeStyle->SetCustomPropertyValue(krys::move(initialValue), property->Inherits);
           }
         }
@@ -222,7 +222,8 @@ namespace krys::web::style
                                                  const CSSOMStringAtom &propertyName,
                                                  const css::CustomPropertySyntax &syntax,
                                                  css::TokenRange tokenRange) noexcept
-    -> Expected<Pair<RefPtr<const CustomProperty>, ViewportUnitDependency>, ParseInitialValueError>
+    -> Expected<Pair<RefPtr<const css::computed::CustomProperty>, ViewportUnitDependency>,
+                ParseInitialValueError>
   {
     // FIXME: This parses twice.
     auto dependencies = css::PropertyParser::CollectParsedCustomPropertyValueDependencies(

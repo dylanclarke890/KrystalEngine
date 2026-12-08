@@ -35,6 +35,12 @@ namespace krys::web::css
 
 namespace krys::web::css::specified
 {
+  enum class LightDarkColorAppearance : bool
+  {
+    Light,
+    Dark,
+  };
+
   struct LightDarkColor
   {
     Color LightColor;
@@ -56,12 +62,6 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
-  enum class LightDarkColorAppearance : bool
-  {
-    Light,
-    Dark,
-  };
-
   template <>
   struct Serialiser<specified::LightDarkColor>
   {

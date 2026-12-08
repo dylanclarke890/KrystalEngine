@@ -42,7 +42,7 @@
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
-#include "Krystal.Web/Css/Scoping/ScopedName.hpp"
+#include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
 #include "Krystal.Web/Css/Scoping/ScopeIdentifier.hpp"
 #include "Krystal.Web/Css/Scoping/ScopeOrdinal.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
@@ -362,7 +362,8 @@ namespace krys::web::style
     /// then with each scope of the hosts above, until it returns a truthy result.
     /// @see https://drafts.csswg.org/css-scoping-1/#shadow-names
     template <typename TFunction>
-    KRYS_NODISCARD static auto ResolveTreeScopedReference(const Element &element, const ScopedName &reference,
+    KRYS_NODISCARD static auto ResolveTreeScopedReference(const Element &element,
+                                                          const css::computed::ScopedName &reference,
                                                           const TFunction &function) noexcept;
 
     /// @brief Invalidates the styles that depend on the last layout.
@@ -445,7 +446,7 @@ namespace krys::web::style
   };
 
   template <typename TFunction>
-  auto Scope::ResolveTreeScopedReference(const Element &element, const ScopedName &reference,
+  auto Scope::ResolveTreeScopedReference(const Element &element, const css::computed::ScopedName &reference,
                                          const TFunction &function) noexcept
   {
     using ReturnType = std::invoke_result_t<TFunction, const Scope &, const CSSOMStringAtom &>;

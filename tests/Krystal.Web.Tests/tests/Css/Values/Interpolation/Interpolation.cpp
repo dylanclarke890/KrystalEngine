@@ -154,8 +154,8 @@ namespace krys::web::style::tests
     auto length = fixture.Interpolated(lengthName, 0.25);
     const auto *lengthValue = length->CustomPropertyValue(lengthName);
     REQUIRE(lengthValue);
-    REQUIRE(std::holds_alternative<CustomProperty::Value>(lengthValue->GetValue()));
-    const auto &syntaxValue = std::get<CustomProperty::Value>(lengthValue->GetValue());
+    REQUIRE(std::holds_alternative<css::computed::CustomProperty::Value>(lengthValue->GetValue()));
+    const auto &syntaxValue = std::get<css::computed::CustomProperty::Value>(lengthValue->GetValue());
     REQUIRE(std::holds_alternative<css::computed::Length<>>(syntaxValue));
     CHECK(std::get<css::computed::Length<>>(syntaxValue).UnresolvedValue() == 5);
 

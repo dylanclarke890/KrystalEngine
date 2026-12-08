@@ -31,7 +31,7 @@
 #include "Krystal.Web/Css/Scoping/ScopeOrdinal.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   /// @brief A name defined or referenced in a tree scope, e.g. a `@keyframes` or container name.
   struct ScopedName
@@ -58,18 +58,18 @@ namespace krys::web::style
 namespace krys
 {
   template <>
-  struct MarkableTraits<web::style::ScopedName>
+  struct MarkableTraits<web::css::computed::ScopedName>
   {
-    KRYS_NODISCARD static bool IsEmptyValue(const web::style::ScopedName &value) noexcept
+    KRYS_NODISCARD static bool IsEmptyValue(const web::css::computed::ScopedName &value) noexcept
     {
       return value.Name == null;
     }
 
-    KRYS_NODISCARD static web::style::ScopedName EmptyValue() noexcept
+    KRYS_NODISCARD static web::css::computed::ScopedName EmptyValue() noexcept
     {
-      return web::style::ScopedName {null};
+      return web::css::computed::ScopedName {null};
     }
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::ScopedName)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ScopedName)

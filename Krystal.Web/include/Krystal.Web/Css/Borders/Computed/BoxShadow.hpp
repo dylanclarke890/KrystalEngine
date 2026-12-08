@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Borders/Shadow.hpp"
+#include "Krystal.Web/Css/Borders/Computed/Shadow.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BoxShadow.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BoxShadowProperty.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
@@ -72,17 +72,17 @@ namespace krys::web::css::computed
   }
 
   // <box-shadow-list> = <single-box-shadow>#
-  using BoxShadowList = style::ShadowList<BoxShadow>;
+  using BoxShadowList = css::computed::ShadowList<BoxShadow>;
 
   // <'box-shadow'> = none | <box-shadow-list>
   // https://www.w3.org/TR/css-backgrounds-3/#propdef-box-shadow
-  using BoxShadows = style::Shadows<BoxShadow>;
+  using BoxShadows = css::computed::Shadows<BoxShadow>;
 
   // MARK: - Shadow-specific Interfaces
 
-  KRYS_NODISCARD inline style::ShadowStyle GetShadowStyle(const BoxShadow &shadow) noexcept
+  KRYS_NODISCARD inline css::computed::ShadowStyle GetShadowStyle(const BoxShadow &shadow) noexcept
   {
-    return shadow.Inset.has_value() ? style::ShadowStyle::Inset : style::ShadowStyle::Normal;
+    return shadow.Inset.has_value() ? css::computed::ShadowStyle::Inset : css::computed::ShadowStyle::Normal;
   }
 
   KRYS_NODISCARD inline bool IsInset(const BoxShadow &shadow) noexcept

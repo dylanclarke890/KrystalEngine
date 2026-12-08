@@ -32,7 +32,7 @@
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionTryFallbackTactic.hpp"
 #include "Krystal.Web/Css/CSSOM/ImmutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Scoping/ScopedName.hpp"
+#include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -50,7 +50,7 @@ namespace krys::web::css::computed
 
     struct RuleAndTactics
     {
-      Markable<style::ScopedName> Rule;
+      Markable<css::computed::ScopedName> Rule;
       css::ListOrNull<css::SpaceSeparatedList<Tactic>> Tactics {std::nullopt};
 
       KRYS_NODISCARD bool operator==(const RuleAndTactics &) const noexcept = default;

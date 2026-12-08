@@ -231,7 +231,7 @@ namespace krys::web
     return _computedStyle.NonInheritedCustomProperties();
   }
 
-  inline const style::CustomProperty *
+  inline const css::computed::CustomProperty *
     RenderStyleBase::CustomPropertyValue(const CSSOMStringAtom &property) const noexcept
   {
     return _computedStyle.CustomPropertyValue(property);

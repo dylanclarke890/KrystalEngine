@@ -4805,7 +4805,8 @@ namespace krys::web
     // Compute box-shadow overflow first.
     if (Style().HasBoxShadow())
     {
-      auto shadowOutsets = style::ShadowOutsetExtent(Style().BoxShadow(), Style().UsedZoomForLength());
+      auto shadowOutsets =
+        css::computed::ShadowOutsetExtent(Style().BoxShadow(), Style().UsedZoomForLength());
       // Box-shadow extent's left and top are negative when extends to left and top, respectively, so negate
       // to convert to outsets.
       shadowOutsets.Left() = -shadowOutsets.Left();
@@ -6422,7 +6423,7 @@ namespace krys::web
     if (!BackgroundPainter::BoxShadowShouldBeAppliedToBackground(*this, paintRect.Location(), bleedAvoidance,
                                                                  {}))
     {
-      backgroundPainter.PaintBoxShadow(paintRect, Style(), style::ShadowStyle::Normal);
+      backgroundPainter.PaintBoxShadow(paintRect, Style(), css::computed::ShadowStyle::Normal);
     }
 
     GraphicsContextStateSaver stateSaver(paintInfo.Context(), false);
@@ -6478,7 +6479,7 @@ namespace krys::web
       }
     }
 
-    backgroundPainter.PaintBoxShadow(paintRect, Style(), style::ShadowStyle::Inset);
+    backgroundPainter.PaintBoxShadow(paintRect, Style(), css::computed::ShadowStyle::Inset);
 
     if (bleedAvoidance != BleedAvoidance::BackgroundOverBorder)
     {

@@ -1003,8 +1003,8 @@ namespace krys::web::style
         styleable.UpdateCSSViewTimelines(oldStyle, *resolvedStyle.Style);
       }
 
-      if ((oldStyle && oldStyle->TimelineScope().Type != NameScope::Type::None)
-          || resolvedStyle.Style->TimelineScope().Type != NameScope::Type::None)
+      if ((oldStyle && oldStyle->TimelineScope().Type != css::computed::NameScope::Type::None)
+          || resolvedStyle.Style->TimelineScope().Type != css::computed::NameScope::Type::None)
       {
         auto &styleOriginatedTimelinesController =
           element.NodeDocument().EnsureStyleOriginatedTimelinesController();
@@ -2456,12 +2456,12 @@ namespace krys::web::style
       {
         switch (style.AnchorScope().Type)
         {
-          case NameScope::Type::None: break;
-          case NameScope::Type::All:
+          case css::computed::NameScope::Type::None: break;
+          case css::computed::NameScope::Type::All:
             // This affects desdendants too so lets just say all names are invalid.
             _allAnchorNamesInvalid = true;
             break;
-          case NameScope::Type::Ident:
+          case css::computed::NameScope::Type::Ident:
             // A scope change changes interpretation of these names.
             for (const auto &name : style.AnchorScope().Names)
             {

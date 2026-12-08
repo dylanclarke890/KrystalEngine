@@ -81,10 +81,10 @@ namespace krys::web::css::lerp
 
     // MARK: - Custom property interpolation support
 
-    KRYS_NODISCARD Maybe<style::CustomProperty::Value>
+    KRYS_NODISCARD Maybe<css::computed::CustomProperty::Value>
       InterpolateSyntaxValues(const RenderStyle &fromStyle, const RenderStyle &toStyle,
-                              const style::CustomProperty::Value &from,
-                              const style::CustomProperty::Value &to, const Context &context) noexcept
+                              const css::computed::CustomProperty::Value &from,
+                              const css::computed::CustomProperty::Value &to, const Context &context) noexcept
     {
       if (from.index() != to.index())
       {
@@ -93,31 +93,34 @@ namespace krys::web::css::lerp
 
       return std::visit(
         krys::CreateVisitor(
-          [&]<css::computed::Numeric T>(const T &fromNumeric) -> Maybe<style::CustomProperty::Value>
-          { return style::CustomProperty::Value {css::Blend(fromNumeric, std::get<T>(to), context)}; },
-          [&](const css::computed::Color &fromStyleColor) -> Maybe<style::CustomProperty::Value>
+          [&]<css::computed::Numeric T>(const T &fromNumeric) -> Maybe<css::computed::CustomProperty::Value>
+          {
+            return css::computed::CustomProperty::Value {css::Blend(fromNumeric, std::get<T>(to), context)};
+          },
+          [&](const css::computed::Color &fromStyleColor) -> Maybe<css::computed::CustomProperty::Value>
           {
             const auto &toStyleColor = std::get<css::computed::Color>(to);
             if (!fromStyleColor.IsCurrentColor() || !toStyleColor.IsCurrentColor())
             {
-              return style::CustomProperty::Value {
+              return css::computed::CustomProperty::Value {
                 css::computed::Color {BlendFunc(fromStyle.ColorResolvingCurrentColor(fromStyleColor),
                                                 toStyle.ColorResolvingCurrentColor(toStyleColor), context)}};
             }
             return null;
           },
-          [&](const css::computed::TransformFunction &fromTransform) -> Maybe<style::CustomProperty::Value>
+          [&](const css::computed::TransformFunction &fromTransform)
+            -> Maybe<css::computed::CustomProperty::Value>
           {
-            return style::CustomProperty::Value {
+            return css::computed::CustomProperty::Value {
               css::Blend(fromTransform, std::get<css::computed::TransformFunction>(to), context)};
           },
-          [&](const auto &) -> Maybe<style::CustomProperty::Value> { return null; }),
+          [&](const auto &) -> Maybe<css::computed::CustomProperty::Value> { return null; }),
         from);
     }
 
-    KRYS_NODISCARD Maybe<style::CustomProperty::Value>
-      FirstValueInSyntaxValueLists(const style::CustomProperty::ValueList &a,
-                                   const style::CustomProperty::ValueList &b) noexcept
+    KRYS_NODISCARD Maybe<css::computed::CustomProperty::Value>
+      FirstValueInSyntaxValueLists(const css::computed::CustomProperty::ValueList &a,
+                                   const css::computed::CustomProperty::ValueList &b) noexcept
     {
       if (!a.Values.empty())
       {
@@ -130,10 +133,11 @@ namespace krys::web::css::lerp
       return null;
     }
 
-    KRYS_NODISCARD Maybe<style::CustomProperty::ValueList>
+    KRYS_NODISCARD Maybe<css::computed::CustomProperty::ValueList>
       InterpolateSyntaxValueLists(const RenderStyle &fromStyle, const RenderStyle &toStyle,
-                                  const style::CustomProperty::ValueList &from,
-                                  const style::CustomProperty::ValueList &to, const Context &context) noexcept
+                                  const css::computed::CustomProperty::ValueList &from,
+                                  const css::computed::CustomProperty::ValueList &to,
+                                  const Context &context) noexcept
     {
       // We should only attempt to interpolate lists containing the same types. Since we know all items in a
       // list are of the same type, it is sufficient to check the first value from each list.
@@ -154,7 +158,7 @@ namespace krys::web::css::lerp
       // <transform-function> lists are special in that they don't require matching numbers of items.
       if (std::holds_alternative<css::computed::TransformFunction>(*firstValue))
       {
-        auto transformListFromSyntaxValueList = [](const style::CustomProperty::ValueList &list)
+        auto transformListFromSyntaxValueList = [](const css::computed::CustomProperty::ValueList &list)
         {
           return css::computed::TransformList {css::computed::TransformList::Container(
             std::from_range, list.Values
@@ -171,14 +175,15 @@ namespace krys::web::css::lerp
         auto toTransformList = transformListFromSyntaxValueList(to);
         auto interpolatedTransformList = css::Blend(fromTransformList, toTransformList, context);
 
-        List<style::CustomProperty::Value> interpolatedSyntaxValues;
+        List<css::computed::CustomProperty::Value> interpolatedSyntaxValues;
         interpolatedSyntaxValues.reserve(interpolatedTransformList.size());
         for (const auto &transformFunction : interpolatedTransformList)
         {
           interpolatedSyntaxValues.emplace_back(transformFunction);
         }
 
-        return style::CustomProperty::ValueList {krys::move(interpolatedSyntaxValues), from.Separator};
+        return css::computed::CustomProperty::ValueList {krys::move(interpolatedSyntaxValues),
+                                                         from.Separator};
       }
 
       // Other lists must have matching sizes.
@@ -187,7 +192,7 @@ namespace krys::web::css::lerp
         return null;
       }
 
-      List<style::CustomProperty::Value> interpolatedSyntaxValues;
+      List<css::computed::CustomProperty::Value> interpolatedSyntaxValues;
       interpolatedSyntaxValues.reserve(from.Values.size());
       for (size_t i = 0; i < from.Values.size(); ++i)
       {
@@ -200,36 +205,37 @@ namespace krys::web::css::lerp
         interpolatedSyntaxValues.push_back(krys::move(*interpolatedSyntaxValue));
       }
 
-      return style::CustomProperty::ValueList {krys::move(interpolatedSyntaxValues), from.Separator};
+      return css::computed::CustomProperty::ValueList {krys::move(interpolatedSyntaxValues), from.Separator};
     }
 
-    KRYS_NODISCARD Ref<const style::CustomProperty>
+    KRYS_NODISCARD Ref<const css::computed::CustomProperty>
       InterpolatedCustomProperty(const RenderStyle &fromStyle, const RenderStyle &toStyle,
-                                 const style::CustomProperty &from, const style::CustomProperty &to,
-                                 const Context &context) noexcept
+                                 const css::computed::CustomProperty &from,
+                                 const css::computed::CustomProperty &to, const Context &context) noexcept
     {
-      if (std::holds_alternative<style::CustomProperty::Value>(from.GetValue())
-          && std::holds_alternative<style::CustomProperty::Value>(to.GetValue()))
+      if (std::holds_alternative<css::computed::CustomProperty::Value>(from.GetValue())
+          && std::holds_alternative<css::computed::CustomProperty::Value>(to.GetValue()))
       {
-        const auto &fromSyntaxValue = std::get<style::CustomProperty::Value>(from.GetValue());
-        const auto &toSyntaxValue = std::get<style::CustomProperty::Value>(to.GetValue());
+        const auto &fromSyntaxValue = std::get<css::computed::CustomProperty::Value>(from.GetValue());
+        const auto &toSyntaxValue = std::get<css::computed::CustomProperty::Value>(to.GetValue());
         if (auto interpolatedSyntaxValue =
               InterpolateSyntaxValues(fromStyle, toStyle, fromSyntaxValue, toSyntaxValue, context))
         {
-          return style::CustomProperty::CreateForValue(from.GetName(), krys::move(*interpolatedSyntaxValue));
+          return css::computed::CustomProperty::CreateForValue(from.GetName(),
+                                                               krys::move(*interpolatedSyntaxValue));
         }
       }
 
-      if (std::holds_alternative<style::CustomProperty::ValueList>(from.GetValue())
-          && std::holds_alternative<style::CustomProperty::ValueList>(to.GetValue()))
+      if (std::holds_alternative<css::computed::CustomProperty::ValueList>(from.GetValue())
+          && std::holds_alternative<css::computed::CustomProperty::ValueList>(to.GetValue()))
       {
-        const auto &fromSyntaxValueList = std::get<style::CustomProperty::ValueList>(from.GetValue());
-        const auto &toSyntaxValueList = std::get<style::CustomProperty::ValueList>(to.GetValue());
+        const auto &fromSyntaxValueList = std::get<css::computed::CustomProperty::ValueList>(from.GetValue());
+        const auto &toSyntaxValueList = std::get<css::computed::CustomProperty::ValueList>(to.GetValue());
         if (auto interpolatedSyntaxValueList = InterpolateSyntaxValueLists(
               fromStyle, toStyle, fromSyntaxValueList, toSyntaxValueList, context))
         {
-          return style::CustomProperty::CreateForValueList(from.GetName(),
-                                                           krys::move(*interpolatedSyntaxValueList));
+          return css::computed::CustomProperty::CreateForValueList(from.GetName(),
+                                                                   krys::move(*interpolatedSyntaxValueList));
         }
       }
 
@@ -237,7 +243,7 @@ namespace krys::web::css::lerp
       return ShareRef(context.Progress < 0.5 ? from : to);
     }
 
-    KRYS_NODISCARD Pair<const style::CustomProperty *, const style::CustomProperty *>
+    KRYS_NODISCARD Pair<const css::computed::CustomProperty *, const css::computed::CustomProperty *>
       CustomPropertyValuesForInterpolation(const CSSOMStringAtom &customProperty,
                                            const RenderStyle &fromStyle, const RenderStyle &toStyle) noexcept
     {
@@ -267,8 +273,10 @@ namespace krys::web::css::lerp
                                          isInherited);
     }
 
-    KRYS_NODISCARD bool SyntaxValuesRequireInterpolationForAccumulativeIteration(
-      const style::CustomProperty::Value &a, const style::CustomProperty::Value &b, bool isList) noexcept
+    KRYS_NODISCARD bool
+      SyntaxValuesRequireInterpolationForAccumulativeIteration(const css::computed::CustomProperty::Value &a,
+                                                               const css::computed::CustomProperty::Value &b,
+                                                               bool isList) noexcept
     {
       return std::visit(krys::CreateVisitor(
                           [&b, isList](const css::computed::LengthPercentage<> &aLengthPercentage)
@@ -285,7 +293,7 @@ namespace krys::web::css::lerp
     }
 
     KRYS_NODISCARD bool
-      TypeOfSyntaxValueCanBeInterpolated(const style::CustomProperty::Value &syntaxValue) noexcept
+      TypeOfSyntaxValueCanBeInterpolated(const css::computed::CustomProperty::Value &syntaxValue) noexcept
     {
       return std::visit(
         krys::CreateVisitor(
@@ -387,9 +395,9 @@ namespace krys::web::css::lerp
           }
           return std::visit(
             krys::CreateVisitor(
-              [&bVariantValue](const style::CustomProperty::ValueList &aValueList)
+              [&bVariantValue](const css::computed::CustomProperty::ValueList &aValueList)
               {
-                const auto &bValueList = std::get<style::CustomProperty::ValueList>(bVariantValue);
+                const auto &bValueList = std::get<css::computed::CustomProperty::ValueList>(bVariantValue);
                 if (aValueList == bValueList)
                 {
                   return false;
@@ -406,9 +414,9 @@ namespace krys::web::css::lerp
                 }
                 return false;
               },
-              [&bVariantValue](const style::CustomProperty::Value &aSyntaxValue)
+              [&bVariantValue](const css::computed::CustomProperty::Value &aSyntaxValue)
               {
-                const auto &bSyntaxValue = std::get<style::CustomProperty::Value>(bVariantValue);
+                const auto &bSyntaxValue = std::get<css::computed::CustomProperty::Value>(bVariantValue);
                 return aSyntaxValue != bSyntaxValue && TypeOfSyntaxValueCanBeInterpolated(aSyntaxValue);
               },
               [](const auto &) { return false; }),
@@ -467,12 +475,13 @@ namespace krys::web::css::lerp
             return false;
           }
 
-          if (std::holds_alternative<style::CustomProperty::ValueList>(from->GetValue())
-              && std::holds_alternative<style::CustomProperty::ValueList>(to->GetValue()))
+          if (std::holds_alternative<css::computed::CustomProperty::ValueList>(from->GetValue())
+              && std::holds_alternative<css::computed::CustomProperty::ValueList>(to->GetValue()))
           {
             const auto &fromSyntaxValues =
-              std::get<style::CustomProperty::ValueList>(from->GetValue()).Values;
-            const auto &toSyntaxValues = std::get<style::CustomProperty::ValueList>(to->GetValue()).Values;
+              std::get<css::computed::CustomProperty::ValueList>(from->GetValue()).Values;
+            const auto &toSyntaxValues =
+              std::get<css::computed::CustomProperty::ValueList>(to->GetValue()).Values;
             if (fromSyntaxValues.size() != toSyntaxValues.size())
             {
               return false;
@@ -488,11 +497,11 @@ namespace krys::web::css::lerp
             return true;
           }
 
-          if (std::holds_alternative<style::CustomProperty::Value>(from->GetValue())
-              && std::holds_alternative<style::CustomProperty::Value>(to->GetValue()))
+          if (std::holds_alternative<css::computed::CustomProperty::Value>(from->GetValue())
+              && std::holds_alternative<css::computed::CustomProperty::Value>(to->GetValue()))
           {
-            const auto &fromSyntaxValue = std::get<style::CustomProperty::Value>(from->GetValue());
-            const auto &toSyntaxValue = std::get<style::CustomProperty::Value>(to->GetValue());
+            const auto &fromSyntaxValue = std::get<css::computed::CustomProperty::Value>(from->GetValue());
+            const auto &toSyntaxValue = std::get<css::computed::CustomProperty::Value>(to->GetValue());
             return SyntaxValuesRequireInterpolationForAccumulativeIteration(fromSyntaxValue, toSyntaxValue,
                                                                             false);
           }

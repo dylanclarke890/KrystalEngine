@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Borders/Shadow.hpp"
+#include "Krystal.Web/Css/Borders/Computed/Shadow.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorInlineBox.hpp"
@@ -91,7 +91,7 @@ namespace krys::web
     void PaintFillLayer(const Colour &color, const FillLayerToPaint<TLayer> &fillLayer,
                         const LayoutRect &paintRect, CompositeOperator op) noexcept;
 
-    void PaintBoxShadow(style::ShadowStyle shadowStyle, const LayoutRect &paintRect) noexcept;
+    void PaintBoxShadow(css::computed::ShadowStyle shadowStyle, const LayoutRect &paintRect) noexcept;
 
     KRYS_NODISCARD const RenderStyle &Style() const noexcept;
 

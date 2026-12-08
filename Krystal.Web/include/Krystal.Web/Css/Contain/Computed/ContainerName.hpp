@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Scoping/ScopedName.hpp"
+#include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -36,7 +36,7 @@ namespace krys::web::css::computed
 {
   // <single-container-name> = <custom-ident excluding=none,and,or,not>
   // https://www.w3.org/TR/css-contain-3/#valdef-container-name-custom-ident
-  using ContainerName = style::ScopedName;
+  using ContainerName = css::computed::ScopedName;
 
   // <container-name-list> = <single-container-name>+
   using ContainerNameList = SpaceSeparatedFixedList<ContainerName>;

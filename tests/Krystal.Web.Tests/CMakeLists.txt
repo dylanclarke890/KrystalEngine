@@ -310,7 +310,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/PropertiesValuesApi/CustomPropertyRegistry.cpp
   tests/Css/PropertiesValuesApi/CustomPropertySyntax.cpp
   tests/Css/Rhythm/RhythmComputed.cpp
-  tests/Css/Scoping/ScopedName.cpp
+  tests/Css/Scoping/Computed/ScopedName.cpp
   tests/Css/ScrollAnimations/ScrollAnimationsComputed.cpp
   tests/Css/ScrollAnimations/ScrollAnimationsParsing.cpp
   tests/Css/Scrollbars/ScrollbarsComputed.cpp

@@ -54,7 +54,7 @@
 #include "Krystal.Web/Css/PointerEvents/Computed/TouchAction.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Rhythm/Computed/BlockStepSize.hpp"
-#include "Krystal.Web/Css/Scoping/ScopedName.hpp"
+#include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/ProgressTimelineAxes.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/ProgressTimelineName.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/ScrollTimelines.hpp"
@@ -187,7 +187,7 @@ namespace krys::web
     css::computed::ProgressTimelineAxes ViewTimelineAxes;
     css::computed::ProgressTimelineNames ViewTimelineNames;
 
-    style::NameScope TimelineScope;
+    css::computed::NameScope TimelineScope;
 
     css::computed::ScrollbarGutter ScrollbarGutter;
 
@@ -197,7 +197,7 @@ namespace krys::web
     CSSOMStringAtom PseudoElementNameArgument;
 
     css::computed::AnchorNames AnchorNames;
-    style::NameScope AnchorScope;
+    css::computed::NameScope AnchorScope;
     css::computed::PositionAnchor PositionAnchor;
     css::computed::PositionArea PositionArea;
     css::computed::PositionTryFallbacks PositionTryFallbacks;

@@ -60,7 +60,7 @@ namespace krys::web
     if (_onlyDrawsShadow)
     {
       RectF shadowRect(textRect);
-      shadowRect.Inflate(style::PaintingExtent(*shadow, zoomFactor) + 3 * textRect.Height());
+      shadowRect.Inflate(css::computed::PaintingExtent(*shadow, zoomFactor) + 3 * textRect.Height());
       shadowRect.Move(shadowOffset);
       context.Save();
       context.Clip(shadowRect);

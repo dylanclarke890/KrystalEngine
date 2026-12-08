@@ -156,14 +156,14 @@ namespace krys::web
     if (!BackgroundPainter::BoxShadowShouldBeAppliedToBackground(Renderer(), adjustedPaintoffset,
                                                                  BleedAvoidance::None, _inlineBox.Iterator()))
     {
-      PaintBoxShadow(style::ShadowStyle::Normal, paintRect);
+      PaintBoxShadow(css::computed::ShadowStyle::Normal, paintRect);
     }
 
     auto color = styleToUse.ColorResolvingCurrentColor(css::PropertyId::BackgroundColor);
     auto compositeOp = Renderer().GetDocument().CompositeOperatorForBackgroundColor(color, Renderer());
 
     PaintFillLayers(color, styleToUse.BackgroundLayers(), paintRect, compositeOp);
-    PaintBoxShadow(style::ShadowStyle::Inset, paintRect);
+    PaintBoxShadow(css::computed::ShadowStyle::Inset, paintRect);
 
     // :first-line cannot be used to put borders on a line. Always paint borders with our
     // non-first-line style.
@@ -398,7 +398,8 @@ namespace krys::web
                                      backgroundImageStrip, op);
   }
 
-  void InlineBoxPainter::PaintBoxShadow(style::ShadowStyle shadowStyle, const LayoutRect &paintRect) noexcept
+  void InlineBoxPainter::PaintBoxShadow(css::computed::ShadowStyle shadowStyle,
+                                        const LayoutRect &paintRect) noexcept
   {
     BackgroundPainter backgroundPainter {Renderer(), _paintInfo};
 

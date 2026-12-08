@@ -225,7 +225,8 @@ namespace krys::web::style::tests
 
     SECTION("Inherited custom properties")
     {
-      ParentStyle.SetCustomPropertyValue(CustomProperty::CreateForGuaranteedInvalid(u8"--p"), true);
+      ParentStyle.SetCustomPropertyValue(css::computed::CustomProperty::CreateForGuaranteedInvalid(u8"--p"),
+                                         true);
       Matched->AuthorDeclarations.push_back(Block(u8"--q: inherit"));
       Build();
       CHECK(Custom(u8"--q") == "<invalid>");
@@ -251,7 +252,7 @@ namespace krys::web::style::tests
     SECTION("Keywords in fallbacks of unregistered properties")
     {
       ParentStyle.SetCustomPropertyValue(
-        CustomProperty::CreateForVariableData(
+        css::computed::CustomProperty::CreateForVariableData(
           u8"--k", css::VariableData::Create(css::tests::Tokens {u8"parent"}.Tokenizer.Tokens())),
         true);
       BuildAuthor(u8"--k: var(--missing, inherit)");
@@ -279,7 +280,7 @@ namespace krys::web::style::tests
     {
       Register(u8"--len", u8"<length>", true, u8"7px");
       ParentStyle.SetCustomPropertyValue(
-        Ref<const CustomProperty> {
+        Ref<const css::computed::CustomProperty> {
           Document->StyleScope().GetCustomPropertyRegistry().Get(u8"--len")->InitialValue},
         true);
       BuildAuthor(u8"--other: red; --len: var(--other)");

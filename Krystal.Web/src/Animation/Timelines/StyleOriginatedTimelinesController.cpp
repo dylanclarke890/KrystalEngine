@@ -94,8 +94,8 @@ namespace krys::web
     for (const auto &scope : _timelineScopeEntries)
     {
       if (scope.second
-          && (scope.first.Type == style::NameScope::Type::All
-              || (scope.first.Type == style::NameScope::Type::Ident
+          && (scope.first.Type == css::computed::NameScope::Type::All
+              || (scope.first.Type == css::computed::NameScope::Type::Ident
                   && scope.first.Names.Value.contains(name))))
       {
         timelineScopeElements.push_back(scope.second);
@@ -221,7 +221,7 @@ namespace krys::web
       if (auto entryElement = entry.second.GetStyleable())
       {
         if (timelineElement->Element.IsComposedTreeDescendantOf(entryElement->Element)
-            && (entry.first.Type == style::NameScope::Type::All
+            && (entry.first.Type == css::computed::NameScope::Type::All
                 || entry.first.Names.Value.contains(css::CustomIdentifier {name})))
         {
           auto alreadyMatched =
@@ -530,7 +530,7 @@ namespace krys::web
   }
 
   void StyleOriginatedTimelinesController::UpdateNamedTimelineMapForTimelineScope(
-    const style::NameScope &scope, const style::Styleable &styleable) noexcept
+    const css::computed::NameScope &scope, const style::Styleable &styleable) noexcept
   {
     // https://drafts.csswg.org/scroll-animations-1/#timeline-scope
     // This property declares the scope of the specified timeline names to extend across this element’s
@@ -539,7 +539,7 @@ namespace krys::web
     // example, by siblings, cousins, or ancestors.
     switch (scope.Type)
     {
-      case style::NameScope::Type::None:
+      case css::computed::NameScope::Type::None:
       {
         ListHashSet<Ref<ScrollTimeline>> namedTimelinesToUnregister;
         for (auto &entry : _nameToTimelineMap)
@@ -555,7 +555,8 @@ namespace krys::web
             }
           }
         }
-        std::erase_if(_timelineScopeEntries, [&](const Pair<style::NameScope, style::WeakStyleable> &entry)
+        std::erase_if(_timelineScopeEntries,
+                      [&](const Pair<css::computed::NameScope, style::WeakStyleable> &entry)
                       { return entry.second == style::WeakStyleable(styleable); });
         // We need to unregister all timelines that are no longer within this scope.
         for (const auto &timeline : namedTimelinesToUnregister)
@@ -567,14 +568,14 @@ namespace krys::web
         }
         break;
       }
-      case style::NameScope::Type::All:
+      case css::computed::NameScope::Type::All:
         for (auto &entry : _nameToTimelineMap)
         {
           UpdateTimelinesForTimelineScope(entry.second, styleable);
         }
         _timelineScopeEntries.emplace_back(scope, styleable);
         break;
-      case style::NameScope::Type::Ident:
+      case css::computed::NameScope::Type::Ident:
         for (const auto &name : scope.Names)
         {
           auto it = _nameToTimelineMap.find(name.Value);

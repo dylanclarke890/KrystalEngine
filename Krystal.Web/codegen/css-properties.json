@@ -11551,7 +11551,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::NameScope",
+        "render-style-type": "css::computed::NameScope",
         "parser-function": "ConsumeNameScope",
         "parser-grammar": "none | all | <dashed-ident>#",
         "parser-grammar-unused": true,
@@ -11662,7 +11662,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "style::NameScope",
+        "render-style-type": "css::computed::NameScope",
         "parser-function": "ConsumeNameScope",
         "parser-grammar": "none | all | <dashed-ident>#",
         "parser-grammar-unused": true,

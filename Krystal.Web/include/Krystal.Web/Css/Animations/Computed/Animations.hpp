@@ -29,5 +29,5 @@
 
 namespace krys::web::css::computed
 {
-  using Animations = style::CoordinatedValueList<Animation>;
+  using Animations = css::computed::CoordinatedValueList<Animation>;
 }

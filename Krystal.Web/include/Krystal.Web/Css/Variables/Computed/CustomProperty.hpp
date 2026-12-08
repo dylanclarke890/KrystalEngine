@@ -42,142 +42,141 @@
 namespace krys::web
 {
   class RenderStyle;
+}
 
-  namespace style
+namespace krys::web::css::computed
+{
+  /// @brief The computed value of a custom property: its tokens, or a typed value when it's registered.
+  class CustomProperty final : public RefCounted<CustomProperty>
   {
-    /// @brief The computed value of a custom property: its tokens, or a typed value when it's registered.
-    class CustomProperty final : public RefCounted<CustomProperty>
+  public:
+    // https://drafts.csswg.org/css-variables-2/#guaranteed-invalid
+    struct GuaranteedInvalid
     {
-    public:
-      // https://drafts.csswg.org/css-variables-2/#guaranteed-invalid
-      struct GuaranteedInvalid
-      {
-        KRYS_NODISCARD constexpr bool operator==(const GuaranteedInvalid &) const noexcept = default;
-      };
-
-      using Value =
-        Variant<css::computed::LengthPercentage<>, css::computed::Length<>, css::computed::Number<>,
-                css::computed::Percentage<>, css::computed::Angle<>, css::computed::Time<>,
-                css::computed::Resolution<>, css::computed::ImageWrapper, css::computed::Color,
-                css::computed::Url, css::CustomIdentifier, CSSOMString, css::computed::TransformFunction>;
-
-      struct ValueList
-      {
-        List<Value> Values;
-        css::ValueSeparator Separator;
-
-        KRYS_NODISCARD bool operator==(const ValueList &) const noexcept = default;
-      };
-
-      using Kind = Variant<GuaranteedInvalid, Ref<css::VariableData>, Value, ValueList>;
-
-    private:
-      const CSSOMStringAtom _name;
-      const Kind _value;
-      mutable RefPtr<css::VariableData> _cachedTokens;
-
-    public:
-      KRYS_NODISCARD static Ref<const CustomProperty>
-        CreateForGuaranteedInvalid(const CSSOMStringAtom &name) noexcept;
-
-      KRYS_NODISCARD static Ref<const CustomProperty>
-        CreateForVariableData(const CSSOMStringAtom &name, Ref<css::VariableData> &&) noexcept;
-
-      KRYS_NODISCARD static Ref<const CustomProperty> CreateForValue(const CSSOMStringAtom &name,
-                                                                     Value &&) noexcept;
-
-      KRYS_NODISCARD static Ref<const CustomProperty> CreateForValueList(const CSSOMStringAtom &name,
-                                                                         ValueList &&) noexcept;
-
-      KRYS_NODISCARD const CSSOMStringAtom &GetName() const noexcept
-      {
-        return _name;
-      }
-
-      KRYS_NODISCARD const Kind &GetValue() const noexcept
-      {
-        return _value;
-      }
-
-      KRYS_NODISCARD const List<css::Token> &Tokens() const noexcept;
-
-      KRYS_NODISCARD bool IsGuaranteedInvalid() const noexcept;
-
-      KRYS_NODISCARD bool IsVariableData() const noexcept;
-
-      KRYS_NODISCARD bool IsValue() const noexcept;
-
-      KRYS_NODISCARD bool IsValueList() const noexcept;
-
-      KRYS_NODISCARD bool IsAnimatable() const noexcept;
-
-      KRYS_NODISCARD bool operator==(const CustomProperty &) const noexcept;
-
-      KRYS_NODISCARD CSSOMString PropertyValueSerialisation(const RenderStyle &) const noexcept;
-
-      void PropertyValueSerialisation(StringBuilder &, const RenderStyle &) const noexcept;
-
-    private:
-      CustomProperty(CSSOMStringAtom name, Kind &&value) noexcept
-          : _name(krys::move(name)), _value(krys::move(value))
-      {
-      }
-
-      KRYS_NODISCARD CSSOMString
-        PropertyValueSerialisationForTokenization(const RenderStyle &) const noexcept;
-
-      void PropertyValueSerialisationForTokenization(StringBuilder &, const RenderStyle &) const noexcept;
+      KRYS_NODISCARD constexpr bool operator==(const GuaranteedInvalid &) const noexcept = default;
     };
 
-    inline Ref<const CustomProperty>
-      CustomProperty::CreateForGuaranteedInvalid(const CSSOMStringAtom &name) noexcept
+    using Value =
+      Variant<css::computed::LengthPercentage<>, css::computed::Length<>, css::computed::Number<>,
+              css::computed::Percentage<>, css::computed::Angle<>, css::computed::Time<>,
+              css::computed::Resolution<>, css::computed::ImageWrapper, css::computed::Color,
+              css::computed::Url, css::CustomIdentifier, CSSOMString, css::computed::TransformFunction>;
+
+    struct ValueList
     {
-      return AdoptRef(*new CustomProperty(name, Kind {GuaranteedInvalid {}}));
+      List<Value> Values;
+      css::ValueSeparator Separator;
+
+      KRYS_NODISCARD bool operator==(const ValueList &) const noexcept = default;
+    };
+
+    using Kind = Variant<GuaranteedInvalid, Ref<css::VariableData>, Value, ValueList>;
+
+  private:
+    const CSSOMStringAtom _name;
+    const Kind _value;
+    mutable RefPtr<css::VariableData> _cachedTokens;
+
+  public:
+    KRYS_NODISCARD static Ref<const CustomProperty>
+      CreateForGuaranteedInvalid(const CSSOMStringAtom &name) noexcept;
+
+    KRYS_NODISCARD static Ref<const CustomProperty> CreateForVariableData(const CSSOMStringAtom &name,
+                                                                          Ref<css::VariableData> &&) noexcept;
+
+    KRYS_NODISCARD static Ref<const CustomProperty> CreateForValue(const CSSOMStringAtom &name,
+                                                                   Value &&) noexcept;
+
+    KRYS_NODISCARD static Ref<const CustomProperty> CreateForValueList(const CSSOMStringAtom &name,
+                                                                       ValueList &&) noexcept;
+
+    KRYS_NODISCARD const CSSOMStringAtom &GetName() const noexcept
+    {
+      return _name;
     }
 
-    inline Ref<const CustomProperty>
-      CustomProperty::CreateForVariableData(const CSSOMStringAtom &name,
-                                            Ref<css::VariableData> &&value) noexcept
+    KRYS_NODISCARD const Kind &GetValue() const noexcept
     {
-      return AdoptRef(
-        *new CustomProperty(name, Kind {std::in_place_type<Ref<css::VariableData>>, krys::move(value)}));
+      return _value;
     }
 
-    inline Ref<const CustomProperty> CustomProperty::CreateForValue(const CSSOMStringAtom &name,
-                                                                    Value &&value) noexcept
+    KRYS_NODISCARD const List<css::Token> &Tokens() const noexcept;
+
+    KRYS_NODISCARD bool IsGuaranteedInvalid() const noexcept;
+
+    KRYS_NODISCARD bool IsVariableData() const noexcept;
+
+    KRYS_NODISCARD bool IsValue() const noexcept;
+
+    KRYS_NODISCARD bool IsValueList() const noexcept;
+
+    KRYS_NODISCARD bool IsAnimatable() const noexcept;
+
+    KRYS_NODISCARD bool operator==(const CustomProperty &) const noexcept;
+
+    KRYS_NODISCARD CSSOMString PropertyValueSerialisation(const RenderStyle &) const noexcept;
+
+    void PropertyValueSerialisation(StringBuilder &, const RenderStyle &) const noexcept;
+
+  private:
+    CustomProperty(CSSOMStringAtom name, Kind &&value) noexcept
+        : _name(krys::move(name)), _value(krys::move(value))
     {
-      return AdoptRef(*new CustomProperty(name, Kind {std::in_place_type<Value>, krys::move(value)}));
     }
 
-    inline Ref<const CustomProperty> CustomProperty::CreateForValueList(const CSSOMStringAtom &name,
-                                                                        ValueList &&valueList) noexcept
-    {
-      return AdoptRef(*new CustomProperty(name, Kind {std::in_place_type<ValueList>, krys::move(valueList)}));
-    }
+    KRYS_NODISCARD CSSOMString PropertyValueSerialisationForTokenization(const RenderStyle &) const noexcept;
 
-    inline bool CustomProperty::IsGuaranteedInvalid() const noexcept
-    {
-      return std::holds_alternative<GuaranteedInvalid>(_value);
-    }
+    void PropertyValueSerialisationForTokenization(StringBuilder &, const RenderStyle &) const noexcept;
+  };
 
-    inline bool CustomProperty::IsVariableData() const noexcept
-    {
-      return std::holds_alternative<Ref<css::VariableData>>(_value);
-    }
+  inline Ref<const CustomProperty>
+    CustomProperty::CreateForGuaranteedInvalid(const CSSOMStringAtom &name) noexcept
+  {
+    return AdoptRef(*new CustomProperty(name, Kind {GuaranteedInvalid {}}));
+  }
 
-    inline bool CustomProperty::IsValue() const noexcept
-    {
-      return std::holds_alternative<Value>(_value);
-    }
+  inline Ref<const CustomProperty>
+    CustomProperty::CreateForVariableData(const CSSOMStringAtom &name,
+                                          Ref<css::VariableData> &&value) noexcept
+  {
+    return AdoptRef(
+      *new CustomProperty(name, Kind {std::in_place_type<Ref<css::VariableData>>, krys::move(value)}));
+  }
 
-    inline bool CustomProperty::IsValueList() const noexcept
-    {
-      return std::holds_alternative<ValueList>(_value);
-    }
+  inline Ref<const CustomProperty> CustomProperty::CreateForValue(const CSSOMStringAtom &name,
+                                                                  Value &&value) noexcept
+  {
+    return AdoptRef(*new CustomProperty(name, Kind {std::in_place_type<Value>, krys::move(value)}));
+  }
 
-    inline bool CustomProperty::IsAnimatable() const noexcept
-    {
-      return std::holds_alternative<Value>(_value) || std::holds_alternative<ValueList>(_value);
-    }
+  inline Ref<const CustomProperty> CustomProperty::CreateForValueList(const CSSOMStringAtom &name,
+                                                                      ValueList &&valueList) noexcept
+  {
+    return AdoptRef(*new CustomProperty(name, Kind {std::in_place_type<ValueList>, krys::move(valueList)}));
+  }
+
+  inline bool CustomProperty::IsGuaranteedInvalid() const noexcept
+  {
+    return std::holds_alternative<GuaranteedInvalid>(_value);
+  }
+
+  inline bool CustomProperty::IsVariableData() const noexcept
+  {
+    return std::holds_alternative<Ref<css::VariableData>>(_value);
+  }
+
+  inline bool CustomProperty::IsValue() const noexcept
+  {
+    return std::holds_alternative<Value>(_value);
+  }
+
+  inline bool CustomProperty::IsValueList() const noexcept
+  {
+    return std::holds_alternative<ValueList>(_value);
+  }
+
+  inline bool CustomProperty::IsAnimatable() const noexcept
+  {
+    return std::holds_alternative<Value>(_value) || std::holds_alternative<ValueList>(_value);
   }
 }

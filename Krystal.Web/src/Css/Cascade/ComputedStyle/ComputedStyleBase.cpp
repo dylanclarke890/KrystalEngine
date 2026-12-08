@@ -108,7 +108,8 @@ namespace krys::web::style
 
   // MARK: - Custom properties
 
-  const CustomProperty *ComputedStyleBase::CustomPropertyValue(const CSSOMStringAtom &name) const noexcept
+  const css::computed::CustomProperty *
+    ComputedStyleBase::CustomPropertyValue(const CSSOMStringAtom &name) const noexcept
   {
     for (auto *map : {&NonInheritedCustomProperties(), &InheritedCustomProperties()})
     {
@@ -120,7 +121,8 @@ namespace krys::web::style
     return nullptr;
   }
 
-  void ComputedStyleBase::SetCustomPropertyValue(Ref<const CustomProperty> &&value, bool isInherited) noexcept
+  void ComputedStyleBase::SetCustomPropertyValue(Ref<const css::computed::CustomProperty> &&value,
+                                                 bool isInherited) noexcept
   {
     auto &name = value->GetName();
     if (isInherited)

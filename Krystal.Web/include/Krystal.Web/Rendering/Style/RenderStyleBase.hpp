@@ -201,9 +201,10 @@ namespace krys::web
 
     KRYS_NODISCARD inline const style::CustomPropertyData &NonInheritedCustomProperties() const noexcept;
 
-    KRYS_NODISCARD const style::CustomProperty *CustomPropertyValue(const CSSOMStringAtom &) const noexcept;
+    KRYS_NODISCARD const css::computed::CustomProperty *
+      CustomPropertyValue(const CSSOMStringAtom &) const noexcept;
 
-    void SetCustomPropertyValue(Ref<const style::CustomProperty> &&, bool isInherited) noexcept;
+    void SetCustomPropertyValue(Ref<const css::computed::CustomProperty> &&, bool isInherited) noexcept;
 
     KRYS_NODISCARD bool CustomPropertyValueEqual(const RenderStyleBase &,
                                                  const CSSOMStringAtom &) const noexcept;

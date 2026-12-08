@@ -90,7 +90,7 @@ namespace krys::web::css
         if (fallback.Rule)
         {
           result.RuleAndTacticsFallback.Rule =
-            style::ScopedName {fallback.Rule->Value, state.StyleScopeOrdinal()};
+            css::computed::ScopedName {fallback.Rule->Value, state.StyleScopeOrdinal()};
         }
         if (fallback.Tactics.IsList())
         {

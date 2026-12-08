@@ -30,7 +30,7 @@ namespace krys::web::style::tests
       return *parsed;
     }
 
-    KRYS_NODISCARD std::string Serialised(const CustomProperty *property) noexcept
+    KRYS_NODISCARD std::string Serialised(const css::computed::CustomProperty *property) noexcept
     {
       if (!property)
       {

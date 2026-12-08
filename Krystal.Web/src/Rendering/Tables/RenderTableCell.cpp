@@ -2270,12 +2270,12 @@ namespace krys::web
     AdjustBorderBoxRectForPainting(paintRect);
 
     BackgroundPainter backgroundPainter {*this, paintInfo};
-    backgroundPainter.PaintBoxShadow(paintRect, Style(), style::ShadowStyle::Normal);
+    backgroundPainter.PaintBoxShadow(paintRect, Style(), css::computed::ShadowStyle::Normal);
 
     // Paint our cell background.
     PaintBackgroundsBehindCell(paintInfo, paintOffset, this, paintOffset);
 
-    backgroundPainter.PaintBoxShadow(paintRect, Style(), style::ShadowStyle::Inset);
+    backgroundPainter.PaintBoxShadow(paintRect, Style(), css::computed::ShadowStyle::Inset);
 
     if (!Style().HasBorder() || table->CollapseBorders())
     {

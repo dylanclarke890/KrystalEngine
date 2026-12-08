@@ -463,7 +463,8 @@ namespace krys::web::style
     return copy;
   }
 
-  KRYS_NODISCARD inline NameScope ForwardInheritedValue(const NameScope &value) noexcept
+  KRYS_NODISCARD inline css::computed::NameScope
+    ForwardInheritedValue(const css::computed::NameScope &value) noexcept
   {
     auto copy = value;
     return copy;

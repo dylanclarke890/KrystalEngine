@@ -234,7 +234,7 @@ namespace krys::web::css::tests
     const auto context = ParseContext();
     const CSSOMStringAtom name {u8"--x"};
 
-    auto serialised = [&](const style::CustomProperty &property)
+    auto serialised = [&](const css::computed::CustomProperty &property)
     {
       auto text = property.PropertyValueSerialisation(Style);
       return ToNarrow(text);
@@ -262,38 +262,38 @@ namespace krys::web::css::tests
     {
       auto value = parseValue(u8"<length>", u8" 1em");
       REQUIRE(value);
-      const auto &property = *std::get<Ref<const style::CustomProperty>>(*value);
+      const auto &property = *std::get<Ref<const css::computed::CustomProperty>>(*value);
       CHECK(property.GetName() == name);
       CHECK(property.IsValue());
       CHECK(serialised(property) == "16px");
 
       value = parseValue(u8"<length> | <color>", u8"red");
       REQUIRE(value);
-      CHECK(serialised(*std::get<Ref<const style::CustomProperty>>(*value)) == "rgb(255, 0, 0)");
+      CHECK(serialised(*std::get<Ref<const css::computed::CustomProperty>>(*value)) == "rgb(255, 0, 0)");
 
       value = parseValue(u8"<custom-ident>", u8"foo");
       REQUIRE(value);
-      CHECK(serialised(*std::get<Ref<const style::CustomProperty>>(*value)) == "foo");
+      CHECK(serialised(*std::get<Ref<const css::computed::CustomProperty>>(*value)) == "foo");
     }
 
     SECTION("Lists")
     {
       auto value = parseValue(u8"<integer>+", u8"1 2 3");
       REQUIRE(value);
-      const auto &property = *std::get<Ref<const style::CustomProperty>>(*value);
+      const auto &property = *std::get<Ref<const css::computed::CustomProperty>>(*value);
       CHECK(property.IsValueList());
       CHECK(serialised(property) == "1 2 3");
 
       value = parseValue(u8"<percentage>#", u8"10%, 20%");
       REQUIRE(value);
-      CHECK(serialised(*std::get<Ref<const style::CustomProperty>>(*value)) == "10%, 20%");
+      CHECK(serialised(*std::get<Ref<const css::computed::CustomProperty>>(*value)) == "10%, 20%");
     }
 
     SECTION("The universal syntax keeps the tokens")
     {
       auto value = parseValue(u8"*", u8"anything { at all }");
       REQUIRE(value);
-      const auto &property = *std::get<Ref<const style::CustomProperty>>(*value);
+      const auto &property = *std::get<Ref<const css::computed::CustomProperty>>(*value);
       CHECK(property.IsVariableData());
       CHECK(serialised(property) == "anything { at all }");
     }

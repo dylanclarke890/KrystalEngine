@@ -39,7 +39,7 @@ namespace krys::web::css
     CSSOMStringAtom Name;
     CustomPropertySyntax Syntax;
     bool Inherits {false};
-    RefPtr<const style::CustomProperty> InitialValue;
+    RefPtr<const css::computed::CustomProperty> InitialValue;
     // The initial value's tokens, when it depends on the viewport's size (and is reparsed when that changes).
     RefPtr<const VariableData> InitialValueTokensForViewportUnits;
   };

@@ -38,8 +38,10 @@ namespace krys::web::css
     return krys::SwitchOn(
       value.Value, [](keywords::None) { return SingleAnimationName {keywords::None {}}; },
       [&](const CustomIdentifier &name)
-      { return SingleAnimationName {style::ScopedName {name.Value, state.StyleScopeOrdinal(), true}}; },
+      {
+        return SingleAnimationName {css::computed::ScopedName {name.Value, state.StyleScopeOrdinal(), true}};
+      },
       [&](const CSSOMStringAtom &name)
-      { return SingleAnimationName {style::ScopedName {name, state.StyleScopeOrdinal(), false}}; });
+      { return SingleAnimationName {css::computed::ScopedName {name, state.StyleScopeOrdinal(), false}}; });
   }
 }

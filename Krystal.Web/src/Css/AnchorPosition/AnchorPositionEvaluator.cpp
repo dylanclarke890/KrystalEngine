@@ -309,10 +309,11 @@ namespace krys::web
 
 namespace krys::web::style
 {
-  static const ScopedName &ImplicitAnchorElementName() noexcept
+  static const css::computed::ScopedName &ImplicitAnchorElementName() noexcept
   {
     // User specified anchor names start with "--".
-    static NeverDestroyed<ScopedName> name {ScopedName {CSSOMStringAtom(u8"implicit-anchor-element")}};
+    static NeverDestroyed<css::computed::ScopedName> name {
+      css::computed::ScopedName {CSSOMStringAtom(u8"implicit-anchor-element")}};
     return name;
   }
 
@@ -717,7 +718,7 @@ namespace krys::web::style
   }
 
   RenderBoxModelObject *AnchorPositionEvaluator::FindAnchorForAnchorFunctionAndAttemptResolution(
-    BuilderState &builderState, Maybe<ScopedName> anchorNameArgument) noexcept
+    BuilderState &builderState, Maybe<css::computed::ScopedName> anchorNameArgument) noexcept
   {
     auto &style = builderState.Style();
     style.SetUsesAnchorFunctions();
@@ -832,7 +833,8 @@ namespace krys::web::style
     return DynamicDowncast<RenderBoxModelObject>(anchorElement->Renderer());
   }
 
-  Maybe<double> AnchorPositionEvaluator::Evaluate(BuilderState &builderState, Maybe<ScopedName> elementName,
+  Maybe<double> AnchorPositionEvaluator::Evaluate(BuilderState &builderState,
+                                                  Maybe<css::computed::ScopedName> elementName,
                                                   Side side) noexcept
   {
     auto &style = builderState.Style();
@@ -907,7 +909,8 @@ namespace krys::web::style
 
   // Returns the default anchor size dimension to use when it is not specified in anchor-size(). This matches
   // the axis of the property that anchor-size() is used in.
-  static AnchorSizeDimension DefaultDimensionForPropertyID(css::PropertyId propertyID) noexcept
+  static css::specified::AnchorSizeDimension
+    DefaultDimensionForPropertyID(css::PropertyId propertyID) noexcept
   {
     switch (propertyID)
     {
@@ -917,7 +920,7 @@ namespace krys::web::style
       case css::PropertyId::Left:
       case css::PropertyId::Right:
       case css::PropertyId::MarginLeft:
-      case css::PropertyId::MarginRight:       return AnchorSizeDimension::Width;
+      case css::PropertyId::MarginRight:       return css::specified::AnchorSizeDimension::Width;
 
       case css::PropertyId::Height:
       case css::PropertyId::MinHeight:
@@ -925,7 +928,7 @@ namespace krys::web::style
       case css::PropertyId::Top:
       case css::PropertyId::Bottom:
       case css::PropertyId::MarginTop:
-      case css::PropertyId::MarginBottom:      return AnchorSizeDimension::Height;
+      case css::PropertyId::MarginBottom:      return css::specified::AnchorSizeDimension::Height;
 
       case css::PropertyId::BlockSize:
       case css::PropertyId::MinBlockSize:
@@ -933,7 +936,7 @@ namespace krys::web::style
       case css::PropertyId::InsetBlockStart:
       case css::PropertyId::InsetBlockEnd:
       case css::PropertyId::MarginBlockStart:
-      case css::PropertyId::MarginBlockEnd:    return AnchorSizeDimension::Block;
+      case css::PropertyId::MarginBlockEnd:    return css::specified::AnchorSizeDimension::Block;
 
       case css::PropertyId::InlineSize:
       case css::PropertyId::MinInlineSize:
@@ -941,31 +944,31 @@ namespace krys::web::style
       case css::PropertyId::InsetInlineStart:
       case css::PropertyId::InsetInlineEnd:
       case css::PropertyId::MarginInlineStart:
-      case css::PropertyId::MarginInlineEnd:   return AnchorSizeDimension::Inline;
+      case css::PropertyId::MarginInlineEnd:   return css::specified::AnchorSizeDimension::Inline;
 
       default:
         krys_debug_assert_msg(false,
                               "anchor-size() being used in disallowed CSS property, which should not happen");
-        return AnchorSizeDimension::Width;
+        return css::specified::AnchorSizeDimension::Width;
     }
   }
 
   // Convert anchor size dimension to the physical dimension (width or height).
-  static BoxAxis AnchorSizeDimensionToPhysicalDimension(AnchorSizeDimension dimension,
+  static BoxAxis AnchorSizeDimensionToPhysicalDimension(css::specified::AnchorSizeDimension dimension,
                                                         const RenderStyle &style,
                                                         const RenderStyle &containerStyle) noexcept
   {
     switch (dimension)
     {
-      case AnchorSizeDimension::Width:  return BoxAxis::Horizontal;
-      case AnchorSizeDimension::Height: return BoxAxis::Vertical;
-      case AnchorSizeDimension::Block:
+      case css::specified::AnchorSizeDimension::Width:  return BoxAxis::Horizontal;
+      case css::specified::AnchorSizeDimension::Height: return BoxAxis::Vertical;
+      case css::specified::AnchorSizeDimension::Block:
         return MapAxisLogicalToPhysical(containerStyle.GetWritingMode(), LogicalBoxAxis::Block);
-      case AnchorSizeDimension::Inline:
+      case css::specified::AnchorSizeDimension::Inline:
         return MapAxisLogicalToPhysical(containerStyle.GetWritingMode(), LogicalBoxAxis::Inline);
-      case AnchorSizeDimension::SelfBlock:
+      case css::specified::AnchorSizeDimension::SelfBlock:
         return MapAxisLogicalToPhysical(style.GetWritingMode(), LogicalBoxAxis::Block);
-      case AnchorSizeDimension::SelfInline:
+      case css::specified::AnchorSizeDimension::SelfInline:
         return MapAxisLogicalToPhysical(style.GetWritingMode(), LogicalBoxAxis::Inline);
     }
 
@@ -973,9 +976,10 @@ namespace krys::web::style
     return BoxAxis::Horizontal;
   }
 
-  Maybe<double> AnchorPositionEvaluator::EvaluateSize(BuilderState &builderState,
-                                                      Maybe<ScopedName> elementName,
-                                                      Maybe<AnchorSizeDimension> dimension) noexcept
+  Maybe<double>
+    AnchorPositionEvaluator::EvaluateSize(BuilderState &builderState,
+                                          Maybe<css::computed::ScopedName> elementName,
+                                          Maybe<css::specified::AnchorSizeDimension> dimension) noexcept
   {
     auto propertyID = builderState.CssPropertyId();
     const auto &style = builderState.Style();
@@ -1133,7 +1137,7 @@ namespace krys::web::style
       }
       const auto &currentAncestorAnchorScope = currentAncestorStyle->AnchorScope();
 
-      if (NameScope::Type::None == currentAncestorAnchorScope.Type)
+      if (css::computed::NameScope::Type::None == currentAncestorAnchorScope.Type)
       {
         continue;
       }
@@ -1145,7 +1149,7 @@ namespace krys::web::style
         continue;
       }
 
-      if (NameScope::Type::All == currentAncestorAnchorScope.Type
+      if (css::computed::NameScope::Type::All == currentAncestorAnchorScope.Type
           || currentAncestorAnchorScope.Names.contains(css::CustomIdentifier {anchorName.Name()}))
       {
         return currentAncestor;
@@ -2086,7 +2090,7 @@ namespace krys::web::style
            || isImplicitAnchorForPseudoElement(PseudoElementType::After);
   }
 
-  ScopedName AnchorPositionEvaluator::DefaultAnchorName(const RenderStyle &style) noexcept
+  css::computed::ScopedName AnchorPositionEvaluator::DefaultAnchorName(const RenderStyle &style) noexcept
   {
     if (auto name = style.PositionAnchor().TryName())
     {

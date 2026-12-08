@@ -35,10 +35,13 @@ namespace krys::web
   class Element;
 }
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   struct ScopedName;
+}
 
+namespace krys::web::style
+{
   /// @brief A ScopedName that has been resolved to determine which specific scope it belongs to.
   class ResolvedScopedName
   {
@@ -54,8 +57,8 @@ namespace krys::web::style
 
     /// @brief Creates a ResolvedScopedName from a ScopedName by resolving the scope ordinal into the concrete
     /// style scope.
-    KRYS_NODISCARD static ResolvedScopedName CreateFromScopedName(const Element &element,
-                                                                  const ScopedName &scopedName) noexcept;
+    KRYS_NODISCARD static ResolvedScopedName
+      CreateFromScopedName(const Element &element, const css::computed::ScopedName &scopedName) noexcept;
 
     KRYS_NODISCARD const CSSOMStringAtom &Name() const noexcept
     {

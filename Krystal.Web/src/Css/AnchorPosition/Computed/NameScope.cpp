@@ -29,13 +29,15 @@
 
 namespace krys::web::css
 {
-  style::NameScope ToComputed<style::NameScope>::operator()(const specified::NameScope &value,
-                                                            const style::BuilderState &state) noexcept
+  css::computed::NameScope
+    ToComputed<css::computed::NameScope>::operator()(const specified::NameScope &value,
+                                                     const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value.Value, [](keywords::None) -> style::NameScope { return keywords::None {}; },
-      [&](keywords::All) -> style::NameScope { return {keywords::All {}, state.StyleScopeOrdinal()}; },
-      [&](const CommaSeparatedList<CustomIdentifier> &names) -> style::NameScope
+      value.Value, [](keywords::None) -> css::computed::NameScope { return keywords::None {}; },
+      [&](keywords::All) -> css::computed::NameScope
+      { return {keywords::All {}, state.StyleScopeOrdinal()}; },
+      [&](const CommaSeparatedList<CustomIdentifier> &names) -> css::computed::NameScope
       {
         CommaSeparatedListHashSet<CustomIdentifier> set;
         for (const auto &name : names)

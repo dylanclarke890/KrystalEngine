@@ -40,7 +40,7 @@
 #include "Krystal.Web/Css/Variables/VariableReference.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   bool CustomProperty::operator==(const CustomProperty &other) const noexcept
   {

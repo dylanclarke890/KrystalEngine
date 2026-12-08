@@ -26,12 +26,13 @@
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Web/Css/Internals/Scope.hpp"
-#include "Krystal.Web/Css/Scoping/ScopedName.hpp"
+#include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
 
 namespace krys::web::style
 {
-  ResolvedScopedName ResolvedScopedName::CreateFromScopedName(const Element &element,
-                                                              const ScopedName &scopedName) noexcept
+  ResolvedScopedName
+    ResolvedScopedName::CreateFromScopedName(const Element &element,
+                                             const css::computed::ScopedName &scopedName) noexcept
   {
     const auto *scope = Scope::ForOrdinal(element, scopedName.ScopeOrdinal);
     krys_debug_assert(scope);

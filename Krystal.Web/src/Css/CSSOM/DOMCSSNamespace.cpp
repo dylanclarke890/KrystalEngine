@@ -150,7 +150,7 @@ namespace krys::web
     }
 
     auto name = CSSOMStringAtom(definition.Name);
-    RefPtr<const style::CustomProperty> initialValue;
+    RefPtr<const css::computed::CustomProperty> initialValue;
     RefPtr<const css::VariableData> initialValueTokensForViewportUnits;
 
     // 4. If initialValue is not present, let parsed initial value be the guaranteed-invalid value.
@@ -163,7 +163,7 @@ namespace krys::web
         return Exception {ExceptionCode::SyntaxError,
                           u8"An initial value is mandatory except for the '*' syntax."};
       }
-      initialValue = style::CustomProperty::CreateForGuaranteedInvalid(name);
+      initialValue = css::computed::CustomProperty::CreateForGuaranteedInvalid(name);
     }
     // Otherwise:
     else

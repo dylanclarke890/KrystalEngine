@@ -9,10 +9,14 @@
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 
+namespace krys::web::css::computed
+{
+  class CustomProperty;
+}
+
 namespace krys::web::style
 {
   class BuilderState;
-  class CustomProperty;
 }
 
 namespace krys::web::css
@@ -50,14 +54,14 @@ namespace krys::web::css
     /// @return The computed initial value, or null if @p tokens don't match the syntax or are a CSS-wide
     /// keyword.
     /// @see https://drafts.css-houdini.org/css-properties-values-api-1/#initial-value-descriptor
-    KRYS_NODISCARD static RefPtr<const style::CustomProperty> ParseTypedCustomPropertyInitialValue(
+    KRYS_NODISCARD static RefPtr<const css::computed::CustomProperty> ParseTypedCustomPropertyInitialValue(
       const CSSOMStringAtom &name, const CustomPropertySyntax &customPropertySyntax, TokenRange tokens,
       style::BuilderState &state, const ParserContext &context) noexcept;
 
     /// @brief Parses @p tokens as a value of registered custom property @p name, at computed-value time.
     /// @return The computed value or a CSS-wide keyword, or null if @p tokens match neither.
     /// @see https://drafts.css-houdini.org/css-properties-values-api-1/#calculation-of-computed-values
-    KRYS_NODISCARD static Maybe<Variant<Ref<const style::CustomProperty>, GlobalKeyword>>
+    KRYS_NODISCARD static Maybe<Variant<Ref<const css::computed::CustomProperty>, GlobalKeyword>>
       ParseTypedCustomPropertyValue(const CSSOMStringAtom &name,
                                     const CustomPropertySyntax &customPropertySyntax, TokenRange tokens,
                                     style::BuilderState &state, const ParserContext &context) noexcept;

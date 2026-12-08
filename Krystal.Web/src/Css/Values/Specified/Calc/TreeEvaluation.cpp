@@ -334,11 +334,11 @@ namespace krys::web::css::specified::calc
 
     auto builderState = options.ConversionData->StyleBuilderState();
 
-    Maybe<style::ScopedName> anchorSizeScopedName;
+    Maybe<css::computed::ScopedName> anchorSizeScopedName;
     if (anchorSize->ElementName != null)
     {
-      anchorSizeScopedName = style::ScopedName {.Name = anchorSize->ElementName,
-                                                .ScopeOrdinal = builderState->StyleScopeOrdinal()};
+      anchorSizeScopedName = css::computed::ScopedName {.Name = anchorSize->ElementName,
+                                                        .ScopeOrdinal = builderState->StyleScopeOrdinal()};
     }
 
     auto result = style::AnchorPositionEvaluator::EvaluateSize(*builderState, anchorSizeScopedName,
@@ -410,11 +410,11 @@ namespace krys::web::css::specified::calc
       { return Evaluate(percentage, options).value_or(0) / 100; },
       [&](ValueId sideId) -> style::AnchorPositionEvaluator::Side { return sideId; });
 
-    Maybe<style::ScopedName> anchorScopedName;
+    Maybe<css::computed::ScopedName> anchorScopedName;
     if (anchor.ElementName != null)
     {
-      anchorScopedName =
-        style::ScopedName {.Name = anchor.ElementName, .ScopeOrdinal = builderState->StyleScopeOrdinal()};
+      anchorScopedName = css::computed::ScopedName {.Name = anchor.ElementName,
+                                                    .ScopeOrdinal = builderState->StyleScopeOrdinal()};
     }
 
     return style::AnchorPositionEvaluator::Evaluate(*builderState, anchorScopedName, side);

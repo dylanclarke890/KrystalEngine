@@ -1665,11 +1665,11 @@ namespace krys::web::css::specified::calc
 
     auto builderState = options.ConversionData->StyleBuilderState();
 
-    Maybe<style::ScopedName> anchorSizeScopedName;
+    Maybe<css::computed::ScopedName> anchorSizeScopedName;
     if (anchorSize.ElementName != null)
     {
-      anchorSizeScopedName =
-        style::ScopedName {.Name = anchorSize.ElementName, .ScopeOrdinal = builderState->StyleScopeOrdinal()};
+      anchorSizeScopedName = css::computed::ScopedName {.Name = anchorSize.ElementName,
+                                                        .ScopeOrdinal = builderState->StyleScopeOrdinal()};
     }
 
     auto result =

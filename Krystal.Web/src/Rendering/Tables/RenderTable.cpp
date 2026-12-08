@@ -2313,7 +2313,7 @@ namespace krys::web
     auto bleedAvoidance = DetermineBleedAvoidance(paintInfo.Context());
     if (!BackgroundPainter::BoxShadowShouldBeAppliedToBackground(*this, rect.Location(), bleedAvoidance, {}))
     {
-      backgroundPainter.PaintBoxShadow(rect, Style(), style::ShadowStyle::Normal);
+      backgroundPainter.PaintBoxShadow(rect, Style(), css::computed::ShadowStyle::Normal);
     }
 
     GraphicsContextStateSaver stateSaver(paintInfo.Context(), false);
@@ -2329,7 +2329,7 @@ namespace krys::web
     }
 
     backgroundPainter.PaintBackground(rect, bleedAvoidance);
-    backgroundPainter.PaintBoxShadow(rect, Style(), style::ShadowStyle::Inset);
+    backgroundPainter.PaintBoxShadow(rect, Style(), css::computed::ShadowStyle::Inset);
 
     if (Style().HasVisibleBorderDecoration() && !CollapseBorders())
     {

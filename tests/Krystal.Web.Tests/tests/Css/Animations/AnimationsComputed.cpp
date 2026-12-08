@@ -95,7 +95,7 @@ namespace krys::web::style::tests
     CHECK(animation.IsNameUnset());
 
     css::computed::Animation named {
-      css::computed::SingleAnimationName {ScopedName {CSSOMStringAtom {u8"spin"}}}};
+      css::computed::SingleAnimationName {css::computed::ScopedName {CSSOMStringAtom {u8"spin"}}}};
     CHECK_FALSE(named.IsInitial());
     CHECK(named.IsNameSet());
 

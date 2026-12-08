@@ -29,7 +29,7 @@
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   enum class ShadowStyle : bool
   {

@@ -120,7 +120,7 @@ namespace krys::web::css
 
   namespace
   {
-    KRYS_NODISCARD const style::CustomProperty *
+    KRYS_NODISCARD const css::computed::CustomProperty *
       PropertyValueForVariableName(const CSSOMStringAtom &variableName, css::ValueId functionId,
                                    style::Builder &builder) noexcept
     {

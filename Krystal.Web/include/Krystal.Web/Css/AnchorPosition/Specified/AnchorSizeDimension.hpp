@@ -26,7 +26,7 @@
 
 #include "Krystal.Core/Numeric.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::specified
 {
   // https://drafts.csswg.org/css-anchor-position-1/#typedef-anchor-size
   enum class AnchorSizeDimension : uint8

@@ -51,7 +51,7 @@ namespace krys::web
     return result;
   }
 
-  CSSAnimation::CSSAnimation(const style::Styleable &styleable, style::ScopedName &&animationName,
+  CSSAnimation::CSSAnimation(const style::Styleable &styleable, css::computed::ScopedName &&animationName,
                              css::computed::Animation &&backingStyleAnimation) noexcept
       : StyleOriginatedAnimation(styleable), _animationName(krys::move(animationName)),
         _backingStyleAnimation(krys::move(backingStyleAnimation))

@@ -23,7 +23,7 @@
  */
 
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeParser.hpp"
-#include "Krystal.Web/Css/AnchorPosition/Computed/AnchorSizeDimension.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/AnchorSizeDimension.hpp"
 #include "Krystal.Web/Css/CSSOM/ParserIdioms.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
@@ -1092,16 +1092,17 @@ namespace krys::web::css::specified::calc
     return TypedChild {CreateChild(krys::move(anchor), type), type};
   }
 
-  KRYS_NODISCARD static Maybe<style::AnchorSizeDimension> ToAnchorSizeDimension(ValueId value) noexcept
+  KRYS_NODISCARD static Maybe<css::specified::AnchorSizeDimension>
+    ToAnchorSizeDimension(ValueId value) noexcept
   {
     switch (value)
     {
-      case ValueId::Width:      return style::AnchorSizeDimension::Width;
-      case ValueId::Height:     return style::AnchorSizeDimension::Height;
-      case ValueId::Block:      return style::AnchorSizeDimension::Block;
-      case ValueId::Inline:     return style::AnchorSizeDimension::Inline;
-      case ValueId::SelfBlock:  return style::AnchorSizeDimension::SelfBlock;
-      case ValueId::SelfInline: return style::AnchorSizeDimension::SelfInline;
+      case ValueId::Width:      return css::specified::AnchorSizeDimension::Width;
+      case ValueId::Height:     return css::specified::AnchorSizeDimension::Height;
+      case ValueId::Block:      return css::specified::AnchorSizeDimension::Block;
+      case ValueId::Inline:     return css::specified::AnchorSizeDimension::Inline;
+      case ValueId::SelfBlock:  return css::specified::AnchorSizeDimension::SelfBlock;
+      case ValueId::SelfInline: return css::specified::AnchorSizeDimension::SelfInline;
       default:                  return null;
     }
   }

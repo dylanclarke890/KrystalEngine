@@ -31,7 +31,7 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGModelObject.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
-#include "Krystal.Web/Css/Borders/Shadow.hpp"
+#include "Krystal.Web/Css/Borders/Computed/Shadow.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -102,7 +102,7 @@ namespace krys::web
       auto shadowRect = rect;
       if (renderer.Style().HasBoxShadow())
       {
-        style::AdjustRectForShadow(shadowRect, renderer.Style().BoxShadow(), zoomFactor);
+        css::computed::AdjustRectForShadow(shadowRect, renderer.Style().BoxShadow(), zoomFactor);
       }
 
       auto outlineRect = rect;

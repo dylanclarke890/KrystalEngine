@@ -36,12 +36,12 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/AnchorPosition/Computed/AnchorSizeDimension.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/AnchorSizeDimension.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
+#include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
 #include "Krystal.Web/Css/Scoping/ResolvedScopedName.hpp"
-#include "Krystal.Web/Css/Scoping/ScopedName.hpp"
 #include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutPoint.hpp"
@@ -253,7 +253,7 @@ namespace krys::web::style
       return css::IsInsetProperty(property);
     }
 
-    KRYS_NODISCARD static Maybe<double> Evaluate(BuilderState &, Maybe<ScopedName> elementName,
+    KRYS_NODISCARD static Maybe<double> Evaluate(BuilderState &, Maybe<css::computed::ScopedName> elementName,
                                                  Side) noexcept;
 
     /// @brief Whether @p property takes `anchor-size()`: the sizing, inset and margin properties.
@@ -263,8 +263,9 @@ namespace krys::web::style
              || css::IsMarginProperty(property);
     }
 
-    KRYS_NODISCARD static Maybe<double> EvaluateSize(BuilderState &, Maybe<ScopedName> elementName,
-                                                     Maybe<AnchorSizeDimension>) noexcept;
+    KRYS_NODISCARD static Maybe<double> EvaluateSize(BuilderState &,
+                                                     Maybe<css::computed::ScopedName> elementName,
+                                                     Maybe<css::specified::AnchorSizeDimension>) noexcept;
 
     static void UpdateAnchorPositioningStatesAfterInterleavedLayout(Document &,
                                                                     AnchorPositionedStates &) noexcept;
@@ -308,7 +309,7 @@ namespace krys::web::style
     KRYS_NODISCARD static bool
       IsDefaultAnchorInvisibleOrClippedByInterveningBoxes(const RenderBox &anchoredBox) noexcept;
 
-    KRYS_NODISCARD static ScopedName DefaultAnchorName(const RenderStyle &) noexcept;
+    KRYS_NODISCARD static css::computed::ScopedName DefaultAnchorName(const RenderStyle &) noexcept;
 
     KRYS_NODISCARD static bool IsAnchor(const RenderStyle &) noexcept;
 
@@ -321,9 +322,8 @@ namespace krys::web::style
       RecordLastSuccessfulPositionOptions(const HashSet<const RenderBox *> &positionTryBoxes) noexcept;
 
   private:
-    KRYS_NODISCARD static RenderBoxModelObject *
-      FindAnchorForAnchorFunctionAndAttemptResolution(BuilderState &,
-                                                      Maybe<ScopedName> anchorNameArgument) noexcept;
+    KRYS_NODISCARD static RenderBoxModelObject *FindAnchorForAnchorFunctionAndAttemptResolution(
+      BuilderState &, Maybe<css::computed::ScopedName> anchorNameArgument) noexcept;
 
     KRYS_NODISCARD static AnchorElements
       FindAnchorsForAnchorPositionedElement(const web::Element &,

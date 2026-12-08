@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Borders/Shadow.hpp"
+#include "Krystal.Web/Css/Borders/Computed/Shadow.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/TextDecoration/Specified/TextShadow.hpp"
 #include "Krystal.Web/Css/TextDecoration/Specified/TextShadowProperty.hpp"
@@ -61,17 +61,17 @@ namespace krys::web::css::computed
   }
 
   // <text-shadow-list> = <single-text-shadow>#
-  using TextShadowList = style::ShadowList<TextShadow>;
+  using TextShadowList = css::computed::ShadowList<TextShadow>;
 
   // <'text-shadow'> = none | <text-list>
   // https://www.w3.org/TR/css-text-decor-3/#propdef-text-shadow
-  using TextShadows = style::Shadows<TextShadow>;
+  using TextShadows = css::computed::Shadows<TextShadow>;
 
   // MARK: - Shadow-specific Interfaces
 
-  KRYS_NODISCARD constexpr style::ShadowStyle GetShadowStyle(const TextShadow &) noexcept
+  KRYS_NODISCARD constexpr css::computed::ShadowStyle GetShadowStyle(const TextShadow &) noexcept
   {
-    return style::ShadowStyle::Normal;
+    return css::computed::ShadowStyle::Normal;
   }
 
   KRYS_NODISCARD constexpr bool IsInset(const TextShadow &) noexcept

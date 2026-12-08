@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Scoping/ScopedName.hpp"
+#include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -36,7 +36,7 @@ namespace krys::web::css::computed
 {
   // <single-anchor-name> = <custom-ident excluding=none>
   // https://drafts.csswg.org/css-anchor-position-1/#valdef-anchor-name-dashed-ident
-  using AnchorName = style::ScopedName;
+  using AnchorName = css::computed::ScopedName;
 
   // <anchor-name-list> = <single-anchor-name>#
   using AnchorNameList = css::CommaSeparatedFixedList<AnchorName>;

@@ -156,16 +156,15 @@ namespace krys::web
 
   using IntOutsets = RectEdges<int>;
 
-  namespace style
+  namespace css::computed
   {
+    class CustomProperty;
+
     template <typename>
     struct CoordinatedValueList;
     template <typename>
     struct Shadows;
-  }
 
-  namespace css::computed
-  {
     struct AccentColor;
     struct AlignContent;
     struct AlignItems;
@@ -246,6 +245,7 @@ namespace krys::web
     struct MaximumLines;
     struct MaximumSize;
     struct MinimumSize;
+    struct NameScope;
     struct OffsetAnchor;
     struct OffsetDistance;
     struct OffsetPath;
@@ -280,6 +280,7 @@ namespace krys::web
     struct SVGStrokeDasharray;
     struct SVGStrokeDashoffset;
     struct Scale;
+    struct ScopedName;
     struct ScrollMarginEdge;
     struct ScrollPaddingEdge;
     struct ScrollSnapAlign;
@@ -327,18 +328,18 @@ namespace krys::web
     enum class TextAlign : uint8;
     enum class TextAlignLast : uint8;
 
-    using Animations = style::CoordinatedValueList<Animation>;
-    using BackgroundLayers = style::CoordinatedValueList<BackgroundLayer>;
+    using Animations = css::computed::CoordinatedValueList<Animation>;
+    using BackgroundLayers = css::computed::CoordinatedValueList<BackgroundLayer>;
     using BorderRadiusValue =
       MinimallySerialisingSpaceSeparatedSize<css::computed::LengthPercentage<NonNegative>>;
     using BorderSpacing = MinimallySerialisingSpaceSeparatedSize<css::computed::Length<NonNegativeUnzoomed>>;
-    using BoxShadows = style::Shadows<BoxShadow>;
+    using BoxShadows = css::computed::Shadows<BoxShadow>;
     using FlexGrow = css::computed::Number<NonNegative, float>;
     using FlexShrink = css::computed::Number<NonNegative, float>;
     using InsetBox = MinimallySerialisingSpaceSeparatedRectEdges<InsetEdge>;
     using LineWidthBox = MinimallySerialisingSpaceSeparatedRectEdges<LineWidth>;
     using MarginBox = MinimallySerialisingSpaceSeparatedRectEdges<MarginEdge>;
-    using MaskLayers = style::CoordinatedValueList<MaskLayer>;
+    using MaskLayers = css::computed::CoordinatedValueList<MaskLayer>;
     using ObjectPosition = css::computed::Position;
     using Order = css::computed::Integer<>;
     using PaddingBox = MinimallySerialisingSpaceSeparatedRectEdges<PaddingEdge>;
@@ -348,32 +349,26 @@ namespace krys::web
     using ScrollMarginBox = MinimallySerialisingSpaceSeparatedRectEdges<ScrollMarginEdge>;
     using ScrollPaddingBox = MinimallySerialisingSpaceSeparatedRectEdges<ScrollPaddingEdge>;
     using ShapeImageThreshold = css::computed::Number<ClosedUnitRangeClampBoth, float>;
-    using TextShadows = style::Shadows<TextShadow>;
+    using TextShadows = css::computed::Shadows<TextShadow>;
     using TransformOriginX = css::computed::PositionX;
     using TransformOriginXY = css::computed::Position;
     using TransformOriginY = css::computed::PositionY;
     using TransformOriginZ = css::computed::Length<>;
-    using Transitions = style::CoordinatedValueList<Transition>;
+    using Transitions = css::computed::CoordinatedValueList<Transition>;
   }
 
   namespace style
   {
     class ChangedAnimatablePropertiesFunctions;
-    class CustomProperty;
     class CustomPropertyData;
     class CustomPropertyRegistry;
 
     struct FontFamiliesView;
-    struct NameScope;
-    struct ScopedName;
     struct TextSizeAdjust;
     struct ZoomFactor;
 
     enum class Change : uint8;
     enum class GridTrackSizingDirection : bool;
-
-    template <typename>
-    struct CoordinatedValueList;
 
     constexpr auto PublicPseudoIDBits = 13;
     constexpr auto TextDecorationLineBits = 5;
@@ -581,9 +576,10 @@ namespace krys::web
 
       inline const CustomPropertyData &NonInheritedCustomProperties() const;
 
-      KRYS_NODISCARD const CustomProperty *CustomPropertyValue(const CSSOMStringAtom &) const noexcept;
+      KRYS_NODISCARD const css::computed::CustomProperty *
+        CustomPropertyValue(const CSSOMStringAtom &) const noexcept;
 
-      void SetCustomPropertyValue(Ref<const CustomProperty> &&, bool isInherited) noexcept;
+      void SetCustomPropertyValue(Ref<const css::computed::CustomProperty> &&, bool isInherited) noexcept;
 
       KRYS_NODISCARD bool CustomPropertyValueEqual(const ComputedStyleBase &,
                                                    const CSSOMStringAtom &) const noexcept;

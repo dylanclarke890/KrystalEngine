@@ -39,17 +39,7 @@ namespace krys::web::css::specified
   struct NameScope;
 }
 
-namespace krys::web::css
-{
-  template <>
-  struct ToComputed<style::NameScope>
-  {
-    KRYS_NODISCARD style::NameScope operator()(const specified::NameScope &,
-                                               const style::BuilderState &) noexcept;
-  };
-}
-
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <name-scope> = none | all | <dashed-ident>#
   // Used by:
@@ -116,4 +106,14 @@ namespace krys::web::style
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::NameScope)
+namespace krys::web::css
+{
+  template <>
+  struct ToComputed<css::computed::NameScope>
+  {
+    KRYS_NODISCARD css::computed::NameScope operator()(const specified::NameScope &,
+                                                       const style::BuilderState &) noexcept;
+  };
+}
+
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::NameScope)

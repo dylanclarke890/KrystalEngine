@@ -858,14 +858,14 @@ namespace krys::web
     const RenderStyle &outlineStyle = OutlineStyleForRepaint();
     const auto &style = Style();
     auto outlineWidth = LayoutUnit {outlineStyle.OutlineSize()};
-    auto insetShadowExtent = style::ShadowInsetExtent(style.BoxShadow(), style.UsedZoomForLength());
+    auto insetShadowExtent = css::computed::ShadowInsetExtent(style.BoxShadow(), style.UsedZoomForLength());
     auto sizeDelta =
       LayoutSize {AbsoluteValue(newOutlineBoundsRect.Width() - oldOutlineBoundsRect.Width()),
                   AbsoluteValue(newOutlineBoundsRect.Height() - oldOutlineBoundsRect.Height())};
     if (sizeDelta.Width())
     {
       auto [shadowLeft, shadowRight] =
-        style::ShadowHorizontalExtent(style.BoxShadow(), style.UsedZoomForLength());
+        css::computed::ShadowHorizontalExtent(style.BoxShadow(), style.UsedZoomForLength());
 
       auto insetExtent = [&]
       {
@@ -928,7 +928,7 @@ namespace krys::web
     if (sizeDelta.Height())
     {
       auto [shadowTop, shadowBottom] =
-        style::ShadowVerticalExtent(style.BoxShadow(), style.UsedZoomForLength());
+        css::computed::ShadowVerticalExtent(style.BoxShadow(), style.UsedZoomForLength());
 
       auto insetExtent = [&]
       {

@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/Scoping/ScopedName.hpp"
+﻿#include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
 #include "catch2/catch_test_macros.hpp"
 
 namespace krys::web::style::tests
@@ -17,10 +17,10 @@ namespace krys::web::style::tests
 
   TEST_CASE("ScopedName", "[Style][ScopedName]")
   {
-    auto name = ScopedName {.Name = u8"--a"};
+    auto name = css::computed::ScopedName {.Name = u8"--a"};
     CHECK(name.ScopeOrdinal == ScopeOrdinal::Element);
     CHECK(name.IsIdentifier);
-    CHECK(name == ScopedName {.Name = u8"--a"});
-    CHECK_FALSE(name == ScopedName {.Name = u8"--a", .ScopeOrdinal = ScopeOrdinal::Shadow});
+    CHECK(name == css::computed::ScopedName {.Name = u8"--a"});
+    CHECK_FALSE(name == css::computed::ScopedName {.Name = u8"--a", .ScopeOrdinal = ScopeOrdinal::Shadow});
   }
 }

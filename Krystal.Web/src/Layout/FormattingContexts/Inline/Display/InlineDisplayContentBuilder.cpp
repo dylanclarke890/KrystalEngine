@@ -27,7 +27,7 @@
 #include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Core/Strings/Unicode.hpp"
 #include "Krystal.Text/Bidi.hpp"
-#include "Krystal.Web/Css/Borders/Shadow.hpp"
+#include "Krystal.Web/Css/Borders/Computed/Shadow.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/FormattingContext.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingContext.hpp"
@@ -118,9 +118,9 @@ namespace krys::web::layout
       auto inflateWithBoxShadow = [&]
       {
         auto [topBoxShadow, bottomBoxShadow] =
-          style::ShadowVerticalExtent(style.BoxShadow(), style.UsedZoomForLength());
+          css::computed::ShadowVerticalExtent(style.BoxShadow(), style.UsedZoomForLength());
         auto [leftBoxShadow, rightBoxShadow] =
-          style::ShadowHorizontalExtent(style.BoxShadow(), style.UsedZoomForLength());
+          css::computed::ShadowHorizontalExtent(style.BoxShadow(), style.UsedZoomForLength());
         if (!topBoxShadow && !bottomBoxShadow && !leftBoxShadow && !rightBoxShadow)
         {
           return;
@@ -468,7 +468,7 @@ namespace krys::web::layout
 
       auto addTextShadow = [&]
       {
-        auto textShadow = style::ShadowOutsetExtent(style.TextShadow(), style.UsedZoomForLength());
+        auto textShadow = css::computed::ShadowOutsetExtent(style.TextShadow(), style.UsedZoomForLength());
         inkOverflow.Inflate(-textShadow.Top().ToFloat(), textShadow.Right().ToFloat(),
                             textShadow.Bottom().ToFloat(), -textShadow.Left().ToFloat());
       };

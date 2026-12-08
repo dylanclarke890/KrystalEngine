@@ -344,15 +344,14 @@ namespace krys::web
                                    : CSSStyleValue::Create(krys::move(text));
   }
 
-  RefPtr<CSSStyleValue> CSSStyleValueFactory::ReifyCustomProperty(Document &document,
-                                                                  const style::CustomProperty &property,
-                                                                  const RenderStyle &style) noexcept
+  RefPtr<CSSStyleValue> CSSStyleValueFactory::ReifyCustomProperty(
+    Document &document, const css::computed::CustomProperty &property, const RenderStyle &style) noexcept
   {
     auto textOf = [&]
     {
       return property.PropertyValueSerialisation(style);
     };
-    auto reify = [&](const style::CustomProperty::Value &value) -> RefPtr<CSSStyleValue>
+    auto reify = [&](const css::computed::CustomProperty::Value &value) -> RefPtr<CSSStyleValue>
     {
       return krys::SwitchOn(
         value,
@@ -372,11 +371,12 @@ namespace krys::web
     };
 
     return krys::SwitchOn(
-      property.GetValue(), [](const style::CustomProperty::GuaranteedInvalid &) -> RefPtr<CSSStyleValue>
+      property.GetValue(),
+      [](const css::computed::CustomProperty::GuaranteedInvalid &) -> RefPtr<CSSStyleValue>
       { return nullptr; }, [](const Ref<css::VariableData> &data) -> RefPtr<CSSStyleValue>
       { return CSSUnparsedValue::Create(data->TokenRange()); },
-      [&](const style::CustomProperty::Value &value) { return reify(value); },
-      [&](const style::CustomProperty::ValueList &list) -> RefPtr<CSSStyleValue>
+      [&](const css::computed::CustomProperty::Value &value) { return reify(value); },
+      [&](const css::computed::CustomProperty::ValueList &list) -> RefPtr<CSSStyleValue>
       {
         return list.Values.size() == 1uz ? reify(list.Values[0])
                                          : RefPtr<CSSStyleValue> {CSSStyleValue::Create(textOf())};

@@ -1054,7 +1054,7 @@ namespace krys::web
   }
 
   void BackgroundPainter::PaintBoxShadow(const LayoutRect &paintRect, const RenderStyle &style,
-                                         style::ShadowStyle shadowStyle,
+                                         css::computed::ShadowStyle shadowStyle,
                                          RectEdges<bool> closedEdges) const noexcept
   {
     // FIXME: Deal with border-image. Would be great to use border-image as a mask.
@@ -1080,7 +1080,7 @@ namespace krys::web
 
       LayoutSize shadowOffset(LayoutUnit(shadow.Location.x().ResolveZoom(zoomFactor)),
                               LayoutUnit(shadow.Location.y().ResolveZoom(zoomFactor)));
-      LayoutUnit shadowPaintingExtent = style::PaintingExtent(shadow, zoomFactor);
+      LayoutUnit shadowPaintingExtent = css::computed::PaintingExtent(shadow, zoomFactor);
       LayoutUnit shadowSpread = LayoutUnit(shadow.Spread.ResolveZoom(zoomFactor));
       auto shadowRadius = shadow.Blur.ResolveZoom(zoomFactor);
 

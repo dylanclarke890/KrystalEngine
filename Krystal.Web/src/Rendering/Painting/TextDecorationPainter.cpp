@@ -266,7 +266,7 @@ namespace krys::web
       const auto &zoomFactor = style.UsedZoomForLength();
       for (const auto &shadow : _shadow)
       {
-        auto shadowExtent = style::PaintingExtent(shadow, zoomFactor);
+        auto shadowExtent = css::computed::PaintingExtent(shadow, zoomFactor);
         auto shadowRect = clipRect;
         shadowRect.Inflate(shadowExtent);
         auto shadowOffset = TextBoxPainter::RotateShadowOffset(shadow.Location, _writingMode, zoomFactor);

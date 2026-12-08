@@ -47,9 +47,13 @@ namespace krys::web::css
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   class CustomProperty;
+}
+
+namespace krys::web::style
+{
   struct MatchResult;
 
   /// @brief Builds a style from the declarations matched for an element: cascades them, then applies the
@@ -59,7 +63,7 @@ namespace krys::web::style
   {
     KRYS_NON_COPY_MOVABLE(Builder);
 
-    using ResolvedCustomProperty = Variant<Ref<const CustomProperty>, css::GlobalKeyword>;
+    using ResolvedCustomProperty = Variant<Ref<const css::computed::CustomProperty>, css::GlobalKeyword>;
 
     struct RollbackCascadeKey
     {
@@ -113,7 +117,7 @@ namespace krys::web::style
 
     void ApplyCustomProperty(const CSSOMStringAtom &name) noexcept;
 
-    KRYS_NODISCARD RefPtr<const CustomProperty>
+    KRYS_NODISCARD RefPtr<const css::computed::CustomProperty>
       ResolveCustomPropertyForContainerQueries(const css::specified::CustomProperty &) noexcept;
 
     KRYS_NODISCARD BuilderState &State() noexcept

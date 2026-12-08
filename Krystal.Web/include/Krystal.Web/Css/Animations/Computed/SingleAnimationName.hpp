@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Scoping/ScopedName.hpp"
+#include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::specified
@@ -38,11 +38,12 @@ namespace krys::web::css::computed
   // https://www.w3.org/TR/css-animations-1/#propdef-animation-name
   struct SingleAnimationName
   {
-    SingleAnimationName(css::keywords::None) noexcept : _value {style::ScopedName {null}}
+    SingleAnimationName(css::keywords::None) noexcept : _value {css::computed::ScopedName {null}}
     {
     }
 
-    SingleAnimationName(style::ScopedName &&keyframesName) noexcept : _value {krys::move(keyframesName)}
+    SingleAnimationName(css::computed::ScopedName &&keyframesName) noexcept
+        : _value {krys::move(keyframesName)}
     {
     }
 
@@ -56,9 +57,9 @@ namespace krys::web::css::computed
       return _value.Name != null;
     }
 
-    KRYS_NODISCARD Maybe<style::ScopedName> TryKeyframesName() const noexcept
+    KRYS_NODISCARD Maybe<css::computed::ScopedName> TryKeyframesName() const noexcept
     {
-      return IsKeyframesName() ? Maybe<style::ScopedName> {_value} : std::nullopt;
+      return IsKeyframesName() ? Maybe<css::computed::ScopedName> {_value} : std::nullopt;
     }
 
     template <typename... F>
@@ -76,7 +77,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const SingleAnimationName &) const noexcept = default;
 
   private:
-    style::ScopedName _value;
+    css::computed::ScopedName _value;
   };
 }
 
