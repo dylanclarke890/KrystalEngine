@@ -55,10 +55,10 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::ListStyleType
-    traits::ToComputed<computed::ListStyleType>::operator()(const specified::ListStyleType &value) noexcept
+    ToComputed<computed::ListStyleType>::operator()(const specified::ListStyleType &value) noexcept
   {
     using Computed = computed::ListStyleType;
     return krys::SwitchOn(

@@ -149,16 +149,16 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::Scale>
+  struct ToComputed<computed::Scale>
   {
     KRYS_NODISCARD computed::Scale operator()(const specified::Scale &, const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::Blend<computed::Scale>
+  struct Blend<computed::Scale>
   {
     KRYS_NODISCARD computed::Scale operator()(const computed::Scale &, const computed::Scale &,
                                               const BlendingContext &) noexcept;

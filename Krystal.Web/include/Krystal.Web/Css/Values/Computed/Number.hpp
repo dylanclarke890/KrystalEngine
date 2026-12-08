@@ -251,22 +251,25 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   // Defined in NumberConversion.hpp.
   template <computed::Numeric T>
-  struct traits::ToComputed<T>;
+  struct ToComputed<T>;
 
   template <specified::Numeric T>
-  struct traits::ToSpecified<T>;
+  struct ToSpecified<T>;
 
   // Defined in NumberBlending.hpp.
   template <computed::NonCompositeNumeric T>
-  struct traits::Blend<T>;
+  struct Blend<T>;
 
   template <computed::LengthPercentageNumeric T>
-  struct traits::Blend<T>;
+  struct Blend<T>;
+}
 
+namespace krys::web::css
+{
   /// @brief The computed type of a specified number, and any other type itself.
   template <typename T>
   struct ComputedNumericMapping

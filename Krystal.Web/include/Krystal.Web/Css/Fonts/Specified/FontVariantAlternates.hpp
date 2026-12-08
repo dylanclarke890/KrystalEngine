@@ -82,11 +82,10 @@ namespace krys::web::css::specified
   using FontVariantAlternates = Variant<keywords::Normal, FontVariantAlternatesFeatures>;
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::FontVariantAlternatesFeatures>
-      : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::FontVariantAlternatesFeatures> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 }

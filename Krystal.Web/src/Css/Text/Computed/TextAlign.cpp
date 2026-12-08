@@ -31,11 +31,10 @@
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::TextAlign
-    traits::ToComputed<computed::TextAlign>::operator()(const specified::TextAlignKeyword &value,
-                                                        const style::BuilderState &state) noexcept
+  computed::TextAlign ToComputed<computed::TextAlign>::operator()(const specified::TextAlignKeyword &value,
+                                                                  const style::BuilderState &state) noexcept
   {
     auto &parentStyle = state.ParentStyle();
 

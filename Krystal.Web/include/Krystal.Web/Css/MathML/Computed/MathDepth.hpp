@@ -38,10 +38,10 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::MathDepth>
+  struct ToComputed<computed::MathDepth>
   {
     KRYS_NODISCARD computed::MathDepth operator()(const specified::MathDepth &,
                                                   const style::BuilderState &) noexcept;

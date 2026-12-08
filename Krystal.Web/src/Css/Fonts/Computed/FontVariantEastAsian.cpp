@@ -29,9 +29,9 @@
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontVariantEastAsian.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::FontVariantEastAsian traits::ToComputed<computed::FontVariantEastAsian>::operator()(
+  computed::FontVariantEastAsian ToComputed<computed::FontVariantEastAsian>::operator()(
     const specified::FontVariantEastAsian &value) noexcept
   {
     using Computed = computed::FontVariantEastAsian;

@@ -75,18 +75,21 @@ namespace krys::web::css::specified
   KRYS_DEFINE_TYPE_WRAPPER_GET(MarginTrim, Value);
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::MarginTrimAxes> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::MarginTrimAxes> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 
   template <>
-  struct traits::Serialise<specified::MarginTrimSides> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::MarginTrimSides> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
+}
 
+namespace krys::web::css
+{
   // Instantiated in MarginTrim.cpp.
   extern template struct SpecifiedType<specified::MarginTrim>;
 }

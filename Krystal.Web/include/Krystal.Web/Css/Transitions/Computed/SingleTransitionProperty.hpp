@@ -126,10 +126,10 @@ namespace krys::web::css::computed
   KRYS_DEFINE_TYPE_WRAPPER_GET(SingleTransitionProperty::UnknownProperty, Value);
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::SingleTransitionProperty>
+  struct ToComputed<computed::SingleTransitionProperty>
   {
     KRYS_NODISCARD computed::SingleTransitionProperty
       operator()(const specified::SingleTransitionProperty &) noexcept;

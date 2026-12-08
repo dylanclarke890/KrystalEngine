@@ -156,17 +156,17 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::ContainIntrinsicSize>
+  struct ToComputed<computed::ContainIntrinsicSize>
   {
     KRYS_NODISCARD computed::ContainIntrinsicSize operator()(const specified::ContainIntrinsicSize &,
                                                              const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::Blend<computed::ContainIntrinsicSize>
+  struct Blend<computed::ContainIntrinsicSize>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::ContainIntrinsicSize &,
                                         const computed::ContainIntrinsicSize &) noexcept;

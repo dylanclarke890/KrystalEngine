@@ -45,10 +45,11 @@ namespace krys::web::style
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  void traits::Serialise<computed::ViewFunctionParameters>::operator()(
-    StringBuilder &builder, const computed::ViewFunctionParameters &value, const RenderStyle &style) noexcept
+  void Serialise<computed::ViewFunctionParameters>::operator()(StringBuilder &builder,
+                                                               const computed::ViewFunctionParameters &value,
+                                                               const RenderStyle &style) noexcept
   {
     bool needsSpace = false;
     if (value.Axis != ScrollAxis::Block)

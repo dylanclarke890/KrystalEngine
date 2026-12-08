@@ -29,11 +29,11 @@
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::SVGStrokeDashoffset
-    traits::ToComputed<computed::SVGStrokeDashoffset>::operator()(const specified::StrokeDashoffset &value,
-                                                                  const style::BuilderState &state) noexcept
+    ToComputed<computed::SVGStrokeDashoffset>::operator()(const specified::StrokeDashoffset &value,
+                                                          const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [&](const specified::LengthPercentage<All> &length) -> computed::SVGStrokeDashoffset

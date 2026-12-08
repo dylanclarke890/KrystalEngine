@@ -54,10 +54,10 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<computed::MaskBorder>
+  struct Serialise<computed::MaskBorder>
   {
     void operator()(StringBuilder &, const computed::MaskBorder &, const RenderStyle &) noexcept;
   };

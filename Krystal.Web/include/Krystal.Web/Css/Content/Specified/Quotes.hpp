@@ -44,13 +44,16 @@ namespace krys::web::css::specified
   KRYS_DEFINE_TYPE_WRAPPER_GET(Quotes, Value);
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::QuotePair> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::QuotePair> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
+}
 
+namespace krys::web::css
+{
   // Instantiated in Quotes.cpp.
   extern template struct SpecifiedType<specified::Quotes>;
 }

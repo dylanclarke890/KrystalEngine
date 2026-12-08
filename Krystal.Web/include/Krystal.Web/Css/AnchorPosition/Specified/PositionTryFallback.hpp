@@ -53,13 +53,16 @@ namespace krys::web::css::specified
   KRYS_DEFINE_TYPE_WRAPPER_GET(PositionTryFallback, Value);
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::TryRuleAndTactics> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::TryRuleAndTactics> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
+}
 
+namespace krys::web::css
+{
   template <>
   constexpr inline bool IsListItem<specified::PositionTryFallback> = true;
 

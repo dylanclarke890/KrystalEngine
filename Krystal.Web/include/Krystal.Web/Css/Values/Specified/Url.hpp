@@ -80,10 +80,10 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::CollectDependencies<net::Url>
+  struct CollectDependencies<net::Url>
   {
     constexpr void operator()(ComputedStyleDependencies &, const net::Url &) noexcept
     {
@@ -91,7 +91,7 @@ namespace krys::web::css
   };
 
   template <>
-  struct traits::Serialise<css::specified::Url>
+  struct Serialise<css::specified::Url>
   {
     void operator()(StringBuilder &builder, const css::specified::Url &value) noexcept;
   };
@@ -109,10 +109,10 @@ namespace krys::web::css::specified
   KRYS_NODISCARD bool MayDependOnBaseUrl(const Url &url) noexcept;
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::MayDependOnBaseUrlIn<specified::Url>
+  struct MayDependOnBaseUrlIn<specified::Url>
   {
     KRYS_NODISCARD bool operator()(const specified::Url &url) const noexcept
     {

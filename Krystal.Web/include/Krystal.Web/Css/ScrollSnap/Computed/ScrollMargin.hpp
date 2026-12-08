@@ -91,10 +91,10 @@ namespace krys::web::css::computed
   using ScrollMarginBox = css::SpaceSeparated<css::Coalescing<RectEdges<ScrollMarginEdge>>>;
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::ScrollMarginEdge>
+  struct ToComputed<computed::ScrollMarginEdge>
   {
     KRYS_NODISCARD computed::ScrollMarginEdge operator()(const specified::Length<> &,
                                                          const style::BuilderState &) noexcept;

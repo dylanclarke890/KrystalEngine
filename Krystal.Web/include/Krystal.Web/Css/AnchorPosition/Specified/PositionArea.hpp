@@ -54,15 +54,15 @@ namespace krys::web::css::specified
   KRYS_DEFINE_TYPE_WRAPPER_GET(PositionArea, Value);
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::PositionAreaKeywords> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::PositionAreaKeywords> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 
   template <>
-  struct traits::Serialise<specified::PositionAreaKeyword>
+  struct Serialise<specified::PositionAreaKeyword>
   {
     void operator()(StringBuilder &builder, const specified::PositionAreaKeyword &value) noexcept
     {
@@ -72,13 +72,16 @@ namespace krys::web::css
 
   /// @brief Depends on no computed style.
   template <>
-  struct traits::CollectDependencies<specified::PositionAreaKeyword>
+  struct CollectDependencies<specified::PositionAreaKeyword>
   {
     void operator()(ComputedStyleDependencies &, const specified::PositionAreaKeyword &) noexcept
     {
     }
   };
+}
 
+namespace krys::web::css
+{
   // Instantiated in PositionArea.cpp, with the serialisation and visitation of the types it holds.
   extern template struct SpecifiedType<specified::PositionArea>;
 }

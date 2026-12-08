@@ -28,18 +28,16 @@
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  Maybe<CustomIdentifier> traits::Parse<CustomIdentifier>::operator()(TokenRange &tokens,
-                                                                      PropertyParserState &,
-                                                                      const NumberParsingOptions &) noexcept
+  Maybe<CustomIdentifier> Parse<CustomIdentifier>::operator()(TokenRange &tokens, PropertyParserState &,
+                                                              const NumberParsingOptions &) noexcept
   {
     auto identifier = parse_property::ConsumeCustomIdent(tokens);
     return identifier ? Maybe<CustomIdentifier> {CustomIdentifier {CSSOMStringAtom {*identifier}}} : null;
   }
 
-  void traits::Serialise<CustomIdentifier>::operator()(StringBuilder &builder,
-                                                       const CustomIdentifier &value) noexcept
+  void Serialise<CustomIdentifier>::operator()(StringBuilder &builder, const CustomIdentifier &value) noexcept
   {
     SerialiseIdentifier(value.Value.ToString(), builder);
   }

@@ -89,17 +89,17 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::SVGBaselineShift>
+  struct ToComputed<computed::SVGBaselineShift>
   {
     KRYS_NODISCARD computed::SVGBaselineShift operator()(const specified::BaselineShift &,
                                                          const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::Blend<computed::SVGBaselineShift>
+  struct Blend<computed::SVGBaselineShift>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::SVGBaselineShift &,
                                         const computed::SVGBaselineShift &) noexcept;

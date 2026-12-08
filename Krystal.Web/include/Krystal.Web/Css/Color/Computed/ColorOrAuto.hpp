@@ -63,10 +63,10 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Blend<computed::ColorOrAuto>
+  struct Blend<computed::ColorOrAuto>
   {
     KRYS_NODISCARD static bool Equals(const computed::ColorOrAuto &, const computed::ColorOrAuto &,
                                       const css::lerp::Context &) noexcept;

@@ -28,10 +28,10 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  void traits::Serialise<computed::Ray>::operator()(StringBuilder &builder, const computed::Ray &value,
-                                                    const RenderStyle &style) noexcept
+  void Serialise<computed::Ray>::operator()(StringBuilder &builder, const computed::Ray &value,
+                                            const RenderStyle &style) noexcept
   {
     // ray() = ray( <angle> && <ray-size>? && contain? && [at <position>]? )
     // https://drafts.csswg.org/motion-1/#ray-function

@@ -105,11 +105,10 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  void
-    traits::Serialise<specified::FontFaceSrcUrl>::operator()(StringBuilder &builder,
-                                                             const specified::FontFaceSrcUrl &value) noexcept
+  void Serialise<specified::FontFaceSrcUrl>::operator()(StringBuilder &builder,
+                                                        const specified::FontFaceSrcUrl &value) noexcept
   {
     css::Serialise(builder, value.Location());
 
@@ -135,7 +134,7 @@ namespace krys::web::css
     }
   }
 
-  bool traits::TraverseSubresourcesIn<specified::FontFaceSrcUrl>::operator()(
+  bool TraverseSubresourcesIn<specified::FontFaceSrcUrl>::operator()(
     const Func<bool(const CachedResource &)> &handler, const specified::FontFaceSrcUrl &value) const noexcept
   {
     const auto *font = value.LoadedFont();

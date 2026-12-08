@@ -35,10 +35,10 @@ namespace krys::web::css::specified
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::FontFamilyName);
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::FontFamilyName>
+  struct Serialise<specified::FontFamilyName>
   {
     void operator()(StringBuilder &builder, const specified::FontFamilyName &value) noexcept;
   };

@@ -25,11 +25,10 @@
 #include "Krystal.Web/Css/Color/Specified/ChannelKeyword.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  void
-    traits::Serialise<specified::ChannelKeyword>::operator()(StringBuilder &builder,
-                                                             const specified::ChannelKeyword &value) noexcept
+  void Serialise<specified::ChannelKeyword>::operator()(StringBuilder &builder,
+                                                        const specified::ChannelKeyword &value) noexcept
   {
     builder.Append(ToLower(value.Value));
   }

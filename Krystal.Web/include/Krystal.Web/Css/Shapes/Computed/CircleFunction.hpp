@@ -60,10 +60,10 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Blend<computed::Circle>
+  struct Blend<computed::Circle>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::Circle &, const computed::Circle &) noexcept;
 

@@ -31,11 +31,10 @@
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::FontWidth
-    traits::ToComputed<computed::FontWidth>::operator()(const specified::FontWidth &value,
-                                                        const style::BuilderState &state) noexcept
+  computed::FontWidth ToComputed<computed::FontWidth>::operator()(const specified::FontWidth &value,
+                                                                  const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [&](const specified::Percentage<NonNegative> &percentage) -> computed::FontWidth
@@ -43,9 +42,9 @@ namespace krys::web::css
       [](specified::PrimitiveKeyword auto keyword) -> computed::FontWidth { return keyword; });
   }
 
-  computed::FontWidth traits::Blend<computed::FontWidth>::operator()(const computed::FontWidth &a,
-                                                                     const computed::FontWidth &b,
-                                                                     const BlendingContext &context) noexcept
+  computed::FontWidth Blend<computed::FontWidth>::operator()(const computed::FontWidth &a,
+                                                             const computed::FontWidth &b,
+                                                             const BlendingContext &context) noexcept
   {
     return css::Blend(a.GetPercentage(), b.GetPercentage(), context);
   }

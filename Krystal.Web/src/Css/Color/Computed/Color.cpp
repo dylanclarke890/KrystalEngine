@@ -328,30 +328,29 @@ namespace krys::web::style
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  specified::Color traits::ToSpecified<specified::Color>::operator()(const computed::Color &value,
-                                                                     const RenderStyle &style) noexcept
+  specified::Color ToSpecified<specified::Color>::operator()(const computed::Color &value,
+                                                             const RenderStyle &style) noexcept
   {
     return specified::Color {specified::ResolvedColor {style.ColorResolvingCurrentColor(value)}};
   }
 
-  computed::Color
-    traits::ToComputed<computed::Color>::operator()(const specified::Color &value,
-                                                    const style::BuilderState &builderState) noexcept
+  computed::Color ToComputed<computed::Color>::operator()(const specified::Color &value,
+                                                          const style::BuilderState &builderState) noexcept
   {
     return style::ToComputedColor(value, builderState);
   }
 
-  void traits::Serialise<computed::Color>::operator()(StringBuilder &builder, const computed::Color &value,
-                                                      const RenderStyle &style) noexcept
+  void Serialise<computed::Color>::operator()(StringBuilder &builder, const computed::Color &value,
+                                              const RenderStyle &style) noexcept
   {
     // A computed colour serialises as its used value, with currentcolor resolved.
     builder.Append(SerialisationForCss(style.ColorResolvingCurrentColor(value)));
   }
 
-  bool traits::Blend<computed::Color>::Equals(const computed::Color &a, const computed::Color &b,
-                                              const css::lerp::Context &context) noexcept
+  bool Blend<computed::Color>::Equals(const computed::Color &a, const computed::Color &b,
+                                      const css::lerp::Context &context) noexcept
   {
     if (a.IsCurrentColor() && b.IsCurrentColor())
     {
@@ -364,16 +363,15 @@ namespace krys::web::css
     return context.FromStyle.ColorResolvingCurrentColor(a) == context.ToStyle.ColorResolvingCurrentColor(b);
   }
 
-  bool traits::Blend<computed::Color>::CanBlend(const computed::Color &a, const computed::Color &b) noexcept
+  bool Blend<computed::Color>::CanBlend(const computed::Color &a, const computed::Color &b) noexcept
   {
     // We don't animate on currentcolor-only transition.
     // https://github.com/WebKit/WebKit/blob/main/LayoutTests/imported/w3c/web-platform-tests/css/css-transitions/currentcolor-animation-001.html#L27
     return !(a.IsCurrentColor() && b.IsCurrentColor());
   }
 
-  computed::Color traits::Blend<computed::Color>::operator()(const computed::Color &a,
-                                                             const computed::Color &b,
-                                                             const css::lerp::Context &context) noexcept
+  computed::Color Blend<computed::Color>::operator()(const computed::Color &a, const computed::Color &b,
+                                                     const css::lerp::Context &context) noexcept
   {
     return web::Blend(context.FromStyle.ColorResolvingCurrentColor(a),
                       context.ToStyle.ColorResolvingCurrentColor(b), context);

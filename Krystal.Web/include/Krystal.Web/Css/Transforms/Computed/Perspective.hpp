@@ -58,10 +58,10 @@ namespace krys::web::css::computed
   static_assert(sizeof(Perspective) == sizeof(float));
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Blend<computed::Perspective>
+  struct Blend<computed::Perspective>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::Perspective &,
                                         const computed::Perspective &) noexcept;

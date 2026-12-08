@@ -42,11 +42,11 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  bool traits::Blend<computed::TextUnderlineOffset>::CanBlend(const computed::TextUnderlineOffset &a,
-                                                              const computed::TextUnderlineOffset &b,
-                                                              const css::lerp::Context &context) noexcept
+  bool Blend<computed::TextUnderlineOffset>::CanBlend(const computed::TextUnderlineOffset &a,
+                                                      const computed::TextUnderlineOffset &b,
+                                                      const css::lerp::Context &context) noexcept
   {
     if (a.IsAuto() || b.IsAuto())
     {
@@ -57,9 +57,9 @@ namespace krys::web::css
   }
 
   computed::TextUnderlineOffset
-    traits::Blend<computed::TextUnderlineOffset>::operator()(const computed::TextUnderlineOffset &a,
-                                                             const computed::TextUnderlineOffset &b,
-                                                             const css::lerp::Context &context) noexcept
+    Blend<computed::TextUnderlineOffset>::operator()(const computed::TextUnderlineOffset &a,
+                                                     const computed::TextUnderlineOffset &b,
+                                                     const css::lerp::Context &context) noexcept
   {
     return computed::TextUnderlineOffset {computed::TextUnderlineOffset::Fixed {
       web::Blend(a.Resolve(context.FromStyle), b.Resolve(context.ToStyle), context)}};

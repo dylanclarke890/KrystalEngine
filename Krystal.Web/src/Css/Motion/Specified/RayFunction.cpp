@@ -27,10 +27,9 @@
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  void traits::Serialise<specified::Ray>::operator()(StringBuilder &builder,
-                                                     const specified::Ray &value) noexcept
+  void Serialise<specified::Ray>::operator()(StringBuilder &builder, const specified::Ray &value) noexcept
   {
     // ray() = ray( <angle> && <ray-size>? && contain? && [at <position>]? )
     // https://drafts.csswg.org/motion-1/#ray-function

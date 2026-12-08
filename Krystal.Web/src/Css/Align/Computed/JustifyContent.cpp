@@ -66,10 +66,10 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::JustifyContent
-    traits::ToComputed<computed::JustifyContent>::operator()(const specified::JustifyContent &value) noexcept
+    ToComputed<computed::JustifyContent>::operator()(const specified::JustifyContent &value) noexcept
   {
     return style::ComputedAlignment<computed::JustifyContent>(value);
   }

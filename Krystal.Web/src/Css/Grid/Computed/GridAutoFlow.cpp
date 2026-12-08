@@ -28,10 +28,10 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridAutoFlow.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::GridAutoFlow
-    traits::ToComputed<computed::GridAutoFlow>::operator()(const specified::GridAutoFlow &value) noexcept
+    ToComputed<computed::GridAutoFlow>::operator()(const specified::GridAutoFlow &value) noexcept
   {
     using Computed = computed::GridAutoFlow;
     return krys::SwitchOn(

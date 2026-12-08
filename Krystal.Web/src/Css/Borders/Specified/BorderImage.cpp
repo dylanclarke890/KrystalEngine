@@ -2,10 +2,10 @@
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  void traits::Serialise<specified::BorderImage>::operator()(StringBuilder &builder,
-                                                             const specified::BorderImage &value) noexcept
+  void Serialise<specified::BorderImage>::operator()(StringBuilder &builder,
+                                                     const specified::BorderImage &value) noexcept
   {
     auto separator = [&, first = true]() mutable
     {

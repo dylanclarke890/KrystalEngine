@@ -90,16 +90,15 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::LinearEasingParameters::Stop>
-      : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::LinearEasingParameters::Stop> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 
   template <>
-  struct traits::Serialise<specified::LinearEasingParameters::Stop::Length>
+  struct Serialise<specified::LinearEasingParameters::Stop::Length>
       : SerialiseSeparated<ValueSeparator::Space>
   {
   };

@@ -242,23 +242,23 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::OffsetPath>
+  struct ToComputed<computed::OffsetPath>
   {
     KRYS_NODISCARD computed::OffsetPath operator()(const specified::OffsetPath &,
                                                    const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::Serialise<computed::OffsetPath>
+  struct Serialise<computed::OffsetPath>
   {
     void operator()(StringBuilder &, const computed::OffsetPath &, const RenderStyle &) noexcept;
   };
 
   template <>
-  struct traits::Blend<computed::OffsetPath>
+  struct Blend<computed::OffsetPath>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::OffsetPath &, const computed::OffsetPath &) noexcept;
 

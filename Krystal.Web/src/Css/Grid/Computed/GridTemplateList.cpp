@@ -136,9 +136,39 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
+  KRYS_NODISCARD static computed::RepeatTrackList BlendRepeatList(const computed::RepeatTrackList &from,
+                                                                  const computed::RepeatTrackList &to,
+                                                                  const BlendingContext &context) noexcept
+  {
+    computed::RepeatTrackList result;
+
+    for (size_t i = 0; i < from.size(); ++i)
+    {
+      krys::SwitchOn(
+        from[i], [&](const computed::GridTrackSize &size)
+        { result.emplace_back(css::Blend(size, std::get<computed::GridTrackSize>(to[i]), context)); },
+        [&](const List<CSSOMString> &names)
+        {
+          if (context.Progress < 0.5)
+          {
+            result.emplace_back(names);
+          }
+          else
+          {
+            result.emplace_back(std::get<List<CSSOMString>>(to[i]));
+          }
+        });
+    }
+
+    return result;
+  }
+}
+
+namespace krys::web::css::traits
+{
   computed::GridTemplateList
-    traits::ToComputed<computed::GridTemplateList>::operator()(const specified::GridTemplateList &value,
-                                                               const style::BuilderState &state) noexcept
+    ToComputed<computed::GridTemplateList>::operator()(const specified::GridTemplateList &value,
+                                                       const style::BuilderState &state) noexcept
   {
     using computed::GridTrackList;
 
@@ -236,35 +266,8 @@ namespace krys::web::css
       { return {toTrackList(tracks, false)}; });
   }
 
-  KRYS_NODISCARD static computed::RepeatTrackList BlendRepeatList(const computed::RepeatTrackList &from,
-                                                                  const computed::RepeatTrackList &to,
-                                                                  const BlendingContext &context) noexcept
-  {
-    computed::RepeatTrackList result;
-
-    for (size_t i = 0; i < from.size(); ++i)
-    {
-      krys::SwitchOn(
-        from[i], [&](const computed::GridTrackSize &size)
-        { result.emplace_back(css::Blend(size, std::get<computed::GridTrackSize>(to[i]), context)); },
-        [&](const List<CSSOMString> &names)
-        {
-          if (context.Progress < 0.5)
-          {
-            result.emplace_back(names);
-          }
-          else
-          {
-            result.emplace_back(std::get<List<CSSOMString>>(to[i]));
-          }
-        });
-    }
-
-    return result;
-  }
-
-  bool traits::Blend<computed::GridTemplateList>::CanBlend(const computed::GridTemplateList &from,
-                                                           const computed::GridTemplateList &to) noexcept
+  bool Blend<computed::GridTemplateList>::CanBlend(const computed::GridTemplateList &from,
+                                                   const computed::GridTemplateList &to) noexcept
   {
     if (from.Tracks.size() != to.Tracks.size())
     {
@@ -296,9 +299,9 @@ namespace krys::web::css
   }
 
   computed::GridTemplateList
-    traits::Blend<computed::GridTemplateList>::operator()(const computed::GridTemplateList &from,
-                                                          const computed::GridTemplateList &to,
-                                                          const BlendingContext &context) noexcept
+    Blend<computed::GridTemplateList>::operator()(const computed::GridTemplateList &from,
+                                                  const computed::GridTemplateList &to,
+                                                  const BlendingContext &context) noexcept
   {
     if (!CanBlend(from, to))
     {

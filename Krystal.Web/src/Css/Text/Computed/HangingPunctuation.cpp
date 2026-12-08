@@ -27,10 +27,10 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Text/Specified/HangingPunctuation.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::HangingPunctuation traits::ToComputed<computed::HangingPunctuation>::operator()(
-    const specified::HangingPunctuation &value) noexcept
+  computed::HangingPunctuation
+    ToComputed<computed::HangingPunctuation>::operator()(const specified::HangingPunctuation &value) noexcept
   {
     using computed::HangingPunctuationValue;
     return krys::SwitchOn(

@@ -32,11 +32,11 @@
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::SVGBaselineShift
-    traits::ToComputed<computed::SVGBaselineShift>::operator()(const specified::BaselineShift &value,
-                                                               const style::BuilderState &state) noexcept
+    ToComputed<computed::SVGBaselineShift>::operator()(const specified::BaselineShift &value,
+                                                       const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(value,
                           [&](const auto &value) -> computed::SVGBaselineShift
@@ -53,13 +53,13 @@ namespace krys::web::css
                           });
   }
 
-  bool traits::Blend<computed::SVGBaselineShift>::CanBlend(const computed::SVGBaselineShift &a,
-                                                           const computed::SVGBaselineShift &b) noexcept
+  bool Blend<computed::SVGBaselineShift>::CanBlend(const computed::SVGBaselineShift &a,
+                                                   const computed::SVGBaselineShift &b) noexcept
   {
     return a._value.index() == b._value.index();
   }
 
-  bool traits::Blend<computed::SVGBaselineShift>::RequiresInterpolationForAccumulativeIteration(
+  bool Blend<computed::SVGBaselineShift>::RequiresInterpolationForAccumulativeIteration(
     const computed::SVGBaselineShift &a, const computed::SVGBaselineShift &b) noexcept
   {
     if (a._value.index() != b._value.index())
@@ -74,9 +74,9 @@ namespace krys::web::css
   }
 
   computed::SVGBaselineShift
-    traits::Blend<computed::SVGBaselineShift>::operator()(const computed::SVGBaselineShift &a,
-                                                          const computed::SVGBaselineShift &b,
-                                                          const BlendingContext &context) noexcept
+    Blend<computed::SVGBaselineShift>::operator()(const computed::SVGBaselineShift &a,
+                                                  const computed::SVGBaselineShift &b,
+                                                  const BlendingContext &context) noexcept
   {
     if (!a.IsLength() || !b.IsLength())
     {

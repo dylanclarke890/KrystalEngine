@@ -30,11 +30,11 @@
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::StrokeWidth
-    traits::ToComputed<computed::StrokeWidth>::operator()(const specified::StrokeWidth &value,
-                                                          const style::BuilderState &state) noexcept
+    ToComputed<computed::StrokeWidth>::operator()(const specified::StrokeWidth &value,
+                                                  const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [&](const specified::LengthPercentage<NonNegative> &length) -> computed::StrokeWidth

@@ -1,9 +1,9 @@
 ﻿#include "Krystal.Web/Css/Fonts/Specified/FontOpentypeTag.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  void traits::Serialise<specified::FontOpentypeTag>::operator()(
-    StringBuilder &builder, const specified::FontOpentypeTag &value) noexcept
+  void Serialise<specified::FontOpentypeTag>::operator()(StringBuilder &builder,
+                                                         const specified::FontOpentypeTag &value) noexcept
   {
     builder.Append(u8'"');
     for (auto character : value.Value)

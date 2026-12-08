@@ -27,10 +27,9 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Contain/Specified/Contain.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::Contain
-    traits::ToComputed<computed::Contain>::operator()(const specified::Contain &value) noexcept
+  computed::Contain ToComputed<computed::Contain>::operator()(const specified::Contain &value) noexcept
   {
     using computed::ContainValue;
     return krys::SwitchOn(

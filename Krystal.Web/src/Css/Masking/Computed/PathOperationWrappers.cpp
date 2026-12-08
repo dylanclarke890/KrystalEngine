@@ -84,12 +84,12 @@ namespace krys::web::style
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  void traits::Serialise<computed::BasicShapePath>::operator()(StringBuilder &builder,
-                                                               const computed::BasicShapePath &shape,
-                                                               const RenderStyle &style,
-                                                               computed::PathConversion conversion) noexcept
+  void Serialise<computed::BasicShapePath>::operator()(StringBuilder &builder,
+                                                       const computed::BasicShapePath &shape,
+                                                       const RenderStyle &style,
+                                                       computed::PathConversion conversion) noexcept
   {
     if (shape.ReferenceBox() == CSSBoxType::BoxMissing)
     {

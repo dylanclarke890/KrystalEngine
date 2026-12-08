@@ -201,15 +201,15 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<computed::Content::Data> : SerialiseSeparated<ValueSeparator::Slash>
+  struct Serialise<computed::Content::Data> : SerialiseSeparated<ValueSeparator::Slash>
   {
   };
 
   template <>
-  struct traits::ToComputed<computed::Content>
+  struct ToComputed<computed::Content>
   {
     KRYS_NODISCARD computed::Content operator()(const specified::Content &, style::BuilderState &) noexcept;
   };

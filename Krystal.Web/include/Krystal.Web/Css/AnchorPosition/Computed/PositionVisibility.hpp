@@ -62,10 +62,10 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::PositionVisibility>
+  struct ToComputed<computed::PositionVisibility>
   {
     KRYS_NODISCARD computed::PositionVisibility operator()(const specified::PositionVisibility &) noexcept;
   };

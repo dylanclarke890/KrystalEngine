@@ -30,10 +30,10 @@
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::ZIndex traits::ToComputed<computed::ZIndex>::operator()(const specified::ZIndex &value,
-                                                                    const style::BuilderState &state) noexcept
+  computed::ZIndex ToComputed<computed::ZIndex>::operator()(const specified::ZIndex &value,
+                                                            const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [](keywords::Auto keyword) -> computed::ZIndex { return keyword; },
@@ -41,15 +41,13 @@ namespace krys::web::css
       { return css::ToComputed(specified::Integer<> {integer}, state); });
   }
 
-  bool traits::Blend<computed::ZIndex>::CanBlend(const computed::ZIndex &a,
-                                                 const computed::ZIndex &b) noexcept
+  bool Blend<computed::ZIndex>::CanBlend(const computed::ZIndex &a, const computed::ZIndex &b) noexcept
   {
     return !a.IsAuto() && !b.IsAuto();
   }
 
-  computed::ZIndex traits::Blend<computed::ZIndex>::operator()(const computed::ZIndex &a,
-                                                               const computed::ZIndex &b,
-                                                               const BlendingContext &context) noexcept
+  computed::ZIndex Blend<computed::ZIndex>::operator()(const computed::ZIndex &a, const computed::ZIndex &b,
+                                                       const BlendingContext &context) noexcept
   {
     krys_debug_assert(!a.IsAuto());
     krys_debug_assert(!b.IsAuto());

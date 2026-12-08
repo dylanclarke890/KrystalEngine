@@ -58,11 +58,10 @@ namespace krys::web::style
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::LineWidth
-    traits::ToComputed<computed::LineWidth>::operator()(const specified::LineWidth &value,
-                                                        const style::BuilderState &state) noexcept
+  computed::LineWidth ToComputed<computed::LineWidth>::operator()(const specified::LineWidth &value,
+                                                                  const style::BuilderState &state) noexcept
   {
     auto zoom = state.Style().UsedZoom();
     auto deviceScaleFactor = state.Style().DeviceScaleFactor();

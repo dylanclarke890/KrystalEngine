@@ -112,10 +112,9 @@ namespace krys::web::style
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  bool traits::Blend<computed::Ellipse>::CanBlend(const computed::Ellipse &a,
-                                                  const computed::Ellipse &b) noexcept
+  bool Blend<computed::Ellipse>::CanBlend(const computed::Ellipse &a, const computed::Ellipse &b) noexcept
   {
     auto canBlendRadius = [](const auto &radiusA, const auto &radiusB)
     {
@@ -134,9 +133,9 @@ namespace krys::web::css
            && canBlendRadius(get<1>(a.Radii), get<1>(b.Radii)) && css::CanBlend(a.Position, b.Position);
   }
 
-  computed::Ellipse traits::Blend<computed::Ellipse>::operator()(const computed::Ellipse &a,
-                                                                 const computed::Ellipse &b,
-                                                                 const BlendingContext &context) noexcept
+  computed::Ellipse Blend<computed::Ellipse>::operator()(const computed::Ellipse &a,
+                                                         const computed::Ellipse &b,
+                                                         const BlendingContext &context) noexcept
   {
     auto blendRadius = [](const auto &radiusA, const auto &radiusB,
                           const BlendingContext &context) -> computed::Ellipse::RadialSize

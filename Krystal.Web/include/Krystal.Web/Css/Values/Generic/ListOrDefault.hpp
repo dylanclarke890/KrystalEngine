@@ -99,10 +99,13 @@ namespace krys::web::css
   /// @brief A type that derives from `ListOrDefault`.
   template <typename T>
   concept ListOrDefaultDerived = IsBaseOfTemplate<ListOrDefault, T>;
+}
 
+namespace krys::web::css::traits
+{
   /// @brief What's between the items is up to the list.
   template <ListOrDefaultDerived T>
-  struct traits::Serialise<T> : traits::Serialise<typename T::List>
+  struct Serialise<T> : Serialise<typename T::List>
   {
   };
 }

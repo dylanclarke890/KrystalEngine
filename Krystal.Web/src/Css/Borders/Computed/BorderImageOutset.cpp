@@ -31,11 +31,11 @@
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::BorderImageOutset
-    traits::ToComputed<computed::BorderImageOutset>::operator()(const specified::BorderImageOutset &outset,
-                                                                const style::BuilderState &state) noexcept
+    ToComputed<computed::BorderImageOutset>::operator()(const specified::BorderImageOutset &outset,
+                                                        const style::BuilderState &state) noexcept
   {
     auto convert = [&](const specified::BorderImageOutsetValue &edge) -> computed::BorderImageOutsetValue
     {
@@ -50,22 +50,23 @@ namespace krys::web::css
                                         convert(outset.Values->Bottom()), convert(outset.Values->Left())};
   }
 
-  inline bool traits::Blend<computed::BorderImageOutsetValue>::CanBlend(
-    const computed::BorderImageOutsetValue &a, const computed::BorderImageOutsetValue &b) noexcept
+  inline bool
+    Blend<computed::BorderImageOutsetValue>::CanBlend(const computed::BorderImageOutsetValue &a,
+                                                      const computed::BorderImageOutsetValue &b) noexcept
   {
     return a.HasSameType(b);
   }
 
-  inline bool traits::Blend<computed::BorderImageOutsetValue>::RequiresInterpolationForAccumulativeIteration(
+  inline bool Blend<computed::BorderImageOutsetValue>::RequiresInterpolationForAccumulativeIteration(
     const computed::BorderImageOutsetValue &a, const computed::BorderImageOutsetValue &b) noexcept
   {
     return !a.HasSameType(b);
   }
 
   inline computed::BorderImageOutsetValue
-    traits::Blend<computed::BorderImageOutsetValue>::operator()(const computed::BorderImageOutsetValue &a,
-                                                                const computed::BorderImageOutsetValue &b,
-                                                                const BlendingContext &context) noexcept
+    Blend<computed::BorderImageOutsetValue>::operator()(const computed::BorderImageOutsetValue &a,
+                                                        const computed::BorderImageOutsetValue &b,
+                                                        const BlendingContext &context) noexcept
   {
     if (!a.HasSameType(b))
     {
@@ -89,22 +90,22 @@ namespace krys::web::css
       a._value, b._value);
   }
 
-  bool traits::Blend<computed::BorderImageOutset>::CanBlend(const computed::BorderImageOutset &a,
-                                                            const computed::BorderImageOutset &b) noexcept
+  bool Blend<computed::BorderImageOutset>::CanBlend(const computed::BorderImageOutset &a,
+                                                    const computed::BorderImageOutset &b) noexcept
   {
     return css::CanBlend(a.Values, b.Values);
   }
 
-  bool traits::Blend<computed::BorderImageOutset>::RequiresInterpolationForAccumulativeIteration(
+  bool Blend<computed::BorderImageOutset>::RequiresInterpolationForAccumulativeIteration(
     const computed::BorderImageOutset &a, const computed::BorderImageOutset &b) noexcept
   {
     return css::RequiresInterpolationForAccumulativeIteration(a.Values, b.Values);
   }
 
   computed::BorderImageOutset
-    traits::Blend<computed::BorderImageOutset>::operator()(const computed::BorderImageOutset &a,
-                                                           const computed::BorderImageOutset &b,
-                                                           const BlendingContext &context) noexcept
+    Blend<computed::BorderImageOutset>::operator()(const computed::BorderImageOutset &a,
+                                                   const computed::BorderImageOutset &b,
+                                                   const BlendingContext &context) noexcept
   {
     return computed::BorderImageOutset {css::Blend(a.Values, b.Values, context)};
   }

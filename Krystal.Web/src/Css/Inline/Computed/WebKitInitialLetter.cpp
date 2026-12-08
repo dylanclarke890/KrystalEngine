@@ -29,11 +29,11 @@
 #include "Krystal.Web/Css/Inline/Specified/InitialLetter.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::WebkitInitialLetter
-    traits::ToComputed<computed::WebkitInitialLetter>::operator()(const specified::InitialLetter &value,
-                                                                  const style::BuilderState &state) noexcept
+    ToComputed<computed::WebkitInitialLetter>::operator()(const specified::InitialLetter &value,
+                                                          const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value.Value, [](keywords::Normal) -> computed::WebkitInitialLetter { return keywords::Normal {}; },

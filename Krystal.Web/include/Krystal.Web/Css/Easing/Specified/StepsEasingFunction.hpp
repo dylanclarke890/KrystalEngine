@@ -86,10 +86,10 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <typename T, typename TKeyword, auto TShouldSerialiseKeyword>
-  struct traits::Serialise<specified::StepsEasingParameters::Kind<T, TKeyword, TShouldSerialiseKeyword>>
+  struct Serialise<specified::StepsEasingParameters::Kind<T, TKeyword, TShouldSerialiseKeyword>>
   {
     void operator()(
       StringBuilder &builder,

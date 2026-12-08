@@ -71,10 +71,10 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::AlignItems
-    traits::ToComputed<computed::AlignItems>::operator()(const specified::AlignItems &value) noexcept
+    ToComputed<computed::AlignItems>::operator()(const specified::AlignItems &value) noexcept
   {
     return style::ComputedAlignment<computed::AlignItems>(value);
   }

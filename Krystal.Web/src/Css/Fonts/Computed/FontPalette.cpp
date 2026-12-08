@@ -30,10 +30,10 @@
 #include "Krystal.Web/Css/Fonts/Specified/FontPalette.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::FontPalette
-    traits::ToComputed<computed::FontPalette>::operator()(const specified::FontPalette &value) noexcept
+    ToComputed<computed::FontPalette>::operator()(const specified::FontPalette &value) noexcept
   {
     return krys::SwitchOn(value, [](auto alternative) -> computed::FontPalette { return alternative; });
   }

@@ -106,11 +106,11 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::GridPosition
-    traits::ToComputed<computed::GridPosition>::operator()(const specified::GridLine &value,
-                                                           const style::BuilderState &state) noexcept
+    ToComputed<computed::GridPosition>::operator()(const specified::GridLine &value,
+                                                   const style::BuilderState &state) noexcept
   {
     using computed::GridPosition;
 

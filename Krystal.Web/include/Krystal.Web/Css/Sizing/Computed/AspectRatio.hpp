@@ -142,17 +142,17 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::AspectRatio>
+  struct ToComputed<computed::AspectRatio>
   {
     KRYS_NODISCARD computed::AspectRatio operator()(const specified::AspectRatio &,
                                                     const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::Blend<computed::AspectRatio>
+  struct Blend<computed::AspectRatio>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::AspectRatio &,
                                         const computed::AspectRatio &) noexcept;

@@ -48,18 +48,19 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  void traits::Serialise<specified::ContrastColor>::operator()(StringBuilder &builder,
-                                                               const specified::ContrastColor &value) noexcept
+  void Serialise<specified::ContrastColor>::operator()(StringBuilder &builder,
+                                                       const specified::ContrastColor &value) noexcept
   {
     builder.Append(u8"contrast-color(");
     css::Serialise(builder, value.Color);
     builder.Append(u8')');
   }
 
-  void traits::CollectDependencies<specified::ContrastColor>::operator()(
-    ComputedStyleDependencies &dependencies, const specified::ContrastColor &value) noexcept
+  void
+    CollectDependencies<specified::ContrastColor>::operator()(ComputedStyleDependencies &dependencies,
+                                                              const specified::ContrastColor &value) noexcept
   {
     css::CollectDependencies(dependencies, value.Color);
   }

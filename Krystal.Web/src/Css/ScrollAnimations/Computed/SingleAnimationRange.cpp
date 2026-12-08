@@ -164,15 +164,20 @@ namespace krys::web::css
       value, [&](const specified::LengthPercentage<> &offset) -> Maybe<computed::SingleAnimationRangeLength>
       { return computed::SingleAnimationRangeLength {ToComputed(offset, state)}; });
   }
+}
 
-  computed::SingleAnimationRangeStart traits::ToComputed<computed::SingleAnimationRangeStart>::operator()(
-    const specified::SingleAnimationRange &value, const style::BuilderState &state) noexcept
+namespace krys::web::css::traits
+{
+  computed::SingleAnimationRangeStart
+    ToComputed<computed::SingleAnimationRangeStart>::operator()(const specified::SingleAnimationRange &value,
+                                                                const style::BuilderState &state) noexcept
   {
     return ConvertSingleAnimationRangeEdge<computed::SingleAnimationRangeStart>(state, value);
   }
 
-  computed::SingleAnimationRangeEnd traits::ToComputed<computed::SingleAnimationRangeEnd>::operator()(
-    const specified::SingleAnimationRange &value, const style::BuilderState &state) noexcept
+  computed::SingleAnimationRangeEnd
+    ToComputed<computed::SingleAnimationRangeEnd>::operator()(const specified::SingleAnimationRange &value,
+                                                              const style::BuilderState &state) noexcept
   {
     return ConvertSingleAnimationRangeEdge<computed::SingleAnimationRangeEnd>(state, value);
   }

@@ -93,15 +93,16 @@ namespace krys::web::style
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::ViewTimelineInsetItem traits::ToComputed<computed::ViewTimelineInsetItem>::operator()(
-    const specified::ViewTimelineInsetItem &value, const style::BuilderState &state) noexcept
+  computed::ViewTimelineInsetItem
+    ToComputed<computed::ViewTimelineInsetItem>::operator()(const specified::ViewTimelineInsetItem &value,
+                                                            const style::BuilderState &state) noexcept
   {
     return style::ToComputedInsetItem(value, state);
   }
 
-  computed::ViewTimelineInsets traits::ToComputed<computed::ViewTimelineInsets>::operator()(
+  computed::ViewTimelineInsets ToComputed<computed::ViewTimelineInsets>::operator()(
     const CommaSeparated<SmallList<specified::ViewTimelineInsetItem, 0>> &value,
     const style::BuilderState &state) noexcept
   {

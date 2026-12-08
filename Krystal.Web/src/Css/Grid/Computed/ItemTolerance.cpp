@@ -29,19 +29,18 @@
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  bool traits::Blend<computed::ItemTolerance>::CanBlend(const computed::ItemTolerance &a,
-                                                        const computed::ItemTolerance &b) noexcept
+  bool Blend<computed::ItemTolerance>::CanBlend(const computed::ItemTolerance &a,
+                                                const computed::ItemTolerance &b) noexcept
   {
     // Can only blend if both are length-percentage values
     return !a.IsNormal() && !a.IsInfinite() && !b.IsNormal() && !b.IsInfinite();
   }
 
-  computed::ItemTolerance
-    traits::Blend<computed::ItemTolerance>::operator()(const computed::ItemTolerance &a,
-                                                       const computed::ItemTolerance &b,
-                                                       const BlendingContext &context) noexcept
+  computed::ItemTolerance Blend<computed::ItemTolerance>::operator()(const computed::ItemTolerance &a,
+                                                                     const computed::ItemTolerance &b,
+                                                                     const BlendingContext &context) noexcept
   {
     krys_debug_assert(!a.IsNormal());
     krys_debug_assert(!a.IsInfinite());

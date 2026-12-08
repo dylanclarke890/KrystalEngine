@@ -36,30 +36,30 @@
 #include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::TransformFunction>
+  struct ToComputed<computed::TransformFunction>
   {
     KRYS_NODISCARD computed::TransformFunction operator()(const specified::TransformFunction &,
                                                           const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::Serialise<computed::TransformFunction>
+  struct Serialise<computed::TransformFunction>
   {
     void operator()(StringBuilder &, const computed::TransformFunction &, const RenderStyle &) noexcept;
   };
 
   template <>
-  struct traits::Serialise<TransformationMatrix>
+  struct Serialise<TransformationMatrix>
   {
     void operator()(StringBuilder &, const TransformationMatrix &, const RenderStyle &) noexcept;
   };
 
   /// @brief A `matrix()`, or a `matrix3d()` if it isn't affine.
   template <>
-  struct traits::Blend<computed::TransformFunction>
+  struct Blend<computed::TransformFunction>
   {
     KRYS_NODISCARD computed::TransformFunction operator()(const computed::TransformFunction &,
                                                           const computed::TransformFunction &,

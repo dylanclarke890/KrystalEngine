@@ -26,10 +26,9 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  void traits::Serialise<specified::Xywh>::operator()(StringBuilder &builder,
-                                                      const specified::Xywh &value) noexcept
+  void Serialise<specified::Xywh>::operator()(StringBuilder &builder, const specified::Xywh &value) noexcept
   {
     // <xywh()> = xywh( <length-percentage>{2} <length-percentage [0,∞]>{2} [ round <'border-radius'> ]? )
 

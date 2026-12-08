@@ -123,10 +123,13 @@ namespace krys::web::css
   {
     return {.Fill = fill, .Mark = DefaultTextEmphasisMark(writingMode)};
   }
+}
 
+namespace krys::web::css::traits
+{
   computed::TextEmphasisStyle
-    traits::ToComputed<computed::TextEmphasisStyle>::operator()(const specified::TextEmphasisStyle &value,
-                                                                const style::BuilderState &state) noexcept
+    ToComputed<computed::TextEmphasisStyle>::operator()(const specified::TextEmphasisStyle &value,
+                                                        const style::BuilderState &state) noexcept
   {
     using Computed = computed::TextEmphasisStyle;
 

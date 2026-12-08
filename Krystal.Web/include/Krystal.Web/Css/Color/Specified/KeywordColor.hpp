@@ -70,16 +70,16 @@ namespace krys::web::css::specified
   KRYS_NODISCARD bool ContainsColorSchemeDependentColor(const KeywordColor &) noexcept;
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::KeywordColor>
+  struct Serialise<specified::KeywordColor>
   {
     void operator()(StringBuilder &builder, const specified::KeywordColor &value) noexcept;
   };
 
   template <>
-  struct traits::CollectDependencies<specified::KeywordColor>
+  struct CollectDependencies<specified::KeywordColor>
   {
     constexpr void operator()(ComputedStyleDependencies &, const specified::KeywordColor &) noexcept
     {

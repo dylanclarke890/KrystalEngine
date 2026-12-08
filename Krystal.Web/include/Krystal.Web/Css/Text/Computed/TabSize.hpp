@@ -106,17 +106,17 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::TabSize>
+  struct ToComputed<computed::TabSize>
   {
     KRYS_NODISCARD computed::TabSize operator()(const specified::TabSize &,
                                                 const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::Blend<computed::TabSize>
+  struct Blend<computed::TabSize>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::TabSize &, const computed::TabSize &) noexcept;
 

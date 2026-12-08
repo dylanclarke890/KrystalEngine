@@ -71,10 +71,10 @@ namespace krys::web::css::computed
   KRYS_DEFINE_TYPE_WRAPPER_GET(StrokeWidth, Value)
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::StrokeWidth>
+  struct ToComputed<computed::StrokeWidth>
   {
     KRYS_NODISCARD computed::StrokeWidth operator()(const specified::StrokeWidth &,
                                                     const style::BuilderState &) noexcept;

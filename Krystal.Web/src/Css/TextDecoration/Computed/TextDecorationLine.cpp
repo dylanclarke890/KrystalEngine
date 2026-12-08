@@ -43,10 +43,10 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::TextDecorationLine traits::ToComputed<computed::TextDecorationLine>::operator()(
-    const specified::TextDecorationLine &value) noexcept
+  computed::TextDecorationLine
+    ToComputed<computed::TextDecorationLine>::operator()(const specified::TextDecorationLine &value) noexcept
   {
     using Flag = computed::TextDecorationLine::Flag;
     return krys::SwitchOn(
@@ -75,7 +75,7 @@ namespace krys::web::css
       [](auto keyword) -> computed::TextDecorationLine { return keyword; });
   }
 
-  void traits::Serialise<EnumSet<computed::TextDecorationLine::Flag>>::operator()(
+  void Serialise<EnumSet<computed::TextDecorationLine::Flag>>::operator()(
     StringBuilder &builder, const EnumSet<computed::TextDecorationLine::Flag> &value) noexcept
   {
     krys_debug_assert(!value.empty());

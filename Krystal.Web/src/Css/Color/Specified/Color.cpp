@@ -336,16 +336,15 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  void traits::Serialise<specified::Color>::operator()(StringBuilder &builder,
-                                                       const specified::Color &value) noexcept
+  void Serialise<specified::Color>::operator()(StringBuilder &builder, const specified::Color &value) noexcept
   {
     krys::SwitchOn(value, [&](const auto &color) { css::Serialise(builder, color); });
   }
 
-  void traits::CollectDependencies<specified::Color>::operator()(ComputedStyleDependencies &dependencies,
-                                                                 const specified::Color &value) noexcept
+  void CollectDependencies<specified::Color>::operator()(ComputedStyleDependencies &dependencies,
+                                                         const specified::Color &value) noexcept
   {
     krys::SwitchOn(value, [&](const auto &color) { css::CollectDependencies(dependencies, color); });
   }

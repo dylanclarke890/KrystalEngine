@@ -475,10 +475,10 @@ namespace krys::web::css::computed
   // Makes a `Shape` representation of `Path`. Returns `null` if the path cannot be parsed.
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Blend<computed::RelativeControlPoint>
+  struct Blend<computed::RelativeControlPoint>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::RelativeControlPoint &,
                                         const computed::RelativeControlPoint &) noexcept;
@@ -489,7 +489,7 @@ namespace krys::web::css
   };
 
   template <>
-  struct traits::Blend<computed::AbsoluteControlPoint>
+  struct Blend<computed::AbsoluteControlPoint>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::AbsoluteControlPoint &,
                                         const computed::AbsoluteControlPoint &) noexcept;
@@ -500,7 +500,7 @@ namespace krys::web::css
   };
 
   template <>
-  struct traits::Blend<computed::ArcCommand>
+  struct Blend<computed::ArcCommand>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::ArcCommand &, const computed::ArcCommand &) noexcept;
 
@@ -509,7 +509,7 @@ namespace krys::web::css
   };
 
   template <>
-  struct traits::Blend<computed::Shape>
+  struct Blend<computed::Shape>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::Shape &, const computed::Shape &) noexcept;
 

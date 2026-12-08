@@ -27,10 +27,10 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Text/Specified/TextAutospace.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::TextAutospace
-    traits::ToComputed<computed::TextAutospace>::operator()(const specified::TextAutospace &value) noexcept
+    ToComputed<computed::TextAutospace>::operator()(const specified::TextAutospace &value) noexcept
   {
     return krys::SwitchOn(
       value.Value,

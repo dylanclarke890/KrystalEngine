@@ -192,9 +192,12 @@ namespace krys::web::css
                             { return ResolveKeyword(keyword, state, get<1>(value.Offset)); });
     }
   }
+}
 
+namespace krys::web::css::traits
+{
   specified::TwoComponentPositionHorizontal
-    traits::ToSpecified<specified::TwoComponentPositionHorizontal>::operator()(
+    ToSpecified<specified::TwoComponentPositionHorizontal>::operator()(
       const computed::TwoComponentPositionHorizontal &value, const RenderStyle &style) noexcept
   {
     return krys::SwitchOn(value.Offset,
@@ -205,16 +208,14 @@ namespace krys::web::css
                           });
   }
 
-  computed::TwoComponentPositionHorizontal
-    traits::ToComputed<computed::TwoComponentPositionHorizontal>::operator()(
-      const specified::TwoComponentPositionHorizontal &value, const style::BuilderState &state) noexcept
+  computed::TwoComponentPositionHorizontal ToComputed<computed::TwoComponentPositionHorizontal>::operator()(
+    const specified::TwoComponentPositionHorizontal &value, const style::BuilderState &state) noexcept
   {
     return {computed::PositionX {Resolve(value, state)}};
   }
 
-  specified::TwoComponentPositionVertical
-    traits::ToSpecified<specified::TwoComponentPositionVertical>::operator()(
-      const computed::TwoComponentPositionVertical &value, const RenderStyle &style) noexcept
+  specified::TwoComponentPositionVertical ToSpecified<specified::TwoComponentPositionVertical>::operator()(
+    const computed::TwoComponentPositionVertical &value, const RenderStyle &style) noexcept
   {
     return krys::SwitchOn(value.Offset,
                           [&](const auto &value)
@@ -224,16 +225,15 @@ namespace krys::web::css
                           });
   }
 
-  computed::TwoComponentPositionVertical
-    traits::ToComputed<computed::TwoComponentPositionVertical>::operator()(
-      const specified::TwoComponentPositionVertical &value, const style::BuilderState &state) noexcept
+  computed::TwoComponentPositionVertical ToComputed<computed::TwoComponentPositionVertical>::operator()(
+    const specified::TwoComponentPositionVertical &value, const style::BuilderState &state) noexcept
   {
     return {computed::PositionY {Resolve(value, state)}};
   }
 
   // MARK: <position> conversion
-  specified::Position traits::ToSpecified<specified::Position>::operator()(const computed::Position &value,
-                                                                           const RenderStyle &style) noexcept
+  specified::Position ToSpecified<specified::Position>::operator()(const computed::Position &value,
+                                                                   const RenderStyle &style) noexcept
   {
     return specified::TwoComponentPositionHorizontalVertical {
       krys::SwitchOn(value.X,
@@ -250,9 +250,8 @@ namespace krys::web::css
                      })};
   }
 
-  computed::Position
-    traits::ToComputed<computed::Position>::operator()(const specified::Position &position,
-                                                       const style::BuilderState &state) noexcept
+  computed::Position ToComputed<computed::Position>::operator()(const specified::Position &position,
+                                                                const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(position.Value,
                           [&](const auto &components)
@@ -265,9 +264,8 @@ namespace krys::web::css
   }
 
   // MARK: <position-x> conversion
-  specified::PositionX
-    traits::ToSpecified<specified::PositionX>::operator()(const computed::PositionX &value,
-                                                          const RenderStyle &style) noexcept
+  specified::PositionX ToSpecified<specified::PositionX>::operator()(const computed::PositionX &value,
+                                                                     const RenderStyle &style) noexcept
   {
     return krys::SwitchOn(value,
                           [&](const auto &value) -> specified::PositionX
@@ -277,18 +275,16 @@ namespace krys::web::css
                           });
   }
 
-  computed::PositionX
-    traits::ToComputed<computed::PositionX>::operator()(const specified::PositionX &positionX,
-                                                        const style::BuilderState &state) noexcept
+  computed::PositionX ToComputed<computed::PositionX>::operator()(const specified::PositionX &positionX,
+                                                                  const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(positionX.Value,
                           [&](const auto &value) { return computed::PositionX {Resolve(value, state)}; });
   }
 
   // MARK: <position-y> conversion
-  specified::PositionY
-    traits::ToSpecified<specified::PositionY>::operator()(const computed::PositionY &value,
-                                                          const RenderStyle &style) noexcept
+  specified::PositionY ToSpecified<specified::PositionY>::operator()(const computed::PositionY &value,
+                                                                     const RenderStyle &style) noexcept
   {
     return krys::SwitchOn(value,
                           [&](const auto &value) -> specified::PositionY
@@ -298,9 +294,8 @@ namespace krys::web::css
                           });
   }
 
-  computed::PositionY
-    traits::ToComputed<computed::PositionY>::operator()(const specified::PositionY &positionY,
-                                                        const style::BuilderState &state) noexcept
+  computed::PositionY ToComputed<computed::PositionY>::operator()(const specified::PositionY &positionY,
+                                                                  const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(positionY.Value,
                           [&](const auto &value) { return computed::PositionY {Resolve(value, state)}; });

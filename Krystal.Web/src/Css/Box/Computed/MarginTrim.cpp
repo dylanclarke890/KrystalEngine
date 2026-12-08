@@ -27,10 +27,10 @@
 #include "Krystal.Web/Css/Box/Specified/MarginTrim.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::MarginTrim
-    traits::ToComputed<computed::MarginTrim>::operator()(const specified::MarginTrim &value) noexcept
+    ToComputed<computed::MarginTrim>::operator()(const specified::MarginTrim &value) noexcept
   {
     using computed::MarginTrimSide;
     return krys::SwitchOn(

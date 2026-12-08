@@ -37,7 +37,7 @@ namespace krys::web::css
     /// parts combine part by part. Other types specialise it:
     ///
     /// template <>
-    /// struct traits::Blend<computed::X>
+    /// struct Blend<computed::X>
     /// {
     ///   static bool Equals(const computed::X &, const computed::X &) noexcept;   // Or operator==.
     ///   static bool CanBlend(const computed::X &, const computed::X &) noexcept; // Or true.

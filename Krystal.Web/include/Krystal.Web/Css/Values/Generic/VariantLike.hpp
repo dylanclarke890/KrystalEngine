@@ -83,10 +83,13 @@ namespace krys::web::css
     };
   }
 
-  template <typename... Ts>
-  struct traits::Parse<Variant<Ts...>> : detail::ParseFirstOf<Variant<Ts...>, Ts...>
+  namespace traits
   {
-  };
+    template <typename... Ts>
+    struct Parse<Variant<Ts...>> : detail::ParseFirstOf<Variant<Ts...>, Ts...>
+    {
+    };
+  }
 
   template <typename T, typename... TContext>
   void SerialiseOnVariantLike(StringBuilder &builder, const T &value, TContext &&...context) noexcept
@@ -95,46 +98,49 @@ namespace krys::web::css
                    { Serialise(builder, alternative, std::forward<TContext>(context)...); });
   }
 
-  template <VariantLike T>
-  struct traits::Serialise<T>
+  namespace traits
   {
-    template <typename... TContext>
-    void operator()(StringBuilder &builder, const T &value, TContext &&...context) noexcept
+    template <VariantLike T>
+    struct Serialise<T>
     {
-      SerialiseOnVariantLike(builder, value, std::forward<TContext>(context)...);
-    }
-  };
+      template <typename... TContext>
+      void operator()(StringBuilder &builder, const T &value, TContext &&...context) noexcept
+      {
+        SerialiseOnVariantLike(builder, value, std::forward<TContext>(context)...);
+      }
+    };
 
-  template <VariantLike T>
-  struct traits::CollectDependencies<T>
-  {
-    void operator()(ComputedStyleDependencies &dependencies, const T &value) noexcept
+    template <VariantLike T>
+    struct CollectDependencies<T>
     {
-      krys::SwitchOn(value,
-                     [&](const auto &alternative) { css::CollectDependencies(dependencies, alternative); });
-    }
-  };
+      void operator()(ComputedStyleDependencies &dependencies, const T &value) noexcept
+      {
+        krys::SwitchOn(value,
+                       [&](const auto &alternative) { css::CollectDependencies(dependencies, alternative); });
+      }
+    };
 
-  template <VariantLike T>
-  struct traits::MayDependOnBaseUrlIn<T>
-  {
-    KRYS_NODISCARD bool operator()(const T &value) const noexcept
+    template <VariantLike T>
+    struct MayDependOnBaseUrlIn<T>
     {
-      return krys::SwitchOn(value,
-                            [](const auto &alternative) { return css::MayDependOnBaseUrlIn(alternative); });
-    }
-  };
+      KRYS_NODISCARD bool operator()(const T &value) const noexcept
+      {
+        return krys::SwitchOn(value,
+                              [](const auto &alternative) { return css::MayDependOnBaseUrlIn(alternative); });
+      }
+    };
 
-  template <VariantLike T>
-  struct traits::TraverseSubresourcesIn<T>
-  {
-    KRYS_NODISCARD bool operator()(const Func<bool(const CachedResource &)> &handler,
-                                   const T &value) const noexcept
+    template <VariantLike T>
+    struct TraverseSubresourcesIn<T>
     {
-      return krys::SwitchOn(value, [&](const auto &alternative)
-                            { return css::TraverseSubresourcesIn(handler, alternative); });
-    }
-  };
+      KRYS_NODISCARD bool operator()(const Func<bool(const CachedResource &)> &handler,
+                                     const T &value) const noexcept
+      {
+        return krys::SwitchOn(value, [&](const auto &alternative)
+                              { return css::TraverseSubresourcesIn(handler, alternative); });
+      }
+    };
+  }
 
   namespace detail
   {
@@ -161,63 +167,66 @@ namespace krys::web::css
     };
   }
 
-  template <typename... Ts>
-  struct traits::ToComputed<Variant<Ts...>> : detail::VariantConversion<traits::ToComputed, Variant<Ts...>>
+  namespace traits
   {
-  };
-
-  template <typename... Ts>
-  struct traits::ToSpecified<Variant<Ts...>> : detail::VariantConversion<traits::ToSpecified, Variant<Ts...>>
-  {
-  };
-
-  /// @brief Only values with the same alternative blend.
-  template <typename... Ts>
-  struct traits::Blend<Variant<Ts...>>
-  {
-    template <typename... TContext>
-    KRYS_NODISCARD static bool Equals(const Variant<Ts...> &from, const Variant<Ts...> &to,
-                                      const TContext &...context) noexcept
+    template <typename... Ts>
+    struct ToComputed<Variant<Ts...>> : detail::VariantConversion<ToComputed, Variant<Ts...>>
     {
-      return std::visit(krys::CreateVisitor([&]<typename U>(const U &a, const U &b) -> bool
-                                            { return EqualsForBlending(a, b, context...); },
-                                            [](const auto &, const auto &) -> bool { return false; }),
-                        from, to);
-    }
+    };
 
-    template <typename... TContext>
-    KRYS_NODISCARD static bool CanBlend(const Variant<Ts...> &from, const Variant<Ts...> &to,
+    template <typename... Ts>
+    struct ToSpecified<Variant<Ts...>> : detail::VariantConversion<ToSpecified, Variant<Ts...>>
+    {
+    };
+
+    /// @brief Only values with the same alternative blend.
+    template <typename... Ts>
+    struct Blend<Variant<Ts...>>
+    {
+      template <typename... TContext>
+      KRYS_NODISCARD static bool Equals(const Variant<Ts...> &from, const Variant<Ts...> &to,
                                         const TContext &...context) noexcept
-    {
-      return std::visit(krys::CreateVisitor([&]<typename U>(const U &a, const U &b) -> bool
-                                            { return css::CanBlend(a, b, context...); },
-                                            [](const auto &, const auto &) -> bool { return false; }),
-                        from, to);
-    }
+      {
+        return std::visit(krys::CreateVisitor([&]<typename U>(const U &a, const U &b) -> bool
+                                              { return EqualsForBlending(a, b, context...); },
+                                              [](const auto &, const auto &) -> bool { return false; }),
+                          from, to);
+      }
 
-    template <typename... TContext>
-    KRYS_NODISCARD static bool
-      RequiresInterpolationForAccumulativeIteration(const Variant<Ts...> &from, const Variant<Ts...> &to,
-                                                    const TContext &...context) noexcept
-    {
-      return std::visit(
-        krys::CreateVisitor([&]<typename U>(const U &a, const U &b) -> bool
+      template <typename... TContext>
+      KRYS_NODISCARD static bool CanBlend(const Variant<Ts...> &from, const Variant<Ts...> &to,
+                                          const TContext &...context) noexcept
+      {
+        return std::visit(krys::CreateVisitor([&]<typename U>(const U &a, const U &b) -> bool
+                                              { return css::CanBlend(a, b, context...); },
+                                              [](const auto &, const auto &) -> bool { return false; }),
+                          from, to);
+      }
+
+      template <typename... TContext>
+      KRYS_NODISCARD static bool
+        RequiresInterpolationForAccumulativeIteration(const Variant<Ts...> &from, const Variant<Ts...> &to,
+                                                      const TContext &...context) noexcept
+      {
+        return std::visit(krys::CreateVisitor(
+                            [&]<typename U>(const U &a, const U &b) -> bool
                             { return css::RequiresInterpolationForAccumulativeIteration(a, b, context...); },
                             [](const auto &, const auto &) -> bool { return false; }),
-        from, to);
-    }
+                          from, to);
+      }
 
-    template <typename TContext>
-    KRYS_NODISCARD Variant<Ts...> operator()(const Variant<Ts...> &from, const Variant<Ts...> &to,
-                                             const TContext &context) noexcept
-    {
-      using T = Variant<Ts...>;
-      return std::visit(krys::CreateVisitor([&]<typename U>(const U &a, const U &b) -> T
-                                            { return css::Blend(a, b, context); },
-                                            [](const auto &, const auto &) -> T { krys_unreachable(); }),
-                        from, to);
-    }
-  };
+      template <typename TContext>
+      KRYS_NODISCARD Variant<Ts...> operator()(const Variant<Ts...> &from, const Variant<Ts...> &to,
+                                               const TContext &context) noexcept
+      {
+        using T = Variant<Ts...>;
+        return std::visit(krys::CreateVisitor([&]<typename U>(const U &a, const U &b) -> T
+                                              { return css::Blend(a, b, context); },
+                                              [](const auto &, const auto &) -> T { krys_unreachable(); }),
+                          from, to);
+      }
+    };
+  }
 }
 
 /// @brief Defines variant-like conformance for a type.

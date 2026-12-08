@@ -104,11 +104,11 @@ namespace krys::web::css::computed
     css::VariantLike<T> && (LengthPercentageNumeric<T> || LengthPercentageOrKeywordDerived<T>);
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   // Defined in LengthPercentageBlending.hpp.
   template <computed::LengthPercentageOrKeywordDerived T>
-  struct traits::Blend<T>;
+  struct Blend<T>;
 }
 
 namespace krys::web::style

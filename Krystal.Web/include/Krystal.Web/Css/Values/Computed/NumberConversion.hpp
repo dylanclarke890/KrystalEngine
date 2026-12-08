@@ -126,8 +126,6 @@ namespace krys::web::style
 
 namespace krys::web::css
 {
-#pragma region Specified to computed
-
   namespace detail
   {
     /// @brief @p value in pixels, within what a length can be. Symbols are only for calculations.
@@ -187,9 +185,14 @@ namespace krys::web::css
       return typename T::Calc {calc->CreateCalculationValue(context...)};
     }
   }
+}
+
+namespace krys::web::css::traits
+{
+#pragma region Specified to computed
 
   template <computed::Numeric T>
-  struct traits::ToComputed<T>
+  struct ToComputed<T>
   {
     using Specified = typename T::CSS;
     using Literal = typename Specified::Literal;
@@ -211,10 +214,7 @@ namespace krys::web::css
         return SwitchOnUnitType(
           value.Unit, [&](PercentageUnit) -> T { return Percentage {static_cast<V>(value.Value)}; },
           [&](typename Dimension::UnitType unit) -> T
-          {
-            return traits::ToComputed<Dimension> {}(typename Dimension::Literal {unit, value.Value},
-                                                    context...);
-          });
+          { return ToComputed<Dimension> {}(typename Dimension::Literal {unit, value.Value}, context...); });
       }
       else if constexpr (Specified::Kind == NumericKind::Length)
       {
@@ -263,12 +263,12 @@ namespace krys::web::css
     requires IsClampedNumber
     {
       return {ClampToRange<T::Range, typename T::ResolvedValueType>(
-        traits::ToComputed<computed::Number<>> {}(value, state).Value)};
+        ToComputed<computed::Number<>> {}(value, state).Value)};
     }
   };
 
   template <auto nR, auto pR, typename V>
-  struct traits::ToComputed<computed::NumberOrPercentageResolvedToNumber<nR, pR, V>>
+  struct ToComputed<computed::NumberOrPercentageResolvedToNumber<nR, pR, V>>
   {
     using T = computed::NumberOrPercentageResolvedToNumber<nR, pR, V>;
 
@@ -289,7 +289,7 @@ namespace krys::web::css
 #pragma region Computed to specified
 
   template <specified::Calc T>
-  struct traits::ToSpecified<T>
+  struct ToSpecified<T>
   {
     template <computed::Calc TValue>
     requires SameType<typename TValue::CSS::Calc, T>
@@ -300,7 +300,7 @@ namespace krys::web::css
   };
 
   template <specified::Numeric T>
-  struct traits::ToSpecified<T>
+  struct ToSpecified<T>
   {
     template <computed::Numeric TValue>
     requires SameType<typename TValue::CSS, T>

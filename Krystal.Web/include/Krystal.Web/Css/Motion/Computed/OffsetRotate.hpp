@@ -87,17 +87,17 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::OffsetRotate>
+  struct ToComputed<computed::OffsetRotate>
   {
     KRYS_NODISCARD computed::OffsetRotate operator()(const specified::OffsetRotate &,
                                                      const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::Blend<computed::OffsetRotate>
+  struct Blend<computed::OffsetRotate>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::OffsetRotate &,
                                         const computed::OffsetRotate &) noexcept;

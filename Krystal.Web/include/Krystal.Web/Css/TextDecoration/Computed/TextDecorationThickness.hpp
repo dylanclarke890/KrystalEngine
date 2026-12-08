@@ -84,17 +84,17 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::TextDecorationThickness>
+  struct ToComputed<computed::TextDecorationThickness>
   {
     KRYS_NODISCARD computed::TextDecorationThickness operator()(const specified::TextDecorationThickness &,
                                                                 const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::Blend<computed::TextDecorationThickness>
+  struct Blend<computed::TextDecorationThickness>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::TextDecorationThickness &,
                                         const computed::TextDecorationThickness &,

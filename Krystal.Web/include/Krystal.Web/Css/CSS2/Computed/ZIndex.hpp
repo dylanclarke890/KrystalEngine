@@ -115,17 +115,17 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::ZIndex>
+  struct ToComputed<computed::ZIndex>
   {
     KRYS_NODISCARD computed::ZIndex operator()(const specified::ZIndex &,
                                                const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::Blend<computed::ZIndex>
+  struct Blend<computed::ZIndex>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::ZIndex &, const computed::ZIndex &) noexcept;
 

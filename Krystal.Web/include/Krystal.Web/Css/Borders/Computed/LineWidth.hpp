@@ -82,10 +82,10 @@ namespace krys::web::css::computed
   using LineWidthBox = css::SpaceSeparated<css::Coalescing<RectEdges<css::computed::LineWidth>>>;
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::LineWidth>
+  struct ToComputed<computed::LineWidth>
   {
     KRYS_NODISCARD computed::LineWidth operator()(const specified::LineWidth &,
                                                   const style::BuilderState &) noexcept;

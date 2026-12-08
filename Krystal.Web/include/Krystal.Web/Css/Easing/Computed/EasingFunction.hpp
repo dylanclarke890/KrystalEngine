@@ -61,17 +61,17 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::EasingFunction>
+  struct ToComputed<computed::EasingFunction>
   {
     KRYS_NODISCARD computed::EasingFunction operator()(const specified::EasingFunction &,
                                                        const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::Serialise<computed::EasingFunction>
+  struct Serialise<computed::EasingFunction>
   {
     void operator()(StringBuilder &, const computed::EasingFunction &) noexcept;
   };

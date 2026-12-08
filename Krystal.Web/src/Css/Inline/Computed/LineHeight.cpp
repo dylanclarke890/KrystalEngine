@@ -37,11 +37,10 @@
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::LineHeight
-    traits::ToComputed<computed::LineHeight>::operator()(const specified::LineHeight &value,
-                                                         const style::BuilderState &state) noexcept
+  computed::LineHeight ToComputed<computed::LineHeight>::operator()(const specified::LineHeight &value,
+                                                                    const style::BuilderState &state) noexcept
   {
     auto conversionData = state.CssToLengthConversionData().CopyForLineHeight(state.ZoomWithTextZoomFactor());
     auto fontSize =
@@ -88,20 +87,21 @@ namespace krys::web::css
       });
   }
 
-  bool traits::Blend<computed::LineHeight>::CanBlend(const computed::LineHeight &a,
-                                                     const computed::LineHeight &b) noexcept
+  bool Blend<computed::LineHeight>::CanBlend(const computed::LineHeight &a,
+                                             const computed::LineHeight &b) noexcept
   {
     return a.HasSameType(b) || (a.IsCalculated() && b.IsSpecified()) || (b.IsCalculated() && a.IsSpecified());
   }
 
-  bool traits::Blend<computed::LineHeight>::RequiresInterpolationForAccumulativeIteration(
+  bool Blend<computed::LineHeight>::RequiresInterpolationForAccumulativeIteration(
     const computed::LineHeight &a, const computed::LineHeight &b) noexcept
   {
     return !a.HasSameType(b) || a.IsCalculated() || b.IsCalculated();
   }
 
-  computed::LineHeight traits::Blend<computed::LineHeight>::operator()(
-    const computed::LineHeight &a, const computed::LineHeight &b, const BlendingContext &context) noexcept
+  computed::LineHeight Blend<computed::LineHeight>::operator()(const computed::LineHeight &a,
+                                                               const computed::LineHeight &b,
+                                                               const BlendingContext &context) noexcept
   {
     return BlendLengthPercentageOrKeyword(a, b, context);
   }

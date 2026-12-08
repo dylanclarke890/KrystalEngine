@@ -27,29 +27,28 @@
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/Values/Parsing/String.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  Maybe<CSSOMString> traits::Parse<CSSOMString>::operator()(TokenRange &tokens, PropertyParserState &,
-                                                            const NumberParsingOptions &) noexcept
+  Maybe<CSSOMString> Parse<CSSOMString>::operator()(TokenRange &tokens, PropertyParserState &,
+                                                    const NumberParsingOptions &) noexcept
   {
     auto string = parse_property::ConsumeString(tokens);
     return string ? Maybe<CSSOMString> {CSSOMString {*string}} : null;
   }
 
-  Maybe<CSSOMStringAtom> traits::Parse<CSSOMStringAtom>::operator()(TokenRange &tokens, PropertyParserState &,
-                                                                    const NumberParsingOptions &) noexcept
+  Maybe<CSSOMStringAtom> Parse<CSSOMStringAtom>::operator()(TokenRange &tokens, PropertyParserState &,
+                                                            const NumberParsingOptions &) noexcept
   {
     auto string = parse_property::ConsumeString(tokens);
     return string ? Maybe<CSSOMStringAtom> {CSSOMStringAtom {*string}} : null;
   }
 
-  void traits::Serialise<CSSOMString>::operator()(StringBuilder &builder, const CSSOMString &value) noexcept
+  void Serialise<CSSOMString>::operator()(StringBuilder &builder, const CSSOMString &value) noexcept
   {
     SerialiseString(value, builder);
   }
 
-  void traits::Serialise<CSSOMStringAtom>::operator()(StringBuilder &builder,
-                                                      const CSSOMStringAtom &value) noexcept
+  void Serialise<CSSOMStringAtom>::operator()(StringBuilder &builder, const CSSOMStringAtom &value) noexcept
   {
     SerialiseString(value.ToString(), builder);
   }

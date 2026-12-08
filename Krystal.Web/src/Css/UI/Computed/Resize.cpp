@@ -29,10 +29,10 @@
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::Resize traits::ToComputed<computed::Resize>::operator()(const specified::ResizeKeyword &value,
-                                                                    const style::BuilderState &state) noexcept
+  computed::Resize ToComputed<computed::Resize>::operator()(const specified::ResizeKeyword &value,
+                                                            const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value.Value,

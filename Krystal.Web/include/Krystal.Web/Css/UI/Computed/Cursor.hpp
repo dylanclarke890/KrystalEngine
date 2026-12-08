@@ -98,21 +98,21 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<computed::Cursor> : SerialiseSeparated<ValueSeparator::Comma>
+  struct Serialise<computed::Cursor> : SerialiseSeparated<ValueSeparator::Comma>
   {
   };
 
   template <>
-  struct traits::ToComputed<computed::Cursor>
+  struct ToComputed<computed::Cursor>
   {
     KRYS_NODISCARD computed::Cursor operator()(const specified::Cursor &, style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::Serialise<computed::CursorImage>
+  struct Serialise<computed::CursorImage>
   {
     void operator()(StringBuilder &, const computed::CursorImage &, const RenderStyle &) noexcept;
   };

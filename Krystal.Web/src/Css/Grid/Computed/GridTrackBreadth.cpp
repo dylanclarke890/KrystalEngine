@@ -32,12 +32,12 @@
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::GridTrackBreadth
-    traits::Blend<computed::GridTrackBreadth>::operator()(const computed::GridTrackBreadth &from,
-                                                          const computed::GridTrackBreadth &to,
-                                                          const BlendingContext &context) noexcept
+    Blend<computed::GridTrackBreadth>::operator()(const computed::GridTrackBreadth &from,
+                                                  const computed::GridTrackBreadth &to,
+                                                  const BlendingContext &context) noexcept
   {
     if (from.IsFlex() != to.IsFlex())
     {

@@ -71,13 +71,16 @@ namespace krys::web::css::specified
   KRYS_DEFINE_TYPE_WRAPPER_GET(Content, Value);
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::ContentList> : SerialiseSeparated<ValueSeparator::Slash>
+  struct Serialise<specified::ContentList> : SerialiseSeparated<ValueSeparator::Slash>
   {
   };
+}
 
+namespace krys::web::css
+{
   // Instantiated in Content.cpp.
   extern template struct SpecifiedType<specified::Content>;
 }

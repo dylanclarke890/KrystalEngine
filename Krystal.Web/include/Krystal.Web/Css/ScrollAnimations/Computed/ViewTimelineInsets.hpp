@@ -111,17 +111,17 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::ViewTimelineInsetItem>
+  struct ToComputed<computed::ViewTimelineInsetItem>
   {
     KRYS_NODISCARD computed::ViewTimelineInsetItem operator()(const specified::ViewTimelineInsetItem &,
                                                               const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::ToComputed<computed::ViewTimelineInsets>
+  struct ToComputed<computed::ViewTimelineInsets>
   {
     KRYS_NODISCARD computed::ViewTimelineInsets
       operator()(const CommaSeparated<SmallList<specified::ViewTimelineInsetItem, 0>> &,

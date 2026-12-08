@@ -121,10 +121,10 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::TouchAction>
+  struct ToComputed<computed::TouchAction>
   {
     KRYS_NODISCARD computed::TouchAction operator()(const specified::TouchAction &) noexcept;
   };

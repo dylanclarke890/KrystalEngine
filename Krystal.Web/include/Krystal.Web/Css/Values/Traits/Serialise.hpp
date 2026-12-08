@@ -38,7 +38,7 @@ namespace krys::web::css
     /// @brief Appends a value's CSS text. Types that aren't built from others specialise it:
     ///
     /// template <>
-    /// struct traits::Serialise<T>
+    /// struct Serialise<T>
     /// {
     ///   void operator()(StringBuilder &, const T &) noexcept;
     /// };

@@ -62,10 +62,10 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Blend<computed::Ellipse>
+  struct Blend<computed::Ellipse>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::Ellipse &, const computed::Ellipse &) noexcept;
 

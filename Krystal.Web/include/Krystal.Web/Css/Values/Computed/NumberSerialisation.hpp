@@ -30,10 +30,10 @@
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <computed::Numeric T>
-  struct traits::Serialise<T>
+  struct Serialise<T>
   {
     void operator()(StringBuilder &builder, const T &value) noexcept
     {
@@ -43,7 +43,7 @@ namespace krys::web::css
 
   // A computed length is zoomed, and its text isn't.
   template <auto R, typename V>
-  struct traits::Serialise<computed::Length<R, V>>
+  struct Serialise<computed::Length<R, V>>
   {
     void operator()(StringBuilder &builder, const computed::Length<R, V> &value,
                     const RenderStyle &style) noexcept
@@ -53,7 +53,7 @@ namespace krys::web::css
   };
 
   template <computed::DimensionPercentageNumeric T>
-  struct traits::Serialise<T>
+  struct Serialise<T>
   {
     void operator()(StringBuilder &builder, const T &value, const RenderStyle &style) noexcept
     {
@@ -62,7 +62,7 @@ namespace krys::web::css
   };
 
   template <computed::Calc T>
-  struct traits::Serialise<T>
+  struct Serialise<T>
   {
     void operator()(StringBuilder &builder, const T &value, const RenderStyle &style) noexcept
     {
@@ -72,7 +72,7 @@ namespace krys::web::css
   };
 
   template <auto nR, auto pR, typename V>
-  struct traits::Serialise<computed::NumberOrPercentageResolvedToNumber<nR, pR, V>>
+  struct Serialise<computed::NumberOrPercentageResolvedToNumber<nR, pR, V>>
   {
     void operator()(StringBuilder &builder,
                     const computed::NumberOrPercentageResolvedToNumber<nR, pR, V> &value) noexcept

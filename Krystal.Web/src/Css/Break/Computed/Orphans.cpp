@@ -27,11 +27,11 @@
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::Orphans traits::Blend<computed::Orphans>::operator()(const computed::Orphans &a,
-                                                                 const computed::Orphans &b,
-                                                                 const BlendingContext &context) noexcept
+  computed::Orphans Blend<computed::Orphans>::operator()(const computed::Orphans &a,
+                                                         const computed::Orphans &b,
+                                                         const BlendingContext &context) noexcept
   {
     return css::Blend(a.TryValue().value_or(2), b.TryValue().value_or(2), context);
   }

@@ -28,10 +28,10 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Overflow/Specified/BlockEllipsis.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::BlockEllipsis
-    traits::ToComputed<computed::BlockEllipsis>::operator()(const specified::BlockEllipsis &value) noexcept
+    ToComputed<computed::BlockEllipsis>::operator()(const specified::BlockEllipsis &value) noexcept
   {
     using Computed = computed::BlockEllipsis;
     return krys::SwitchOn(

@@ -42,10 +42,10 @@ namespace krys::web::css::computed
   using BorderSpacing = SpaceSeparated<Coalescing<WidthAndHeight<BorderSpacingLength>>>;
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::BorderSpacing>
+  struct ToComputed<computed::BorderSpacing>
   {
     KRYS_NODISCARD computed::BorderSpacing operator()(const specified::BorderSpacing &,
                                                       const style::BuilderState &) noexcept;

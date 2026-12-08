@@ -77,30 +77,30 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::Path>
+  struct ToComputed<computed::Path>
   {
     KRYS_NODISCARD computed::Path operator()(const specified::Path &, const style::BuilderState &,
                                              Maybe<float> zoom = 1.0f) noexcept;
   };
 
   template <>
-  struct traits::ToComputed<computed::Path::PathData>
+  struct ToComputed<computed::Path::PathData>
   {
     KRYS_NODISCARD computed::Path::PathData operator()(const specified::Path::PathData &) noexcept;
   };
 
   template <>
-  struct traits::Serialise<computed::Path>
+  struct Serialise<computed::Path>
   {
     void operator()(StringBuilder &, const computed::Path &, const RenderStyle &,
                     computed::PathConversion = computed::PathConversion::None) noexcept;
   };
 
   template <>
-  struct traits::Blend<computed::Path>
+  struct Blend<computed::Path>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::Path &, const computed::Path &) noexcept;
 

@@ -32,10 +32,10 @@
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::Content traits::ToComputed<computed::Content>::operator()(const specified::Content &value,
-                                                                      style::BuilderState &state) noexcept
+  computed::Content ToComputed<computed::Content>::operator()(const specified::Content &value,
+                                                              style::BuilderState &state) noexcept
   {
     using Computed = computed::Content;
 

@@ -46,13 +46,16 @@ namespace krys::web::css::specified
   KRYS_DEFINE_TYPE_WRAPPER_GET(SVGPaintOrder, Value);
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::SVGPaintOrderKeywords> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::SVGPaintOrderKeywords> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
+}
 
+namespace krys::web::css
+{
   // Instantiated in SVGPaintOrder.cpp.
   extern template struct SpecifiedType<specified::SVGPaintOrder>;
 }

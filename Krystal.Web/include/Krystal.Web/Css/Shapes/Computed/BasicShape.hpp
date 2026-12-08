@@ -50,24 +50,24 @@ namespace krys::web::css::computed
     std::same_as<T, css::computed::CircleFunction> || std::same_as<T, css::computed::EllipseFunction>;
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::BasicShape>
+  struct ToComputed<computed::BasicShape>
   {
     KRYS_NODISCARD computed::BasicShape operator()(const specified::BasicShape &, const style::BuilderState &,
                                                    Maybe<float> zoom = 1.0f) noexcept;
   };
 
   template <>
-  struct traits::Serialise<computed::BasicShape>
+  struct Serialise<computed::BasicShape>
   {
     void operator()(StringBuilder &, const computed::BasicShape &, const RenderStyle &,
                     computed::PathConversion = computed::PathConversion::None) noexcept;
   };
 
   template <>
-  struct traits::Blend<computed::BasicShape>
+  struct Blend<computed::BasicShape>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::BasicShape &, const computed::BasicShape &) noexcept;
 

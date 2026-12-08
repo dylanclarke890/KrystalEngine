@@ -62,10 +62,10 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::ProgressTimelineName>
+  struct ToComputed<computed::ProgressTimelineName>
   {
     KRYS_NODISCARD computed::ProgressTimelineName
       operator()(const specified::SingleScrollTimelineName &) noexcept;

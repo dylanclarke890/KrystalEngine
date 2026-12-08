@@ -236,26 +236,26 @@ namespace krys::web::css::computed
   KRYS_NODISCARD bool ContainsCurrentColor(const css::computed::SVGPaint &) noexcept;
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<computed::SVGPaint::UrlNone> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<computed::SVGPaint::UrlNone> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 
   template <>
-  struct traits::Serialise<computed::SVGPaint::UrlColor> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<computed::SVGPaint::UrlColor> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 
   template <>
-  struct traits::ToComputed<computed::SVGPaint>
+  struct ToComputed<computed::SVGPaint>
   {
     KRYS_NODISCARD computed::SVGPaint operator()(const specified::SVGPaint &, style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::Blend<computed::SVGPaint>
+  struct Blend<computed::SVGPaint>
   {
     KRYS_NODISCARD static bool Equals(const computed::SVGPaint &, const computed::SVGPaint &,
                                       const css::lerp::Context &) noexcept;

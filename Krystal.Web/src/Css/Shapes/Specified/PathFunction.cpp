@@ -46,16 +46,18 @@ namespace krys::web::css
     (void)svg::BuildStringFromByteStream(data, pathString, svg::PathParsingMode::UnalteredParsing);
     SerialiseString(pathString, builder);
   }
+}
 
-  void traits::Serialise<specified::Path>::operator()(StringBuilder &builder,
-                                                      const specified::Path &value) noexcept
+namespace krys::web::css::traits
+{
+  void Serialise<specified::Path>::operator()(StringBuilder &builder, const specified::Path &value) noexcept
   {
     SerialisePath(builder, value.FillRule && std::holds_alternative<keywords::Evenodd>(*value.FillRule),
                   value.Data.ByteStream);
   }
 
-  void traits::CollectDependencies<specified::Path::PathData>::operator()(
-    ComputedStyleDependencies &, const specified::Path::PathData &) noexcept
+  void CollectDependencies<specified::Path::PathData>::operator()(ComputedStyleDependencies &,
+                                                                  const specified::Path::PathData &) noexcept
   {
   }
 }

@@ -155,22 +155,22 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<computed::MaskBorderSlice> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<computed::MaskBorderSlice> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 
   template <>
-  struct traits::ToComputed<computed::MaskBorderSlice>
+  struct ToComputed<computed::MaskBorderSlice>
   {
     KRYS_NODISCARD computed::MaskBorderSlice operator()(const specified::BorderImageSlice &,
                                                         const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::Blend<computed::MaskBorderSliceValue>
+  struct Blend<computed::MaskBorderSliceValue>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::MaskBorderSliceValue &,
                                         const computed::MaskBorderSliceValue &) noexcept;
@@ -185,7 +185,7 @@ namespace krys::web::css
   };
 
   template <>
-  struct traits::Blend<computed::MaskBorderSlice>
+  struct Blend<computed::MaskBorderSlice>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::MaskBorderSlice &,
                                         const computed::MaskBorderSlice &) noexcept;

@@ -52,10 +52,13 @@ namespace krys::web::css
           Length {Length::Fixed {static_cast<float>(ToComputed(number, state).Value)}}};
       });
   }
+}
 
+namespace krys::web::css::traits
+{
   computed::SVGStrokeDasharray
-    traits::ToComputed<computed::SVGStrokeDasharray>::operator()(const specified::StrokeDasharray &value,
-                                                                 const style::BuilderState &state) noexcept
+    ToComputed<computed::SVGStrokeDasharray>::operator()(const specified::StrokeDasharray &value,
+                                                         const style::BuilderState &state) noexcept
   {
     using Dashes = CommaSeparated<SmallList<specified::StrokeLength<NonNegative>, 0>>;
     const auto *dashes = std::get_if<Dashes>(&value);
@@ -69,9 +72,9 @@ namespace krys::web::css
   }
 
   computed::SVGStrokeDasharray
-    traits::Blend<computed::SVGStrokeDasharray>::operator()(const computed::SVGStrokeDasharray &a,
-                                                            const computed::SVGStrokeDasharray &b,
-                                                            const BlendingContext &context) noexcept
+    Blend<computed::SVGStrokeDasharray>::operator()(const computed::SVGStrokeDasharray &a,
+                                                    const computed::SVGStrokeDasharray &b,
+                                                    const BlendingContext &context) noexcept
   {
     auto aLength = a.size();
     auto bLength = b.size();

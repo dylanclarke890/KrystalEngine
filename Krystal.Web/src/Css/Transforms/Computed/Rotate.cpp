@@ -57,10 +57,10 @@ namespace krys::web::style
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::Rotate traits::ToComputed<computed::Rotate>::operator()(const specified::Rotate &value,
-                                                                    const style::BuilderState &state) noexcept
+  computed::Rotate ToComputed<computed::Rotate>::operator()(const specified::Rotate &value,
+                                                            const style::BuilderState &state) noexcept
   {
     using computed::Rotate;
     using Type = computed::TransformFunctionType;
@@ -85,9 +85,9 @@ namespace krys::web::css
       });
   }
 
-  computed::Rotate traits::Blend<computed::Rotate>::operator()(const computed::Rotate &from,
-                                                               const computed::Rotate &to,
-                                                               const BlendingContext &context) noexcept
+  computed::Rotate Blend<computed::Rotate>::operator()(const computed::Rotate &from,
+                                                       const computed::Rotate &to,
+                                                       const BlendingContext &context) noexcept
   {
     if (!from._value && !to._value)
     {

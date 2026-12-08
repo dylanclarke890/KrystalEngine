@@ -51,14 +51,16 @@ namespace krys::web::css::specified
   KRYS_DEFINE_TYPE_WRAPPER_GET(FontVariantEastAsian, Value);
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::FontVariantEastAsianKeywords>
-      : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::FontVariantEastAsianKeywords> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
+}
 
+namespace krys::web::css
+{
   // Instantiated in FontVariantEastAsian.cpp.
   extern template struct SpecifiedType<specified::FontVariantEastAsian>;
 }

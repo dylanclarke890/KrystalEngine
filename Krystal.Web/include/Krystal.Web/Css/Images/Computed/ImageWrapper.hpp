@@ -43,16 +43,16 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<computed::ImageWrapper>
+  struct Serialise<computed::ImageWrapper>
   {
     void operator()(StringBuilder &, const computed::ImageWrapper &, const RenderStyle &) noexcept;
   };
 
   template <>
-  struct traits::Blend<computed::ImageWrapper>
+  struct Blend<computed::ImageWrapper>
   {
     KRYS_NODISCARD computed::ImageWrapper operator()(const computed::ImageWrapper &,
                                                      const computed::ImageWrapper &,

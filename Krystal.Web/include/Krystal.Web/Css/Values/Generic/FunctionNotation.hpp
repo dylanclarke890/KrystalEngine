@@ -89,9 +89,12 @@ namespace krys::web::css
 
   template <ValueId C, typename T>
   constexpr inline bool TreatAsTupleLike<FunctionNotation<C, T>> = true;
+}
 
+namespace krys::web::css::traits
+{
   template <ValueId C, typename T>
-  struct traits::Parse<FunctionNotation<C, T>>
+  struct Parse<FunctionNotation<C, T>>
   {
     KRYS_NODISCARD Maybe<FunctionNotation<C, T>> operator()(TokenRange &tokens, PropertyParserState &state,
                                                             const NumberParsingOptions &options) noexcept
@@ -115,7 +118,7 @@ namespace krys::web::css
   };
 
   template <ValueId C, typename T>
-  struct traits::Serialise<FunctionNotation<C, T>>
+  struct Serialise<FunctionNotation<C, T>>
   {
     template <typename... TContext>
     void operator()(StringBuilder &builder, const FunctionNotation<C, T> &value,

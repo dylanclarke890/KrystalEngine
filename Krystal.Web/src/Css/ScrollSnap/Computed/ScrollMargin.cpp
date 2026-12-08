@@ -68,11 +68,11 @@ namespace krys::web::style
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::ScrollMarginEdge
-    traits::ToComputed<computed::ScrollMarginEdge>::operator()(const specified::Length<> &value,
-                                                               const style::BuilderState &state) noexcept
+    ToComputed<computed::ScrollMarginEdge>::operator()(const specified::Length<> &value,
+                                                       const style::BuilderState &state) noexcept
   {
     return computed::ScrollMarginEdge {css::ToComputed<computed::Length<>>(value, state)};
   }

@@ -49,16 +49,16 @@ namespace krys::web::css::specified
   using UnicodeRanges = CommaSeparated<SmallList<UnicodeRange, 0>>;
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::UnicodeRange>
+  struct Serialise<specified::UnicodeRange>
   {
     void operator()(StringBuilder &builder, const specified::UnicodeRange &value) noexcept;
   };
 
   template <>
-  struct traits::CollectDependencies<specified::UnicodeRange>
+  struct CollectDependencies<specified::UnicodeRange>
   {
     constexpr void operator()(ComputedStyleDependencies &, const specified::UnicodeRange &) noexcept
     {

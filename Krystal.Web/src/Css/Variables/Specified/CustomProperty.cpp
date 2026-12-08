@@ -85,17 +85,19 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  void
-    traits::Serialise<specified::CustomProperty>::operator()(StringBuilder &builder,
-                                                             const specified::CustomProperty &value) noexcept
+  void Serialise<specified::CustomProperty>::operator()(StringBuilder &builder,
+                                                        const specified::CustomProperty &value) noexcept
   {
     krys::SwitchOn(
       value.Value, [&](const Ref<VariableReference> &reference) { builder.Append(reference->CssText()); },
       [&](const Ref<VariableData> &data) { builder.Append(data->Serialise()); },
       [&](GlobalKeyword keyword) { builder.Append(ToLower(ToValueId(keyword))); });
   }
+}
 
+namespace krys::web::css
+{
   template struct SpecifiedType<specified::CustomProperty>;
 }

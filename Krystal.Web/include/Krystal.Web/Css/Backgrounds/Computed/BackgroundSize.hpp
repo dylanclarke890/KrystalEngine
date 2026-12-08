@@ -153,23 +153,23 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::BackgroundSize>
+  struct ToComputed<computed::BackgroundSize>
   {
     KRYS_NODISCARD computed::BackgroundSize operator()(const specified::BackgroundSize &,
                                                        const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::Serialise<computed::BackgroundSize>
+  struct Serialise<computed::BackgroundSize>
   {
     void operator()(StringBuilder &, const computed::BackgroundSize &, const RenderStyle &) noexcept;
   };
 
   template <>
-  struct traits::Blend<computed::BackgroundSize>
+  struct Blend<computed::BackgroundSize>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::BackgroundSize &,
                                         const computed::BackgroundSize &) noexcept;

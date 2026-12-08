@@ -90,10 +90,13 @@ namespace krys::web::css
       std::unreachable();
     }
   }
+}
 
+namespace krys::web::css::traits
+{
   computed::FontSizeAdjust
-    traits::ToComputed<computed::FontSizeAdjust>::operator()(const specified::FontSizeAdjust &value,
-                                                             const style::BuilderState &state) noexcept
+    ToComputed<computed::FontSizeAdjust>::operator()(const specified::FontSizeAdjust &value,
+                                                     const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value.Value, [](keywords::None) -> computed::FontSizeAdjust { return keywords::None {}; },
@@ -114,9 +117,9 @@ namespace krys::web::css
       });
   }
 
-  void traits::Serialise<computed::FontSizeAdjust>::operator()(StringBuilder &builder,
-                                                               const computed::FontSizeAdjust &value,
-                                                               const RenderStyle &style) noexcept
+  void Serialise<computed::FontSizeAdjust>::operator()(StringBuilder &builder,
+                                                       const computed::FontSizeAdjust &value,
+                                                       const RenderStyle &style) noexcept
   {
     if (value.IsNone())
     {
@@ -143,16 +146,16 @@ namespace krys::web::css
                    style);
   }
 
-  bool traits::Blend<computed::FontSizeAdjust>::CanBlend(const computed::FontSizeAdjust &a,
-                                                         const computed::FontSizeAdjust &b) noexcept
+  bool Blend<computed::FontSizeAdjust>::CanBlend(const computed::FontSizeAdjust &a,
+                                                 const computed::FontSizeAdjust &b) noexcept
   {
     return a.GetMetric() == b.GetMetric() && a.MetricValue() && b.MetricValue();
   }
 
   computed::FontSizeAdjust
-    traits::Blend<computed::FontSizeAdjust>::operator()(const computed::FontSizeAdjust &a,
-                                                        const computed::FontSizeAdjust &b,
-                                                        const BlendingContext &context) noexcept
+    Blend<computed::FontSizeAdjust>::operator()(const computed::FontSizeAdjust &a,
+                                                const computed::FontSizeAdjust &b,
+                                                const BlendingContext &context) noexcept
   {
     krys_debug_assert(CanBlend(a, b));
     return {a.GetMetric(), css::Blend(computed::FontSizeAdjust::Number {*a.MetricValue()},

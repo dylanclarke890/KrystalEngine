@@ -36,13 +36,6 @@
 
 namespace krys::web::css
 {
-  void traits::Serialise<computed::ImageWrapper>::operator()(StringBuilder &builder,
-                                                             const computed::ImageWrapper &value,
-                                                             const RenderStyle &style) noexcept
-  {
-    css::Serialise(builder, value.Value->ToSpecified(style));
-  }
-
   namespace
   {
     KRYS_NODISCARD computed::ImageWrapper CrossfadeBlend(Ref<StyleCachedImage> &&fromStyleImage,
@@ -76,11 +69,20 @@ namespace krys::web::css
         StyleFilterImage::Create(krys::move(inputImage), css::Blend(from, to, context))};
     }
   }
+}
 
-  computed::ImageWrapper
-    traits::Blend<computed::ImageWrapper>::operator()(const computed::ImageWrapper &a,
-                                                      const computed::ImageWrapper &b,
-                                                      const css::lerp::Context &context) noexcept
+namespace krys::web::css::traits
+{
+  void Serialise<computed::ImageWrapper>::operator()(StringBuilder &builder,
+                                                     const computed::ImageWrapper &value,
+                                                     const RenderStyle &style) noexcept
+  {
+    css::Serialise(builder, value.Value->ToSpecified(style));
+  }
+
+  computed::ImageWrapper Blend<computed::ImageWrapper>::operator()(const computed::ImageWrapper &a,
+                                                                   const computed::ImageWrapper &b,
+                                                                   const css::lerp::Context &context) noexcept
   {
     if (!context.Progress)
     {

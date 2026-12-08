@@ -35,23 +35,23 @@
 /// @brief Strings as `<string>` values.
 /// @see https://drafts.csswg.org/css-values/#strings
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Parse<CSSOMString>
+  struct Parse<CSSOMString>
   {
     KRYS_NODISCARD Maybe<CSSOMString> operator()(TokenRange &, PropertyParserState &,
                                                  const NumberParsingOptions &) noexcept;
   };
 
   template <>
-  struct traits::Serialise<CSSOMString>
+  struct Serialise<CSSOMString>
   {
     void operator()(StringBuilder &builder, const CSSOMString &value) noexcept;
   };
 
   template <>
-  struct traits::CollectDependencies<CSSOMString>
+  struct CollectDependencies<CSSOMString>
   {
     constexpr void operator()(ComputedStyleDependencies &, const CSSOMString &) noexcept
     {
@@ -59,20 +59,20 @@ namespace krys::web::css
   };
 
   template <>
-  struct traits::Parse<CSSOMStringAtom>
+  struct Parse<CSSOMStringAtom>
   {
     KRYS_NODISCARD Maybe<CSSOMStringAtom> operator()(TokenRange &, PropertyParserState &,
                                                      const NumberParsingOptions &) noexcept;
   };
 
   template <>
-  struct traits::Serialise<CSSOMStringAtom>
+  struct Serialise<CSSOMStringAtom>
   {
     void operator()(StringBuilder &builder, const CSSOMStringAtom &value) noexcept;
   };
 
   template <>
-  struct traits::CollectDependencies<CSSOMStringAtom>
+  struct CollectDependencies<CSSOMStringAtom>
   {
     constexpr void operator()(ComputedStyleDependencies &, const CSSOMStringAtom &) noexcept
     {

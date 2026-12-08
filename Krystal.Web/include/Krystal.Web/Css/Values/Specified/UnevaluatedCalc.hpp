@@ -250,12 +250,12 @@ namespace krys::web::css
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   // MARK: - Serialisation
 
   template <css::specified::Calc T>
-  struct traits::Serialise<T>
+  struct Serialise<T>
   {
     void operator()(StringBuilder &builder, const T &value) noexcept
     {
@@ -264,12 +264,12 @@ namespace krys::web::css
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   // MARK: - Computed Style Dependencies
 
   template <css::specified::Calc T>
-  struct traits::CollectDependencies<T>
+  struct CollectDependencies<T>
   {
     void operator()(ComputedStyleDependencies &dependencies, const T &value) noexcept
     {

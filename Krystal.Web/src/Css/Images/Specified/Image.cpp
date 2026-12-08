@@ -13,10 +13,10 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  void traits::Serialise<specified::ImageUrl>::operator()(StringBuilder &builder,
-                                                          const specified::ImageUrl &value) noexcept
+  void Serialise<specified::ImageUrl>::operator()(StringBuilder &builder,
+                                                  const specified::ImageUrl &value) noexcept
   {
     if (!value.IsInvalid())
     {

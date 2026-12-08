@@ -109,10 +109,10 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<css::computed::NameScope>
+  struct ToComputed<css::computed::NameScope>
   {
     KRYS_NODISCARD css::computed::NameScope operator()(const specified::NameScope &,
                                                        const style::BuilderState &) noexcept;

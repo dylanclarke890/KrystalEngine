@@ -54,9 +54,12 @@ namespace krys::web::css
   };
 
   constexpr TraverseSubresourcesInInvoker TraverseSubresourcesIn {};
+}
 
+namespace krys::web::css::traits
+{
   template <typename CSSType>
-  struct traits::TraverseSubresourcesIn
+  struct TraverseSubresourcesIn
   {
     KRYS_NODISCARD bool operator()(const Func<bool(const CachedResource &)> &, const CSSType &) const noexcept
     {

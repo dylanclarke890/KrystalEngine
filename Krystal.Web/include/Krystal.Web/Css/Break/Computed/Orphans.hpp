@@ -57,10 +57,10 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Blend<computed::Orphans>
+  struct Blend<computed::Orphans>
   {
     KRYS_NODISCARD computed::Orphans operator()(const computed::Orphans &, const computed::Orphans &,
                                                 const BlendingContext &) noexcept;

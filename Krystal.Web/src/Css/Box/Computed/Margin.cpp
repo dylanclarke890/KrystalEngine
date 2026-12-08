@@ -57,10 +57,12 @@ namespace krys::web::css
     return state.CssToLengthConversionData().CopyWithAdjustedZoom(
       usedZoom, computed::MarginEdge::Fixed::Range.ZoomOptions);
   }
+}
 
-  computed::MarginEdge
-    traits::ToComputed<computed::MarginEdge>::operator()(const specified::MarginEdge &value,
-                                                         const style::BuilderState &state) noexcept
+namespace krys::web::css::traits
+{
+  computed::MarginEdge ToComputed<computed::MarginEdge>::operator()(const specified::MarginEdge &value,
+                                                                    const style::BuilderState &state) noexcept
   {
     using computed::MarginEdge;
     using SpecifiedNumeric = MarginEdge::LengthPercentage::CSS;

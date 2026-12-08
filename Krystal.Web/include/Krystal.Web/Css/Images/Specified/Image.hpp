@@ -175,32 +175,32 @@ namespace krys::web::css::specified
   KRYS_NODISCARD Image ImageAtUrl(net::Url url, CSSOMStringAtom initiatorType = null) noexcept;
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::ImageSetOption> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::ImageSetOption> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 
   template <>
-  struct traits::Serialise<specified::CrossFadeImage> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::CrossFadeImage> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 
   template <>
-  struct traits::Serialise<specified::FilterImage> : SerialiseSeparated<ValueSeparator::Comma>
+  struct Serialise<specified::FilterImage> : SerialiseSeparated<ValueSeparator::Comma>
   {
   };
 
   template <>
-  struct traits::Serialise<specified::ImageUrl>
+  struct Serialise<specified::ImageUrl>
   {
     void operator()(StringBuilder &builder, const specified::ImageUrl &value) noexcept;
   };
 
   /// @brief Depends on no computed style.
   template <>
-  struct traits::CollectDependencies<specified::ImageUrl>
+  struct CollectDependencies<specified::ImageUrl>
   {
     void operator()(ComputedStyleDependencies &, const specified::ImageUrl &) noexcept
     {
@@ -208,7 +208,7 @@ namespace krys::web::css
   };
 
   template <>
-  struct traits::MayDependOnBaseUrlIn<specified::ImageUrl>
+  struct MayDependOnBaseUrlIn<specified::ImageUrl>
   {
     KRYS_NODISCARD bool operator()(const specified::ImageUrl &value) const noexcept
     {

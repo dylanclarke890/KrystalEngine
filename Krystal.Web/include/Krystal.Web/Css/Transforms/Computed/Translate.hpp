@@ -146,17 +146,17 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::Translate>
+  struct ToComputed<computed::Translate>
   {
     KRYS_NODISCARD computed::Translate operator()(const specified::Translate &,
                                                   const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::Blend<computed::Translate>
+  struct Blend<computed::Translate>
   {
     KRYS_NODISCARD computed::Translate operator()(const computed::Translate &, const computed::Translate &,
                                                   const BlendingContext &) noexcept;

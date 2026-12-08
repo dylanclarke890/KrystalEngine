@@ -44,13 +44,16 @@ namespace krys::web::css::specified
   KRYS_DEFINE_TYPE_WRAPPER_GET(ScrollSnapType, Value);
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::ScrollSnapTypeAxis> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::ScrollSnapTypeAxis> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
+}
 
+namespace krys::web::css
+{
   // Instantiated in ScrollSnapType.cpp.
   extern template struct SpecifiedType<specified::ScrollSnapType>;
 }

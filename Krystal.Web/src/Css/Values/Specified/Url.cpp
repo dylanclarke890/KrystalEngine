@@ -28,12 +28,12 @@
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   // MARK: - Serialisation
 
-  void traits::Serialise<css::specified::Url>::operator()(StringBuilder &builder,
-                                                          const css::specified::Url &value) noexcept
+  void Serialise<css::specified::Url>::operator()(StringBuilder &builder,
+                                                  const css::specified::Url &value) noexcept
   {
     // https://drafts.csswg.org/cssom/#serialize-a-url
 
@@ -60,7 +60,10 @@ namespace krys::web::css
 
     builder.Append(u8')');
   }
+}
 
+namespace krys::web::css
+{
   // MARK: Operations
 
   namespace

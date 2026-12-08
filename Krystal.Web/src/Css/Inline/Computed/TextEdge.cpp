@@ -54,15 +54,18 @@ namespace krys::web::css
         });
     }
   }
+}
 
+namespace krys::web::css::traits
+{
   computed::TextBoxEdge
-    traits::ToComputed<computed::TextBoxEdge>::operator()(const specified::TextBoxEdge &value) noexcept
+    ToComputed<computed::TextBoxEdge>::operator()(const specified::TextBoxEdge &value) noexcept
   {
     return ConvertTextEdge<computed::TextBoxEdge>(value);
   }
 
   computed::LineFitEdge
-    traits::ToComputed<computed::LineFitEdge>::operator()(const specified::LineFitEdge &value) noexcept
+    ToComputed<computed::LineFitEdge>::operator()(const specified::LineFitEdge &value) noexcept
   {
     return ConvertTextEdge<computed::LineFitEdge>(value);
   }

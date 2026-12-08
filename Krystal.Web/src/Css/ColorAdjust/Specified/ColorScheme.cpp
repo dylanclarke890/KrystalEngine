@@ -27,10 +27,10 @@
 #include "Krystal.Web/Css/ColorAdjust/Specified/ColorScheme.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  void traits::Serialise<specified::ColorScheme>::operator()(StringBuilder &builder,
-                                                             const specified::ColorScheme &value) noexcept
+  void Serialise<specified::ColorScheme>::operator()(StringBuilder &builder,
+                                                     const specified::ColorScheme &value) noexcept
   {
     if (value.IsNormal())
     {
@@ -45,6 +45,9 @@ namespace krys::web::css
       css::Serialise(builder, *value.Only);
     }
   }
+}
 
+namespace krys::web::css
+{
   template struct SpecifiedType<specified::ColorScheme>;
 }

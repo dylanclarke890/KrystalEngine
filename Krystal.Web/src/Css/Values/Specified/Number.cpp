@@ -39,11 +39,14 @@ namespace krys::web::css
       }
     }
   }
+}
 
+namespace krys::web::css::traits
+{
   // MARK: - Computed Style Dependencies
 
-  void traits::CollectDependencies<LengthUnit>::operator()(ComputedStyleDependencies &dependencies,
-                                                           LengthUnit lengthUnit) noexcept
+  void CollectDependencies<LengthUnit>::operator()(ComputedStyleDependencies &dependencies,
+                                                   LengthUnit lengthUnit) noexcept
   {
     using enum LengthUnit;
 

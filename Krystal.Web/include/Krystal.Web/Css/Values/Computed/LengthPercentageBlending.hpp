@@ -57,9 +57,12 @@ namespace krys::web::css
 
     return T {css::Blend(*a.TryLengthPercentage(), *b.TryLengthPercentage(), context)};
   }
+}
 
+namespace krys::web::css::traits
+{
   template <computed::LengthPercentageOrKeywordDerived T>
-  struct traits::Blend<T>
+  struct Blend<T>
   {
     KRYS_NODISCARD bool CanBlend(const T &a, const T &b) noexcept
     {

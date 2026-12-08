@@ -43,13 +43,16 @@ namespace krys::web::css::specified
   KRYS_DEFINE_TYPE_WRAPPER_GET(ScrollbarColor, Value);
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::ScrollbarColorParts> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::ScrollbarColorParts> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
+}
 
+namespace krys::web::css
+{
   // Instantiated in ScrollbarColor.cpp, with the serialisation and visitation of the types it holds.
   extern template struct SpecifiedType<specified::ScrollbarColor>;
 }

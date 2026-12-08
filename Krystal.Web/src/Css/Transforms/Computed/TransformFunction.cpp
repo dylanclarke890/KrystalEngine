@@ -93,9 +93,26 @@ namespace krys::web::css
     }
   }
 
+  namespace
+  {
+    /// @brief Appends `name(arguments)`.
+    template <typename... Ts>
+    void SerialiseTransformFunction(StringBuilder &builder, const RenderStyle &style, ValueId name,
+                                    const Ts &...arguments) noexcept
+    {
+      builder.Append(ToString(name));
+      builder.Append(u8'(');
+      SerialiseOnTupleLike(builder, std::tie(arguments...), u8", ", style);
+      builder.Append(u8')');
+    }
+  }
+}
+
+namespace krys::web::css::traits
+{
   computed::TransformFunction
-    traits::ToComputed<computed::TransformFunction>::operator()(const specified::TransformFunction &value,
-                                                                const style::BuilderState &state) noexcept
+    ToComputed<computed::TransformFunction>::operator()(const specified::TransformFunction &value,
+                                                        const style::BuilderState &state) noexcept
   {
     using Type = computed::TransformFunctionType;
     using Function = computed::TransformFunction;
@@ -224,23 +241,9 @@ namespace krys::web::css
       });
   }
 
-  namespace
-  {
-    /// @brief Appends `name(arguments)`.
-    template <typename... Ts>
-    void SerialiseTransformFunction(StringBuilder &builder, const RenderStyle &style, ValueId name,
-                                    const Ts &...arguments) noexcept
-    {
-      builder.Append(ToString(name));
-      builder.Append(u8'(');
-      SerialiseOnTupleLike(builder, std::tie(arguments...), u8", ", style);
-      builder.Append(u8')');
-    }
-  }
-
-  void traits::Serialise<computed::TransformFunction>::operator()(StringBuilder &builder,
-                                                                  const computed::TransformFunction &value,
-                                                                  const RenderStyle &style) noexcept
+  void Serialise<computed::TransformFunction>::operator()(StringBuilder &builder,
+                                                          const computed::TransformFunction &value,
+                                                          const RenderStyle &style) noexcept
   {
     using Type = computed::TransformFunctionType;
 
@@ -343,9 +346,9 @@ namespace krys::web::css
     krys_unreachable();
   }
 
-  void traits::Serialise<TransformationMatrix>::operator()(StringBuilder &builder,
-                                                           const TransformationMatrix &transform,
-                                                           const RenderStyle &style) noexcept
+  void Serialise<TransformationMatrix>::operator()(StringBuilder &builder,
+                                                   const TransformationMatrix &transform,
+                                                   const RenderStyle &style) noexcept
   {
     auto append = [&](ValueId name, auto... numbers)
     {
@@ -365,9 +368,9 @@ namespace krys::web::css
   }
 
   computed::TransformFunction
-    traits::Blend<computed::TransformFunction>::operator()(const computed::TransformFunction &from,
-                                                           const computed::TransformFunction &to,
-                                                           const BlendingContext &context) noexcept
+    Blend<computed::TransformFunction>::operator()(const computed::TransformFunction &from,
+                                                   const computed::TransformFunction &to,
+                                                   const BlendingContext &context) noexcept
   {
     return style::BlendTransformFunctions(&from, to, context);
   }

@@ -5,11 +5,11 @@
 #include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 #include <ranges>
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::ContainerNames
-    traits::ToComputed<computed::ContainerNames>::operator()(const specified::ContainerNames &value,
-                                                             const style::BuilderState &state) noexcept
+    ToComputed<computed::ContainerNames>::operator()(const specified::ContainerNames &value,
+                                                     const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value.Value, [](keywords::None) -> computed::ContainerNames { return keywords::None {}; },

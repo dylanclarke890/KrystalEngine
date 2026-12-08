@@ -92,10 +92,10 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::BlockEllipsis>
+  struct ToComputed<computed::BlockEllipsis>
   {
     KRYS_NODISCARD computed::BlockEllipsis operator()(const specified::BlockEllipsis &) noexcept;
   };

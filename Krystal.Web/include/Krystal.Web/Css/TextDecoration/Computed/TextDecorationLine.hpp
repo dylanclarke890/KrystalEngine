@@ -350,16 +350,16 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::TextDecorationLine>
+  struct ToComputed<computed::TextDecorationLine>
   {
     KRYS_NODISCARD computed::TextDecorationLine operator()(const specified::TextDecorationLine &) noexcept;
   };
 
   template <>
-  struct traits::Serialise<EnumSet<computed::TextDecorationLine::Flag>>
+  struct Serialise<EnumSet<computed::TextDecorationLine::Flag>>
   {
     void operator()(StringBuilder &, const EnumSet<computed::TextDecorationLine::Flag> &) noexcept;
   };

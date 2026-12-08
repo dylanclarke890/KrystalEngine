@@ -170,43 +170,43 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToSpecified<specified::FilterData>
+  struct ToSpecified<specified::FilterData>
   {
     KRYS_NODISCARD specified::FilterData operator()(const computed::FilterValue &,
                                                     const RenderStyle &) noexcept;
   };
 
   template <>
-  struct traits::ToComputed<computed::FilterValue>
+  struct ToComputed<computed::FilterValue>
   {
     KRYS_NODISCARD computed::FilterValue operator()(const specified::FilterData &,
                                                     const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::ToSpecified<specified::Filter>
+  struct ToSpecified<specified::Filter>
   {
     KRYS_NODISCARD specified::Filter operator()(const computed::Filter &, const RenderStyle &) noexcept;
   };
 
   template <>
-  struct traits::ToComputed<computed::Filter>
+  struct ToComputed<computed::Filter>
   {
     KRYS_NODISCARD computed::Filter operator()(const specified::Filter &,
                                                const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::Serialise<computed::Filter>
+  struct Serialise<computed::Filter>
   {
     void operator()(StringBuilder &, const computed::Filter &, const RenderStyle &) noexcept;
   };
 
   template <>
-  struct traits::Blend<computed::Filter>
+  struct Blend<computed::Filter>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::Filter &, const computed::Filter &,
                                         const BlendingContext &) noexcept;

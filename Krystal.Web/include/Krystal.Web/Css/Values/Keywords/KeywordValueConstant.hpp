@@ -62,9 +62,12 @@ namespace krys::web::css
 
     void SerialiseKeyword(StringBuilder &builder, ValueId keyword) noexcept;
   }
+}
 
+namespace krys::web::css::traits
+{
   template <ValueId C>
-  struct traits::Parse<KeywordValueConstant<C>>
+  struct Parse<KeywordValueConstant<C>>
   {
     KRYS_NODISCARD Maybe<KeywordValueConstant<C>> operator()(TokenRange &tokens, PropertyParserState &,
                                                              const NumberParsingOptions &) noexcept
@@ -75,7 +78,7 @@ namespace krys::web::css
   };
 
   template <ValueId C>
-  struct traits::Serialise<KeywordValueConstant<C>>
+  struct Serialise<KeywordValueConstant<C>>
   {
     void operator()(StringBuilder &builder, const KeywordValueConstant<C> &) noexcept
     {
@@ -84,7 +87,7 @@ namespace krys::web::css
   };
 
   template <ValueId C>
-  struct traits::CollectDependencies<KeywordValueConstant<C>>
+  struct CollectDependencies<KeywordValueConstant<C>>
   {
     constexpr void operator()(ComputedStyleDependencies &, const KeywordValueConstant<C> &) noexcept
     {
@@ -92,7 +95,7 @@ namespace krys::web::css
   };
 
   template <ValueId C>
-  struct traits::Blend<KeywordValueConstant<C>>
+  struct Blend<KeywordValueConstant<C>>
   {
     KRYS_NODISCARD KeywordValueConstant<C> operator()(KeywordValueConstant<C>, KeywordValueConstant<C>,
                                                       const BlendingContext &) noexcept

@@ -74,10 +74,10 @@ namespace krys::web::css::computed
   KRYS_DEFINE_TYPE_WRAPPER_GET(Opacity, Value);
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::Opacity>
+  struct ToComputed<computed::Opacity>
   {
     KRYS_NODISCARD computed::Opacity operator()(const specified::OpacityValue &,
                                                 const style::BuilderState &) noexcept;

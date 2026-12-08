@@ -45,10 +45,10 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Blend<computed::ColumnCount>
+  struct Blend<computed::ColumnCount>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::ColumnCount &,
                                         const computed::ColumnCount &) noexcept;

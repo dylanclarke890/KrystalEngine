@@ -75,17 +75,17 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::FontVariantAlternates>
+  struct ToComputed<computed::FontVariantAlternates>
   {
     KRYS_NODISCARD computed::FontVariantAlternates
       operator()(const specified::FontVariantAlternates &) noexcept;
   };
 
   template <>
-  struct traits::Serialise<computed::FontVariantAlternates>
+  struct Serialise<computed::FontVariantAlternates>
   {
     void operator()(StringBuilder &, const computed::FontVariantAlternates &) noexcept;
   };

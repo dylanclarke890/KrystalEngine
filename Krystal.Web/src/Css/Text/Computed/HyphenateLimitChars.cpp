@@ -5,11 +5,11 @@
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::HyphenateLimitChars
-    traits::ToComputed<computed::HyphenateLimitChars>::operator()(const specified::HyphenateLimitChars &value,
-                                                                  const style::BuilderState &state) noexcept
+    ToComputed<computed::HyphenateLimitChars>::operator()(const specified::HyphenateLimitChars &value,
+                                                          const style::BuilderState &state) noexcept
   {
     using Edge = computed::HyphenateLimitEdge;
     auto convert = [&](const specified::HyphenateLimitEdge &edge)

@@ -57,50 +57,53 @@ namespace krys::web::css
   template <typename T, typename TTraits>
   constexpr inline bool TreatAsOptionalLike<Markable<T, TTraits>> = true;
 
-  /// @brief Nothing, if it's missing.
-  template <OptionalLike T>
-  struct traits::Serialise<T>
+  namespace traits
   {
-    template <typename... TContext>
-    void operator()(StringBuilder &builder, const T &value, TContext &&...context) noexcept
+    /// @brief Nothing, if it's missing.
+    template <OptionalLike T>
+    struct Serialise<T>
     {
-      if (value)
+      template <typename... TContext>
+      void operator()(StringBuilder &builder, const T &value, TContext &&...context) noexcept
       {
-        css::Serialise(builder, *value, std::forward<TContext>(context)...);
+        if (value)
+        {
+          css::Serialise(builder, *value, std::forward<TContext>(context)...);
+        }
       }
-    }
-  };
+    };
 
-  template <OptionalLike T>
-  struct traits::CollectDependencies<T>
-  {
-    void operator()(ComputedStyleDependencies &dependencies, const T &value) noexcept
+    template <OptionalLike T>
+    struct CollectDependencies<T>
     {
-      if (value)
+      void operator()(ComputedStyleDependencies &dependencies, const T &value) noexcept
       {
-        css::CollectDependencies(dependencies, *value);
+        if (value)
+        {
+          css::CollectDependencies(dependencies, *value);
+        }
       }
-    }
-  };
+    };
 
-  template <OptionalLike T>
-  struct traits::MayDependOnBaseUrlIn<T>
-  {
-    KRYS_NODISCARD bool operator()(const T &value) const noexcept
+    template <OptionalLike T>
+    struct MayDependOnBaseUrlIn<T>
     {
-      return value && css::MayDependOnBaseUrlIn(*value);
-    }
-  };
+      KRYS_NODISCARD bool operator()(const T &value) const noexcept
+      {
+        return value && css::MayDependOnBaseUrlIn(*value);
+      }
+    };
 
-  template <OptionalLike T>
-  struct traits::TraverseSubresourcesIn<T>
-  {
-    KRYS_NODISCARD bool operator()(const Func<bool(const CachedResource &)> &handler,
-                                   const T &value) const noexcept
+    template <OptionalLike T>
+    struct TraverseSubresourcesIn<T>
     {
-      return value && css::TraverseSubresourcesIn(handler, *value);
-    }
-  };
+      KRYS_NODISCARD bool operator()(const Func<bool(const CachedResource &)> &handler,
+                                     const T &value) const noexcept
+      {
+        return value && css::TraverseSubresourcesIn(handler, *value);
+      }
+    };
+  }
 
   namespace detail
   {
@@ -121,48 +124,51 @@ namespace krys::web::css
     };
   }
 
-  template <OptionalLike T>
-  struct traits::ToComputed<T> : detail::OptionalConversion<traits::ToComputed, T>
+  namespace traits
   {
-  };
-
-  template <OptionalLike T>
-  struct traits::ToSpecified<T> : detail::OptionalConversion<traits::ToSpecified, T>
-  {
-  };
-
-  /// @brief A value only blends with another if they're both there, or both missing.
-  template <OptionalLike T>
-  struct traits::Blend<T>
-  {
-    template <typename... TContext>
-    KRYS_NODISCARD static bool Equals(const T &from, const T &to, const TContext &...context) noexcept
+    template <OptionalLike T>
+    struct ToComputed<T> : detail::OptionalConversion<ToComputed, T>
     {
-      return from && to ? EqualsForBlending(*from, *to, context...) : !from && !to;
-    }
+    };
 
-    template <typename... TContext>
-    KRYS_NODISCARD static bool CanBlend(const T &from, const T &to, const TContext &...context) noexcept
+    template <OptionalLike T>
+    struct ToSpecified<T> : detail::OptionalConversion<ToSpecified, T>
     {
-      return from && to ? css::CanBlend(*from, *to, context...) : !from && !to;
-    }
+    };
 
-    template <typename... TContext>
-    KRYS_NODISCARD static bool
-      RequiresInterpolationForAccumulativeIteration(const T &from, const T &to,
-                                                    const TContext &...context) noexcept
+    /// @brief A value only blends with another if they're both there, or both missing.
+    template <OptionalLike T>
+    struct Blend<T>
     {
-      return from && to && css::RequiresInterpolationForAccumulativeIteration(*from, *to, context...);
-    }
-
-    template <typename TContext>
-    KRYS_NODISCARD T operator()(const T &from, const T &to, const TContext &context) noexcept
-    {
-      if (from && to)
+      template <typename... TContext>
+      KRYS_NODISCARD static bool Equals(const T &from, const T &to, const TContext &...context) noexcept
       {
-        return css::Blend(*from, *to, context);
+        return from && to ? EqualsForBlending(*from, *to, context...) : !from && !to;
       }
-      return null;
-    }
-  };
+
+      template <typename... TContext>
+      KRYS_NODISCARD static bool CanBlend(const T &from, const T &to, const TContext &...context) noexcept
+      {
+        return from && to ? css::CanBlend(*from, *to, context...) : !from && !to;
+      }
+
+      template <typename... TContext>
+      KRYS_NODISCARD static bool
+        RequiresInterpolationForAccumulativeIteration(const T &from, const T &to,
+                                                      const TContext &...context) noexcept
+      {
+        return from && to && css::RequiresInterpolationForAccumulativeIteration(*from, *to, context...);
+      }
+
+      template <typename TContext>
+      KRYS_NODISCARD T operator()(const T &from, const T &to, const TContext &context) noexcept
+      {
+        if (from && to)
+        {
+          return css::Blend(*from, *to, context);
+        }
+        return null;
+      }
+    };
+  }
 }

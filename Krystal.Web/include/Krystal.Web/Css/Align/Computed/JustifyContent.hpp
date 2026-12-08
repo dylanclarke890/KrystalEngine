@@ -303,10 +303,10 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::JustifyContent>
+  struct ToComputed<computed::JustifyContent>
   {
     KRYS_NODISCARD computed::JustifyContent operator()(const specified::JustifyContent &) noexcept;
   };

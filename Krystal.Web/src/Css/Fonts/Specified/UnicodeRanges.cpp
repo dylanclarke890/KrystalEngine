@@ -28,10 +28,10 @@
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  void traits::Serialise<specified::UnicodeRange>::operator()(StringBuilder &builder,
-                                                              const specified::UnicodeRange &value) noexcept
+  void Serialise<specified::UnicodeRange>::operator()(StringBuilder &builder,
+                                                      const specified::UnicodeRange &value) noexcept
   {
     builder.Append(u8"U+", Hex(value.From, HexConversionMode::Lowercase));
     if (value.From != value.To)

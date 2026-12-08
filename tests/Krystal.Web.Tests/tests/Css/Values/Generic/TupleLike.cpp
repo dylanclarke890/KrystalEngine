@@ -46,15 +46,15 @@ namespace krys::web::css::tests
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<tests::ConformingPair> : SerialiseCoalescing<ValueSeparator::Space>
+  struct Serialise<tests::ConformingPair> : SerialiseCoalescing<ValueSeparator::Space>
   {
   };
 
   template <>
-  struct traits::Serialise<tests::ConformingRange> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<tests::ConformingRange> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 }

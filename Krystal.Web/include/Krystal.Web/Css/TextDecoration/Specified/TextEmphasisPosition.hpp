@@ -34,13 +34,16 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::TextEmphasisPosition> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::TextEmphasisPosition> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
+}
 
+namespace krys::web::css
+{
   // Instantiated in TextEmphasisPosition.cpp.
   extern template struct SpecifiedType<specified::TextEmphasisPosition>;
 }

@@ -26,16 +26,17 @@
 
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  bool traits::Blend<computed::ColumnWidth>::CanBlend(const computed::ColumnWidth &a,
-                                                      const computed::ColumnWidth &b) noexcept
+  bool Blend<computed::ColumnWidth>::CanBlend(const computed::ColumnWidth &a,
+                                              const computed::ColumnWidth &b) noexcept
   {
     return !a.IsAuto() && !b.IsAuto();
   }
 
-  computed::ColumnWidth traits::Blend<computed::ColumnWidth>::operator()(
-    const computed::ColumnWidth &a, const computed::ColumnWidth &b, const BlendingContext &context) noexcept
+  computed::ColumnWidth Blend<computed::ColumnWidth>::operator()(const computed::ColumnWidth &a,
+                                                                 const computed::ColumnWidth &b,
+                                                                 const BlendingContext &context) noexcept
   {
     krys_debug_assert(!a.IsAuto());
     krys_debug_assert(!b.IsAuto());

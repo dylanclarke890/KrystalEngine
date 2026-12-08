@@ -53,17 +53,17 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::LineHeight>
+  struct ToComputed<computed::LineHeight>
   {
     KRYS_NODISCARD computed::LineHeight operator()(const specified::LineHeight &,
                                                    const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::Blend<computed::LineHeight>
+  struct Blend<computed::LineHeight>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::LineHeight &, const computed::LineHeight &) noexcept;
 

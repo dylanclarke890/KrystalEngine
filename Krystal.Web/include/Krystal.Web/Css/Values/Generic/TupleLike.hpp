@@ -136,49 +136,53 @@ namespace krys::web::css
     }
   }
 
-  /// @brief A value with one part is serialised as that part. The others' traits derive from
-  /// `SerialiseSeparated`, or are their own.
-  template <TupleLike T>
-  struct traits::Serialise<T>
+  namespace traits
   {
-    template <typename... TContext>
-    void operator()(StringBuilder &builder, const T &value, TContext &&...context) noexcept
+    /// @brief A value with one part is serialised as that part. The others' traits derive from
+    /// `SerialiseSeparated`, or are their own.
+    template <TupleLike T>
+    struct Serialise<T>
     {
-      static_assert(std::tuple_size_v<T> == 1uz,
-                    "A value with several parts needs a trait that says what's between them");
-      using std::get;
-      css::Serialise(builder, get<0>(value), std::forward<TContext>(context)...);
-    }
-  };
+      template <typename... TContext>
+      void operator()(StringBuilder &builder, const T &value, TContext &&...context) noexcept
+      {
+        static_assert(std::tuple_size_v<T> == 1uz,
+                      "A value with several parts needs a trait that says what's between them");
+        using std::get;
+        css::Serialise(builder, get<0>(value), std::forward<TContext>(context)...);
+      }
+    };
 
-  template <TupleLike T>
-  struct traits::CollectDependencies<T>
-  {
-    void operator()(ComputedStyleDependencies &dependencies, const T &value) noexcept
+    template <TupleLike T>
+    struct CollectDependencies<T>
     {
-      krys::apply([&](const auto &...part) { (..., css::CollectDependencies(dependencies, part)); }, value);
-    }
-  };
+      void operator()(ComputedStyleDependencies &dependencies, const T &value) noexcept
+      {
+        krys::apply([&](const auto &...part) { (..., css::CollectDependencies(dependencies, part)); }, value);
+      }
+    };
 
-  template <TupleLike T>
-  struct traits::MayDependOnBaseUrlIn<T>
-  {
-    KRYS_NODISCARD bool operator()(const T &value) const noexcept
+    template <TupleLike T>
+    struct MayDependOnBaseUrlIn<T>
     {
-      return krys::apply([](const auto &...part) { return (css::MayDependOnBaseUrlIn(part) || ...); }, value);
-    }
-  };
+      KRYS_NODISCARD bool operator()(const T &value) const noexcept
+      {
+        return krys::apply([](const auto &...part) { return (css::MayDependOnBaseUrlIn(part) || ...); },
+                           value);
+      }
+    };
 
-  template <TupleLike T>
-  struct traits::TraverseSubresourcesIn<T>
-  {
-    KRYS_NODISCARD bool operator()(const Func<bool(const CachedResource &)> &handler,
-                                   const T &value) const noexcept
+    template <TupleLike T>
+    struct TraverseSubresourcesIn<T>
     {
-      return krys::apply([&](const auto &...part)
-                         { return (css::TraverseSubresourcesIn(handler, part) || ...); }, value);
-    }
-  };
+      KRYS_NODISCARD bool operator()(const Func<bool(const CachedResource &)> &handler,
+                                     const T &value) const noexcept
+      {
+        return krys::apply([&](const auto &...part)
+                           { return (css::TraverseSubresourcesIn(handler, part) || ...); }, value);
+      }
+    };
+  }
 
   namespace detail
   {
@@ -236,53 +240,56 @@ namespace krys::web::css
     };
   }
 
-  template <TupleLike T>
-  struct traits::ToComputed<T> : detail::TupleConversion<traits::ToComputed, T>
+  namespace traits
   {
-  };
-
-  template <TupleLike T>
-  struct traits::ToSpecified<T> : detail::TupleConversion<traits::ToSpecified, T>
-  {
-  };
-
-  template <TupleLike T>
-  struct traits::Blend<T>
-  {
-    template <typename... TContext>
-    KRYS_NODISCARD static bool Equals(const T &from, const T &to, const TContext &...context) noexcept
+    template <TupleLike T>
+    struct ToComputed<T> : detail::TupleConversion<ToComputed, T>
     {
-      return detail::AllOfTuplePairs(from, to, [&](const auto &a, const auto &b)
-                                     { return EqualsForBlending(a, b, context...); });
-    }
+    };
 
-    template <typename... TContext>
-    KRYS_NODISCARD static bool CanBlend(const T &from, const T &to, const TContext &...context) noexcept
+    template <TupleLike T>
+    struct ToSpecified<T> : detail::TupleConversion<ToSpecified, T>
     {
-      return detail::AllOfTuplePairs(from, to, [&](const auto &a, const auto &b)
-                                     { return css::CanBlend(a, b, context...); });
-    }
+    };
 
-    template <typename... TContext>
-    KRYS_NODISCARD static bool
-      RequiresInterpolationForAccumulativeIteration(const T &from, const T &to,
-                                                    const TContext &...context) noexcept
+    template <TupleLike T>
+    struct Blend<T>
     {
-      return !detail::AllOfTuplePairs(
-        from, to, [&](const auto &a, const auto &b)
-        { return !css::RequiresInterpolationForAccumulativeIteration(a, b, context...); });
-    }
-
-    template <typename TContext>
-    KRYS_NODISCARD T operator()(const T &from, const T &to, const TContext &context) noexcept
-    {
-      return [&]<size_t... I>(std::index_sequence<I...>)
+      template <typename... TContext>
+      KRYS_NODISCARD static bool Equals(const T &from, const T &to, const TContext &...context) noexcept
       {
-        using std::get;
-        return T {css::Blend(get<I>(from), get<I>(to), context)...};
-      }(std::make_index_sequence<std::tuple_size_v<T>> {});
-    }
-  };
+        return detail::AllOfTuplePairs(from, to, [&](const auto &a, const auto &b)
+                                       { return EqualsForBlending(a, b, context...); });
+      }
+
+      template <typename... TContext>
+      KRYS_NODISCARD static bool CanBlend(const T &from, const T &to, const TContext &...context) noexcept
+      {
+        return detail::AllOfTuplePairs(from, to, [&](const auto &a, const auto &b)
+                                       { return css::CanBlend(a, b, context...); });
+      }
+
+      template <typename... TContext>
+      KRYS_NODISCARD static bool
+        RequiresInterpolationForAccumulativeIteration(const T &from, const T &to,
+                                                      const TContext &...context) noexcept
+      {
+        return !detail::AllOfTuplePairs(
+          from, to, [&](const auto &a, const auto &b)
+          { return !css::RequiresInterpolationForAccumulativeIteration(a, b, context...); });
+      }
+
+      template <typename TContext>
+      KRYS_NODISCARD T operator()(const T &from, const T &to, const TContext &context) noexcept
+      {
+        return [&]<size_t... I>(std::index_sequence<I...>)
+        {
+          using std::get;
+          return T {css::Blend(get<I>(from), get<I>(to), context)...};
+        }(std::make_index_sequence<std::tuple_size_v<T>> {});
+      }
+    };
+  }
 }
 
 /// @brief Defines a simple `get()` implementation for a single value `name`.

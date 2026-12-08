@@ -86,16 +86,16 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::GridTemplateAreas>
+  struct ToComputed<computed::GridTemplateAreas>
   {
     KRYS_NODISCARD computed::GridTemplateAreas operator()(const specified::GridTemplateAreas &) noexcept;
   };
 
   template <>
-  struct traits::Serialise<computed::GridTemplateAreas>
+  struct Serialise<computed::GridTemplateAreas>
   {
     void operator()(StringBuilder &, const computed::GridTemplateAreas &) noexcept;
   };

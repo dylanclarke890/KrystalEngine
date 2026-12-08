@@ -113,16 +113,16 @@ namespace krys::web::css::specified
   using FontFaceSources = CommaSeparated<SmallList<Variant<FontFaceSrcLocal, FontFaceSrcUrl>, 0>>;
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::FontFaceSrcUrl>
+  struct Serialise<specified::FontFaceSrcUrl>
   {
     void operator()(StringBuilder &builder, const specified::FontFaceSrcUrl &value) noexcept;
   };
 
   template <>
-  struct traits::CollectDependencies<specified::FontFaceSrcUrl>
+  struct CollectDependencies<specified::FontFaceSrcUrl>
   {
     constexpr void operator()(ComputedStyleDependencies &, const specified::FontFaceSrcUrl &) noexcept
     {
@@ -130,7 +130,7 @@ namespace krys::web::css
   };
 
   template <>
-  struct traits::MayDependOnBaseUrlIn<specified::FontFaceSrcUrl>
+  struct MayDependOnBaseUrlIn<specified::FontFaceSrcUrl>
   {
     KRYS_NODISCARD bool operator()(const specified::FontFaceSrcUrl &value) const noexcept
     {
@@ -139,7 +139,7 @@ namespace krys::web::css
   };
 
   template <>
-  struct traits::TraverseSubresourcesIn<specified::FontFaceSrcUrl>
+  struct TraverseSubresourcesIn<specified::FontFaceSrcUrl>
   {
     KRYS_NODISCARD bool operator()(const Func<bool(const CachedResource &)> &handler,
                                    const specified::FontFaceSrcUrl &value) const noexcept;

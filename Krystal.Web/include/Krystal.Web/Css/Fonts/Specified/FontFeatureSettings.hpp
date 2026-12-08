@@ -42,10 +42,10 @@ namespace krys::web::css::specified
   using FontFeatureSettings = Variant<keywords::Normal, CommaSeparated<SmallList<FontFeatureTagValue, 0>>>;
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::FontFeatureTagValue> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::FontFeatureTagValue> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 }

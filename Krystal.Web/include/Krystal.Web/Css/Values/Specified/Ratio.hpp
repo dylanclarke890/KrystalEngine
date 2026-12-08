@@ -56,10 +56,10 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::Ratio> : SerialiseSeparated<ValueSeparator::Slash>
+  struct Serialise<specified::Ratio> : SerialiseSeparated<ValueSeparator::Slash>
   {
   };
 }

@@ -46,11 +46,11 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::ShapeOutside
-    traits::ToComputed<computed::ShapeOutside>::operator()(const specified::ShapeOutside &shapeOutside,
-                                                           const style::BuilderState &state) noexcept
+    ToComputed<computed::ShapeOutside>::operator()(const specified::ShapeOutside &shapeOutside,
+                                                   const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       shapeOutside.Value, [](keywords::None) -> computed::ShapeOutside { return keywords::None {}; },
@@ -82,8 +82,8 @@ namespace krys::web::css
       });
   }
 
-  bool traits::Blend<computed::ShapeOutside>::CanBlend(const computed::ShapeOutside &a,
-                                                       const computed::ShapeOutside &b) noexcept
+  bool Blend<computed::ShapeOutside>::CanBlend(const computed::ShapeOutside &a,
+                                               const computed::ShapeOutside &b) noexcept
   {
     RefPtr aValue = a._value;
     RefPtr bValue = b._value;
@@ -102,8 +102,9 @@ namespace krys::web::css
       aValue->Contents, bValue->Contents);
   }
 
-  computed::ShapeOutside traits::Blend<computed::ShapeOutside>::operator()(
-    const computed::ShapeOutside &a, const computed::ShapeOutside &b, const BlendingContext &context) noexcept
+  computed::ShapeOutside Blend<computed::ShapeOutside>::operator()(const computed::ShapeOutside &a,
+                                                                   const computed::ShapeOutside &b,
+                                                                   const BlendingContext &context) noexcept
   {
     krys_debug_assert(CanBlend(a, b));
 

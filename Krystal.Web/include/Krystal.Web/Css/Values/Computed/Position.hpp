@@ -126,70 +126,70 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToSpecified<specified::TwoComponentPositionHorizontal>
+  struct ToSpecified<specified::TwoComponentPositionHorizontal>
   {
     KRYS_NODISCARD specified::TwoComponentPositionHorizontal
       operator()(const computed::TwoComponentPositionHorizontal &, const RenderStyle &) noexcept;
   };
 
   template <>
-  struct traits::ToComputed<computed::TwoComponentPositionHorizontal>
+  struct ToComputed<computed::TwoComponentPositionHorizontal>
   {
     KRYS_NODISCARD computed::TwoComponentPositionHorizontal
       operator()(const specified::TwoComponentPositionHorizontal &, const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::ToSpecified<specified::TwoComponentPositionVertical>
+  struct ToSpecified<specified::TwoComponentPositionVertical>
   {
     KRYS_NODISCARD specified::TwoComponentPositionVertical
       operator()(const computed::TwoComponentPositionVertical &, const RenderStyle &) noexcept;
   };
 
   template <>
-  struct traits::ToComputed<computed::TwoComponentPositionVertical>
+  struct ToComputed<computed::TwoComponentPositionVertical>
   {
     KRYS_NODISCARD computed::TwoComponentPositionVertical
       operator()(const specified::TwoComponentPositionVertical &, const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::ToSpecified<specified::Position>
+  struct ToSpecified<specified::Position>
   {
     KRYS_NODISCARD specified::Position operator()(const computed::Position &, const RenderStyle &) noexcept;
   };
 
   template <>
-  struct traits::ToComputed<computed::Position>
+  struct ToComputed<computed::Position>
   {
     KRYS_NODISCARD computed::Position operator()(const specified::Position &,
                                                  const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::ToSpecified<specified::PositionX>
+  struct ToSpecified<specified::PositionX>
   {
     KRYS_NODISCARD specified::PositionX operator()(const computed::PositionX &, const RenderStyle &) noexcept;
   };
 
   template <>
-  struct traits::ToComputed<computed::PositionX>
+  struct ToComputed<computed::PositionX>
   {
     KRYS_NODISCARD computed::PositionX operator()(const specified::PositionX &,
                                                   const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::ToSpecified<specified::PositionY>
+  struct ToSpecified<specified::PositionY>
   {
     KRYS_NODISCARD specified::PositionY operator()(const computed::PositionY &, const RenderStyle &) noexcept;
   };
 
   template <>
-  struct traits::ToComputed<computed::PositionY>
+  struct ToComputed<computed::PositionY>
   {
     KRYS_NODISCARD computed::PositionY operator()(const specified::PositionY &,
                                                   const style::BuilderState &) noexcept;
@@ -205,10 +205,10 @@ namespace krys::web::style
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<computed::Position> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<computed::Position> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 }

@@ -52,10 +52,10 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::SVGPaintOrder
-    traits::ToComputed<computed::SVGPaintOrder>::operator()(const specified::SVGPaintOrder &value) noexcept
+    ToComputed<computed::SVGPaintOrder>::operator()(const specified::SVGPaintOrder &value) noexcept
   {
     using Computed = computed::SVGPaintOrder;
     return krys::SwitchOn(

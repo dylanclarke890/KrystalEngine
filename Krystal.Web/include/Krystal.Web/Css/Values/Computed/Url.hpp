@@ -65,22 +65,22 @@ namespace krys::web::style
   KRYS_NODISCARD css::computed::Url ToComputedUrl(const css::specified::Url &, const Document &) noexcept;
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToSpecified<specified::Url>
+  struct ToSpecified<specified::Url>
   {
     KRYS_NODISCARD specified::Url operator()(const computed::Url &) noexcept;
   };
 
   template <>
-  struct traits::ToComputed<computed::Url>
+  struct ToComputed<computed::Url>
   {
     KRYS_NODISCARD computed::Url operator()(const specified::Url &, const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::Serialise<computed::Url>
+  struct Serialise<computed::Url>
   {
     void operator()(StringBuilder &, const computed::Url &, const RenderStyle &) noexcept;
   };

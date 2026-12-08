@@ -41,10 +41,10 @@ namespace krys::web::css::specified
     Variant<keywords::Normal, CommaSeparated<SmallList<FontVariationTagValue, 0>>>;
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::FontVariationTagValue> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::FontVariationTagValue> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 }

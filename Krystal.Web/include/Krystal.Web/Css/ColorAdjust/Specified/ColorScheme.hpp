@@ -67,14 +67,17 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::ColorScheme>
+  struct Serialise<specified::ColorScheme>
   {
     void operator()(StringBuilder &builder, const specified::ColorScheme &value) noexcept;
   };
+}
 
+namespace krys::web::css
+{
   // Instantiated in ColorScheme.cpp.
   extern template struct SpecifiedType<specified::ColorScheme>;
 }

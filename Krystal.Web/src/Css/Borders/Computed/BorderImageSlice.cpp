@@ -31,11 +31,11 @@
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::BorderImageSlice
-    traits::ToComputed<computed::BorderImageSlice>::operator()(const specified::BorderImageSlice &slice,
-                                                               const style::BuilderState &state) noexcept
+    ToComputed<computed::BorderImageSlice>::operator()(const specified::BorderImageSlice &slice,
+                                                       const style::BuilderState &state) noexcept
   {
     auto convert = [&](const specified::BorderImageSliceValue &edge) -> computed::BorderImageSliceValue
     {
@@ -52,22 +52,23 @@ namespace krys::web::css
                                        slice.Fill};
   }
 
-  inline bool traits::Blend<computed::BorderImageSliceValue>::CanBlend(
-    const computed::BorderImageSliceValue &a, const computed::BorderImageSliceValue &b) noexcept
+  inline bool
+    Blend<computed::BorderImageSliceValue>::CanBlend(const computed::BorderImageSliceValue &a,
+                                                     const computed::BorderImageSliceValue &b) noexcept
   {
     return a.HasSameType(b);
   }
 
-  inline bool traits::Blend<computed::BorderImageSliceValue>::RequiresInterpolationForAccumulativeIteration(
+  inline bool Blend<computed::BorderImageSliceValue>::RequiresInterpolationForAccumulativeIteration(
     const computed::BorderImageSliceValue &a, const computed::BorderImageSliceValue &b) noexcept
   {
     return !a.HasSameType(b);
   }
 
   inline computed::BorderImageSliceValue
-    traits::Blend<computed::BorderImageSliceValue>::operator()(const computed::BorderImageSliceValue &a,
-                                                               const computed::BorderImageSliceValue &b,
-                                                               const BlendingContext &context) noexcept
+    Blend<computed::BorderImageSliceValue>::operator()(const computed::BorderImageSliceValue &a,
+                                                       const computed::BorderImageSliceValue &b,
+                                                       const BlendingContext &context) noexcept
   {
     return std::visit(
       krys::CreateVisitor([&]<typename T>(const T &a, const T &b) -> computed::BorderImageSliceValue
@@ -77,22 +78,22 @@ namespace krys::web::css
       a._value, b._value);
   }
 
-  bool traits::Blend<computed::BorderImageSlice>::CanBlend(const computed::BorderImageSlice &a,
-                                                           const computed::BorderImageSlice &b) noexcept
+  bool Blend<computed::BorderImageSlice>::CanBlend(const computed::BorderImageSlice &a,
+                                                   const computed::BorderImageSlice &b) noexcept
   {
     return a.Fill == b.Fill && css::CanBlend(a.Values, b.Values);
   }
 
-  bool traits::Blend<computed::BorderImageSlice>::RequiresInterpolationForAccumulativeIteration(
+  bool Blend<computed::BorderImageSlice>::RequiresInterpolationForAccumulativeIteration(
     const computed::BorderImageSlice &a, const computed::BorderImageSlice &b) noexcept
   {
     return css::RequiresInterpolationForAccumulativeIteration(a.Values, b.Values);
   }
 
   computed::BorderImageSlice
-    traits::Blend<computed::BorderImageSlice>::operator()(const computed::BorderImageSlice &a,
-                                                          const computed::BorderImageSlice &b,
-                                                          const BlendingContext &context) noexcept
+    Blend<computed::BorderImageSlice>::operator()(const computed::BorderImageSlice &a,
+                                                  const computed::BorderImageSlice &b,
+                                                  const BlendingContext &context) noexcept
   {
     return computed::BorderImageSlice {css::Blend(a.Values, b.Values, context), a.Fill};
   }

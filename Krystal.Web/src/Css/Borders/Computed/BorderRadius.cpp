@@ -56,11 +56,11 @@ namespace krys::web::style
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::BorderRadius
-    traits::ToComputed<computed::BorderRadius>::operator()(const specified::BorderRadius &value,
-                                                           const style::BuilderState &state) noexcept
+    ToComputed<computed::BorderRadius>::operator()(const specified::BorderRadius &value,
+                                                   const style::BuilderState &state) noexcept
   {
     return {
       css::ToComputed<computed::BorderRadiusValue>(value.TopLeft(), state),

@@ -31,13 +31,13 @@
 #include "Krystal.Web/Css/Values/Internals/ValueSeparator.hpp"
 #include <utility>
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   /// @brief Serialises the parts or items of a value with @p TSeparator between them. A type whose grammar
   /// says what's between its members derives its trait from it:
   ///
   /// template <>
-  /// struct traits::Serialise<specified::X> : SerialiseSeparated<ValueSeparator::Space>
+  /// struct Serialise<specified::X> : SerialiseSeparated<ValueSeparator::Space>
   /// {
   /// };
   ///

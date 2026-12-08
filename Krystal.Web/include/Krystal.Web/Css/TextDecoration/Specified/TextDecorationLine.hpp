@@ -55,13 +55,16 @@ namespace krys::web::css::specified
   KRYS_DEFINE_TYPE_WRAPPER_GET(TextDecorationLine, Value);
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::TextDecorationLineKeywords> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::TextDecorationLineKeywords> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
+}
 
+namespace krys::web::css
+{
   // Instantiated in TextDecorationLine.cpp.
   extern template struct SpecifiedType<specified::TextDecorationLine>;
 }

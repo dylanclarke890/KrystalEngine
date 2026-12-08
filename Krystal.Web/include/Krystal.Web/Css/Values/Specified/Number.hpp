@@ -229,11 +229,11 @@ namespace krys::web::css::specified
 }
 
 // What properties does this value rely on (eg, font-size for em units)?
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   // Most unit types have no dependencies.
   template <UnitEnum Unit>
-  struct traits::CollectDependencies<Unit>
+  struct CollectDependencies<Unit>
   {
     constexpr void operator()(ComputedStyleDependencies &, Unit) noexcept
     {
@@ -243,7 +243,7 @@ namespace krys::web::css
 
   // Let composite units dispatch to their component parts.
   template <CompositeUnitEnum Unit>
-  struct traits::CollectDependencies<Unit>
+  struct CollectDependencies<Unit>
   {
     constexpr void operator()(ComputedStyleDependencies &dependencies, Unit unit) noexcept
     {
@@ -253,14 +253,14 @@ namespace krys::web::css
 
   // The one leaf unit type that does need to do work is `LengthUnit`.
   template <>
-  struct traits::CollectDependencies<LengthUnit>
+  struct CollectDependencies<LengthUnit>
   {
     void operator()(ComputedStyleDependencies &, LengthUnit) noexcept;
   };
 
   // Dependencies are based only on the unit; primitives to dispatch to the unit type analysis.
   template <IsNumericLiteral TLiteral>
-  struct traits::CollectDependencies<TLiteral>
+  struct CollectDependencies<TLiteral>
   {
     constexpr void operator()(ComputedStyleDependencies &dependencies, const TLiteral &value) noexcept
     {

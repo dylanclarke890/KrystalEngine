@@ -57,10 +57,10 @@ namespace krys::web::style
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::Scale traits::ToComputed<computed::Scale>::operator()(const specified::Scale &value,
-                                                                  const style::BuilderState &state) noexcept
+  computed::Scale ToComputed<computed::Scale>::operator()(const specified::Scale &value,
+                                                          const style::BuilderState &state) noexcept
   {
     using computed::Scale;
     using specified::ScaleFactor;
@@ -81,9 +81,8 @@ namespace krys::web::css
       { return scaling(get<0>(factors), get<1>(factors), &get<2>(factors)); });
   }
 
-  computed::Scale traits::Blend<computed::Scale>::operator()(const computed::Scale &from,
-                                                             const computed::Scale &to,
-                                                             const BlendingContext &context) noexcept
+  computed::Scale Blend<computed::Scale>::operator()(const computed::Scale &from, const computed::Scale &to,
+                                                     const BlendingContext &context) noexcept
   {
     if (!from._value && !to._value)
     {

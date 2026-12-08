@@ -34,10 +34,11 @@
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::FontVariationSettings traits::ToComputed<computed::FontVariationSettings>::operator()(
-    const specified::FontVariationSettings &value, const style::BuilderState &state) noexcept
+  computed::FontVariationSettings
+    ToComputed<computed::FontVariationSettings>::operator()(const specified::FontVariationSettings &value,
+                                                            const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [](keywords::Normal keyword) -> computed::FontVariationSettings { return keyword; },
@@ -54,7 +55,7 @@ namespace krys::web::css
       });
   }
 
-  void traits::Serialise<computed::FontVariationSettings>::operator()(
+  void Serialise<computed::FontVariationSettings>::operator()(
     StringBuilder &builder, const computed::FontVariationSettings &value) noexcept
   {
     if (value.Platform().empty())
@@ -77,8 +78,8 @@ namespace krys::web::css
     }
   }
 
-  bool traits::Blend<computed::FontVariationSettings>::CanBlend(
-    const computed::FontVariationSettings &a, const computed::FontVariationSettings &b) noexcept
+  bool Blend<computed::FontVariationSettings>::CanBlend(const computed::FontVariationSettings &a,
+                                                        const computed::FontVariationSettings &b) noexcept
   {
     if (a.Platform().size() != b.Platform().size())
     {
@@ -97,9 +98,9 @@ namespace krys::web::css
   }
 
   computed::FontVariationSettings
-    traits::Blend<computed::FontVariationSettings>::operator()(const computed::FontVariationSettings &a,
-                                                               const computed::FontVariationSettings &b,
-                                                               const BlendingContext &context) noexcept
+    Blend<computed::FontVariationSettings>::operator()(const computed::FontVariationSettings &a,
+                                                       const computed::FontVariationSettings &b,
+                                                       const BlendingContext &context) noexcept
   {
     krys_debug_assert(CanBlend(a, b));
 

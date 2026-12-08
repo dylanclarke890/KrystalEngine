@@ -51,9 +51,12 @@ namespace krys::web::css
   void FormatCSSNumberValue(StringBuilder &builder, const SerialisableNumber &number) noexcept;
 
   KRYS_NODISCARD CSSOMString FormatCSSNumberValue(const SerialisableNumber &number) noexcept;
+}
 
+namespace krys::web::css::traits
+{
   template <>
-  struct traits::Serialise<SerialisableNumber>
+  struct Serialise<SerialisableNumber>
   {
     void operator()(StringBuilder &builder, const SerialisableNumber &number) noexcept
     {
@@ -62,7 +65,7 @@ namespace krys::web::css
   };
 
   template <IsNumericLiteral TLiteral>
-  struct traits::Serialise<TLiteral>
+  struct Serialise<TLiteral>
   {
     void operator()(StringBuilder &builder, const TLiteral &value) noexcept
     {

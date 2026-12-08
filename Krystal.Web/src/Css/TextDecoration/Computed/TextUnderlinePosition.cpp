@@ -27,9 +27,9 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/TextDecoration/Specified/TextUnderlinePosition.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::TextUnderlinePosition traits::ToComputed<computed::TextUnderlinePosition>::operator()(
+  computed::TextUnderlinePosition ToComputed<computed::TextUnderlinePosition>::operator()(
     const specified::TextUnderlinePosition &value) noexcept
   {
     using computed::TextUnderlinePositionValue;

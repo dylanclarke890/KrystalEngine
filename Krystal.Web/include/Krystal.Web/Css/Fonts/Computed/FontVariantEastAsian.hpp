@@ -121,10 +121,10 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::FontVariantEastAsian>
+  struct ToComputed<computed::FontVariantEastAsian>
   {
     KRYS_NODISCARD computed::FontVariantEastAsian
       operator()(const specified::FontVariantEastAsian &) noexcept;

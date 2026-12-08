@@ -50,10 +50,10 @@ namespace krys::web::css::computed
   using MarginBox = SpaceSeparated<Coalescing<RectEdges<MarginEdge>>>;
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::MarginEdge>
+  struct ToComputed<computed::MarginEdge>
   {
     KRYS_NODISCARD computed::MarginEdge operator()(const specified::MarginEdge &,
                                                    const style::BuilderState &) noexcept;

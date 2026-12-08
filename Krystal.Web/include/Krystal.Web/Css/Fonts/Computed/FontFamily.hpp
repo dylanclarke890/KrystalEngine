@@ -208,15 +208,15 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<computed::FontFamilies> : SerialiseSeparated<ValueSeparator::Comma>
+  struct Serialise<computed::FontFamilies> : SerialiseSeparated<ValueSeparator::Comma>
   {
   };
 
   template <>
-  struct traits::ToComputed<computed::FontFamilies>
+  struct ToComputed<computed::FontFamilies>
   {
     KRYS_NODISCARD computed::FontFamilies operator()(const specified::FontFamilies &) noexcept;
   };

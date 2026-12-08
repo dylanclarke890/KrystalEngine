@@ -49,10 +49,10 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  void traits::Serialise<computed::ColorScheme>::operator()(StringBuilder &builder,
-                                                            const computed::ColorScheme &value) noexcept
+  void Serialise<computed::ColorScheme>::operator()(StringBuilder &builder,
+                                                    const computed::ColorScheme &value) noexcept
   {
     if (value.IsNormal())
     {

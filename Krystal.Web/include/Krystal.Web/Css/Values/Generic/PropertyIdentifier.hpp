@@ -38,15 +38,18 @@ namespace krys::web::css
 
     KRYS_NODISCARD constexpr bool operator==(const PropertyIdentifier &) const noexcept = default;
   };
+}
 
+namespace krys::web::css::traits
+{
   template <>
-  struct traits::Serialise<PropertyIdentifier>
+  struct Serialise<PropertyIdentifier>
   {
     void operator()(StringBuilder &builder, const PropertyIdentifier &value) noexcept;
   };
 
   template <>
-  struct traits::CollectDependencies<PropertyIdentifier>
+  struct CollectDependencies<PropertyIdentifier>
   {
     constexpr void operator()(ComputedStyleDependencies &, const PropertyIdentifier &) noexcept
     {

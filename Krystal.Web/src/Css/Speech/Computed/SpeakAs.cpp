@@ -27,10 +27,9 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Speech/Specified/SpeakAs.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::SpeakAs
-    traits::ToComputed<computed::SpeakAs>::operator()(const specified::SpeakAs &value) noexcept
+  computed::SpeakAs ToComputed<computed::SpeakAs>::operator()(const specified::SpeakAs &value) noexcept
   {
     using computed::SpeakAsValue;
     return krys::SwitchOn(

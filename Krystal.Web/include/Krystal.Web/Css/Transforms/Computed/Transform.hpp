@@ -110,17 +110,17 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::Transform>
+  struct ToComputed<computed::Transform>
   {
     KRYS_NODISCARD computed::Transform operator()(const specified::Transform &,
                                                   const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::Blend<computed::Transform>
+  struct Blend<computed::Transform>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::Transform &, const computed::Transform &,
                                         const BlendingContext &) noexcept;

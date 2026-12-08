@@ -29,10 +29,11 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::SingleAnimationTimeline traits::ToComputed<computed::SingleAnimationTimeline>::operator()(
-    const specified::SingleAnimationTimeline &value, const style::BuilderState &state) noexcept
+  computed::SingleAnimationTimeline
+    ToComputed<computed::SingleAnimationTimeline>::operator()(const specified::SingleAnimationTimeline &value,
+                                                              const style::BuilderState &state) noexcept
   {
     using Computed = computed::SingleAnimationTimeline;
     return krys::SwitchOn(

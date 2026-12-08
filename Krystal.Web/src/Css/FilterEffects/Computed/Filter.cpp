@@ -176,9 +176,54 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
-  specified::FilterData
-    traits::ToSpecified<specified::FilterData>::operator()(const computed::FilterValue &value,
-                                                           const RenderStyle &style) noexcept
+  namespace
+  {
+    /// @brief @p from blended into @p to, either of which is missing (not both), which is the identity.
+    KRYS_NODISCARD computed::FilterValue BlendFilterValues(const computed::FilterValue *from,
+                                                           const computed::FilterValue *to,
+                                                           const css::lerp::Context &context) noexcept
+    {
+      krys_debug_assert(from || to);
+      if (from && to && !from->IsSameKind(*to))
+      {
+        return *to;
+      }
+
+      const auto &either = to ? *to : *from;
+      if (either.Function())
+      {
+        return computed::FilterValue {
+          web::Blend(from ? from->Function() : nullptr, to ? to->Function() : nullptr, context)};
+      }
+      if (either.DropShadow())
+      {
+        // Shadows blend their colours resolved against each end's current colour.
+        Maybe<krys::FilterFunction> fromShadow;
+        if (from)
+        {
+          fromShadow = from->DropShadow()->Resolved(context.FromStyle.Color());
+        }
+        Maybe<krys::FilterFunction> toShadow;
+        if (to)
+        {
+          toShadow = to->DropShadow()->Resolved(context.ToStyle.Color());
+        }
+        auto blended =
+          web::Blend(fromShadow ? &*fromShadow : nullptr, toShadow ? &*toShadow : nullptr, context);
+        return computed::DropShadowFilter {.Location = blended.Offset,
+                                           .StdDeviation = blended.ShadowStandardDeviation(),
+                                           .Colour = computed::Color {blended.ShadowColour}};
+      }
+      // References don't interpolate (CanBlend), so they're swapped halfway.
+      return context.Progress > 0.5 && to ? *to : (from ? *from : *to);
+    }
+  }
+}
+
+namespace krys::web::css::traits
+{
+  specified::FilterData ToSpecified<specified::FilterData>::operator()(const computed::FilterValue &value,
+                                                                       const RenderStyle &style) noexcept
   {
     using Kind = krys::FilterFunction::Kind;
     return krys::SwitchOn(
@@ -230,15 +275,15 @@ namespace krys::web::css
   }
 
   computed::FilterValue
-    traits::ToComputed<computed::FilterValue>::operator()(const specified::FilterData &value,
-                                                          const style::BuilderState &state) noexcept
+    ToComputed<computed::FilterValue>::operator()(const specified::FilterData &value,
+                                                  const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(value, [&](const auto &function) -> computed::FilterValue
                           { return style::CreateFilterValue(function, state); });
   }
 
-  specified::Filter traits::ToSpecified<specified::Filter>::operator()(const computed::Filter &value,
-                                                                       const RenderStyle &style) noexcept
+  specified::Filter ToSpecified<specified::Filter>::operator()(const computed::Filter &value,
+                                                               const RenderStyle &style) noexcept
   {
     return krys::SwitchOn(
       value, [&](keywords::None keyword) -> specified::Filter { return keyword; },
@@ -252,8 +297,8 @@ namespace krys::web::css
       });
   }
 
-  computed::Filter traits::ToComputed<computed::Filter>::operator()(const specified::Filter &value,
-                                                                    const style::BuilderState &state) noexcept
+  computed::Filter ToComputed<computed::Filter>::operator()(const specified::Filter &value,
+                                                            const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [&](keywords::None keyword) -> computed::Filter { return keyword; },
@@ -267,58 +312,15 @@ namespace krys::web::css
       });
   }
 
-  void traits::Serialise<computed::Filter>::operator()(StringBuilder &builder, const computed::Filter &value,
-                                                       const RenderStyle &style) noexcept
+  void Serialise<computed::Filter>::operator()(StringBuilder &builder, const computed::Filter &value,
+                                               const RenderStyle &style) noexcept
   {
     css::Serialise(builder, css::ToSpecified<specified::Filter>(value, style));
   }
 
-  namespace
-  {
-    /// @brief @p from blended into @p to, either of which is missing (not both), which is the identity.
-    KRYS_NODISCARD computed::FilterValue BlendFilterValues(const computed::FilterValue *from,
-                                                           const computed::FilterValue *to,
-                                                           const css::lerp::Context &context) noexcept
-    {
-      krys_debug_assert(from || to);
-      if (from && to && !from->IsSameKind(*to))
-      {
-        return *to;
-      }
-
-      const auto &either = to ? *to : *from;
-      if (either.Function())
-      {
-        return computed::FilterValue {
-          web::Blend(from ? from->Function() : nullptr, to ? to->Function() : nullptr, context)};
-      }
-      if (either.DropShadow())
-      {
-        // Shadows blend their colours resolved against each end's current colour.
-        Maybe<krys::FilterFunction> fromShadow;
-        if (from)
-        {
-          fromShadow = from->DropShadow()->Resolved(context.FromStyle.Color());
-        }
-        Maybe<krys::FilterFunction> toShadow;
-        if (to)
-        {
-          toShadow = to->DropShadow()->Resolved(context.ToStyle.Color());
-        }
-        auto blended =
-          web::Blend(fromShadow ? &*fromShadow : nullptr, toShadow ? &*toShadow : nullptr, context);
-        return computed::DropShadowFilter {.Location = blended.Offset,
-                                           .StdDeviation = blended.ShadowStandardDeviation(),
-                                           .Colour = computed::Color {blended.ShadowColour}};
-      }
-      // References don't interpolate (CanBlend), so they're swapped halfway.
-      return context.Progress > 0.5 && to ? *to : (from ? *from : *to);
-    }
-  }
-
   // https://drafts.csswg.org/filter-effects-1/#interpolation-of-filters
-  bool traits::Blend<computed::Filter>::CanBlend(const computed::Filter &from, const computed::Filter &to,
-                                                 const BlendingContext &context) noexcept
+  bool Blend<computed::Filter>::CanBlend(const computed::Filter &from, const computed::Filter &to,
+                                         const BlendingContext &context) noexcept
   {
     // We can't interpolate between lists if a reference filter is involved.
     if (from.HasReferenceFilter() || to.HasReferenceFilter())
@@ -345,9 +347,9 @@ namespace krys::web::css
     return true;
   }
 
-  computed::Filter traits::Blend<computed::Filter>::operator()(const computed::Filter &from,
-                                                               const computed::Filter &to,
-                                                               const css::lerp::Context &context) noexcept
+  computed::Filter Blend<computed::Filter>::operator()(const computed::Filter &from,
+                                                       const computed::Filter &to,
+                                                       const css::lerp::Context &context) noexcept
   {
     using FilterList = std::remove_cvref_t<decltype(from._value)>;
     const auto &fromList = from._value;

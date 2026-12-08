@@ -51,11 +51,10 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  void traits::Serialise<computed::MaskBorder>::operator()(StringBuilder &builder,
-                                                           const computed::MaskBorder &value,
-                                                           const RenderStyle &style) noexcept
+  void Serialise<computed::MaskBorder>::operator()(StringBuilder &builder, const computed::MaskBorder &value,
+                                                   const RenderStyle &style) noexcept
   {
     if (value.Source.IsNone())
     {

@@ -155,22 +155,22 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<computed::BorderImageSlice> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<computed::BorderImageSlice> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 
   template <>
-  struct traits::ToComputed<computed::BorderImageSlice>
+  struct ToComputed<computed::BorderImageSlice>
   {
     KRYS_NODISCARD computed::BorderImageSlice operator()(const specified::BorderImageSlice &,
                                                          const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::Blend<computed::BorderImageSliceValue>
+  struct Blend<computed::BorderImageSliceValue>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::BorderImageSliceValue &,
                                         const computed::BorderImageSliceValue &) noexcept;
@@ -185,7 +185,7 @@ namespace krys::web::css
   };
 
   template <>
-  struct traits::Blend<computed::BorderImageSlice>
+  struct Blend<computed::BorderImageSlice>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::BorderImageSlice &,
                                         const computed::BorderImageSlice &) noexcept;

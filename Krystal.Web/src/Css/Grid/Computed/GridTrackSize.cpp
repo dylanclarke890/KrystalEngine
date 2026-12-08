@@ -33,11 +33,11 @@
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::GridTrackSize
-    traits::ToComputed<computed::GridTrackSize>::operator()(const specified::GridTrackSize &value,
-                                                            const style::BuilderState &state) noexcept
+    ToComputed<computed::GridTrackSize>::operator()(const specified::GridTrackSize &value,
+                                                    const style::BuilderState &state) noexcept
   {
     using computed::GridTrackBreadth;
     using computed::GridTrackSize;
@@ -66,10 +66,9 @@ namespace krys::web::css
       });
   }
 
-  computed::GridTrackSize
-    traits::Blend<computed::GridTrackSize>::operator()(const computed::GridTrackSize &from,
-                                                       const computed::GridTrackSize &to,
-                                                       const BlendingContext &context) noexcept
+  computed::GridTrackSize Blend<computed::GridTrackSize>::operator()(const computed::GridTrackSize &from,
+                                                                     const computed::GridTrackSize &to,
+                                                                     const BlendingContext &context) noexcept
   {
     if (from.GetType() != to.GetType())
     {

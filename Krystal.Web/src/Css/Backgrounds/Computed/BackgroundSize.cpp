@@ -61,10 +61,13 @@ namespace krys::web::css
       return keywords::Auto {};
     }
   }
+}
 
+namespace krys::web::css::traits
+{
   computed::BackgroundSize
-    traits::ToComputed<computed::BackgroundSize>::operator()(const specified::BackgroundSize &value,
-                                                             const style::BuilderState &state) noexcept
+    ToComputed<computed::BackgroundSize>::operator()(const specified::BackgroundSize &value,
+                                                     const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value.Value, [](keywords::Cover) -> computed::BackgroundSize { return keywords::Cover {}; },
@@ -78,9 +81,9 @@ namespace krys::web::css
       });
   }
 
-  void traits::Serialise<computed::BackgroundSize>::operator()(StringBuilder &builder,
-                                                               const computed::BackgroundSize &value,
-                                                               const RenderStyle &style) noexcept
+  void Serialise<computed::BackgroundSize>::operator()(StringBuilder &builder,
+                                                       const computed::BackgroundSize &value,
+                                                       const RenderStyle &style) noexcept
   {
     krys::SwitchOn(
       value, [&](const keywords::Cover &keyword) { css::Serialise(builder, keyword, style); },
@@ -100,8 +103,8 @@ namespace krys::web::css
       });
   }
 
-  bool traits::Blend<computed::BackgroundSize>::CanBlend(const computed::BackgroundSize &a,
-                                                         const computed::BackgroundSize &b) noexcept
+  bool Blend<computed::BackgroundSize>::CanBlend(const computed::BackgroundSize &a,
+                                                 const computed::BackgroundSize &b) noexcept
   {
     if (!a.HasSameType(b))
     {
@@ -117,9 +120,9 @@ namespace krys::web::css
   }
 
   computed::BackgroundSize
-    traits::Blend<computed::BackgroundSize>::operator()(const computed::BackgroundSize &a,
-                                                        const computed::BackgroundSize &b,
-                                                        const BlendingContext &context) noexcept
+    Blend<computed::BackgroundSize>::operator()(const computed::BackgroundSize &a,
+                                                const computed::BackgroundSize &b,
+                                                const BlendingContext &context) noexcept
   {
     krys_debug_assert(a.HasSameType(b));
 

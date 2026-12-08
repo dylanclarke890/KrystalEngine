@@ -139,16 +139,16 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::Clip>
+  struct ToComputed<computed::Clip>
   {
     KRYS_NODISCARD computed::Clip operator()(const specified::Clip &, const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::Blend<computed::Clip>
+  struct Blend<computed::Clip>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::Clip &, const computed::Clip &) noexcept;
 

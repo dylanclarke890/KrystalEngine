@@ -154,10 +154,10 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::GridAutoFlow>
+  struct ToComputed<computed::GridAutoFlow>
   {
     KRYS_NODISCARD computed::GridAutoFlow operator()(const specified::GridAutoFlow &) noexcept;
   };

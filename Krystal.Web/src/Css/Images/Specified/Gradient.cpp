@@ -57,18 +57,6 @@ namespace krys::web::css
     }
   }
 
-  void traits::Serialise<specified::GradientAngularColorStop>::operator()(
-    StringBuilder &builder, const specified::GradientAngularColorStop &stop) noexcept
-  {
-    ColorStopSerialisationForCSS(builder, stop);
-  }
-
-  void traits::Serialise<specified::GradientLinearColorStop>::operator()(
-    StringBuilder &builder, const specified::GradientLinearColorStop &stop) noexcept
-  {
-    ColorStopSerialisationForCSS(builder, stop);
-  }
-
   // MARK: - Gradient Color Interpolation
   namespace
   {
@@ -110,10 +98,25 @@ namespace krys::web::css
         });
     }
   }
+}
+
+namespace krys::web::css::traits
+{
+  void Serialise<specified::GradientAngularColorStop>::operator()(
+    StringBuilder &builder, const specified::GradientAngularColorStop &stop) noexcept
+  {
+    ColorStopSerialisationForCSS(builder, stop);
+  }
+
+  void Serialise<specified::GradientLinearColorStop>::operator()(
+    StringBuilder &builder, const specified::GradientLinearColorStop &stop) noexcept
+  {
+    ColorStopSerialisationForCSS(builder, stop);
+  }
 
   // MARK: - LinearGradient
-  void traits::Serialise<specified::LinearGradient>::operator()(
-    StringBuilder &builder, const specified::LinearGradient &gradient) noexcept
+  void Serialise<specified::LinearGradient>::operator()(StringBuilder &builder,
+                                                        const specified::LinearGradient &gradient) noexcept
   {
     bool wroteSomething = false;
 
@@ -177,7 +180,7 @@ namespace krys::web::css
   }
 
   // MARK: - RadialGradient
-  void traits::Serialise<specified::RadialGradient::Ellipse>::operator()(
+  void Serialise<specified::RadialGradient::Ellipse>::operator()(
     StringBuilder &builder, const specified::RadialGradient::Ellipse &ellipse) noexcept
   {
     auto lengthBefore = builder.Length();
@@ -209,7 +212,7 @@ namespace krys::web::css
     }
   }
 
-  void traits::Serialise<specified::RadialGradient::Circle>::operator()(
+  void Serialise<specified::RadialGradient::Circle>::operator()(
     StringBuilder &builder, const specified::RadialGradient::Circle &circle) noexcept
   {
     krys::SwitchOn(
@@ -238,8 +241,8 @@ namespace krys::web::css
     }
   }
 
-  void traits::Serialise<specified::RadialGradient>::operator()(
-    StringBuilder &builder, const specified::RadialGradient &gradient) noexcept
+  void Serialise<specified::RadialGradient>::operator()(StringBuilder &builder,
+                                                        const specified::RadialGradient &gradient) noexcept
   {
     auto lengthBefore = builder.Length();
     css::Serialise(builder, gradient.GradientBox);
@@ -259,7 +262,7 @@ namespace krys::web::css
   }
 
   // MARK: - ConicGradient
-  void traits::Serialise<specified::ConicGradient::GradientBoxType>::operator()(
+  void Serialise<specified::ConicGradient::GradientBoxType>::operator()(
     StringBuilder &builder, const specified::ConicGradient::GradientBoxType &gradientBox) noexcept
   {
     bool wroteSomething = false;
@@ -296,9 +299,8 @@ namespace krys::web::css
     }
   }
 
-  void
-    traits::Serialise<specified::ConicGradient>::operator()(StringBuilder &builder,
-                                                            const specified::ConicGradient &gradient) noexcept
+  void Serialise<specified::ConicGradient>::operator()(StringBuilder &builder,
+                                                       const specified::ConicGradient &gradient) noexcept
   {
     auto lengthBefore = builder.Length();
     css::Serialise(builder, gradient.GradientBox);

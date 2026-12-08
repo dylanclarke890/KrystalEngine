@@ -255,40 +255,42 @@ namespace krys::web::css::specified
   KRYS_DEFINE_TYPE_WRAPPER_GET(JustifyItems, Value);
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::BaselinePosition> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::BaselinePosition> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 
   template <>
-  struct traits::Serialise<specified::ContentPositionWithOverflow> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::ContentPositionWithOverflow> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 
   template <>
-  struct traits::Serialise<specified::ContentPositionOrLeftRightWithOverflow>
+  struct Serialise<specified::ContentPositionOrLeftRightWithOverflow>
       : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 
   template <>
-  struct traits::Serialise<specified::SelfPositionWithOverflow> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::SelfPositionWithOverflow> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 
   template <>
-  struct traits::Serialise<specified::SelfPositionOrLeftRightWithOverflow>
-      : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::SelfPositionOrLeftRightWithOverflow> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 
   template <>
-  struct traits::Serialise<specified::LegacyAlignment> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::LegacyAlignment> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
+}
 
+namespace krys::web::css
+{
   // Instantiated in Alignment.cpp, with the serialisation and visitation of the types they hold.
   extern template struct SpecifiedType<specified::AlignContent>;
   extern template struct SpecifiedType<specified::JustifyContent>;

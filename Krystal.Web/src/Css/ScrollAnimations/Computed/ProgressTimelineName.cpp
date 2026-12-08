@@ -27,9 +27,9 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleScrollTimelineName.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::ProgressTimelineName traits::ToComputed<computed::ProgressTimelineName>::operator()(
+  computed::ProgressTimelineName ToComputed<computed::ProgressTimelineName>::operator()(
     const specified::SingleScrollTimelineName &value) noexcept
   {
     // FIXME: `none` should be modelled by `ProgressTimelineName` rather than named "none".

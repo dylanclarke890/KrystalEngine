@@ -142,9 +142,12 @@ namespace krys::web::css
     static_assert(Value.has_value(), "The enum's EnumKeywords doesn't have this keyword");
     return *Value;
   }
+}
 
+namespace krys::web::css::traits
+{
   template <IsEnum T>
-  struct traits::Serialise<T>
+  struct Serialise<T>
   {
     void operator()(StringBuilder &builder, T value) noexcept
     {
@@ -155,7 +158,7 @@ namespace krys::web::css
   /// @brief Converts a specified keyword, or a variant or wrapper of them. They must all be in the enum's
   /// table.
   template <IsEnum T>
-  struct traits::ToComputed<T>
+  struct ToComputed<T>
   {
     template <ValueId C>
     KRYS_NODISCARD T operator()(const KeywordValueConstant<C> &keyword) noexcept

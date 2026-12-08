@@ -51,7 +51,7 @@ namespace krys::web::css
     /// from a value with the same structure. Other types specialise it:
     ///
     /// template <>
-    /// struct traits::ToComputed<computed::X>
+    /// struct ToComputed<computed::X>
     /// {
     ///   computed::X operator()(const specified::X &, const style::BuilderState &) noexcept;
     /// };

@@ -144,10 +144,10 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::FontVariantNumeric>
+  struct ToComputed<computed::FontVariantNumeric>
   {
     KRYS_NODISCARD computed::FontVariantNumeric operator()(const specified::FontVariantNumeric &) noexcept;
   };

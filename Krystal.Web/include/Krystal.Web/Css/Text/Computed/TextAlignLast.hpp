@@ -62,11 +62,11 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   // NOTE: Custom conversion is required to resolve `match-parent`.
   template <>
-  struct traits::ToComputed<computed::TextAlignLast>
+  struct ToComputed<computed::TextAlignLast>
   {
     KRYS_NODISCARD computed::TextAlignLast operator()(const specified::TextAlignLastKeyword &,
                                                       const style::BuilderState &) noexcept;

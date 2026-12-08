@@ -28,10 +28,10 @@
 #include "Krystal.Web/Css/Backgrounds/Specified/RepeatStyle.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::RepeatStyle
-    traits::ToComputed<computed::RepeatStyle>::operator()(const specified::RepeatStyle &repeatStyle) noexcept
+    ToComputed<computed::RepeatStyle>::operator()(const specified::RepeatStyle &repeatStyle) noexcept
   {
     return computed::RepeatStyle {
       .Values {css::ToComputed<FillRepeat>(repeatStyle.X()), css::ToComputed<FillRepeat>(repeatStyle.Y())}};

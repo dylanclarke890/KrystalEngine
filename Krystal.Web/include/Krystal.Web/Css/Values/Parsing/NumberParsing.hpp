@@ -111,10 +111,13 @@ namespace krys::web::css
       using type = std::tuple_element_t<0, typename UnitTraits<U>::Composite>;
     };
   }
+}
 
+namespace krys::web::css::traits
+{
   /// @brief A number: written out, or as a `calc()` or another math function.
   template <specified::Numeric T>
-  struct traits::Parse<T>
+  struct Parse<T>
   {
   private:
     using Unit = typename T::UnitType;

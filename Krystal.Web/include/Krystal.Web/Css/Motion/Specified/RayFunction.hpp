@@ -70,10 +70,10 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::Ray>
+  struct Serialise<specified::Ray>
   {
     void operator()(StringBuilder &builder, const specified::Ray &value) noexcept;
   };

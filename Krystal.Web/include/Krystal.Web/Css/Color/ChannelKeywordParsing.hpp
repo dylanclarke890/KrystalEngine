@@ -31,10 +31,10 @@
 #include "Krystal.Web/Css/Values/Specified/Calc/AllowedSymbols.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Parse<specified::ChannelKeyword>
+  struct Parse<specified::ChannelKeyword>
   {
     KRYS_NODISCARD Maybe<specified::ChannelKeyword> operator()(TokenRange &tokens, PropertyParserState &,
                                                                const NumberParsingOptions &options) noexcept

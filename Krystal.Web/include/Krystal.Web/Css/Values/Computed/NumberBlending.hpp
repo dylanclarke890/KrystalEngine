@@ -32,12 +32,12 @@
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   // MARK: Interpolation of base numeric types
   // https://drafts.csswg.org/css-values/#combining-values
   template <computed::NonCompositeNumeric StyleType>
-  struct traits::Blend<StyleType>
+  struct Blend<StyleType>
   {
     KRYS_NODISCARD StyleType operator()(const StyleType &from, const StyleType &to,
                                         const BlendingContext &context) noexcept
@@ -79,7 +79,7 @@ namespace krys::web::css
   // MARK: Interpolation of mixed numeric types
   // https://drafts.csswg.org/css-values/#combine-mixed
   template <computed::LengthPercentageNumeric T>
-  struct traits::Blend<T>
+  struct Blend<T>
   {
     using Length = typename T::Dimension;
     using Percentage = typename T::Percentage;
@@ -167,7 +167,7 @@ namespace krys::web::css
 
   // `NumberOrPercentageResolvedToNumber<nR, pR, V>` forwards to `Number<nR, V>`.
   template <auto nR, auto pR, typename V>
-  struct traits::Blend<computed::NumberOrPercentageResolvedToNumber<nR, pR, V>>
+  struct Blend<computed::NumberOrPercentageResolvedToNumber<nR, pR, V>>
   {
     using StyleType = computed::NumberOrPercentageResolvedToNumber<nR, pR, V>;
 

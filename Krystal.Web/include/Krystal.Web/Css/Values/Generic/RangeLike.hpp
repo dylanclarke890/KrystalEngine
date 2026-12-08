@@ -92,37 +92,40 @@ namespace krys::web::css
     }
   }
 
-  template <RangeLike T>
-  struct traits::CollectDependencies<T>
+  namespace traits
   {
-    void operator()(ComputedStyleDependencies &dependencies, const T &value) noexcept
+    template <RangeLike T>
+    struct CollectDependencies<T>
     {
-      for (const auto &item : value)
+      void operator()(ComputedStyleDependencies &dependencies, const T &value) noexcept
       {
-        css::CollectDependencies(dependencies, item);
+        for (const auto &item : value)
+        {
+          css::CollectDependencies(dependencies, item);
+        }
       }
-    }
-  };
+    };
 
-  template <RangeLike T>
-  struct traits::MayDependOnBaseUrlIn<T>
-  {
-    KRYS_NODISCARD bool operator()(const T &value) const noexcept
+    template <RangeLike T>
+    struct MayDependOnBaseUrlIn<T>
     {
-      return std::ranges::any_of(value, [](const auto &item) { return css::MayDependOnBaseUrlIn(item); });
-    }
-  };
+      KRYS_NODISCARD bool operator()(const T &value) const noexcept
+      {
+        return std::ranges::any_of(value, [](const auto &item) { return css::MayDependOnBaseUrlIn(item); });
+      }
+    };
 
-  template <RangeLike T>
-  struct traits::TraverseSubresourcesIn<T>
-  {
-    KRYS_NODISCARD bool operator()(const Func<bool(const CachedResource &)> &handler,
-                                   const T &value) const noexcept
+    template <RangeLike T>
+    struct TraverseSubresourcesIn<T>
     {
-      return std::ranges::any_of(value, [&](const auto &item)
-                                 { return css::TraverseSubresourcesIn(handler, item); });
-    }
-  };
+      KRYS_NODISCARD bool operator()(const Func<bool(const CachedResource &)> &handler,
+                                     const T &value) const noexcept
+      {
+        return std::ranges::any_of(value, [&](const auto &item)
+                                   { return css::TraverseSubresourcesIn(handler, item); });
+      }
+    };
+  }
 
   namespace detail
   {
@@ -163,59 +166,62 @@ namespace krys::web::css
     };
   }
 
-  template <detail::ConstructibleFromRange T>
-  struct traits::ToComputed<T> : detail::RangeConversion<traits::ToComputed, T>
+  namespace traits
   {
-  };
-
-  template <detail::ConstructibleFromRange T>
-  struct traits::ToSpecified<T> : detail::RangeConversion<traits::ToSpecified, T>
-  {
-  };
-
-  /// @brief Only lists of the same length blend.
-  template <detail::BlendableList T>
-  struct traits::Blend<T>
-  {
-    template <typename... TContext>
-    KRYS_NODISCARD static bool Equals(const T &from, const T &to, const TContext &...context) noexcept
+    template <detail::ConstructibleFromRange T>
+    struct ToComputed<T> : detail::RangeConversion<ToComputed, T>
     {
-      return from.size() == to.size()
-             && detail::AllOfListPairs(from, to, [&](const auto &a, const auto &b)
-                                       { return EqualsForBlending(a, b, context...); });
-    }
+    };
 
-    template <typename... TContext>
-    KRYS_NODISCARD static bool CanBlend(const T &from, const T &to, const TContext &...context) noexcept
+    template <detail::ConstructibleFromRange T>
+    struct ToSpecified<T> : detail::RangeConversion<ToSpecified, T>
     {
-      return from.size() == to.size()
-             && detail::AllOfListPairs(from, to, [&](const auto &a, const auto &b)
-                                       { return css::CanBlend(a, b, context...); });
-    }
+    };
 
-    template <typename... TContext>
-    KRYS_NODISCARD static bool
-      RequiresInterpolationForAccumulativeIteration(const T &from, const T &to,
-                                                    const TContext &...context) noexcept
+    /// @brief Only lists of the same length blend.
+    template <detail::BlendableList T>
+    struct Blend<T>
     {
-      return from.size() == to.size()
-             && !detail::AllOfListPairs(
-               from, to, [&](const auto &a, const auto &b)
-               { return !css::RequiresInterpolationForAccumulativeIteration(a, b, context...); });
-    }
-
-    template <typename TContext>
-    KRYS_NODISCARD T operator()(const T &from, const T &to, const TContext &context) noexcept
-    {
-      typename T::Container result;
-      result.reserve(from.size());
-      for (size_t i = 0uz; i < from.size(); ++i)
+      template <typename... TContext>
+      KRYS_NODISCARD static bool Equals(const T &from, const T &to, const TContext &...context) noexcept
       {
-        result.push_back(css::Blend(from[i], to[i], context));
+        return from.size() == to.size()
+               && detail::AllOfListPairs(from, to, [&](const auto &a, const auto &b)
+                                         { return EqualsForBlending(a, b, context...); });
       }
-      return T {krys::move(result)};
-    }
-  };
+
+      template <typename... TContext>
+      KRYS_NODISCARD static bool CanBlend(const T &from, const T &to, const TContext &...context) noexcept
+      {
+        return from.size() == to.size()
+               && detail::AllOfListPairs(from, to, [&](const auto &a, const auto &b)
+                                         { return css::CanBlend(a, b, context...); });
+      }
+
+      template <typename... TContext>
+      KRYS_NODISCARD static bool
+        RequiresInterpolationForAccumulativeIteration(const T &from, const T &to,
+                                                      const TContext &...context) noexcept
+      {
+        return from.size() == to.size()
+               && !detail::AllOfListPairs(
+                 from, to, [&](const auto &a, const auto &b)
+                 { return !css::RequiresInterpolationForAccumulativeIteration(a, b, context...); });
+      }
+
+      template <typename TContext>
+      KRYS_NODISCARD T operator()(const T &from, const T &to, const TContext &context) noexcept
+      {
+        typename T::Container result;
+        result.reserve(from.size());
+        for (size_t i = 0uz; i < from.size(); ++i)
+        {
+          result.push_back(css::Blend(from[i], to[i], context));
+        }
+        return T {krys::move(result)};
+      }
+    };
+  }
 }
 
 /// @brief Defines range-like conformance for a type.

@@ -62,16 +62,16 @@ namespace krys::web::css::specified
   using MinusChannelKeyword = RemoveTypesIf<TList, IsChannelKeyword>;
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::ChannelKeyword>
+  struct Serialise<specified::ChannelKeyword>
   {
     void operator()(StringBuilder &builder, const specified::ChannelKeyword &value) noexcept;
   };
 
   template <>
-  struct traits::CollectDependencies<specified::ChannelKeyword>
+  struct CollectDependencies<specified::ChannelKeyword>
   {
     constexpr void operator()(ComputedStyleDependencies &, const specified::ChannelKeyword &) noexcept
     {

@@ -52,10 +52,10 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::AnchorNames>
+  struct ToComputed<computed::AnchorNames>
   {
     KRYS_NODISCARD computed::AnchorNames operator()(const specified::AnchorNames &,
                                                     const style::BuilderState &) noexcept;

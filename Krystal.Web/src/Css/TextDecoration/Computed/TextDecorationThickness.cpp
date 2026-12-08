@@ -55,10 +55,11 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::TextDecorationThickness traits::ToComputed<computed::TextDecorationThickness>::operator()(
-    const specified::TextDecorationThickness &value, const style::BuilderState &state) noexcept
+  computed::TextDecorationThickness
+    ToComputed<computed::TextDecorationThickness>::operator()(const specified::TextDecorationThickness &value,
+                                                              const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(value,
                           [&](const auto &value) -> computed::TextDecorationThickness
@@ -75,9 +76,9 @@ namespace krys::web::css
                           });
   }
 
-  bool traits::Blend<computed::TextDecorationThickness>::CanBlend(const computed::TextDecorationThickness &a,
-                                                                  const computed::TextDecorationThickness &b,
-                                                                  const css::lerp::Context &context) noexcept
+  bool Blend<computed::TextDecorationThickness>::CanBlend(const computed::TextDecorationThickness &a,
+                                                          const computed::TextDecorationThickness &b,
+                                                          const css::lerp::Context &context) noexcept
   {
     if (a.IsAuto() || b.IsAuto())
     {
@@ -87,9 +88,9 @@ namespace krys::web::css
   }
 
   computed::TextDecorationThickness
-    traits::Blend<computed::TextDecorationThickness>::operator()(const computed::TextDecorationThickness &a,
-                                                                 const computed::TextDecorationThickness &b,
-                                                                 const css::lerp::Context &context) noexcept
+    Blend<computed::TextDecorationThickness>::operator()(const computed::TextDecorationThickness &a,
+                                                         const computed::TextDecorationThickness &b,
+                                                         const css::lerp::Context &context) noexcept
   {
     return computed::TextDecorationThicknessLength {computed::TextDecorationThicknessLength::Fixed {
       web::Blend(a.Resolve(context.FromStyle), b.Resolve(context.ToStyle), context)}};

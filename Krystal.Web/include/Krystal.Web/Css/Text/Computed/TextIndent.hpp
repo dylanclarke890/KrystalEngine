@@ -90,22 +90,22 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<computed::TextIndent> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<computed::TextIndent> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 
   template <>
-  struct traits::ToComputed<computed::TextIndent>
+  struct ToComputed<computed::TextIndent>
   {
     KRYS_NODISCARD computed::TextIndent operator()(const specified::TextIndent &,
                                                    const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::Blend<computed::TextIndent>
+  struct Blend<computed::TextIndent>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::TextIndent &, const computed::TextIndent &) noexcept;
 

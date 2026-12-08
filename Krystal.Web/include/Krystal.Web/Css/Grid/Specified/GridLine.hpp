@@ -67,15 +67,15 @@ namespace krys::web::css::specified
   using GridLine = Variant<keywords::Auto, CustomIdentifier, GridLineNumber, GridLineSpan>;
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::GridLineNumber> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::GridLineNumber> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 
   template <>
-  struct traits::Serialise<specified::GridLineSpan> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::GridLineSpan> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 }

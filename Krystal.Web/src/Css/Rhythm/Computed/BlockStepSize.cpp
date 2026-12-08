@@ -28,24 +28,23 @@
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  bool traits::Blend<computed::BlockStepSize>::CanBlend(const computed::BlockStepSize &a,
-                                                        const computed::BlockStepSize &b) noexcept
+  bool Blend<computed::BlockStepSize>::CanBlend(const computed::BlockStepSize &a,
+                                                const computed::BlockStepSize &b) noexcept
   {
     return !a.IsNone() && !b.IsNone();
   }
 
-  bool traits::Blend<computed::BlockStepSize>::RequiresInterpolationForAccumulativeIteration(
+  bool Blend<computed::BlockStepSize>::RequiresInterpolationForAccumulativeIteration(
     const computed::BlockStepSize &a, const computed::BlockStepSize &b) noexcept
   {
     return a.IsNone() != b.IsNone();
   }
 
-  computed::BlockStepSize
-    traits::Blend<computed::BlockStepSize>::operator()(const computed::BlockStepSize &a,
-                                                       const computed::BlockStepSize &b,
-                                                       const BlendingContext &context) noexcept
+  computed::BlockStepSize Blend<computed::BlockStepSize>::operator()(const computed::BlockStepSize &a,
+                                                                     const computed::BlockStepSize &b,
+                                                                     const BlendingContext &context) noexcept
   {
     krys_debug_assert(!a.IsNone() && !b.IsNone());
     return css::Blend(*a.TryValue(), *b.TryValue(), context);

@@ -57,13 +57,16 @@ namespace krys::web::css::specified
   KRYS_DEFINE_TYPE_WRAPPER_GET(SingleAnimationRange, Value);
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::NamedAnimationRange> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::NamedAnimationRange> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
+}
 
+namespace krys::web::css
+{
   template <>
   constexpr inline bool IsListItem<specified::SingleAnimationRange> = true;
 

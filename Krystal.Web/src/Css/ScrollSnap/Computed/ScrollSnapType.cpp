@@ -27,10 +27,10 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/ScrollSnap/Specified/ScrollSnapType.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::ScrollSnapType
-    traits::ToComputed<computed::ScrollSnapType>::operator()(const specified::ScrollSnapType &value) noexcept
+    ToComputed<computed::ScrollSnapType>::operator()(const specified::ScrollSnapType &value) noexcept
   {
     using computed::ScrollSnapAxis;
     return krys::SwitchOn(

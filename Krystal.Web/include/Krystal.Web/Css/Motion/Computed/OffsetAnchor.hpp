@@ -90,17 +90,17 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::OffsetAnchor>
+  struct ToComputed<computed::OffsetAnchor>
   {
     KRYS_NODISCARD computed::OffsetAnchor operator()(const specified::OffsetAnchor &,
                                                      const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::Blend<computed::OffsetAnchor>
+  struct Blend<computed::OffsetAnchor>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::OffsetAnchor &,
                                         const computed::OffsetAnchor &) noexcept;

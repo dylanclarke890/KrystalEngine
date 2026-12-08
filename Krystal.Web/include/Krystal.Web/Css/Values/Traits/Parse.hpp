@@ -39,7 +39,7 @@ namespace krys::web::css
     /// @brief Parses a @p T. It gives null, and leaves the tokens as they were, if they don't start with one:
     ///
     /// template <>
-    /// struct traits::Parse<T>
+    /// struct Parse<T>
     /// {
     ///   Maybe<T> operator()(TokenRange &, PropertyParserState &, const NumberParsingOptions &) noexcept;
     /// };

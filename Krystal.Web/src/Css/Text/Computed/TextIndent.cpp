@@ -30,11 +30,10 @@
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::TextIndent
-    traits::ToComputed<computed::TextIndent>::operator()(const specified::TextIndent &value,
-                                                         const style::BuilderState &state) noexcept
+  computed::TextIndent ToComputed<computed::TextIndent>::operator()(const specified::TextIndent &value,
+                                                                    const style::BuilderState &state) noexcept
   {
     using computed::TextIndentLength;
     return krys::SwitchOn(
@@ -46,14 +45,15 @@ namespace krys::web::css
       });
   }
 
-  bool traits::Blend<computed::TextIndent>::CanBlend(const computed::TextIndent &a,
-                                                     const computed::TextIndent &b) noexcept
+  bool Blend<computed::TextIndent>::CanBlend(const computed::TextIndent &a,
+                                             const computed::TextIndent &b) noexcept
   {
     return a.Hanging == b.Hanging && a.EachLine == b.EachLine && css::CanBlend(a.Length, b.Length);
   }
 
-  computed::TextIndent traits::Blend<computed::TextIndent>::operator()(
-    const computed::TextIndent &a, const computed::TextIndent &b, const BlendingContext &context) noexcept
+  computed::TextIndent Blend<computed::TextIndent>::operator()(const computed::TextIndent &a,
+                                                               const computed::TextIndent &b,
+                                                               const BlendingContext &context) noexcept
   {
     krys_debug_assert(a.Hanging == b.Hanging);
     krys_debug_assert(a.EachLine == b.EachLine);

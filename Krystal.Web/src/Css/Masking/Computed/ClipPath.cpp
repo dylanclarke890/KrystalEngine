@@ -30,11 +30,10 @@
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
 #include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::ClipPath
-    traits::ToComputed<computed::ClipPath>::operator()(const specified::ClipPath &clipPath,
-                                                       const style::BuilderState &state) noexcept
+  computed::ClipPath ToComputed<computed::ClipPath>::operator()(const specified::ClipPath &clipPath,
+                                                                const style::BuilderState &state) noexcept
   {
     auto clipPathOf = [](RefPtr<PathOperation> operation)
     {
@@ -57,8 +56,7 @@ namespace krys::web::css
       });
   }
 
-  bool traits::Blend<computed::ClipPath>::CanBlend(const computed::ClipPath &a,
-                                                   const computed::ClipPath &b) noexcept
+  bool Blend<computed::ClipPath>::CanBlend(const computed::ClipPath &a, const computed::ClipPath &b) noexcept
   {
     if (a.IsNone() || b.IsNone())
     {
@@ -68,9 +66,9 @@ namespace krys::web::css
     return a._operation->CanBlend(*b._operation);
   }
 
-  computed::ClipPath traits::Blend<computed::ClipPath>::operator()(const computed::ClipPath &a,
-                                                                   const computed::ClipPath &b,
-                                                                   const BlendingContext &context) noexcept
+  computed::ClipPath Blend<computed::ClipPath>::operator()(const computed::ClipPath &a,
+                                                           const computed::ClipPath &b,
+                                                           const BlendingContext &context) noexcept
   {
     krys_debug_assert(CanBlend(a, b));
     return computed::ClipPath {a._operation->Blend(b._operation.get(), context)};

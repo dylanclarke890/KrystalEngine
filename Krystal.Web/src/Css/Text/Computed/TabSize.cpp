@@ -53,11 +53,10 @@ namespace krys::web::style
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::TabSize
-    traits::ToComputed<computed::TabSize>::operator()(const specified::TabSize &value,
-                                                      const style::BuilderState &state) noexcept
+  computed::TabSize ToComputed<computed::TabSize>::operator()(const specified::TabSize &value,
+                                                              const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [&](const computed::TabSize::Spaces::CSS &spaces) -> computed::TabSize
@@ -66,15 +65,14 @@ namespace krys::web::css
       { return css::ToComputed<computed::TabSize::Length>(length, state); });
   }
 
-  bool traits::Blend<computed::TabSize>::CanBlend(const computed::TabSize &a,
-                                                  const computed::TabSize &b) noexcept
+  bool Blend<computed::TabSize>::CanBlend(const computed::TabSize &a, const computed::TabSize &b) noexcept
   {
     return a.HasSameType(b);
   }
 
-  computed::TabSize traits::Blend<computed::TabSize>::operator()(const computed::TabSize &a,
-                                                                 const computed::TabSize &b,
-                                                                 const BlendingContext &context) noexcept
+  computed::TabSize Blend<computed::TabSize>::operator()(const computed::TabSize &a,
+                                                         const computed::TabSize &b,
+                                                         const BlendingContext &context) noexcept
   {
     krys_debug_assert(CanBlend(a, b));
     if (a.IsSpaces())

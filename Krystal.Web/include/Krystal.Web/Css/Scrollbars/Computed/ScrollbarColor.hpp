@@ -94,22 +94,22 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<computed::ScrollbarColorParts> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<computed::ScrollbarColorParts> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 
   template <>
-  struct traits::ToComputed<computed::ScrollbarColor>
+  struct ToComputed<computed::ScrollbarColor>
   {
     KRYS_NODISCARD computed::ScrollbarColor operator()(const specified::ScrollbarColor &,
                                                        const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::Blend<computed::ScrollbarColor>
+  struct Blend<computed::ScrollbarColor>
   {
     static bool Equals(const computed::ScrollbarColor &, const computed::ScrollbarColor &,
                        const css::lerp::Context &) noexcept;

@@ -29,10 +29,10 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::BorderImageRepeat traits::ToComputed<computed::BorderImageRepeat>::operator()(
-    const specified::BorderImageRepeat &repeat) noexcept
+  computed::BorderImageRepeat
+    ToComputed<computed::BorderImageRepeat>::operator()(const specified::BorderImageRepeat &repeat) noexcept
   {
     auto convert = [](const specified::BorderImageRepeatRule &rule)
     {

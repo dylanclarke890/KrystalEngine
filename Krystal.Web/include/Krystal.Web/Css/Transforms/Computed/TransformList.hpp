@@ -130,15 +130,15 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<computed::TransformList> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<computed::TransformList> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 
   template <>
-  struct traits::Blend<computed::TransformList>
+  struct Blend<computed::TransformList>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::TransformList &, const computed::TransformList &,
                                         const BlendingContext &) noexcept;

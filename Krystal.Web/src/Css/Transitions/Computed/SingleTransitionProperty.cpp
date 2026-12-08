@@ -28,9 +28,9 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Transitions/Specified/SingleTransitionProperty.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::SingleTransitionProperty traits::ToComputed<computed::SingleTransitionProperty>::operator()(
+  computed::SingleTransitionProperty ToComputed<computed::SingleTransitionProperty>::operator()(
     const specified::SingleTransitionProperty &value) noexcept
   {
     using Computed = computed::SingleTransitionProperty;

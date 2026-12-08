@@ -26,10 +26,10 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  void traits::Serialise<specified::RectShape>::operator()(StringBuilder &builder,
-                                                           const specified::RectShape &value) noexcept
+  void Serialise<specified::RectShape>::operator()(StringBuilder &builder,
+                                                   const specified::RectShape &value) noexcept
   {
     // <rect()> = rect( [ <length-percentage> | auto ]{4} [ round <'border-radius'> ]? )
 

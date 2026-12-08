@@ -89,10 +89,10 @@ namespace krys::web::css::specified
                                      ResourceLoaderOptions &loaderOptions) noexcept;
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::UrlModifiers> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::UrlModifiers> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 }

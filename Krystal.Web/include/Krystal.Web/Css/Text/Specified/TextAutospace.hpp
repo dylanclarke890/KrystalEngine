@@ -43,13 +43,16 @@ namespace krys::web::css::specified
   KRYS_DEFINE_TYPE_WRAPPER_GET(TextAutospace, Value);
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::TextAutospaceKeywords> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::TextAutospaceKeywords> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
+}
 
+namespace krys::web::css
+{
   // Instantiated in TextAutospace.cpp.
   extern template struct SpecifiedType<specified::TextAutospace>;
 }

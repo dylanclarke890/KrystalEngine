@@ -47,24 +47,27 @@ namespace krys::web::css
       return Value == other;
     }
   };
+}
 
+namespace krys::web::css::traits
+{
   /// @note The keywords that are valid wherever a value is, and `default`, aren't identifiers. A property
   /// that has keywords of its own has to rule those out.
   template <>
-  struct traits::Parse<CustomIdentifier>
+  struct Parse<CustomIdentifier>
   {
     KRYS_NODISCARD Maybe<CustomIdentifier> operator()(TokenRange &, PropertyParserState &,
                                                       const NumberParsingOptions &) noexcept;
   };
 
   template <>
-  struct traits::Serialise<CustomIdentifier>
+  struct Serialise<CustomIdentifier>
   {
     void operator()(StringBuilder &builder, const CustomIdentifier &value) noexcept;
   };
 
   template <>
-  struct traits::CollectDependencies<CustomIdentifier>
+  struct CollectDependencies<CustomIdentifier>
   {
     constexpr void operator()(ComputedStyleDependencies &, const CustomIdentifier &) noexcept
     {

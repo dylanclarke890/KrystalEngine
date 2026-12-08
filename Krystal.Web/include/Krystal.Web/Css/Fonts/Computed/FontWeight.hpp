@@ -97,17 +97,17 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::FontWeight>
+  struct ToComputed<computed::FontWeight>
   {
     KRYS_NODISCARD computed::FontWeight operator()(const specified::FontWeight &,
                                                    const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::Blend<computed::FontWeight>
+  struct Blend<computed::FontWeight>
   {
     KRYS_NODISCARD computed::FontWeight operator()(const computed::FontWeight &, const computed::FontWeight &,
                                                    const BlendingContext &) noexcept;

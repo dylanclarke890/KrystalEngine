@@ -104,8 +104,6 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
-#pragma region Serialisation
-
   namespace
   {
     void SerialiseGridNamedAreaMapPosition(StringBuilder &builder,
@@ -134,9 +132,12 @@ namespace krys::web::css
       builder.Append(u8'.');
     }
   }
+}
 
-  void traits::Serialise<specified::GridNamedAreaMap>::operator()(
-    StringBuilder &builder, const specified::GridNamedAreaMap &value) noexcept
+namespace krys::web::css::traits
+{
+  void Serialise<specified::GridNamedAreaMap>::operator()(StringBuilder &builder,
+                                                          const specified::GridNamedAreaMap &value) noexcept
   {
     for (size_t row = 0; row < value.RowCount; ++row)
     {
@@ -156,6 +157,4 @@ namespace krys::web::css
       }
     }
   }
-
-#pragma endregion
 }

@@ -70,15 +70,18 @@ namespace krys::web::css
 {
   /// @brief Appends the parameters of a `path()`.
   void SerialisePath(StringBuilder &, bool isEvenOdd, const SVGPathByteStream &) noexcept;
+}
 
+namespace krys::web::css::traits
+{
   template <>
-  struct traits::Serialise<specified::Path>
+  struct Serialise<specified::Path>
   {
     void operator()(StringBuilder &builder, const specified::Path &value) noexcept;
   };
 
   template <>
-  struct traits::CollectDependencies<specified::Path::PathData>
+  struct CollectDependencies<specified::Path::PathData>
   {
     void operator()(ComputedStyleDependencies &dependencies, const specified::Path::PathData &data) noexcept;
   };

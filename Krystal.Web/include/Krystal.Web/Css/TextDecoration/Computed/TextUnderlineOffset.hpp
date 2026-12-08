@@ -44,10 +44,10 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Blend<computed::TextUnderlineOffset>
+  struct Blend<computed::TextUnderlineOffset>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::TextUnderlineOffset &,
                                         const computed::TextUnderlineOffset &,

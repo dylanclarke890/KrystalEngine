@@ -580,10 +580,13 @@ namespace krys::web::css
     return {{OppositePositionAreaAxis(inlineOrYSpan.Axis()), inlineOrYSpan.Track(), inlineOrYSpan.Self()},
             {OppositePositionAreaAxis(blockOrXSpan.Axis()), blockOrXSpan.Track(), blockOrXSpan.Self()}};
   }
+}
 
+namespace krys::web::css::traits
+{
   computed::PositionArea
-    traits::ToComputed<computed::PositionArea>::operator()(const specified::PositionArea &value,
-                                                           const style::BuilderState &state) noexcept
+    ToComputed<computed::PositionArea>::operator()(const specified::PositionArea &value,
+                                                   const style::BuilderState &state) noexcept
   {
     const auto *keywords = std::get_if<specified::PositionAreaKeywords>(&value.Value);
     if (!keywords)
@@ -650,8 +653,8 @@ namespace krys::web::css
     return area;
   }
 
-  void traits::Serialise<computed::PositionAreaValue>::operator()(
-    StringBuilder &builder, const computed::PositionAreaValue &value) noexcept
+  void Serialise<computed::PositionAreaValue>::operator()(StringBuilder &builder,
+                                                          const computed::PositionAreaValue &value) noexcept
   {
     auto blockOrXAxisKeyword = style::KeywordForPositionAreaSpan(value.BlockOrXAxis());
     auto inlineOrYAxisKeyword = style::KeywordForPositionAreaSpan(value.InlineOrYAxis());

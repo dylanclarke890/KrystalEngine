@@ -43,9 +43,24 @@
 
 namespace krys::web::css
 {
-  computed::TextShadow
-    traits::ToComputed<computed::TextShadow>::operator()(const specified::TextShadow &value,
-                                                         const style::BuilderState &state) noexcept
+  struct MatchingTextShadows
+  {
+    static const computed::TextShadow &ShadowForInterpolation(const computed::TextShadow &)
+    {
+      static NeverDestroyed<const computed::TextShadow> defaultShadowData {computed::TextShadow {
+        .Color = {Colour::transparentBlack},
+        .Location = XAndY<computed::Length<AllUnzoomed>> {{0}, {0}},
+        .Blur = {0},
+      }};
+      return *defaultShadowData;
+    }
+  };
+}
+
+namespace krys::web::css::traits
+{
+  computed::TextShadow ToComputed<computed::TextShadow>::operator()(const specified::TextShadow &value,
+                                                                    const style::BuilderState &state) noexcept
   {
     return {
       .Color = value.Color ? css::ToComputed<computed::Color>(*value.Color, state)
@@ -57,8 +72,8 @@ namespace krys::web::css
   }
 
   computed::TextShadows
-    traits::ToComputed<computed::TextShadows>::operator()(const specified::TextShadowProperty &value,
-                                                          const style::BuilderState &state) noexcept
+    ToComputed<computed::TextShadows>::operator()(const specified::TextShadowProperty &value,
+                                                  const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [&](const keywords::None &) -> computed::TextShadows { return keywords::None {}; },
@@ -72,15 +87,16 @@ namespace krys::web::css
       });
   }
 
-  void traits::Serialise<computed::TextShadowList>::operator()(StringBuilder &builder,
-                                                               const computed::TextShadowList &value,
-                                                               const RenderStyle &style) noexcept
+  void Serialise<computed::TextShadowList>::operator()(StringBuilder &builder,
+                                                       const computed::TextShadowList &value,
+                                                       const RenderStyle &style) noexcept
   {
     SerialiseOnRangeLike(builder, value | std::views::reverse, ToCssText(ValueSeparator::Comma), style);
   }
 
-  computed::TextShadow traits::Blend<computed::TextShadow>::operator()(
-    const computed::TextShadow &a, const computed::TextShadow &b, const css::lerp::Context &context) noexcept
+  computed::TextShadow Blend<computed::TextShadow>::operator()(const computed::TextShadow &a,
+                                                               const computed::TextShadow &b,
+                                                               const css::lerp::Context &context) noexcept
   {
     return {
       .Color = web::Blend(context.FromStyle.ColorResolvingCurrentColor(a.Color),
@@ -90,31 +106,17 @@ namespace krys::web::css
     };
   }
 
-  struct MatchingTextShadows
-  {
-    static const computed::TextShadow &ShadowForInterpolation(const computed::TextShadow &)
-    {
-      static NeverDestroyed<const computed::TextShadow> defaultShadowData {computed::TextShadow {
-        .Color = {Colour::transparentBlack},
-        .Location = XAndY<computed::Length<AllUnzoomed>> {{0}, {0}},
-        .Blur = {0},
-      }};
-      return *defaultShadowData;
-    }
-  };
-
-  bool traits::Blend<computed::TextShadows>::CanBlend(const computed::TextShadows &from,
-                                                      const computed::TextShadows &to,
-                                                      const BlendingContext &context) noexcept
+  bool Blend<computed::TextShadows>::CanBlend(const computed::TextShadows &from,
+                                              const computed::TextShadows &to,
+                                              const BlendingContext &context) noexcept
   {
     return ShadowInterpolation<computed::TextShadows, MatchingTextShadows>::CanInterpolate(
       from, to, context.CompositeOperation);
   }
 
-  computed::TextShadows
-    traits::Blend<computed::TextShadows>::operator()(const computed::TextShadows &from,
-                                                     const computed::TextShadows &to,
-                                                     const css::lerp::Context &context) noexcept
+  computed::TextShadows Blend<computed::TextShadows>::operator()(const computed::TextShadows &from,
+                                                                 const computed::TextShadows &to,
+                                                                 const css::lerp::Context &context) noexcept
   {
     return ShadowInterpolation<computed::TextShadows, MatchingTextShadows>::Interpolate(from, to, context);
   }

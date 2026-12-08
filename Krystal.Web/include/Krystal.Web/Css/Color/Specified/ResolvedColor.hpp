@@ -61,16 +61,16 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::ResolvedColor>
+  struct Serialise<specified::ResolvedColor>
   {
     void operator()(StringBuilder &builder, const specified::ResolvedColor &value) noexcept;
   };
 
   template <>
-  struct traits::CollectDependencies<specified::ResolvedColor>
+  struct CollectDependencies<specified::ResolvedColor>
   {
     constexpr void operator()(ComputedStyleDependencies &, const specified::ResolvedColor &) noexcept
     {

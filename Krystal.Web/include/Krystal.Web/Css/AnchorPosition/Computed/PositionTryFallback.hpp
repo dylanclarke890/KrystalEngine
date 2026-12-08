@@ -112,17 +112,17 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::PositionTryFallback>
+  struct ToComputed<computed::PositionTryFallback>
   {
     KRYS_NODISCARD computed::PositionTryFallback operator()(const specified::PositionTryFallback &,
                                                             const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::Serialise<computed::PositionTryFallback::PositionArea>
+  struct Serialise<computed::PositionTryFallback::PositionArea>
   {
     void operator()(StringBuilder &, const computed::PositionTryFallback::PositionArea &) noexcept;
   };
@@ -133,11 +133,10 @@ namespace krys::web::style
   // `PositionTryFallback::PositionArea` is special-cased to handle `ImmutableStyleProperties`.
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<computed::PositionTryFallback::RuleAndTactics>
-      : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<computed::PositionTryFallback::RuleAndTactics> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 }

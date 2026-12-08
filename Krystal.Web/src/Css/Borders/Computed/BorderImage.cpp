@@ -49,11 +49,11 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  void traits::Serialise<computed::BorderImage>::operator()(StringBuilder &builder,
-                                                            const computed::BorderImage &value,
-                                                            const RenderStyle &style) noexcept
+  void Serialise<computed::BorderImage>::operator()(StringBuilder &builder,
+                                                    const computed::BorderImage &value,
+                                                    const RenderStyle &style) noexcept
   {
     if (value.Source.IsNone())
     {

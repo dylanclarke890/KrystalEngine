@@ -70,23 +70,20 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::DynamicRangeLimitMixFunction
-    traits::ToComputed<computed::DynamicRangeLimitMixFunction>::operator()(
-      const specified::DynamicRangeLimitMixFunction &mix, const style::BuilderState &state) noexcept
+  computed::DynamicRangeLimitMixFunction ToComputed<computed::DynamicRangeLimitMixFunction>::operator()(
+    const specified::DynamicRangeLimitMixFunction &mix, const style::BuilderState &state) noexcept
   {
     return this->operator()(mix, state.CssToLengthConversionData());
   }
 
-  computed::DynamicRangeLimitMixFunction
-    traits::ToComputed<computed::DynamicRangeLimitMixFunction>::operator()(
-      const specified::DynamicRangeLimitMixFunction &mix,
-      const ToLengthConversionData &conversionData) noexcept
+  computed::DynamicRangeLimitMixFunction ToComputed<computed::DynamicRangeLimitMixFunction>::operator()(
+    const specified::DynamicRangeLimitMixFunction &mix, const ToLengthConversionData &conversionData) noexcept
   {
     // https://drafts.csswg.org/css-color-hdr/#computing-dynamic-range-limit
     // This function implements steps 1 - 4 of the algorithm for computing the dynamic
-    // range limit value. The final 2 steps are by `traits::ToComputed<computed::DynamicRangeLimit>`.
+    // range limit value. The final 2 steps are by `ToComputed<computed::DynamicRangeLimit>`.
 
     struct ComputedMixComponent
     {
@@ -138,7 +135,7 @@ namespace krys::web::css
       AddWeightedLimitTo(function, limit, mixPercentage);
     }
 
-    // NOTE: These last two steps are performed by `traits::ToComputed<computed::DynamicRangeLimit>`.
+    // NOTE: These last two steps are performed by `ToComputed<computed::DynamicRangeLimit>`.
     // 5. If p_standard, p_constrained, or p_no_limit equals 100%, then the computed value is standard,
     //    constrained, or no-limit, respectively.
     // 6. Otherwise, the computed value is dynamic-range-limit-mix(), with parameters standard, constrained,
@@ -148,7 +145,7 @@ namespace krys::web::css
     return function;
   }
 
-  void traits::Serialise<computed::DynamicRangeLimitMixParameters>::operator()(
+  void Serialise<computed::DynamicRangeLimitMixParameters>::operator()(
     StringBuilder &builder, const computed::DynamicRangeLimitMixParameters &value) noexcept
   {
     CSSOMStringView separator = u8"";

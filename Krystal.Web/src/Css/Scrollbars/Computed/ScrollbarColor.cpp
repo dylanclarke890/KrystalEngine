@@ -32,11 +32,11 @@
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::ScrollbarColor
-    traits::ToComputed<computed::ScrollbarColor>::operator()(const specified::ScrollbarColor &value,
-                                                             const style::BuilderState &state) noexcept
+    ToComputed<computed::ScrollbarColor>::operator()(const specified::ScrollbarColor &value,
+                                                     const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value.Value, [](keywords::Auto) -> computed::ScrollbarColor { return keywords::Auto {}; },
@@ -49,9 +49,9 @@ namespace krys::web::css
       });
   }
 
-  bool traits::Blend<computed::ScrollbarColor>::Equals(const computed::ScrollbarColor &a,
-                                                       const computed::ScrollbarColor &b,
-                                                       const css::lerp::Context &context) noexcept
+  bool Blend<computed::ScrollbarColor>::Equals(const computed::ScrollbarColor &a,
+                                               const computed::ScrollbarColor &b,
+                                               const css::lerp::Context &context) noexcept
   {
     bool aAuto = a.IsAuto();
     bool bAuto = b.IsAuto();
@@ -65,17 +65,17 @@ namespace krys::web::css
            && css::EqualsForBlending(a.TryValue()->Track, b.TryValue()->Track, context);
   }
 
-  bool traits::Blend<computed::ScrollbarColor>::CanBlend(const computed::ScrollbarColor &a,
-                                                         const computed::ScrollbarColor &b) noexcept
+  bool Blend<computed::ScrollbarColor>::CanBlend(const computed::ScrollbarColor &a,
+                                                 const computed::ScrollbarColor &b) noexcept
   {
     return !a.IsAuto() && !b.IsAuto() && css::CanBlend(a.TryValue()->Thumb, b.TryValue()->Thumb)
            && css::CanBlend(a.TryValue()->Track, b.TryValue()->Track);
   }
 
   computed::ScrollbarColor
-    traits::Blend<computed::ScrollbarColor>::operator()(const computed::ScrollbarColor &a,
-                                                        const computed::ScrollbarColor &b,
-                                                        const css::lerp::Context &context) noexcept
+    Blend<computed::ScrollbarColor>::operator()(const computed::ScrollbarColor &a,
+                                                const computed::ScrollbarColor &b,
+                                                const css::lerp::Context &context) noexcept
   {
     if (!css::CanBlend(a, b))
     {

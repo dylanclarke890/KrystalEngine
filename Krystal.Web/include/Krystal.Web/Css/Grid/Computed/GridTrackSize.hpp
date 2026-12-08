@@ -342,22 +342,22 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<computed::GridTrackMinMaxParameters> : SerialiseSeparated<ValueSeparator::Comma>
+  struct Serialise<computed::GridTrackMinMaxParameters> : SerialiseSeparated<ValueSeparator::Comma>
   {
   };
 
   template <>
-  struct traits::ToComputed<computed::GridTrackSize>
+  struct ToComputed<computed::GridTrackSize>
   {
     KRYS_NODISCARD computed::GridTrackSize operator()(const specified::GridTrackSize &,
                                                       const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::Blend<computed::GridTrackSize>
+  struct Blend<computed::GridTrackSize>
   {
     KRYS_NODISCARD computed::GridTrackSize operator()(const computed::GridTrackSize &,
                                                       const computed::GridTrackSize &,

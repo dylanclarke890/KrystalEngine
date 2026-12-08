@@ -48,13 +48,16 @@ namespace krys::web::css::specified
   KRYS_DEFINE_TYPE_WRAPPER_GET(SpeakAs, Value);
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::SpeakAsKeywords> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::SpeakAsKeywords> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
+}
 
+namespace krys::web::css
+{
   // Instantiated in SpeakAs.cpp.
   extern template struct SpecifiedType<specified::SpeakAs>;
 }

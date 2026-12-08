@@ -28,11 +28,11 @@
 #include "Krystal.Web/Css/Animations/Specified/SingleAnimationName.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::SingleAnimationName
-    traits::ToComputed<computed::SingleAnimationName>::operator()(const specified::SingleAnimationName &value,
-                                                                  const style::BuilderState &state) noexcept
+    ToComputed<computed::SingleAnimationName>::operator()(const specified::SingleAnimationName &value,
+                                                          const style::BuilderState &state) noexcept
   {
     using computed::SingleAnimationName;
     return krys::SwitchOn(

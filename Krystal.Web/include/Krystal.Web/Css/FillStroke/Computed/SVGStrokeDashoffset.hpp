@@ -72,10 +72,10 @@ namespace krys::web::css::computed
   KRYS_DEFINE_TYPE_WRAPPER_GET(SVGStrokeDashoffset, Value);
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::SVGStrokeDashoffset>
+  struct ToComputed<computed::SVGStrokeDashoffset>
   {
     KRYS_NODISCARD computed::SVGStrokeDashoffset operator()(const specified::StrokeDashoffset &,
                                                             const style::BuilderState &) noexcept;

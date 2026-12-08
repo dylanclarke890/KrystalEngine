@@ -29,11 +29,11 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Properties/KeywordValues.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::TextAlignLast
-    traits::ToComputed<computed::TextAlignLast>::operator()(const specified::TextAlignLastKeyword &value,
-                                                            const style::BuilderState &state) noexcept
+    ToComputed<computed::TextAlignLast>::operator()(const specified::TextAlignLastKeyword &value,
+                                                    const style::BuilderState &state) noexcept
   {
     auto matchParent = [&]
     {

@@ -99,10 +99,13 @@ namespace krys::web::css
   {
     return from.ContainsNonInvertibleMatrix(boxSize) || to.ContainsNonInvertibleMatrix(boxSize);
   }
+}
 
-  bool traits::Blend<computed::TransformList>::CanBlend(const computed::TransformList &from,
-                                                        const computed::TransformList &to,
-                                                        const BlendingContext &context) noexcept
+namespace krys::web::css::traits
+{
+  bool Blend<computed::TransformList>::CanBlend(const computed::TransformList &from,
+                                                const computed::TransformList &to,
+                                                const BlendingContext &context) noexcept
   {
     if (context.CompositeOperation == CompositeOperation::Replace)
     {
@@ -112,9 +115,9 @@ namespace krys::web::css
   }
 
   computed::TransformList
-    traits::Blend<computed::TransformList>::operator()(const computed::TransformList &from,
-                                                       const computed::TransformList &to,
-                                                       const css::lerp::Context &context) noexcept
+    Blend<computed::TransformList>::operator()(const computed::TransformList &from,
+                                               const computed::TransformList &to,
+                                               const css::lerp::Context &context) noexcept
   {
     auto *renderBox = context.Client ? DynamicDowncast<RenderBox>(context.Client->Renderer()) : nullptr;
     auto boxSize = renderBox ? renderBox->BorderBoxRect().Size() : LayoutSize();
@@ -131,7 +134,7 @@ namespace krys::web::css
     return BlendTransformLists(from, to, context, boxSize, prefixLengthFromContext);
   }
 
-  computed::TransformList traits::Blend<computed::TransformList>::BlendTransformLists(
+  computed::TransformList Blend<computed::TransformList>::BlendTransformLists(
     const computed::TransformList &from, const computed::TransformList &to, const BlendingContext &context,
     LayoutSize boxSize, Maybe<uint32> prefixLengthFromContext) noexcept
   {

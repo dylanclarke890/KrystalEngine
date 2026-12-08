@@ -48,9 +48,23 @@ namespace krys::web::style
 
 namespace krys::web::css
 {
-  computed::Transform
-    traits::ToComputed<computed::Transform>::operator()(const specified::Transform &value,
-                                                        const style::BuilderState &state) noexcept
+  namespace
+  {
+    KRYS_NODISCARD computed::Transform TransformFromBlendedList(computed::TransformList &&list) noexcept
+    {
+      if (list.empty())
+      {
+        return keywords::None {};
+      }
+      return computed::Transform {krys::move(list)};
+    }
+  }
+}
+
+namespace krys::web::css::traits
+{
+  computed::Transform ToComputed<computed::Transform>::operator()(const specified::Transform &value,
+                                                                  const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [](keywords::None keyword) -> computed::Transform { return keyword; },
@@ -64,29 +78,15 @@ namespace krys::web::css
       });
   }
 
-  bool traits::Blend<computed::Transform>::CanBlend(const computed::Transform &from,
-                                                    const computed::Transform &to,
-                                                    const BlendingContext &context) noexcept
+  bool Blend<computed::Transform>::CanBlend(const computed::Transform &from, const computed::Transform &to,
+                                            const BlendingContext &context) noexcept
   {
     return css::CanBlend(from._value, to._value, context);
   }
 
-  namespace
-  {
-    KRYS_NODISCARD computed::Transform TransformFromBlendedList(computed::TransformList &&list) noexcept
-    {
-      if (list.empty())
-      {
-        return keywords::None {};
-      }
-      return computed::Transform {krys::move(list)};
-    }
-  }
-
-  computed::Transform
-    traits::Blend<computed::Transform>::operator()(const computed::Transform &from,
-                                                   const computed::Transform &to,
-                                                   const css::lerp::Context &context) noexcept
+  computed::Transform Blend<computed::Transform>::operator()(const computed::Transform &from,
+                                                             const computed::Transform &to,
+                                                             const css::lerp::Context &context) noexcept
   {
     return TransformFromBlendedList(css::Blend(from._value, to._value, context));
   }

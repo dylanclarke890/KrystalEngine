@@ -79,17 +79,16 @@ namespace krys::web::style
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  bool traits::Blend<computed::Polygon>::CanBlend(const computed::Polygon &a,
-                                                  const computed::Polygon &b) noexcept
+  bool Blend<computed::Polygon>::CanBlend(const computed::Polygon &a, const computed::Polygon &b) noexcept
   {
     return style::ComputeWindRule(a) == style::ComputeWindRule(b) && a.Vertices.size() == b.Vertices.size();
   }
 
-  computed::Polygon traits::Blend<computed::Polygon>::operator()(const computed::Polygon &a,
-                                                                 const computed::Polygon &b,
-                                                                 const BlendingContext &context) noexcept
+  computed::Polygon Blend<computed::Polygon>::operator()(const computed::Polygon &a,
+                                                         const computed::Polygon &b,
+                                                         const BlendingContext &context) noexcept
   {
     return {
       .FillRule = a.FillRule,

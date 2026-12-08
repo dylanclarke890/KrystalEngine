@@ -162,17 +162,17 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::VerticalAlign>
+  struct ToComputed<computed::VerticalAlign>
   {
     KRYS_NODISCARD computed::VerticalAlign operator()(const specified::VerticalAlign &,
                                                       const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::Blend<computed::VerticalAlign>
+  struct Blend<computed::VerticalAlign>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::VerticalAlign &,
                                         const computed::VerticalAlign &) noexcept;

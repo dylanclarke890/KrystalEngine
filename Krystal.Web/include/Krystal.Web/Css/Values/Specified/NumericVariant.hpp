@@ -173,9 +173,12 @@ namespace krys::web::css
 {
   template <typename... Ts>
   constexpr inline auto TreatAsVariantLike<css::specified::NumericVariant<Ts...>> = true;
+}
 
+namespace krys::web::css::traits
+{
   template <typename... Ts>
-  struct traits::Parse<specified::NumericVariant<Ts...>>
+  struct Parse<specified::NumericVariant<Ts...>>
       : detail::ParseFirstOf<specified::NumericVariant<Ts...>, Ts...>
   {
   };

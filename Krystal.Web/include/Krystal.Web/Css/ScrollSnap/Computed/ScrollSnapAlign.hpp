@@ -76,15 +76,15 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<computed::ScrollSnapAlign> : SerialiseCoalescing<ValueSeparator::Space>
+  struct Serialise<computed::ScrollSnapAlign> : SerialiseCoalescing<ValueSeparator::Space>
   {
   };
 
   template <>
-  struct traits::ToComputed<computed::ScrollSnapAlign>
+  struct ToComputed<computed::ScrollSnapAlign>
   {
     KRYS_NODISCARD computed::ScrollSnapAlign operator()(const specified::ScrollSnapAlign &) noexcept;
   };

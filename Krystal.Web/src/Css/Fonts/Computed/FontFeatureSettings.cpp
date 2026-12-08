@@ -32,11 +32,11 @@
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::FontFeatureSettings
-    traits::ToComputed<computed::FontFeatureSettings>::operator()(const specified::FontFeatureSettings &value,
-                                                                  const style::BuilderState &state) noexcept
+    ToComputed<computed::FontFeatureSettings>::operator()(const specified::FontFeatureSettings &value,
+                                                          const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [](keywords::Normal keyword) -> computed::FontFeatureSettings { return keyword; },
@@ -52,8 +52,9 @@ namespace krys::web::css
       });
   }
 
-  void traits::Serialise<computed::FontFeatureSettings>::operator()(
-    StringBuilder &builder, const computed::FontFeatureSettings &value) noexcept
+  void
+    Serialise<computed::FontFeatureSettings>::operator()(StringBuilder &builder,
+                                                         const computed::FontFeatureSettings &value) noexcept
   {
     if (value.Platform().empty())
     {

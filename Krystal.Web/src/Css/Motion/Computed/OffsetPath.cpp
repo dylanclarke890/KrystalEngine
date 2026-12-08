@@ -41,11 +41,10 @@ namespace krys::web::style
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::OffsetPath
-    traits::ToComputed<computed::OffsetPath>::operator()(const specified::OffsetPath &offsetPath,
-                                                         const style::BuilderState &state) noexcept
+  computed::OffsetPath ToComputed<computed::OffsetPath>::operator()(const specified::OffsetPath &offsetPath,
+                                                                    const style::BuilderState &state) noexcept
   {
     auto offsetPathOf = [](RefPtr<PathOperation> operation)
     {
@@ -78,9 +77,8 @@ namespace krys::web::css
       });
   }
 
-  void traits::Serialise<computed::OffsetPath>::operator()(StringBuilder &builder,
-                                                           const computed::OffsetPath &value,
-                                                           const RenderStyle &style) noexcept
+  void Serialise<computed::OffsetPath>::operator()(StringBuilder &builder, const computed::OffsetPath &value,
+                                                   const RenderStyle &style) noexcept
   {
     return krys::SwitchOn(
       value, [&](const computed::BasicShapePath &path)
@@ -88,8 +86,8 @@ namespace krys::web::css
       [&](const auto &path) { css::Serialise(builder, path, style); });
   }
 
-  bool traits::Blend<computed::OffsetPath>::CanBlend(const computed::OffsetPath &a,
-                                                     const computed::OffsetPath &b) noexcept
+  bool Blend<computed::OffsetPath>::CanBlend(const computed::OffsetPath &a,
+                                             const computed::OffsetPath &b) noexcept
   {
     if (a.IsNone() || b.IsNone())
     {
@@ -99,8 +97,9 @@ namespace krys::web::css
     return a._operation->CanBlend(*b._operation);
   }
 
-  computed::OffsetPath traits::Blend<computed::OffsetPath>::operator()(
-    const computed::OffsetPath &a, const computed::OffsetPath &b, const BlendingContext &context) noexcept
+  computed::OffsetPath Blend<computed::OffsetPath>::operator()(const computed::OffsetPath &a,
+                                                               const computed::OffsetPath &b,
+                                                               const BlendingContext &context) noexcept
   {
     krys_debug_assert(CanBlend(a, b));
     return computed::OffsetPath {a._operation->Blend(b._operation.get(), context)};

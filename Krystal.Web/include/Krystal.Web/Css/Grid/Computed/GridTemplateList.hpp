@@ -102,17 +102,17 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::GridTemplateList>
+  struct ToComputed<computed::GridTemplateList>
   {
     KRYS_NODISCARD computed::GridTemplateList operator()(const specified::GridTemplateList &,
                                                          const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::Blend<computed::GridTemplateList>
+  struct Blend<computed::GridTemplateList>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::GridTemplateList &,
                                         const computed::GridTemplateList &) noexcept;

@@ -29,9 +29,9 @@
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontVariantLigatures.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::FontVariantLigatures traits::ToComputed<computed::FontVariantLigatures>::operator()(
+  computed::FontVariantLigatures ToComputed<computed::FontVariantLigatures>::operator()(
     const specified::FontVariantLigatures &value) noexcept
   {
     using Computed = computed::FontVariantLigatures;

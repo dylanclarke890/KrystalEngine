@@ -32,10 +32,10 @@
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::FontFamilies
-    traits::ToComputed<computed::FontFamilies>::operator()(const specified::FontFamilies &value) noexcept
+    ToComputed<computed::FontFamilies>::operator()(const specified::FontFamilies &value) noexcept
   {
     using Kind = computed::FontFamilyKind;
     Maybe<Kind> firstFontKind;

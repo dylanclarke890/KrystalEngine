@@ -36,11 +36,10 @@
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeDescription.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::FontWeight
-    traits::ToComputed<computed::FontWeight>::operator()(const specified::FontWeight &value,
-                                                         const style::BuilderState &state) noexcept
+  computed::FontWeight ToComputed<computed::FontWeight>::operator()(const specified::FontWeight &value,
+                                                                    const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [](keywords::Normal keyword) -> computed::FontWeight { return keyword; },
@@ -59,8 +58,9 @@ namespace krys::web::css
       { return css::ToComputed(number, state); });
   }
 
-  computed::FontWeight traits::Blend<computed::FontWeight>::operator()(
-    const computed::FontWeight &a, const computed::FontWeight &b, const BlendingContext &context) noexcept
+  computed::FontWeight Blend<computed::FontWeight>::operator()(const computed::FontWeight &a,
+                                                               const computed::FontWeight &b,
+                                                               const BlendingContext &context) noexcept
   {
     return css::Blend(a.GetNumber(), b.GetNumber(), context);
   }

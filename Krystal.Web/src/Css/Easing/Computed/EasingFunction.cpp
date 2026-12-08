@@ -209,16 +209,19 @@ namespace krys::web::css
     return style::EasingFunctionFor(function, [&](const auto &parameters)
                                     { return CreateTimingFunction(state, parameters); });
   }
+}
 
+namespace krys::web::css::traits
+{
   computed::EasingFunction
-    traits::ToComputed<computed::EasingFunction>::operator()(const specified::EasingFunction &value,
-                                                             const style::BuilderState &state) noexcept
+    ToComputed<computed::EasingFunction>::operator()(const specified::EasingFunction &value,
+                                                     const style::BuilderState &state) noexcept
   {
     return CreateEasingFunction(state, value);
   }
 
-  void traits::Serialise<computed::EasingFunction>::operator()(StringBuilder &builder,
-                                                               const computed::EasingFunction &value) noexcept
+  void Serialise<computed::EasingFunction>::operator()(StringBuilder &builder,
+                                                       const computed::EasingFunction &value) noexcept
   {
     if (value.Keyword)
     {

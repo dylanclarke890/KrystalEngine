@@ -49,10 +49,10 @@ namespace krys::web::style
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::Cursor traits::ToComputed<computed::Cursor>::operator()(const specified::Cursor &cursor,
-                                                                    style::BuilderState &state) noexcept
+  computed::Cursor ToComputed<computed::Cursor>::operator()(const specified::Cursor &cursor,
+                                                            style::BuilderState &state) noexcept
   {
     auto predefined = *FromValueId<computed::CursorType>(cursor.Predefined.Value);
     if (cursor.Images.empty())
@@ -101,9 +101,9 @@ namespace krys::web::css
     return {krys::move(images), predefined};
   }
 
-  void traits::Serialise<computed::CursorImage>::operator()(StringBuilder &builder,
-                                                            const computed::CursorImage &value,
-                                                            const RenderStyle &style) noexcept
+  void Serialise<computed::CursorImage>::operator()(StringBuilder &builder,
+                                                    const computed::CursorImage &value,
+                                                    const RenderStyle &style) noexcept
   {
     css::Serialise(builder, style::SpecifiedCursorImage(value, style));
   }

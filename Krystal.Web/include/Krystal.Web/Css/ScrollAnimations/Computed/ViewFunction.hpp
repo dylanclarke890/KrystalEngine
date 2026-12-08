@@ -45,10 +45,10 @@ namespace krys::web::css::computed
   using ViewFunction = css::FunctionNotation<css::ValueId::View, ViewFunctionParameters>;
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<computed::ViewFunctionParameters>
+  struct Serialise<computed::ViewFunctionParameters>
   {
     void operator()(StringBuilder &, const computed::ViewFunctionParameters &, const RenderStyle &) noexcept;
   };

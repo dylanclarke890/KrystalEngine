@@ -86,10 +86,13 @@ namespace krys::web::css
       }
     }
   }
+}
 
+namespace krys::web::css::traits
+{
   template <TupleLike T>
   requires OneOf<T, specified::Circle, computed::Circle>
-  struct traits::Serialise<T>
+  struct Serialise<T>
   {
     template <typename... TContext>
     void operator()(StringBuilder &builder, const T &value, const TContext &...context) noexcept
@@ -106,7 +109,7 @@ namespace krys::web::css
 
   template <TupleLike T>
   requires OneOf<T, specified::Ellipse, computed::Ellipse>
-  struct traits::Serialise<T>
+  struct Serialise<T>
   {
     template <typename... TContext>
     void operator()(StringBuilder &builder, const T &value, const TContext &...context) noexcept
@@ -124,7 +127,7 @@ namespace krys::web::css
 
   template <TupleLike T>
   requires OneOf<T, specified::Inset, computed::Inset>
-  struct traits::Serialise<T>
+  struct Serialise<T>
   {
     template <typename... TContext>
     void operator()(StringBuilder &builder, const T &value, const TContext &...context) noexcept
@@ -137,7 +140,7 @@ namespace krys::web::css
 
   template <TupleLike T>
   requires OneOf<T, specified::Polygon, computed::Polygon>
-  struct traits::Serialise<T>
+  struct Serialise<T>
   {
     template <typename... TContext>
     void operator()(StringBuilder &builder, const T &value, const TContext &...context) noexcept
@@ -158,7 +161,7 @@ namespace krys::web::css
 
   template <TupleLike T>
   requires OneOf<T, specified::Shape, computed::Shape>
-  struct traits::Serialise<T>
+  struct Serialise<T>
   {
     template <typename... TContext>
     void operator()(StringBuilder &builder, const T &value, const TContext &...context) noexcept
@@ -183,7 +186,7 @@ namespace krys::web::css
     T::Name;
     value.ToBy;
   }
-  struct traits::Serialise<T>
+  struct Serialise<T>
   {
     template <typename... TContext>
     void operator()(StringBuilder &builder, const T &value, const TContext &...context) noexcept
@@ -223,7 +226,7 @@ namespace krys::web::css
     T::Affinity;
     value.Offset;
   }
-  struct traits::Serialise<T>
+  struct Serialise<T>
   {
     template <typename... TContext>
     void operator()(StringBuilder &builder, const T &value, const TContext &...context) noexcept
@@ -257,7 +260,7 @@ namespace krys::web::css
   template <TupleLike T>
   requires OneOf<T, specified::RelativeControlPoint, specified::AbsoluteControlPoint,
                  computed::RelativeControlPoint, computed::AbsoluteControlPoint>
-  struct traits::Serialise<T>
+  struct Serialise<T>
   {
     template <typename... TContext>
     void operator()(StringBuilder &builder, const T &value, const TContext &...context) noexcept

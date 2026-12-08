@@ -66,10 +66,10 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::DropShadow> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::DropShadow> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 }

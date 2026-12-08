@@ -2,10 +2,10 @@
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  void traits::Serialise<specified::Cursor>::operator()(StringBuilder &builder,
-                                                        const specified::Cursor &value) noexcept
+  void Serialise<specified::Cursor>::operator()(StringBuilder &builder,
+                                                const specified::Cursor &value) noexcept
   {
     for (const auto &image : value.Images)
     {
@@ -14,6 +14,9 @@ namespace krys::web::css
     }
     css::Serialise(builder, value.Predefined);
   }
+}
 
+namespace krys::web::css
+{
   template struct SpecifiedType<specified::Cursor>;
 }

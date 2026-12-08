@@ -353,15 +353,15 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<computed::WillChangeAnimatableFeatures> : SerialiseSeparated<ValueSeparator::Comma>
+  struct Serialise<computed::WillChangeAnimatableFeatures> : SerialiseSeparated<ValueSeparator::Comma>
   {
   };
 
   template <>
-  struct traits::ToComputed<computed::WillChange>
+  struct ToComputed<computed::WillChange>
   {
     KRYS_NODISCARD computed::WillChange operator()(const specified::WillChange &,
                                                    const style::BuilderState &) noexcept;

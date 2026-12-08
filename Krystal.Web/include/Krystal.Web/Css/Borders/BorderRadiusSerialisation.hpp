@@ -41,13 +41,13 @@ namespace krys::web::css::computed
   struct BorderRadius;
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   /// @brief Specified and computed radii, minimally: each axis as a quad, and the vertical one only when it
   /// differs.
   template <TupleLike T>
   requires OneOf<T, specified::BorderRadius, computed::BorderRadius>
-  struct traits::Serialise<T>
+  struct Serialise<T>
   {
     template <typename... TContext>
     void operator()(StringBuilder &builder, const T &value, const TContext &...context) noexcept
@@ -66,7 +66,10 @@ namespace krys::web::css
       }
     }
   };
+}
 
+namespace krys::web::css
+{
   /// @brief Whether all the radii are `0px`, as they are when they aren't given.
   template <typename T>
   KRYS_NODISCARD bool HasDefaultRadii(const T &radii) noexcept

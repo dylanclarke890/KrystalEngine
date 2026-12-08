@@ -103,14 +103,17 @@ namespace krys::web::css
 
   template <ValueSeparator TSeparator, typename T>
   constexpr inline bool TreatAsTupleLike<Separated<TSeparator, T>> = TupleLike<T>;
+}
 
+namespace krys::web::css::traits
+{
   template <ValueSeparator TSeparator, typename T>
-  struct traits::Serialise<Separated<TSeparator, T>> : SerialiseSeparated<TSeparator>
+  struct Serialise<Separated<TSeparator, T>> : SerialiseSeparated<TSeparator>
   {
   };
 
   template <ValueSeparator TSeparator, typename T>
-  struct traits::Serialise<Separated<TSeparator, Coalescing<T>>> : SerialiseCoalescing<TSeparator>
+  struct Serialise<Separated<TSeparator, Coalescing<T>>> : SerialiseCoalescing<TSeparator>
   {
   };
 }
@@ -137,10 +140,13 @@ namespace krys::web::css
     /// @return Whether @p separator was next. A space always is, as the tokens skip whitespace.
     KRYS_NODISCARD bool ConsumeSeparator(TokenRange &tokens, ValueSeparator separator) noexcept;
   }
+}
 
+namespace krys::web::css::traits
+{
   /// @brief One or more items.
   template <ValueSeparator TSeparator, RangeLike T>
-  struct traits::Parse<Separated<TSeparator, T>>
+  struct Parse<Separated<TSeparator, T>>
   {
     KRYS_NODISCARD Maybe<Separated<TSeparator, T>> operator()(TokenRange &tokens, PropertyParserState &state,
                                                               const NumberParsingOptions &options) noexcept
@@ -169,7 +175,7 @@ namespace krys::web::css
   /// @brief Every part in turn. Those that are a `Maybe` can be missing, along with the separator before
   /// them.
   template <ValueSeparator TSeparator, TupleLike T>
-  struct traits::Parse<Separated<TSeparator, T>>
+  struct Parse<Separated<TSeparator, T>>
   {
     KRYS_NODISCARD Maybe<Separated<TSeparator, T>> operator()(TokenRange &tokens, PropertyParserState &state,
                                                               const NumberParsingOptions &options) noexcept
@@ -226,7 +232,7 @@ namespace krys::web::css
   };
 
   template <ValueSeparator TSeparator, typename T>
-  struct traits::Parse<Separated<TSeparator, Coalescing<T>>>
+  struct Parse<Separated<TSeparator, Coalescing<T>>>
   {
     KRYS_NODISCARD Maybe<Separated<TSeparator, Coalescing<T>>>
       operator()(TokenRange &tokens, PropertyParserState &state, const NumberParsingOptions &options) noexcept

@@ -63,10 +63,10 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::TextShadow> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::TextShadow> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 }

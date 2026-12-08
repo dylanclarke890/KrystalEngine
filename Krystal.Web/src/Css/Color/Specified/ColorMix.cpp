@@ -181,10 +181,10 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  void traits::Serialise<specified::ColorMix>::operator()(StringBuilder &builder,
-                                                          const specified::ColorMix &value) noexcept
+  void Serialise<specified::ColorMix>::operator()(StringBuilder &builder,
+                                                  const specified::ColorMix &value) noexcept
   {
     builder.Append(u8"color-mix(");
     if (value.ColourInterpolationMethod != specified::DefaultInterpolationMethodForColorMix)
@@ -202,8 +202,8 @@ namespace krys::web::css
     builder.Append(u8')');
   }
 
-  void traits::CollectDependencies<specified::ColorMix>::operator()(ComputedStyleDependencies &dependencies,
-                                                                    const specified::ColorMix &value) noexcept
+  void CollectDependencies<specified::ColorMix>::operator()(ComputedStyleDependencies &dependencies,
+                                                            const specified::ColorMix &value) noexcept
   {
     css::CollectDependencies(dependencies, value.MixComponents1.Color);
     css::CollectDependencies(dependencies, value.MixComponents1.Percentage);

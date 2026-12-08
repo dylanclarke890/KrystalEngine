@@ -29,10 +29,10 @@
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontVariantNumeric.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::FontVariantNumeric traits::ToComputed<computed::FontVariantNumeric>::operator()(
-    const specified::FontVariantNumeric &value) noexcept
+  computed::FontVariantNumeric
+    ToComputed<computed::FontVariantNumeric>::operator()(const specified::FontVariantNumeric &value) noexcept
   {
     using Computed = computed::FontVariantNumeric;
     return krys::SwitchOn(

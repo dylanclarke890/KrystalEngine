@@ -78,15 +78,15 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::CursorImage> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::CursorImage> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 
   template <>
-  struct traits::Serialise<specified::CursorPredefined>
+  struct Serialise<specified::CursorPredefined>
   {
     void operator()(StringBuilder &builder, const specified::CursorPredefined &value) noexcept
     {
@@ -96,7 +96,7 @@ namespace krys::web::css
 
   /// @brief Depends on no computed style.
   template <>
-  struct traits::CollectDependencies<specified::CursorPredefined>
+  struct CollectDependencies<specified::CursorPredefined>
   {
     void operator()(ComputedStyleDependencies &, const specified::CursorPredefined &) noexcept
     {
@@ -105,11 +105,14 @@ namespace krys::web::css
 
   /// @brief Each image followed by a comma, then the keyword.
   template <>
-  struct traits::Serialise<specified::Cursor>
+  struct Serialise<specified::Cursor>
   {
     void operator()(StringBuilder &builder, const specified::Cursor &value) noexcept;
   };
+}
 
+namespace krys::web::css
+{
   // Instantiated in Cursor.cpp, with the serialisation and visitation of the types it holds.
   extern template struct SpecifiedType<specified::Cursor>;
 }

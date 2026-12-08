@@ -25,10 +25,10 @@
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionVisibility.hpp"
 #include "Krystal.Core/Utils/Apply.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::PositionVisibility traits::ToComputed<computed::PositionVisibility>::operator()(
-    const specified::PositionVisibility &value) noexcept
+  computed::PositionVisibility
+    ToComputed<computed::PositionVisibility>::operator()(const specified::PositionVisibility &value) noexcept
   {
     return krys::SwitchOn(
       value.Value, [](keywords::Always keyword) -> computed::PositionVisibility { return keyword; },

@@ -54,12 +54,12 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   /// @brief `source slice / width / outset repeat`, without the parts left out (`slice / / outset` without a
   /// width).
   template <>
-  struct traits::Serialise<specified::BorderImage>
+  struct Serialise<specified::BorderImage>
   {
     void operator()(StringBuilder &builder, const specified::BorderImage &value) noexcept;
   };

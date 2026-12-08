@@ -47,9 +47,12 @@ namespace krys::web::css
   };
 
   constexpr MayDependOnBaseUrlInInvoker MayDependOnBaseUrlIn {};
+}
 
+namespace krys::web::css::traits
+{
   template <typename CSSType>
-  struct traits::MayDependOnBaseUrlIn
+  struct MayDependOnBaseUrlIn
   {
     KRYS_NODISCARD bool operator()(const CSSType &) const noexcept
     {

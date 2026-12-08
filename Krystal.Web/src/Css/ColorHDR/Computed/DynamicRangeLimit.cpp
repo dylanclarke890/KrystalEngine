@@ -91,17 +91,18 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::DynamicRangeLimit
-    traits::ToComputed<computed::DynamicRangeLimit>::operator()(const specified::DynamicRangeLimit &limit,
-                                                                const style::BuilderState &state) noexcept
+    ToComputed<computed::DynamicRangeLimit>::operator()(const specified::DynamicRangeLimit &limit,
+                                                        const style::BuilderState &state) noexcept
   {
     return this->operator()(limit, state.CssToLengthConversionData());
   }
 
-  computed::DynamicRangeLimit traits::ToComputed<computed::DynamicRangeLimit>::operator()(
-    const specified::DynamicRangeLimit &limit, const ToLengthConversionData &conversionData) noexcept
+  computed::DynamicRangeLimit
+    ToComputed<computed::DynamicRangeLimit>::operator()(const specified::DynamicRangeLimit &limit,
+                                                        const ToLengthConversionData &conversionData) noexcept
   {
     return krys::SwitchOn(
       limit, [&]<ValueId Id>(const KeywordValueConstant<Id> &keyword) -> computed::DynamicRangeLimit
@@ -114,9 +115,9 @@ namespace krys::web::css
   }
 
   computed::DynamicRangeLimit
-    traits::Blend<computed::DynamicRangeLimit>::operator()(const computed::DynamicRangeLimit &from,
-                                                           const computed::DynamicRangeLimit &to,
-                                                           const BlendingContext &context) noexcept
+    Blend<computed::DynamicRangeLimit>::operator()(const computed::DynamicRangeLimit &from,
+                                                   const computed::DynamicRangeLimit &to,
+                                                   const BlendingContext &context) noexcept
   {
     // Blending is defined as "by dynamic-range-limit-mix()". This requires computing the equivalent of:
     //

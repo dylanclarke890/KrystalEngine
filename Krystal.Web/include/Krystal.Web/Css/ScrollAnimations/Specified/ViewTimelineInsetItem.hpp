@@ -40,13 +40,16 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::ViewTimelineInsetItem> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::ViewTimelineInsetItem> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
+}
 
+namespace krys::web::css
+{
   template <>
   constexpr inline bool IsListItem<specified::ViewTimelineInsetItem> = true;
 

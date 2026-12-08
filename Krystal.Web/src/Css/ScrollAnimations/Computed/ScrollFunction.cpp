@@ -39,9 +39,9 @@ namespace krys::web::style
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  void traits::Serialise<computed::ScrollFunctionParameters>::operator()(
+  void Serialise<computed::ScrollFunctionParameters>::operator()(
     StringBuilder &builder, const computed::ScrollFunctionParameters &value) noexcept
   {
     auto hasScroller = value.Scroller != Scroller::Nearest;

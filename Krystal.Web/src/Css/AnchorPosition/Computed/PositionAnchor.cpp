@@ -2,11 +2,11 @@
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionAnchor.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::PositionAnchor
-    traits::ToComputed<computed::PositionAnchor>::operator()(const specified::PositionAnchor &value,
-                                                             const style::BuilderState &state) noexcept
+    ToComputed<computed::PositionAnchor>::operator()(const specified::PositionAnchor &value,
+                                                     const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value.Value, [](keywords::Auto) -> computed::PositionAnchor { return keywords::Auto {}; },

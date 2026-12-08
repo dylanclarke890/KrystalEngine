@@ -58,10 +58,10 @@ namespace krys::web::css::specified
 #pragma endregion
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::GridNamedAreaMap>
+  struct Serialise<specified::GridNamedAreaMap>
   {
     void operator()(StringBuilder &builder, const specified::GridNamedAreaMap &value) noexcept;
   };
@@ -69,7 +69,7 @@ namespace krys::web::css
   /// @brief Area names hold no `Value`s.
   /// @brief Depends on no computed style.
   template <>
-  struct traits::CollectDependencies<specified::GridNamedAreaMap>
+  struct CollectDependencies<specified::GridNamedAreaMap>
   {
     void operator()(ComputedStyleDependencies &, const specified::GridNamedAreaMap &) noexcept
     {

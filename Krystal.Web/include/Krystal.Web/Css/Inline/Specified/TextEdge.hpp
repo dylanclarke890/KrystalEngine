@@ -66,13 +66,16 @@ namespace krys::web::css::specified
   KRYS_DEFINE_TYPE_WRAPPER_GET(LineFitEdge, Value);
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::TextEdge> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::TextEdge> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
+}
 
+namespace krys::web::css
+{
   // Instantiated in TextEdge.cpp, with the serialisation and visitation of the types they hold.
   extern template struct SpecifiedType<specified::TextBoxEdge>;
   extern template struct SpecifiedType<specified::LineFitEdge>;

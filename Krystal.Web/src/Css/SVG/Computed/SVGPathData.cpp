@@ -36,11 +36,11 @@
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::SVGPathData
-    traits::ToComputed<computed::SVGPathData>::operator()(const specified::SVGPathData &value,
-                                                          const style::BuilderState &state) noexcept
+    ToComputed<computed::SVGPathData>::operator()(const specified::SVGPathData &value,
+                                                  const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value.Value, [](const keywords::None &keyword) -> computed::SVGPathData { return keyword; },
@@ -48,9 +48,9 @@ namespace krys::web::css
       { return css::ToComputed<computed::PathFunction>(path, state); });
   }
 
-  void traits::Serialise<computed::SVGPathData>::operator()(StringBuilder &builder,
-                                                            const computed::SVGPathData &value,
-                                                            const RenderStyle &style) noexcept
+  void Serialise<computed::SVGPathData>::operator()(StringBuilder &builder,
+                                                    const computed::SVGPathData &value,
+                                                    const RenderStyle &style) noexcept
   {
     if (value.IsNone())
     {
@@ -60,16 +60,17 @@ namespace krys::web::css
     css::Serialise(builder, *value.TryPath(), style, computed::PathConversion::ForceAbsolute);
   }
 
-  bool traits::Blend<computed::SVGPathData>::CanBlend(const computed::SVGPathData &a,
-                                                      const computed::SVGPathData &b) noexcept
+  bool Blend<computed::SVGPathData>::CanBlend(const computed::SVGPathData &a,
+                                              const computed::SVGPathData &b) noexcept
   {
     auto aPath = a.TryPath();
     auto bPath = b.TryPath();
     return aPath && bPath && css::CanBlend(*aPath, *bPath);
   }
 
-  computed::SVGPathData traits::Blend<computed::SVGPathData>::operator()(
-    const computed::SVGPathData &a, const computed::SVGPathData &b, const BlendingContext &context) noexcept
+  computed::SVGPathData Blend<computed::SVGPathData>::operator()(const computed::SVGPathData &a,
+                                                                 const computed::SVGPathData &b,
+                                                                 const BlendingContext &context) noexcept
   {
     krys_debug_assert(css::CanBlend(a, b));
     return css::Blend(*a.TryPath(), *b.TryPath(), context);

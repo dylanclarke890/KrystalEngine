@@ -94,10 +94,10 @@ namespace krys::web::css::computed
   KRYS_DEFINE_TYPE_WRAPPER_GET(BorderImageRepeat, Values);
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::BorderImageRepeat>
+  struct ToComputed<computed::BorderImageRepeat>
   {
     KRYS_NODISCARD computed::BorderImageRepeat operator()(const specified::BorderImageRepeat &) noexcept;
   };

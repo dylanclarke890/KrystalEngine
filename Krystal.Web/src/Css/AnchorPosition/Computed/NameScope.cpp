@@ -30,11 +30,11 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Values/Generic/Separated.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   css::computed::NameScope
-    traits::ToComputed<css::computed::NameScope>::operator()(const specified::NameScope &value,
-                                                             const style::BuilderState &state) noexcept
+    ToComputed<css::computed::NameScope>::operator()(const specified::NameScope &value,
+                                                     const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value.Value, [](keywords::None) -> css::computed::NameScope { return keywords::None {}; },

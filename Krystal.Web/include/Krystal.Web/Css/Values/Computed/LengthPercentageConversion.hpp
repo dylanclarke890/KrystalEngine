@@ -39,9 +39,12 @@ namespace krys::web::css
     specified::NumericVariant<specified::LengthPercentage<R>, Ks...>
       SpecifiedOf(const computed::LengthPercentageOrKeywordBase<R, AllowsQuirk, Ks...> *);
   }
+}
 
+namespace krys::web::css::traits
+{
   template <computed::LengthPercentageOrKeywordDerived T>
-  struct traits::ToComputed<T>
+  struct ToComputed<T>
   {
     using Specified = decltype(detail_length_percentage::SpecifiedOf(std::declval<const T *>()));
 

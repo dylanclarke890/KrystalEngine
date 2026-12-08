@@ -208,35 +208,35 @@ namespace krys::web::css::specified
   KRYS_DEFINE_TYPE_WRAPPER_GET(AdditiveSymbols, Value);
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::FixedCounterStyleSystem> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::FixedCounterStyleSystem> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 
   template <>
-  struct traits::Serialise<specified::ExtendsCounterStyleSystem> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::ExtendsCounterStyleSystem> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 
   template <>
-  struct traits::Serialise<specified::CounterStyleRange> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::CounterStyleRange> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 
   template <>
-  struct traits::Serialise<specified::CounterStyleNegative> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::CounterStyleNegative> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 
   template <>
-  struct traits::Serialise<specified::CounterStylePad> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::CounterStylePad> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 
   template <>
-  struct traits::Serialise<specified::AdditiveSymbol> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::AdditiveSymbol> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 

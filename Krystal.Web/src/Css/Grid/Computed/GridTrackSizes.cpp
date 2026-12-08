@@ -38,11 +38,11 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::GridTrackSizes
-    traits::ToComputed<computed::GridTrackSizes>::operator()(const specified::GridTrackSizes &value,
-                                                             const style::BuilderState &state) noexcept
+    ToComputed<computed::GridTrackSizes>::operator()(const specified::GridTrackSizes &value,
+                                                     const style::BuilderState &state) noexcept
   {
     return computed::GridTrackSizeList(
       std::from_range,

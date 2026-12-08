@@ -80,9 +80,9 @@ namespace krys::web::style
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::FontVariantAlternates traits::ToComputed<computed::FontVariantAlternates>::operator()(
+  computed::FontVariantAlternates ToComputed<computed::FontVariantAlternates>::operator()(
     const specified::FontVariantAlternates &value) noexcept
   {
     const auto *features = std::get_if<specified::FontVariantAlternatesFeatures>(&value);
@@ -120,7 +120,7 @@ namespace krys::web::css
     return result;
   }
 
-  void traits::Serialise<computed::FontVariantAlternates>::operator()(
+  void Serialise<computed::FontVariantAlternates>::operator()(
     StringBuilder &builder, const computed::FontVariantAlternates &alternates) noexcept
   {
     css::Serialise(builder, style::SpecifiedFontVariantAlternates(alternates));

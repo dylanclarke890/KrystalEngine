@@ -103,26 +103,26 @@ namespace krys::web::style
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::Path::PathData
-    traits::ToComputed<computed::Path::PathData>::operator()(const specified::Path::PathData &value) noexcept
+    ToComputed<computed::Path::PathData>::operator()(const specified::Path::PathData &value) noexcept
   {
     return {value.ByteStream};
   }
 
-  computed::Path traits::ToComputed<computed::Path>::operator()(const specified::Path &value,
-                                                                const style::BuilderState &state,
-                                                                Maybe<float> zoom) noexcept
+  computed::Path ToComputed<computed::Path>::operator()(const specified::Path &value,
+                                                        const style::BuilderState &state,
+                                                        Maybe<float> zoom) noexcept
   {
     return {.FillRule = css::ToComputed<Maybe<computed::FillRule>>(value.FillRule, state),
             .Data = css::ToComputed<computed::Path::PathData>(value.Data, state),
             .Zoom = zoom.value_or(state.Style().UsedZoom())};
   }
 
-  void traits::Serialise<computed::Path>::operator()(StringBuilder &builder, const computed::Path &value,
-                                                     const RenderStyle &,
-                                                     computed::PathConversion conversion) noexcept
+  void Serialise<computed::Path>::operator()(StringBuilder &builder, const computed::Path &value,
+                                             const RenderStyle &,
+                                             computed::PathConversion conversion) noexcept
   {
     const bool isEvenOdd = style::ComputeWindRule(value) == WindRule::EvenOdd;
     if (conversion == computed::PathConversion::ForceAbsolute)
@@ -136,14 +136,14 @@ namespace krys::web::css
     SerialisePath(builder, isEvenOdd, value.Data.ByteStream);
   }
 
-  bool traits::Blend<computed::Path>::CanBlend(const computed::Path &a, const computed::Path &b) noexcept
+  bool Blend<computed::Path>::CanBlend(const computed::Path &a, const computed::Path &b) noexcept
   {
     return style::ComputeWindRule(a) == style::ComputeWindRule(b)
            && svg::CanBlendSVGPathByteStreams(a.Data.ByteStream, b.Data.ByteStream);
   }
 
-  computed::Path traits::Blend<computed::Path>::operator()(const computed::Path &a, const computed::Path &b,
-                                                           const BlendingContext &context) noexcept
+  computed::Path Blend<computed::Path>::operator()(const computed::Path &a, const computed::Path &b,
+                                                   const BlendingContext &context) noexcept
   {
     SVGPathByteStream resultingPathBytes;
     (void)svg::BuildAnimatedSVGPathByteStream(a.Data.ByteStream, b.Data.ByteStream, resultingPathBytes,

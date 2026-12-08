@@ -25,10 +25,10 @@
 #include "Krystal.Web/Css/Values/Generic/PropertyIdentifier.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  void traits::Serialise<PropertyIdentifier>::operator()(StringBuilder &builder,
-                                                         const PropertyIdentifier &value) noexcept
+  void Serialise<PropertyIdentifier>::operator()(StringBuilder &builder,
+                                                 const PropertyIdentifier &value) noexcept
   {
     builder.Append(ToString(value.Value));
   }

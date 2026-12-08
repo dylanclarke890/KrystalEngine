@@ -141,10 +141,10 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::DynamicRangeLimit>
+  struct ToComputed<computed::DynamicRangeLimit>
   {
     KRYS_NODISCARD computed::DynamicRangeLimit operator()(const specified::DynamicRangeLimit &,
                                                           const style::BuilderState &) noexcept;
@@ -154,7 +154,7 @@ namespace krys::web::css
   };
 
   template <>
-  struct traits::Blend<computed::DynamicRangeLimit>
+  struct Blend<computed::DynamicRangeLimit>
   {
     KRYS_NODISCARD computed::DynamicRangeLimit operator()(const computed::DynamicRangeLimit &from,
                                                           const computed::DynamicRangeLimit &to,

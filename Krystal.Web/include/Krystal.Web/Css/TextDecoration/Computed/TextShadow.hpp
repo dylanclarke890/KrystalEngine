@@ -88,42 +88,42 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<computed::TextShadow> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<computed::TextShadow> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 
   template <>
-  struct traits::ToComputed<computed::TextShadow>
+  struct ToComputed<computed::TextShadow>
   {
     KRYS_NODISCARD computed::TextShadow operator()(const specified::TextShadow &,
                                                    const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::ToComputed<computed::TextShadows>
+  struct ToComputed<computed::TextShadows>
   {
     KRYS_NODISCARD computed::TextShadows operator()(const specified::TextShadowProperty &,
                                                     const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::Serialise<computed::TextShadowList>
+  struct Serialise<computed::TextShadowList>
   {
     void operator()(StringBuilder &, const computed::TextShadowList &, const RenderStyle &) noexcept;
   };
 
   template <>
-  struct traits::Blend<computed::TextShadow>
+  struct Blend<computed::TextShadow>
   {
     KRYS_NODISCARD computed::TextShadow operator()(const computed::TextShadow &, const computed::TextShadow &,
                                                    const css::lerp::Context &) noexcept;
   };
 
   template <>
-  struct traits::Blend<computed::TextShadows>
+  struct Blend<computed::TextShadows>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::TextShadows &, const computed::TextShadows &,
                                         const BlendingContext &) noexcept;

@@ -57,10 +57,10 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Blend<computed::BlockStepSize>
+  struct Blend<computed::BlockStepSize>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::BlockStepSize &,
                                         const computed::BlockStepSize &) noexcept;

@@ -29,11 +29,11 @@
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::LetterSpacing
-    traits::ToComputed<computed::LetterSpacing>::operator()(const specified::TextSpacing &value,
-                                                            const style::BuilderState &state) noexcept
+    ToComputed<computed::LetterSpacing>::operator()(const specified::TextSpacing &value,
+                                                    const style::BuilderState &state) noexcept
   {
     auto conversionData = [&]() -> ToLengthConversionData
     {

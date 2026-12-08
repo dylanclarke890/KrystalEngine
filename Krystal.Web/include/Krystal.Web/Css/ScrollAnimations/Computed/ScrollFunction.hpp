@@ -45,10 +45,10 @@ namespace krys::web::css::computed
   using ScrollFunction = css::FunctionNotation<css::ValueId::Scroll, ScrollFunctionParameters>;
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<computed::ScrollFunctionParameters>
+  struct Serialise<computed::ScrollFunctionParameters>
   {
     void operator()(StringBuilder &, const computed::ScrollFunctionParameters &) noexcept;
   };

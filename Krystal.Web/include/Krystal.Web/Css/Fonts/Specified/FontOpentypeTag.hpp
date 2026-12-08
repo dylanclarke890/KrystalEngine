@@ -17,16 +17,16 @@ namespace krys::web::css::specified
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::FontOpentypeTag>
+  struct Serialise<specified::FontOpentypeTag>
   {
     void operator()(StringBuilder &builder, const specified::FontOpentypeTag &value) noexcept;
   };
 
   template <>
-  struct traits::CollectDependencies<specified::FontOpentypeTag>
+  struct CollectDependencies<specified::FontOpentypeTag>
   {
     void operator()(ComputedStyleDependencies &, const specified::FontOpentypeTag &) noexcept
     {

@@ -27,10 +27,10 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Text/Specified/TextTransform.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   computed::TextTransform
-    traits::ToComputed<computed::TextTransform>::operator()(const specified::TextTransform &value) noexcept
+    ToComputed<computed::TextTransform>::operator()(const specified::TextTransform &value) noexcept
   {
     using computed::TextTransformValue;
     return krys::SwitchOn(

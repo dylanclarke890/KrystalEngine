@@ -86,10 +86,10 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <typename D>
-  struct traits::Serialise<specified::AbsoluteColor<D>>
+  struct Serialise<specified::AbsoluteColor<D>>
   {
     void operator()(StringBuilder &builder, const specified::AbsoluteColor<D> &value) noexcept
     {
@@ -124,7 +124,7 @@ namespace krys::web::css
   };
 
   template <typename D>
-  struct traits::CollectDependencies<specified::AbsoluteColor<D>>
+  struct CollectDependencies<specified::AbsoluteColor<D>>
   {
     void operator()(ComputedStyleDependencies &dependencies,
                     const specified::AbsoluteColor<D> &value) noexcept

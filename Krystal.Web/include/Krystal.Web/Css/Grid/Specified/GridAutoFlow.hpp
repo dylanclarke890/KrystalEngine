@@ -43,13 +43,16 @@ namespace krys::web::css::specified
   KRYS_DEFINE_TYPE_WRAPPER_GET(GridAutoFlow, Value);
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::GridAutoFlowKeywords> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::GridAutoFlowKeywords> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
+}
 
+namespace krys::web::css
+{
   // Instantiated in GridAutoFlow.cpp.
   extern template struct SpecifiedType<specified::GridAutoFlow>;
 }

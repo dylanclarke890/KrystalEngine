@@ -35,10 +35,10 @@
 /// @file
 /// @brief The conversions of types derived from `ValueOrKeyword` and the like.
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <ValueOrKeywordDerived T>
-  struct traits::ToComputed<T>
+  struct ToComputed<T>
   {
     KRYS_NODISCARD T operator()(const typename T::Specified &value, const style::BuilderState &state) noexcept
     {
@@ -59,7 +59,7 @@ namespace krys::web::css
   };
 
   template <ListOrNoneDerived T>
-  struct traits::ToComputed<T>
+  struct ToComputed<T>
   {
     template <typename TValue>
     KRYS_NODISCARD T operator()(const CommaSeparated<SmallList<TValue, 0>> &value,
@@ -74,7 +74,7 @@ namespace krys::web::css
   };
 
   template <ListOrDefaultDerived T>
-  struct traits::ToComputed<T>
+  struct ToComputed<T>
   {
     template <typename TValue>
     KRYS_NODISCARD T operator()(const CommaSeparated<SmallList<TValue, 0>> &value,

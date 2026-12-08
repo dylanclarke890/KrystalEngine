@@ -186,17 +186,17 @@ namespace krys::web::css::computed
   KRYS_DEFINE_TYPE_WRAPPER_GET(BorderImageWidth, Values);
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::BorderImageWidth>
+  struct ToComputed<computed::BorderImageWidth>
   {
     KRYS_NODISCARD computed::BorderImageWidth operator()(const specified::BorderImageWidth &,
                                                          const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::Blend<computed::BorderImageWidthValue>
+  struct Blend<computed::BorderImageWidthValue>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::BorderImageWidthValue &,
                                         const computed::BorderImageWidthValue &) noexcept;
@@ -211,7 +211,7 @@ namespace krys::web::css
   };
 
   template <>
-  struct traits::Blend<computed::BorderImageWidth>
+  struct Blend<computed::BorderImageWidth>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::BorderImageWidth &,
                                         const computed::BorderImageWidth &) noexcept;

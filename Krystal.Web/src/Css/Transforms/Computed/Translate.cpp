@@ -70,11 +70,10 @@ namespace krys::web::style
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::Translate
-    traits::ToComputed<computed::Translate>::operator()(const specified::Translate &value,
-                                                        const style::BuilderState &state) noexcept
+  computed::Translate ToComputed<computed::Translate>::operator()(const specified::Translate &value,
+                                                                  const style::BuilderState &state) noexcept
   {
     using computed::Translate;
     using computed::TranslateLengthPercentage;
@@ -105,9 +104,9 @@ namespace krys::web::css
       });
   }
 
-  computed::Translate traits::Blend<computed::Translate>::operator()(const computed::Translate &from,
-                                                                     const computed::Translate &to,
-                                                                     const BlendingContext &context) noexcept
+  computed::Translate Blend<computed::Translate>::operator()(const computed::Translate &from,
+                                                             const computed::Translate &to,
+                                                             const BlendingContext &context) noexcept
   {
     if (!from._value && !to._value)
     {

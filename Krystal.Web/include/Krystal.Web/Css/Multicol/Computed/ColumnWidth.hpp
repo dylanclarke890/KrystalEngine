@@ -56,10 +56,10 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Blend<computed::ColumnWidth>
+  struct Blend<computed::ColumnWidth>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::ColumnWidth &,
                                         const computed::ColumnWidth &) noexcept;

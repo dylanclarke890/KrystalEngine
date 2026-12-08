@@ -48,13 +48,16 @@ namespace krys::web::css::specified
   KRYS_DEFINE_TYPE_WRAPPER_GET(ClipPath, Value);
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::ClipPath::ShapeAndBox> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::ClipPath::ShapeAndBox> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
+}
 
+namespace krys::web::css
+{
   // Instantiated in ClipPath.cpp, with the serialisation and visitation of the types it holds.
   extern template struct SpecifiedType<specified::ClipPath>;
 }

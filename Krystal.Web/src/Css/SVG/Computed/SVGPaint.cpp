@@ -43,10 +43,10 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::SVGPaint traits::ToComputed<computed::SVGPaint>::operator()(const specified::SVGPaint &value,
-                                                                        style::BuilderState &state) noexcept
+  computed::SVGPaint ToComputed<computed::SVGPaint>::operator()(const specified::SVGPaint &value,
+                                                                style::BuilderState &state) noexcept
   {
     auto toColor = [&](const specified::Color &color) -> computed::Color
     {
@@ -76,8 +76,8 @@ namespace krys::web::css
       });
   }
 
-  bool traits::Blend<computed::SVGPaint>::Equals(const computed::SVGPaint &a, const computed::SVGPaint &b,
-                                                 const css::lerp::Context &context) noexcept
+  bool Blend<computed::SVGPaint>::Equals(const computed::SVGPaint &a, const computed::SVGPaint &b,
+                                         const css::lerp::Context &context) noexcept
   {
     if (!a.HasSameType(b))
     {
@@ -96,8 +96,7 @@ namespace krys::web::css
     return true;
   }
 
-  bool traits::Blend<computed::SVGPaint>::CanBlend(const computed::SVGPaint &a,
-                                                   const computed::SVGPaint &b) noexcept
+  bool Blend<computed::SVGPaint>::CanBlend(const computed::SVGPaint &a, const computed::SVGPaint &b) noexcept
   {
     if (!a.IsColor() || !b.IsColor())
     {
@@ -106,9 +105,9 @@ namespace krys::web::css
     return css::CanBlend(a.ColorDisregardingType(), b.ColorDisregardingType());
   }
 
-  computed::SVGPaint traits::Blend<computed::SVGPaint>::operator()(const computed::SVGPaint &a,
-                                                                   const computed::SVGPaint &b,
-                                                                   const css::lerp::Context &context) noexcept
+  computed::SVGPaint Blend<computed::SVGPaint>::operator()(const computed::SVGPaint &a,
+                                                           const computed::SVGPaint &b,
+                                                           const css::lerp::Context &context) noexcept
   {
     return css::Blend(a.ColorDisregardingType(), b.ColorDisregardingType(), context);
   }

@@ -27,9 +27,9 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/TextDecoration/Specified/TextEmphasisPosition.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::TextEmphasisPosition traits::ToComputed<computed::TextEmphasisPosition>::operator()(
+  computed::TextEmphasisPosition ToComputed<computed::TextEmphasisPosition>::operator()(
     const specified::TextEmphasisPosition &value) noexcept
   {
     using computed::TextEmphasisPositionValue;

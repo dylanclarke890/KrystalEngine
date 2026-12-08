@@ -98,10 +98,10 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::TextUnderlinePosition>
+  struct ToComputed<computed::TextUnderlinePosition>
   {
     KRYS_NODISCARD computed::TextUnderlinePosition
       operator()(const specified::TextUnderlinePosition &) noexcept;

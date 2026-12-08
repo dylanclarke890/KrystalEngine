@@ -221,17 +221,17 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::ClipPath>
+  struct ToComputed<computed::ClipPath>
   {
     KRYS_NODISCARD computed::ClipPath operator()(const specified::ClipPath &,
                                                  const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::Blend<computed::ClipPath>
+  struct Blend<computed::ClipPath>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::ClipPath &, const computed::ClipPath &) noexcept;
 

@@ -211,23 +211,22 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<computed::ShapeOutside::ShapeAndShapeBox>
-      : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<computed::ShapeOutside::ShapeAndShapeBox> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 
   template <>
-  struct traits::ToComputed<computed::ShapeOutside>
+  struct ToComputed<computed::ShapeOutside>
   {
     KRYS_NODISCARD computed::ShapeOutside operator()(const specified::ShapeOutside &,
                                                      const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::Blend<computed::ShapeOutside>
+  struct Blend<computed::ShapeOutside>
   {
     KRYS_NODISCARD static bool CanBlend(const computed::ShapeOutside &,
                                         const computed::ShapeOutside &) noexcept;

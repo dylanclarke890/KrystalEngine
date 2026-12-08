@@ -79,17 +79,17 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::ToComputed<computed::SVGStrokeDasharray>
+  struct ToComputed<computed::SVGStrokeDasharray>
   {
     KRYS_NODISCARD computed::SVGStrokeDasharray operator()(const specified::StrokeDasharray &,
                                                            const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct traits::Blend<computed::SVGStrokeDasharray>
+  struct Blend<computed::SVGStrokeDasharray>
   {
     KRYS_NODISCARD computed::SVGStrokeDasharray operator()(const computed::SVGStrokeDasharray &,
                                                            const computed::SVGStrokeDasharray &,

@@ -49,13 +49,16 @@ namespace krys::web::css::specified
   KRYS_DEFINE_TYPE_WRAPPER_GET(FontSizeAdjust, Value);
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::FontSizeAdjustValue> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::FontSizeAdjustValue> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
+}
 
+namespace krys::web::css
+{
   // Instantiated in FontSizeAdjust.cpp, with the serialisation and visitation of the types it holds.
   extern template struct SpecifiedType<specified::FontSizeAdjust>;
 }

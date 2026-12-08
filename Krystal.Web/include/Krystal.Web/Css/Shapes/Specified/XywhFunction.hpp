@@ -67,10 +67,10 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct traits::Serialise<specified::Xywh>
+  struct Serialise<specified::Xywh>
   {
     void operator()(StringBuilder &builder, const specified::Xywh &value) noexcept;
   };

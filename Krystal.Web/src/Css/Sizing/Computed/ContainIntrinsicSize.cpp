@@ -29,10 +29,11 @@
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  computed::ContainIntrinsicSize traits::ToComputed<computed::ContainIntrinsicSize>::operator()(
-    const specified::ContainIntrinsicSize &value, const style::BuilderState &state) noexcept
+  computed::ContainIntrinsicSize
+    ToComputed<computed::ContainIntrinsicSize>::operator()(const specified::ContainIntrinsicSize &value,
+                                                           const style::BuilderState &state) noexcept
   {
     using Computed = computed::ContainIntrinsicSize;
 
@@ -60,17 +61,16 @@ namespace krys::web::css
       });
   }
 
-  bool
-    traits::Blend<computed::ContainIntrinsicSize>::CanBlend(const computed::ContainIntrinsicSize &a,
-                                                            const computed::ContainIntrinsicSize &b) noexcept
+  bool Blend<computed::ContainIntrinsicSize>::CanBlend(const computed::ContainIntrinsicSize &a,
+                                                       const computed::ContainIntrinsicSize &b) noexcept
   {
     return a._type == b._type && a.HasLength();
   }
 
   computed::ContainIntrinsicSize
-    traits::Blend<computed::ContainIntrinsicSize>::operator()(const computed::ContainIntrinsicSize &a,
-                                                              const computed::ContainIntrinsicSize &b,
-                                                              const BlendingContext &context) noexcept
+    Blend<computed::ContainIntrinsicSize>::operator()(const computed::ContainIntrinsicSize &a,
+                                                      const computed::ContainIntrinsicSize &b,
+                                                      const BlendingContext &context) noexcept
   {
     krys_debug_assert(a._type == b._type);
     krys_debug_assert(a.HasLength());
