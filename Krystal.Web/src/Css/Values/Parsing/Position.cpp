@@ -318,4 +318,18 @@ namespace krys::web::css::traits
   {
     return parse_property::ConsumePosition(tokens, state);
   }
+
+  Maybe<specified::PositionX> Parse<specified::PositionX>::operator()(TokenRange &tokens,
+                                                                      PropertyParserState &state,
+                                                                      const NumberParsingOptions &) noexcept
+  {
+    return parse_property::ConsumePositionX(tokens, state);
+  }
+
+  Maybe<specified::PositionY> Parse<specified::PositionY>::operator()(TokenRange &tokens,
+                                                                      PropertyParserState &state,
+                                                                      const NumberParsingOptions &) noexcept
+  {
+    return parse_property::ConsumePositionY(tokens, state);
+  }
 }

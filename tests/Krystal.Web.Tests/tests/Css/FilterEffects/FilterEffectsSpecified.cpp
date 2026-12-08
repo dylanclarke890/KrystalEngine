@@ -1,4 +1,5 @@
 ﻿#include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/FilterEffects/Specified/Filter.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
@@ -150,5 +151,40 @@ namespace krys::web::css::tests
             css::specified::DropShadowFunction {.Parameters = {.Location = {L {1_css_px}, L {2_css_em}}}})
             .Properties
           == List<PropertyId> {PropertyId::FontSize});
+  }
+}
+
+namespace krys::web::css::tests
+{
+  TEST_CASE("filter: parsing", "[CSS][Properties][Consumers]")
+  {
+    ParserContext context {ParserMode::HTMLStandard, net::Url(u8"https://example.com/dir/")};
+
+    CHECK(ParseToText<specified::Filter>(u8"none") == "none");
+    CHECK(ParseToText<specified::Filter>(u8"blur()") == "blur()");
+    CHECK(ParseToText<specified::Filter>(u8"blur(2px)") == "blur(2px)");
+    CHECK(ParseToText<specified::Filter>(u8"brightness(50%) contrast(2)") == "brightness(50%) contrast(2)");
+    CHECK(ParseToText<specified::Filter>(u8"saturate(300%)") == "saturate(300%)");
+    CHECK(ParseToText<specified::Filter>(u8"hue-rotate(0)") == "hue-rotate(0deg)");
+    CHECK(ParseToText<specified::Filter>(u8"url(f.svg#a) invert()", context) == "url(\"f.svg#a\") invert()");
+
+    // Values that can't exceed one are clamped.
+    CHECK(ParseToText<specified::Filter>(u8"grayscale(2)") == "grayscale(1)");
+    CHECK(ParseToText<specified::Filter>(u8"opacity(150%)") == "opacity(100%)");
+    CHECK(ParseToText<specified::Filter>(u8"sepia(0.5) invert(1)") == "sepia(0.5) invert(1)");
+
+    CHECK(ParseToText<specified::Filter>(u8"drop-shadow(1px 2px)") == "drop-shadow(1px 2px)");
+    CHECK(ParseToText<specified::Filter>(u8"drop-shadow(1px 2px 3px red)") == "drop-shadow(red 1px 2px 3px)");
+    CHECK(ParseToText<specified::Filter>(u8"drop-shadow(red 1px 2px)") == "drop-shadow(red 1px 2px)");
+
+    CHECK(ParseToText<specified::Filter>(u8"blur(-1px)") == "<null>");
+    CHECK(ParseToText<specified::Filter>(u8"blur(1px 2px)") == "<null>");
+    CHECK(ParseToText<specified::Filter>(u8"brightness(-1)") == "<null>");
+    CHECK(ParseToText<specified::Filter>(u8"hue-rotate(1)") == "<null>");
+    CHECK(ParseToText<specified::Filter>(u8"drop-shadow(1px)") == "<null>");
+    CHECK(ParseToText<specified::Filter>(u8"drop-shadow(1px 2px -3px)") == "<null>");
+    CHECK(ParseToText<specified::Filter>(u8"drop-shadow(red 1px 2px blue)") == "<null>");
+    CHECK(ParseToText<specified::Filter>(u8"blur(1px) none") == "<partial>");
+    CHECK(ParseToText<specified::Filter>(u8"apple-invert-lightness()") == "<null>");
   }
 }

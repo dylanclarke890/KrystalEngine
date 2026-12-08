@@ -24,11 +24,7 @@ namespace krys::web::css::specified
             SpaceSeparated<std::tuple<TextIndentLength, Maybe<keywords::Hanging>, Maybe<keywords::EachLine>>>>
       Value;
 
-    template <typename... F>
-    KRYS_NODISCARD decltype(auto) SwitchOn(F &&...f) const noexcept
-    {
-      return krys::SwitchOn(Value, std::forward<F>(f)...);
-    }
+    KRYS_FORWARD_VARIANT_FUNCTIONS(TextIndent, Value)
 
     KRYS_NODISCARD bool operator==(const TextIndent &) const noexcept = default;
   };

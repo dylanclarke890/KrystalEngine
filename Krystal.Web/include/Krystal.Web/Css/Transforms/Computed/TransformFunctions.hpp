@@ -5,6 +5,7 @@
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/Perspective.hpp"
+#include "Krystal.Web/Css/Transforms/Specified/ScaleFactor.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
@@ -208,4 +209,13 @@ namespace krys::web::style
   KRYS_NODISCARD css::computed::TransformFunction
     BlendTransformFunctionToIdentity(const css::computed::TransformFunction &from,
                                      const BlendingContext &context) noexcept;
+}
+
+namespace krys::web::css
+{
+  template <>
+  struct ComputedNumericMapping<specified::ScaleFactor>
+  {
+    using type = computed::NumberOrPercentageResolvedToNumber<>;
+  };
 }

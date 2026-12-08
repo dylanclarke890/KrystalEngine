@@ -25,15 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Masking/Specified/GeometryBox.hpp"
-
-namespace krys::web::css::specified
-{
-  struct Clip;
-  struct ClipPath;
-}
+#include "Krystal.Core/Attributes.hpp"
 
 namespace krys::web::css
 {
@@ -44,20 +36,6 @@ namespace krys::web::css
 
   namespace parse_property
   {
-    // <'clip'> = <rect()> | auto
-    // https://drafts.csswg.org/css-masking-1/#propdef-clip
-    KRYS_NODISCARD Maybe<css::specified::Clip> ConsumeClip(TokenRange &tokens,
-                                                           PropertyParserState &state) noexcept;
-
-    // <geometry-box> = <shape-box> | fill-box | stroke-box | view-box
-    // https://drafts.csswg.org/css-masking-1/#typedef-geometry-box
-    KRYS_NODISCARD Maybe<css::specified::GeometryBox> ConsumeGeometryBox(TokenRange &tokens) noexcept;
-
-    // <'clip-path'> = none | <clip-source> | [ <basic-shape> || <geometry-box> ]
-    // https://drafts.csswg.org/css-masking-1/#propdef-clip-path
-    KRYS_NODISCARD Maybe<css::specified::ClipPath> ConsumeClipPath(TokenRange &tokens,
-                                                                   PropertyParserState &state) noexcept;
-
     /// @brief Parses the `mask` shorthand into its longhands.
     // https://drafts.csswg.org/css-masking-1/#propdef-mask
     KRYS_NODISCARD bool ConsumeMaskShorthand(TokenRange &tokens, PropertyParserState &state,

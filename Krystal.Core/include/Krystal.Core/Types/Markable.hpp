@@ -43,6 +43,7 @@
 #include "Krystal.Core/TypeTraits.hpp"
 #include <cmath>
 #include <limits>
+#include <utility>
 
 namespace krys
 {
@@ -129,6 +130,9 @@ namespace krys
   template <typename T, typename Traits = MarkableTraits<T>>
   class Markable
   {
+  public:
+    using value_type = T;
+
   private:
     T _value;
 
@@ -168,6 +172,13 @@ namespace krys
     void reset() noexcept
     {
       _value = Traits::EmptyValue();
+    }
+
+    template <typename... TArgs>
+    constexpr T &emplace(TArgs &&...args) noexcept KRYS_LIFETIME_BOUND
+    {
+      _value = T(std::forward<TArgs>(args)...);
+      return _value;
     }
 
     KRYS_NODISCARD constexpr const T &value() const & noexcept KRYS_LIFETIME_BOUND

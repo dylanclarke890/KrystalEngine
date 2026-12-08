@@ -2181,7 +2181,7 @@
         ],
         "separator": " ",
         "disables-native-appearance": true,
-        "parser-function": "ConsumeListOf<ConsumeSingleBackgroundClip>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::BackgroundClip, 0>>>",
         "parser-grammar": "<single-background-clip>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -2257,7 +2257,7 @@
         ],
         "disables-native-appearance": true,
         "separator": " ",
-        "parser-function": "ConsumeListOf<ConsumeFillBoxOrigin>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::BackgroundOrigin, 0>>>",
         "parser-grammar": "<single-background-origin>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -2297,7 +2297,7 @@
           "Background"
         ],
         "disables-native-appearance": true,
-        "parser-function": "ConsumeListOf<ConsumePositionX>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::PositionX, 0>>>",
         "parser-grammar": "<single-background-position-x>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -2321,7 +2321,7 @@
           "Background"
         ],
         "disables-native-appearance": true,
-        "parser-function": "ConsumeListOf<ConsumePositionY>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::PositionY, 0>>>",
         "parser-grammar": "<single-background-position-y>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -2352,7 +2352,7 @@
           "BackgroundData",
           "Background"
         ],
-        "parser-function": "ConsumeListOf<ConsumeRepeatStyle>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::RepeatStyle, 0>>>",
         "parser-grammar": "<single-background-repeat>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -2378,7 +2378,7 @@
         ],
         "disables-native-appearance": true,
         "separator": " ",
-        "parser-function": "ConsumeListOf<ConsumeSingleBackgroundSize>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::BackgroundSize, 0>>>",
         "parser-grammar": "<single-background-size>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -2791,7 +2791,7 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::BorderRadiusValue",
-        "parser-function": "ConsumeBorderRadiusCorner",
+        "parser-function": "Parse<css::specified::BorderRadius::Corner>",
         "parser-grammar": "<length-percentage [0,inf]>{1,2}",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -2822,7 +2822,7 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::BorderRadiusValue",
-        "parser-function": "ConsumeBorderRadiusCorner",
+        "parser-function": "Parse<css::specified::BorderRadius::Corner>",
         "parser-grammar": "<length-percentage [0,inf]>{1,2}",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -2950,7 +2950,7 @@
         },
         "skip-style-builder": true,
         "disables-native-appearance": true,
-        "parser-function": "ConsumeBorderRadiusCorner",
+        "parser-function": "Parse<css::specified::BorderRadius::Corner>",
         "parser-grammar": "<length-percentage [0,inf]>{1,2}",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -2970,7 +2970,7 @@
         },
         "skip-style-builder": true,
         "disables-native-appearance": true,
-        "parser-function": "ConsumeBorderRadiusCorner",
+        "parser-function": "Parse<css::specified::BorderRadius::Corner>",
         "parser-grammar": "<length-percentage [0,inf]>{1,2}",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -3014,7 +3014,7 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::BorderImageOutset",
-        "parser-function": "ConsumeBorderImageOutset",
+        "parser-function": "Parse<css::specified::BorderImageOutset>",
         "parser-grammar": "[ <number [0,inf]> | <length [0,inf]> ]{1,4}",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -3040,7 +3040,7 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::BorderImageRepeat",
-        "parser-function": "ConsumeBorderImageRepeat",
+        "parser-function": "Parse<css::specified::BorderImageRepeat>",
         "parser-grammar": "[ stretch | repeat | round | space ]{1,2}",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -3066,7 +3066,7 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::BorderImageSlice",
-        "parser-function": "ConsumeBorderImageSlice",
+        "parser-function": "Parse<css::specified::BorderImageSlice>",
         "parser-function-allows-number-or-integer-input": true,
         "parser-grammar": "[ <number [0,inf]> | <percentage [0,inf]> ]{1,4} && fill?",
         "parser-grammar-unused": true,
@@ -3121,7 +3121,7 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::BorderImageWidth",
-        "parser-function": "ConsumeBorderImageWidth",
+        "parser-function": "Parse<css::specified::BorderImageWidth>",
         "parser-function-allows-number-or-integer-input": true,
         "parser-grammar": "[ <length-percentage [0,inf]> | <number [0,inf]> | auto ]{1,4}",
         "parser-grammar-unused": true,
@@ -3651,7 +3651,7 @@
         },
         "skip-style-builder": true,
         "disables-native-appearance": true,
-        "parser-function": "ConsumeBorderRadiusCorner",
+        "parser-function": "Parse<css::specified::BorderRadius::Corner>",
         "parser-grammar": "<length-percentage [0,inf]>{1,2}",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -3671,7 +3671,7 @@
         },
         "skip-style-builder": true,
         "disables-native-appearance": true,
-        "parser-function": "ConsumeBorderRadiusCorner",
+        "parser-function": "Parse<css::specified::BorderRadius::Corner>",
         "parser-grammar": "<length-percentage [0,inf]>{1,2}",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -3766,7 +3766,7 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::BorderRadiusValue",
-        "parser-function": "ConsumeBorderRadiusCorner",
+        "parser-function": "Parse<css::specified::BorderRadius::Corner>",
         "parser-grammar": "<length-percentage [0,inf]>{1,2}",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -3797,7 +3797,7 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::BorderRadiusValue",
-        "parser-function": "ConsumeBorderRadiusCorner",
+        "parser-function": "Parse<css::specified::BorderRadius::Corner>",
         "parser-grammar": "<length-percentage [0,inf]>{1,2}",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -3934,7 +3934,7 @@
         "render-style-storage-path": ["_nonInheritedData", "MiscData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::BoxShadows",
-        "parser-function": "ConsumeBoxShadow",
+        "parser-function": "Parse<css::specified::BoxShadowProperty>",
         "parser-grammar": "none | <shadow>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for the strong value representation."
@@ -4128,7 +4128,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Clip",
-        "parser-function": "ConsumeClip",
+        "parser-function": "Parse<css::specified::Clip>",
         "parser-grammar": "<rect()> | auto",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -4155,7 +4155,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ClipPath",
-        "parser-function": "ConsumeClipPath",
+        "parser-function": "Parse<css::specified::ClipPath>",
         "parser-grammar": "<clip-source> | [ <basic-shape> || <geometry-box> ] | none",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for transforming parsed input to minimal form and default values in '||' groups."
@@ -4278,7 +4278,7 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::CornerShapeValue",
-        "parser-function": "ConsumeCornerShapeValue",
+        "parser-function": "Parse<css::specified::CornerShapeValue>",
         "parser-grammar": "round | scoop | bevel | notch | straight | squircle | superellipse(<number [0,inf]> | infinity)",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -4306,7 +4306,7 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::CornerShapeValue",
-        "parser-function": "ConsumeCornerShapeValue",
+        "parser-function": "Parse<css::specified::CornerShapeValue>",
         "parser-grammar": "round | scoop | bevel | notch | straight | squircle | superellipse(<number [0,inf]> | infinity)",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -4334,7 +4334,7 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::CornerShapeValue",
-        "parser-function": "ConsumeCornerShapeValue",
+        "parser-function": "Parse<css::specified::CornerShapeValue>",
         "parser-grammar": "round | scoop | bevel | notch | straight | squircle | superellipse(<number [0,inf]> | infinity)",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -4362,7 +4362,7 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::CornerShapeValue",
-        "parser-function": "ConsumeCornerShapeValue",
+        "parser-function": "Parse<css::specified::CornerShapeValue>",
         "parser-grammar": "round | scoop | bevel | notch | straight | squircle | superellipse(<number [0,inf]> | infinity)",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -4382,7 +4382,7 @@
         },
         "skip-style-builder": true,
         "disables-native-appearance": true,
-        "parser-function": "ConsumeCornerShapeValue",
+        "parser-function": "Parse<css::specified::CornerShapeValue>",
         "parser-grammar": "round | scoop | bevel | notch | straight | squircle | superellipse(<number [0,inf]> | infinity)",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -4402,7 +4402,7 @@
         },
         "skip-style-builder": true,
         "disables-native-appearance": true,
-        "parser-function": "ConsumeCornerShapeValue",
+        "parser-function": "Parse<css::specified::CornerShapeValue>",
         "parser-grammar": "round | scoop | bevel | notch | straight | squircle | superellipse(<number [0,inf]> | infinity)",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -4422,7 +4422,7 @@
         },
         "skip-style-builder": true,
         "disables-native-appearance": true,
-        "parser-function": "ConsumeCornerShapeValue",
+        "parser-function": "Parse<css::specified::CornerShapeValue>",
         "parser-grammar": "round | scoop | bevel | notch | straight | squircle | superellipse(<number [0,inf]> | infinity)",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -4442,7 +4442,7 @@
         },
         "skip-style-builder": true,
         "disables-native-appearance": true,
-        "parser-function": "ConsumeCornerShapeValue",
+        "parser-function": "Parse<css::specified::CornerShapeValue>",
         "parser-grammar": "round | scoop | bevel | notch | straight | squircle | superellipse(<number [0,inf]> | infinity)",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -5856,7 +5856,7 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::MaskBorderOutset",
-        "parser-function": "ConsumeBorderImageOutset",
+        "parser-function": "Parse<css::specified::BorderImageOutset>",
         "parser-grammar": "[ <number [0,inf]> | <length [0,inf]> ]{1,4}",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -5881,7 +5881,7 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::MaskBorderRepeat",
-        "parser-function": "ConsumeBorderImageRepeat",
+        "parser-function": "Parse<css::specified::BorderImageRepeat>",
         "parser-grammar": "[ stretch | repeat | round | space ]{1,2}",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -5906,7 +5906,7 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::MaskBorderSlice",
-        "parser-function": "ConsumeBorderImageSlice",
+        "parser-function": "Parse<css::specified::BorderImageSlice>",
         "parser-grammar": "[ <number [0,inf]> | <percentage [0,inf]> ]{1,4} && fill?",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for different parsing based on the current shorthand."
@@ -5957,7 +5957,7 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::MaskBorderWidth",
-        "parser-function": "ConsumeBorderImageWidth",
+        "parser-function": "Parse<css::specified::BorderImageWidth>",
         "parser-grammar": "[ <length-percentage [0,inf]> | <number [0,inf]> | auto ]{1,4}",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for different parsing based on the current shorthand."
@@ -5994,7 +5994,7 @@
         "coordinated-value-list-property-item-type": "css::computed::FillBox",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
-        "parser-function": "ConsumeListOf<ConsumeSingleMaskClip>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::MaskClip, 0>>>",
         "parser-grammar": "<single-mask-clip>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -6091,7 +6091,7 @@
         "coordinated-value-list-property-item-type": "css::computed::FillBox",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
-        "parser-function": "ConsumeListOf<ConsumeFillBoxOrigin>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::MaskOrigin, 0>>>",
         "parser-grammar": "<single-mask-origin>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -6124,7 +6124,7 @@
         "coordinated-value-list-property-item-type": "css::computed::PositionX",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
-        "parser-function": "ConsumeListOf<ConsumePositionX>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::PositionX, 0>>>",
         "parser-grammar": "<single-webkit-mask-position-x>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -6148,7 +6148,7 @@
         "coordinated-value-list-property-item-type": "css::computed::PositionY",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
-        "parser-function": "ConsumeListOf<ConsumePositionY>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::PositionY, 0>>>",
         "parser-grammar": "<single-webkit-mask-position-y>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -6179,7 +6179,7 @@
         "coordinated-value-list-property-item-type": "css::computed::RepeatStyle",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
-        "parser-function": "ConsumeListOf<ConsumeRepeatStyle>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::RepeatStyle, 0>>>",
         "parser-grammar": "<single-mask-repeat>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -6199,7 +6199,7 @@
         "coordinated-value-list-property-item-type": "css::computed::BackgroundSize",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
-        "parser-function": "ConsumeListOf<ConsumeSingleMaskSize>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::MaskSize, 0>>>",
         "parser-grammar": "<single-mask-size>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -9363,7 +9363,7 @@
         ],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Filter",
-        "parser-function": "ConsumeFilter",
+        "parser-function": "Parse<css::specified::Filter>",
         "parser-grammar": "none | <filter-value-list>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for the strong value representation."
@@ -9671,7 +9671,7 @@
         ],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Filter",
-        "parser-function": "ConsumeFilter",
+        "parser-function": "Parse<css::specified::Filter>",
         "parser-grammar": "none | <filter-value-list>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for the strong value representation."
@@ -10277,7 +10277,7 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::PerspectiveOriginX",
-        "parser-function": "ConsumePositionX",
+        "parser-function": "Parse<css::specified::PositionX>",
         "parser-grammar": "<position-x>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -10301,7 +10301,7 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::PerspectiveOriginY",
-        "parser-function": "ConsumePositionY",
+        "parser-function": "Parse<css::specified::PositionY>",
         "parser-grammar": "<position-y>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -10636,7 +10636,7 @@
         ],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Transform",
-        "parser-function": "ConsumeTransform",
+        "parser-function": "Parse<css::specified::Transform>",
         "parser-grammar": "none | <transform-list>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -10704,7 +10704,7 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::TransformOriginX",
-        "parser-function": "ConsumePositionX",
+        "parser-function": "Parse<css::specified::PositionX>",
         "parser-grammar": "<position-x>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -10729,7 +10729,7 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::TransformOriginY",
-        "parser-function": "ConsumePositionY",
+        "parser-function": "Parse<css::specified::PositionY>",
         "parser-grammar": "<position-y>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -10794,7 +10794,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Translate",
-        "parser-function": "ConsumeTranslate",
+        "parser-function": "Parse<css::specified::Translate>",
         "parser-grammar": "none | [ <length-percentage> [ <length-percentage> <length>? ]? ]",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -10814,7 +10814,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Scale",
-        "parser-function": "ConsumeScale",
+        "parser-function": "Parse<css::specified::Scale>",
         "parser-grammar": "none | [ <number> | <percentage> ]{1,3}",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -10834,7 +10834,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Rotate",
-        "parser-function": "ConsumeRotate",
+        "parser-function": "Parse<css::specified::Rotate>",
         "parser-grammar": "none | <angle> | [ [ x | y | z | <number>{3} ] && <angle> ]",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -11917,7 +11917,7 @@
     "@counter-style": {
       "additive-symbols": {
         "codegen-properties": {
-          "parser-function": "ConsumeCounterStyleAdditiveSymbols",
+          "parser-function": "Parse<css::specified::AdditiveSymbols>",
           "parser-grammar": "[ <integer [0,inf]> && <symbol> ]#",
           "parser-grammar-unused": true,
           "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -11929,7 +11929,7 @@
       },
       "fallback": {
         "codegen-properties": {
-          "parser-function": "ConsumeCounterStyleFallback",
+          "parser-function": "Parse<css::specified::CounterStyleFallback>",
           "parser-grammar": "<counter-style-name>",
           "parser-grammar-unused": true,
           "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -11941,7 +11941,7 @@
       },
       "negative": {
         "codegen-properties": {
-          "parser-function": "ConsumeCounterStyleNegative",
+          "parser-function": "Parse<css::specified::CounterStyleNegative>",
           "parser-grammar": "<symbol> <symbol>?",
           "parser-grammar-unused": true,
           "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -11953,7 +11953,7 @@
       },
       "pad": {
         "codegen-properties": {
-          "parser-function": "ConsumeCounterStylePad",
+          "parser-function": "Parse<css::specified::CounterStylePad>",
           "parser-grammar": "<integer [0,inf]> && <symbol>",
           "parser-grammar-unused": true,
           "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -11965,7 +11965,7 @@
       },
       "prefix": {
         "codegen-properties": {
-          "parser-function": "ConsumeCounterStyleSymbol",
+          "parser-function": "Parse<css::specified::CounterStyleSymbol>",
           "parser-grammar": "<symbol>",
           "parser-grammar-unused": true,
           "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -11977,7 +11977,7 @@
       },
       "range": {
         "codegen-properties": {
-          "parser-function": "ConsumeCounterStyleRange",
+          "parser-function": "Parse<css::specified::CounterStyleRangeDescriptor>",
           "parser-grammar": "[ [ <integer> | infinite ]{2} ]# | auto",
           "parser-grammar-unused": true,
           "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -11989,7 +11989,7 @@
       },
       "suffix": {
         "codegen-properties": {
-          "parser-function": "ConsumeCounterStyleSymbol",
+          "parser-function": "Parse<css::specified::CounterStyleSymbol>",
           "parser-grammar": "<symbol>",
           "parser-grammar-unused": true,
           "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -12001,7 +12001,7 @@
       },
       "system": {
         "codegen-properties": {
-          "parser-function": "ConsumeCounterStyleSystem",
+          "parser-function": "Parse<css::specified::CounterStyleSystemDescriptor>",
           "parser-grammar": "cyclic | numeric | alphabetic | symbolic | additive | [ fixed <integer>? ] | [ extends <counter-style-name> ]",
           "parser-grammar-unused": true,
           "parser-grammar-unused-reason": "Needs support for different parsing based on the current mode, ordered groups with a keyword/literal first term differentiator and excluding a class of names from a <custom-ident>."
@@ -12013,7 +12013,7 @@
       },
       "speak-as": {
         "codegen-properties": {
-          "parser-function": "ConsumeCounterStyleSpeakAs",
+          "parser-function": "Parse<css::specified::CounterStyleSpeakAs>",
           "parser-grammar": "auto | bullets | numbers | words | spell-out | <counter-style-name>",
           "parser-grammar-unused": true,
           "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -12025,7 +12025,7 @@
       },
       "symbols": {
         "codegen-properties": {
-          "parser-function": "ConsumeCounterStyleSymbols",
+          "parser-function": "Parse<css::specified::CounterStyleSymbols>",
           "parser-grammar": "<symbol>+",
           "parser-grammar-unused": true,
           "parser-grammar-unused-reason": "Parses into the strongly typed value."

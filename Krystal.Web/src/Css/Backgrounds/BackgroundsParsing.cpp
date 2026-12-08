@@ -26,183 +26,40 @@
 #include "Krystal.Web/Css/Backgrounds/BackgroundsParsing.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Backgrounds/Specified/BackgroundAttachment.hpp"
+#include "Krystal.Web/Css/Backgrounds/Specified/BackgroundClip.hpp"
+#include "Krystal.Web/Css/Backgrounds/Specified/BackgroundOrigin.hpp"
 #include "Krystal.Web/Css/Backgrounds/Specified/BackgroundSize.hpp"
-#include "Krystal.Web/Css/Backgrounds/Specified/FillBox.hpp"
 #include "Krystal.Web/Css/Backgrounds/Specified/RepeatStyle.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Compositing/Specified/BackgroundBlendMode.hpp"
 #include "Krystal.Web/Css/Images/ImagesParsing.hpp"
 #include "Krystal.Web/Css/Images/Specified/ImageOrNone.hpp"
+#include "Krystal.Web/Css/Masking/Specified/MaskClip.hpp"
 #include "Krystal.Web/Css/Masking/Specified/MaskComposite.hpp"
 #include "Krystal.Web/Css/Masking/Specified/MaskMode.hpp"
-#include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
+#include "Krystal.Web/Css/Masking/Specified/MaskSize.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/List.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Position.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
-#include "Krystal.Web/Css/Values/Specified/Calc/TreeParser.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::parse_property
 {
-  // MARK: - Background Size
-
-  template <PropertyId property>
-  KRYS_NODISCARD static Maybe<css::specified::BackgroundSize>
-    ConsumeBackgroundSize(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    // <bg-size> = [ <length-percentage [0,∞]> | auto ]{1,2} | cover | contain
-    // https://drafts.csswg.org/css-backgrounds/#propdef-background-size
-
-    using css::specified::BackgroundSize;
-    using css::specified::BackgroundSizeLength;
-    if (ConsumeIdent<ValueId::Cover>(tokens))
-    {
-      return BackgroundSize {keywords::Cover {}};
-    }
-    if (ConsumeIdent<ValueId::Contain>(tokens))
-    {
-      return BackgroundSize {keywords::Contain {}};
-    }
-
-    auto width = Parse<keywords::Auto, css::specified::LengthPercentage<NonNegative>>(tokens, state);
-    if (!width)
-    {
-      return null;
-    }
-
-    css::specified::BackgroundSizeLengths lengths {.Width = krys::move(*width)};
-    bool widthIsAuto = krys::HoldsAlternative<keywords::Auto>(lengths.Width);
-    if (auto height = Parse<keywords::Auto, css::specified::LengthPercentage<NonNegative>>(tokens, state))
-    {
-      // `auto auto` is `auto`.
-      if (!widthIsAuto || !krys::HoldsAlternative<keywords::Auto>(*height))
-      {
-        lengths.Height = krys::move(*height);
-      }
-    }
-    else if constexpr (property == PropertyId::BackgroundSize)
-    {
-      // background-size gives the height after a lone length.
-      if (!widthIsAuto)
-      {
-        lengths.Height = BackgroundSizeLength {keywords::Auto {}};
-      }
-    }
-    return BackgroundSize {krys::move(lengths)};
-  }
-
-  Maybe<css::specified::BackgroundSize> ConsumeSingleBackgroundSize(TokenRange &tokens,
-                                                                    PropertyParserState &state) noexcept
-  {
-    // <single-background-size> = <bg-size>
-    // https://drafts.csswg.org/css-backgrounds/#background-size
-
-    return ConsumeBackgroundSize<PropertyId::BackgroundSize>(tokens, state);
-  }
-
-  Maybe<css::specified::BackgroundSize> ConsumeSingleMaskSize(TokenRange &tokens,
-                                                              PropertyParserState &state) noexcept
-  {
-    // <single-mask-size> = <bg-size>
-    // https://drafts.csswg.org/css-masking-1/#the-mask-size
-
-    return ConsumeBackgroundSize<PropertyId::MaskSize>(tokens, state);
-  }
-
-  // MARK: - Background Repeat
-
-  /// @brief A `<repetition>`, if the next token is one.
-  KRYS_NODISCARD static Maybe<css::specified::Repetition> ConsumeRepetition(TokenRange &tokens) noexcept
-  {
-    // <repetition> = repeat | space | round | no-repeat
-    // https://drafts.csswg.org/css-backgrounds-4/#typedef-repetition
-    auto keyword = ConsumeIdent<ValueId::Repeat, ValueId::NoRepeat, ValueId::Round, ValueId::Space>(tokens);
-    if (!keyword)
-    {
-      return null;
-    }
-    switch (*keyword)
-    {
-      case ValueId::Repeat:   return css::specified::Repetition {keywords::Repeat {}};
-      case ValueId::NoRepeat: return css::specified::Repetition {keywords::NoRepeat {}};
-      case ValueId::Round:    return css::specified::Repetition {keywords::Round {}};
-      default:                return css::specified::Repetition {keywords::Space {}};
-    }
-  }
-
-  Maybe<css::specified::RepeatStyle> ConsumeRepeatStyle(TokenRange &tokens, PropertyParserState &) noexcept
-  {
-    // <repeat-style> = repeat-x | repeat-y | <repetition>{1,2}
-    // https://drafts.csswg.org/css-backgrounds/#typedef-repeat-style
-    using css::specified::RepeatStyle;
-    using css::specified::Repetition;
-
-    if (ConsumeIdent<ValueId::RepeatX>(tokens))
-    {
-      return RepeatStyle {.Values {Repetition {keywords::Repeat {}}, Repetition {keywords::NoRepeat {}}}};
-    }
-
-    if (ConsumeIdent<ValueId::RepeatY>(tokens))
-    {
-      return RepeatStyle {.Values {Repetition {keywords::NoRepeat {}}, Repetition {keywords::Repeat {}}}};
-    }
-
-    auto x = ConsumeRepetition(tokens);
-    if (!x)
-    {
-      return null;
-    }
-    auto y = ConsumeRepetition(tokens);
-    return RepeatStyle {.Values {*x, y ? *y : *x}};
-  }
-
-  namespace
-  {
-    /// @brief One of the boxes @p Keywords, as a fill box.
-    template <typename... Keywords>
-    KRYS_NODISCARD Maybe<css::specified::FillBox> ConsumeFillBox(TokenRange &tokens,
-                                                                 PropertyParserState &state) noexcept
-    {
-      using css::specified::FillBox;
-      auto box = Parse<Keywords...>(tokens, state);
-      return box ? krys::SwitchOn(*box, [](auto keyword) -> Maybe<FillBox> { return FillBox {keyword}; })
-                 : null;
-    }
-  }
-
-  Maybe<css::specified::FillBox> ConsumeFillBoxOrigin(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    return ConsumeFillBox<keywords::BorderBox, keywords::PaddingBox, keywords::ContentBox>(tokens, state);
-  }
-
-  Maybe<css::specified::FillBox> ConsumeSingleBackgroundClip(TokenRange &tokens,
-                                                             PropertyParserState &state) noexcept
-  {
-    return ConsumeFillBox<keywords::BorderBox, keywords::PaddingBox, keywords::ContentBox,
-                          keywords::BorderArea, keywords::Text>(tokens, state);
-  }
-
-  Maybe<css::specified::FillBox> ConsumeSingleMaskClip(TokenRange &tokens,
-                                                       PropertyParserState &state) noexcept
-  {
-    return ConsumeFillBox<keywords::BorderBox, keywords::PaddingBox, keywords::ContentBox, keywords::NoClip>(
-      tokens, state);
-  }
-
   bool ConsumeBackgroundShorthand(TokenRange &tokens, PropertyParserState &state,
                                   const PropertyShorthand &shorthand, ShorthandResult &result) noexcept
   {
     krys_debug_assert(shorthand.Id() == state.CurrentProperty);
 
+    // The box of the layer's origin, which is also its clip when that's left out.
+    Maybe<css::specified::VisualBox> origin;
     auto ConsumeBackgroundComponent = [&](PropertyId property) -> Maybe<Property>
     {
       switch (property)
@@ -210,7 +67,7 @@ namespace krys::web::css::parse_property
         // background-*
         case PropertyId::BackgroundClip:
         {
-          return CreateItemProperty(property, ConsumeSingleBackgroundClip(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::BackgroundClip>(tokens, state));
         }
         case PropertyId::BackgroundBlendMode:
         {
@@ -222,7 +79,8 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::BackgroundOrigin:
         {
-          return CreateItemProperty(property, ConsumeFillBoxOrigin(tokens, state));
+          origin = Parse<css::specified::VisualBox>(tokens, state);
+          return CreateItemProperty(property, origin);
         }
         case PropertyId::BackgroundImage:
         {
@@ -230,7 +88,7 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::BackgroundRepeat:
         {
-          return CreateItemProperty(property, ConsumeRepeatStyle(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::RepeatStyle>(tokens, state));
         }
         case PropertyId::BackgroundPositionX:
         {
@@ -242,7 +100,7 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::BackgroundSize:
         {
-          return CreateItemProperty(property, ConsumeSingleBackgroundSize(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::BackgroundSize>(tokens, state));
         }
         case PropertyId::BackgroundColor:
         {
@@ -256,11 +114,12 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::MaskOrigin:
         {
-          return CreateItemProperty(property, ConsumeFillBoxOrigin(tokens, state));
+          origin = Parse<css::specified::VisualBox>(tokens, state);
+          return CreateItemProperty(property, origin);
         }
         case PropertyId::MaskClip:
         {
-          return CreateItemProperty(property, ConsumeSingleMaskClip(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::MaskClip>(tokens, state));
         }
         case PropertyId::MaskImage:
         {
@@ -272,11 +131,11 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::MaskRepeat:
         {
-          return CreateItemProperty(property, ConsumeRepeatStyle(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::RepeatStyle>(tokens, state));
         }
         case PropertyId::MaskSize:
         {
-          return CreateItemProperty(property, ConsumeSingleMaskSize(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::MaskSize>(tokens, state));
         }
 
         // -webkit-mask-*
@@ -314,7 +173,7 @@ namespace krys::web::css::parse_property
       bool clipIsBorderArea = false;
 
       Array<bool, 10uz> parsedLonghand = {};
-      Maybe<Property> origin;
+      origin = null;
       do
       {
         bool foundProperty = false;
@@ -355,7 +214,7 @@ namespace krys::web::css::parse_property
               return false;
             }
 
-            value = CreateItemProperty(property, ConsumeSingleBackgroundSize(tokens, state));
+            value = CreateItemProperty(property, Parse<css::specified::BackgroundSize>(tokens, state));
             if (!value)
             {
               return false;
@@ -373,7 +232,7 @@ namespace krys::web::css::parse_property
               return false;
             }
 
-            value = CreateItemProperty(property, ConsumeSingleMaskSize(tokens, state));
+            value = CreateItemProperty(property, Parse<css::specified::MaskSize>(tokens, state));
             if (!value)
             {
               return false;
@@ -390,11 +249,7 @@ namespace krys::web::css::parse_property
           }
           if (value)
           {
-            if (property == PropertyId::BackgroundOrigin || property == PropertyId::MaskOrigin)
-            {
-              origin = value;
-            }
-            else if (property == PropertyId::BackgroundClip)
+            if (property == PropertyId::BackgroundClip)
             {
               clipIsBorderArea = value->ValueId() == ValueId::BorderArea;
             }
@@ -433,14 +288,23 @@ namespace krys::web::css::parse_property
         if ((property == PropertyId::BackgroundClip || property == PropertyId::MaskClip) && !parsedLonghand[i]
             && origin)
         {
-          AppendItems(longhands[i], origin->WithId(property));
+          auto clip = krys::SwitchOn(
+            *origin,
+            [&](auto box)
+            {
+              return property == PropertyId::BackgroundClip
+                       ? CreateItemProperty(property, Maybe {css::specified::BackgroundClip {box}})
+                       : CreateItemProperty(property, Maybe {css::specified::MaskClip {box}});
+            });
+          AppendItems(longhands[i], krys::move(*clip));
           continue;
         }
 
         if (clipIsBorderArea && (property == PropertyId::BackgroundOrigin) && !parsedLonghand[i])
         {
-          AppendItems(longhands[i], *CreateItemProperty(
-                                      property, Maybe {css::specified::FillBox {keywords::BorderBox {}}}));
+          AppendItems(
+            longhands[i],
+            *CreateItemProperty(property, Maybe {css::specified::BackgroundOrigin {keywords::BorderBox {}}}));
           continue;
         }
 

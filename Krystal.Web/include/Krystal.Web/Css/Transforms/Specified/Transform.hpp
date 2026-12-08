@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
@@ -10,6 +11,7 @@
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include <tuple>
 
@@ -99,10 +101,36 @@ namespace krys::web::css::specified
 
   // <'transform'> = none | <transform-list>
   // https://drafts.csswg.org/css-transforms-1/#propdef-transform
-  using Transform = Variant<keywords::None, TransformList>;
+  struct Transform
+  {
+    Variant<keywords::None, TransformList> Value;
+
+    KRYS_FORWARD_VARIANT_FUNCTIONS(Transform, Value)
+
+    KRYS_NODISCARD bool operator==(const Transform &) const noexcept = default;
+  };
 
   KRYS_NODISCARD inline ValueId TransformFunctionName(const TransformFunction &function) noexcept
   {
     return krys::SwitchOn(function, [](const auto &alternative) { return alternative.Name; });
   }
 }
+
+namespace krys::web::css::traits
+{
+  template <>
+  struct Parse<specified::TranslateFunction>
+  {
+    KRYS_NODISCARD Maybe<specified::TranslateFunction> operator()(TokenRange &, PropertyParserState &,
+                                                                  const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Parse<specified::Transform>
+  {
+    KRYS_NODISCARD Maybe<specified::Transform> operator()(TokenRange &, PropertyParserState &,
+                                                          const NumberParsingOptions &) noexcept;
+  };
+}
+
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::Transform)

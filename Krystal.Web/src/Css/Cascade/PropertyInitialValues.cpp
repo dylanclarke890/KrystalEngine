@@ -32,6 +32,7 @@
 #include "Krystal.Web/Css/Borders/Specified/BorderImageSlice.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderImageWidth.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridTrackSizes.hpp"
+#include "Krystal.Web/Css/Masking/Specified/MaskSize.hpp"
 #include "Krystal.Web/Css/Motion/Specified/OffsetRotate.hpp"
 #include "Krystal.Web/Css/Properties/InitialValues.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
@@ -93,11 +94,20 @@ namespace krys::web::css
         break;
       }
       case PropertyId::BackgroundSize:
-      case PropertyId::MaskSize:
       {
         if (IsEqualTo(property, CommaSeparated<SmallList<css::specified::BackgroundSize, 0>> {
                                   css::specified::BackgroundSize {css::specified::BackgroundSizeLengths {
                                     .Width = css::specified::BackgroundSizeLength {keywords::Auto {}}}}}))
+        {
+          return true;
+        }
+        break;
+      }
+      case PropertyId::MaskSize:
+      {
+        if (IsEqualTo(property, CommaSeparated<SmallList<css::specified::MaskSize, 0>> {
+                                  css::specified::MaskSize {{css::specified::BackgroundSizeLengths {
+                                    .Width = css::specified::BackgroundSizeLength {keywords::Auto {}}}}}}))
         {
           return true;
         }

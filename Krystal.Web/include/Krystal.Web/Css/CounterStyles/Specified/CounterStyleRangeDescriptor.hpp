@@ -1,13 +1,17 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
@@ -51,6 +55,18 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::traits
 {
+  template <>
+  struct Parse<specified::CounterStyleRange>
+  {
+    KRYS_NODISCARD Maybe<specified::CounterStyleRange> operator()(TokenRange &, PropertyParserState &,
+                                                                  const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Parse<specified::CounterStyleRangeDescriptor> : ParseParts<specified::CounterStyleRangeDescriptor>
+  {
+  };
+
   template <>
   struct Serialise<specified::CounterStyleRange> : SerialiseSeparated<ValueSeparator::Space>
   {

@@ -6,6 +6,7 @@
 #include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleSymbol.hpp"
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
@@ -39,6 +40,11 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::traits
 {
+  template <>
+  struct Parse<specified::CounterStyleNegative> : ParseParts<specified::CounterStyleNegative>
+  {
+  };
+
   template <>
   struct Serialise<specified::CounterStyleNegative> : SerialiseSeparated<ValueSeparator::Space>
   {

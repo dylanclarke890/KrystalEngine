@@ -25,7 +25,6 @@
 
 #include "Krystal.Web/Css/Motion/Specified/OffsetPath.hpp"
 #include "Krystal.Web/Css/Contain/Specified/Contain.hpp"
-#include "Krystal.Web/Css/Masking/MaskingParsing.hpp"
 #include "Krystal.Web/Css/Motion/Specified/RayFunction.hpp"
 #include "Krystal.Web/Css/Shapes/ShapesParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
@@ -169,7 +168,7 @@ namespace krys::web::css::traits
       // being that the former does not contain "margin-box" as a valid term. However, the spec also has a few
       // examples using "margin-box", so there seems to be some abiguity to be resolved. See:
       // https://github.com/w3c/fxtf-drafts/issues/481.
-      if (!box && (box = parse_property::ConsumeGeometryBox(tokens)))
+      if (!box && (box = css::Parse<specified::GeometryBox>(tokens, state)))
       {
         continue;
       }

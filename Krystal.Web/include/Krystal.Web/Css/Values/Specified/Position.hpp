@@ -206,6 +206,20 @@ namespace krys::web::css
 namespace krys::web::css::traits
 {
   template <>
+  struct Parse<specified::PositionY>
+  {
+    KRYS_NODISCARD Maybe<specified::PositionY> operator()(TokenRange &, PropertyParserState &,
+                                                          const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Parse<specified::PositionX>
+  {
+    KRYS_NODISCARD Maybe<specified::PositionX> operator()(TokenRange &, PropertyParserState &,
+                                                          const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
   struct Parse<specified::Position>
   {
     KRYS_NODISCARD Maybe<specified::Position> operator()(TokenRange &, PropertyParserState &,

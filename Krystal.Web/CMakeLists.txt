@@ -364,8 +364,11 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Animations/Specified/SingleAnimationFillMode.hpp
   include/Krystal.Web/Css/Animations/Specified/SingleAnimationIterationCount.hpp
   include/Krystal.Web/Css/Animations/Specified/SingleAnimationPlayState.hpp
+  include/Krystal.Web/Css/Backgrounds/Specified/BackgroundClip.hpp
+  include/Krystal.Web/Css/Backgrounds/Specified/BackgroundOrigin.hpp
   include/Krystal.Web/Css/Borders/Generic/BorderStyle.hpp
   include/Krystal.Web/Css/Borders/Specified/BorderStyle.hpp
+  include/Krystal.Web/Css/Box/Specified/VisualBox.hpp
   include/Krystal.Web/Css/Break/Generic/BoxDecorationBreak.hpp
   include/Krystal.Web/Css/Break/Generic/BreakBetween.hpp
   include/Krystal.Web/Css/Break/Generic/BreakInside.hpp
@@ -386,6 +389,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Contain/Specified/ContentVisibility.hpp
   include/Krystal.Web/Css/CounterStyles/Specified/AdditiveSymbols.hpp
   include/Krystal.Web/Css/CounterStyles/Specified/CounterStyleFallback.hpp
+  include/Krystal.Web/Css/CounterStyles/Specified/CounterStyleName.hpp
   include/Krystal.Web/Css/CounterStyles/Specified/CounterStyleNegative.hpp
   include/Krystal.Web/Css/CounterStyles/Specified/CounterStylePad.hpp
   include/Krystal.Web/Css/CounterStyles/Specified/CounterStyleRangeDescriptor.hpp
@@ -547,7 +551,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Backgrounds/FillLayers.hpp
   include/Krystal.Web/Css/Backgrounds/Specified/BackgroundAttachment.hpp
   include/Krystal.Web/Css/Backgrounds/Specified/BackgroundSize.hpp
-  include/Krystal.Web/Css/Backgrounds/Specified/FillBox.hpp
   include/Krystal.Web/Css/Backgrounds/Specified/RepeatStyle.hpp
   include/Krystal.Web/Css/Borders/BorderRadiusSerialisation.hpp
   include/Krystal.Web/Css/Borders/BordersParsing.hpp
@@ -909,8 +912,11 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Masking/Specified/ClipPath.hpp
   include/Krystal.Web/Css/Masking/Specified/ClipRule.hpp
   include/Krystal.Web/Css/Masking/Specified/GeometryBox.hpp
+  include/Krystal.Web/Css/Masking/Specified/MaskClip.hpp
   include/Krystal.Web/Css/Masking/Specified/MaskComposite.hpp
   include/Krystal.Web/Css/Masking/Specified/MaskMode.hpp
+  include/Krystal.Web/Css/Masking/Specified/MaskOrigin.hpp
+  include/Krystal.Web/Css/Masking/Specified/MaskSize.hpp
   include/Krystal.Web/Css/Masking/Specified/MaskType.hpp
   include/Krystal.Web/Css/MathML/Computed/MathDepth.hpp
   include/Krystal.Web/Css/MathML/Computed/MathShift.hpp
@@ -1540,13 +1546,27 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Align/Specified/JustifyItems.cpp
   src/Css/Animations/Specified/SingleAnimationName.cpp
   src/Css/Animations/Specified/SingleAnimationTimeline.cpp
+  src/Css/Backgrounds/Specified/BackgroundSize.cpp
+  src/Css/Backgrounds/Specified/RepeatStyle.cpp
+  src/Css/Borders/Specified/BorderImageSlice.cpp
+  src/Css/Borders/Specified/BorderImageWidth.cpp
+  src/Css/Borders/Specified/BorderRadius.cpp
+  src/Css/Borders/Specified/BoxShadow.cpp
   src/Css/Box/Specified/MarginEdge.cpp
   src/Css/Box/Specified/MarginTrim.cpp
   src/Css/Contain/Specified/ContainerNames.cpp
   src/Css/Content/Specified/Content.cpp
+  src/Css/CounterStyles/Specified/AdditiveSymbols.cpp
+  src/Css/CounterStyles/Specified/CounterStyleName.cpp
+  src/Css/CounterStyles/Specified/CounterStylePad.cpp
+  src/Css/CounterStyles/Specified/CounterStyleRangeDescriptor.cpp
+  src/Css/CounterStyles/Specified/CounterStyleSymbol.cpp
+  src/Css/CounterStyles/Specified/CounterStyleSystemDescriptor.cpp
   src/Css/Display/Specified/Display.cpp
   src/Css/Easing/Specified/EasingFunction.cpp
   src/Css/FillStroke/Specified/StrokeDasharray.cpp
+  src/Css/FilterEffects/Specified/DropShadowFunction.cpp
+  src/Css/FilterEffects/Specified/Filter.cpp
   src/Css/Inline/Specified/TextEdge.cpp
   src/Css/Inline/Specified/VerticalAlign.cpp
   src/Css/Internals/Change.cpp
@@ -1820,6 +1840,9 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Masking/Computed/MaskLayer.cpp
   src/Css/Masking/Computed/PathOperationWrappers.cpp
   src/Css/Masking/MaskingParsing.cpp
+  src/Css/Masking/Specified/Clip.cpp
+  src/Css/Masking/Specified/ClipPath.cpp
+  src/Css/Masking/Specified/MaskSize.cpp
   src/Css/MathML/Computed/MathDepth.cpp
   src/Css/MediaQueries/GenericMediaQueryEvaluator.cpp
   src/Css/MediaQueries/GenericMediaQueryParser.cpp
@@ -1946,6 +1969,11 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Transforms/Computed/TransformFunctions.cpp
   src/Css/Transforms/Computed/TransformList.cpp
   src/Css/Transforms/Computed/Translate.cpp
+  src/Css/Transforms/Specified/Rotate.cpp
+  src/Css/Transforms/Specified/Scale.cpp
+  src/Css/Transforms/Specified/ScaleFactor.cpp
+  src/Css/Transforms/Specified/Transform.cpp
+  src/Css/Transforms/Specified/Translate.cpp
   src/Css/Transforms/TransformResolver.cpp
   src/Css/Transforms/TransformsParsing.cpp
   src/Css/Transitions/ChangedAnimatableProperties.cpp

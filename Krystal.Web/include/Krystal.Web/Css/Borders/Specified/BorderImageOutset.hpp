@@ -3,6 +3,7 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
@@ -26,6 +27,14 @@ namespace krys::web::css::specified
   };
 
   KRYS_DEFINE_TYPE_WRAPPER_GET(BorderImageOutset, Values);
+}
+
+namespace krys::web::css::traits
+{
+  template <>
+  struct Parse<specified::BorderImageOutset> : ParseParts<specified::BorderImageOutset>
+  {
+  };
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::BorderImageOutset);

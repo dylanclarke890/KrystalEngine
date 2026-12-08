@@ -197,7 +197,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Animations/AnimationsParsing.cpp
   tests/Css/Animations/CSSKeyframesRule.cpp
   tests/Css/Backgrounds/BackgroundsComputed.cpp
-  tests/Css/Backgrounds/BackgroundsParsing.cpp
+  tests/Css/Backgrounds/BackgroundsSpecified.cpp
   tests/Css/Borders/BorderRadiusSpecified.cpp
   tests/Css/Borders/BordersComputed.cpp
   tests/Css/Borders/BordersParsing.cpp
@@ -268,7 +268,6 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/FillStroke/FillStrokeComputed.cpp
   tests/Css/FillStroke/FillStrokeSpecified.cpp
   tests/Css/FilterEffects/FilterEffectsComputed.cpp
-  tests/Css/FilterEffects/FilterEffectsParsing.cpp
   tests/Css/FilterEffects/FilterEffectsSpecified.cpp
   tests/Css/Flexbox/FlexboxComputed.cpp
   tests/Css/Fonts/CSSFontFaceRule.cpp
@@ -294,7 +293,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Lists/ListsComputed.cpp
   tests/Css/Lists/ListsSpecified.cpp
   tests/Css/Masking/MaskingComputed.cpp
-  tests/Css/Masking/MaskingParsing.cpp
+  tests/Css/Masking/MaskingSpecified.cpp
   tests/Css/MathML/MathMLComputed.cpp
   tests/Css/MediaQueries/MediaQueryEvaluator.cpp
   tests/Css/MediaQueries/MediaQueryParser.cpp
@@ -349,7 +348,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/TextDecoration/TextDecorationComputed.cpp
   tests/Css/TextDecoration/TextDecorationSpecified.cpp
   tests/Css/Transforms/TransformsComputed.cpp
-  tests/Css/Transforms/TransformsParsing.cpp
+  tests/Css/Transforms/TransformsSpecified.cpp
   tests/Css/Transitions/CSSStartingStyleRule.cpp
   tests/Css/Transitions/TransitionsComputed.cpp
   tests/Css/Transitions/TransitionsParsing.cpp

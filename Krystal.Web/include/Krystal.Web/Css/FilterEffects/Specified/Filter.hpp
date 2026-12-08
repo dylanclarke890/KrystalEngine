@@ -24,7 +24,9 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/FilterEffects/Specified/BlurFunction.hpp"
 #include "Krystal.Web/Css/FilterEffects/Specified/BrightnessFunction.hpp"
 #include "Krystal.Web/Css/FilterEffects/Specified/ContrastFunction.hpp"
@@ -39,6 +41,7 @@
 #include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
@@ -73,6 +76,23 @@ namespace krys::web::css::specified
   struct Filter : ListOrNone<FilterValueList>
   {
     using ListOrNone<FilterValueList>::ListOrNone;
+  };
+}
+
+namespace krys::web::css::traits
+{
+  template <>
+  struct Parse<specified::FilterData>
+  {
+    KRYS_NODISCARD Maybe<specified::FilterData> operator()(TokenRange &, PropertyParserState &,
+                                                           const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Parse<specified::Filter>
+  {
+    KRYS_NODISCARD Maybe<specified::Filter> operator()(TokenRange &, PropertyParserState &,
+                                                       const NumberParsingOptions &) noexcept;
   };
 }
 

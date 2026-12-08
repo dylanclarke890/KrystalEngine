@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 
@@ -40,27 +40,12 @@ namespace krys::web::css::computed
   struct Filter;
 }
 
-namespace krys::web::css::specified
-{
-  struct Filter;
-}
-
 namespace krys::web::css
 {
   struct ParserContext;
-  struct PropertyParserState;
-  class TokenRange;
 
   namespace parse_property
   {
-    // https://drafts.csswg.org/filter-effects-1/#FilterProperty
-
-    // MARK: <'filter'> consuming
-    KRYS_NODISCARD Maybe<css::specified::Filter> ConsumeFilter(TokenRange &tokens,
-                                                               PropertyParserState &state) noexcept;
-
-    // MARK: <'filter'> parsing (raw)
-
     /// @brief @p string parsed as a `filter` value and resolved against @p style; empty if it isn't one.
     /// @note What the canvas 2D context's `filter` is set with.
     KRYS_NODISCARD Maybe<css::computed::Filter> ParseFilterValueListOrNoneRaw(const CSSOMString &string,

@@ -1,0 +1,15 @@
+﻿#include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleName.hpp"
+#include "Krystal.Web/Css/CounterStyles/CounterStylesParsing.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+
+namespace krys::web::css::traits
+{
+  Maybe<specified::CounterStyleName>
+    Parse<specified::CounterStyleName>::operator()(TokenRange &tokens, PropertyParserState &,
+                                                   const NumberParsingOptions &) noexcept
+  {
+    auto name = parse_property::ConsumeCounterStyleName(tokens);
+    return name ? Maybe<specified::CounterStyleName> {specified::CounterStyleName {krys::move(*name)}} : null;
+  }
+}

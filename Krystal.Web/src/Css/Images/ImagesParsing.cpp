@@ -854,7 +854,7 @@ namespace krys::web::css
         return null;
       }
 
-      auto filter = ConsumeFilter(args, state);
+      auto filter = Parse<css::specified::Filter>(args, state);
       if (!filter || filter->IsNone())
       {
         return null;

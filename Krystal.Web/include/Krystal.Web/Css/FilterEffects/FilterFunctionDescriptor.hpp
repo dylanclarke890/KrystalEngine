@@ -40,7 +40,6 @@ namespace krys::web::css
     constexpr static bool IsPixelFilterFunction = true;
     constexpr static bool IsColorFilterFunction = false;
 
-    constexpr static bool AllowsValuesGreaterThanOne = false;
     constexpr static auto DefaultValue = LengthLiteral<> {LengthUnit::Px, 0};
     constexpr static auto InitialLengthValueForInterpolation = LengthLiteral<> {LengthUnit::Px, 0};
 
@@ -54,7 +53,6 @@ namespace krys::web::css
     constexpr static bool IsPixelFilterFunction = true;
     constexpr static bool IsColorFilterFunction = true;
 
-    constexpr static bool AllowsValuesGreaterThanOne = true;
     constexpr static auto DefaultValue = NumberLiteral<> {1};
     constexpr static auto InitialValueForInterpolation = NumberLiteral<> {1};
 
@@ -68,7 +66,6 @@ namespace krys::web::css
     constexpr static bool IsPixelFilterFunction = true;
     constexpr static bool IsColorFilterFunction = true;
 
-    constexpr static bool AllowsValuesGreaterThanOne = true;
     constexpr static auto DefaultValue = NumberLiteral<> {1};
     constexpr static auto InitialValueForInterpolation = NumberLiteral<> {1};
 
@@ -99,7 +96,6 @@ namespace krys::web::css
     constexpr static bool IsPixelFilterFunction = true;
     constexpr static bool IsColorFilterFunction = true;
 
-    constexpr static bool AllowsValuesGreaterThanOne = false;
     constexpr static auto DefaultValue = NumberLiteral<> {1};
     constexpr static auto InitialValueForInterpolation = NumberLiteral<> {0};
 
@@ -126,7 +122,6 @@ namespace krys::web::css
     constexpr static bool IsPixelFilterFunction = true;
     constexpr static bool IsColorFilterFunction = true;
 
-    constexpr static bool AllowsValuesGreaterThanOne = false;
     constexpr static auto DefaultValue = NumberLiteral<> {1};
     constexpr static auto InitialValueForInterpolation = NumberLiteral<> {0};
 
@@ -140,7 +135,6 @@ namespace krys::web::css
     constexpr static bool IsPixelFilterFunction = true;
     constexpr static bool IsColorFilterFunction = true;
 
-    constexpr static bool AllowsValuesGreaterThanOne = false;
     constexpr static auto DefaultValue = NumberLiteral<> {1};
     constexpr static auto InitialValueForInterpolation = NumberLiteral<> {1};
 
@@ -154,7 +148,6 @@ namespace krys::web::css
     constexpr static bool IsPixelFilterFunction = true;
     constexpr static bool IsColorFilterFunction = true;
 
-    constexpr static bool AllowsValuesGreaterThanOne = true;
     constexpr static auto DefaultValue = NumberLiteral<> {1};
     constexpr static auto InitialValueForInterpolation = NumberLiteral<> {1};
 
@@ -168,7 +161,6 @@ namespace krys::web::css
     constexpr static bool IsPixelFilterFunction = true;
     constexpr static bool IsColorFilterFunction = true;
 
-    constexpr static bool AllowsValuesGreaterThanOne = false;
     constexpr static auto DefaultValue = NumberLiteral<> {1};
     constexpr static auto InitialValueForInterpolation = NumberLiteral<> {0};
 
@@ -185,12 +177,6 @@ namespace krys::web::css
   KRYS_NODISCARD constexpr bool IsColorFilterFunction() noexcept
   {
     return CSSFilterFunctionDescriptor<FilterFunction>::IsColorFilterFunction;
-  }
-
-  template <auto FilterFunction>
-  KRYS_NODISCARD constexpr bool FilterFunctionAllowsValuesGreaterThanOne() noexcept
-  {
-    return CSSFilterFunctionDescriptor<FilterFunction>::AllowsValuesGreaterThanOne;
   }
 
   template <auto FilterFunction>

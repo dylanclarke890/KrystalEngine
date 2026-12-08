@@ -48,7 +48,6 @@
 #include "Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/ValueSeparator.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/List.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParser.hpp"
@@ -168,11 +167,13 @@ namespace krys::web::css
           }
           case CustomPropertySyntax::Type::TransformFunction:
           {
-            return toComponent(parse_property::ConsumeTransformFunction(range, state));
+            return toComponent(
+              Parse<specified::TransformFunction>(range, state, {.AllowUnitlessZeroAngle = true}));
           }
           case CustomPropertySyntax::Type::TransformList:
           {
-            return toComponent(parse_property::ConsumeTransformList(range, state));
+            return toComponent(
+              Parse<specified::TransformList>(range, state, {.AllowUnitlessZeroAngle = true}));
           }
           case CustomPropertySyntax::Type::Unknown:
           {

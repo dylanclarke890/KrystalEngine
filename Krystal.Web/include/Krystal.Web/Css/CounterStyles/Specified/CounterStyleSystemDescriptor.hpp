@@ -1,14 +1,17 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleName.hpp"
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
@@ -39,7 +42,7 @@ namespace krys::web::css::specified
   struct ExtendsCounterStyleSystem
   {
     keywords::Extends Extends;
-    CustomIdentifier Name;
+    CounterStyleName Name;
 
     KRYS_NODISCARD bool operator==(const ExtendsCounterStyleSystem &) const noexcept = default;
   };
@@ -78,6 +81,23 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::traits
 {
+  template <>
+  struct Parse<specified::FixedCounterStyleSystem> : ParseParts<specified::FixedCounterStyleSystem>
+  {
+  };
+
+  template <>
+  struct Parse<specified::ExtendsCounterStyleSystem> : ParseParts<specified::ExtendsCounterStyleSystem>
+  {
+  };
+
+  template <>
+  struct Parse<specified::CounterStyleSystemDescriptor>
+  {
+    KRYS_NODISCARD Maybe<specified::CounterStyleSystemDescriptor>
+      operator()(TokenRange &, PropertyParserState &, const NumberParsingOptions &) noexcept;
+  };
+
   template <>
   struct Serialise<specified::FixedCounterStyleSystem> : SerialiseSeparated<ValueSeparator::Space>
   {

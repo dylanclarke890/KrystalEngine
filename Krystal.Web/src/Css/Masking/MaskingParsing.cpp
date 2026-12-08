@@ -29,158 +29,17 @@
 #include "Krystal.Web/Css/Borders/BordersParsing.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderImage.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
-#include "Krystal.Web/Css/Masking/Specified/Clip.hpp"
-#include "Krystal.Web/Css/Masking/Specified/ClipPath.hpp"
-#include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
-#include "Krystal.Web/Css/Shapes/ShapesParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Position.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Url.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
-#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
 namespace krys::web::css::parse_property
 {
-  Maybe<css::specified::Clip> ConsumeClip(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    using css::specified::Clip;
-    if (ConsumeIdent<ValueId::Auto>(tokens))
-    {
-      return Clip {keywords::Auto {}};
-    }
-
-    // rect() = rect( [ <length> | auto ]#{4} | [ <length> | auto ]{4} )
-    // "<top>, <right>, <bottom>, and <left> may either have a <length> value or auto."
-    // https://drafts.csswg.org/css-masking-1/#funcdef-clip-rect
-    if (tokens.Peek().FunctionId() != ValueId::Rect)
-    {
-      return null;
-    }
-
-    auto rangeCopy = tokens;
-    TokenRange args = ConsumeFunction(rangeCopy);
-
-    auto consumeEdge = [&] -> Maybe<css::specified::ClipEdge>
-    {
-      if (ConsumeIdent<ValueId::Auto>(args))
-      {
-        return css::specified::ClipEdge {keywords::Auto {}};
-      }
-      if (auto length = Parse<css::specified::Length<>>(args, state))
-      {
-        return css::specified::ClipEdge {krys::move(*length)};
-      }
-      return null;
-    };
-
-    // Support both rect(t, r, b, l) and rect(t r b l).
-    //
-    // "User agents must support separation with commas, but may also support
-    //  separation without commas (but not a combination), because a previous
-    //  revision of this specification was ambiguous in this respect"
-    auto top = consumeEdge();
-    if (!top)
-    {
-      return null;
-    }
-
-    bool needsComma = ConsumeComma(args);
-
-    auto right = consumeEdge();
-    if (!right || (needsComma && !ConsumeComma(args)))
-    {
-      return null;
-    }
-
-    auto bottom = consumeEdge();
-    if (!bottom || (needsComma && !ConsumeComma(args)))
-    {
-      return null;
-    }
-
-    auto left = consumeEdge();
-    if (!left || !args.IsAtEnd())
-    {
-      return null;
-    }
-
-    tokens = rangeCopy;
-    return Clip {css::specified::ClipRect {CommaSeparated<RectEdges<css::specified::ClipEdge>> {
-      krys::move(*top), krys::move(*right), krys::move(*bottom), krys::move(*left)}}};
-  }
-
-  Maybe<css::specified::GeometryBox> ConsumeGeometryBox(TokenRange &tokens) noexcept
-  {
-    auto keyword =
-      ConsumeIdent<ValueId::ContentBox, ValueId::PaddingBox, ValueId::BorderBox, ValueId::MarginBox,
-                   ValueId::FillBox, ValueId::StrokeBox, ValueId::ViewBox>(tokens);
-    if (!keyword)
-    {
-      return null;
-    }
-    switch (*keyword)
-    {
-      case ValueId::ContentBox: return css::specified::GeometryBox {keywords::ContentBox {}};
-      case ValueId::PaddingBox: return css::specified::GeometryBox {keywords::PaddingBox {}};
-      case ValueId::BorderBox:  return css::specified::GeometryBox {keywords::BorderBox {}};
-      case ValueId::MarginBox:  return css::specified::GeometryBox {keywords::MarginBox {}};
-      case ValueId::FillBox:    return css::specified::GeometryBox {keywords::FillBox {}};
-      case ValueId::StrokeBox:  return css::specified::GeometryBox {keywords::StrokeBox {}};
-      default:                  return css::specified::GeometryBox {keywords::ViewBox {}};
-    }
-  }
-
-  Maybe<css::specified::ClipPath> ConsumeClipPath(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    // <'clip-path'> = none | <clip-source> | [ <basic-shape> || <geometry-box> ]
-    // <clip-source> = <url>
-    // https://drafts.csswg.org/css-masking-1/#propdef-clip-path
-
-    if (ConsumeIdent<ValueId::None>(tokens))
-    {
-      return css::specified::ClipPath {keywords::None {}};
-    }
-
-    if (auto url = ConsumeUrl(tokens, state, {}))
-    {
-      return css::specified::ClipPath {krys::move(*url)};
-    }
-
-    Maybe<css::specified::BasicShape> shape;
-    Maybe<css::specified::GeometryBox> box;
-    while (!tokens.IsAtEnd())
-    {
-      if (!shape && (shape = ConsumeBasicShape(tokens, state, {})))
-      {
-        continue;
-      }
-      if (!box && (box = ConsumeGeometryBox(tokens)))
-      {
-        continue;
-      }
-      break;
-    }
-    if (!shape && !box)
-    {
-      return null;
-    }
-
-    // border-box is the default beside a shape.
-    if (shape && box && HoldsAlternative<keywords::BorderBox>(*box))
-    {
-      box = null;
-    }
-    return css::specified::ClipPath {
-      css::specified::ClipPath::ShapeAndBox {.Shape = krys::move(shape), .Box = krys::move(box)}};
-  }
-
   bool ConsumeMaskShorthand(TokenRange &tokens, PropertyParserState &state,
                             const PropertyShorthand &shorthand, ShorthandResult &result) noexcept
   {

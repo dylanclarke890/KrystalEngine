@@ -203,7 +203,7 @@ namespace krys::web::css
     for (const auto &symbol : symbols)
     {
       // FIXME: Support <image> symbols, which are skipped.
-      if (!std::holds_alternative<specified::Image>(symbol))
+      if (!std::holds_alternative<specified::Image>(symbol.Value))
       {
         result.push_back(ToCounterStyleSymbol(symbol));
       }
@@ -217,7 +217,7 @@ namespace krys::web::css
     CounterStyleSystemData result {CounterStyleName(u8"decimal"sv), 1};
     if (const auto *extends = std::get_if<specified::ExtendsCounterStyleSystem>(&system.Value))
     {
-      result.first = CounterStyleName(extends->Name.Value);
+      result.first = CounterStyleName(extends->Name.Identifier.Value);
     }
     else if (const auto *fixed = std::get_if<specified::FixedCounterStyleSystem>(&system.Value);
              fixed && fixed->FirstSymbolValue)
@@ -270,7 +270,7 @@ namespace krys::web::css
     }
     if (specified.Fallback)
     {
-      descriptors.FallbackName = CounterStyleName(specified.Fallback->Value);
+      descriptors.FallbackName = CounterStyleName(specified.Fallback->Identifier.Value);
     }
     if (specified.Symbols)
     {

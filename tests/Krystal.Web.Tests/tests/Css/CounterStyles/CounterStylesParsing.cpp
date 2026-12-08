@@ -1,13 +1,23 @@
 ﻿#include "Krystal.Web/Css/CounterStyles/CounterStylesParsing.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
+#include "Krystal.Web/Css/CounterStyles/Specified/AdditiveSymbols.hpp"
+#include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleFallback.hpp"
+#include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleNegative.hpp"
+#include "Krystal.Web/Css/CounterStyles/Specified/CounterStylePad.hpp"
+#include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleRangeDescriptor.hpp"
+#include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleSpeakAs.hpp"
+#include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleSymbol.hpp"
+#include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleSymbols.hpp"
+#include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleSystemDescriptor.hpp"
 
 namespace krys::web::css::parse_property::tests
 {
   using css::tests::ConsumeToText;
+  using css::tests::ParseToText;
   using css::tests::Tokens;
 
-  TEST_CASE("parse_property(ConsumeCounterStyle)", "[CSS][Properties][Consumers]")
+  TEST_CASE("ConsumeCounterStyle: parsing", "[CSS][Properties][Consumers]")
   {
     auto name = [](utf8_stringview css) -> CSSOMStringAtom
     {
@@ -28,15 +38,15 @@ namespace krys::web::css::parse_property::tests
     CHECK(name(u8"\"x\"") == null);
   }
 
-  TEST_CASE("parse_property(ConsumeCounterStyleFallback)", "[CSS][Properties][Consumers]")
+  TEST_CASE("counter-style-fallback: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"decimal", ConsumeCounterStyleFallback) == "decimal");
-    CHECK(ConsumeToText(u8"Decimal", ConsumeCounterStyleFallback) == "decimal");
-    CHECK(ConsumeToText(u8"my-style", ConsumeCounterStyleFallback) == "my-style");
-    CHECK(ConsumeToText(u8"none", ConsumeCounterStyleFallback) == "<null>");
+    CHECK(ParseToText<specified::CounterStyleFallback>(u8"decimal") == "decimal");
+    CHECK(ParseToText<specified::CounterStyleFallback>(u8"Decimal") == "decimal");
+    CHECK(ParseToText<specified::CounterStyleFallback>(u8"my-style") == "my-style");
+    CHECK(ParseToText<specified::CounterStyleFallback>(u8"none") == "<null>");
   }
 
-  TEST_CASE("parse_property(ConsumeCounterStyleNameInPrelude)", "[CSS][Properties][Consumers]")
+  TEST_CASE("ConsumeCounterStyleNameInPrelude: parsing", "[CSS][Properties][Consumers]")
   {
     auto prelude = [](utf8_stringview css)
     {
@@ -57,85 +67,85 @@ namespace krys::web::css::parse_property::tests
     CHECK(prelude(u8"Upper-Roman") == u8"upper-roman");
   }
 
-  TEST_CASE("parse_property(ConsumeCounterStyleSystem)", "[CSS][Properties][Consumers]")
+  TEST_CASE("counter-style-system: parsing", "[CSS][Properties][Consumers]")
   {
     for (auto system : {u8"cyclic", u8"fixed", u8"symbolic", u8"additive", u8"alphabetic", u8"numeric"})
     {
-      CHECK(ConsumeToText(system, ConsumeCounterStyleSystem) == css::tests::ToNarrow(system));
+      CHECK(ParseToText<specified::CounterStyleSystemDescriptor>(system) == css::tests::ToNarrow(system));
     }
 
-    CHECK(ConsumeToText(u8"fixed 3", ConsumeCounterStyleSystem) == "fixed 3");
-    CHECK(ConsumeToText(u8"extends decimal", ConsumeCounterStyleSystem) == "extends decimal");
+    CHECK(ParseToText<specified::CounterStyleSystemDescriptor>(u8"fixed 3") == "fixed 3");
+    CHECK(ParseToText<specified::CounterStyleSystemDescriptor>(u8"extends decimal") == "extends decimal");
 
-    CHECK(ConsumeToText(u8"extends none", ConsumeCounterStyleSystem) == "<null>");
-    CHECK(ConsumeToText(u8"cyclic 3", ConsumeCounterStyleSystem) == "<partial>");
+    CHECK(ParseToText<specified::CounterStyleSystemDescriptor>(u8"extends none") == "<null>");
+    CHECK(ParseToText<specified::CounterStyleSystemDescriptor>(u8"cyclic 3") == "<partial>");
   }
 
-  TEST_CASE("parse_property(ConsumeCounterStyleRange)", "[CSS][Properties][Consumers]")
+  TEST_CASE("counter-style-range: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"auto", ConsumeCounterStyleRange) == "auto");
-    CHECK(ConsumeToText(u8"1 5", ConsumeCounterStyleRange) == "1 5");
-    CHECK(ConsumeToText(u8"infinite 10", ConsumeCounterStyleRange) == "infinite 10");
-    CHECK(ConsumeToText(u8"1 infinite, 20 30", ConsumeCounterStyleRange) == "1 infinite, 20 30");
+    CHECK(ParseToText<specified::CounterStyleRangeDescriptor>(u8"auto") == "auto");
+    CHECK(ParseToText<specified::CounterStyleRangeDescriptor>(u8"1 5") == "1 5");
+    CHECK(ParseToText<specified::CounterStyleRangeDescriptor>(u8"infinite 10") == "infinite 10");
+    CHECK(ParseToText<specified::CounterStyleRangeDescriptor>(u8"1 infinite, 20 30") == "1 infinite, 20 30");
 
     // The lower bound can't exceed the upper bound.
-    CHECK(ConsumeToText(u8"5 1", ConsumeCounterStyleRange) == "<null>");
-    CHECK(ConsumeToText(u8"1", ConsumeCounterStyleRange) == "<null>");
+    CHECK(ParseToText<specified::CounterStyleRangeDescriptor>(u8"5 1") == "<null>");
+    CHECK(ParseToText<specified::CounterStyleRangeDescriptor>(u8"1") == "<null>");
   }
 
-  TEST_CASE("parse_property(ConsumeCounterStyleAdditiveSymbols)", "[CSS][Properties][Consumers]")
+  TEST_CASE("counter-style-additive-symbols: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"1 a", ConsumeCounterStyleAdditiveSymbols) == "1 a");
-    CHECK(ConsumeToText(u8"\"x\" 5", ConsumeCounterStyleAdditiveSymbols) == "5 \"x\"");
-    CHECK(ConsumeToText(u8"10 x, 5 y, 1 z", ConsumeCounterStyleAdditiveSymbols) == "10 x, 5 y, 1 z");
+    CHECK(ParseToText<specified::AdditiveSymbols>(u8"1 a") == "1 a");
+    CHECK(ParseToText<specified::AdditiveSymbols>(u8"\"x\" 5") == "5 \"x\"");
+    CHECK(ParseToText<specified::AdditiveSymbols>(u8"10 x, 5 y, 1 z") == "10 x, 5 y, 1 z");
 
     // Weights must be non-negative and strictly descending.
-    CHECK(ConsumeToText(u8"1 a, 5 b", ConsumeCounterStyleAdditiveSymbols) == "<null>");
-    CHECK(ConsumeToText(u8"-1 a", ConsumeCounterStyleAdditiveSymbols) == "<null>");
-    CHECK(ConsumeToText(u8"1 a b", ConsumeCounterStyleAdditiveSymbols) == "<null>");
+    CHECK(ParseToText<specified::AdditiveSymbols>(u8"1 a, 5 b") == "<null>");
+    CHECK(ParseToText<specified::AdditiveSymbols>(u8"-1 a") == "<null>");
+    CHECK(ParseToText<specified::AdditiveSymbols>(u8"1 a b") == "<partial>");
   }
 
-  TEST_CASE("parse_property(ConsumeCounterStyleSymbol)", "[CSS][Properties][Consumers]")
+  TEST_CASE("counter-style-symbol: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"\"x\"", ConsumeCounterStyleSymbol) == "\"x\"");
-    CHECK(ConsumeToText(u8"\"\"", ConsumeCounterStyleSymbol) == "\"\"");
-    CHECK(ConsumeToText(u8"x", ConsumeCounterStyleSymbol) == "x");
-    CHECK(ConsumeToText(u8"linear-gradient(red, blue)", ConsumeCounterStyleSymbol)
+    CHECK(ParseToText<specified::CounterStyleSymbol>(u8"\"x\"") == "\"x\"");
+    CHECK(ParseToText<specified::CounterStyleSymbol>(u8"\"\"") == "\"\"");
+    CHECK(ParseToText<specified::CounterStyleSymbol>(u8"x") == "x");
+    CHECK(ParseToText<specified::CounterStyleSymbol>(u8"linear-gradient(red, blue)")
           == "linear-gradient(red, blue)");
 
-    CHECK(ConsumeToText(u8"inherit", ConsumeCounterStyleSymbol) == "<null>");
-    CHECK(ConsumeToText(u8"1", ConsumeCounterStyleSymbol) == "<null>");
+    CHECK(ParseToText<specified::CounterStyleSymbol>(u8"inherit") == "<null>");
+    CHECK(ParseToText<specified::CounterStyleSymbol>(u8"1") == "<null>");
   }
 
-  TEST_CASE("parse_property(ConsumeCounterStyleSymbols)", "[CSS][Properties][Consumers]")
+  TEST_CASE("counter-style-symbols: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"a", ConsumeCounterStyleSymbols) == "a");
-    CHECK(ConsumeToText(u8"a \"b\" c", ConsumeCounterStyleSymbols) == "a \"b\" c");
+    CHECK(ParseToText<specified::CounterStyleSymbols>(u8"a") == "a");
+    CHECK(ParseToText<specified::CounterStyleSymbols>(u8"a \"b\" c") == "a \"b\" c");
 
-    CHECK(ConsumeToText(u8"1", ConsumeCounterStyleSymbols) == "<null>");
-    CHECK(ConsumeToText(u8"a 1", ConsumeCounterStyleSymbols) == "<partial>");
+    CHECK(ParseToText<specified::CounterStyleSymbols>(u8"1") == "<null>");
+    CHECK(ParseToText<specified::CounterStyleSymbols>(u8"a 1") == "<partial>");
   }
 
-  TEST_CASE("parse_property(ConsumeCounterStyleNegative)", "[CSS][Properties][Consumers]")
+  TEST_CASE("counter-style-negative: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"\"-\"", ConsumeCounterStyleNegative) == "\"-\"");
-    CHECK(ConsumeToText(u8"\"(\" \")\"", ConsumeCounterStyleNegative) == "\"(\" \")\"");
-    CHECK(ConsumeToText(u8"a b c", ConsumeCounterStyleNegative) == "<partial>");
+    CHECK(ParseToText<specified::CounterStyleNegative>(u8"\"-\"") == "\"-\"");
+    CHECK(ParseToText<specified::CounterStyleNegative>(u8"\"(\" \")\"") == "\"(\" \")\"");
+    CHECK(ParseToText<specified::CounterStyleNegative>(u8"a b c") == "<partial>");
   }
 
-  TEST_CASE("parse_property(ConsumeCounterStylePad)", "[CSS][Properties][Consumers]")
+  TEST_CASE("counter-style-pad: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"3 \"0\"", ConsumeCounterStylePad) == "3 \"0\"");
-    CHECK(ConsumeToText(u8"\"0\" 3", ConsumeCounterStylePad) == "3 \"0\"");
+    CHECK(ParseToText<specified::CounterStylePad>(u8"3 \"0\"") == "3 \"0\"");
+    CHECK(ParseToText<specified::CounterStylePad>(u8"\"0\" 3") == "3 \"0\"");
 
-    CHECK(ConsumeToText(u8"3", ConsumeCounterStylePad) == "<null>");
-    CHECK(ConsumeToText(u8"-3 \"0\"", ConsumeCounterStylePad) == "<null>");
+    CHECK(ParseToText<specified::CounterStylePad>(u8"3") == "<null>");
+    CHECK(ParseToText<specified::CounterStylePad>(u8"-3 \"0\"") == "<null>");
   }
 
-  TEST_CASE("parse_property(ConsumeCounterStyleSpeakAs)", "[CSS][Properties][Consumers]")
+  TEST_CASE("counter-style-speak-as: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"spell-out", ConsumeCounterStyleSpeakAs) == "spell-out");
-    CHECK(ConsumeToText(u8"Upper-Roman", ConsumeCounterStyleSpeakAs) == "upper-roman");
-    CHECK(ConsumeToText(u8"none", ConsumeCounterStyleSpeakAs) == "<null>");
+    CHECK(ParseToText<specified::CounterStyleSpeakAs>(u8"spell-out") == "spell-out");
+    CHECK(ParseToText<specified::CounterStyleSpeakAs>(u8"Upper-Roman") == "upper-roman");
+    CHECK(ParseToText<specified::CounterStyleSpeakAs>(u8"none") == "<null>");
   }
 }

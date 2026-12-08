@@ -24,29 +24,22 @@
  */
 
 #include "Krystal.Web/Css/Borders/BordersParsing.hpp"
-#include "Krystal.Web/Css/Backgrounds/BackgroundsParsing.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderImage.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderImageOutset.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderImageRepeat.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderImageSlice.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderImageWidth.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderRadius.hpp"
-#include "Krystal.Web/Css/Borders/Specified/BoxShadow.hpp"
-#include "Krystal.Web/Css/Borders/Specified/BoxShadowProperty.hpp"
-#include "Krystal.Web/Css/Borders/Specified/CornerShapeValue.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
-#include "Krystal.Web/Css/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Images/ImagesParsing.hpp"
 #include "Krystal.Web/Css/Images/Specified/ImageOrNone.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
-#include "Krystal.Web/Css/Values/Specified/Calc/TreeParser.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
@@ -137,120 +130,7 @@ namespace krys::web::css::parse_property
     }
   }
 
-  // MARK: - Border Radius
-
-  Maybe<css::specified::BorderRadius> ConsumeBorderRadius(TokenRange &tokens,
-                                                          PropertyParserState &state) noexcept
-  {
-    // <'border-radius'> = <length-percentage [0,∞]>{1,4} [ / <length-percentage [0,∞]>{1,4} ]?
-    // https://drafts.csswg.org/css-backgrounds/#propdef-border-radius
-
-    using Axis = css::specified::BorderRadius::Axis;
-
-    auto horizontal = Parse<Axis>(tokens, state);
-    if (!horizontal)
-    {
-      return {};
-    }
-
-    if (tokens.IsAtEnd())
-    {
-      return css::specified::BorderRadius {.Horizontal = *horizontal, .Vertical = *horizontal};
-    }
-
-    if (!ConsumeSlash(tokens))
-    {
-      return {};
-    }
-
-    auto vertical = Parse<Axis>(tokens, state);
-    if (!vertical || !tokens.IsAtEnd())
-    {
-      return {};
-    }
-
-    return css::specified::BorderRadius {.Horizontal = krys::move(*horizontal),
-                                         .Vertical = krys::move(*vertical)};
-  }
-
-  Maybe<css::specified::BorderRadius::Corner> ConsumeBorderRadiusCorner(TokenRange &tokens,
-                                                                        PropertyParserState &state) noexcept
-  {
-    return Parse<css::specified::BorderRadius::Corner>(tokens, state);
-  }
-
   // MARK: - Border Image
-
-  Maybe<css::specified::BorderImageSlice> ConsumeBorderImageSlice(TokenRange &tokens,
-                                                                  PropertyParserState &state) noexcept
-  {
-    // <'border-image-slice'> = [<number [0,∞]> | <percentage [0,∞]>]{1,4} && fill?
-    // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-slice
-
-    Maybe<keywords::Fill> fill;
-    if (ConsumeIdent<ValueId::Fill>(tokens))
-    {
-      fill = keywords::Fill {};
-    }
-
-    auto slices = Parse<decltype(css::specified::BorderImageSlice::Values)>(tokens, state);
-    if (!slices)
-    {
-      return null;
-    }
-
-    if (ConsumeIdent<ValueId::Fill>(tokens))
-    {
-      if (fill)
-      {
-        return null;
-      }
-      fill = keywords::Fill {};
-    }
-
-    return css::specified::BorderImageSlice {.Values = krys::move(*slices), .Fill = fill};
-  }
-
-  Maybe<css::specified::BorderImageWidth> ConsumeBorderImageWidth(TokenRange &tokens,
-                                                                  PropertyParserState &state) noexcept
-  {
-    // <'border-image-width'> = [ <length-percentage [0,∞]> | <number [0,∞]> | auto ]{1,4}
-    // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-width
-    // FIXME: Figure out and document why the parser mode is overridden here, or remove it.
-    auto widths = Parse<decltype(css::specified::BorderImageWidth::Values)>(
-      tokens, state, {.OverrideParserMode = ParserMode::HTMLStandard});
-    if (!widths)
-    {
-      return null;
-    }
-    return css::specified::BorderImageWidth {krys::move(*widths)};
-  }
-
-  Maybe<css::specified::BorderImageOutset> ConsumeBorderImageOutset(TokenRange &tokens,
-                                                                    PropertyParserState &state) noexcept
-  {
-    // <'border-image-outset'> = [ <length [0,∞]> | <number [0,∞]> ]{1,4}
-    // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-outset
-    auto outsets = Parse<decltype(css::specified::BorderImageOutset::Values)>(tokens, state);
-    if (!outsets)
-    {
-      return null;
-    }
-    return css::specified::BorderImageOutset {krys::move(*outsets)};
-  }
-
-  Maybe<css::specified::BorderImageRepeat> ConsumeBorderImageRepeat(TokenRange &tokens,
-                                                                    PropertyParserState &state) noexcept
-  {
-    // <'border-image-repeat'> = [ stretch | repeat | round | space ]{1,2}
-    // https://drafts.csswg.org/css-backgrounds/#propdef-border-image-repeat
-    auto rules = Parse<decltype(css::specified::BorderImageRepeat::Values)>(tokens, state);
-    if (!rules)
-    {
-      return null;
-    }
-    return css::specified::BorderImageRepeat {krys::move(*rules)};
-  }
 
   Maybe<css::specified::BorderImage> ConsumeBorderImageComponents(TokenRange &tokens,
                                                                   PropertyParserState &state) noexcept
@@ -274,7 +154,7 @@ namespace krys::web::css::parse_property
       }
       if (!components.Repeat)
       {
-        components.Repeat = ConsumeBorderImageRepeat(tokens, state);
+        components.Repeat = Parse<css::specified::BorderImageRepeat>(tokens, state);
         if (components.Repeat)
         {
           continue;
@@ -282,16 +162,16 @@ namespace krys::web::css::parse_property
       }
       if (!components.Slice)
       {
-        components.Slice = ConsumeBorderImageSlice(tokens, state);
+        components.Slice = Parse<css::specified::BorderImageSlice>(tokens, state);
         if (components.Slice)
         {
           krys_debug_assert(!components.Width && !components.Outset);
           if (ConsumeSlash(tokens))
           {
-            components.Width = ConsumeBorderImageWidth(tokens, state);
+            components.Width = Parse<css::specified::BorderImageWidth>(tokens, state);
             if (ConsumeSlash(tokens))
             {
-              components.Outset = ConsumeBorderImageOutset(tokens, state);
+              components.Outset = Parse<css::specified::BorderImageOutset>(tokens, state);
               if (!components.Outset)
               {
                 return null;
@@ -327,163 +207,6 @@ namespace krys::web::css::parse_property
     result.Add(longhands[2uz], components.Width);
     result.Add(longhands[3uz], components.Outset);
     result.Add(longhands[4uz], components.Repeat);
-  }
-
-  // MARK: - Box Shadows
-
-  KRYS_NODISCARD static Maybe<css::specified::BoxShadow>
-    ConsumeSingleBoxShadow(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    // <box-shadow> = <color>? && [<length>{2} <length [0,∞]>? <length>?] && inset?
-    // https://drafts.csswg.org/css-backgrounds/#propdef-box-shadow
-
-    auto rangeCopy = tokens;
-
-    Maybe<css::specified::Color> color;
-    Maybe<css::specified::Length<AllUnzoomed>> x;
-    Maybe<css::specified::Length<AllUnzoomed>> y;
-    Maybe<css::specified::Length<NonNegativeUnzoomed>> blur;
-    Maybe<css::specified::Length<AllUnzoomed>> spread;
-    Maybe<keywords::Inset> inset;
-
-    for (size_t i = 0uz; i < 3uz; i++)
-    {
-      if (rangeCopy.IsAtEnd())
-      {
-        break;
-      }
-
-      const Token &nextToken = rangeCopy.Peek();
-      // If we have come to a comma (e.g. if this range represents a comma-separated list of <shadow>s), we
-      // are done parsing this <shadow>.
-      if (nextToken.Type() == TokenType::Comma)
-      {
-        break;
-      }
-
-      if (nextToken.ValueId() == ValueId::Inset)
-      {
-        if (inset)
-        {
-          return {};
-        }
-
-        rangeCopy.DiscardIncludingWhitespace();
-        inset = keywords::Inset {};
-        continue;
-      }
-
-      auto maybeColor = ConsumeColor(rangeCopy, state);
-      if (maybeColor)
-      {
-        // If we just parsed a color but already had one, the given token range is
-        // not a valid <shadow>.
-        if (color)
-        {
-          return {};
-        }
-
-        color = krys::move(*maybeColor);
-        continue;
-      }
-
-      // If the current token is neither a color nor the `inset` keyword, it must be
-      // the lengths component of this value.
-      if (x || y || blur || spread)
-      {
-        // If we've already parsed these lengths, the given value is invalid as there
-        // cannot be two lengths components in a single <shadow> value.
-        return {};
-      }
-
-      x = Parse<css::specified::Length<AllUnzoomed>>(rangeCopy, state);
-      if (!x)
-      {
-        return {};
-      }
-
-      y = Parse<css::specified::Length<AllUnzoomed>>(rangeCopy, state);
-      if (!y)
-      {
-        return {};
-      }
-
-      const auto &token = rangeCopy.Peek();
-
-      // The explicit check for calc() is unfortunate. This is ensuring that we only fail
-      // parsing if there is a length, but it fails the range check.
-      if (token.Type() == TokenType::Dimension || token.Type() == TokenType::Number
-          || (token.Type() == TokenType::Function
-              && css::specified::calc::IsCalcFunction(token.FunctionId())))
-      {
-        blur = Parse<css::specified::Length<NonNegativeUnzoomed>>(rangeCopy, state);
-        if (!blur)
-        {
-          return {};
-        }
-      }
-
-      if (blur)
-      {
-        spread = Parse<css::specified::Length<AllUnzoomed>>(rangeCopy, state);
-      }
-    }
-
-    if (!y)
-    {
-      return {};
-    }
-
-    tokens = rangeCopy;
-
-    return css::specified::BoxShadow {.Color = krys::move(color),
-                                      .Location = {krys::move(*x), krys::move(*y)},
-                                      .Blur = krys::move(blur),
-                                      .Spread = krys::move(spread),
-                                      .Inset = krys::move(inset)};
-  }
-
-  KRYS_NODISCARD static Maybe<css::specified::BoxShadowProperty::List>
-    ConsumeBoxShadowList(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    auto rangeCopy = tokens;
-
-    css::specified::BoxShadowProperty::List list;
-
-    do
-    {
-      auto shadow = ConsumeSingleBoxShadow(rangeCopy, state);
-      if (!shadow)
-      {
-        return {};
-      }
-
-      list->push_back(krys::move(*shadow));
-    } while (ConsumeComma(rangeCopy));
-
-    tokens = rangeCopy;
-
-    return list;
-  }
-
-  Maybe<css::specified::BoxShadowProperty> ConsumeBoxShadow(TokenRange &tokens,
-                                                            PropertyParserState &state) noexcept
-  {
-    // <'box-shadow'> = none | <shadow>#
-    // https://drafts.csswg.org/css-backgrounds/#propdef-box-shadow
-
-    if (tokens.Peek().ValueId() == ValueId::None)
-    {
-      tokens.DiscardIncludingWhitespace();
-      return css::specified::BoxShadowProperty {keywords::None {}};
-    }
-
-    if (auto boxShadowList = ConsumeBoxShadowList(tokens, state))
-    {
-      return css::specified::BoxShadowProperty {krys::move(*boxShadowList)};
-    }
-
-    return {};
   }
 
   // MARK: - Shorthands
@@ -560,8 +283,8 @@ namespace krys::web::css::parse_property
   bool ConsumeBorderRadiusShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
                                     ShorthandResult &result) noexcept
   {
-    auto borderRadius = ConsumeBorderRadius(tokens, state);
-    if (!borderRadius.has_value())
+    auto borderRadius = Parse<css::specified::BorderRadius>(tokens, state);
+    if (!borderRadius || !tokens.IsAtEnd())
     {
       return false;
     }
@@ -572,31 +295,5 @@ namespace krys::web::css::parse_property
     result.Add(PropertyId::BorderBottomLeftRadius, borderRadius->BottomLeft());
 
     return true;
-  }
-}
-
-namespace krys::web::css::parse_property
-{
-  Maybe<css::specified::CornerShapeValue> ConsumeCornerShapeValue(TokenRange &tokens,
-                                                                  PropertyParserState &state) noexcept
-  {
-    using css::specified::CornerShapeValue;
-    using css::specified::SuperellipseFunction;
-    if (tokens.Peek().FunctionId() == ValueId::Superellipse)
-    {
-      auto args = ConsumeFunction(tokens);
-      auto parameter = Parse<keywords::Infinity, css::specified::Number<NonNegative>>(args, state);
-      if (!parameter || !args.IsAtEnd())
-      {
-        return null;
-      }
-      return krys::SwitchOn(*parameter, [](const auto &value) -> Maybe<CornerShapeValue>
-                            { return SuperellipseFunction {.Parameters = {value}}; });
-    }
-
-    auto shape = Parse<keywords::Round, keywords::Scoop, keywords::Bevel, keywords::Notch, keywords::Straight,
-                       keywords::Squircle>(tokens, state);
-    return shape ? krys::SwitchOn(*shape, [](auto keyword) -> Maybe<CornerShapeValue> { return keyword; })
-                 : null;
   }
 }

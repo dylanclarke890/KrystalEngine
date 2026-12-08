@@ -25,11 +25,10 @@
 
 #include "Krystal.Web/Css/Shapes/ShapesParsing.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
-#include "Krystal.Web/Css/Backgrounds/BackgroundsParsing.hpp"
 #include "Krystal.Web/Css/Borders/BordersParsing.hpp"
+#include "Krystal.Web/Css/Borders/Specified/BorderRadius.hpp"
 #include "Krystal.Web/Css/Images/ImagesParsing.hpp"
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
-#include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/BasicShape.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/ShapeOutside.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
@@ -1096,7 +1095,7 @@ namespace krys::web::css::parse_property
     Maybe<css::specified::BorderRadius> radii;
     if (ConsumeIdent<ValueId::Round>(args))
     {
-      radii = ConsumeBorderRadius(args, state);
+      radii = Parse<css::specified::BorderRadius>(args, state);
       if (!radii)
       {
         return null;
@@ -1129,7 +1128,7 @@ namespace krys::web::css::parse_property
     Maybe<css::specified::BorderRadius> radii;
     if (ConsumeIdent<ValueId::Round>(args))
     {
-      radii = ConsumeBorderRadius(args, state);
+      radii = Parse<css::specified::BorderRadius>(args, state);
       if (!radii)
       {
         return null;
@@ -1158,7 +1157,7 @@ namespace krys::web::css::parse_property
     Maybe<css::specified::BorderRadius> radii;
     if (ConsumeIdent<ValueId::Round>(args))
     {
-      radii = ConsumeBorderRadius(args, state);
+      radii = Parse<css::specified::BorderRadius>(args, state);
       if (!radii)
       {
         return null;
