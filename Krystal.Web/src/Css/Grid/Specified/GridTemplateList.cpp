@@ -220,7 +220,7 @@ namespace krys::web::css::traits
   }
 
   Maybe<specified::GridLineNames>
-    Parse<specified::GridLineNames>::operator()(TokenRange &tokens, PropertyParserState &,
+    Parse<specified::GridLineNames>::operator()(TokenRange &tokens, PropertyParserState &state,
                                                 const NumberParsingOptions &) noexcept
   {
     auto copy = tokens;
@@ -230,7 +230,7 @@ namespace krys::web::css::traits
     }
 
     specified::GridLineNames lineNames;
-    while (auto name = parse_property::ConsumeGridLineName(copy))
+    while (auto name = parse_property::ConsumeGridLineName(copy, state))
     {
       lineNames.Names->push_back(krys::move(*name));
     }

@@ -32,10 +32,14 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Cascade/PropertyInitialValues.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
+#include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParser.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
 
@@ -159,5 +163,31 @@ namespace krys::web::css::parse_property
     result.Add(longhands[3], krys::move(left), leftImplicit);
 
     return true;
+  }
+
+  Property CreateInitialItemProperty(PropertyId property) noexcept
+  {
+    // A value's references aren't counted atomically, so each thread has its own.
+    thread_local HashMap<PropertyId, Property> initialProperties;
+    if (auto it = initialProperties.find(property); it != initialProperties.end())
+    {
+      return it->second;
+    }
+    auto initialProperty = PropertyParser::ParseStylePropertyLonghand(
+      property, CSSOMString {InitialValueTextForLonghand(property)}, UASheetParserContext());
+    krys_assert(initialProperty && initialProperty->IsList() && initialProperty->ItemCount() == 1uz);
+    return initialProperties.emplace(property, krys::move(*initialProperty)).first->second;
+  }
+
+  void AppendItems(Maybe<Property> &list, Property item) noexcept
+  {
+    if (list)
+    {
+      list->AppendItems(item);
+    }
+    else
+    {
+      list = krys::move(item);
+    }
   }
 }

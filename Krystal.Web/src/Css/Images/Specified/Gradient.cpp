@@ -37,10 +37,10 @@
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Position.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Position.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include <tuple>
 
@@ -692,7 +692,7 @@ namespace krys::web::css::traits
     Maybe<specified::Position> position;
     if (parse_property::ConsumeIdent<ValueId::At>(copy))
     {
-      position = parse_property::ConsumePosition(copy, state);
+      position = css::Parse<specified::Position>(copy, state);
       if (!position)
       {
         return null;
@@ -887,7 +887,7 @@ namespace krys::web::css::traits
     Maybe<specified::Position> position;
     if (parse_property::ConsumeIdent<ValueId::At>(copy))
     {
-      position = parse_property::ConsumePosition(copy, state);
+      position = css::Parse<specified::Position>(copy, state);
       if (!position)
       {
         return null;

@@ -23,6 +23,8 @@
  */
 
 #include "Krystal.Web/Css/Values/Specified/UrlModifiers.hpp"
+#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/ParseAnyOrder.hpp"
 #include "Krystal.Web/Loader/ResourceLoaderOptions.hpp"
 
 namespace krys::web::css::specified
@@ -59,5 +61,15 @@ namespace krys::web::css::specified
         { return web::ReferrerPolicy::StrictOriginWhenCrossOrigin; },
         [](keywords::UnsafeUrl) { return web::ReferrerPolicy::UnsafeUrl; });
     }
+  }
+}
+
+namespace krys::web::css::traits
+{
+  Maybe<specified::UrlModifiers>
+    Parse<specified::UrlModifiers>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                               const NumberParsingOptions &options) noexcept
+  {
+    return ParseAnyOrder<specified::UrlModifiers> {}(tokens, state, options);
   }
 }

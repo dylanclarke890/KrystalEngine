@@ -29,6 +29,7 @@
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::parse_property
@@ -40,7 +41,7 @@ namespace krys::web::css::parse_property
     return valueId >= ValueId::Disc && valueId <= ValueId::EthiopicNumeric;
   }
 
-  Maybe<CustomIdentifier> ConsumeCounterStyleName(TokenRange &tokens) noexcept
+  Maybe<CustomIdentifier> ConsumeCounterStyleName(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <counter-style-name> is a <custom-ident> that is not an ASCII case-insensitive match for "none".
     // https://drafts.csswg.org/css-counter-styles-3/#typedef-counter-style-name
@@ -51,7 +52,7 @@ namespace krys::web::css::parse_property
       return null;
     }
 
-    auto name = ConsumeCustomIdent(tokens);
+    auto name = Parse<CustomIdentifier>(tokens, state);
     if (!name)
     {
       return null;
@@ -59,18 +60,18 @@ namespace krys::web::css::parse_property
     // A predefined style's name is lowercase.
     if (IsPredefinedCounterStyle(valueId))
     {
-      name = krys::text::ToASCIILower(*name);
+      name->Value = CSSOMStringAtom {krys::text::ToASCIILower(name->Value.View())};
     }
-    return CustomIdentifier {CSSOMStringAtom {*name}};
+    return name;
   }
 
-  Maybe<CustomIdentifier> ConsumeCounterStyle(TokenRange &tokens) noexcept
+  Maybe<CustomIdentifier> ConsumeCounterStyle(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <counter-style> = <counter-style-name> | <symbols()>
     // https://drafts.csswg.org/css-counter-styles-3/#typedef-counter-style
 
     // FIXME: Implement support for `symbols()`.
-    return ConsumeCounterStyleName(tokens);
+    return ConsumeCounterStyleName(tokens, state);
   }
 
   CSSOMStringAtom ConsumeCounterStyleNameInPrelude(TokenRange &prelude, ParserMode mode) noexcept

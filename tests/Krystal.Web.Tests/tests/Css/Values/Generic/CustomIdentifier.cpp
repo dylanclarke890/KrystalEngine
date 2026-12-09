@@ -17,6 +17,17 @@ namespace krys::web::css::tests
     CHECK_FALSE(Traits::IsEmptyValue(identifier));
   }
 
+  TEST_CASE("CustomIdentifier: parsing", "[CSS][Generic]")
+  {
+    CHECK(ParseToText<CustomIdentifier>(u8"Foo") == "Foo");
+    CHECK(ParseToText<CustomIdentifier>(u8"Foo bar") == "<partial>");
+
+    // CSS-wide keywords and `default` aren't valid custom identifiers.
+    CHECK(ParseToText<CustomIdentifier>(u8"inherit") == "<null>");
+    CHECK(ParseToText<CustomIdentifier>(u8"default") == "<null>");
+    CHECK(ParseToText<CustomIdentifier>(u8"5") == "<null>");
+  }
+
   TEST_CASE("DashedIdentifier", "[CSS][Generic]")
   {
     CHECK(ParseToText<DashedIdentifier>(u8"--foo") == "--foo");

@@ -1,4 +1,5 @@
 ﻿/*
+ * Copyright (C) 2024 Apple Inc. All rights reserved.
  * Copyright (C) 2024-2025 Samuel Weinig <sam@webkit.org>
  *
  * Redistribution and use in source and binary forms, with or without
@@ -25,16 +26,19 @@
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
+#include "Krystal.Web/Css/CSSOM/ParserIdioms.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 
 namespace krys::web::css::traits
 {
   Maybe<CustomIdentifier> Parse<CustomIdentifier>::operator()(TokenRange &tokens, PropertyParserState &,
                                                               const NumberParsingOptions &) noexcept
   {
-    auto identifier = parse_property::ConsumeCustomIdent(tokens);
-    return identifier ? Maybe<CustomIdentifier> {CustomIdentifier {CSSOMStringAtom {*identifier}}} : null;
+    if (tokens.Peek().Type() != TokenType::Ident || !IsValidCustomIdentifier(tokens.Peek().ValueId()))
+    {
+      return null;
+    }
+    return CustomIdentifier {CSSOMStringAtom {tokens.ConsumeIncludingWhitespace().IdentCodePoints()}};
   }
 
   void Serialise<CustomIdentifier>::operator()(StringBuilder &builder, const CustomIdentifier &value) noexcept

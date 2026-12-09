@@ -28,11 +28,11 @@
 #include "Krystal.Web/Css/Images/ImagesParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Attr.hpp"
+#include "Krystal.Web/Css/Values/Generic/String.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/String.hpp"
+#include "Krystal.Web/Css/Values/Specified/Attr.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
@@ -40,12 +40,12 @@ namespace krys::web::css::parse_property
 {
   /// @brief Consumes the style after a `counter()` or `counters()`'s other arguments, if any.
   /// @return Whether @p args is valid.
-  KRYS_NODISCARD static bool ConsumeOptionalCounterStyle(TokenRange &args,
+  KRYS_NODISCARD static bool ConsumeOptionalCounterStyle(TokenRange &args, PropertyParserState &state,
                                                          Maybe<CustomIdentifier> &style) noexcept
   {
     if (ConsumeComma(args))
     {
-      style = ConsumeCounterStyle(args);
+      style = ConsumeCounterStyle(args, state);
       if (!style)
       {
         return false;
@@ -59,70 +59,54 @@ namespace krys::web::css::parse_property
   }
 
   KRYS_NODISCARD static Maybe<css::specified::CounterFunction>
-    ConsumeCounterFunction(TokenRange args) noexcept
+    ConsumeCounterFunction(TokenRange args, PropertyParserState &state) noexcept
   {
     // counter() = counter( <counter-name>, <counter-style>? )
     // https://drafts.csswg.org/css-lists-3/#funcdef-counter
-    auto name = ConsumeCustomIdent(args);
+    auto name = Parse<CustomIdentifier>(args, state);
     Maybe<CustomIdentifier> style;
-    if (!name || !ConsumeOptionalCounterStyle(args, style))
+    if (!name || !ConsumeOptionalCounterStyle(args, state, style))
     {
       return null;
     }
-    return css::specified::CounterFunction {
-      .Parameters = {CustomIdentifier {CSSOMStringAtom {*name}}, krys::move(style)}};
+    return css::specified::CounterFunction {.Parameters = {krys::move(*name), krys::move(style)}};
   }
 
   KRYS_NODISCARD static Maybe<css::specified::CountersFunction>
-    ConsumeCountersFunction(TokenRange args) noexcept
+    ConsumeCountersFunction(TokenRange args, PropertyParserState &state) noexcept
   {
     // counters() = counters( <counter-name>, <string>, <counter-style>? )
     // https://drafts.csswg.org/css-lists-3/#funcdef-counters
-    auto name = ConsumeCustomIdent(args);
+    auto name = Parse<CustomIdentifier>(args, state);
     if (!name || !ConsumeComma(args))
     {
       return null;
     }
-    auto string = ConsumeString(args);
-    if (!string)
+    auto separator = Parse<CSSOMStringAtom>(args, state);
+    if (!separator)
     {
       return null;
     }
-    CSSOMStringAtom separator {*string};
     Maybe<CustomIdentifier> style;
-    if (!ConsumeOptionalCounterStyle(args, style))
+    if (!ConsumeOptionalCounterStyle(args, state, style))
     {
       return null;
     }
     return css::specified::CountersFunction {
-      .Parameters = {CustomIdentifier {CSSOMStringAtom {*name}}, krys::move(separator), krys::move(style)}};
-  }
-
-  /// @brief A string or `attr()`, which both the content and its alternative text may have.
-  template <typename Item>
-  KRYS_NODISCARD static Maybe<Item> ConsumeTextItem(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    if (auto string = ConsumeString(tokens))
-    {
-      return Item {CSSOMString {*string}};
-    }
-    if (tokens.Peek().FunctionId() == ValueId::Attr)
-    {
-      if (auto attr = ConsumeAttr(ConsumeFunction(tokens), state))
-      {
-        return Item {krys::move(*attr)};
-      }
-    }
-    return null;
+      .Parameters = {krys::move(*name), krys::move(*separator), krys::move(style)}};
   }
 
   KRYS_NODISCARD static Maybe<css::specified::ContentItem>
     ConsumeContentItem(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     using css::specified::ContentItem;
-    if (tokens.Peek().Type() == TokenType::String || tokens.Peek().FunctionId() == ValueId::Attr)
+    if (auto text = Parse<CSSOMString>(tokens, state))
     {
-      return ConsumeTextItem<ContentItem>(tokens, state);
+      return krys::move(*text);
+    }
+    if (auto attr = Parse<css::specified::AttrFunction>(tokens, state))
+    {
+      return krys::move(*attr);
     }
     if (auto quote =
           Parse<keywords::OpenQuote, keywords::CloseQuote, keywords::NoOpenQuote, keywords::NoCloseQuote>(
@@ -132,12 +116,12 @@ namespace krys::web::css::parse_property
     }
     if (tokens.Peek().FunctionId() == ValueId::Counter)
     {
-      auto counter = ConsumeCounterFunction(ConsumeFunction(tokens));
+      auto counter = ConsumeCounterFunction(ConsumeFunction(tokens), state);
       return counter ? Maybe<ContentItem> {krys::move(*counter)} : null;
     }
     if (tokens.Peek().FunctionId() == ValueId::Counters)
     {
-      auto counters = ConsumeCountersFunction(ConsumeFunction(tokens));
+      auto counters = ConsumeCountersFunction(ConsumeFunction(tokens), state);
       return counters ? Maybe<ContentItem> {krys::move(*counters)} : null;
     }
     auto image = ConsumeImage(tokens, state);
@@ -178,7 +162,7 @@ namespace krys::web::css::traits
       auto &altText = content.AltText.emplace();
       do
       {
-        auto item = parse_property::ConsumeTextItem<specified::ContentAltTextItem>(copy, state);
+        auto item = css::Parse<specified::ContentAltTextItem>(copy, state);
         if (!item)
         {
           return null;

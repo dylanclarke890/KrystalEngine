@@ -1,6 +1,10 @@
 ﻿#include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandParsing.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
+#include "Krystal.Web/Css/Backgrounds/Specified/BackgroundOrigin.hpp"
+#include "Krystal.Web/Css/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
 #include <string>
@@ -206,5 +210,24 @@ namespace krys::web::css::tests
       CHECK(ShorthandToText(u8"--a x 10px", PropertyId::ViewTimeline, context)
             == "view-timeline-name: --a; view-timeline-axis: x; view-timeline-inset: 10px");
     }
+  }
+
+  TEST_CASE("Items of a shorthand's lists", "[CSS][Properties][Consumers]")
+  {
+    using namespace parse_property;
+    using css::specified::BackgroundOrigin;
+    constexpr auto property = PropertyId::BackgroundOrigin;
+
+    CHECK(CssText(CreateInitialItemProperty(property)) == "padding-box");
+    CHECK(CssText(CreateInitialItemProperty(PropertyId::AnimationTimingFunction)) == "ease");
+    CHECK_FALSE(CreateItemProperty(property, Maybe<BackgroundOrigin> {}));
+
+    Maybe<Property> list;
+    AppendItems(list, *CreateItemProperty(
+                        property, Maybe<BackgroundOrigin> {BackgroundOrigin {keywords::BorderBox {}}}));
+    REQUIRE(list);
+    CHECK(CssText(*list) == "border-box");
+    AppendItems(list, CreateInitialItemProperty(property));
+    CHECK(CssText(*list) == "border-box, padding-box");
   }
 }

@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/Css/Values/Specified/Url.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
@@ -123,5 +124,67 @@ namespace krys::web::css::tests
     CHECK_FALSE(a == withModifier);
 
     CHECK(CollectDependencies(a).Properties.empty());
+  }
+
+  namespace
+  {
+    constexpr auto UrlConsumer(parse_property::AllowedUrlModifiers allowed) noexcept
+    {
+      return [allowed](TokenRange &tokens, PropertyParserState &state)
+      {
+        return parse_property::ConsumeUrl(tokens, state, allowed);
+      };
+    }
+
+    constexpr auto AllModifiers = parse_property::AllowedUrlModifiers {
+      parse_property::AllowedUrlModifier::CrossOrigin, parse_property::AllowedUrlModifier::Integrity,
+      parse_property::AllowedUrlModifier::ReferrerPolicy};
+  }
+
+  TEST_CASE("<url>: parsing", "[CSS][Properties][Consumers]")
+  {
+    ParserContext context {ParserMode::HTMLStandard, net::Url(u8"https://example.com/dir/")};
+
+    CHECK(ParseToText<specified::Url>(u8"url(a.png)", context) == "url(\"a.png\")");
+    CHECK(ParseToText<specified::Url>(u8"url(\"a.png\")", context) == "url(\"a.png\")");
+    CHECK(ParseToText<specified::Url>(u8"URL('b.png')  ", context) == "url(\"b.png\")");
+
+    // An empty string is a valid URL.
+    CHECK(ParseToText<specified::Url>(u8"url(\"\")", context) == "url(\"\")");
+
+    CHECK(ParseToText<specified::Url>(u8"url()", context) == "url(\"\")");
+    CHECK(ParseToText<specified::Url>(u8"url(a b)", context) == "<null>");
+    CHECK(ParseToText<specified::Url>(u8"\"a.png\"", context) == "<null>");
+    CHECK(ParseToText<specified::Url>(u8"src(\"a.png\")", context) == "<null>");
+  }
+
+  TEST_CASE("<url>: parsing modifiers", "[CSS][Properties][Consumers]")
+  {
+    ParserContext context {ParserMode::HTMLStandard, net::Url(u8"https://example.com/")};
+
+    CHECK(ConsumeToText(u8"url(\"a\" cross-origin(anonymous))", UrlConsumer(AllModifiers), context)
+          == "url(\"a\" cross-origin(anonymous))");
+    CHECK(ConsumeToText(u8"url(\"a\" referrer-policy(no-referrer) cross-origin(use-credentials))",
+                        UrlConsumer(AllModifiers), context)
+          == "url(\"a\" cross-origin(use-credentials) referrer-policy(no-referrer))");
+
+    // Nothing but the URL is valid without them being asked for.
+    CHECK(ParseToText<specified::Url>(u8"url(\"a\" cross-origin(anonymous))", context) == "<null>");
+
+    // Duplicates, bad arguments and modifiers that aren't allowed here.
+    CHECK(ConsumeToText(u8"url(\"a\" cross-origin(anonymous) cross-origin(anonymous))",
+                        UrlConsumer(AllModifiers), context)
+          == "<null>");
+    CHECK(ConsumeToText(u8"url(\"a\" cross-origin(foo))", UrlConsumer(AllModifiers), context) == "<null>");
+    CHECK(ConsumeToText(u8"url(\"a\" cross-origin(anonymous))",
+                        UrlConsumer(parse_property::AllowedUrlModifier::ReferrerPolicy), context)
+          == "<null>");
+    CHECK(ConsumeToText(u8"url(\"a\" foo(bar))", UrlConsumer(AllModifiers), context) == "<null>");
+
+    CHECK(ConsumeToText(u8"url(\"a\" integrity(\"sha384-x\"))", UrlConsumer(AllModifiers), context)
+          == "url(\"a\" integrity(\"sha384-x\"))");
+    CHECK(ConsumeToText(u8"url(\"a\" integrity(\"\"))", UrlConsumer(AllModifiers), context)
+          == "url(\"a\" integrity(\"\"))");
+    CHECK(ConsumeToText(u8"url(\"a\" integrity(x))", UrlConsumer(AllModifiers), context) == "<null>");
   }
 }

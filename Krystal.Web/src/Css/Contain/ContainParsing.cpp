@@ -37,6 +37,7 @@
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::parse_property
@@ -82,13 +83,12 @@ namespace krys::web::css::parse_property
 
 namespace krys::web::css::parse_property
 {
-  Maybe<CustomIdentifier> ConsumeSingleContainerName(TokenRange &tokens) noexcept
+  Maybe<CustomIdentifier> ConsumeSingleContainerName(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     if (IdentMatches<ValueId::None, ValueId::And, ValueId::Or, ValueId::Not>(tokens.Peek().ValueId()))
     {
       return null;
     }
-    auto name = ConsumeCustomIdent(tokens);
-    return name ? Maybe<CustomIdentifier> {CustomIdentifier {CSSOMStringAtom {*name}}} : null;
+    return Parse<CustomIdentifier>(tokens, state);
   }
 }

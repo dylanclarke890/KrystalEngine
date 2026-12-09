@@ -25,6 +25,7 @@
  */
 
 #include "Krystal.Web/IntersectionObserver/IntersectionObserver.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Maths/Extras.hpp"
@@ -37,7 +38,6 @@
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Quads.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
@@ -113,45 +113,16 @@ namespace krys::web
                                                        + u8" must be specified in pixels or percent.");
       };
 
-      auto edge1 = consumeEdge();
-      if (edge1.HasException())
+      SmallList<IntersectionObserverMarginEdge, 4> edges;
+      do
       {
-        return edge1.ReleaseException();
-      }
-
-      if (tokenRange.IsAtEnd())
-      {
-        return CompleteQuad<IntersectionObserverMarginBox>(edge1.ReleaseValue());
-      }
-
-      auto edge2 = consumeEdge();
-      if (edge2.HasException())
-      {
-        return edge2.ReleaseException();
-      }
-
-      if (tokenRange.IsAtEnd())
-      {
-        return CompleteQuad<IntersectionObserverMarginBox>(edge1.ReleaseValue(), edge2.ReleaseValue());
-      }
-
-      auto edge3 = consumeEdge();
-      if (edge3.HasException())
-      {
-        return edge3.ReleaseException();
-      }
-
-      if (tokenRange.IsAtEnd())
-      {
-        return CompleteQuad<IntersectionObserverMarginBox>(edge1.ReleaseValue(), edge2.ReleaseValue(),
-                                                           edge3.ReleaseValue());
-      }
-
-      auto edge4 = consumeEdge();
-      if (edge4.HasException())
-      {
-        return edge4.ReleaseException();
-      }
+        auto edge = consumeEdge();
+        if (edge.HasException())
+        {
+          return edge.ReleaseException();
+        }
+        edges.push_back(edge.ReleaseValue());
+      } while (!tokenRange.IsAtEnd() && edges.size() < 4uz);
 
       if (!tokenRange.IsAtEnd())
       {
@@ -160,8 +131,12 @@ namespace krys::web
                            + marginName + u8".");
       }
 
-      return IntersectionObserverMarginBox {edge1.ReleaseValue(), edge2.ReleaseValue(), edge3.ReleaseValue(),
-                                            edge4.ReleaseValue()};
+      // An edge left out is the same as its opposite, or the top.
+      const auto &top = edges[0];
+      const auto &right = edges.size() > 1uz ? edges[1] : top;
+      const auto &bottom = edges.size() > 2uz ? edges[2] : top;
+      const auto &left = edges.size() > 3uz ? edges[3] : right;
+      return IntersectionObserverMarginBox {top, right, bottom, left};
     }
 
     DOMString MarginBoxToString(const IntersectionObserverMarginBox &marginBox) noexcept

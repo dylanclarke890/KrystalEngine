@@ -141,7 +141,7 @@ Record a difference here when you make one, and remove it when Krystal.Web comes
 - Style `Number` leaves in calc are multiplied by the used zoom like dimensions (`css::computed::calc` `Evaluate(const Number &)`).
 - A quoted generic family (`"serif"`) serialises unquoted (`SerialiseFontFamily` quotes only what isn't an identifier), so it reads back as the generic.
 - Some shorthand serialisations differ from other browsers': `background-size: 10px` is `10px auto`, `animation: none` serialises as `auto`, `outline: none` as `currentcolor`, `offset: none` as `normal`.
-- `attr()` lowercases its attribute name when parsed in an HTML document (`ConsumeAttr`), so it no longer matches a camel-case attribute on an SVG element there; the specification lowercases it only to compare with the attributes of HTML elements.
+- `attr()` lowercases its attribute name when parsed in an HTML document (`Parse<AttrParameters>`), so it no longer matches a camel-case attribute on an SVG element there; the specification lowercases it only to compare with the attributes of HTML elements.
 - An empty string keyframes name (`animation-name: ""`) becomes an empty `<custom-ident>` that serialises as nothing.
 - `@supports` condition text is trimmed of ASCII whitespace and the vertical tab.
 - `CSSStyleSheet.insertRule()` throws an `InvalidStateError` for any `@namespace` rule it can't insert, as Chrome does, where the specification throws a `HierarchyRequestError` for one placed after other rules (`CSSStyleSheet::InsertRule`).

@@ -26,14 +26,15 @@
 #include "Krystal.Web/Css/Lists/Specified/ListStyleType.hpp"
 #include "Krystal.Web/Css/CounterStyles/CounterStylesParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Generic/String.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/String.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
 namespace krys::web::css::traits
 {
   Maybe<specified::ListStyleType>
-    Parse<specified::ListStyleType>::operator()(TokenRange &tokens, PropertyParserState &,
+    Parse<specified::ListStyleType>::operator()(TokenRange &tokens, PropertyParserState &state,
                                                 const NumberParsingOptions &) noexcept
   {
     using specified::ListStyleType;
@@ -43,12 +44,12 @@ namespace krys::web::css::traits
       return ListStyleType {keywords::None {}};
     }
 
-    if (auto string = parse_property::ConsumeString(tokens))
+    if (auto string = css::Parse<CSSOMStringAtom>(tokens, state))
     {
-      return ListStyleType {CSSOMStringAtom {*string}};
+      return ListStyleType {krys::move(*string)};
     }
 
-    if (auto style = parse_property::ConsumeCounterStyle(tokens))
+    if (auto style = parse_property::ConsumeCounterStyle(tokens, state))
     {
       return ListStyleType {krys::move(*style)};
     }

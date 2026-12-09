@@ -10,6 +10,7 @@
 #include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleSymbol.hpp"
 #include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleSymbols.hpp"
 #include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleSystemDescriptor.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 
 namespace krys::web::css::parse_property::tests
 {
@@ -23,7 +24,9 @@ namespace krys::web::css::parse_property::tests
     {
       Tokens tokens {css};
       auto range = tokens.Tokenizer.Tokens();
-      auto style = ConsumeCounterStyle(range);
+      ParserContext context {ParserMode::HTMLStandard};
+      PropertyParserState state {.Context = context};
+      auto style = ConsumeCounterStyle(range, state);
       return style ? style->Value : CSSOMStringAtom {null};
     };
 

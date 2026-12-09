@@ -61,6 +61,7 @@
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Generic/DashedIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
@@ -560,7 +561,8 @@ namespace krys::web::css
     if (tokens.Peek().Type() == TokenType::OpenCurly)
     {
       auto rangeCopyForDashedIdent = initialRange;
-      auto customProperty = parse_property::ConsumeDashedIdent(rangeCopyForDashedIdent);
+      auto state = PropertyParserState {.Context = _context};
+      auto customProperty = css::Parse<DashedIdentifier>(rangeCopyForDashedIdent, state);
       // This rule is ambigous with a custom property because it looks like "--ident: ...."
       if (customProperty && rangeCopyForDashedIdent.Peek().Type() == TokenType::Colon)
       {
@@ -989,7 +991,8 @@ namespace krys::web::css
   RefPtr<FontPaletteValuesRule> Parser::ConsumeFontPaletteValuesRule(TokenRange prelude,
                                                                      TokenRange block) noexcept
   {
-    auto name = parse_property::ConsumeDashedIdent(prelude);
+    auto state = PropertyParserState {.Context = _context};
+    auto name = css::Parse<DashedIdentifier>(prelude, state);
     if (!name || !prelude.IsAtEnd())
     {
       return nullptr; // Parse error; expected custom ident in @font-palette-values header
@@ -1037,8 +1040,8 @@ namespace krys::web::css
       }
     }
 
-    return FontPaletteValuesRule::Create(CSSOMStringAtom(*name), krys::move(fontFamilies),
-                                         krys::move(basePalette), krys::move(overrideColors));
+    return FontPaletteValuesRule::Create(name->Value, krys::move(fontFamilies), krys::move(basePalette),
+                                         krys::move(overrideColors));
   }
 
   RefPtr<KeyframesRule> Parser::ConsumeKeyframesRule(TokenRange prelude, TokenRange block) noexcept
@@ -1095,7 +1098,8 @@ namespace krys::web::css
   RefPtr<PositionTryRule> Parser::ConsumePositionTryRule(TokenRange prelude, TokenRange block) noexcept
   {
     // Prelude should ONLY be a <dashed-ident>.
-    auto ruleName = parse_property::ConsumeDashedIdent(prelude);
+    auto state = PropertyParserState {.Context = _context};
+    auto ruleName = css::Parse<DashedIdentifier>(prelude, state);
     if (!ruleName)
     {
       return nullptr;
@@ -1106,7 +1110,7 @@ namespace krys::web::css
     }
 
     auto declarations = ConsumeDeclarationListInNewNestingContext(block, RuleType::PositionTry);
-    return PositionTryRule::Create(CSSOMStringAtom(*ruleName),
+    return PositionTryRule::Create(krys::move(ruleName->Value),
                                    CreateStyleProperties(declarations, _context.Mode));
   }
 

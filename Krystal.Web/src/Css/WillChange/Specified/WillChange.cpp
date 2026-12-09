@@ -26,15 +26,17 @@
 #include "Krystal.Web/Css/WillChange/Specified/WillChange.hpp"
 #include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
 namespace krys::web::css
 {
   KRYS_NODISCARD static Maybe<specified::AnimateableFeature>
-    ConsumeAnimateableFeature(TokenRange &tokens, const PropertyParserState &state) noexcept
+    ConsumeAnimateableFeature(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     switch (tokens.Peek().ValueId())
     {
@@ -72,9 +74,9 @@ namespace krys::web::css
     }
 
     // Properties we don't recognise, but that are legal.
-    if (auto name = parse_property::ConsumeCustomIdent(tokens))
+    if (auto name = css::Parse<CustomIdentifier>(tokens, state))
     {
-      return CustomIdentifier {CSSOMStringAtom {*name}};
+      return krys::move(*name);
     }
     return null;
   }

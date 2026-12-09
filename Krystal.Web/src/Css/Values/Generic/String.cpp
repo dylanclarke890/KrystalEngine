@@ -25,22 +25,33 @@
 #include "Krystal.Web/Css/Values/Generic/String.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
-#include "Krystal.Web/Css/Values/Parsing/String.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 
 namespace krys::web::css::traits
 {
+  namespace
+  {
+    template <typename T>
+    KRYS_NODISCARD Maybe<T> ParseStringAs(TokenRange &tokens) noexcept
+    {
+      if (tokens.Peek().Type() != TokenType::String)
+      {
+        return null;
+      }
+      return T {tokens.ConsumeIncludingWhitespace().IdentCodePoints()};
+    }
+  }
+
   Maybe<CSSOMString> Parse<CSSOMString>::operator()(TokenRange &tokens, PropertyParserState &,
                                                     const NumberParsingOptions &) noexcept
   {
-    auto string = parse_property::ConsumeString(tokens);
-    return string ? Maybe<CSSOMString> {CSSOMString {*string}} : null;
+    return ParseStringAs<CSSOMString>(tokens);
   }
 
   Maybe<CSSOMStringAtom> Parse<CSSOMStringAtom>::operator()(TokenRange &tokens, PropertyParserState &,
                                                             const NumberParsingOptions &) noexcept
   {
-    auto string = parse_property::ConsumeString(tokens);
-    return string ? Maybe<CSSOMStringAtom> {CSSOMStringAtom {*string}} : null;
+    return ParseStringAs<CSSOMStringAtom>(tokens);
   }
 
   void Serialise<CSSOMString>::operator()(StringBuilder &builder, const CSSOMString &value) noexcept

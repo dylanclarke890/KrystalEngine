@@ -34,7 +34,6 @@
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Url.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include <tuple>
@@ -161,9 +160,8 @@ namespace krys::web::css::parse_property
 
     if (allowedImageTypes.contains(AllowedImageType::UrlFunction))
     {
-      if (auto imageUrl = ConsumeUrl(
-            tokens, state,
-            AllowedUrlModifiers {AllowedUrlModifier::CrossOrigin, AllowedUrlModifier::ReferrerPolicy}))
+      if (auto imageUrl =
+            ConsumeUrl(tokens, state, {AllowedUrlModifier::CrossOrigin, AllowedUrlModifier::ReferrerPolicy}))
       {
         return css::specified::Image {
           css::specified::ImageUrl {.Location = krys::move(*imageUrl), .InitiatorType = {}}};

@@ -25,12 +25,12 @@
 
 #include "Krystal.Web/Css/TextDecoration/Specified/TextEmphasisStyle.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Generic/String.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/String.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
@@ -41,9 +41,9 @@ namespace krys::web::css::traits
                                                     const NumberParsingOptions &) noexcept
   {
     using specified::TextEmphasisStyle;
-    if (auto string = parse_property::ConsumeString(tokens))
+    if (auto string = css::Parse<CSSOMStringAtom>(tokens, state))
     {
-      return TextEmphasisStyle {CSSOMStringAtom {*string}};
+      return TextEmphasisStyle {krys::move(*string)};
     }
     if (parse_property::ConsumeIdent<ValueId::None>(tokens))
     {

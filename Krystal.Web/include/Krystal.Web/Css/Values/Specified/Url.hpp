@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Net/Url.hpp"
@@ -106,6 +107,28 @@ namespace krys::web::css::traits
   {
     void operator()(StringBuilder &builder, const css::specified::Url &value) noexcept;
   };
+}
+
+namespace krys::web::css::parse_property
+{
+  enum class AllowedUrlModifier
+  {
+    CrossOrigin,
+    Integrity,
+    ReferrerPolicy,
+  };
+
+  consteval AllowedUrlModifier MaxEnumValue(AllowedUrlModifier) noexcept
+  {
+    return AllowedUrlModifier::ReferrerPolicy;
+  }
+
+  using AllowedUrlModifiers = EnumSet<AllowedUrlModifier>;
+
+  /// @brief Parses a `<url>` that only has modifiers in @p allowed. `Parse<specified::Url>` doesn't allow
+  /// any.
+  KRYS_NODISCARD Maybe<specified::Url> ConsumeUrl(TokenRange &tokens, PropertyParserState &state,
+                                                  AllowedUrlModifiers allowed) noexcept;
 }
 
 namespace krys::web::css::specified

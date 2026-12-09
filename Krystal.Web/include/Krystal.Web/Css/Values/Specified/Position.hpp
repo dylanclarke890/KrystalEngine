@@ -141,6 +141,17 @@ namespace krys::web::css::specified
   };
   KRYS_DEFINE_TYPE_WRAPPER_GET(Position, Value)
 
+  // <bg-position> = <position> | <position-three>
+  // https://drafts.csswg.org/css-backgrounds-3/#typedef-bg-position
+  /// @brief A position that can have an offset from only one of its edges, such as `left 10px top`.
+  struct BackgroundPosition
+  {
+    Position Value;
+
+    KRYS_NODISCARD bool operator==(const BackgroundPosition &) const noexcept = default;
+  };
+  KRYS_DEFINE_TYPE_WRAPPER_GET(BackgroundPosition, Value)
+
   /// @brief The horizontal half of a `<position>` (e.g. `background-position-x`).
   struct PositionX
   {
@@ -217,6 +228,14 @@ namespace krys::web::css::traits
   {
   };
 
+  /// @brief `<position-one> | <position-two>`. A part left out is `center`.
+  template <>
+  struct Parse<specified::TwoComponentPositionHorizontalVertical>
+  {
+    KRYS_NODISCARD Maybe<specified::TwoComponentPositionHorizontalVertical>
+      operator()(TokenRange &, PropertyParserState &, const NumberParsingOptions &) noexcept;
+  };
+
   template <>
   struct Parse<specified::PositionY>
   {
@@ -237,6 +256,13 @@ namespace krys::web::css::traits
     KRYS_NODISCARD Maybe<specified::Position> operator()(TokenRange &, PropertyParserState &,
                                                          const NumberParsingOptions &) noexcept;
   };
+
+  template <>
+  struct Parse<specified::BackgroundPosition>
+  {
+    KRYS_NODISCARD Maybe<specified::BackgroundPosition> operator()(TokenRange &, PropertyParserState &,
+                                                                   const NumberParsingOptions &) noexcept;
+  };
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::TwoComponentPositionHorizontal, 1)
@@ -246,5 +272,6 @@ KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ThreeComponentPosi
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::FourComponentPositionHorizontal, 1)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::FourComponentPositionVertical, 1)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::Position, 1)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::BackgroundPosition, 1)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::PositionX, 1)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::PositionY, 1)

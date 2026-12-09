@@ -23,57 +23,43 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Values/Parsing/Ratio.hpp"
+#include "Krystal.Web/Css/Values/Specified/Attr.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Specified/Ratio.hpp"
-#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-
-namespace krys::web::css::parse_property
-{
-  // <ratio> = <number [0,∞]> [ / <number [0,∞]> ]?
-  // https://drafts.csswg.org/css-values-4/#ratio-value
-  Maybe<css::specified::Ratio>
-    ConsumeRatioWithBothNumeratorAndDenominator(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    auto rangeCopy = tokens;
-    auto numerator = Parse<css::specified::Number<NonNegative>>(rangeCopy, state);
-    if (!numerator || !ConsumeSlash(rangeCopy))
-    {
-      return null;
-    }
-
-    auto denominator = Parse<css::specified::Number<NonNegative>>(rangeCopy, state);
-    if (!denominator)
-    {
-      return null;
-    }
-
-    tokens = rangeCopy;
-    return css::specified::Ratio {krys::move(*numerator), krys::move(*denominator)};
-  }
-}
 
 namespace krys::web::css::traits
 {
-  Maybe<specified::Ratio> Parse<specified::Ratio>::operator()(TokenRange &tokens, PropertyParserState &state,
-                                                              const NumberParsingOptions &) noexcept
+  Maybe<specified::AttrParameters>
+    Parse<specified::AttrParameters>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                 const NumberParsingOptions &options) noexcept
   {
-    if (auto ratio = parse_property::ConsumeRatioWithBothNumeratorAndDenominator(tokens, state))
-    {
-      return ratio;
-    }
-
-    auto rangeCopy = tokens;
-    auto numerator = css::Parse<specified::Number<NonNegative>>(rangeCopy, state);
-    if (!numerator || parse_property::ConsumeSlash(rangeCopy))
+    // <attr-name> = [ <ident-token>? '|' ]? <ident-token>
+    // <attr-type> = type( <syntax> ) | raw-string | number | <attr-unit>
+    // https://drafts.csswg.org/css-values-5/#funcdef-attr
+    if (tokens.Peek().Type() != TokenType::Ident)
     {
       return null;
     }
 
-    tokens = rangeCopy;
-    return specified::Ratio {krys::move(*numerator)};
+    auto copy = tokens;
+    auto name = copy.ConsumeIncludingWhitespace().IdentCodePoints();
+    Maybe<CSSOMString> fallback;
+    if (parse_property::ConsumeComma(copy))
+    {
+      fallback = css::Parse<CSSOMString>(copy, state, options);
+      // It's an empty string if it's missing.
+      if (fallback && fallback->empty())
+      {
+        fallback = null;
+      }
+    }
+
+    tokens = copy;
+    return specified::AttrParameters {
+      .Name = {state.Context.IsHTMLDocument ? CSSOMStringAtom {krys::text::ToASCIILower(name)}
+                                            : CSSOMStringAtom {name}},
+      .Fallback = krys::move(fallback),
+    };
   }
 }

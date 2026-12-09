@@ -27,10 +27,9 @@
 #include "Krystal.Web/Css/Images/ImagesParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Values/Generic/String.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/String.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
@@ -42,9 +41,9 @@ namespace krys::web::css::traits
   {
     using specified::CounterStyleSymbol;
 
-    if (auto string = parse_property::ConsumeString(tokens))
+    if (auto string = css::Parse<CSSOMStringAtom>(tokens, state))
     {
-      return CounterStyleSymbol {CSSOMStringAtom {*string}};
+      return CounterStyleSymbol {krys::move(*string)};
     }
     if (auto image = parse_property::ConsumeImage(
           tokens, state,
@@ -52,9 +51,9 @@ namespace krys::web::css::traits
     {
       return CounterStyleSymbol {krys::move(*image)};
     }
-    if (auto identifier = parse_property::ConsumeCustomIdent(tokens))
+    if (auto identifier = css::Parse<CustomIdentifier>(tokens, state))
     {
-      return CounterStyleSymbol {CustomIdentifier {CSSOMStringAtom {*identifier}}};
+      return CounterStyleSymbol {krys::move(*identifier)};
     }
     return null;
   }

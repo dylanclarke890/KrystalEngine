@@ -29,11 +29,10 @@
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Position.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Url.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
+#include "Krystal.Web/Css/Values/Specified/Url.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
 namespace krys::web::css::parse_property
@@ -98,7 +97,7 @@ namespace krys::web::css::parse_property
         return false;
       }
 
-      position = ConsumePosition(args, state);
+      position = Parse<css::specified::Position>(args, state);
       return position.has_value();
     };
 
@@ -140,7 +139,7 @@ namespace krys::web::css::traits
     }
 
     // FIXME: It should be possible to consume both a <url> and <coord-box>.
-    if (auto url = parse_property::ConsumeUrl(tokens, state, {}))
+    if (auto url = css::Parse<specified::Url>(tokens, state))
     {
       return specified::OffsetPath {PathAndBox {.Path = PathAndBox::Kind {krys::move(*url)}}};
     }

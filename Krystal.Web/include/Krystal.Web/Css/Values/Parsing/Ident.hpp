@@ -35,8 +35,6 @@
 
 namespace krys::web::css::parse_property
 {
-#pragma region <ident>
-
   KRYS_NODISCARD inline Maybe<ValueId> ConsumeIdent(TokenRange &tokens) noexcept
   {
     if (tokens.Peek().Type() != TokenType::Ident)
@@ -88,40 +86,4 @@ namespace krys::web::css::parse_property
 
     return null;
   }
-
-#pragma endregion
-
-#pragma region <custom-ident> - https://drafts.csswg.org/css-values/#custom-idents
-
-  KRYS_NODISCARD inline Maybe<CSSOMString> ConsumeCustomIdent(TokenRange &tokens) noexcept
-  {
-    if (tokens.Peek().Type() != TokenType::Ident || !IsValidCustomIdentifier(tokens.Peek().ValueId()))
-    {
-      return null;
-    }
-
-    auto &token = tokens.ConsumeIncludingWhitespace();
-
-    return CSSOMString(token.IdentCodePoints());
-  }
-
-#pragma endregion
-
-#pragma region <dashed-ident> - https://drafts.csswg.org/css-values/#dashed-idents
-
-  KRYS_NODISCARD inline Maybe<CSSOMString> ConsumeDashedIdent(TokenRange &tokens) noexcept
-  {
-    auto tokensCopy = tokens;
-
-    auto identifier = ConsumeCustomIdent(tokens);
-    if (!identifier || !identifier->starts_with(u8"--"))
-    {
-      tokens = tokensCopy;
-      return null;
-    }
-
-    return identifier;
-  }
-
-#pragma endregion
 }

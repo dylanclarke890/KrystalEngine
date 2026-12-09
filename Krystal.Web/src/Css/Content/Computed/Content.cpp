@@ -51,7 +51,7 @@ namespace krys::web::css::traits
         const_cast<RenderStyle &>(state.ParentStyle()).SetHasAttrContent();
       }
 
-      const auto &name = get<0>(attr.Parameters).Value;
+      const auto &name = attr.Parameters.Name.Value;
       const auto *element = state.GetElement();
       auto attributeValue = element ? element->GetAttributeNS(null, name) : std::nullopt;
 

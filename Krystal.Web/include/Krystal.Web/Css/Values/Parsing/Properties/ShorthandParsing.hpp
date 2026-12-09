@@ -31,6 +31,12 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Core/Move.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 namespace krys::web::css
 {
@@ -40,8 +46,11 @@ namespace krys::web::css
   struct PropertyParserState;
   struct ShorthandResult;
 
+  enum class PropertyId : uint16;
+
   /// @brief The parsers of shorthands whose values are only those of their longhands. `css-properties.json`
-  /// names them as `shorthand-pattern`.
+  /// names them as `shorthand-pattern`. The rest is for those whose longhands are lists, such as
+  /// `background`.
   namespace parse_property
   {
     /// @brief Each longhand at most once and in any order, such as `border-top`.
@@ -58,5 +67,26 @@ namespace krys::web::css
     KRYS_NODISCARD bool ConsumeCoalescingQuadShorthand(TokenRange &tokens, PropertyParserState &state,
                                                        const PropertyShorthand &shorthand,
                                                        ShorthandResult &result) noexcept;
+
+    /// @brief A declaration of list-valued longhand @p property with the one item, or null if there isn't
+    /// one.
+    template <typename T>
+    KRYS_NODISCARD Maybe<Property> CreateItemProperty(PropertyId property, Maybe<T> item) noexcept
+    {
+      if (!item)
+      {
+        return null;
+      }
+      CommaSeparated<SmallList<T, 0>> list;
+      list->push_back(krys::move(*item));
+      return Property(property, krys::move(list));
+    }
+
+    /// @brief The declaration of list-valued longhand @p property for a layer that leaves it out: its initial
+    /// value, as one item.
+    KRYS_NODISCARD Property CreateInitialItemProperty(PropertyId property) noexcept;
+
+    /// @brief Adds the items of @p item to @p list, or starts it with them.
+    void AppendItems(Maybe<Property> &list, Property item) noexcept;
   }
 }

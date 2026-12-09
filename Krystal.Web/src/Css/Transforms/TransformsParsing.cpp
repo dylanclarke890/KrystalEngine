@@ -31,7 +31,6 @@
 #include "Krystal.Web/Css/Transforms/Computed/Transform.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/Transform.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Position.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
@@ -84,7 +83,7 @@ namespace krys::web::css::parse_property
   bool ConsumeTransformOriginShorthand(TokenRange &tokens, PropertyParserState &state,
                                        const PropertyShorthand &, ShorthandResult &result) noexcept
   {
-    if (auto position = ConsumeOneOrTwoComponentPosition(tokens, state))
+    if (auto position = Parse<css::specified::TwoComponentPositionHorizontalVertical>(tokens, state))
     {
       auto resultZ = Parse<css::specified::Length<>>(tokens, state);
 
@@ -102,7 +101,7 @@ namespace krys::web::css::parse_property
   bool ConsumePerspectiveOriginShorthand(TokenRange &tokens, PropertyParserState &state,
                                          const PropertyShorthand &, ShorthandResult &result) noexcept
   {
-    if (auto position = ConsumePosition(tokens, state))
+    if (auto position = Parse<css::specified::Position>(tokens, state))
     {
       auto [positionX, positionY] = Split(krys::move(*position));
       result.Add(PropertyId::PerspectiveOriginX, krys::move(positionX));

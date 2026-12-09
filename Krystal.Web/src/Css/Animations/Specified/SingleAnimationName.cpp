@@ -36,7 +36,7 @@
 namespace krys::web::css::traits
 {
   Maybe<specified::SingleAnimationName>
-    Parse<specified::SingleAnimationName>::operator()(TokenRange &tokens, PropertyParserState &,
+    Parse<specified::SingleAnimationName>::operator()(TokenRange &tokens, PropertyParserState &state,
                                                       const NumberParsingOptions &) noexcept
   {
     using specified::SingleAnimationName;
@@ -59,9 +59,9 @@ namespace krys::web::css::traits
       return SingleAnimationName {krys::move(name)};
     }
 
-    if (auto name = parse_property::ConsumeCustomIdent(tokens))
+    if (auto name = css::Parse<CustomIdentifier>(tokens, state))
     {
-      return SingleAnimationName {CustomIdentifier {CSSOMStringAtom {*name}}};
+      return SingleAnimationName {krys::move(*name)};
     }
     return null;
   }

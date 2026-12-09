@@ -50,7 +50,8 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-grid/
 
     // The <custom-ident> of a line, which excludes `auto` and `span`.
-    KRYS_NODISCARD Maybe<CustomIdentifier> ConsumeGridLineName(TokenRange &tokens) noexcept;
+    KRYS_NODISCARD Maybe<CustomIdentifier> ConsumeGridLineName(TokenRange &tokens,
+                                                               PropertyParserState &state) noexcept;
 
     /// @brief The names of a line, if there are any: `[]` is skipped.
     KRYS_NODISCARD Maybe<css::specified::GridLineNames>

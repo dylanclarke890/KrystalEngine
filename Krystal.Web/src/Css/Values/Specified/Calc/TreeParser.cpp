@@ -28,6 +28,7 @@
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRangeGuard.hpp"
+#include "Krystal.Web/Css/Values/Generic/DashedIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
@@ -982,16 +983,6 @@ namespace krys::web::css::specified::calc
     return typedValue;
   }
 
-  KRYS_NODISCARD static CSSOMStringAtom ToAtom(Maybe<CSSOMString> string) noexcept
-  {
-    if (!string)
-    {
-      return null;
-    }
-
-    return CSSOMStringAtom {krys::move(*string)};
-  }
-
   KRYS_NODISCARD static Maybe<TypedChild> ConsumeAnchor(TokenRange &tokens, int depth,
                                                         ParserState &state) noexcept
   {
@@ -1002,7 +993,7 @@ namespace krys::web::css::specified::calc
       return null;
     }
 
-    auto anchorElement = parse_property::ConsumeDashedIdent(tokens);
+    auto anchorElement = css::Parse<DashedIdentifier>(tokens, state.PropertyParserState);
 
     // <anchor-side> = inside | outside | top | left | right | bottom | start | end | self-start | self-end |
     // <percentage> | center
@@ -1051,7 +1042,7 @@ namespace krys::web::css::specified::calc
 
     if (!anchorElement)
     {
-      anchorElement = parse_property::ConsumeDashedIdent(tokens);
+      anchorElement = css::Parse<DashedIdentifier>(tokens, state.PropertyParserState);
     }
 
     auto type = Type::CreateLength();
@@ -1083,7 +1074,7 @@ namespace krys::web::css::specified::calc
     state.RequiresConversionData = true;
 
     auto anchor = Anchor {
-      .ElementName = ToAtom(krys::move(anchorElement)),
+      .ElementName = anchorElement ? krys::move(anchorElement->Value) : CSSOMStringAtom {null},
       .Side = krys::move(*anchorSide),
       .Fallback = krys::move(fallback),
     };
@@ -1119,7 +1110,7 @@ namespace krys::web::css::specified::calc
     }
 
     // parse <anchor-element>
-    auto maybeAnchorElement = parse_property::ConsumeDashedIdent(tokens);
+    auto maybeAnchorElement = css::Parse<DashedIdentifier>(tokens, state.PropertyParserState);
 
     // then parse <anchor-size>
     auto maybeAnchorSize =
@@ -1130,7 +1121,7 @@ namespace krys::web::css::specified::calc
     // after <anchor-size>, so re-parse <anchor-element>
     if (maybeAnchorSize && !maybeAnchorElement)
     {
-      maybeAnchorElement = parse_property::ConsumeDashedIdent(tokens);
+      maybeAnchorElement = css::Parse<DashedIdentifier>(tokens, state.PropertyParserState);
     }
 
     Maybe<TypedChild> fallback;
@@ -1186,7 +1177,7 @@ namespace krys::web::css::specified::calc
     state.RequiresConversionData = true;
 
     auto anchorSize = AnchorSize {
-      .ElementName = ToAtom(krys::move(maybeAnchorElement)),
+      .ElementName = maybeAnchorElement ? krys::move(maybeAnchorElement->Value) : CSSOMStringAtom {null},
       .Dimension = maybeAnchorSize ? ToAnchorSizeDimension(*maybeAnchorSize) : null,
       .Fallback = fallback ? Maybe<Child> {krys::move(fallback->Child)} : null,
     };

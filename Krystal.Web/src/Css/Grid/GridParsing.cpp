@@ -47,14 +47,13 @@
 
 namespace krys::web::css::parse_property
 {
-  Maybe<CustomIdentifier> ConsumeGridLineName(TokenRange &tokens) noexcept
+  Maybe<CustomIdentifier> ConsumeGridLineName(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     if (tokens.Peek().ValueId() == ValueId::Auto || tokens.Peek().ValueId() == ValueId::Span)
     {
       return null;
     }
-    auto name = ConsumeCustomIdent(tokens);
-    return name ? Maybe<CustomIdentifier> {CustomIdentifier {CSSOMStringAtom {*name}}} : null;
+    return Parse<CustomIdentifier>(tokens, state);
   }
 
   Maybe<css::GridNamedAreaMapRow> ConsumeGridTemplateAreasRow(TokenRange &tokens) noexcept

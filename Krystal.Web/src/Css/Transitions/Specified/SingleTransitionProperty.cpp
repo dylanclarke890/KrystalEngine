@@ -36,7 +36,7 @@
 namespace krys::web::css::traits
 {
   Maybe<specified::SingleTransitionProperty>
-    Parse<specified::SingleTransitionProperty>::operator()(TokenRange &tokens, PropertyParserState &,
+    Parse<specified::SingleTransitionProperty>::operator()(TokenRange &tokens, PropertyParserState &state,
                                                            const NumberParsingOptions &) noexcept
   {
     // "The <custom-ident> production in <single-transition-property> also excludes the keyword
@@ -69,9 +69,9 @@ namespace krys::web::css::traits
       return SingleTransitionProperty {PropertyIdentifier {property}};
     }
 
-    if (auto name = parse_property::ConsumeCustomIdent(tokens))
+    if (auto name = css::Parse<CustomIdentifier>(tokens, state))
     {
-      return SingleTransitionProperty {CustomIdentifier {CSSOMStringAtom {*name}}};
+      return SingleTransitionProperty {krys::move(*name)};
     }
     return null;
   }

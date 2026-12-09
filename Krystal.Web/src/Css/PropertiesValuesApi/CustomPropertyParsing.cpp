@@ -45,15 +45,13 @@
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Generic/String.hpp"
 #include "Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/ValueSeparator.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParser.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/String.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Url.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
 #include "Krystal.Web/Css/Values/Traits/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
@@ -111,11 +109,11 @@ namespace krys::web::css
           }
           case CustomPropertySyntax::Type::CustomIdent:
           {
-            if (auto identifier = parse_property::ConsumeCustomIdent(range))
+            if (auto identifier = Parse<CustomIdentifier>(range, state))
             {
-              if (component.Ident == null || *identifier == component.Ident.View())
+              if (component.Ident == null || identifier->Value == component.Ident)
               {
-                return CustomIdentifier {.Value = CSSOMStringAtom {*identifier}};
+                return krys::move(*identifier);
               }
             }
 
@@ -158,12 +156,11 @@ namespace krys::web::css
           }
           case CustomPropertySyntax::Type::Url:
           {
-            return toComponent(parse_property::ConsumeUrl(range, state, {}));
+            return toComponent(Parse<specified::Url>(range, state));
           }
           case CustomPropertySyntax::Type::String:
           {
-            auto string = parse_property::ConsumeString(range);
-            return string ? Maybe<CustomPropertyComponent> {CSSOMString(*string)} : null;
+            return toComponent(Parse<CSSOMString>(range, state));
           }
           case CustomPropertySyntax::Type::TransformFunction:
           {

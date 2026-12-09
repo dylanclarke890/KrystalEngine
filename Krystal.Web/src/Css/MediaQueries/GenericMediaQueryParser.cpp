@@ -28,10 +28,10 @@
 #include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Syntax/Parser.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Ratio.hpp"
 #include "Krystal.Web/Css/Values/Specified/Ratio.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
@@ -306,9 +306,11 @@ namespace krys::web::css::mq
 
     auto state = PropertyParserState {.Context = context};
 
-    if (auto value = ConsumeRatioWithBothNumeratorAndDenominator(tokens, state))
+    // A ratio without its second number is a number here.
+    using NumberPair = std::tuple<specified::Number<NonNegative>, specified::Number<NonNegative>>;
+    if (auto value = Parse<SlashSeparated<NumberPair>>(tokens, state))
     {
-      return FeatureValue {krys::move(*value)};
+      return FeatureValue {specified::Ratio {get<0>(*value), get<1>(*value)}};
     }
     if (auto value = Parse<specified::Integer<>>(tokens, state))
     {

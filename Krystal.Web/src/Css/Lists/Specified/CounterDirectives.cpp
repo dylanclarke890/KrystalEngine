@@ -29,6 +29,7 @@
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
 namespace krys::web::css::detail
 {
@@ -44,7 +45,7 @@ namespace krys::web::css::detail
     SpaceSeparated<SmallList<specified::CounterDirective, 0>> directives;
     do
     {
-      auto name = parse_property::ConsumeCustomIdent(copy);
+      auto name = css::Parse<CustomIdentifier>(copy, state);
       if (!name)
       {
         return null;
@@ -52,7 +53,7 @@ namespace krys::web::css::detail
 
       auto value = css::Parse<specified::Integer<>>(copy, state);
       directives->push_back(specified::CounterDirective {
-        .Name = CustomIdentifier {CSSOMStringAtom {*name}},
+        .Name = krys::move(*name),
         .Value = value ? krys::move(*value) : specified::Integer<> {IntegerLiteral<> {defaultValue}},
       });
     } while (!copy.IsAtEnd());

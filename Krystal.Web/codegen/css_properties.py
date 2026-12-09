@@ -3993,8 +3993,6 @@ PROPERTY_PARSER_HEADERS = [
     "Krystal.Web/Css/UI/Specified/UserModify.hpp",
     "Krystal.Web/Css/UI/Specified/UserSelect.hpp",
     "Krystal.Web/Css/Values/Parsing/Ident.hpp",
-    "Krystal.Web/Css/Values/Parsing/List.hpp",
-    "Krystal.Web/Css/Values/Parsing/Position.hpp",
     "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp",
     "Krystal.Web/Css/Values/Specified/Number.hpp",
     "Krystal.Web/Css/Values/Specified/Position.hpp",

@@ -379,6 +379,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Generic/ListOrNone.cpp
   tests/Css/Values/Generic/PropertyIdentifier.cpp
   tests/Css/Values/Generic/SharedFixedList.cpp
+  tests/Css/Values/Generic/String.cpp
   tests/Css/Values/Generic/ValueOrKeyword.cpp
   tests/Css/Values/Generic/WidthAndHeight.cpp
   tests/Css/Values/Generic/XAndY.cpp
@@ -386,18 +387,13 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Keywords/KeywordEnum.cpp
   tests/Css/Values/Modifiers/Coalescing.cpp
   tests/Css/Values/Modifiers/Separated.cpp
-  tests/Css/Values/Parsing/Attr.cpp
   tests/Css/Values/Parsing/Ident.cpp
-  tests/Css/Values/Parsing/List.cpp
   tests/Css/Values/Parsing/NumberParsing.cpp
-  tests/Css/Values/Parsing/Position.cpp
   tests/Css/Values/Parsing/Primitives.cpp
   tests/Css/Values/Parsing/Properties/PropertyParser.cpp
   tests/Css/Values/Parsing/Properties/ShorthandParsing.cpp
   tests/Css/Values/Parsing/Properties/ShorthandResult.cpp
-  tests/Css/Values/Parsing/Ratio.cpp
-  tests/Css/Values/Parsing/String.cpp
-  tests/Css/Values/Parsing/Url.cpp
+  tests/Css/Values/Specified/Attr.cpp
   tests/Css/Values/Specified/Calc/CalcType.cpp
   tests/Css/Values/Specified/Calc/Executor.cpp
   tests/Css/Values/Specified/Calc/SymbolTable.cpp

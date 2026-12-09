@@ -32,36 +32,4 @@ namespace krys::web::css::parse_property::tests
     CHECK(ConsumeIdent(range) == ValueId::Left);
     CHECK(range.IsAtEnd());
   }
-
-  TEST_CASE("parse_property(ConsumeCustomIdent)", "[CSS][Properties][Consumers]")
-  {
-    Tokens tokens {u8"Foo inherit default Bar 5"};
-    auto range = tokens.Tokenizer.Tokens();
-    CHECK(ConsumeCustomIdent(range) == CSSOMString(u8"Foo"));
-
-    // CSS-wide keywords and "default" aren't valid custom identifiers.
-    CHECK(ConsumeCustomIdent(range) == null);
-    DiscardIdent(range);
-    CHECK(ConsumeCustomIdent(range) == null);
-    DiscardIdent(range);
-
-    CHECK(ConsumeCustomIdent(range) == CSSOMString(u8"Bar"));
-    CHECK(ConsumeCustomIdent(range) == null);
-  }
-
-  TEST_CASE("parse_property(ConsumeDashedIdent)", "[CSS][Properties][Consumers]")
-  {
-    Tokens tokens {u8"--a foo 5"};
-    auto range = tokens.Tokenizer.Tokens();
-    CHECK(ConsumeDashedIdent(range) == CSSOMString(u8"--a"));
-
-    // Not dashed: the range is left where it was.
-    CHECK(ConsumeDashedIdent(range) == null);
-    CHECK(range.Peek().IdentCodePoints() == u8"foo");
-    DiscardIdent(range);
-
-    // Not an identifier at all.
-    CHECK(ConsumeDashedIdent(range) == null);
-    CHECK(range.Peek().Type() == TokenType::Number);
-  }
 }

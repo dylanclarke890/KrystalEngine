@@ -27,6 +27,7 @@
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web
@@ -91,6 +92,14 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::traits
 {
+  /// @brief At least one modifier, each at most once and in any order.
+  template <>
+  struct Parse<specified::UrlModifiers>
+  {
+    KRYS_NODISCARD Maybe<specified::UrlModifiers> operator()(TokenRange &, PropertyParserState &,
+                                                             const NumberParsingOptions &) noexcept;
+  };
+
   template <>
   struct Serialise<specified::UrlModifiers> : SerialiseSeparated<ValueSeparator::Space>
   {

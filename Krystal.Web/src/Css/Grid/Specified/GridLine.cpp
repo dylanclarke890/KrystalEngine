@@ -50,7 +50,7 @@ namespace krys::web::css::traits
     auto copy = tokens;
     bool hasSpan = parse_property::ConsumeIdent<ValueId::Span>(copy).has_value();
     auto number = css::Parse<specified::Integer<>>(copy, state);
-    auto name = parse_property::ConsumeGridLineName(copy);
+    auto name = parse_property::ConsumeGridLineName(copy, state);
     if (!number && name)
     {
       number = css::Parse<specified::Integer<>>(copy, state);

@@ -40,11 +40,10 @@
 #include "Krystal.Web/Css/Masking/Specified/MaskSize.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Parsing/List.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Position.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
@@ -91,11 +90,11 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::BackgroundPositionX:
         {
-          return CreateItemProperty(property, ConsumePositionX(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::PositionX>(tokens, state));
         }
         case PropertyId::BackgroundPositionY:
         {
-          return CreateItemProperty(property, ConsumePositionY(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::PositionY>(tokens, state));
         }
         case PropertyId::BackgroundSize:
         {
@@ -140,11 +139,11 @@ namespace krys::web::css::parse_property
         // -webkit-mask-*
         case PropertyId::InternalMaskPositionX:
         {
-          return CreateItemProperty(property, ConsumePositionX(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::PositionX>(tokens, state));
         }
         case PropertyId::InternalMaskPositionY:
         {
-          return CreateItemProperty(property, ConsumePositionY(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::PositionY>(tokens, state));
         }
 
         default:
@@ -191,13 +190,13 @@ namespace krys::web::css::parse_property
           {
             // Note: This assumes y properties (for example background-position-y) follow the x properties
             // in the shorthand array.
-            auto position = ConsumeBackgroundPosition(tokens, state);
+            auto position = Parse<css::specified::BackgroundPosition>(tokens, state);
             if (!position)
             {
               continue;
             }
 
-            auto [positionX, positionY] = Split(krys::move(*position));
+            auto [positionX, positionY] = Split(krys::move(position->Value));
             value = CreateItemProperty(property, Maybe {krys::move(positionX)});
             valueY = CreateItemProperty(shorthandProperties[i + 1uz], Maybe {krys::move(positionY)});
           }
@@ -338,13 +337,13 @@ namespace krys::web::css::parse_property
     CommaSeparated<SmallList<css::specified::PositionY, 0>> y;
     do
     {
-      auto position = ConsumeBackgroundPosition(tokens, state);
+      auto position = Parse<css::specified::BackgroundPosition>(tokens, state);
       if (!position)
       {
         return false;
       }
 
-      auto [positionX, positionY] = Split(krys::move(*position));
+      auto [positionX, positionY] = Split(krys::move(position->Value));
       x->push_back(krys::move(positionX));
       y->push_back(krys::move(positionY));
     } while (ConsumeComma(tokens));

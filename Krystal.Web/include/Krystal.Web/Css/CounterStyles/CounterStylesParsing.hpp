@@ -33,6 +33,7 @@
 
 namespace krys::web::css
 {
+  struct PropertyParserState;
   class TokenRange;
 
   namespace parse_property
@@ -41,9 +42,11 @@ namespace krys::web::css
 
     // <counter-style-name>
     // https://drafts.csswg.org/css-counter-styles-3/#typedef-counter-style-name
-    KRYS_NODISCARD Maybe<CustomIdentifier> ConsumeCounterStyleName(TokenRange &tokens) noexcept;
+    KRYS_NODISCARD Maybe<CustomIdentifier> ConsumeCounterStyleName(TokenRange &tokens,
+                                                                   PropertyParserState &state) noexcept;
 
-    KRYS_NODISCARD Maybe<CustomIdentifier> ConsumeCounterStyle(TokenRange &tokens) noexcept;
+    KRYS_NODISCARD Maybe<CustomIdentifier> ConsumeCounterStyle(TokenRange &tokens,
+                                                               PropertyParserState &state) noexcept;
 
     KRYS_NODISCARD CSSOMStringAtom ConsumeCounterStyleNameInPrelude(
       TokenRange &prelude, ParserMode mode = ParserMode::HTMLStandard) noexcept;

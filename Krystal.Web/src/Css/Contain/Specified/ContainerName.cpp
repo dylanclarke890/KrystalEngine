@@ -7,7 +7,7 @@
 namespace krys::web::css::traits
 {
   Maybe<specified::ContainerName>
-    Parse<specified::ContainerName>::operator()(TokenRange &tokens, PropertyParserState &,
+    Parse<specified::ContainerName>::operator()(TokenRange &tokens, PropertyParserState &state,
                                                 const NumberParsingOptions &) noexcept
   {
     using specified::ContainerName;
@@ -18,7 +18,7 @@ namespace krys::web::css::traits
     }
 
     SpaceSeparated<SmallList<CustomIdentifier, 0>> names;
-    while (auto name = parse_property::ConsumeSingleContainerName(tokens))
+    while (auto name = parse_property::ConsumeSingleContainerName(tokens, state))
     {
       names->push_back(krys::move(*name));
     }

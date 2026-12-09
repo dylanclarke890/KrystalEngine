@@ -1,4 +1,5 @@
 ﻿/*
+ * Copyright (C) 2016-2023 Apple Inc. All rights reserved.
  * Copyright (C) 2024 Samuel Weinig <sam@webkit.org>
  *
  * Redistribution and use in source and binary forms, with or without
@@ -22,20 +23,36 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Values/Parsing/String.hpp"
+#include "Krystal.Web/Css/Values/Specified/Ratio.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 
-namespace krys::web::css::parse_property
+namespace krys::web::css::traits
 {
-  Maybe<CSSOMStringView> ConsumeString(TokenRange &tokens) noexcept
+  Maybe<specified::Ratio> Parse<specified::Ratio>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                              const NumberParsingOptions &options) noexcept
   {
-    if (tokens.Peek().Type() != TokenType::String)
+    auto copy = tokens;
+    auto numerator = css::Parse<specified::Number<NonNegative>>(copy, state, options);
+    if (!numerator)
     {
       return null;
     }
 
-    auto &token = tokens.ConsumeIncludingWhitespace();
+    specified::Ratio ratio {krys::move(*numerator)};
+    if (parse_property::ConsumeSlash(copy))
+    {
+      auto denominator = css::Parse<specified::Number<NonNegative>>(copy, state, options);
+      if (!denominator)
+      {
+        return null;
+      }
+      ratio.Denominator = krys::move(*denominator);
+    }
 
-    return token.IdentCodePoints();
+    tokens = copy;
+    return ratio;
   }
 }

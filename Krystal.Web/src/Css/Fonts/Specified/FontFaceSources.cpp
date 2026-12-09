@@ -39,8 +39,8 @@
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Url.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Url.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -173,7 +173,7 @@ namespace krys::web::css::parse_property
 
     // https://drafts.csswg.org/css-fonts-4/#typedef-font-src
 
-    auto location = ConsumeUrl(tokens, state, {});
+    auto location = Parse<css::specified::Url>(tokens, state);
     if (!location)
     {
       return null;

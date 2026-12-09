@@ -1,14 +1,16 @@
 ﻿#include "Krystal.Web/Css/Values/Generic/DashedIdentifier.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 
 namespace krys::web::css::traits
 {
-  Maybe<DashedIdentifier> Parse<DashedIdentifier>::operator()(TokenRange &tokens, PropertyParserState &,
-                                                              const NumberParsingOptions &) noexcept
+  Maybe<DashedIdentifier> Parse<DashedIdentifier>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                              const NumberParsingOptions &options) noexcept
   {
-    auto identifier = parse_property::ConsumeDashedIdent(tokens);
-    return identifier ? Maybe<DashedIdentifier> {DashedIdentifier {{CSSOMStringAtom {*identifier}}}} : null;
+    if (tokens.Peek().Type() != TokenType::Ident || !tokens.Peek().IdentCodePoints().starts_with(u8"--"))
+    {
+      return null;
+    }
+    auto identifier = css::Parse<CustomIdentifier>(tokens, state, options);
+    return identifier ? Maybe<DashedIdentifier> {DashedIdentifier {krys::move(*identifier)}} : null;
   }
 }
