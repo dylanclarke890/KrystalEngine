@@ -65,7 +65,7 @@ namespace krys::web
       {
         type = css::specified::ImageSetTypeFunction {*image.MimeType};
       }
-      imageSet.Options.Value.push_back(css::specified::ImageSetOption {
+      imageSet.Options->push_back(css::specified::ImageSetOption {
         .Source = image.Image->ToSpecified(style),
         .Density =
           css::specified::Resolution<> {css::ResolutionUnit::Dppx, static_cast<double>(image.ScaleFactor)},

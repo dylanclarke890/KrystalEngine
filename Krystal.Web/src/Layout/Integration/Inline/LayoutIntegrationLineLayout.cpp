@@ -153,7 +153,8 @@ namespace krys::web::layout_integration
         if (auto *renderInline = DynamicDowncast<RenderInline>(renderer))
         {
           auto &style = renderInline->Style();
-          return style.GetWritingMode().IsBidiRTL() || style.UnicodeBidi() != UnicodeBidi::Normal;
+          return style.GetWritingMode().IsBidiRTL()
+                 || style.UnicodeBidi() != css::computed::UnicodeBidi::Normal;
         }
         return false;
       };
@@ -567,7 +568,7 @@ namespace krys::web::layout_integration
   }
 
   bool LineLayout::StyleWillChange(const RenderElement &renderer, const RenderStyle &newStyle,
-                                   style::Difference diff) noexcept
+                                   css::StyleDifference diff) noexcept
   {
     if (!renderer.LayoutBox())
     {

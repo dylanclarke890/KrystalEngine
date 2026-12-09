@@ -24,40 +24,42 @@
 
 #include "Krystal.Web/Css/ScrollSnap/Computed/ScrollSnapAlign.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/ScrollSnap/Specified/ScrollSnapAlign.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   namespace
   {
-    KRYS_NODISCARD css::computed::ScrollSnapAxisAlignType
-      ScrollSnapAxisAlignOf(const css::specified::ScrollSnapAxisAlign &align) noexcept
+    KRYS_NODISCARD computed::ScrollSnapAxisAlignType
+      ScrollSnapAxisAlignOf(const specified::ScrollSnapAxisAlign &align) noexcept
     {
-      using Type = css::computed::ScrollSnapAxisAlignType;
+      using Type = computed::ScrollSnapAxisAlignType;
       return krys::SwitchOn(
-        align, [](css::keywords::None) { return Type::None; },
-        [](css::keywords::Start) { return Type::Start; }, [](css::keywords::End) { return Type::End; },
-        [](css::keywords::Center) { return Type::Center; });
+        align, [](keywords::None) { return Type::None; }, [](keywords::Start) { return Type::Start; },
+        [](keywords::End) { return Type::End; }, [](keywords::Center) { return Type::Center; });
     }
 
-    KRYS_NODISCARD css::specified::ScrollSnapAxisAlign
-      SpecifiedScrollSnapAxisAlign(css::computed::ScrollSnapAxisAlignType align) noexcept
+    KRYS_NODISCARD specified::ScrollSnapAxisAlign
+      SpecifiedScrollSnapAxisAlign(computed::ScrollSnapAxisAlignType align) noexcept
     {
       switch (align)
       {
-        case css::computed::ScrollSnapAxisAlignType::None:   return css::keywords::None {};
-        case css::computed::ScrollSnapAxisAlignType::Start:  return css::keywords::Start {};
-        case css::computed::ScrollSnapAxisAlignType::Center: return css::keywords::Center {};
-        case css::computed::ScrollSnapAxisAlignType::End:    return css::keywords::End {};
+        case computed::ScrollSnapAxisAlignType::None:   return keywords::None {};
+        case computed::ScrollSnapAxisAlignType::Start:  return keywords::Start {};
+        case computed::ScrollSnapAxisAlignType::Center: return keywords::Center {};
+        case computed::ScrollSnapAxisAlignType::End:    return keywords::End {};
       }
       std::unreachable();
     }
   }
+}
 
-  css::computed::ScrollSnapAlign SpecifiedConversion<css::computed::ScrollSnapAlign>::operator()(
-    BuilderState &, const css::specified::ScrollSnapAlign &value) noexcept
+namespace krys::web::css::traits
+{
+  computed::ScrollSnapAlign
+    ToComputed<computed::ScrollSnapAlign>::operator()(const specified::ScrollSnapAlign &value) noexcept
   {
-    return {ScrollSnapAxisAlignOf(value.first()), ScrollSnapAxisAlignOf(value.second())};
+    return {ScrollSnapAxisAlignOf(get<0>(value)), ScrollSnapAxisAlignOf(get<1>(value))};
   }
 }

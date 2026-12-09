@@ -23,15 +23,15 @@
  */
 
 #include "Krystal.Web/Css/Transforms/Computed/Translate.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include <tuple>
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/Translate.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueIdMappings.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 
 namespace krys::web::css::computed
 {
@@ -54,82 +54,10 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   using namespace css::literals;
 
-  // MARK: - Conversion
-  css::computed::Translate
-    SpecifiedConversion<css::computed::Translate>::operator()(BuilderState &state,
-                                                              const css::specified::Translate &value) noexcept
-  {
-    using css::computed::Translate;
-    using css::computed::TranslateLengthPercentage;
-    using LengthPercentage = css::specified::LengthPercentage<>;
-    using Type = css::computed::TransformFunctionType;
-    auto translation = [](TranslateLengthPercentage x, TranslateLengthPercentage y, css::computed::Length<> z,
-                          Type type) -> Translate
-    {
-      return css::computed::TransformFunction(
-        css::computed::TranslateFunction {krys::move(x), krys::move(y), krys::move(z)}, type);
-    };
-    auto toStyle = [&](const LengthPercentage &length)
-    {
-      return TranslateLengthPercentage {ConvertToStyle(length, state)};
-    };
-    return krys::SwitchOn(
-      value, [](css::keywords::None keyword) -> Translate { return keyword; },
-      [&](const LengthPercentage &x) { return translation(toStyle(x), 0_css_px, 0_css_px, Type::Translate); },
-      [&](const css::SpaceSeparatedTuple<LengthPercentage, LengthPercentage> &lengths)
-      { return translation(toStyle(get<0>(lengths)), toStyle(get<1>(lengths)), 0_css_px, Type::Translate); },
-      [&](
-        const css::SpaceSeparatedTuple<LengthPercentage, LengthPercentage, css::specified::Length<>> &lengths)
-      {
-        return translation(toStyle(get<0>(lengths)), toStyle(get<1>(lengths)),
-                           ConvertToStyle(get<2>(lengths), state), Type::Translate3D);
-      });
-  }
-
-  // MARK: - Blending
-  css::computed::Translate Blending<css::computed::Translate>::Blend(const css::computed::Translate &from,
-                                                                     const css::computed::Translate &to,
-                                                                     const BlendingContext &context) noexcept
-  {
-    if (!from._value && !to._value)
-    {
-      return css::keywords::None {};
-    }
-
-    // A missing translate is the identity, of the other's type.
-    const auto identity = [](const css::computed::TransformFunction &other)
-    {
-      return css::computed::TransformFunction(css::computed::TranslateFunction {0_css_px, 0_css_px, 0_css_px},
-                                              other.GetType());
-    };
-    const auto fromFunction = from._value ? *from._value : identity(*to._value);
-    const auto toFunction = to._value ? *to._value : identity(*from._value);
-
-    // Functions of different types blend as the 3D one if either is 3D, else as the 2D one.
-    if (fromFunction.GetType() != toFunction.GetType())
-    {
-      const bool is3D = fromFunction.Is3DOperation() || toFunction.Is3DOperation();
-      const auto normalised = [&](const css::computed::TransformFunction &function)
-      {
-        const auto &translate = function.Get<css::computed::TranslateFunction>();
-        return is3D ? css::computed::TransformFunction(translate,
-                                                       css::computed::TransformFunctionType::Translate3D)
-                    : css::computed::TransformFunction(
-                        css::computed::TranslateFunction {translate.X, translate.Y, 0_css_px},
-                        css::computed::TransformFunctionType::Translate);
-      };
-      return Blend(css::computed::Translate {normalised(fromFunction)},
-                   css::computed::Translate {normalised(toFunction)}, context);
-    }
-
-    return BlendTransformFunctions(&fromFunction, toFunction, context);
-  }
-
-  // MARK: - Platform
   Maybe<TransformOperation>
     ToPlatform<css::computed::Translate>::operator()(const css::computed::Translate &value,
                                                      const SizeF &size) noexcept
@@ -139,5 +67,78 @@ namespace krys::web::style
       return function->ToPlatform(size);
     }
     return null;
+  }
+}
+
+namespace krys::web::css::traits
+{
+  computed::Translate
+    ToComputed<computed::Translate>::operator()(const specified::Translate &value,
+                                                const css::StyleBuilderState &state) noexcept
+  {
+    using computed::Translate;
+    using computed::TranslateLengthPercentage;
+    using LengthPercentage = specified::LengthPercentage<>;
+    using Type = computed::TransformFunctionType;
+    auto translation = [](TranslateLengthPercentage x, TranslateLengthPercentage y, computed::Length<> z,
+                          Type type) -> Translate
+    {
+      return computed::TransformFunction(
+        computed::TranslateFunction {krys::move(x), krys::move(y), krys::move(z)}, type);
+    };
+    auto toComputed = [&](const LengthPercentage &length)
+    {
+      return TranslateLengthPercentage {css::ToComputed(length, state)};
+    };
+    return krys::SwitchOn(
+      value, [](keywords::None keyword) -> Translate { return keyword; }, [&](const LengthPercentage &x)
+      { return translation(toComputed(x), 0_css_px, 0_css_px, Type::Translate); },
+      [&](const SpaceSeparated<std::tuple<LengthPercentage, LengthPercentage>> &lengths)
+      {
+        return translation(toComputed(get<0>(lengths)), toComputed(get<1>(lengths)), 0_css_px,
+                           Type::Translate);
+      },
+      [&](const SpaceSeparated<std::tuple<LengthPercentage, LengthPercentage, specified::Length<>>> &lengths)
+      {
+        return translation(toComputed(get<0>(lengths)), toComputed(get<1>(lengths)),
+                           css::ToComputed(get<2>(lengths), state), Type::Translate3D);
+      });
+  }
+
+  computed::Translate Blend<computed::Translate>::operator()(const computed::Translate &from,
+                                                             const computed::Translate &to,
+                                                             const BlendingContext &context) noexcept
+  {
+    if (!from._value && !to._value)
+    {
+      return keywords::None {};
+    }
+
+    // A missing translate is the identity, of the other's type.
+    const auto identity = [](const computed::TransformFunction &other)
+    {
+      return computed::TransformFunction(computed::TranslateFunction {0_css_px, 0_css_px, 0_css_px},
+                                         other.GetType());
+    };
+    const auto fromFunction = from._value ? *from._value : identity(*to._value);
+    const auto toFunction = to._value ? *to._value : identity(*from._value);
+
+    // Functions of different types blend as the 3D one if either is 3D, else as the 2D one.
+    if (fromFunction.GetType() != toFunction.GetType())
+    {
+      const bool is3D = fromFunction.Is3DOperation() || toFunction.Is3DOperation();
+      const auto normalised = [&](const computed::TransformFunction &function)
+      {
+        const auto &translate = function.Get<computed::TranslateFunction>();
+        return is3D ? computed::TransformFunction(translate, computed::TransformFunctionType::Translate3D)
+                    : computed::TransformFunction(
+                        computed::TranslateFunction {translate.X, translate.Y, 0_css_px},
+                        computed::TransformFunctionType::Translate);
+      };
+      return css::Blend(computed::Translate {normalised(fromFunction)},
+                        computed::Translate {normalised(toFunction)}, context);
+    }
+
+    return css::BlendTransformFunctions(&fromFunction, toFunction, context);
   }
 }

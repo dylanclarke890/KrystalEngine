@@ -1,6 +1,8 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Colour/ColourSerialisation.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
+#include "Krystal.Web.Tests/Css/ColorTestUtils.hpp"
 #include "Krystal.Web/Css/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Color/ColorResolutionState.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
@@ -11,8 +13,10 @@
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
-#include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
@@ -20,7 +24,7 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include <string>
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   namespace
   {
@@ -34,7 +38,7 @@ namespace krys::web::style::tests
       auto tokens = tokenizer.Tokens();
 
       css::PropertyParserState state {.Context = context};
-      auto result = css::parse_property::ConsumeUnresolvedColor(tokens, state);
+      auto result = css::Parse<css::specified::Color>(tokens, state);
       REQUIRE(result);
       REQUIRE(tokens.IsAtEnd());
       return krys::move(*result);
@@ -48,7 +52,7 @@ namespace krys::web::style::tests
 
       css::computed::Color Convert(const css::specified::Color &value)
       {
-        return ToStyleColor(value, Document, Style, css::ToLengthConversionData {});
+        return ToComputedColor(value, Document, Style, css::ToLengthConversionData {});
       }
 
       css::computed::Color Convert(utf8_stringview text)
@@ -56,12 +60,6 @@ namespace krys::web::style::tests
         return Convert(ParseCSS(text));
       }
     };
-
-    /// @brief The colour as 8-bit sRGB, converting out-of-line colours.
-    SRGBA<uint8> Bytes(const Colour &color)
-    {
-      return color.ToColourTypeLossy<SRGBA<uint8>>();
-    }
 
     /// @brief Serialises for tokenization as a std::string, which Catch2 can print.
     std::string Tokenised(const css::computed::Color &color)
@@ -177,7 +175,7 @@ namespace krys::web::style::tests
       auto state = ColorResolutionState {
         .Document = resolution.Document, .Style = resolution.Style, .ConversionData = {}};
       auto color =
-        ToStyleColor(ParseCSS(u8"color-mix(in srgb, rgb(from red r g b), contrast-color(red))"), state);
+        ToComputedColor(ParseCSS(u8"color-mix(in srgb, rgb(from red r g b), contrast-color(red))"), state);
       CHECK(color.IsResolvedColor());
       CHECK(state.NestingLevel == 0);
     }
@@ -217,9 +215,10 @@ namespace krys::web::style::tests
 
       CHECK(keyword(css::ValueId::Linktext).GetResolvedColor() == light);
 
-      resolution.Style.SetColorScheme(css::computed::ColorScheme {
-        css::SpaceSeparatedList<css::CustomIdentifier> {css::CustomIdentifier {CSSOMStringAtom {u8"dark"}}},
-        null});
+      resolution.Style.SetColorScheme(
+        css::computed::ColorScheme {css::SpaceSeparated<SmallList<css::CustomIdentifier, 0>> {
+                                      css::CustomIdentifier {CSSOMStringAtom {u8"dark"}}},
+                                    null});
       CHECK(keyword(css::ValueId::Linktext).GetResolvedColor() == dark);
       CHECK(keyword(css::ValueId::WebkitLink).GetResolvedColor()
             == css::specified::ColorFromKeyword(css::ValueId::WebkitLink, ColorOption::UseDarkAppearance));
@@ -229,9 +228,10 @@ namespace krys::web::style::tests
     {
       CHECK(Bytes(resolution.Convert(u8"light-dark(red, blue)").GetResolvedColor()) == SRGBRed);
 
-      resolution.Style.SetColorScheme(css::computed::ColorScheme {
-        css::SpaceSeparatedList<css::CustomIdentifier> {css::CustomIdentifier {CSSOMStringAtom {u8"dark"}}},
-        null});
+      resolution.Style.SetColorScheme(
+        css::computed::ColorScheme {css::SpaceSeparated<SmallList<css::CustomIdentifier, 0>> {
+                                      css::CustomIdentifier {CSSOMStringAtom {u8"dark"}}},
+                                    null});
       CHECK(Bytes(resolution.Convert(u8"light-dark(red, blue)").GetResolvedColor()) == SRGBBlue);
 
       CHECK(resolution.Convert(u8"light-dark(currentcolor, blue)").IsResolvedColor());
@@ -346,10 +346,10 @@ namespace krys::web::style::tests
     // Computed values serialise the used colour.
     RenderStyle style {RenderStyle::Create()};
     style.SetColor(Colour {Green});
-    CHECK(ToString(Serialise(style, css::computed::Color {})) == "rgb(0, 128, 0)");
-    CHECK(ToString(Serialise(style, css::computed::Color {SRGBRed})) == "rgb(255, 0, 0)");
+    CHECK(ToString(css::Serialise(css::computed::Color {}, style)) == "rgb(0, 128, 0)");
+    CHECK(ToString(css::Serialise(css::computed::Color {SRGBRed}, style)) == "rgb(255, 0, 0)");
 
-    auto cssColor = ConvertToCSS(css::computed::Color {}, style);
+    auto cssColor = css::ToSpecified<css::specified::Color>(css::computed::Color {}, style);
     REQUIRE(cssColor.Resolved());
     CHECK(cssColor.Resolved()->Value == Colour {Green});
   }
@@ -373,29 +373,31 @@ namespace krys::web::style::tests
 
     SECTION("equality")
     {
-      CHECK(EqualsForBlending(css::computed::Color {}, css::computed::Color {}, aStyle, bStyle));
-      CHECK(
-        EqualsForBlending(css::computed::Color {SRGBRed}, css::computed::Color {SRGBRed}, aStyle, bStyle));
-      CHECK_FALSE(
-        EqualsForBlending(css::computed::Color {SRGBRed}, css::computed::Color {SRGBBlue}, aStyle, bStyle));
-      CHECK(EqualsForBlending(css::computed::Color {}, css::computed::Color {SRGBRed}, aStyle, bStyle));
-      CHECK_FALSE(EqualsForBlending(css::computed::Color {SRGBRed}, css::computed::Color {}, aStyle, bStyle));
+      CHECK(css::EqualsForBlending(css::computed::Color {}, css::computed::Color {},
+                                   css::lerp::Context {aStyle, bStyle}));
+      CHECK(css::EqualsForBlending(css::computed::Color {SRGBRed}, css::computed::Color {SRGBRed},
+                                   css::lerp::Context {aStyle, bStyle}));
+      CHECK_FALSE(css::EqualsForBlending(css::computed::Color {SRGBRed}, css::computed::Color {SRGBBlue},
+                                         css::lerp::Context {aStyle, bStyle}));
+      CHECK(css::EqualsForBlending(css::computed::Color {}, css::computed::Color {SRGBRed},
+                                   css::lerp::Context {aStyle, bStyle}));
+      CHECK_FALSE(css::EqualsForBlending(css::computed::Color {SRGBRed}, css::computed::Color {},
+                                         css::lerp::Context {aStyle, bStyle}));
     }
 
     SECTION("can blend unless both are currentcolor")
     {
-      CHECK_FALSE(CanBlend(css::computed::Color {}, css::computed::Color {}));
-      CHECK(CanBlend(css::computed::Color {}, css::computed::Color {SRGBRed}));
-      CHECK(CanBlend(css::computed::Color {SRGBRed}, css::computed::Color {SRGBBlue}));
-      CHECK(Blending<css::computed::Color> {}.RequiresInterpolationForAccumulativeIteration(
-        css::computed::Color {}, css::computed::Color {}));
+      CHECK_FALSE(css::CanBlend(css::computed::Color {}, css::computed::Color {}));
+      CHECK(css::CanBlend(css::computed::Color {}, css::computed::Color {SRGBRed}));
+      CHECK(css::CanBlend(css::computed::Color {SRGBRed}, css::computed::Color {SRGBBlue}));
+      CHECK(
+        css::RequiresInterpolationForAccumulativeIteration(css::computed::Color {}, css::computed::Color {}));
     }
 
     SECTION("blends the used colours")
     {
-      auto context = BlendingContext {0.5};
-      auto blended = Blending<css::computed::Color> {}.Blend(css::computed::Color {}, css::computed::Color {},
-                                                             aStyle, bStyle, context);
+      auto blended = css::Blend(css::computed::Color {}, css::computed::Color {},
+                                css::lerp::Context {aStyle, bStyle, 0.5});
       REQUIRE(blended.IsResolvedColor());
       CHECK(Bytes(blended.GetResolvedColor()) == SRGBA<uint8> {128, 0, 128});
     }

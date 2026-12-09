@@ -27,27 +27,20 @@
  */
 
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
+#include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
-#include "Krystal.Web/Css/Color/ColorParsing.hpp"
-#include "Krystal.Web/Css/CSSOM/ParserIdioms.hpp"
 #include "Krystal.Web/Css/Fonts/GenericFontFamilyNames.hpp"
-#include "Krystal.Web/Css/Fonts/Specified/FontFaceDescriptors.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontFaceSources.hpp"
-#include "Krystal.Web/Css/Fonts/Specified/FontFamilies.hpp"
-#include "Krystal.Web/Css/Fonts/Specified/FontFeatureSettings.hpp"
-#include "Krystal.Web/Css/Fonts/Specified/FontPalette.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/FontFamily.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontSize.hpp"
-#include "Krystal.Web/Css/Fonts/Specified/FontSizeAdjust.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontStyle.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontVariantAlternates.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontVariantEastAsian.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontVariantLigatures.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontVariantNumeric.hpp"
-#include "Krystal.Web/Css/Fonts/Specified/FontVariationSettings.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontWeight.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontWidth.hpp"
-#include "Krystal.Web/Css/Fonts/Specified/OverrideColors.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
@@ -57,24 +50,15 @@
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRangeGuard.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueIdMappings.hpp"
-#include "Krystal.Web/Css/Values/Parsing/AngleDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp"
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/IntegerDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/KeywordDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/LengthPercentageDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/List.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/PercentageDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Specified.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Url.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserResult.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontTaggedSettings.hpp"
 
@@ -92,9 +76,9 @@ namespace krys::web::css::parse_property
     // FIXME: Add support for consuming the percentage value.
     // FIXME: Add a way to export this "raw" version from the generated PropertyParsing.
 
-    auto keyword = ConsumeIdentRaw<ValueId::UltraCondensed, ValueId::ExtraCondensed, ValueId::Condensed,
-                                   ValueId::SemiCondensed, ValueId::Normal, ValueId::SemiExpanded,
-                                   ValueId::Expanded, ValueId::ExtraExpanded, ValueId::UltraExpanded>(tokens);
+    auto keyword = ConsumeIdent<ValueId::UltraCondensed, ValueId::ExtraCondensed, ValueId::Condensed,
+                                ValueId::SemiCondensed, ValueId::Normal, ValueId::SemiExpanded,
+                                ValueId::Expanded, ValueId::ExtraExpanded, ValueId::UltraExpanded>(tokens);
     if (!keyword)
     {
       return null;
@@ -108,7 +92,7 @@ namespace krys::web::css::parse_property
     ConsumeFontWeightNumberUnresolved(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     auto tokensCopy = tokens;
-    auto number = MetaConsumer<UnresolvedFontWeightNumber>::Consume(tokensCopy, state);
+    auto number = Parse<UnresolvedFontWeightNumber>(tokensCopy, state);
     if (!number)
     {
       return null;
@@ -125,7 +109,7 @@ namespace krys::web::css::parse_property
     // https://drafts.csswg.org/css-fonts-4/#font-weight-prop
 
     if (auto keyword =
-          ConsumeIdentRaw<ValueId::Normal, ValueId::Bold, ValueId::Bolder, ValueId::Lighter>(tokens))
+          ConsumeIdent<ValueId::Normal, ValueId::Bold, ValueId::Bolder, ValueId::Lighter>(tokens))
     {
       return UnresolvedFontWeight {*keyword};
     }
@@ -143,7 +127,7 @@ namespace krys::web::css::parse_property
   {
     auto tokensCopy = tokens;
 
-    auto angle = MetaConsumer<UnresolvedFontStyleObliqueAngle>::Consume(tokensCopy, state);
+    auto angle = Parse<UnresolvedFontStyleObliqueAngle>(tokensCopy, state);
     if (!angle)
     {
       return null;
@@ -156,7 +140,7 @@ namespace krys::web::css::parse_property
   KRYS_NODISCARD static Maybe<UnresolvedFontStyle>
     ConsumeFontStyleUnresolved(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    auto keyword = ConsumeIdentRaw<ValueId::Normal, ValueId::Italic, ValueId::Oblique>(tokens);
+    auto keyword = ConsumeIdent<ValueId::Normal, ValueId::Italic, ValueId::Oblique>(tokens);
     if (!keyword)
     {
       return null;
@@ -171,31 +155,6 @@ namespace krys::web::css::parse_property
     }
 
     return UnresolvedFontStyle {*keyword};
-  }
-
-  Maybe<css::specified::FontStyle> ConsumeFontStyle(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    using css::specified::FontStyle;
-    auto keyword =
-      MetaConsumer<keywords::Normal, keywords::Italic, keywords::Oblique>::Consume(tokens, state);
-    if (!keyword)
-    {
-      return null;
-    }
-
-    if (krys::HoldsAlternative<keywords::Oblique>(*keyword) && !tokens.IsAtEnd())
-    {
-      if (auto angle = ConsumeFontStyleAngleUnresolved(tokens, state))
-      {
-        if (angle->IsKnownZero())
-        {
-          return FontStyle {keywords::Normal {}};
-        }
-        return FontStyle {css::specified::FontObliqueWithAngle {keywords::Oblique {}, krys::move(*angle)}};
-      }
-    }
-
-    return krys::SwitchOn(*keyword, [](auto keyword) -> Maybe<FontStyle> { return FontStyle {keyword}; });
   }
 
   // MARK: - 'font-family'
@@ -279,50 +238,14 @@ namespace krys::web::css::parse_property
     }
   }
 
-  KRYS_NODISCARD static Maybe<CSSOMStringAtom> ConcatenateFamilyName(TokenRange &tokens) noexcept
-  {
-    StringBuilder builder;
-    bool addedSpace = false;
-    const Token &firstToken = tokens.Peek();
-    while (tokens.Peek().Type() == TokenType::Ident)
-    {
-      if (!builder.IsEmpty())
-      {
-        builder.Append(u8' ');
-        addedSpace = true;
-      }
-      builder.Append(tokens.ConsumeIncludingWhitespace().IdentCodePoints());
-    }
-    // <family-name> can't contain unquoted generic families
-    if (!addedSpace
-        && (!IsValidCustomIdentifier(firstToken.ValueId())
-            || GenericFontFamily(firstToken.ValueId()) != null))
-    {
-      return null;
-    }
-    return CSSOMStringAtom {krys::move(builder)};
-  }
-
-  KRYS_NODISCARD static Maybe<CSSOMStringAtom> ConsumeFamilyNameUnresolved(TokenRange &tokens) noexcept
-  {
-    if (tokens.Peek().Type() == TokenType::String)
-    {
-      return CSSOMStringAtom {tokens.ConsumeIncludingWhitespace().IdentCodePoints()};
-    }
-    if (tokens.Peek().Type() != TokenType::Ident)
-    {
-      return null;
-    }
-    return ConcatenateFamilyName(tokens);
-  }
-
   KRYS_NODISCARD static Maybe<ValueId> ConsumeGenericFamilyUnresolved(TokenRange &tokens) noexcept
   {
-    return ConsumeIdentRaw<ValueId::Serif, ValueId::SansSerif, ValueId::Cursive, ValueId::Fantasy,
-                           ValueId::Monospace, ValueId::SystemUi, ValueId::Math>(tokens);
+    return ConsumeIdent<ValueId::Serif, ValueId::SansSerif, ValueId::Cursive, ValueId::Fantasy,
+                        ValueId::Monospace, ValueId::SystemUi, ValueId::Math>(tokens);
   }
 
-  KRYS_NODISCARD static Maybe<UnresolvedFontFamily> ConsumeFontFamilyUnresolved(TokenRange &tokens) noexcept
+  KRYS_NODISCARD static Maybe<UnresolvedFontFamily>
+    ConsumeFontFamilyUnresolved(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <'font-family'> = [ <family-name> | <generic-family> ]#
     // https://drafts.csswg.org/css-fonts-4/#font-family-prop
@@ -336,42 +259,15 @@ namespace krys::web::css::parse_property
       }
       else
       {
-        auto familyName = ConsumeFamilyNameUnresolved(tokens);
+        auto familyName = Parse<css::specified::FontFamilyName>(tokens, state);
         if (!familyName)
         {
           return null;
         }
-        list.emplace_back(krys::move(*familyName));
+        list.emplace_back(krys::move(familyName->Value));
       }
     } while (ConsumeComma(tokens));
     return list;
-  }
-
-  Maybe<css::specified::FontFamilies> ConsumeFontFamily(TokenRange &tokens,
-                                                        PropertyParserState &state) noexcept
-  {
-    // <'font-family'> = [ <family-name> | <generic-family> ]#
-    // https://drafts.csswg.org/css-fonts-4/#font-family-prop
-
-    css::specified::FontFamilies families;
-    do
-    {
-      if (auto generic =
-            MetaConsumer<keywords::Serif, keywords::SansSerif, keywords::Cursive, keywords::Fantasy,
-                         keywords::Monospace, keywords::SystemUi, keywords::Math>::Consume(tokens, state))
-      {
-        krys::SwitchOn(*generic,
-                       [&](auto keyword) { families.Value.push_back(css::specified::FontFamily {keyword}); });
-        continue;
-      }
-      auto name = ConsumeFamilyNameUnresolved(tokens);
-      if (!name)
-      {
-        return null;
-      }
-      families.Value.push_back(css::specified::FontFamilyName {krys::move(*name)});
-    } while (ConsumeComma(tokens));
-    return krys::move(families);
   }
 
   // MARK: - 'font-size'
@@ -389,7 +285,7 @@ namespace krys::web::css::parse_property
     if ((tokens.Peek().ValueId() >= ValueId::XxSmall && tokens.Peek().ValueId() <= ValueId::Larger)
         || tokens.Peek().ValueId() == ValueId::Math)
     {
-      if (auto ident = ConsumeIdentRaw(tokens))
+      if (auto ident = ConsumeIdent(tokens))
       {
         return UnresolvedFontSize {*ident};
       }
@@ -398,8 +294,7 @@ namespace krys::web::css::parse_property
 
     auto tokensCopy = tokens;
 
-    auto lengthPercentage =
-      MetaConsumer<css::specified::LengthPercentage<NonNegative>>::Consume(tokensCopy, state);
+    auto lengthPercentage = Parse<css::specified::LengthPercentage<NonNegative>>(tokensCopy, state);
     if (!lengthPercentage)
     {
       return null;
@@ -417,12 +312,15 @@ namespace krys::web::css::parse_property
     // <'line-height'> = normal | <number [0,∞]> | <length-percentage [0,∞]>
     // https://www.w3.org/TR/css-inline-3/#line-height-property
 
-    using Consumer = MetaConsumer<keywords::Normal, css::specified::Number<NonNegative>,
-                                  css::specified::LengthPercentage<NonNegative>>;
-
-    return Consumer::Consume(
-      tokens, state, [&](keywords::Normal) { return UnresolvedFontLineHeight {ValueId::Normal}; },
-      [&](auto &&value) { return UnresolvedFontLineHeight {krys::move(value)}; });
+    auto value = Parse<keywords::Normal, css::specified::Number<NonNegative>,
+                       css::specified::LengthPercentage<NonNegative>>(tokens, state);
+    if (!value)
+    {
+      return null;
+    }
+    return krys::SwitchOn(
+      *value, [](keywords::Normal) { return UnresolvedFontLineHeight {ValueId::Normal}; },
+      [](const auto &number) { return UnresolvedFontLineHeight {number}; });
   }
 
   // MARK: 'font' (shorthand)
@@ -456,7 +354,7 @@ namespace krys::web::css::parse_property
     // Optional font-style, font-variant, font-weight and font-width in any order.
     for (uint32 i = 0; i < 4 && !tokens.IsAtEnd(); ++i)
     {
-      if (ConsumeIdentRaw<ValueId::Normal>(tokens))
+      if (ConsumeIdent<ValueId::Normal>(tokens))
       {
         continue;
       }
@@ -464,7 +362,7 @@ namespace krys::web::css::parse_property
       {
         continue;
       }
-      if (!fontVariantCaps && (fontVariantCaps = ConsumeIdentRaw<ValueId::SmallCaps>(tokens)))
+      if (!fontVariantCaps && (fontVariantCaps = ConsumeIdent<ValueId::SmallCaps>(tokens)))
       {
         continue;
       }
@@ -507,7 +405,7 @@ namespace krys::web::css::parse_property
     }
 
     // Required 'font-family'.
-    fontFamily = ConsumeFontFamilyUnresolved(tokens);
+    fontFamily = ConsumeFontFamilyUnresolved(tokens, state);
     if (!fontFamily)
     {
       return null;
@@ -529,41 +427,6 @@ namespace krys::web::css::parse_property
     };
   }
 
-  // MARK: 'font-size-adjust'
-
-  Maybe<css::specified::FontSizeAdjust> ConsumeFontSizeAdjust(TokenRange &tokens,
-                                                              PropertyParserState &state) noexcept
-  {
-    using css::specified::FontSizeAdjust;
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
-    {
-      return FontSizeAdjust {keywords::None {}};
-    }
-
-    css::specified::FontSizeAdjustValue adjust {.Value = keywords::FromFont {}};
-    if (auto metric = MetaConsumer<keywords::ExHeight, keywords::CapHeight, keywords::ChWidth,
-                                   keywords::IcWidth, keywords::IcHeight>::Consume(tokens, state))
-    {
-      // ex-height is the default, so it's left out.
-      if (!krys::HoldsAlternative<keywords::ExHeight>(*metric))
-      {
-        adjust.Metric = krys::move(*metric);
-      }
-    }
-    auto value =
-      MetaConsumer<keywords::FromFont, css::specified::Number<NonNegative, float>>::Consume(tokens, state);
-    if (!value)
-    {
-      return null;
-    }
-    adjust.Value = krys::move(*value);
-    return FontSizeAdjust {krys::move(adjust)};
-  }
-
-  // MARK: - @-rule descriptor consumers:
-
-  // MARK: - @font-face
-
   // MARK: @font-face 'src'
 
   List<FontTechnology> ConsumeFontTech(TokenRange &tokens, PropertyParserState &, bool singleValue) noexcept
@@ -578,11 +441,11 @@ namespace krys::web::css::parse_property
         return {};
       }
       auto technology = FromValueId<FontTechnology>(arg.ValueId());
-      if (technology == FontTechnology::Invalid)
+      if (!technology)
       {
         return {};
       }
-      technologies.push_back(technology);
+      technologies.push_back(*technology);
     } while (ConsumeComma(args) && !singleValue);
     if (!args.IsAtEnd())
     {
@@ -635,531 +498,25 @@ namespace krys::web::css::parse_property
     return null;
   }
 
-  KRYS_NODISCARD static Maybe<css::specified::FontFaceSrcUrl>
-    ConsumeFontFaceSrcUrl(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    // <font-src-uri>       = <url> [ format( <font-format> ) ]? [ tech( <font-tech># ) ]?
-
-    // <font-format>        = <string> | collection | embedded-opentype | opentype | svg | truetype |
-    //                        woff | woff2
-    // <font-tech>          = <font-features-tech> | <color-font-tech> | variations | palettes | incremental
-    // <font-features-tech> = features-opentype | features-aat | features-graphite
-    // <color-font-tech>    = color-COLRv0 | color-COLRv1 | color-SVG | color-sbix | color-CBDT
-
-    // https://drafts.csswg.org/css-fonts-4/#typedef-font-src
-
-    auto location = ConsumeUrl(tokens, state, {});
-    if (!location)
-    {
-      return null;
-    }
-
-    CSSOMString format;
-    List<FontTechnology> technologies;
-    if (tokens.Peek().FunctionId() == ValueId::Format)
-    {
-      auto consumedFormat = ConsumeFontFormat(tokens, state);
-      if (!consumedFormat)
-      {
-        return null;
-      }
-      format = krys::move(*consumedFormat);
-    }
-    if (tokens.Peek().FunctionId() == ValueId::Tech)
-    {
-      technologies = ConsumeFontTech(tokens, state);
-      if (technologies.empty())
-      {
-        return null;
-      }
-    }
-    if (!tokens.IsAtEnd())
-    {
-      return null;
-    }
-
-    return css::specified::FontFaceSrcUrl {krys::move(*location), krys::move(format),
-                                           krys::move(technologies)};
-  }
-
-  KRYS_NODISCARD static Maybe<css::specified::FontFaceSrcLocal>
-    ConsumeFontFaceSrcLocal(TokenRange &tokens) noexcept
-  {
-    // <font-src-local>     = local( <family-name> )
-    // https://drafts.csswg.org/css-fonts-4/#typedef-font-src
-
-    TokenRange args = ConsumeFunction(tokens);
-    auto familyName = ConsumeFamilyNameUnresolved(args);
-    if (!familyName || !args.IsAtEnd() || !tokens.IsAtEnd())
-    {
-      return null;
-    }
-    return css::specified::FontFaceSrcLocal {krys::move(*familyName)};
-  }
-
-  Maybe<css::specified::FontFaceSources> ConsumeFontFaceSrc(TokenRange &tokens,
-                                                            PropertyParserState &state) noexcept
-  {
-    // <font-src-list>      = <font-src>#
-
-    // <font-src>           = <font-src-uri> | <font-src-local>
-    // <font-src-uri>       = <url> [ format( <font-format> ) ]? [ tech( <font-tech># ) ]?
-    // <font-src-local>     = local( <family-name> )
-
-    // <font-format>        = <string> | collection | embedded-opentype | opentype | svg | truetype |
-    //                        woff | woff2
-    // <font-tech>          = <font-features-tech> | <color-font-tech> | variations | palettes | incremental
-    // <font-features-tech> = features-opentype | features-aat | features-graphite
-    // <color-font-tech>    = color-COLRv0 | color-COLRv1 | color-SVG | color-sbix | color-CBDT
-
-    // https://drafts.csswg.org/css-fonts-4/#typedef-font-src
-
-    css::specified::FontFaceSources sources;
-    // Unsupported and invalid sources are dropped.
-    auto consumeSource = [&](TokenRange &tokens)
-    {
-      const Token &token = tokens.Peek();
-      if (token.Type() == TokenType::Url || token.FunctionId() == ValueId::Url)
-      {
-        if (auto url = ConsumeFontFaceSrcUrl(tokens, state))
-        {
-          sources.Value.push_back(krys::move(*url));
-        }
-      }
-      else if (token.FunctionId() == ValueId::Local)
-      {
-        if (auto local = ConsumeFontFaceSrcLocal(tokens))
-        {
-          sources.Value.push_back(krys::move(*local));
-        }
-      }
-    };
-    while (!tokens.IsAtEnd())
-    {
-      auto begin = tokens;
-      while (!tokens.IsAtEnd() && tokens.Peek().Type() != TokenType::Comma)
-      {
-        tokens.DiscardComponentValue();
-      }
-      auto subrange = begin.RangeUntil(tokens);
-      consumeSource(subrange);
-      if (!tokens.IsAtEnd())
-      {
-        tokens.Discard();
-        tokens.DiscardWhitespace();
-      }
-    }
-    if (sources.Value.empty())
-    {
-      return null;
-    }
-    return krys::move(sources);
-  }
-
-  // MARK: @font-face 'font-family'
-
-  Maybe<css::specified::FontFamilyName> ConsumeFontFaceFontFamily(TokenRange &tokens,
-                                                                  PropertyParserState &) noexcept
-  {
-    // <'font-family'> = <family-name>
-    // https://drafts.csswg.org/css-fonts-4/#descdef-font-face-font-family
-    auto familyName = ConsumeFamilyNameUnresolved(tokens);
-    if (!familyName)
-    {
-      return null;
-    }
-    return css::specified::FontFamilyName {krys::move(*familyName)};
-  }
-
-  // MARK: @font-face 'font-style'
-
-  Maybe<css::specified::FontFaceStyle> ConsumeFontFaceFontStyle(TokenRange &tokens,
-                                                                PropertyParserState &state) noexcept
-  {
-    // <'font-style'> = auto | normal | italic | oblique [ <angle [-90deg,90deg]>{1,2} ]?
-    // https://drafts.csswg.org/css-fonts-4/#descdef-font-face-font-style
-    using css::specified::FontFaceStyle;
-    auto create = [](auto style) -> Maybe<FontFaceStyle>
-    {
-      return FontFaceStyle {krys::move(style)};
-    };
-
-    if (auto keyword = MetaConsumer<keywords::Normal, keywords::Italic>::Consume(tokens, state))
-    {
-      return krys::SwitchOn(*keyword, create);
-    }
-    if (!ConsumeIdentRaw<ValueId::Oblique>(tokens))
-    {
-      return null;
-    }
-    if (tokens.IsAtEnd())
-    {
-      return create(keywords::Oblique {});
-    }
-
-    auto firstAngle = ConsumeFontStyleAngleUnresolved(tokens, state);
-    if (!firstAngle)
-    {
-      return null;
-    }
-    if (tokens.IsAtEnd())
-    {
-      return create(css::specified::FontObliqueWithAngle {keywords::Oblique {}, krys::move(*firstAngle)});
-    }
-
-    auto secondAngle = ConsumeFontStyleAngleUnresolved(tokens, state);
-    if (!secondAngle)
-    {
-      return null;
-    }
-    return create(
-      SpaceSeparatedTuple {keywords::Oblique {}, krys::move(*firstAngle), krys::move(*secondAngle)});
-  }
-
-  // MARK: @font-face 'font-weight' and 'font-width'
-
-  /// @brief One of the keywords @p Ks, or one or two @p TNumeric.
-  template <typename T, typename TNumeric, typename... Ks>
-  KRYS_NODISCARD static Maybe<T> ConsumeKeywordOrRange(TokenRange &tokens,
-                                                       PropertyParserState &state) noexcept
-  {
-    auto create = [](auto value) -> Maybe<T>
-    {
-      return T {krys::move(value)};
-    };
-
-    if (auto keyword = MetaConsumer<Ks...>::Consume(tokens, state))
-    {
-      return krys::SwitchOn(*keyword, create);
-    }
-    auto first = MetaConsumer<TNumeric>::Consume(tokens, state);
-    if (!first)
-    {
-      return null;
-    }
-    if (auto second = MetaConsumer<TNumeric>::Consume(tokens, state))
-    {
-      return create(SpaceSeparatedPair<TNumeric> {krys::move(*first), krys::move(*second)});
-    }
-    return create(krys::move(*first));
-  }
-
-  Maybe<css::specified::FontFaceWeight> ConsumeFontFaceFontWeight(TokenRange &tokens,
-                                                                  PropertyParserState &state) noexcept
-  {
-    // https://drafts.csswg.org/css-fonts-4/#descdef-font-face-font-weight
-    return ConsumeKeywordOrRange<css::specified::FontFaceWeight, css::specified::FontWeightNumber,
-                                 keywords::Normal, keywords::Bold>(tokens, state);
-  }
-
-  Maybe<css::specified::FontFaceWidth> ConsumeFontFaceFontWidth(TokenRange &tokens,
-                                                                PropertyParserState &state) noexcept
-  {
-    // https://drafts.csswg.org/css-fonts-4/#descdef-font-face-font-width
-    return ConsumeKeywordOrRange<css::specified::FontFaceWidth, css::specified::Percentage<NonNegative>,
-                                 keywords::Normal, keywords::UltraCondensed, keywords::ExtraCondensed,
-                                 keywords::Condensed, keywords::SemiCondensed, keywords::SemiExpanded,
-                                 keywords::Expanded, keywords::ExtraExpanded, keywords::UltraExpanded>(tokens,
-                                                                                                       state);
-  }
-
-  // MARK: @font-face 'unicode-range'
-
-  Maybe<css::specified::UnicodeRanges> ConsumeFontFaceUnicodeRange(TokenRange &tokens,
-                                                                   PropertyParserState &) noexcept
-  {
-    // <'unicode-range'> = <urange>#
-    // https://drafts.csswg.org/css-fonts-4/#descdef-font-face-unicode-range
-    css::specified::UnicodeRanges ranges;
-    do
-    {
-      auto range = ConsumeUnicodeRangeToken(tokens);
-      if (!range)
-      {
-        return null;
-      }
-      ranges.Value.push_back(*range);
-    } while (ConsumeComma(tokens));
-    return krys::move(ranges);
-  }
-
-  // MARK: @font-palette-values 'font-family'
-
-  Maybe<css::specified::FontPaletteFamilies>
-    ConsumeFontPaletteValuesFontFamily(TokenRange &tokens, PropertyParserState &) noexcept
-  {
-    // <'font-family'> = <family-name>#
-    // https://drafts.csswg.org/css-fonts-4/#descdef-font-palette-values-font-family
-    css::specified::FontPaletteFamilies families;
-    do
-    {
-      auto familyName = ConsumeFamilyNameUnresolved(tokens);
-      if (!familyName)
-      {
-        return null;
-      }
-      families.Value.push_back({krys::move(*familyName)});
-    } while (ConsumeComma(tokens));
-    return krys::move(families);
-  }
-
-  // MARK: @font-face 'font-feature-settings'
-
-  KRYS_NODISCARD static Maybe<text::FontTag> ConsumeFontOpenTypeTag(TokenRange &tokens) noexcept
-  {
-    // <opentype-tag> = <string>
-    // https://drafts.csswg.org/css-fonts/#typedef-opentype-tag
-
-    text::FontTag tag;
-
-    const auto &token = tokens.Peek();
-    if (token.Type() != TokenType::String)
-    {
-      return null;
-    }
-    auto value = token.IdentCodePoints();
-    if (value.size() != tag.size())
-    {
-      return null;
-    }
-
-    for (size_t i = 0; i < tag.size(); ++i)
-    {
-      // Limits the range of characters to 0x20-0x7E, following the tag name rules defined in the OpenType
-      // specification.
-      auto character = value[i];
-      if (character < 0x20 || character > 0x7E)
-      {
-        return null;
-      }
-
-      tag[i] = static_cast<char>(character);
-    }
-
-    tokens.Discard();
-    tokens.DiscardWhitespace();
-
-    return tag;
-  }
-
-  KRYS_NODISCARD static Maybe<css::specified::FontFeatureTagValue>
-    ConsumeFeatureTagValue(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    // <feature-tag-value> = <opentype-tag> [ <integer [0,∞]> | on | off ]?
-    // https://drafts.csswg.org/css-fonts/#feature-tag-value
-
-    auto tag = ConsumeFontOpenTypeTag(tokens);
-    if (!tag)
-    {
-      return null;
-    }
-
-    css::specified::FontFeatureTagValue result {.Tag = {krys::move(*tag)}};
-    if (tokens.IsAtEnd() || tokens.Peek().Type() == TokenType::Comma || ConsumeIdentRaw<ValueId::On>(tokens))
-    {
-      return result;
-    }
-    if (ConsumeIdentRaw<ValueId::Off>(tokens))
-    {
-      result.Value = css::specified::Integer<NonNegative> {css::specified::Integer<NonNegative>::Raw {0}};
-      return result;
-    }
-
-    auto value = MetaConsumer<css::specified::Integer<NonNegative>>::Consume(tokens, state);
-    if (!value)
-    {
-      return null;
-    }
-    // 1 is the default, so it's left out.
-    if (auto raw = value->GetRaw(); !raw || raw->Value != 1)
-    {
-      result.Value = krys::move(*value);
-    }
-    return result;
-  }
-
-  Maybe<css::specified::FontFeatureSettings> ConsumeFontFeatureSettings(TokenRange &tokens,
-                                                                        PropertyParserState &state) noexcept
-  {
-    using css::specified::FontFeatureSettings;
-    if (ConsumeIdentRaw<ValueId::Normal>(tokens))
-    {
-      return FontFeatureSettings {keywords::Normal {}};
-    }
-
-    CommaSeparatedList<css::specified::FontFeatureTagValue> features;
-    do
-    {
-      auto feature = ConsumeFeatureTagValue(tokens, state);
-      if (!feature)
-      {
-        return null;
-      }
-      features.Value.push_back(krys::move(*feature));
-    } while (ConsumeComma(tokens));
-    return FontFeatureSettings {krys::move(features)};
-  }
-
-  // MARK: 'font-variation-settings'
-
-  Maybe<css::specified::FontVariationSettings>
-    ConsumeFontVariationSettings(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    // normal | [ <opentype-tag> <number> ]#
-    // https://drafts.csswg.org/css-fonts/#font-variation-settings-def
-
-    using css::specified::FontVariationSettings;
-    if (ConsumeIdentRaw<ValueId::Normal>(tokens))
-    {
-      return FontVariationSettings {keywords::Normal {}};
-    }
-
-    CommaSeparatedList<css::specified::FontVariationTagValue> variations;
-    do
-    {
-      auto tag = ConsumeFontOpenTypeTag(tokens);
-      if (!tag)
-      {
-        return null;
-      }
-      auto value = MetaConsumer<css::specified::Number<All, float>>::Consume(tokens, state);
-      if (!value)
-      {
-        return null;
-      }
-      variations.Value.push_back({.Tag = {krys::move(*tag)}, .Value = krys::move(*value)});
-    } while (ConsumeComma(tokens));
-    return FontVariationSettings {krys::move(variations)};
-  }
-
-  // MARK: 'font-palette'
-
-  Maybe<css::specified::FontPalette> ConsumeFontPalette(TokenRange &tokens,
-                                                        PropertyParserState &state) noexcept
-  {
-    using css::specified::FontPalette;
-    if (auto keyword =
-          MetaConsumer<keywords::Normal, keywords::Light, keywords::Dark>::Consume(tokens, state))
-    {
-      return krys::SwitchOn(*keyword,
-                            [](auto keyword) -> Maybe<FontPalette> { return FontPalette {keyword}; });
-    }
-    // <palette-identifier> = <dashed-ident>
-    if (auto name = ConsumeDashedIdentRaw(tokens))
-    {
-      return FontPalette {CustomIdentifier {CSSOMStringAtom {*name}}};
-    }
-    return null;
-  }
-
-  // MARK: 'font-variant-alternates'
-
-  /// @brief Consumes a @p TFunction of one feature value's name, or of a list of them.
-  template <typename TFunction>
-  KRYS_NODISCARD static Maybe<TFunction> ConsumeFeatureValueNameFunction(TokenRange &tokens) noexcept
-  {
-    auto tokensAfterFunction = tokens;
-    auto args = ConsumeFunction(tokensAfterFunction);
-    auto consumeName = [&]() -> Maybe<CustomIdentifier>
-    {
-      auto name = ConsumeCustomIdentRaw(args);
-      return name ? Maybe<CustomIdentifier> {CustomIdentifier {CSSOMStringAtom {*name}}} : null;
-    };
-
-    Maybe<TFunction> result;
-    if constexpr (SameType<decltype(TFunction::Parameters), CustomIdentifier>)
-    {
-      if (auto name = consumeName())
-      {
-        result = TFunction {.Parameters = krys::move(*name)};
-      }
-    }
-    else
-    {
-      CommaSeparatedList<CustomIdentifier> names;
-      do
-      {
-        auto name = consumeName();
-        if (!name)
-        {
-          return null;
-        }
-        names.Value.push_back(krys::move(*name));
-      } while (ConsumeComma(args));
-      result = TFunction {.Parameters = krys::move(names)};
-    }
-    if (!result || !args.IsAtEnd())
-    {
-      return null;
-    }
-    tokens = tokensAfterFunction;
-    return result;
-  }
-
-  Maybe<css::specified::FontVariantAlternates> ConsumeFontVariantAlternates(TokenRange &tokens,
-                                                                            PropertyParserState &) noexcept
-  {
-    using css::specified::FontVariantAlternates;
-    if (ConsumeIdentRaw<ValueId::Normal>(tokens))
-    {
-      return FontVariantAlternates {keywords::Normal {}};
-    }
-
-    css::specified::FontVariantAlternatesFeatures features;
-    auto consumeFeature = [&]<typename T>(Maybe<T> &feature)
-    {
-      if (feature)
-      {
-        return false;
-      }
-      if constexpr (SameType<T, keywords::HistoricalForms>)
-      {
-        if (ConsumeIdentRaw<ValueId::HistoricalForms>(tokens))
-        {
-          feature.emplace();
-        }
-      }
-      else if (tokens.Peek().FunctionId() == T::Name)
-      {
-        feature = ConsumeFeatureValueNameFunction<T>(tokens);
-      }
-      return feature.has_value();
-    };
-    bool consumedAny = false;
-    while (consumeFeature(features.Stylistic) || consumeFeature(features.HistoricalForms)
-           || consumeFeature(features.Styleset) || consumeFeature(features.CharacterVariant)
-           || consumeFeature(features.Swash) || consumeFeature(features.Ornaments)
-           || consumeFeature(features.Annotation))
-    {
-      consumedAny = true;
-    }
-    if (!consumedAny)
-    {
-      return null;
-    }
-    return FontVariantAlternates {krys::move(features)};
-  }
-
-  // MARK: - @font-feature-values
-
   // MARK: @font-feature-values 'prelude family name list'
 
   List<CSSOMStringAtom> ConsumeFontFeatureValuesPreludeFamilyNameList(TokenRange &tokens,
-                                                                      const ParserContext &) noexcept
+                                                                      const ParserContext &context) noexcept
   {
     // <prelude-family-name-list> = <family-name>#
     // https://drafts.csswg.org/css-fonts/#font-feature-values-syntax
 
+    auto state = PropertyParserState {.Context = context};
     List<CSSOMStringAtom> result;
     do
     {
-      auto name = ConsumeFamilyNameUnresolved(tokens);
+      auto name = Parse<css::specified::FontFamilyName>(tokens, state);
       if (!name)
       {
         return {};
       }
 
-      result.push_back(krys::move(*name));
+      result.push_back(krys::move(name->Value));
     } while (ConsumeComma(tokens));
     return result;
   }
@@ -1172,11 +529,11 @@ namespace krys::web::css::parse_property
     {
       return null;
     }
-    return ConsumeSpecified<css::specified::FontWidth>(tokens, state);
+    return Parse<css::specified::FontWidth>(tokens, state);
   }
 
   bool ConsumeFontShorthand(TokenRange &tokens, PropertyParserState &state,
-                            const PropertyShorthand &shorthand, PropertyParserResult &result) noexcept
+                            const PropertyShorthand &shorthand, ShorthandResult &result) noexcept
   {
     if (IsSystemFontShorthand(tokens.Peek().ValueId()))
     {
@@ -1195,8 +552,7 @@ namespace krys::web::css::parse_property
       // inside Style::BuilderCustom and Style::BuilderConverter.
       for (auto longhand : shorthand)
       {
-        result.AddPropertyForCurrentShorthand(
-          state, longhand, Property::CreateSystemFont(longhand, systemFont), IsImplicit::Yes);
+        result.Add(longhand, Property::CreateSystemFont(longhand, systemFont), IsImplicit::Yes);
       }
 
       return true;
@@ -1216,7 +572,7 @@ namespace krys::web::css::parse_property
     // Optional font-style, font-variant, font-width and font-weight, in any order.
     for (size_t i = 0uz; i < 4 && !tokens.IsAtEnd(); ++i)
     {
-      if (ConsumeIdentRaw<ValueId::Normal>(tokens))
+      if (ConsumeIdent<ValueId::Normal>(tokens))
       {
         continue;
       }
@@ -1229,7 +585,7 @@ namespace krys::web::css::parse_property
 
       if (!fontVariantCaps
           && (fontVariantCaps = PropertyParsing::CreateKeywordProperty(
-                PropertyId::FontVariantCaps, ConsumeIdentRaw<ValueId::SmallCaps>(tokens))))
+                PropertyId::FontVariantCaps, ConsumeIdent<ValueId::SmallCaps>(tokens))))
       {
         continue;
       }
@@ -1263,7 +619,7 @@ namespace krys::web::css::parse_property
 
     if (ConsumeSlash(tokens))
     {
-      if (!ConsumeIdentRaw<ValueId::Normal>(tokens))
+      if (!ConsumeIdent<ValueId::Normal>(tokens))
       {
         lineHeight = PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::LineHeight, state);
         if (!lineHeight)
@@ -1279,7 +635,7 @@ namespace krys::web::css::parse_property
     }
 
     fontFamily = PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::FontFamily, state);
-    if (!fontFamily || !tokens.IsAtEnd())
+    if (!fontFamily)
     {
       return false;
     }
@@ -1289,32 +645,32 @@ namespace krys::web::css::parse_property
     auto shorthandProperties = shorthand.Properties();
     for (auto &&[value, longhand] : std::views::zip(values, shorthandProperties.first(values.size())))
     {
-      result.AddPropertyForCurrentShorthand(state, longhand, krys::move(value), IsImplicit::Yes);
+      result.Add(longhand, krys::move(value), IsImplicit::Yes);
     }
 
     for (auto longhand : shorthandProperties.subspan(values.size()))
     {
-      result.AddPropertyForCurrentShorthand(state, longhand, null, IsImplicit::Yes);
+      result.Add(longhand, null, IsImplicit::Yes);
     }
 
     return true;
   }
 
   bool ConsumeFontVariantShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
-                                   PropertyParserResult &result) noexcept
+                                   ShorthandResult &result) noexcept
   {
     if (IdentMatches<ValueId::Normal, ValueId::None>(tokens.Peek().ValueId()))
     {
-      result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantLigatures,
-                                            ConsumeFontVariantLigatures(tokens, state));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantCaps, null);
-      result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantAlternates, null);
-      result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantNumeric, null);
-      result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantEastAsian, null);
-      result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantPosition, null);
-      result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantEmoji, null);
+      result.Add(PropertyId::FontVariantLigatures,
+                 Parse<css::specified::FontVariantLigatures>(tokens, state));
+      result.Add(PropertyId::FontVariantCaps, null);
+      result.Add(PropertyId::FontVariantAlternates, null);
+      result.Add(PropertyId::FontVariantNumeric, null);
+      result.Add(PropertyId::FontVariantEastAsian, null);
+      result.Add(PropertyId::FontVariantPosition, null);
+      result.Add(PropertyId::FontVariantEmoji, null);
 
-      return tokens.IsAtEnd();
+      return true;
     }
 
     Maybe<Property> capsValue;
@@ -1390,43 +746,37 @@ namespace krys::web::css::parse_property
 
     using css::specified::FontVariantLigatures;
     using css::specified::FontVariantNumeric;
-    result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantLigatures,
-                                          implicitLigatures == IsImplicit::Yes
-                                            ? FontVariantLigatures {keywords::Normal {}}
-                                            : FontVariantLigatures {krys::move(ligatures)},
-                                          implicitLigatures);
-    result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantCaps, krys::move(capsValue));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantAlternates,
-                                          krys::move(alternatesValue));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantNumeric,
-                                          implicitNumeric == IsImplicit::Yes
-                                            ? FontVariantNumeric {keywords::Normal {}}
-                                            : FontVariantNumeric {krys::move(numeric)},
-                                          implicitNumeric);
-    result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantEastAsian,
-                                          krys::move(eastAsianValue));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantPosition, krys::move(positionValue));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::FontVariantEmoji, krys::move(emojiValue));
+    result.Add(PropertyId::FontVariantLigatures,
+               implicitLigatures == IsImplicit::Yes ? FontVariantLigatures {keywords::Normal {}}
+                                                    : FontVariantLigatures {krys::move(ligatures)},
+               implicitLigatures);
+    result.Add(PropertyId::FontVariantCaps, krys::move(capsValue));
+    result.Add(PropertyId::FontVariantAlternates, krys::move(alternatesValue));
+    result.Add(PropertyId::FontVariantNumeric,
+               implicitNumeric == IsImplicit::Yes ? FontVariantNumeric {keywords::Normal {}}
+                                                  : FontVariantNumeric {krys::move(numeric)},
+               implicitNumeric);
+    result.Add(PropertyId::FontVariantEastAsian, krys::move(eastAsianValue));
+    result.Add(PropertyId::FontVariantPosition, krys::move(positionValue));
+    result.Add(PropertyId::FontVariantEmoji, krys::move(emojiValue));
 
     return true;
   }
 
-  bool ConsumeFontSynthesisShorthand(TokenRange &tokens, PropertyParserState &state,
-                                     const PropertyShorthand &, PropertyParserResult &result) noexcept
+  bool ConsumeFontSynthesisShorthand(TokenRange &tokens, PropertyParserState &, const PropertyShorthand &,
+                                     ShorthandResult &result) noexcept
   {
     // none | [ weight || style || small-caps ]
     if (tokens.Peek().ValueId() == ValueId::None)
     {
-      result.AddPropertyForCurrentShorthand(
-        state, PropertyId::FontSynthesisSmallCaps,
-        PropertyParsing::CreateKeywordProperty(PropertyId::FontSynthesisSmallCaps, ConsumeIdentRaw(tokens)));
-      result.AddPropertyForCurrentShorthand(
-        state, PropertyId::FontSynthesisStyle,
-        PropertyParsing::CreateKeywordProperty(PropertyId::FontSynthesisStyle, ValueId::None));
-      result.AddPropertyForCurrentShorthand(
-        state, PropertyId::FontSynthesisWeight,
-        PropertyParsing::CreateKeywordProperty(PropertyId::FontSynthesisWeight, ValueId::None));
-      return tokens.IsAtEnd();
+      result.Add(
+        PropertyId::FontSynthesisSmallCaps,
+        PropertyParsing::CreateKeywordProperty(PropertyId::FontSynthesisSmallCaps, ConsumeIdent(tokens)));
+      result.Add(PropertyId::FontSynthesisStyle,
+                 PropertyParsing::CreateKeywordProperty(PropertyId::FontSynthesisStyle, ValueId::None));
+      result.Add(PropertyId::FontSynthesisWeight,
+                 PropertyParsing::CreateKeywordProperty(PropertyId::FontSynthesisWeight, ValueId::None));
+      return true;
     }
 
     bool foundWeight = false;
@@ -1445,7 +795,7 @@ namespace krys::web::css::parse_property
 
     while (!tokens.IsAtEnd())
     {
-      auto ident = ConsumeIdentRaw<ValueId::Weight, ValueId::Style, ValueId::SmallCaps>(tokens);
+      auto ident = ConsumeIdent<ValueId::Weight, ValueId::Style, ValueId::SmallCaps>(tokens);
       if (!ident)
       {
         return false;
@@ -1488,94 +838,16 @@ namespace krys::web::css::parse_property
       }
     }
 
-    result.AddPropertyForCurrentShorthand(
-      state, PropertyId::FontSynthesisWeight,
-      PropertyParsing::CreateKeywordProperty(PropertyId::FontSynthesisWeight,
-                                             foundWeight ? ValueId::Auto : ValueId::None));
-    result.AddPropertyForCurrentShorthand(
-      state, PropertyId::FontSynthesisStyle,
-      PropertyParsing::CreateKeywordProperty(PropertyId::FontSynthesisStyle,
-                                             foundStyle ? ValueId::Auto : ValueId::None));
-    result.AddPropertyForCurrentShorthand(
-      state, PropertyId::FontSynthesisSmallCaps,
-      PropertyParsing::CreateKeywordProperty(PropertyId::FontSynthesisSmallCaps,
-                                             foundSmallCaps ? ValueId::Auto : ValueId::None));
+    result.Add(PropertyId::FontSynthesisWeight,
+               PropertyParsing::CreateKeywordProperty(PropertyId::FontSynthesisWeight,
+                                                      foundWeight ? ValueId::Auto : ValueId::None));
+    result.Add(PropertyId::FontSynthesisStyle,
+               PropertyParsing::CreateKeywordProperty(PropertyId::FontSynthesisStyle,
+                                                      foundStyle ? ValueId::Auto : ValueId::None));
+    result.Add(PropertyId::FontSynthesisSmallCaps,
+               PropertyParsing::CreateKeywordProperty(PropertyId::FontSynthesisSmallCaps,
+                                                      foundSmallCaps ? ValueId::Auto : ValueId::None));
 
     return true;
-  }
-
-  Maybe<css::specified::OverrideColors> ConsumeOverrideColors(TokenRange &tokens,
-                                                              PropertyParserState &state) noexcept
-  {
-    CommaSeparatedList<css::specified::OverrideColor> colors;
-    do
-    {
-      auto index = MetaConsumer<css::specified::Integer<NonNegative>>::Consume(tokens, state);
-      if (!index)
-      {
-        return null;
-      }
-      auto color = ConsumeUnresolvedColor(tokens, state, {.AllowedColorTypes = {ColorType::Absolute}});
-      if (!color)
-      {
-        return null;
-      }
-      colors.Value.push_back({.Index = krys::move(*index), .Color = krys::move(*color)});
-    } while (ConsumeComma(tokens));
-    return css::specified::OverrideColors {krys::move(colors)};
-  }
-
-  Maybe<css::specified::FontVariantLigatures> ConsumeFontVariantLigatures(TokenRange &tokens,
-                                                                          PropertyParserState &state) noexcept
-  {
-    using css::specified::FontVariantLigatures;
-    if (auto keyword = MetaConsumer<keywords::Normal, keywords::None>::Consume(tokens, state))
-    {
-      return krys::SwitchOn(*keyword, [](auto keyword) -> Maybe<FontVariantLigatures>
-                            { return FontVariantLigatures {keyword}; });
-    }
-
-    css::specified::FontVariantLigaturesKeywords ligatures;
-    if (!ConsumeAnyOrder(tokens, state, ligatures.Common, ligatures.Discretionary, ligatures.Historical,
-                         ligatures.Contextual))
-    {
-      return null;
-    }
-    return FontVariantLigatures {krys::move(ligatures)};
-  }
-
-  Maybe<css::specified::FontVariantNumeric> ConsumeFontVariantNumeric(TokenRange &tokens,
-                                                                      PropertyParserState &state) noexcept
-  {
-    using css::specified::FontVariantNumeric;
-    if (ConsumeIdentRaw<ValueId::Normal>(tokens))
-    {
-      return FontVariantNumeric {keywords::Normal {}};
-    }
-
-    css::specified::FontVariantNumericKeywords numeric;
-    if (!ConsumeAnyOrder(tokens, state, numeric.Figure, numeric.Spacing, numeric.Fraction, numeric.Ordinal,
-                         numeric.SlashedZero))
-    {
-      return null;
-    }
-    return FontVariantNumeric {krys::move(numeric)};
-  }
-
-  Maybe<css::specified::FontVariantEastAsian> ConsumeFontVariantEastAsian(TokenRange &tokens,
-                                                                          PropertyParserState &state) noexcept
-  {
-    using css::specified::FontVariantEastAsian;
-    if (ConsumeIdentRaw<ValueId::Normal>(tokens))
-    {
-      return FontVariantEastAsian {keywords::Normal {}};
-    }
-
-    css::specified::FontVariantEastAsianKeywords eastAsian;
-    if (!ConsumeAnyOrder(tokens, state, eastAsian.EastAsianVariant, eastAsian.Width, eastAsian.Ruby))
-    {
-      return null;
-    }
-    return FontVariantEastAsian {krys::move(eastAsian)};
   }
 }

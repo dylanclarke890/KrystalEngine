@@ -41,14 +41,14 @@ namespace krys::web
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class BuilderState;
   struct FilterValue;
+  class StyleBuilderState;
 
-  KRYS_NODISCARD css::specified::Invert ToCSSInvert(const krys::FilterFunction &,
-                                                    const RenderStyle &) noexcept;
+  KRYS_NODISCARD css::specified::Invert ToSpecifiedInvert(const krys::FilterFunction &,
+                                                          const RenderStyle &) noexcept;
 
   KRYS_NODISCARD css::computed::FilterValue CreateFilterValue(const css::specified::Invert &,
-                                                              const BuilderState &) noexcept;
+                                                              const StyleBuilderState &) noexcept;
 }

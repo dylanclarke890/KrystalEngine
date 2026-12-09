@@ -25,7 +25,10 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 
 namespace krys::web::css::specified
@@ -109,11 +112,8 @@ namespace krys::web::css::computed
         krys_unreachable();
       };
 
-      return visitor(css::SpaceSeparatedTuple {
-        variantValue(_platform.Variant),
-        widthValue(_platform.Width),
-        rubyValue(_platform.Ruby),
-      });
+      return visitor(css::CreateSpaceSeparated(variantValue(_platform.Variant), widthValue(_platform.Width),
+                                               rubyValue(_platform.Ruby)));
     }
 
     KRYS_NODISCARD constexpr bool operator==(const FontVariantEastAsian &) const noexcept = default;
@@ -123,15 +123,13 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::FontVariantEastAsian>
+  struct ToComputed<computed::FontVariantEastAsian>
   {
-    KRYS_NODISCARD css::computed::FontVariantEastAsian
-      operator()(BuilderState &, const css::specified::FontVariantEastAsian &) noexcept;
+    KRYS_NODISCARD computed::FontVariantEastAsian
+      operator()(const specified::FontVariantEastAsian &) noexcept;
   };
 }
 

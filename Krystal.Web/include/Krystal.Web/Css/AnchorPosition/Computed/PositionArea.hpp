@@ -24,9 +24,19 @@
 
 #pragma once
 
+#include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionAreaSpan.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
 
 namespace krys::web::css::specified
 {
@@ -125,23 +135,19 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::PositionArea>
+  struct ToComputed<computed::PositionArea>
   {
-    KRYS_NODISCARD css::computed::PositionArea operator()(BuilderState &,
-                                                          const css::specified::PositionArea &) noexcept;
+    KRYS_NODISCARD computed::PositionArea operator()(const specified::PositionArea &,
+                                                     const css::StyleBuilderState &) noexcept;
   };
 
-  // MARK: - Serialization
-
   template <>
-  struct Serialiser<css::computed::PositionAreaValue>
+  struct Serialise<computed::PositionAreaValue>
   {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::PositionAreaValue &) noexcept;
+    void operator()(StringBuilder &, const computed::PositionAreaValue &) noexcept;
   };
 }
 

@@ -48,7 +48,7 @@ namespace krys::web::css
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   /// @brief @p unresolvedFont's longhands applied over @p fontDescription (the font they're relative to), and
   /// the fonts of @p document's font selector; empty if it names no families.

@@ -36,11 +36,10 @@ namespace krys
 
 namespace krys::web
 {
-  class RenderStyle;
   struct TransformOperationData;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   enum class TransformResolverOption : uint8
   {
@@ -67,26 +66,16 @@ namespace krys::web::style
     constexpr static EnumSet<Option> IndividualTransformOperations {Option::Translate, Option::Rotate,
                                                                     Option::Scale, Option::Offset};
 
-    explicit TransformResolver(TransformationMatrix &, const RenderStyle &) noexcept;
-
     explicit TransformResolver(TransformationMatrix &, const ComputedStyle &) noexcept;
-
-    KRYS_NODISCARD static bool AffectedByTransformOrigin(const RenderStyle &) noexcept;
 
     KRYS_NODISCARD static bool AffectedByTransformOrigin(const ComputedStyle &) noexcept;
 
     KRYS_NODISCARD bool AffectedByTransformOrigin() const noexcept;
 
-    KRYS_NODISCARD static Point3F ComputeTransformOrigin(const RenderStyle &,
-                                                         const RectF &boundingBox) noexcept;
-
     KRYS_NODISCARD static Point3F ComputeTransformOrigin(const ComputedStyle &,
                                                          const RectF &boundingBox) noexcept;
 
     KRYS_NODISCARD Point3F ComputeTransformOrigin(const RectF &boundingBox) const noexcept;
-
-    KRYS_NODISCARD static PointF ComputePerspectiveOrigin(const RenderStyle &,
-                                                          const RectF &boundingBox) noexcept;
 
     KRYS_NODISCARD static PointF ComputePerspectiveOrigin(const ComputedStyle &,
                                                           const RectF &boundingBox) noexcept;
@@ -111,15 +100,8 @@ namespace krys::web::style
     static void ApplyTransform(TransformationMatrix &, const ComputedStyle &, const TransformOperationData &,
                                EnumSet<Option> = AllTransformOperations) noexcept;
 
-    static void ApplyTransform(TransformationMatrix &, const RenderStyle &, const TransformOperationData &,
-                               EnumSet<Option> = AllTransformOperations) noexcept;
-
     KRYS_NODISCARD static TransformationMatrix
       ComputeTransform(const ComputedStyle &, const TransformOperationData &,
-                       EnumSet<Option> = AllTransformOperations) noexcept;
-
-    KRYS_NODISCARD static TransformationMatrix
-      ComputeTransform(const RenderStyle &, const TransformOperationData &,
                        EnumSet<Option> = AllTransformOperations) noexcept;
 
   private:

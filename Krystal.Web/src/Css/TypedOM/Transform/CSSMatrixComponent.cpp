@@ -129,7 +129,7 @@ namespace krys::web
     const auto &m = *_matrix;
     auto number = [](double entry)
     {
-      return css::specified::Number<> {css::specified::Number<>::Raw {entry}};
+      return css::specified::Number<> {css::specified::Number<>::Literal {entry}};
     };
     if (Is2D())
     {

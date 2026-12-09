@@ -31,7 +31,7 @@
 namespace krys::web
 {
   AncestorSubgridIterator::AncestorSubgridIterator(const RenderGrid *firstAncestorSubgrid,
-                                                   style::GridTrackSizingDirection direction) noexcept
+                                                   css::GridTrackSizingDirection direction) noexcept
       : _firstAncestorSubgrid(firstAncestorSubgrid), _direction(direction)
   {
     krys_debug_assert(!firstAncestorSubgrid || firstAncestorSubgrid->IsSubgrid(direction));
@@ -39,7 +39,7 @@ namespace krys::web
 
   AncestorSubgridIterator::AncestorSubgridIterator(const RenderGrid *firstAncestorSubgrid,
                                                    RenderGrid *currentAncestorSubgrid,
-                                                   Maybe<style::GridTrackSizingDirection> direction) noexcept
+                                                   Maybe<css::GridTrackSizingDirection> direction) noexcept
       : _firstAncestorSubgrid(firstAncestorSubgrid), _currentAncestorSubgrid(currentAncestorSubgrid),
         _direction(direction)
   {
@@ -88,7 +88,7 @@ namespace krys::web
   }
 
   AncestorSubgridIterator AncestorSubgridsOfGridItem(const RenderBox &gridItem,
-                                                     style::GridTrackSizingDirection direction) noexcept
+                                                     css::GridTrackSizingDirection direction) noexcept
   {
     krys_debug_assert(gridItem.Parent()->IsRenderGrid());
     if (const auto *gridItemParent = DynamicDowncast<RenderGrid>(gridItem.Parent());

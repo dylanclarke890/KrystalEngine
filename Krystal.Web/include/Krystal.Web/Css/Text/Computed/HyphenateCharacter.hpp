@@ -25,8 +25,10 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Specified/StringOrAuto.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Text/Specified/HyphenateCharacter.hpp"
+#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::computed
 {
@@ -37,7 +39,7 @@ namespace krys::web::css::computed
     using Base::Base;
 
     /// @brief The typed specified value it converts from.
-    using Specified = css::specified::StringOrAuto;
+    using Specified = css::specified::HyphenateCharacter;
 
     KRYS_NODISCARD bool IsAuto() const noexcept
     {

@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Internals/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
@@ -44,34 +44,15 @@ namespace krys::web::css::computed
   {
     return UserSelect::All;
   }
-}
 
-namespace krys::web
-{
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(css::computed::UserSelect e) noexcept
+  consteval auto EnumKeywords(UserSelect) noexcept
   {
-    switch (e)
-    {
-      case css::computed::UserSelect::None: return css::ValueId::None;
-      case css::computed::UserSelect::Text: return css::ValueId::Text;
-      case css::computed::UserSelect::All:  return css::ValueId::All;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
-  template <>
-  KRYS_NODISCARD constexpr css::computed::UserSelect FromValueId(css::ValueId valueID) noexcept
-  {
-    switch (valueID)
-    {
-      case css::ValueId::Auto: return css::computed::UserSelect::Text;
-      case css::ValueId::None: return css::computed::UserSelect::None;
-      case css::ValueId::Text: return css::computed::UserSelect::Text;
-      case css::ValueId::All:  return css::computed::UserSelect::All;
-      default:                 break;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::computed::UserSelect::Text;
+    return KeywordTable<UserSelect>({
+      {UserSelect::None, ValueId::None},
+      {UserSelect::Text, ValueId::Text},
+      {UserSelect::All, ValueId::All},
+      // Also accepted, but not how it's written out.
+      {UserSelect::Text, ValueId::Auto},
+    });
   }
 }

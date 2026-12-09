@@ -27,7 +27,7 @@
 
 #include "Krystal.Core/Numeric.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   /// @brief Where a declaration comes from, in cascade order.
   /// @see https://drafts.csswg.org/css-cascade-5/#cascading-origins

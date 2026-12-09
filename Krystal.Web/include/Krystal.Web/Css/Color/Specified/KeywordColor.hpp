@@ -29,8 +29,9 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Color/ColorOptions.hpp"
 #include "Krystal.Web/Css/Color/ColorType.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 
 namespace krys::web::css
 {
@@ -60,7 +61,7 @@ namespace krys::web::css::specified
 
   KRYS_NODISCARD Colour ColorFromAbsoluteKeyword(ValueId) noexcept;
 
-  KRYS_NODISCARD Colour ColorFromKeyword(ValueId, style::ColorOptions) noexcept;
+  KRYS_NODISCARD Colour ColorFromKeyword(ValueId, css::ColorOptions) noexcept;
 
   KRYS_NODISCARD Colour CreateColor(const KeywordColor &, PlatformColorResolutionState &) noexcept;
 
@@ -69,16 +70,16 @@ namespace krys::web::css::specified
   KRYS_NODISCARD bool ContainsColorSchemeDependentColor(const KeywordColor &) noexcept;
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct Serialiser<specified::KeywordColor>
+  struct Serialise<specified::KeywordColor>
   {
     void operator()(StringBuilder &builder, const specified::KeywordColor &value) noexcept;
   };
 
   template <>
-  struct ComputedStyleDependenciesCollector<specified::KeywordColor>
+  struct CollectDependencies<specified::KeywordColor>
   {
     constexpr void operator()(ComputedStyleDependencies &, const specified::KeywordColor &) noexcept
     {

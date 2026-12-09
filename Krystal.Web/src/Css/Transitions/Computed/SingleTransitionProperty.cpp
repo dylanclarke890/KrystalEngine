@@ -25,20 +25,18 @@
 
 #include "Krystal.Web/Css/Transitions/Computed/SingleTransitionProperty.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Transitions/Specified/SingleTransitionProperty.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-  css::computed::SingleTransitionProperty
-    SpecifiedConversion<css::computed::SingleTransitionProperty>::operator()(
-      BuilderState &, const css::specified::SingleTransitionProperty &value) noexcept
+  computed::SingleTransitionProperty ToComputed<computed::SingleTransitionProperty>::operator()(
+    const specified::SingleTransitionProperty &value) noexcept
   {
-    using Computed = css::computed::SingleTransitionProperty;
+    using Computed = computed::SingleTransitionProperty;
     return krys::SwitchOn(
-      value.Value, [](const css::PropertyIdentifier &property) -> Computed { return property.Value; },
-      [](const css::CustomIdentifier &name) -> Computed { return css::CustomIdentifier {name}; },
+      value.Value, [](const PropertyIdentifier &property) -> Computed { return property.Value; },
+      [](const CustomIdentifier &name) -> Computed { return CustomIdentifier {name}; },
       [](auto keyword) -> Computed { return keyword; });
   }
 }

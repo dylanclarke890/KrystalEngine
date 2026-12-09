@@ -2,13 +2,11 @@
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Backgrounds/Computed/BackgroundLayers.hpp"
 #include "Krystal.Web/Css/Backgrounds/FillLayers.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
-#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using css::PropertyId;
   using namespace css::literals;
@@ -31,10 +29,10 @@ namespace krys::web::style::tests
       CHECK(both.IsEmpty());
 
       // `auto` only blends with `auto`.
-      CHECK_FALSE(Blending<css::computed::BackgroundSize> {}.CanBlend(size, both));
-      CHECK(Blending<css::computed::BackgroundSize> {}.CanBlend(
+      CHECK_FALSE(css::CanBlend(size, both));
+      CHECK(css::CanBlend(
         ConvertFirstItem<css::computed::BackgroundSize, PropertyId::BackgroundSize>(u8"10px 20px"), both));
-      CHECK_FALSE(Blending<css::computed::BackgroundSize> {}.CanBlend(size, cover));
+      CHECK_FALSE(css::CanBlend(size, cover));
     }
 
     SECTION("background-repeat")

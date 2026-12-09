@@ -36,13 +36,13 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/AnchorPosition/Computed/AnchorSizeDimension.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/AnchorSizeDimension.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
+#include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
 #include "Krystal.Web/Css/Scoping/ResolvedScopedName.hpp"
-#include "Krystal.Web/Css/Scoping/ScopedName.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutPoint.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
@@ -177,10 +177,10 @@ namespace krys::web
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  struct BuilderPositionTryFallback;
-  class BuilderState;
+  struct StyleBuilderPositionTryFallback;
+  class StyleBuilderState;
 
   enum class AnchorPositionResolutionStage : uint8
   {
@@ -194,7 +194,7 @@ namespace krys::web::style
 
   struct AnchorPositionedState
   {
-    style::AnchorElements AnchorElements;
+    css::AnchorElements AnchorElements;
     HashSet<ResolvedScopedName> AnchorNames;
     AnchorPositionResolutionStage Stage {AnchorPositionResolutionStage::FindAnchors};
   };
@@ -229,7 +229,7 @@ namespace krys::web::style
 
     // The pseudo-element identifier can be used to access the AnchorPositionedState struct of the current
     // element in an AnchorPositionedStates map, in combination with the relevant Element object.
-    Maybe<style::PseudoElementIdentifier> PseudoElementIdentifier;
+    Maybe<css::PseudoElementIdentifier> PseudoElementIdentifier;
 
     List<ResolvedAnchor> Anchors;
   };
@@ -253,8 +253,8 @@ namespace krys::web::style
       return css::IsInsetProperty(property);
     }
 
-    KRYS_NODISCARD static Maybe<double> Evaluate(BuilderState &, Maybe<ScopedName> elementName,
-                                                 Side) noexcept;
+    KRYS_NODISCARD static Maybe<double> Evaluate(StyleBuilderState &,
+                                                 Maybe<css::computed::ScopedName> elementName, Side) noexcept;
 
     /// @brief Whether @p property takes `anchor-size()`: the sizing, inset and margin properties.
     KRYS_NODISCARD static bool PropertyAllowsAnchorSizeFunction(css::PropertyId property) noexcept
@@ -263,8 +263,9 @@ namespace krys::web::style
              || css::IsMarginProperty(property);
     }
 
-    KRYS_NODISCARD static Maybe<double> EvaluateSize(BuilderState &, Maybe<ScopedName> elementName,
-                                                     Maybe<AnchorSizeDimension>) noexcept;
+    KRYS_NODISCARD static Maybe<double> EvaluateSize(StyleBuilderState &,
+                                                     Maybe<css::computed::ScopedName> elementName,
+                                                     Maybe<css::specified::AnchorSizeDimension>) noexcept;
 
     static void UpdateAnchorPositioningStatesAfterInterleavedLayout(Document &,
                                                                     AnchorPositionedStates &) noexcept;
@@ -294,21 +295,21 @@ namespace krys::web::style
 
     KRYS_NODISCARD static css::PropertyId
       ResolvePositionTryFallbackProperty(css::PropertyId, WritingMode,
-                                         const BuilderPositionTryFallback &) noexcept;
+                                         const StyleBuilderPositionTryFallback &) noexcept;
 
     /// @brief @p value, declared for @p declared (`align-self` or `justify-self`), as @p applied's value once
     /// @p fallback's tactics are applied; null if its position has no counterpart there.
     KRYS_NODISCARD static Maybe<css::Property>
       ResolvePositionTryFallbackSelfAlignment(css::PropertyId declared, css::PropertyId applied,
                                               const css::Property &property, WritingMode writingMode,
-                                              const BuilderPositionTryFallback &fallback) noexcept;
+                                              const StyleBuilderPositionTryFallback &fallback) noexcept;
 
     KRYS_NODISCARD static bool OverflowsInsetModifiedContainingBlock(const RenderBox &anchoredBox) noexcept;
 
     KRYS_NODISCARD static bool
       IsDefaultAnchorInvisibleOrClippedByInterveningBoxes(const RenderBox &anchoredBox) noexcept;
 
-    KRYS_NODISCARD static ScopedName DefaultAnchorName(const RenderStyle &) noexcept;
+    KRYS_NODISCARD static css::computed::ScopedName DefaultAnchorName(const RenderStyle &) noexcept;
 
     KRYS_NODISCARD static bool IsAnchor(const RenderStyle &) noexcept;
 
@@ -321,9 +322,8 @@ namespace krys::web::style
       RecordLastSuccessfulPositionOptions(const HashSet<const RenderBox *> &positionTryBoxes) noexcept;
 
   private:
-    KRYS_NODISCARD static RenderBoxModelObject *
-      FindAnchorForAnchorFunctionAndAttemptResolution(BuilderState &,
-                                                      Maybe<ScopedName> anchorNameArgument) noexcept;
+    KRYS_NODISCARD static RenderBoxModelObject *FindAnchorForAnchorFunctionAndAttemptResolution(
+      StyleBuilderState &, Maybe<css::computed::ScopedName> anchorNameArgument) noexcept;
 
     KRYS_NODISCARD static AnchorElements
       FindAnchorsForAnchorPositionedElement(const web::Element &,
@@ -331,7 +331,7 @@ namespace krys::web::style
                                             const AnchorsForAnchorName &) noexcept;
 
     KRYS_NODISCARD static RefPtr<const web::Element>
-      AnchorPositionedElementOrPseudoElement(BuilderState &) noexcept;
+      AnchorPositionedElementOrPseudoElement(StyleBuilderState &) noexcept;
 
     KRYS_NODISCARD static AnchorPositionedKey KeyForElementOrPseudoElement(const web::Element &) noexcept;
 

@@ -28,7 +28,7 @@
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Web/Accessibility/AXObject.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableCaptionElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTableCellElement.hpp"
@@ -291,8 +291,8 @@ namespace krys::web::ax
       tableBackgroundColor = BackgroundColorOf(*tableStyle);
       auto usedZoom = tableStyle->UsedZoomForLength();
       tableHasBorderSpacing =
-        style::Evaluate<LayoutUnit>(tableStyle->BorderSpacing().Width(), usedZoom) > 0
-        && style::Evaluate<LayoutUnit>(tableStyle->BorderSpacing().Height(), usedZoom) > 0;
+        css::Evaluate<LayoutUnit>(tableStyle->BorderSpacing()->Width(), usedZoom) > 0
+        && css::Evaluate<LayoutUnit>(tableStyle->BorderSpacing()->Height(), usedZoom) > 0;
     }
 
     uint32 cellCount = 0;

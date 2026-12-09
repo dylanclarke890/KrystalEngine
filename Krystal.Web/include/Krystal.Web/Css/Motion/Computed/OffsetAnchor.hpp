@@ -24,8 +24,22 @@
 
 #pragma once
 
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Values/Computed/Position.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+
+namespace krys::web
+{
+  struct BlendingContext;
+}
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
 
 namespace krys::web::css::specified
 {
@@ -90,31 +104,27 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::OffsetAnchor>
+  struct ToComputed<computed::OffsetAnchor>
   {
-    KRYS_NODISCARD css::computed::OffsetAnchor operator()(BuilderState &,
-                                                          const css::specified::OffsetAnchor &) noexcept;
+    KRYS_NODISCARD computed::OffsetAnchor operator()(const specified::OffsetAnchor &,
+                                                     const css::StyleBuilderState &) noexcept;
   };
 
-  // MARK: - Blending
-
   template <>
-  struct Blending<css::computed::OffsetAnchor>
+  struct Blend<computed::OffsetAnchor>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::OffsetAnchor &,
-                                        const css::computed::OffsetAnchor &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::OffsetAnchor &,
+                                        const computed::OffsetAnchor &) noexcept;
 
     KRYS_NODISCARD bool
-      RequiresInterpolationForAccumulativeIteration(const css::computed::OffsetAnchor &,
-                                                    const css::computed::OffsetAnchor &) noexcept;
+      RequiresInterpolationForAccumulativeIteration(const computed::OffsetAnchor &,
+                                                    const computed::OffsetAnchor &) noexcept;
 
-    KRYS_NODISCARD css::computed::OffsetAnchor Blend(const css::computed::OffsetAnchor &,
-                                                     const css::computed::OffsetAnchor &,
+    KRYS_NODISCARD computed::OffsetAnchor operator()(const computed::OffsetAnchor &,
+                                                     const computed::OffsetAnchor &,
                                                      const BlendingContext &) noexcept;
   };
 }

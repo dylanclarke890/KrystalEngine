@@ -25,24 +25,35 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimit.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include <tuple>
 
 namespace krys::web::css::specified
 {
   // dynamic-range-limit-mix() =
   //   dynamic-range-limit-mix( [ <'dynamic-range-limit'> && <percentage [0,100]> ]#{2,} )
   // https://drafts.csswg.org/css-color-hdr/#dynamic-range-limit-mix
-  using DynamicRangeLimitMixPercentage = css::specified::Percentage<Range {0, 100}>;
+  using DynamicRangeLimitMixPercentage = css::specified::Percentage<NumericRange {0, 100}>;
   using DynamicRangeLimitMixComponent =
-    SpaceSeparatedTuple<DynamicRangeLimit, DynamicRangeLimitMixPercentage>;
-  using DynamicRangeLimitMixParameters = CommaSeparatedList<DynamicRangeLimitMixComponent>;
+    SpaceSeparated<std::tuple<DynamicRangeLimit, DynamicRangeLimitMixPercentage>>;
+  using DynamicRangeLimitMixParameters = CommaSeparated<SmallList<DynamicRangeLimitMixComponent, 0>>;
 
-  // NOTE: Type wrapper is used here to allow forward declaration of the mix function in
-  // `DynamicRangeLimit.hpp`.
   using DynamicRangeLimitMixFunctionValue =
     FunctionNotation<ValueId::DynamicRangeLimitMix, DynamicRangeLimitMixParameters>;
-  KRYS_DEFINE_TYPE_WRAPPER(DynamicRangeLimitMixFunction, DynamicRangeLimitMixFunctionValue);
+
+  /// @brief Wraps the function so `DynamicRangeLimit.hpp` can forward-declare it.
+  struct DynamicRangeLimitMixFunction
+  {
+    DynamicRangeLimitMixFunctionValue Value;
+
+    KRYS_NODISCARD bool operator==(const DynamicRangeLimitMixFunction &) const noexcept = default;
+  };
+
+  KRYS_DEFINE_TYPE_WRAPPER_GET(DynamicRangeLimitMixFunction, Value);
 
   // Overload of operator== for UniquePtr<DynamicRangeLimitMixFunction> to make DynamicRangeLimit::Kind's
   // operator== work.

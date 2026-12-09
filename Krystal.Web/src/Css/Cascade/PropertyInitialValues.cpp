@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Cascade/PropertyInitialValues.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Backgrounds/Specified/BackgroundSize.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderImageOutset.hpp"
@@ -31,9 +32,11 @@
 #include "Krystal.Web/Css/Borders/Specified/BorderImageSlice.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderImageWidth.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridTrackSizes.hpp"
+#include "Krystal.Web/Css/Masking/Specified/MaskSize.hpp"
 #include "Krystal.Web/Css/Motion/Specified/OffsetRotate.hpp"
 #include "Krystal.Web/Css/Properties/InitialValues.hpp"
-#include "Krystal.Web/Css/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Specified/SingleViewTimelineInset.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 namespace krys::web::css
 {
@@ -73,8 +76,8 @@ namespace krys::web::css
       }
       case PropertyId::ViewTimelineInset:
       {
-        if (IsEqualTo(property, CommaSeparatedList<css::specified::ViewTimelineInsetItem> {
-                                  css::specified::ViewTimelineInsetItem {.Start = keywords::Auto {}}}))
+        if (IsEqualTo(property, CommaSeparated<SmallList<css::specified::SingleViewTimelineInset, 0>> {
+                                  css::specified::SingleViewTimelineInset {.Start = keywords::Auto {}}}))
         {
           return true;
         }
@@ -91,11 +94,20 @@ namespace krys::web::css
         break;
       }
       case PropertyId::BackgroundSize:
-      case PropertyId::MaskSize:
       {
-        if (IsEqualTo(property, CommaSeparatedList<css::specified::BackgroundSize> {
+        if (IsEqualTo(property, CommaSeparated<SmallList<css::specified::BackgroundSize, 0>> {
                                   css::specified::BackgroundSize {css::specified::BackgroundSizeLengths {
                                     .Width = css::specified::BackgroundSizeLength {keywords::Auto {}}}}}))
+        {
+          return true;
+        }
+        break;
+      }
+      case PropertyId::MaskSize:
+      {
+        if (IsEqualTo(property, CommaSeparated<SmallList<css::specified::MaskSize, 0>> {
+                                  css::specified::MaskSize {{css::specified::BackgroundSizeLengths {
+                                    .Width = css::specified::BackgroundSizeLength {keywords::Auto {}}}}}}))
         {
           return true;
         }
@@ -105,7 +117,7 @@ namespace krys::web::css
       case PropertyId::MaskBorderOutset:
       {
         if (IsEqualTo(property, css::specified::BorderImageOutset {
-                                  {css::specified::Number<NonNegative, float> {0_css_number}}}))
+                                  {css::specified::Number<NonNegative> {0_css_number}}}))
         {
           return true;
         }
@@ -123,7 +135,7 @@ namespace krys::web::css
       case PropertyId::BorderImageSlice:
       {
         if (IsEqualTo(property, css::specified::BorderImageSlice {
-                                  {css::specified::Percentage<NonNegative, float> {100_css_percentage}}}))
+                                  {css::specified::Percentage<NonNegative> {100_css_percentage}}}))
         {
           return true;
         }
@@ -132,7 +144,7 @@ namespace krys::web::css
       case PropertyId::BorderImageWidth:
       {
         if (IsEqualTo(property, css::specified::BorderImageWidth {
-                                  {css::specified::Number<NonNegative, float> {1_css_number}}}))
+                                  {css::specified::Number<NonNegative> {1_css_number}}}))
         {
           return true;
         }
@@ -150,7 +162,7 @@ namespace krys::web::css
       case PropertyId::MaskBorderSlice:
       {
         if (IsEqualTo(property, css::specified::BorderImageSlice {
-                                  {css::specified::Number<NonNegative, float> {0_css_number}}}))
+                                  {css::specified::Number<NonNegative> {0_css_number}}}))
         {
           return true;
         }

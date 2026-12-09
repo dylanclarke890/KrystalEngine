@@ -25,42 +25,40 @@
 
 #include "Krystal.Web/Css/Fonts/Computed/FontFeatureSettings.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontOpentypeTag.hpp"
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontFeatureSettings.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-  css::computed::FontFeatureSettings SpecifiedConversion<css::computed::FontFeatureSettings>::operator()(
-    BuilderState &state, const css::specified::FontFeatureSettings &value) noexcept
+  computed::FontFeatureSettings
+    ToComputed<computed::FontFeatureSettings>::operator()(const specified::FontFeatureSettings &value,
+                                                          const css::StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value, [](css::keywords::Normal keyword) -> css::computed::FontFeatureSettings { return keyword; },
-      [&](const auto &features) -> css::computed::FontFeatureSettings
+      value, [](keywords::Normal keyword) -> computed::FontFeatureSettings { return keyword; },
+      [&](const auto &features) -> computed::FontFeatureSettings
       {
         web::FontFeatureSettings platformSettings;
         for (const auto &feature : features)
         {
           platformSettings.insert(
-            {feature.Tag.Value, feature.Value ? ConvertToStyle(*feature.Value, state).Value : 1});
+            {feature.Tag.Value, feature.Value ? css::ToComputed(*feature.Value, state).Value : 1});
         }
         return {krys::move(platformSettings)};
       });
   }
 
-  // MARK: - Serialization
-  void Serialiser<css::computed::FontFeatureSettings>::operator()(
-    StringBuilder &builder, const RenderStyle &style,
-    const css::computed::FontFeatureSettings &value) noexcept
+  void
+    Serialise<computed::FontFeatureSettings>::operator()(StringBuilder &builder,
+                                                         const computed::FontFeatureSettings &value) noexcept
   {
     if (value.Platform().empty())
     {
-      Serialise(builder, style, css::keywords::Normal {});
+      css::Serialise(builder, keywords::Normal {});
       return;
     }
 
@@ -72,11 +70,11 @@ namespace krys::web::style
         builder.Append(u8", ");
       }
       first = false;
-      Serialise(builder, style, css::computed::FontOpentypeTag {setting.Tag()});
+      css::Serialise(builder, computed::FontOpentypeTag {setting.Tag()});
       if (setting.Value() != 1)
       {
         builder.Append(u8' ');
-        Serialise(builder, style, css::computed::FontFeatureSettings::Value {setting.Value()});
+        css::Serialise(builder, computed::FontFeatureSettings::Value {setting.Value()});
       }
     }
   }

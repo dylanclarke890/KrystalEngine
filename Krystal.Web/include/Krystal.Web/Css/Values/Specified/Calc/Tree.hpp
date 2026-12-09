@@ -31,13 +31,13 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
-#include "Krystal.Web/Css/Values/Range.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/CalcType.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumeric.hpp"
-#include "Krystal.Web/Css/Values/UnitType.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::specified
 {
   enum class AnchorSizeDimension : uint8;
 }
@@ -870,8 +870,8 @@ namespace krys::web::css::specified::calc
 
     // Can't use Style::ScopedName here, since the scope ordinal is not available at
     // parsing time.
-    CSSOMStringAtom ElementName;                 // <anchor-element>
-    Maybe<style::AnchorSizeDimension> Dimension; // <anchor-size>
+    CSSOMStringAtom ElementName;                          // <anchor-element>
+    Maybe<css::specified::AnchorSizeDimension> Dimension; // <anchor-size>
     Maybe<Child> Fallback;
 
     bool operator==(const AnchorSize &) const noexcept = default;

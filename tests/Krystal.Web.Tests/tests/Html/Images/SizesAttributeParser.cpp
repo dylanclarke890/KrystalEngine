@@ -58,16 +58,23 @@ namespace krys::web::html::tests
     CHECK(SizesLength(u8"(bogus) 10px, 30px") == 30);
   }
 
-  TEST_CASE("SizesCalcParser: calc() in sizes", "[HTML][Parser][SizesAttributeParser]")
+  TEST_CASE("SizesAttributeParser: math functions",
+            "[HTML][Parser][SizesAttributeParser][html:parse-a-sizes-attribute][html:valid-source-size-list]")
   {
     CHECK(SizesLength(u8"calc(50vw - 20px)") == 180);
     CHECK(SizesLength(u8"calc((10px + 20px) * 2)") == 60);
     CHECK(SizesLength(u8"calc(100px / 4 + 1px)") == 26);
     CHECK(SizesLength(u8"calc(10px - 20px)") == 0);
-    // Invalid: mixed lengths and numbers, division by a length or zero.
+    CHECK(SizesLength(u8"min(100vw, 150px)") == 150);
+    CHECK(SizesLength(u8"max(50vw, 150px)") == 200);
+    CHECK(SizesLength(u8"clamp(100px, 50vw, 150px)") == 150);
+    CHECK(SizesLength(u8"(min-width: 300px) min(5em, 100px), 250px") == 80);
+    // Invalid: mixed lengths and numbers, percentages and results that aren't lengths.
     CHECK(SizesLength(u8"calc(10px + 2), 30px") == 30);
-    CHECK(SizesLength(u8"calc(10px / 0), 30px") == 30);
+    CHECK(SizesLength(u8"calc(10px + 10%), 30px") == 30);
     CHECK(SizesLength(u8"calc(10px / 2px), 30px") == 30);
-    CHECK(SizesLength(u8"min(10px, 20px), 30px") == 30);
+    CHECK(SizesLength(u8"url(a), 30px") == 30);
+    // Dividing by zero gives infinity, which is clamped to the longest length.
+    CHECK(SizesLength(u8"calc(10px / 0), 30px") > 1'000'000);
   }
 }

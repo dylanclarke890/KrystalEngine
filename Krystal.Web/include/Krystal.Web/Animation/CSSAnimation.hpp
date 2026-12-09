@@ -30,7 +30,7 @@
 #include "Krystal.Web/Animation/StyleOriginatedAnimation.hpp"
 #include "Krystal.Web/Animation/Timing/OptionalEffectTiming.hpp"
 #include "Krystal.Web/Css/Animations/Computed/Animation.hpp"
-#include "Krystal.Web/Css/Scoping/ScopedName.hpp"
+#include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
 
 namespace krys::web
 {
@@ -65,12 +65,12 @@ namespace krys::web
     using Property = CSSAnimationProperty;
 
   private:
-    style::ScopedName _animationName;
+    css::computed::ScopedName _animationName;
     EnumSet<Property> _overriddenProperties;
     Maybe<css::computed::AnimationPlayState> _lastStyleOriginatedPlayState;
     css::computed::Animation _backingStyleAnimation;
 
-    CSSAnimation(const style::Styleable &styleable, style::ScopedName &&animationName,
+    CSSAnimation(const css::Styleable &styleable, css::computed::ScopedName &&animationName,
                  css::computed::Animation &&backingStyleAnimation) noexcept;
 
   public:
@@ -78,9 +78,9 @@ namespace krys::web
 
     /// @attention @p backingStyleAnimation must name keyframes (not `none`).
     KRYS_NODISCARD static Ref<CSSAnimation>
-      Create(const style::Styleable &owningElement, css::computed::Animation &&backingStyleAnimation,
+      Create(const css::Styleable &owningElement, css::computed::Animation &&backingStyleAnimation,
              const RenderStyle *oldStyle, const RenderStyle &newStyle,
-             const style::ResolutionContext &resolutionContext) noexcept;
+             const css::StyleResolutionContext &resolutionContext) noexcept;
 
     KRYS_NODISCARD bool IsCSSAnimation() const noexcept final
     {
@@ -93,7 +93,7 @@ namespace krys::web
       return _animationName.Name;
     }
 
-    KRYS_NODISCARD const style::ScopedName &ScopedAnimationName() const noexcept
+    KRYS_NODISCARD const css::computed::ScopedName &ScopedAnimationName() const noexcept
     {
       return _animationName;
     }
@@ -108,7 +108,7 @@ namespace krys::web
     void KeyframesRuleDidChange() noexcept;
 
     void UpdateKeyframesIfNeeded(const RenderStyle *oldStyle, const RenderStyle &newStyle,
-                                 const style::ResolutionContext &resolutionContext) noexcept;
+                                 const css::StyleResolutionContext &resolutionContext) noexcept;
 
     void SyncStyleOriginatedTimeline() noexcept;
 
@@ -147,7 +147,7 @@ namespace krys::web
 
     KRYS_NODISCARD Ref<StyleOriginatedAnimationEvent>
       CreateEvent(DOMStringAtom eventType, Maybe<Seconds> scheduledTime, double elapsedTime,
-                  const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept final;
+                  const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept final;
   };
 }
 

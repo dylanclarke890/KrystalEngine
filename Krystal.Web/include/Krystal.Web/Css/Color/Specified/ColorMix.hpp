@@ -29,8 +29,8 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
 
 namespace krys::web::css
 {
@@ -43,7 +43,7 @@ namespace krys::web::css::specified
   {
     struct Component
     {
-      using PercentageType = css::specified::Percentage<Range {0, 100}>;
+      using PercentageType = css::specified::Percentage<NumericRange {0, 100}>;
 
       css::specified::Color Color;
       Maybe<PercentageType> Percentage;
@@ -68,16 +68,16 @@ namespace krys::web::css::specified
   KRYS_NODISCARD bool ContainsColorSchemeDependentColor(const ColorMix &unresolved) noexcept;
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct Serialiser<specified::ColorMix>
+  struct Serialise<specified::ColorMix>
   {
     void operator()(StringBuilder &builder, const specified::ColorMix &value) noexcept;
   };
 
   template <>
-  struct ComputedStyleDependenciesCollector<specified::ColorMix>
+  struct CollectDependencies<specified::ColorMix>
   {
     void operator()(ComputedStyleDependencies &dependencies, const specified::ColorMix &value) noexcept;
   };

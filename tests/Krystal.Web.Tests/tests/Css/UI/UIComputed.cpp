@@ -1,15 +1,12 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
-#include "Krystal.Web/Css/UI/Computed/AccentColor.hpp"
+#include "Krystal.Web/Css/Color/Computed/ColorOrAuto.hpp"
 #include "Krystal.Web/Css/UI/Computed/Cursor.hpp"
 #include "Krystal.Web/Css/UI/Computed/Resize.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueIdMappings.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCursorImage.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
-#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using css::PropertyId;
 
@@ -46,11 +43,13 @@ namespace krys::web::style::tests
     CHECK(Serialised(css::computed::Resize::Horizontal) == "horizontal");
   }
 
-  TEST_CASE_METHOD(BuilderFixture, "Style accent-color", "[Style][Values][UI]")
+  TEST_CASE_METHOD(BuilderFixture, "Style accent-color and caret-color", "[Style][Values][UI]")
   {
-    CHECK(Convert<css::computed::AccentColor, PropertyId::AccentColor>(u8"auto").IsAuto());
-    CHECK(Serialised(Convert<css::computed::AccentColor, PropertyId::AccentColor>(u8"red"))
+    CHECK(Convert<css::computed::ColorOrAuto, PropertyId::AccentColor>(u8"auto").IsAuto());
+    CHECK(Serialised(Convert<css::computed::ColorOrAuto, PropertyId::AccentColor>(u8"red"))
           == "rgb(255, 0, 0)");
-    CHECK(css::computed::AccentColor {css::keywords::Auto {}}.ColorOrCurrentColor().IsCurrentColor());
+    CHECK(Convert<css::computed::ColorOrAuto, PropertyId::CaretColor>(u8"auto").IsAuto());
+    CHECK(Convert<css::computed::ColorOrAuto, PropertyId::CaretColor>(u8"currentcolor").IsColor());
+    CHECK(css::computed::ColorOrAuto {css::keywords::Auto {}}.ColorOrCurrentColor().IsCurrentColor());
   }
 }

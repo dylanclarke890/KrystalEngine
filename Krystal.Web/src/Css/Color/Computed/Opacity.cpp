@@ -24,22 +24,20 @@
  */
 
 #include "Krystal.Web/Css/Color/Computed/Opacity.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Color/Specified/OpacityValue.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
-  css::computed::Opacity SpecifiedConversion<css::computed::Opacity>::operator()(
-    BuilderState &state, const css::specified::OpacityValue &value) noexcept
+  computed::Opacity ToComputed<computed::Opacity>::operator()(const specified::OpacityValue &value,
+                                                              const css::StyleBuilderState &state) noexcept
   {
     auto opacity = krys::SwitchOn(
-      value, [&](const css::specified::Number<> &number) { return ConvertToStyle(number, state).Value; },
-      [&](const css::specified::Percentage<> &percentage)
-      { return ConvertToStyle(percentage, state).Value / 100.0; });
-    return css::ClampToRange<css::computed::Opacity::Number::Range,
-                             css::computed::Opacity::Number::ResolvedValueType>(opacity);
+      value, [&](const specified::Number<> &number) { return css::ToComputed(number, state).Value; },
+      [&](const specified::Percentage<> &percentage)
+      { return css::ToComputed(percentage, state).Value / 100.0; });
+    return ClampToRange<computed::Opacity::Number::Range, computed::Opacity::Number::ResolvedValueType>(
+      opacity);
   }
 }

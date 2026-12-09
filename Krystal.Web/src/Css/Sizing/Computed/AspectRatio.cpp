@@ -25,50 +25,44 @@
 #include "Krystal.Web/Css/Sizing/Computed/AspectRatio.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Sizing/Specified/AspectRatio.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  css::computed::AspectRatio SpecifiedConversion<css::computed::AspectRatio>::operator()(
-    BuilderState &state, const css::specified::AspectRatio &aspectRatio) noexcept
+  computed::AspectRatio
+    ToComputed<computed::AspectRatio>::operator()(const specified::AspectRatio &aspectRatio,
+                                                  const css::StyleBuilderState &state) noexcept
   {
     if (!aspectRatio.Ratio)
     {
-      return css::keywords::Auto {};
+      return keywords::Auto {};
     }
-    auto ratio = ConvertToStyle(*aspectRatio.Ratio, state);
+    auto ratio = css::ToComputed<computed::Ratio>(*aspectRatio.Ratio, state);
     if (aspectRatio.Auto)
     {
-      return {css::keywords::Auto {}, ratio};
+      return {keywords::Auto {}, ratio};
     }
     return ratio;
   }
 
-  // MARK: - Blending
-
-  bool Blending<css::computed::AspectRatio>::CanBlend(const css::computed::AspectRatio &a,
-                                                      const css::computed::AspectRatio &b) noexcept
+  bool Blend<computed::AspectRatio>::CanBlend(const computed::AspectRatio &a,
+                                              const computed::AspectRatio &b) noexcept
   {
     return (a.IsRatio() && b.IsRatio()) || (a.IsAutoAndRatio() && b.IsAutoAndRatio());
   }
 
-  css::computed::AspectRatio Blending<css::computed::AspectRatio>::Blend(
-    const css::computed::AspectRatio &a, const css::computed::AspectRatio &b, const RenderStyle &aStyle,
-    const RenderStyle &bStyle, const BlendingContext &context) noexcept
+  computed::AspectRatio Blend<computed::AspectRatio>::operator()(const computed::AspectRatio &a,
+                                                                 const computed::AspectRatio &b,
+                                                                 const css::lerp::Context &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
     krys_debug_assert(a._type == b._type);
-    auto blendedRatio =
-      web::Blend(std::log(aStyle.LogicalAspectRatio()), std::log(bStyle.LogicalAspectRatio()), context);
-    return css::computed::AspectRatio {
-      a._type, css::computed::Ratio {.Numerator = {std::exp(blendedRatio)}, .Denominator = {1}}};
+    auto blendedRatio = web::Blend(std::log(context.FromStyle.LogicalAspectRatio()),
+                                   std::log(context.ToStyle.LogicalAspectRatio()), context);
+    return computed::AspectRatio {
+      a._type, computed::Ratio {.Numerator = {std::exp(blendedRatio)}, .Denominator = {1}}};
   }
 }

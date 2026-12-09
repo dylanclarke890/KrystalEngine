@@ -25,7 +25,10 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 
 namespace krys::web::css::specified
@@ -131,13 +134,9 @@ namespace krys::web::css::computed
         krys_unreachable();
       };
 
-      return visitor(css::SpaceSeparatedTuple {
-        figureValue(_platform.Figure),
-        spacingValue(_platform.Spacing),
-        fractionValue(_platform.Fraction),
-        ordinalValue(_platform.Ordinal),
-        slashedZeroValue(_platform.SlashedZero),
-      });
+      return visitor(css::CreateSpaceSeparated(
+        figureValue(_platform.Figure), spacingValue(_platform.Spacing), fractionValue(_platform.Fraction),
+        ordinalValue(_platform.Ordinal), slashedZeroValue(_platform.SlashedZero)));
     }
 
     KRYS_NODISCARD constexpr bool operator==(const FontVariantNumeric &) const noexcept = default;
@@ -147,15 +146,12 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::FontVariantNumeric>
+  struct ToComputed<computed::FontVariantNumeric>
   {
-    KRYS_NODISCARD css::computed::FontVariantNumeric
-      operator()(BuilderState &, const css::specified::FontVariantNumeric &) noexcept;
+    KRYS_NODISCARD computed::FontVariantNumeric operator()(const specified::FontVariantNumeric &) noexcept;
   };
 }
 

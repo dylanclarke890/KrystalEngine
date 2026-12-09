@@ -25,7 +25,10 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 
 namespace krys::web::css::specified
@@ -101,7 +104,7 @@ namespace krys::web::css::computed
         krys_unreachable();
       };
 
-      return visitor(css::SpaceSeparatedTuple {
+      return visitor(css::CreateSpaceSeparated(
         tupleValue.template operator()<css::keywords::CommonLigatures, css::keywords::NoCommonLigatures>(
           _platform.Common),
         tupleValue.template operator()<css::keywords::DiscretionaryLigatures,
@@ -109,8 +112,7 @@ namespace krys::web::css::computed
         tupleValue.template operator()<css::keywords::HistoricalLigatures,
                                        css::keywords::NoHistoricalLigatures>(_platform.Historical),
         tupleValue.template operator()<css::keywords::Contextual, css::keywords::NoContextual>(
-          _platform.Contextual),
-      });
+          _platform.Contextual)));
     }
 
     KRYS_NODISCARD constexpr bool operator==(const FontVariantLigatures &) const noexcept = default;
@@ -120,15 +122,13 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::FontVariantLigatures>
+  struct ToComputed<computed::FontVariantLigatures>
   {
-    KRYS_NODISCARD css::computed::FontVariantLigatures
-      operator()(BuilderState &, const css::specified::FontVariantLigatures &) noexcept;
+    KRYS_NODISCARD computed::FontVariantLigatures
+      operator()(const specified::FontVariantLigatures &) noexcept;
   };
 }
 

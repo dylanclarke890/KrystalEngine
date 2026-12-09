@@ -27,7 +27,7 @@
 #include "Krystal.Colour/ColourBlending.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Css/Backgrounds/FillLayers.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -167,7 +167,7 @@ namespace krys::web
     using TLayer = typename TLayers::value_type;
     bool shouldDrawBackgroundInSeparateBuffer = false;
 
-    style::ComputeClipMax(fillLayers);
+    css::ComputeClipMax(fillLayers);
 
     for (const auto &layer : fillLayers.UsedValues())
     {
@@ -228,8 +228,8 @@ namespace krys::web
         }
 
         const auto &zoomFactor = style.UsedZoomForLength();
-        SizeF shadowOffset(shadow.Location.x().ResolveZoom(zoomFactor),
-                           shadow.Location.y().ResolveZoom(zoomFactor));
+        SizeF shadowOffset(shadow.Location->x().ResolveZoom(zoomFactor),
+                           shadow.Location->y().ResolveZoom(zoomFactor));
         const float blur = shadow.Blur.ResolveZoom(zoomFactor);
         context.SetDropShadow(
           {.Offset = shadowOffset,
@@ -819,7 +819,7 @@ namespace krys::web
     LayoutSize spaceSize;
     LayoutSize phase;
     auto computedXPosition =
-      style::Evaluate<LayoutUnit>(fillLayer.GetPositionX(), availableWidth, style::ZoomNeeded {});
+      css::Evaluate<LayoutUnit>(fillLayer.GetPositionX(), availableWidth, css::ZoomNeeded {});
     if (backgroundRepeatX == FillRepeat::Round && positioningAreaSize.Width() > 0 && tileSize.Width() > 0)
     {
       int32 numTiles = std::max(1, RoundToInt(positioningAreaSize.Width() / tileSize.Width()));
@@ -836,7 +836,7 @@ namespace krys::web
     }
 
     auto computedYPosition =
-      style::Evaluate<LayoutUnit>(fillLayer.GetPositionY(), availableHeight, style::ZoomNeeded {});
+      css::Evaluate<LayoutUnit>(fillLayer.GetPositionY(), availableHeight, css::ZoomNeeded {});
     if (backgroundRepeatY == FillRepeat::Round && positioningAreaSize.Height() > 0 && tileSize.Height() > 0)
     {
       int32 numTiles = std::max(1, RoundToInt(positioningAreaSize.Height() / tileSize.Height()));
@@ -998,29 +998,29 @@ namespace krys::web
       {
         auto tileSize = positioningAreaSize;
 
-        const auto &layerWidth = size.Width();
-        const auto &layerHeight = size.Height();
+        const auto &layerWidth = size->Width();
+        const auto &layerHeight = size->Height();
 
         if (auto fixed = layerWidth.TryFixed())
         {
-          tileSize.SetWidth(style::Evaluate<LayoutUnit>(*fixed, style::ZoomNeeded {}));
+          tileSize.SetWidth(css::Evaluate<LayoutUnit>(*fixed, css::ZoomNeeded {}));
         }
         else if (layerWidth.IsPercentOrCalculated())
         {
           auto resolvedWidth =
-            style::Evaluate<LayoutUnit>(layerWidth, positioningAreaSize.Width(), style::ZoomNeeded {});
+            css::Evaluate<LayoutUnit>(layerWidth, positioningAreaSize.Width(), css::ZoomNeeded {});
           // Non-zero resolved value should always produce some content.
           tileSize.SetWidth(!resolvedWidth ? resolvedWidth : std::max(devicePixelSize, resolvedWidth));
         }
 
         if (auto fixed = layerHeight.TryFixed())
         {
-          tileSize.SetHeight(style::Evaluate<LayoutUnit>(*fixed, style::ZoomNeeded {}));
+          tileSize.SetHeight(css::Evaluate<LayoutUnit>(*fixed, css::ZoomNeeded {}));
         }
         else if (layerHeight.IsPercentOrCalculated())
         {
           auto resolvedHeight =
-            style::Evaluate<LayoutUnit>(layerHeight, positioningAreaSize.Height(), style::ZoomNeeded {});
+            css::Evaluate<LayoutUnit>(layerHeight, positioningAreaSize.Height(), css::ZoomNeeded {});
           // Non-zero resolved value should always produce some content.
           tileSize.SetHeight(!resolvedHeight ? resolvedHeight : std::max(devicePixelSize, resolvedHeight));
         }
@@ -1054,7 +1054,7 @@ namespace krys::web
   }
 
   void BackgroundPainter::PaintBoxShadow(const LayoutRect &paintRect, const RenderStyle &style,
-                                         style::ShadowStyle shadowStyle,
+                                         css::computed::ShadowStyle shadowStyle,
                                          RectEdges<bool> closedEdges) const noexcept
   {
     // FIXME: Deal with border-image. Would be great to use border-image as a mask.
@@ -1078,9 +1078,9 @@ namespace krys::web
         continue;
       }
 
-      LayoutSize shadowOffset(LayoutUnit(shadow.Location.x().ResolveZoom(zoomFactor)),
-                              LayoutUnit(shadow.Location.y().ResolveZoom(zoomFactor)));
-      LayoutUnit shadowPaintingExtent = style::PaintingExtent(shadow, zoomFactor);
+      LayoutSize shadowOffset(LayoutUnit(shadow.Location->x().ResolveZoom(zoomFactor)),
+                              LayoutUnit(shadow.Location->y().ResolveZoom(zoomFactor)));
+      LayoutUnit shadowPaintingExtent = css::computed::PaintingExtent(shadow, zoomFactor);
       LayoutUnit shadowSpread = LayoutUnit(shadow.Spread.ResolveZoom(zoomFactor));
       auto shadowRadius = shadow.Blur.ResolveZoom(zoomFactor);
 

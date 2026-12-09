@@ -24,13 +24,16 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionTryFallback.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::computed
 {
   // <position-try-fallback-list> = <position-try-fallback>#
-  using PositionTryFallbackList = css::CommaSeparatedFixedList<PositionTryFallback>;
+  using PositionTryFallbackList = css::CommaSeparated<FixedList<PositionTryFallback>>;
 
   // <'position-try-fallbacks'> = none | <position-try-callback-list>
   // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-try-fallbacks

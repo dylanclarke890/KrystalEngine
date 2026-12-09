@@ -26,12 +26,13 @@
 #include "Krystal.Web/Css/TextDecoration/Computed/TextDecorationLine.hpp"
 
 #include "Krystal.Core/Assert.hpp"
+#include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/TextDecoration/Specified/TextDecorationLine.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueIdMappings.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
 {
@@ -44,16 +45,15 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-  css::computed::TextDecorationLine SpecifiedConversion<css::computed::TextDecorationLine>::operator()(
-    BuilderState &, const css::specified::TextDecorationLine &value) noexcept
+  computed::TextDecorationLine
+    ToComputed<computed::TextDecorationLine>::operator()(const specified::TextDecorationLine &value) noexcept
   {
-    using Flag = css::computed::TextDecorationLine::Flag;
+    using Flag = computed::TextDecorationLine::Flag;
     return krys::SwitchOn(
       value.Value,
-      [](const css::specified::TextDecorationLineKeywords &combination) -> css::computed::TextDecorationLine
+      [](const specified::TextDecorationLineKeywords &combination) -> computed::TextDecorationLine
       {
         EnumSet<Flag> flags;
         if (combination.Underline)
@@ -74,17 +74,16 @@ namespace krys::web::style
         }
         return flags;
       },
-      [](auto keyword) -> css::computed::TextDecorationLine { return keyword; });
+      [](auto keyword) -> computed::TextDecorationLine { return keyword; });
   }
 
-  void Serialiser<EnumSet<css::computed::TextDecorationLine::Flag>>::operator()(
-    StringBuilder &builder, const RenderStyle &,
-    const EnumSet<css::computed::TextDecorationLine::Flag> &value) noexcept
+  void Serialise<EnumSet<computed::TextDecorationLine::Flag>>::operator()(
+    StringBuilder &builder, const EnumSet<computed::TextDecorationLine::Flag> &value) noexcept
   {
     krys_debug_assert(!value.empty());
 
     bool needsSpace = false;
-    auto appendOption = [&](css::computed::TextDecorationLine::Flag option, css::ValueId valueID)
+    auto appendOption = [&](computed::TextDecorationLine::Flag option, ValueId valueID)
     {
       if (value.contains(option))
       {
@@ -92,14 +91,14 @@ namespace krys::web::style
         {
           builder.Append(u8' ');
         }
-        builder.Append(css::ToLower(valueID));
+        builder.Append(ToLower(valueID));
         needsSpace = true;
       }
     };
-    appendOption(css::computed::TextDecorationLine::Flag::Underline, css::ValueId::Underline);
-    appendOption(css::computed::TextDecorationLine::Flag::Overline, css::ValueId::Overline);
-    appendOption(css::computed::TextDecorationLine::Flag::LineThrough, css::ValueId::LineThrough);
+    appendOption(computed::TextDecorationLine::Flag::Underline, ValueId::Underline);
+    appendOption(computed::TextDecorationLine::Flag::Overline, ValueId::Overline);
+    appendOption(computed::TextDecorationLine::Flag::LineThrough, ValueId::LineThrough);
     // Blink value is ignored for rendering but not for the computed value.
-    appendOption(css::computed::TextDecorationLine::Flag::Blink, css::ValueId::Blink);
+    appendOption(computed::TextDecorationLine::Flag::Blink, ValueId::Blink);
   }
 }

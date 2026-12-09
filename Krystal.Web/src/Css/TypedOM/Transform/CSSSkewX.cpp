@@ -29,9 +29,9 @@
 
 #include "Krystal.Web/Css/TypedOM/Transform/CSSSkewX.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSUnitValue.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 #include "Krystal.Web/Geometry/DOMMatrix.hpp"
 
 namespace krys::web

@@ -36,7 +36,7 @@ namespace krys::web
   class RenderStyle;
 }
 
-namespace krys::web::style::interpolation
+namespace krys::web::css::lerp
 {
   /// @brief What interpolation needs from the animation it's for: the document, the renderer and the style
   /// being animated.

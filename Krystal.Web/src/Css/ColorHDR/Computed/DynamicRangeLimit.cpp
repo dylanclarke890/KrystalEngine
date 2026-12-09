@@ -25,11 +25,11 @@
 
 #include "Krystal.Web/Css/ColorHDR/Computed/DynamicRangeLimit.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/ColorHDR/Computed/DynamicRangeLimitMix.hpp"
 #include "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimit.hpp"
 #include "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimitMix.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/PlatformDynamicRangeLimit.hpp"
 
@@ -42,7 +42,7 @@ namespace krys::web::css::computed
     {
       // https://drafts.csswg.org/css-color-hdr/#computing-dynamic-range-limit
       // This function implements steps 5 and 6 of the algorithm for computing the dynamic
-      // range limit value. The first 4 steps are in `ToStyle<css::specified::DynamicRangeLimitMixFunction>`.
+      // range limit value. The first 4 steps are in `traits::ToComputed<DynamicRangeLimitMixFunction>`.
 
       if (mix->Standard == 100_css_percentage)
       {
@@ -91,74 +91,50 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
-  css::specified::DynamicRangeLimit
-    ToCSS<css::computed::DynamicRangeLimit>::operator()(const css::computed::DynamicRangeLimit &limit,
-                                                        const RenderStyle &style) noexcept
-  {
-    return krys::SwitchOn(limit, [&](const auto &value) -> css::specified::DynamicRangeLimit
-                          { return css::specified::DynamicRangeLimit(ConvertToCSS(value, style)); });
-  }
-
-  css::computed::DynamicRangeLimit
-    ToStyle<css::specified::DynamicRangeLimit>::operator()(const css::specified::DynamicRangeLimit &limit,
-                                                           const BuilderState &state) noexcept
+  computed::DynamicRangeLimit
+    ToComputed<computed::DynamicRangeLimit>::operator()(const specified::DynamicRangeLimit &limit,
+                                                        const css::StyleBuilderState &state) noexcept
   {
     return this->operator()(limit, state.CssToLengthConversionData());
   }
 
-  css::computed::DynamicRangeLimit ToStyle<css::specified::DynamicRangeLimit>::operator()(
-    const css::specified::DynamicRangeLimit &limit,
-    const css::ToLengthConversionData &conversionData) noexcept
+  computed::DynamicRangeLimit
+    ToComputed<computed::DynamicRangeLimit>::operator()(const specified::DynamicRangeLimit &limit,
+                                                        const ToLengthConversionData &conversionData) noexcept
   {
     return krys::SwitchOn(
-      limit,
-      [&]<css::ValueId Id>(const css::KeywordValueConstant<Id> &keyword) -> css::computed::DynamicRangeLimit
-      { return css::computed::DynamicRangeLimit(keyword); },
-      [&](const css::specified::DynamicRangeLimitMixFunction &mix) -> css::computed::DynamicRangeLimit
-      { return css::computed::Resolve(ConvertToStyle(mix, conversionData)); });
+      limit, [&]<ValueId Id>(const KeywordValueConstant<Id> &keyword) -> computed::DynamicRangeLimit
+      { return computed::DynamicRangeLimit(keyword); },
+      [&](const specified::DynamicRangeLimitMixFunction &mix) -> computed::DynamicRangeLimit
+      {
+        return computed::Resolve(
+          css::ToComputed<computed::DynamicRangeLimitMixFunction>(mix, conversionData));
+      });
   }
 
-  css::computed::DynamicRangeLimit SpecifiedConversion<css::computed::DynamicRangeLimit>::operator()(
-    BuilderState &state, const css::specified::DynamicRangeLimit &value) noexcept
-  {
-    return ConvertToStyle(value, state);
-  }
-
-  // MARK: - Serialisation
-
-  void Serialiser<css::computed::DynamicRangeLimit>::operator()(
-    StringBuilder &builder, const RenderStyle &style, const css::computed::DynamicRangeLimit &value) noexcept
-  {
-    css::Serialise(builder, ConvertToCSS(value, style));
-  }
-
-  // MARK: - Blending
-
-  css::computed::DynamicRangeLimit
-    Blending<css::computed::DynamicRangeLimit>::Blend(const css::computed::DynamicRangeLimit &from,
-                                                      const css::computed::DynamicRangeLimit &to,
-                                                      const BlendingContext &context) noexcept
+  computed::DynamicRangeLimit
+    Blend<computed::DynamicRangeLimit>::operator()(const computed::DynamicRangeLimit &from,
+                                                   const computed::DynamicRangeLimit &to,
+                                                   const BlendingContext &context) noexcept
   {
     // Blending is defined as "by dynamic-range-limit-mix()". This requires computing the equivalent of:
     //
     //   dynamic-range-limit-mix(`from` (1 - context.Progress) * 100%, `to` context.Progress * 100%)
     //
-    // and then resolving that as we would when converting from css::specified::DynamicRangeLimit. Rather than
-    // construct a full fledged css::specified::DynamicRangeLimitMixFunction, we can utilize the weighted sum
+    // and then resolving that as we would when converting from specified::DynamicRangeLimit. Rather than
+    // construct a full fledged specified::DynamicRangeLimitMixFunction, we can utilize the weighted sum
     // addition functionality to construct just what we need and then resolve that directly.
 
-    css::computed::DynamicRangeLimitMixPercentage fromMixPercentage = (1.0 - context.Progress) * 100.0;
-    css::computed::DynamicRangeLimitMixPercentage toMixPercentage = (context.Progress) * 100.0;
+    computed::DynamicRangeLimitMixPercentage fromMixPercentage = (1.0 - context.Progress) * 100.0;
+    computed::DynamicRangeLimitMixPercentage toMixPercentage = (context.Progress) * 100.0;
 
-    css::computed::DynamicRangeLimitMixFunction function {
+    computed::DynamicRangeLimitMixFunction function {
       .Parameters = {0_css_percentage, 0_css_percentage, 0_css_percentage}};
     AddWeightedLimitTo(function, from, fromMixPercentage);
     AddWeightedLimitTo(function, to, toMixPercentage);
 
-    return css::computed::Resolve(krys::move(function));
+    return computed::Resolve(krys::move(function));
   }
 }

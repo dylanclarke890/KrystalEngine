@@ -36,15 +36,15 @@ namespace krys::web
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class BuilderState;
   struct DropShadowFilter;
   struct FilterValue;
+  class StyleBuilderState;
 
-  KRYS_NODISCARD css::specified::DropShadow ToCSSDropShadow(const css::computed::DropShadowFilter &,
-                                                            const RenderStyle &) noexcept;
+  KRYS_NODISCARD css::specified::DropShadow ToSpecifiedDropShadow(const css::computed::DropShadowFilter &,
+                                                                  const RenderStyle &) noexcept;
 
   KRYS_NODISCARD css::computed::FilterValue CreateFilterValue(const css::specified::DropShadow &,
-                                                              const BuilderState &) noexcept;
+                                                              const StyleBuilderState &) noexcept;
 }

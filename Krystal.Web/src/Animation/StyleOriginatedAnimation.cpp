@@ -29,14 +29,14 @@
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/Timelines/DocumentTimeline.hpp"
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
-#include "Krystal.Web/Css/Internals/Styleable.hpp"
+#include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 
 namespace krys::web
 {
-  StyleOriginatedAnimation::StyleOriginatedAnimation(const style::Styleable &styleable) noexcept
+  StyleOriginatedAnimation::StyleOriginatedAnimation(const css::Styleable &styleable) noexcept
       : WebAnimation(styleable.Element.NodeDocument()), _owningElement(CreateWeakPtr(&styleable.Element)),
         _owningPseudoElementIdentifier(styleable.PseudoElementIdentifier)
   {
@@ -44,11 +44,11 @@ namespace krys::web
 
   StyleOriginatedAnimation::~StyleOriginatedAnimation() noexcept = default;
 
-  Maybe<style::Styleable> StyleOriginatedAnimation::OwningElement() const noexcept
+  Maybe<css::Styleable> StyleOriginatedAnimation::OwningElement() const noexcept
   {
     if (_owningElement)
     {
-      return style::Styleable(*_owningElement, _owningPseudoElementIdentifier);
+      return css::Styleable(*_owningElement, _owningPseudoElementIdentifier);
     }
     return null;
   }
@@ -93,7 +93,7 @@ namespace krys::web
   }
 
   void StyleOriginatedAnimation::Initialize(const RenderStyle *oldStyle, const RenderStyle &newStyle,
-                                            const style::ResolutionContext &resolutionContext) noexcept
+                                            const css::StyleResolutionContext &resolutionContext) noexcept
   {
     WebAnimation::Initialize();
 

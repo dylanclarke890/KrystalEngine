@@ -25,24 +25,23 @@
 #include "Krystal.Web/Css/MathML/Computed/MathDepth.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/MathML/Specified/MathDepth.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-  css::computed::MathDepth
-    SpecifiedConversion<css::computed::MathDepth>::operator()(BuilderState &state,
-                                                              const css::specified::MathDepth &value) noexcept
+  computed::MathDepth
+    ToComputed<computed::MathDepth>::operator()(const specified::MathDepth &value,
+                                                const css::StyleBuilderState &state) noexcept
   {
     auto parentDepth = state.ParentStyle().MathDepth().Value;
     return krys::SwitchOn(
-      value, [&](css::keywords::AutoAdd) -> css::computed::MathDepth
-      { return {parentDepth + (state.ParentStyle().MathStyle() == css::computed::MathStyle::Compact)}; },
-      [&](const css::specified::Integer<> &depth) -> css::computed::MathDepth
-      { return {ConvertToStyle(depth, state).Value}; },
-      [&](const css::FunctionNotation<css::ValueId::Add, css::specified::Integer<>> &add)
-        -> css::computed::MathDepth { return {parentDepth + ConvertToStyle(*add, state).Value}; });
+      value, [&](keywords::AutoAdd) -> computed::MathDepth
+      { return {parentDepth + (state.ParentStyle().MathStyle() == computed::MathStyle::Compact)}; },
+      [&](const specified::Integer<> &depth) -> computed::MathDepth
+      { return {css::ToComputed(depth, state).Value}; },
+      [&](const FunctionNotation<ValueId::Add, specified::Integer<>> &add) -> computed::MathDepth
+      { return {parentDepth + css::ToComputed(*add, state).Value}; });
   }
 }

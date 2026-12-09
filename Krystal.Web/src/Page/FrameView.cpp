@@ -8,8 +8,8 @@
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
 #include "Krystal.Web/Css/HighlightApi/HighlightRegistry.hpp"
-#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/MediaQueries/MediaQuery.hpp"
+#include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarWidth.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
@@ -1271,7 +1271,7 @@ namespace krys::web
     auto *scrollingObject = documentElement ? documentElement->Renderer() : nullptr;
     if (scrollingObject && GetRenderView())
     {
-      return style::ToPlatform<css::computed::ScrollbarWidth> {}(scrollingObject->Style().ScrollbarWidth());
+      return css::ToPlatform<css::computed::ScrollbarWidth> {}(scrollingObject->Style().ScrollbarWidth());
     }
     return ScrollbarWidth::Auto;
   }
@@ -1983,7 +1983,7 @@ namespace krys::web
     // A vertical scrollbar takes width, a horizontal one height. The body's overflow, which can give the
     // viewport its scrollbars, doesn't count.
     auto thickness = static_cast<float>(theme.ScrollbarThickness(
-      style::ToPlatform<css::computed::ScrollbarWidth> {}(rootStyle->ScrollbarWidth())));
+      css::ToPlatform<css::computed::ScrollbarWidth> {}(rootStyle->ScrollbarWidth())));
     bool vertical =
       rootStyle->OverflowY() == css::computed::Overflow::Scroll || !rootStyle->ScrollbarGutter().IsAuto();
     bool horizontal = rootStyle->OverflowX() == css::computed::Overflow::Scroll;
@@ -2064,7 +2064,7 @@ namespace krys::web
       const auto *renderBox = DynamicDowncast<RenderBox>(&renderer);
       krys_debug_assert(renderBox);
 
-      if (!renderBox || !style::AnchorPositionEvaluator::IsAnchorPositioned(renderBox->Style()))
+      if (!renderBox || !css::AnchorPositionEvaluator::IsAnchorPositioned(renderBox->Style()))
       {
         return;
       }
@@ -2871,7 +2871,7 @@ namespace krys::web
   {
     if (auto *view = GetRenderViewForUpdate())
     {
-      style::AnchorPositionEvaluator::UpdateScrollAdjustments(*view);
+      css::AnchorPositionEvaluator::UpdateScrollAdjustments(*view);
     }
   }
 

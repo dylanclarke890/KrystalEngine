@@ -27,7 +27,7 @@
 #include "Krystal.Web/Rendering/SVG/RenderSVGText.hpp"
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
-#include "Krystal.Web/Css/Borders/Shadow.hpp"
+#include "Krystal.Web/Css/Borders/Computed/Shadow.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
@@ -932,7 +932,7 @@ namespace krys::web
 
     Ref textElement = ShareRef(TextElement());
     SVGLengthContext lengthContext(textElement.get());
-    strokeBoundaries.Inflate(lengthContext.ValueForLength(Style().StrokeWidth(), style::ZoomNeeded {}));
+    strokeBoundaries.Inflate(lengthContext.ValueForLength(Style().StrokeWidth(), css::ZoomNeeded {}));
     return strokeBoundaries;
   }
 
@@ -951,7 +951,7 @@ namespace krys::web
 
     if (auto &textShadow = Style().TextShadow(); !textShadow.IsNone())
     {
-      style::AdjustRectForShadow(repaintRect, textShadow, Style().UsedZoomForLength());
+      css::computed::AdjustRectForShadow(repaintRect, textShadow, Style().UsedZoomForLength());
     }
 
     return repaintRect;
@@ -966,11 +966,11 @@ namespace krys::web
     krys_debug_assert(_objectBoundingBox == FrameRect());
   }
 
-  void RenderSVGText::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
+  void RenderSVGText::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
   {
     auto needsTransformUpdate = [&]()
     {
-      if (diff != style::DifferenceResult::Layout)
+      if (diff != css::StyleDifferenceResult::Layout)
       {
         return false;
       }

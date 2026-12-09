@@ -25,7 +25,6 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 
@@ -36,26 +35,15 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
-  class TokenRange;
-
   struct ParserContext;
-  struct PropertyParserState;
 
   namespace parse_property
   {
     // <'color-scheme'> = normal | [ light | dark | <custom-ident> ]+ && only?
     // https://drafts.csswg.org/css-color-adjust/#propdef-color-scheme
 
-    // MARK: <'color-scheme'> consuming (unresolved)
-    KRYS_NODISCARD Maybe<specified::ColorScheme>
-      ConsumeUnresolvedColorScheme(TokenRange &tokens, PropertyParserState &state) noexcept;
-
-    // MARK: <'color-scheme'> parsing (unresolved)
-    KRYS_NODISCARD Maybe<specified::ColorScheme>
-      ParseUnresolvedColorScheme(CSSOMStringView string, const ParserContext &context) noexcept;
-
-    // MARK: <'color-scheme'> consuming (Value)
-    KRYS_NODISCARD Maybe<css::specified::ColorScheme> ConsumeColorScheme(TokenRange &tokens,
-                                                                         PropertyParserState &state) noexcept;
+    // MARK: <'color-scheme'> parsing
+    KRYS_NODISCARD Maybe<specified::ColorScheme> ParseColorScheme(CSSOMStringView string,
+                                                                  const ParserContext &context) noexcept;
   }
 }

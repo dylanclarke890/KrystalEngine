@@ -26,7 +26,7 @@
 #include "Krystal.Web/Rendering/Style/StyleCustomPropertyData.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   constexpr static auto MaximumAncestorCount = 4;
 
@@ -77,7 +77,7 @@ namespace krys::web::style
 #endif
   }
 
-  const CustomProperty *CustomPropertyData::Get(const CSSOMStringAtom &name) const noexcept
+  const css::computed::CustomProperty *CustomPropertyData::Get(const CSSOMStringAtom &name) const noexcept
   {
     for (const auto *propertyData = this; propertyData; propertyData = propertyData->_parentValues.get())
     {
@@ -89,7 +89,8 @@ namespace krys::web::style
     return nullptr;
   }
 
-  void CustomPropertyData::Set(const CSSOMStringAtom &name, Ref<const CustomProperty> &&value) noexcept
+  void CustomPropertyData::Set(const CSSOMStringAtom &name,
+                               Ref<const css::computed::CustomProperty> &&value) noexcept
   {
 #if KRYS_DEBUG
     krys_debug_assert(!_hasChildren);

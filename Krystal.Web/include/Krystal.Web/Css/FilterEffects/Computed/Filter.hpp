@@ -27,7 +27,7 @@
 
 #pragma once
 
-#include "Krystal.Core/Assert.hpp"
+#include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Strings/StringAtom.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
@@ -36,13 +36,30 @@
 #include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Paint/FilterFunction.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
+#include "Krystal.Web/Css/FilterEffects/Computed/FilterValue.hpp"
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
+#include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::css::specified
+namespace krys::web::css::lerp
 {
-  struct Filter;
+  struct Context;
+}
+
+namespace krys::web
+{
+  struct BlendingContext;
+  class RenderStyle;
+}
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
 }
 
 namespace krys::web
@@ -54,99 +71,22 @@ namespace krys::web
   }
 }
 
+namespace krys::web::css::specified
+{
+  struct Filter;
+}
+
 namespace krys::web::css::computed
 {
-  /// @brief A `drop-shadow()`, whose colour may be the current colour.
-  /// @see https://drafts.csswg.org/filter-effects-1/#funcdef-filter-drop-shadow
-  struct DropShadowFilter
-  {
-    PointI Location;
-    int32 StdDeviation {0};
-    css::computed::Color Colour;
-
-    /// @brief The shadow, its colour resolved against @p currentColour.
-    KRYS_NODISCARD krys::FilterFunction Resolved(const krys::Colour &currentColour) const noexcept;
-
-    KRYS_NODISCARD bool operator==(const DropShadowFilter &) const noexcept = default;
-  };
-
-  /// @brief A `url()` reference to an SVG `<filter>`, and the fragment that names it.
-  /// @note FIXME: Filters in other documents (the reference would load the document).
-  struct FilterReference
-  {
-    css::computed::Url Url;
-    StringAtom Fragment;
-
-    KRYS_NODISCARD bool operator==(const FilterReference &other) const noexcept
-    {
-      return Url == other.Url;
-    }
-  };
-
-  // Any <filter-function> or a reference to filter via <url>.
-  // https://drafts.csswg.org/filter-effects-1/#typedef-filter-function
-  // A drop shadow is a `DropShadowFilter`, since its colour may be the current colour; the other functions
-  // are Krystal.Paint's.
-  struct FilterValue
-  {
-    Variant<krys::FilterFunction, DropShadowFilter, FilterReference> Value;
-
-    FilterValue(krys::FilterFunction function) noexcept : Value {krys::move(function)}
-    {
-      krys_debug_assert(function.Type != krys::FilterFunction::Kind::DropShadow);
-    }
-
-    FilterValue(DropShadowFilter shadow) noexcept : Value {krys::move(shadow)}
-    {
-    }
-
-    FilterValue(FilterReference reference) noexcept : Value {krys::move(reference)}
-    {
-    }
-
-    KRYS_NODISCARD const krys::FilterFunction *Function() const noexcept
-    {
-      return std::get_if<krys::FilterFunction>(&Value);
-    }
-
-    KRYS_NODISCARD const DropShadowFilter *DropShadow() const noexcept
-    {
-      return std::get_if<DropShadowFilter>(&Value);
-    }
-
-    KRYS_NODISCARD const FilterReference *Reference() const noexcept
-    {
-      return std::get_if<FilterReference>(&Value);
-    }
-
-    /// @brief Whether the value and @p other are the same function (or both references), whatever their
-    /// values, so they interpolate.
-    KRYS_NODISCARD bool IsSameKind(const FilterValue &other) const noexcept;
-
-    /// @brief Whether the function leaves what's drawn as it is; false for a reference, whose filter must
-    /// be looked at.
-    KRYS_NODISCARD bool IsIdentity() const noexcept;
-
-    KRYS_NODISCARD bool AffectsOpacity() const noexcept;
-
-    KRYS_NODISCARD bool MovesPixels() const noexcept;
-
-    /// @brief How far past what's drawn the function draws; nothing for a reference, whose filter must be
-    /// looked at.
-    KRYS_NODISCARD IntOutsets Outsets() const noexcept;
-
-    KRYS_NODISCARD bool operator==(const FilterValue &) const noexcept = default;
-  };
-
   // <filter-value-list> = [ <filter-function> | <url> ]+
   // https://drafts.csswg.org/filter-effects-1/#typedef-filter-value-list
-  using FilterValueList = css::SpaceSeparatedFixedList<FilterValue>;
+  using FilterValueList = css::SpaceSeparated<FixedList<FilterValue>>;
 
   // <'filter'> = none | <filter-value-list>
   // https://drafts.csswg.org/filter-effects-1/#propdef-filter
   struct Filter : css::ListOrNone<FilterValueList>
   {
-    friend struct style::Blending<Filter>;
+    friend struct css::traits::Blend<Filter>;
 
     using css::ListOrNone<FilterValueList>::ListOrNone;
 
@@ -167,77 +107,51 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Platform
-
-  /// @brief The filter functions @p filter applies, its shadows' colours resolved in @p style; none when it
-  /// refers to an SVG filter, which only painting applies.
-  KRYS_NODISCARD Maybe<List<krys::FilterFunction>> ToFilterFunctions(const css::computed::Filter &filter,
-                                                                     const RenderStyle &style) noexcept;
-
-  // MARK: - Conversion
-
   template <>
-  struct ToCSS<css::computed::FilterValue>
+  struct ToSpecified<specified::Filter>
   {
-    KRYS_NODISCARD css::specified::FilterData operator()(const css::computed::FilterValue &,
-                                                         const RenderStyle &) noexcept;
+    KRYS_NODISCARD specified::Filter operator()(const computed::Filter &, const RenderStyle &) noexcept;
   };
 
   template <>
-  struct ToStyle<css::specified::FilterData>
+  struct ToComputed<computed::Filter>
   {
-    KRYS_NODISCARD css::computed::FilterValue operator()(const css::specified::FilterData &,
-                                                         const BuilderState &) noexcept;
+    KRYS_NODISCARD computed::Filter operator()(const specified::Filter &,
+                                               const css::StyleBuilderState &) noexcept;
   };
 
   template <>
-  struct ToCSS<css::computed::Filter>
+  struct Serialise<computed::Filter>
   {
-    KRYS_NODISCARD css::specified::Filter operator()(const css::computed::Filter &,
-                                                     const RenderStyle &) noexcept;
+    void operator()(StringBuilder &, const computed::Filter &, const RenderStyle &) noexcept;
   };
 
   template <>
-  struct ToStyle<css::specified::Filter>
+  struct Blend<computed::Filter>
   {
-    KRYS_NODISCARD css::computed::Filter operator()(const css::specified::Filter &,
-                                                    const BuilderState &) noexcept;
-  };
-
-  template <>
-  struct SpecifiedConversion<css::computed::Filter>
-  {
-    KRYS_NODISCARD css::computed::Filter operator()(BuilderState &, const css::specified::Filter &) noexcept;
-  };
-
-  // MARK: - Serialization
-
-  template <>
-  struct Serialiser<css::computed::Filter>
-  {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::Filter &) noexcept;
-  };
-
-  // MARK: - Blending
-
-  template <>
-  struct Blending<css::computed::Filter>
-  {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::Filter &, const css::computed::Filter &,
-                                        CompositeOperation) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::Filter &, const computed::Filter &,
+                                        const BlendingContext &) noexcept;
 
     KRYS_NODISCARD static constexpr bool
-      RequiresInterpolationForAccumulativeIteration(const css::computed::Filter &,
-                                                    const css::computed::Filter &) noexcept
+      RequiresInterpolationForAccumulativeIteration(const computed::Filter &,
+                                                    const computed::Filter &) noexcept
     {
       return true;
     }
 
-    KRYS_NODISCARD static css::computed::Filter
-      Blend(const css::computed::Filter &, const css::computed::Filter &, const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::Filter operator()(const computed::Filter &, const computed::Filter &,
+                                               const css::lerp::Context &) noexcept;
   };
+}
+
+namespace krys::web::css
+{
+  /// @brief The filter functions @p filter applies, its shadows' colours resolved in @p style; none when it
+  /// refers to an SVG filter, which only painting applies.
+  KRYS_NODISCARD Maybe<List<krys::FilterFunction>> ToFilterFunctions(const css::computed::Filter &filter,
+                                                                     const RenderStyle &style) noexcept;
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::Filter)

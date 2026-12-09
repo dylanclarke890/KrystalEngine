@@ -1,8 +1,8 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/PathFunction.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 
 namespace krys::web::css::tests
 {
@@ -43,8 +43,7 @@ namespace krys::web::css::tests
 
   TEST_CASE("PathFunction(Dependencies)", "[CSS][Shapes][PathFunction]")
   {
-    CHECK(
-      CollectComputedStyleDependencies(MakePath(u8"M 0 0", css::specified::FillRule {keywords::Evenodd {}}))
-        .Properties.empty());
+    CHECK(CollectDependencies(MakePath(u8"M 0 0", css::specified::FillRule {keywords::Evenodd {}}))
+            .Properties.empty());
   }
 }

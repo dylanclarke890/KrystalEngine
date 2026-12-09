@@ -31,7 +31,7 @@
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties+GettersInlines.hpp"
 #undef KRYS_COMPUTED_STYLE_PROPERTIES_GETTERS_INLINES_INCLUDE_TRAP
 
-namespace krys::web::style
+namespace krys::web::css
 {
   inline bool ComputedStyle::ColumnSpanEqual(const ComputedStyle &other) const noexcept
   {

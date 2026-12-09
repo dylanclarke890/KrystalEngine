@@ -27,8 +27,8 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
 #include "Krystal.Web/Css/Animations/Specified/SingleAnimationTimeline.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
 {
@@ -45,19 +45,17 @@ namespace krys::web::css::computed
   using ScrollFunction = css::FunctionNotation<css::ValueId::Scroll, ScrollFunctionParameters>;
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
+  template <>
+  struct Serialise<computed::ScrollFunctionParameters>
+  {
+    void operator()(StringBuilder &, const computed::ScrollFunctionParameters &) noexcept;
+  };
+}
 
+namespace krys::web::css
+{
   KRYS_NODISCARD css::computed::ScrollFunction
     ToComputedScrollFunction(const css::specified::ScrollFunction &value) noexcept;
-
-  // MARK: - Serialization
-
-  template <>
-  struct Serialiser<css::computed::ScrollFunctionParameters>
-  {
-    void operator()(StringBuilder &, const RenderStyle &,
-                    const css::computed::ScrollFunctionParameters &) noexcept;
-  };
 }

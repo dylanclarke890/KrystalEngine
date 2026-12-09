@@ -150,13 +150,13 @@ namespace krys::web::tests
     };
 
     /// @brief A document in a 200x100 view of a page whose host composites it.
-    struct CompositingFixture : style::tests::ResolverFixture
+    struct CompositingFixture : css::tests::ResolverFixture
     {
       CompositingWebClient *Client {nullptr};
 
       explicit CompositingFixture(utf8_stringview markup) noexcept
           : ResolverFixture(u8"<!DOCTYPE html><style>body{margin:0}</style>" + utf8_string(markup),
-                            style::tests::WithView::No)
+                            css::tests::WithView::No)
       {
         auto client = CreateUnique<CompositingWebClient>();
         Client = client.get();

@@ -32,7 +32,7 @@ namespace krys::web::css::specified
   struct LightDarkColor;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   struct ColorResolutionState;
 }
@@ -42,10 +42,9 @@ namespace krys::web::css::computed
   struct Color;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  // NOTE: There is no style::LightDarkColor type. Style conversion of css::specified::LightDarkColor yields a
-  // css::computed::ResolvedColor.
-  KRYS_NODISCARD css::computed::Color ToStyleColor(const css::specified::LightDarkColor &unresolved,
-                                                   ColorResolutionState &state) noexcept;
+  // NOTE: There is no computed::LightDarkColor. It computes to a computed::Color.
+  KRYS_NODISCARD css::computed::Color ToComputedColor(const css::specified::LightDarkColor &unresolved,
+                                                      ColorResolutionState &state) noexcept;
 }

@@ -24,9 +24,13 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -50,7 +54,7 @@ namespace krys::web::css::specified
       KRYS_NODISCARD constexpr bool operator==(const Stop &) const noexcept = default;
     };
 
-    CommaSeparatedList<Stop> Stops;
+    CommaSeparated<SmallList<Stop, 0>> Stops;
 
     KRYS_NODISCARD constexpr bool operator==(const LinearEasingParameters &) const noexcept = default;
   };
@@ -86,7 +90,20 @@ namespace krys::web::css::specified
   }
 }
 
+namespace krys::web::css::traits
+{
+  template <>
+  struct Serialise<specified::LinearEasingParameters::Stop> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+
+  template <>
+  struct Serialise<specified::LinearEasingParameters::Stop::Length>
+      : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+}
+
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::LinearEasingParameters, 1)
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::LinearEasingParameters::Stop, 2)
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(
-  krys::web::css::specified::LinearEasingParameters::Stop::Length, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::LinearEasingParameters::Stop, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::LinearEasingParameters::Stop::Length, 2)

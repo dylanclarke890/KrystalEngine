@@ -24,6 +24,8 @@
 
 #include "Krystal.Web/Rendering/Painting/TextBoxPainter.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Editing/CompositionUnderline.hpp"
@@ -35,6 +37,7 @@
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorInlineBox.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/LayoutIntegrationInlineContent.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/LineSelection.hpp"
+#include "Krystal.Web/Rendering/Painting/InlineTextBoxStyle.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/Painting/StyledMarkedText.hpp"
 #include "Krystal.Web/Rendering/Painting/TextPainter.hpp"
@@ -44,7 +47,6 @@
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/InlineTextBoxStyle.hpp"
 #include <cmath>
 #include <ranges>
 
@@ -98,7 +100,7 @@ namespace krys::web
       // The emphasis marks are suppressed only if there is a ruby annotation box on the same side and it is
       // not empty.
       if (annotation->HasContentfulInlineLine()
-          && isAbove == (annotation->Style().RubyPosition() == RubyPosition::Over))
+          && isAbove == (annotation->Style().RubyPosition() == css::computed::RubyPosition::Over))
       {
         return {};
       }
@@ -1228,28 +1230,28 @@ namespace krys::web
   }
 
   SizeF TextBoxPainter::RotateShadowOffset(
-    const css::SpaceSeparatedPoint<css::computed::Length<css::AllUnzoomed>> &offset, WritingMode writingMode,
-    const style::ZoomFactor &zoomFactor) noexcept
+    const css::SpaceSeparated<css::XAndY<css::computed::Length<css::AllUnzoomed>>> &offset,
+    WritingMode writingMode, const css::ZoomFactor &zoomFactor) noexcept
   {
     if (writingMode.IsHorizontal())
     {
       return {
-        offset.x().ResolveZoom(zoomFactor),
-        offset.y().ResolveZoom(zoomFactor),
+        offset->x().ResolveZoom(zoomFactor),
+        offset->y().ResolveZoom(zoomFactor),
       };
     }
 
     if (writingMode.IsLineOverLeft())
     { // sideways-lr
       return {
-        -offset.y().ResolveZoom(zoomFactor),
-        offset.x().ResolveZoom(zoomFactor),
+        -offset->y().ResolveZoom(zoomFactor),
+        offset->x().ResolveZoom(zoomFactor),
       };
     }
 
     return {
-      offset.y().ResolveZoom(zoomFactor),
-      -offset.x().ResolveZoom(zoomFactor),
+      offset->y().ResolveZoom(zoomFactor),
+      -offset->x().ResolveZoom(zoomFactor),
     };
   }
 }

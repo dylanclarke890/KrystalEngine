@@ -26,8 +26,19 @@
 
 #include "Krystal.Core/Memory/PointerComparison.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+
+namespace krys::web::css::lerp
+{
+  struct Context;
+}
+
+namespace krys::web
+{
+  class RenderStyle;
+}
 
 namespace krys::web::css::computed
 {
@@ -43,25 +54,19 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
-  // MARK: - Serialization
-
   template <>
-  struct Serialiser<css::computed::ImageWrapper>
+  struct Serialise<computed::ImageWrapper>
   {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::ImageWrapper &) noexcept;
+    void operator()(StringBuilder &, const computed::ImageWrapper &, const RenderStyle &) noexcept;
   };
 
-  // MARK: - Blending
-
   template <>
-  struct Blending<css::computed::ImageWrapper>
+  struct Blend<computed::ImageWrapper>
   {
-    KRYS_NODISCARD static css::computed::ImageWrapper Blend(const css::computed::ImageWrapper &,
-                                                            const css::computed::ImageWrapper &,
-                                                            const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::ImageWrapper operator()(const computed::ImageWrapper &,
+                                                     const computed::ImageWrapper &,
+                                                     const css::lerp::Context &) noexcept;
   };
 }

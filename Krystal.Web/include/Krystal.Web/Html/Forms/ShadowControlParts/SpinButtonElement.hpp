@@ -112,7 +112,7 @@ namespace krys::web::html
 
     void DefaultEventHandler(Event &) noexcept override;
 
-    void SetHovered(bool, style::InvalidationScope = style::InvalidationScope::All,
+    void SetHovered(bool, css::InvalidationScope = css::InvalidationScope::All,
                     HitTestRequest = {}) noexcept override;
 
   private:

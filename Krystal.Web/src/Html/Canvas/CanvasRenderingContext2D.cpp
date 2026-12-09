@@ -38,6 +38,7 @@
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/ParserMode.hpp"
+#include "Krystal.Web/Css/WritingModes/Computed/UnicodeBidi.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -49,7 +50,6 @@
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Text/UnicodeBidi.hpp"
 
 namespace krys::web::html
 {
@@ -203,8 +203,7 @@ namespace krys::web::html
 
     // Map the <canvas> font into the text style. If the font uses keywords like larger/smaller, these will
     // work relative to the canvas.
-    auto fontCascade =
-      style::ResolveForUnresolvedFont(*unresolvedFont, krys::move(fontDescription), document);
+    auto fontCascade = css::ResolveForUnresolvedFont(*unresolvedFont, krys::move(fontDescription), document);
     if (!fontCascade)
     {
       return;

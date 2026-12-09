@@ -266,7 +266,7 @@ namespace krys::web::html
     }
   }
 
-  void SpinButtonElement::SetHovered(bool flag, style::InvalidationScope invalidationScope,
+  void SpinButtonElement::SetHovered(bool flag, css::InvalidationScope invalidationScope,
                                      HitTestRequest request) noexcept
   {
     if (!flag)

@@ -24,39 +24,44 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Scoping/ScopedName.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Core/Containers/FixedList.hpp"
+#include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
+#include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
 
 namespace krys::web::css::specified
 {
-  struct ContainerNames;
+  struct ContainerName;
 }
 
 namespace krys::web::css::computed
 {
-  // <single-container-name> = <custom-ident excluding=none,and,or,not>
-  // https://www.w3.org/TR/css-contain-3/#valdef-container-name-custom-ident
-  using ContainerName = style::ScopedName;
-
   // <container-name-list> = <single-container-name>+
-  using ContainerNameList = SpaceSeparatedFixedList<ContainerName>;
+  using ContainerNameList = SpaceSeparated<FixedList<ScopedName>>;
 
   // <'container-name'> = none | <container-name-list>
   // https://www.w3.org/TR/css-contain-3/#propdef-container-name
-  struct ContainerNames : ListOrNone<ContainerNameList>
+  struct ContainerName : ListOrNone<ContainerNameList>
   {
     using ListOrNone<ContainerNameList>::ListOrNone;
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
   template <>
-  struct SpecifiedConversion<css::computed::ContainerNames>
+  struct ToComputed<computed::ContainerName>
   {
-    KRYS_NODISCARD css::computed::ContainerNames operator()(BuilderState &,
-                                                            const css::specified::ContainerNames &) noexcept;
+    KRYS_NODISCARD computed::ContainerName operator()(const specified::ContainerName &,
+                                                      const css::StyleBuilderState &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ContainerNames)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ContainerName)

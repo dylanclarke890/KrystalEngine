@@ -283,13 +283,13 @@ namespace krys::web::layout_integration
           styleToAdjust.SetDisplay(css::computed::Display::Inline);
         }
 
-        styleToAdjust.SetFloating(Float::None);
+        styleToAdjust.SetFloating(css::computed::Float::None);
         // Clear property should only apply on block elements, however,
         // it appears that browsers seem to ignore it on <br> inline elements.
         // https://drafts.csswg.org/css2/#propdef-clear
         if (renderLineBreak->IsWBR())
         {
-          styleToAdjust.SetClear(Clear::None);
+          styleToAdjust.SetClear(css::computed::Clear::None);
         }
         return;
       }

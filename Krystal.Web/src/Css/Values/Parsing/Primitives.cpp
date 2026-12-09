@@ -36,8 +36,7 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    tokens.Discard();
-    tokens.DiscardWhitespace();
+    tokens.DiscardIncludingWhitespace();
 
     return true;
   }
@@ -50,8 +49,7 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    tokens.Discard();
-    tokens.DiscardWhitespace();
+    tokens.DiscardIncludingWhitespace();
 
     return true;
   }

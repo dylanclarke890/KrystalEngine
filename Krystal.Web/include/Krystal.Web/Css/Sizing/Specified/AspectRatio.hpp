@@ -1,11 +1,12 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/ParseAnyOrder.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Ratio.hpp"
+#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -34,10 +35,17 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  // Instantiated in AspectRatio.cpp, with the serialisation and visitation of the types it holds.
-  extern template struct SpecifiedType<specified::AspectRatio>;
+  template <>
+  struct Parse<specified::AspectRatio> : ParseAnyOrder<specified::AspectRatio>
+  {
+  };
+
+  template <>
+  struct Serialise<specified::AspectRatio> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::AspectRatio, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::AspectRatio, 2)

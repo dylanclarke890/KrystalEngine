@@ -30,14 +30,14 @@
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Variables/Computed/CustomProperty.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   /// @brief The custom properties of a style, shared copy-on-write between styles.
   /// @note Copies reference their source as a parent instead of copying it when it holds many properties, so
   /// mutations on several levels form a short linked list of property data.
   class CustomPropertyData : public RefCounted<CustomPropertyData>
   {
-    using CustomPropertyValueMap = HashMap<CSSOMStringAtom, RefPtr<const CustomProperty>>;
+    using CustomPropertyValueMap = HashMap<CSSOMStringAtom, RefPtr<const css::computed::CustomProperty>>;
 
   private:
     RefPtr<const CustomPropertyData> _parentValues;
@@ -64,9 +64,9 @@ namespace krys::web::style
 
     KRYS_NODISCARD bool operator==(const CustomPropertyData &) const noexcept;
 
-    KRYS_NODISCARD const CustomProperty *Get(const CSSOMStringAtom &) const noexcept;
+    KRYS_NODISCARD const css::computed::CustomProperty *Get(const CSSOMStringAtom &) const noexcept;
 
-    void Set(const CSSOMStringAtom &, Ref<const CustomProperty> &&) noexcept;
+    void Set(const CSSOMStringAtom &, Ref<const css::computed::CustomProperty> &&) noexcept;
 
     KRYS_NODISCARD uint32 Size() const noexcept
     {

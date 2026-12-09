@@ -27,7 +27,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Internals/Difference.hpp"
+#include "Krystal.Web/Css/Resolution/StyleDifference.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Display/InlineDisplayContent.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineItem.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Invalidation/InlineDamage.hpp"
@@ -66,7 +66,8 @@ namespace krys::web::layout
 
     bool RootStyleWillChange(const ElementBox &formattingContextRoot, const RenderStyle &newStyle) noexcept;
 
-    bool StyleWillChange(const Box &layoutBox, const RenderStyle &newStyle, style::Difference diff) noexcept;
+    bool StyleWillChange(const Box &layoutBox, const RenderStyle &newStyle,
+                         css::StyleDifference diff) noexcept;
 
     bool TextInserted(const InlineTextBox &newOrDamagedInlineTextBox, Maybe<size_t> offset = {}) noexcept;
 

@@ -25,20 +25,18 @@
 
 #include "Krystal.Web/Css/Grid/Computed/GridTrackBreadth.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Blending
-  css::computed::GridTrackBreadth
-    Blending<css::computed::GridTrackBreadth>::Blend(const css::computed::GridTrackBreadth &from,
-                                                     const css::computed::GridTrackBreadth &to,
-                                                     const BlendingContext &context) noexcept
+  computed::GridTrackBreadth
+    Blend<computed::GridTrackBreadth>::operator()(const computed::GridTrackBreadth &from,
+                                                  const computed::GridTrackBreadth &to,
+                                                  const BlendingContext &context) noexcept
   {
     if (from.IsFlex() != to.IsFlex())
     {
@@ -47,8 +45,8 @@ namespace krys::web::style
 
     if (from.IsFlex())
     {
-      return style::Blend(from.GetFlex(), to.GetFlex(), context);
+      return css::Blend(from.GetFlex(), to.GetFlex(), context);
     }
-    return style::Blend(from.Length(), to.Length(), context);
+    return css::Blend(from.Length(), to.Length(), context);
   }
 }

@@ -24,10 +24,9 @@
 
 #include "Krystal.Web/Css/Values/Computed/Calc/TreeConversion.hpp"
 #include "Krystal.Core/Utils/Apply.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
-#include "Krystal.Web/Css/Values/NumericCategory.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Executor.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/RandomCachingKey.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
@@ -35,119 +34,122 @@
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeMappings.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeSimplification.hpp"
 #include "Krystal.Web/Css/Values/Specified/UnevaluatedCalc.hpp"
+#include "Krystal.Web/Css/Values/Units/NumericKind.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::css::computed::calc
 {
-  struct ToCSSConversionOptions
+  struct ToSpecifiedConversionOptions
   {
     css::specified::calc::Dimension CanonicalDimension;
     css::specified::calc::SimplificationOptions Simplification;
     const RenderStyle &Style;
   };
 
-  struct ToStyleConversionOptions
+  struct ToComputedConversionOptions
   {
     css::specified::calc::EvaluationOptions Evaluation;
   };
 
-  static auto ToCSS(const Random::Fixed &, const ToCSSConversionOptions &) noexcept
+  static auto ToSpecified(const Random::Fixed &, const ToSpecifiedConversionOptions &) noexcept
     -> css::specified::calc::Random::SharingType;
 
-  static auto ToCSS(const css::keywords::None &, const ToCSSConversionOptions &) noexcept
+  static auto ToSpecified(const css::keywords::None &, const ToSpecifiedConversionOptions &) noexcept
     -> css::keywords::None;
 
-  static auto ToCSS(const ChildOrNone &, const ToCSSConversionOptions &) noexcept
+  static auto ToSpecified(const ChildOrNone &, const ToSpecifiedConversionOptions &) noexcept
     -> css::specified::calc::ChildOrNone;
 
-  static auto ToCSS(const Children &, const ToCSSConversionOptions &) noexcept
+  static auto ToSpecified(const Children &, const ToSpecifiedConversionOptions &) noexcept
     -> css::specified::calc::Children;
 
-  static auto ToCSS(const Maybe<Child> &, const ToCSSConversionOptions &) noexcept
+  static auto ToSpecified(const Maybe<Child> &, const ToSpecifiedConversionOptions &) noexcept
     -> Maybe<css::specified::calc::Child>;
 
-  static auto ToCSS(const Child &, const ToCSSConversionOptions &) noexcept -> css::specified::calc::Child;
-
-  static auto ToCSS(const Number &, const ToCSSConversionOptions &) noexcept -> css::specified::calc::Child;
-
-  static auto ToCSS(const Percentage &, const ToCSSConversionOptions &) noexcept
+  static auto ToSpecified(const Child &, const ToSpecifiedConversionOptions &) noexcept
     -> css::specified::calc::Child;
 
-  static auto ToCSS(const Dimension &, const ToCSSConversionOptions &) noexcept
+  static auto ToSpecified(const Number &, const ToSpecifiedConversionOptions &) noexcept
     -> css::specified::calc::Child;
 
-  static auto ToCSS(const IndirectNode<Blend> &, const ToCSSConversionOptions &) noexcept
+  static auto ToSpecified(const Percentage &, const ToSpecifiedConversionOptions &) noexcept
+    -> css::specified::calc::Child;
+
+  static auto ToSpecified(const Dimension &, const ToSpecifiedConversionOptions &) noexcept
+    -> css::specified::calc::Child;
+
+  static auto ToSpecified(const IndirectNode<Blend> &, const ToSpecifiedConversionOptions &) noexcept
     -> css::specified::calc::Child;
 
   template <typename CalculationOp>
-  static auto ToCSS(const IndirectNode<CalculationOp> &, const ToCSSConversionOptions &) noexcept
+  static auto ToSpecified(const IndirectNode<CalculationOp> &, const ToSpecifiedConversionOptions &) noexcept
     -> css::specified::calc::Child;
 
-  static auto ToStyle(const css::specified::calc::Random::SharingType &,
-                      const ToStyleConversionOptions &) noexcept -> Random::Fixed;
+  static auto ToComputed(const css::specified::calc::Random::SharingType &,
+                         const ToComputedConversionOptions &) noexcept -> Random::Fixed;
 
-  static auto ToStyle(const Maybe<css::specified::calc::Child> &, const ToStyleConversionOptions &) noexcept
-    -> Maybe<Child>;
+  static auto ToComputed(const Maybe<css::specified::calc::Child> &,
+                         const ToComputedConversionOptions &) noexcept -> Maybe<Child>;
 
-  static auto ToStyle(const css::keywords::None &, const ToStyleConversionOptions &) noexcept
+  static auto ToComputed(const css::keywords::None &, const ToComputedConversionOptions &) noexcept
     -> css::keywords::None;
 
-  static auto ToStyle(const css::specified::calc::ChildOrNone &, const ToStyleConversionOptions &) noexcept
-    -> ChildOrNone;
+  static auto ToComputed(const css::specified::calc::ChildOrNone &,
+                         const ToComputedConversionOptions &) noexcept -> ChildOrNone;
 
-  static auto ToStyle(const css::specified::calc::Children &, const ToStyleConversionOptions &) noexcept
+  static auto ToComputed(const css::specified::calc::Children &, const ToComputedConversionOptions &) noexcept
     -> Children;
 
-  static auto ToStyle(const css::specified::calc::Child &, const ToStyleConversionOptions &) noexcept
+  static auto ToComputed(const css::specified::calc::Child &, const ToComputedConversionOptions &) noexcept
     -> Child;
 
-  static auto ToStyle(const css::specified::calc::Number &, const ToStyleConversionOptions &) noexcept
+  static auto ToComputed(const css::specified::calc::Number &, const ToComputedConversionOptions &) noexcept
     -> Child;
 
-  static auto ToStyle(const css::specified::calc::Percentage &, const ToStyleConversionOptions &) noexcept
+  static auto ToComputed(const css::specified::calc::Percentage &,
+                         const ToComputedConversionOptions &) noexcept -> Child;
+
+  static auto ToComputed(const css::specified::calc::CanonicalDimension &,
+                         const ToComputedConversionOptions &) noexcept -> Child;
+
+  static auto ToComputed(const css::specified::calc::NonCanonicalDimension &,
+                         const ToComputedConversionOptions &) noexcept -> Child;
+
+  static auto ToComputed(const css::specified::calc::Symbol &, const ToComputedConversionOptions &) noexcept
     -> Child;
 
-  static auto ToStyle(const css::specified::calc::CanonicalDimension &,
-                      const ToStyleConversionOptions &) noexcept -> Child;
+  static auto ToComputed(const css::specified::calc::SiblingCount &,
+                         const ToComputedConversionOptions &) noexcept -> Child;
 
-  static auto ToStyle(const css::specified::calc::NonCanonicalDimension &,
-                      const ToStyleConversionOptions &) noexcept -> Child;
+  static auto ToComputed(const css::specified::calc::SiblingIndex &,
+                         const ToComputedConversionOptions &) noexcept -> Child;
 
-  static auto ToStyle(const css::specified::calc::Symbol &, const ToStyleConversionOptions &) noexcept
-    -> Child;
+  static auto ToComputed(const css::specified::calc::IndirectNode<css::specified::calc::Anchor> &,
+                         const ToComputedConversionOptions &) noexcept -> Child;
 
-  static auto ToStyle(const css::specified::calc::SiblingCount &, const ToStyleConversionOptions &) noexcept
-    -> Child;
-
-  static auto ToStyle(const css::specified::calc::SiblingIndex &, const ToStyleConversionOptions &) noexcept
-    -> Child;
-
-  static auto ToStyle(const css::specified::calc::IndirectNode<css::specified::calc::Anchor> &,
-                      const ToStyleConversionOptions &) noexcept -> Child;
-
-  static auto ToStyle(const css::specified::calc::IndirectNode<css::specified::calc::AnchorSize> &,
-                      const ToStyleConversionOptions &) noexcept -> Child;
+  static auto ToComputed(const css::specified::calc::IndirectNode<css::specified::calc::AnchorSize> &,
+                         const ToComputedConversionOptions &) noexcept -> Child;
 
   template <typename Op>
-  static auto ToStyle(const css::specified::calc::IndirectNode<Op> &,
-                      const ToStyleConversionOptions &) noexcept -> Child;
+  static auto ToComputed(const css::specified::calc::IndirectNode<Op> &,
+                         const ToComputedConversionOptions &) noexcept -> Child;
 
-  static css::specified::calc::Dimension DetermineCanonicalDimension(css::Category category) noexcept
+  static css::specified::calc::Dimension DetermineCanonicalDimension(css::NumericKind kind) noexcept
   {
-    switch (category)
+    switch (kind)
     {
-      case css::Category::LengthPercentage: return css::specified::calc::Dimension::Length;
-      case css::Category::AnglePercentage:  return css::specified::calc::Dimension::Angle;
+      case css::NumericKind::LengthPercentage: return css::specified::calc::Dimension::Length;
+      case css::NumericKind::AnglePercentage:  return css::specified::calc::Dimension::Angle;
 
-      case css::Category::Integer:
-      case css::Category::Number:
-      case css::Category::Percentage:
-      case css::Category::Length:
-      case css::Category::Angle:
-      case css::Category::Time:
-      case css::Category::Frequency:
-      case css::Category::Resolution:
-      case css::Category::Flex:
+      case css::NumericKind::Integer:
+      case css::NumericKind::Number:
+      case css::NumericKind::Percentage:
+      case css::NumericKind::Length:
+      case css::NumericKind::Angle:
+      case css::NumericKind::Time:
+      case css::NumericKind::Frequency:
+      case css::NumericKind::Resolution:
+      case css::NumericKind::Flex:
       {
         break;
       }
@@ -160,66 +162,69 @@ namespace krys::web::css::computed::calc
 
   // MARK: - From
 
-  css::specified::calc::Random::SharingType ToCSS(const Random::Fixed &randomFixed,
-                                                  const ToCSSConversionOptions &) noexcept
+  css::specified::calc::Random::SharingType ToSpecified(const Random::Fixed &randomFixed,
+                                                        const ToSpecifiedConversionOptions &) noexcept
   {
     return css::specified::calc::Random::SharingFixed {
       css::specified::Number<css::ClosedUnitRange> {randomFixed.BaseValue}};
   }
 
-  css::keywords::None ToCSS(const css::keywords::None &none, const ToCSSConversionOptions &) noexcept
+  css::keywords::None ToSpecified(const css::keywords::None &none,
+                                  const ToSpecifiedConversionOptions &) noexcept
   {
     return none;
   }
 
-  css::specified::calc::ChildOrNone ToCSS(const ChildOrNone &root,
-                                          const ToCSSConversionOptions &options) noexcept
+  css::specified::calc::ChildOrNone ToSpecified(const ChildOrNone &root,
+                                                const ToSpecifiedConversionOptions &options) noexcept
   {
     return krys::SwitchOn(root, [&](const auto &root)
-                          { return css::specified::calc::ChildOrNone {ToCSS(root, options)}; });
+                          { return css::specified::calc::ChildOrNone {ToSpecified(root, options)}; });
   }
 
-  css::specified::calc::Children ToCSS(const Children &children,
-                                       const ToCSSConversionOptions &options) noexcept
+  css::specified::calc::Children ToSpecified(const Children &children,
+                                             const ToSpecifiedConversionOptions &options) noexcept
   {
     List<css::specified::calc::Child> result;
     result.reserve(children.size());
     for (const auto &child : children)
     {
-      result.push_back(ToCSS(child, options));
+      result.push_back(ToSpecified(child, options));
     }
     return result;
   }
 
-  Maybe<css::specified::calc::Child> ToCSS(const Maybe<Child> &root,
-                                           const ToCSSConversionOptions &options) noexcept
+  Maybe<css::specified::calc::Child> ToSpecified(const Maybe<Child> &root,
+                                                 const ToSpecifiedConversionOptions &options) noexcept
   {
     if (root)
     {
-      return ToCSS(*root, options);
+      return ToSpecified(*root, options);
     }
     return null;
   }
 
-  css::specified::calc::Child ToCSS(const Child &root, const ToCSSConversionOptions &options) noexcept
+  css::specified::calc::Child ToSpecified(const Child &root,
+                                          const ToSpecifiedConversionOptions &options) noexcept
   {
-    return krys::SwitchOn(root, [&](const auto &root) { return ToCSS(root, options); });
+    return krys::SwitchOn(root, [&](const auto &root) { return ToSpecified(root, options); });
   }
 
-  css::specified::calc::Child ToCSS(const Number &number, const ToCSSConversionOptions &) noexcept
+  css::specified::calc::Child ToSpecified(const Number &number, const ToSpecifiedConversionOptions &) noexcept
   {
     return css::specified::calc::CreateChild(css::specified::calc::Number {.Value = number.Value});
   }
 
-  css::specified::calc::Child ToCSS(const Percentage &percentage,
-                                    const ToCSSConversionOptions &options) noexcept
+  css::specified::calc::Child ToSpecified(const Percentage &percentage,
+                                          const ToSpecifiedConversionOptions &options) noexcept
   {
     return css::specified::calc::CreateChild(css::specified::calc::Percentage {
       .Value = percentage.Value,
-      .Hint = css::specified::calc::Type::DeterminePercentHint(options.Simplification.Category)});
+      .Hint = css::specified::calc::Type::DeterminePercentHint(options.Simplification.Kind)});
   }
 
-  css::specified::calc::Child ToCSS(const Dimension &root, const ToCSSConversionOptions &options) noexcept
+  css::specified::calc::Child ToSpecified(const Dimension &root,
+                                          const ToSpecifiedConversionOptions &options) noexcept
   {
     switch (options.CanonicalDimension)
     {
@@ -244,8 +249,8 @@ namespace krys::web::css::computed::calc
       .Value = root.Value, .Dimension = options.CanonicalDimension});
   }
 
-  css::specified::calc::Child ToCSS(const IndirectNode<Blend> &root,
-                                    const ToCSSConversionOptions &options) noexcept
+  css::specified::calc::Child ToSpecified(const IndirectNode<Blend> &root,
+                                          const ToSpecifiedConversionOptions &options) noexcept
   {
     // FIXME: (http://webkit.org/b/122036) Create a css::specified::calc::Tree equivalent of Blend.
 
@@ -253,7 +258,7 @@ namespace krys::web::css::computed::calc
                               auto progress) -> css::specified::calc::Child
     {
       auto product = css::specified::calc::Multiply(
-        ToCSS(child, options),
+        ToSpecified(child, options),
         css::specified::calc::CreateChild(css::specified::calc::Number {.Value = progress}));
 
       if (auto replacement = css::specified::calc::Simplify(product, options.Simplification))
@@ -278,12 +283,12 @@ namespace krys::web::css::computed::calc
   }
 
   template <typename CalculationOp>
-  css::specified::calc::Child ToCSS(const IndirectNode<CalculationOp> &root,
-                                    const ToCSSConversionOptions &options) noexcept
+  css::specified::calc::Child ToSpecified(const IndirectNode<CalculationOp> &root,
+                                          const ToSpecifiedConversionOptions &options) noexcept
   {
     using CalcOp = css::specified::calc::ToCalcTreeOp<CalculationOp>;
 
-    auto op = krys::apply([&](const auto &...x) { return CalcOp {ToCSS(x, options)...}; }, *root);
+    auto op = krys::apply([&](const auto &...x) { return CalcOp {ToSpecified(x, options)...}; }, *root);
 
     if (auto replacement = css::specified::calc::Simplify(op, options.Simplification))
     {
@@ -296,8 +301,8 @@ namespace krys::web::css::computed::calc
 
   // MARK: - To.
 
-  Random::Fixed ToStyle(const css::specified::calc::Random::SharingType &randomSharing,
-                        const ToStyleConversionOptions &options) noexcept
+  Random::Fixed ToComputed(const css::specified::calc::Random::SharingType &randomSharing,
+                           const ToComputedConversionOptions &options) noexcept
   {
     krys_debug_assert(options.Evaluation.ConversionData);
     krys_debug_assert(options.Evaluation.ConversionData->StyleBuilderState());
@@ -319,66 +324,68 @@ namespace krys::web::css::computed::calc
       [&](const css::specified::calc::Random::SharingFixed &sharingFixed) -> Random::Fixed
       {
         return sharingFixed.Value.SwitchOn(
-          [&](const css::specified::Number<css::ClosedUnitRange>::Raw &raw) -> Random::Fixed
-          { return Random::Fixed {raw.Value}; },
+          [&](const css::specified::Number<css::ClosedUnitRange>::Literal &literal) -> Random::Fixed
+          { return Random::Fixed {literal.Value}; },
           [&](const css::specified::Number<css::ClosedUnitRange>::Calc &calc) -> Random::Fixed
           {
-            return Random::Fixed {
-              calc.Evaluate(css::Category::Number, *options.Evaluation.ConversionData->StyleBuilderState())};
+            return Random::Fixed {calc.Evaluate(css::NumericKind::Number,
+                                                *options.Evaluation.ConversionData->StyleBuilderState())};
           });
       });
   }
 
-  Maybe<Child> ToStyle(const Maybe<css::specified::calc::Child> &optionalChild,
-                       const ToStyleConversionOptions &options) noexcept
+  Maybe<Child> ToComputed(const Maybe<css::specified::calc::Child> &optionalChild,
+                          const ToComputedConversionOptions &options) noexcept
   {
     if (optionalChild)
     {
-      return ToStyle(*optionalChild, options);
+      return ToComputed(*optionalChild, options);
     }
     return null;
   }
 
-  css::keywords::None ToStyle(const css::keywords::None &none, const ToStyleConversionOptions &) noexcept
+  css::keywords::None ToComputed(const css::keywords::None &none,
+                                 const ToComputedConversionOptions &) noexcept
   {
     return none;
   }
 
-  ChildOrNone ToStyle(const css::specified::calc::ChildOrNone &root,
-                      const ToStyleConversionOptions &options) noexcept
+  ChildOrNone ToComputed(const css::specified::calc::ChildOrNone &root,
+                         const ToComputedConversionOptions &options) noexcept
   {
-    return krys::SwitchOn(root, [&](const auto &root) { return ChildOrNone {ToStyle(root, options)}; });
+    return krys::SwitchOn(root, [&](const auto &root) { return ChildOrNone {ToComputed(root, options)}; });
   }
 
-  Children ToStyle(const css::specified::calc::Children &children,
-                   const ToStyleConversionOptions &options) noexcept
+  Children ToComputed(const css::specified::calc::Children &children,
+                      const ToComputedConversionOptions &options) noexcept
   {
     List<Child> result;
     result.reserve(children.size());
     for (const auto &child : children)
     {
-      result.push_back(ToStyle(child, options));
+      result.push_back(ToComputed(child, options));
     }
     return result;
   }
 
-  Child ToStyle(const css::specified::calc::Child &root, const ToStyleConversionOptions &options) noexcept
+  Child ToComputed(const css::specified::calc::Child &root,
+                   const ToComputedConversionOptions &options) noexcept
   {
-    return krys::SwitchOn(root, [&](const auto &root) { return ToStyle(root, options); });
+    return krys::SwitchOn(root, [&](const auto &root) { return ToComputed(root, options); });
   }
 
-  Child ToStyle(const css::specified::calc::Number &root, const ToStyleConversionOptions &) noexcept
+  Child ToComputed(const css::specified::calc::Number &root, const ToComputedConversionOptions &) noexcept
   {
     return CreateNumber(root.Value);
   }
 
-  Child ToStyle(const css::specified::calc::Percentage &root, const ToStyleConversionOptions &) noexcept
+  Child ToComputed(const css::specified::calc::Percentage &root, const ToComputedConversionOptions &) noexcept
   {
     return CreatePercentage(root.Value);
   }
 
-  Child ToStyle(const css::specified::calc::CanonicalDimension &root,
-                const ToStyleConversionOptions &options) noexcept
+  Child ToComputed(const css::specified::calc::CanonicalDimension &root,
+                   const ToComputedConversionOptions &options) noexcept
   {
     switch (root.Dimension)
     {
@@ -387,10 +394,10 @@ namespace krys::web::css::computed::calc
         // A tree that needs no conversion data has no relative lengths, so default data resolves its px.
         if (!options.Evaluation.ConversionData)
         {
-          return CreateDimension(style::ComputeNonCalcLengthDouble(root.Value, css::LengthUnit::Px, {}));
+          return CreateDimension(css::ComputeNonCalcLengthDouble(root.Value, css::LengthUnit::Px, {}));
         }
-        return CreateDimension(style::ComputeNonCalcLengthDouble(root.Value, css::LengthUnit::Px,
-                                                                 *options.Evaluation.ConversionData));
+        return CreateDimension(css::ComputeNonCalcLengthDouble(root.Value, css::LengthUnit::Px,
+                                                               *options.Evaluation.ConversionData));
       }
 
       case css::specified::calc::Dimension::Angle:
@@ -406,73 +413,74 @@ namespace krys::web::css::computed::calc
     return CreateDimension(root.Value);
   }
 
-  Child ToStyle(const css::specified::calc::NonCanonicalDimension &,
-                const ToStyleConversionOptions &) noexcept
+  Child ToComputed(const css::specified::calc::NonCanonicalDimension &,
+                   const ToComputedConversionOptions &) noexcept
   {
     krys_debug_assert_msg(false, "Non-canonical numeric values are not supported in the Tree");
     return CreateNumber(0);
   }
 
-  Child ToStyle(const css::specified::calc::Symbol &, const ToStyleConversionOptions &) noexcept
+  Child ToComputed(const css::specified::calc::Symbol &, const ToComputedConversionOptions &) noexcept
   {
     krys_debug_assert_msg(false, "Unevaluated symbols are not supported in the Tree");
     return CreateNumber(0);
   }
 
-  Child ToStyle(const css::specified::calc::SiblingCount &, const ToStyleConversionOptions &) noexcept
+  Child ToComputed(const css::specified::calc::SiblingCount &, const ToComputedConversionOptions &) noexcept
   {
     krys_debug_assert_msg(false, "Unevaluated sibling-count() functions are not supported in the Tree");
     return CreateNumber(0);
   }
 
-  Child ToStyle(const css::specified::calc::SiblingIndex &, const ToStyleConversionOptions &) noexcept
+  Child ToComputed(const css::specified::calc::SiblingIndex &, const ToComputedConversionOptions &) noexcept
   {
     krys_debug_assert_msg(false, "Unevaluated sibling-index() functions are not supported in the Tree");
     return CreateNumber(0);
   }
 
-  Child ToStyle(const css::specified::calc::IndirectNode<css::specified::calc::Anchor> &,
-                const ToStyleConversionOptions &) noexcept
+  Child ToComputed(const css::specified::calc::IndirectNode<css::specified::calc::Anchor> &,
+                   const ToComputedConversionOptions &) noexcept
   {
     krys_debug_assert_msg(false, "Unevaluated anchor() functions are not supported in the Tree");
     return CreateNumber(0);
   }
 
-  Child ToStyle(const css::specified::calc::IndirectNode<css::specified::calc::AnchorSize> &,
-                const ToStyleConversionOptions &) noexcept
+  Child ToComputed(const css::specified::calc::IndirectNode<css::specified::calc::AnchorSize> &,
+                   const ToComputedConversionOptions &) noexcept
   {
     krys_debug_assert_msg(false, "Unevaluated anchor-size() functions are not supported in the Tree");
     return CreateNumber(0);
   }
 
   template <typename Op>
-  Child ToStyle(const css::specified::calc::IndirectNode<Op> &root,
-                const ToStyleConversionOptions &options) noexcept
+  Child ToComputed(const css::specified::calc::IndirectNode<Op> &root,
+                   const ToComputedConversionOptions &options) noexcept
   {
     using CalculationOp = css::specified::calc::ToCalculationTreeOp<Op>;
 
     return CreateChild(
-      krys::apply([&](const auto &...x) { return CalculationOp {ToStyle(x, options)...}; }, *root));
+      krys::apply([&](const auto &...x) { return CalculationOp {ToComputed(x, options)...}; }, *root));
   }
 
   // MARK: - Exposed functions
 
-  css::specified::calc::Tree ToCSS(const Tree &tree, const ToCSSOptions &toCSSOptions) noexcept
+  css::specified::calc::Tree ToSpecified(const Tree &tree,
+                                         const ToSpecifiedOptions &toSpecifiedOptions) noexcept
   {
-    auto conversionOptions = ToCSSConversionOptions {
-      .CanonicalDimension = DetermineCanonicalDimension(toCSSOptions.Category),
+    auto conversionOptions = ToSpecifiedConversionOptions {
+      .CanonicalDimension = DetermineCanonicalDimension(toSpecifiedOptions.Kind),
       .Simplification =
         css::specified::calc::SimplificationOptions {
-          .Category = toCSSOptions.Category,
-          .Range = toCSSOptions.Range,
+          .Kind = toSpecifiedOptions.Kind,
+          .Range = toSpecifiedOptions.Range,
           .ConversionData = null,
           .SymbolTable = {},
           .AllowZeroValueLengthRemovalFromSum = true,
         },
-      .Style = toCSSOptions.Style,
+      .Style = toSpecifiedOptions.Style,
     };
 
-    auto root = ToCSS(tree.Root, conversionOptions);
+    auto root = ToSpecified(tree.Root, conversionOptions);
     auto type = css::specified::calc::GetType(root);
 
     return css::specified::calc::Tree {
@@ -482,26 +490,27 @@ namespace krys::web::css::computed::calc
     };
   }
 
-  Tree ToStyle(const css::specified::calc::Tree &tree, const ToStyleOptions &toStyleOptions) noexcept
+  Tree ToComputed(const css::specified::calc::Tree &tree, const ToComputedOptions &toComputedOptions) noexcept
   {
-    krys_debug_assert(toStyleOptions.Category == css::Category::LengthPercentage
-                      || toStyleOptions.Category == css::Category::AnglePercentage);
+    krys_debug_assert(toComputedOptions.Kind == css::NumericKind::LengthPercentage
+                      || toComputedOptions.Kind == css::NumericKind::AnglePercentage);
 
     auto simplificationOptions = css::specified::calc::SimplificationOptions {
-      .Category = toStyleOptions.Category,
-      .Range = toStyleOptions.Range,
-      .ConversionData = toStyleOptions.ConversionData,
-      .SymbolTable = toStyleOptions.SymbolTable,
+      .Kind = toComputedOptions.Kind,
+      .Range = toComputedOptions.Range,
+      .ConversionData = toComputedOptions.ConversionData,
+      .SymbolTable = toComputedOptions.SymbolTable,
       .AllowZeroValueLengthRemovalFromSum = true,
     };
     auto simplifiedTree = css::specified::calc::CopyAndSimplify(tree, simplificationOptions);
 
-    auto conversionOptions = ToStyleConversionOptions {.Evaluation = css::specified::calc::EvaluationOptions {
-                                                         .Category = toStyleOptions.Category,
-                                                         .Range = toStyleOptions.Range,
-                                                         .ConversionData = toStyleOptions.ConversionData,
-                                                         .SymbolTable = toStyleOptions.SymbolTable,
-                                                       }};
-    return Tree {ToStyle(simplifiedTree.Root, conversionOptions)};
+    auto conversionOptions =
+      ToComputedConversionOptions {.Evaluation = css::specified::calc::EvaluationOptions {
+                                     .Kind = toComputedOptions.Kind,
+                                     .Range = toComputedOptions.Range,
+                                     .ConversionData = toComputedOptions.ConversionData,
+                                     .SymbolTable = toComputedOptions.SymbolTable,
+                                   }};
+    return Tree {ToComputed(simplifiedTree.Root, conversionOptions)};
   }
 }

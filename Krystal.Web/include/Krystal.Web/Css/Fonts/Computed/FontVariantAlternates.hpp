@@ -27,7 +27,8 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontVariantAlternates.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 
 namespace krys::web::css::computed
@@ -75,23 +76,18 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::FontVariantAlternates>
+  struct ToComputed<computed::FontVariantAlternates>
   {
-    KRYS_NODISCARD css::computed::FontVariantAlternates
-      operator()(BuilderState &, const css::specified::FontVariantAlternates &) noexcept;
+    KRYS_NODISCARD computed::FontVariantAlternates
+      operator()(const specified::FontVariantAlternates &) noexcept;
   };
 
-  // MARK: - Serialization
-
   template <>
-  struct Serialiser<css::computed::FontVariantAlternates>
+  struct Serialise<computed::FontVariantAlternates>
   {
-    void operator()(StringBuilder &, const RenderStyle &,
-                    const css::computed::FontVariantAlternates &) noexcept;
+    void operator()(StringBuilder &, const computed::FontVariantAlternates &) noexcept;
   };
 }

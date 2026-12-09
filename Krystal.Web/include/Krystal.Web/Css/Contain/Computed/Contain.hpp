@@ -24,8 +24,12 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Internals/KeywordMappings.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Web/Css/Values/Generic/EnumSetOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -52,85 +56,41 @@ namespace krys::web::css::computed
     return ContainValue::Paint;
   }
 
-  using ContainValueEnumSet = SpaceSeparatedEnumSet<ContainValue>;
-
-  struct Contain
+  consteval auto EnumKeywords(ContainValue) noexcept
   {
-    using EnumSet = ContainValueEnumSet;
-    using value_type = ContainValueEnumSet::value_type;
+    return KeywordTable<ContainValue>({
+      {ContainValue::Size, ValueId::Size},
+      {ContainValue::InlineSize, ValueId::InlineSize},
+      {ContainValue::Layout, ValueId::Layout},
+      {ContainValue::Style, ValueId::Style},
+      {ContainValue::Paint, ValueId::Paint},
+    });
+  }
 
-    constexpr static ContainValueEnumSet strict {ContainValue::Size, ContainValue::Layout,
-                                                 ContainValue::Style, ContainValue::Paint};
-    constexpr static ContainValueEnumSet content {ContainValue::Layout, ContainValue::Style,
-                                                  ContainValue::Paint};
+  struct Contain : EnumSetOrKeyword<Contain, ContainValue, keywords::None>
+  {
+    constexpr static Set Strict {ContainValue::Size, ContainValue::Layout, ContainValue::Style,
+                                 ContainValue::Paint};
+    constexpr static Set Content {ContainValue::Layout, ContainValue::Style, ContainValue::Paint};
 
-    constexpr Contain(css::keywords::None) noexcept
+    using Base::Base;
+
+    constexpr Contain(css::keywords::Strict) noexcept : Base {Strict}
     {
     }
 
-    constexpr Contain(css::keywords::Strict) noexcept : _value {strict}
+    constexpr Contain(css::keywords::Content) noexcept : Base {Content}
     {
-    }
-
-    constexpr Contain(css::keywords::Content) noexcept : _value {content}
-    {
-    }
-
-    constexpr Contain(EnumSet &&set) noexcept : _value {krys::move(set)}
-    {
-    }
-
-    constexpr Contain(value_type value) noexcept : Contain {EnumSet {value}}
-    {
-    }
-
-    constexpr Contain(std::initializer_list<value_type> initializerList) noexcept
-        : Contain {EnumSet {initializerList}}
-    {
-    }
-
-    KRYS_NODISCARD constexpr static Contain FromRaw(EnumSet::StorageType rawValue) noexcept
-    {
-      if (!rawValue)
-      {
-        return css::keywords::None {};
-      }
-      return EnumSet::FromRaw(rawValue);
-    }
-
-    KRYS_NODISCARD constexpr EnumSet::StorageType ToRaw() const noexcept
-    {
-      return _value.ToRaw();
-    }
-
-    KRYS_NODISCARD constexpr bool Contains(value_type e) const noexcept
-    {
-      return _value.contains(e);
-    }
-
-    KRYS_NODISCARD constexpr bool ContainsAny(EnumSet other) const noexcept
-    {
-      return _value.ContainsAny(other.Value);
-    }
-
-    KRYS_NODISCARD constexpr bool ContainsAll(EnumSet other) const noexcept
-    {
-      return _value.ContainsAll(other.Value);
-    }
-
-    KRYS_NODISCARD constexpr bool ContainsOnly(EnumSet other) const noexcept
-    {
-      return _value.ContainsOnly(other.Value);
-    }
-
-    constexpr void Add(EnumSet other) noexcept
-    {
-      _value.Value.Add(other.Value);
     }
 
     KRYS_NODISCARD constexpr bool IsNone() const noexcept
     {
-      return _value.empty();
+      return IsKeyword();
+    }
+
+    constexpr void Add(krys::EnumSet<value_type> values) noexcept
+    {
+      _value->Add(values);
     }
 
     template <typename... F>
@@ -144,43 +104,26 @@ namespace krys::web::css::computed
       }
 
       // Handle "strict" and "content" shorthands
-      if (_value == strict)
+      if (_value == Strict)
       {
         return visitor(css::keywords::Strict {});
       }
-      if (_value == content)
+      if (_value == Content)
       {
         return visitor(css::keywords::Content {});
       }
 
       return visitor(_value);
     }
-
-    KRYS_NODISCARD constexpr bool operator==(const Contain &) const noexcept = default;
-
-  private:
-    EnumSet _value;
   };
 }
 
-namespace krys::web
+namespace krys::web::css::traits
 {
-#define KRYS_MAPPING_TYPE css::computed::ContainValue
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Size) CASE(InlineSize) CASE(Layout) CASE(Style) CASE(Paint)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-}
-
-namespace krys::web::style
-{
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::Contain>
+  struct ToComputed<computed::Contain>
   {
-    KRYS_NODISCARD css::computed::Contain operator()(BuilderState &,
-                                                     const css::specified::Contain &) noexcept;
+    KRYS_NODISCARD computed::Contain operator()(const specified::Contain &) noexcept;
   };
 }
 

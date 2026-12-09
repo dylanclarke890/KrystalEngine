@@ -36,12 +36,8 @@ namespace krys::web
       : HasExplicitlySetBorderBottomLeftRadius(o.HasExplicitlySetBorderBottomLeftRadius),
         HasExplicitlySetBorderBottomRightRadius(o.HasExplicitlySetBorderBottomRightRadius),
         HasExplicitlySetBorderTopLeftRadius(o.HasExplicitlySetBorderTopLeftRadius),
-        HasExplicitlySetBorderTopRightRadius(o.HasExplicitlySetBorderTopRightRadius),
-        HasExplicitlySetPaddingBottom(o.HasExplicitlySetPaddingBottom),
-        HasExplicitlySetPaddingLeft(o.HasExplicitlySetPaddingLeft),
-        HasExplicitlySetPaddingRight(o.HasExplicitlySetPaddingRight),
-        HasExplicitlySetPaddingTop(o.HasExplicitlySetPaddingTop), Inset(o.Inset), Margin(o.Margin),
-        Padding(o.Padding), Border(o.Border)
+        HasExplicitlySetBorderTopRightRadius(o.HasExplicitlySetBorderTopRightRadius), Inset(o.Inset),
+        Margin(o.Margin), Padding(o.Padding), Border(o.Border)
   {
   }
 
@@ -56,10 +52,6 @@ namespace krys::web
            && HasExplicitlySetBorderBottomLeftRadius == o.HasExplicitlySetBorderBottomLeftRadius
            && HasExplicitlySetBorderBottomRightRadius == o.HasExplicitlySetBorderBottomRightRadius
            && HasExplicitlySetBorderTopLeftRadius == o.HasExplicitlySetBorderTopLeftRadius
-           && HasExplicitlySetBorderTopRightRadius == o.HasExplicitlySetBorderTopRightRadius
-           && HasExplicitlySetPaddingBottom == o.HasExplicitlySetPaddingBottom
-           && HasExplicitlySetPaddingLeft == o.HasExplicitlySetPaddingLeft
-           && HasExplicitlySetPaddingRight == o.HasExplicitlySetPaddingRight
-           && HasExplicitlySetPaddingTop == o.HasExplicitlySetPaddingTop;
+           && HasExplicitlySetBorderTopRightRadius == o.HasExplicitlySetBorderTopRightRadius;
   }
 }

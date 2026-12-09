@@ -24,9 +24,17 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Images/Generic/RadialExtent.hpp"
+#include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
 namespace krys::web::css::specified
 {
@@ -34,14 +42,13 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-shapes-1/#funcdef-basic-shape-ellipse
   struct Ellipse
   {
-    using Extent = Variant<keywords::ClosestCorner, keywords::ClosestSide, keywords::FarthestCorner,
-                           keywords::FarthestSide>;
+    using Extent = RadialExtent;
     using Length = css::specified::LengthPercentage<NonNegative>;
     using RadialSize = Variant<Length, Extent>;
 
     // FIXME: The spec says that this should take only a single RadialSize, not a pair, but this does not
     // match the tests.
-    SpaceSeparatedPair<RadialSize> Radii;
+    SpaceSeparated<Array<RadialSize, 2>> Radii;
     Maybe<web::css::specified::Position> Position;
 
     KRYS_NODISCARD bool operator==(const Ellipse &) const noexcept = default;
@@ -63,12 +70,13 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct Serialiser<specified::Ellipse>
+  struct Parse<specified::Ellipse>
   {
-    void operator()(StringBuilder &builder, const specified::Ellipse &value) noexcept;
+    KRYS_NODISCARD Maybe<specified::Ellipse> operator()(TokenRange &, PropertyParserState &,
+                                                        const NumberParsingOptions &) noexcept;
   };
 }
 

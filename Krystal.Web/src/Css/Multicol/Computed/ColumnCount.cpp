@@ -24,30 +24,22 @@
 
 #include "Krystal.Web/Css/Multicol/Computed/ColumnCount.hpp"
 
-#include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Blending
-  bool Blending<css::computed::ColumnCount>::CanBlend(const css::computed::ColumnCount &a,
-                                                      const css::computed::ColumnCount &b) noexcept
+  bool Blend<computed::ColumnCount>::CanBlend(const computed::ColumnCount &a,
+                                              const computed::ColumnCount &b) noexcept
   {
     return !a.IsAuto() && !b.IsAuto();
   }
 
-  css::computed::ColumnCount
-    Blending<css::computed::ColumnCount>::Blend(const css::computed::ColumnCount &a,
-                                                const css::computed::ColumnCount &b,
-                                                const BlendingContext &context) noexcept
+  computed::ColumnCount Blend<computed::ColumnCount>::operator()(const computed::ColumnCount &a,
+                                                                 const computed::ColumnCount &b,
+                                                                 const BlendingContext &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
     krys_debug_assert(!a.IsAuto());
     krys_debug_assert(!b.IsAuto());
-    return {krys::web::style::Blend(*a.TryValue(), *b.TryValue(), context)};
+    return {css::Blend(*a.TryValue(), *b.TryValue(), context)};
   }
 }

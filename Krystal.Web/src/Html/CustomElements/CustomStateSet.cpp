@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Html/CustomElements/CustomStateSet.hpp"
-#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 
 namespace krys::web::html
@@ -44,11 +44,11 @@ namespace krys::web::html
 
   bool CustomStateSet::Add(const DOMStringAtom &state) noexcept
   {
-    Maybe<style::PseudoClassChangeInvalidation> styleInvalidation;
+    Maybe<css::PseudoClassChangeInvalidation> styleInvalidation;
     if (auto *element = _element.get())
     {
       styleInvalidation.emplace(*element, css::SelectorPseudoClass::State,
-                                style::PseudoClassChangeInvalidation::AnyValue);
+                                css::PseudoClassChangeInvalidation::AnyValue);
     }
 
     return _states.insert(state).second;
@@ -56,11 +56,11 @@ namespace krys::web::html
 
   bool CustomStateSet::Delete(const DOMStringAtom &state) noexcept
   {
-    Maybe<style::PseudoClassChangeInvalidation> styleInvalidation;
+    Maybe<css::PseudoClassChangeInvalidation> styleInvalidation;
     if (auto *element = _element.get())
     {
       styleInvalidation.emplace(*element, css::SelectorPseudoClass::State,
-                                style::PseudoClassChangeInvalidation::AnyValue);
+                                css::PseudoClassChangeInvalidation::AnyValue);
     }
 
     return _states.erase(state) != 0;
@@ -68,11 +68,11 @@ namespace krys::web::html
 
   void CustomStateSet::Clear() noexcept
   {
-    Maybe<style::PseudoClassChangeInvalidation> styleInvalidation;
+    Maybe<css::PseudoClassChangeInvalidation> styleInvalidation;
     if (auto *element = _element.get())
     {
       styleInvalidation.emplace(*element, css::SelectorPseudoClass::State,
-                                style::PseudoClassChangeInvalidation::AnyValue);
+                                css::PseudoClassChangeInvalidation::AnyValue);
     }
 
     _states.clear();

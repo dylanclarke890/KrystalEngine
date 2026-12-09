@@ -4,15 +4,15 @@
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   TEST_CASE_METHOD(BuilderFixture, "Style URL", "[Style][Values][URL]")
   {
     SECTION("An unresolved URL is completed against the document")
     {
       Document->SetUrl(net::Url {u8"https://example.com/dir/page.html"});
-      auto url = ConvertSpecified<css::computed::Url>(
-        *State, css::specified::Url {.Specified = u8"image.png", .Resolved = {}, .Modifiers = {}});
+      auto url = css::ToComputed<css::computed::Url>(
+        css::specified::Url {.Specified = u8"image.png", .Resolved = {}, .Modifiers = {}}, *State);
       CHECK(url.Resolved.String() == u8"https://example.com/dir/image.png");
       CHECK_FALSE(IsInvalid());
     }
@@ -20,8 +20,8 @@ namespace krys::web::style::tests
     SECTION("A resolved URL is kept")
     {
       auto resolved = net::Url {u8"https://example.org/sheet/image.png"};
-      auto url = ConvertSpecified<css::computed::Url>(
-        *State, css::specified::Url {.Specified = u8"image.png", .Resolved = resolved, .Modifiers = {}});
+      auto url = css::ToComputed<css::computed::Url>(
+        css::specified::Url {.Specified = u8"image.png", .Resolved = resolved, .Modifiers = {}}, *State);
       CHECK(url.Resolved == resolved);
     }
 

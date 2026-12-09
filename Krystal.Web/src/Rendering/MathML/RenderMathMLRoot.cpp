@@ -100,7 +100,7 @@ namespace krys::web
     return *FirstInFlowChildBox()->NextInFlowSiblingBox();
   }
 
-  void RenderMathMLRoot::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
+  void RenderMathMLRoot::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
   {
     RenderMathMLRow::StyleDidChange(diff, oldStyle);
     ResetRadicalOperator();

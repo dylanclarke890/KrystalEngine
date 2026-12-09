@@ -26,21 +26,14 @@
 #include "Krystal.Web/Css/Backgrounds/Computed/RepeatStyle.hpp"
 
 #include "Krystal.Web/Css/Backgrounds/Specified/RepeatStyle.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-  css::computed::RepeatStyle SpecifiedConversion<css::computed::RepeatStyle>::operator()(
-    BuilderState &, const css::specified::RepeatStyle &repeatStyle) noexcept
+  computed::RepeatStyle
+    ToComputed<computed::RepeatStyle>::operator()(const specified::RepeatStyle &repeatStyle) noexcept
   {
-    auto toFillRepeat = [](const css::specified::Repetition &repetition)
-    {
-      return krys::SwitchOn(repetition, []<css::ValueId Id>(css::KeywordValueConstant<Id>)
-                            { return FromValueId<FillRepeat>(Id); });
-    };
-    return css::computed::RepeatStyle {
-      .Values {toFillRepeat(repeatStyle.X()), toFillRepeat(repeatStyle.Y())}};
+    return computed::RepeatStyle {
+      .Values {css::ToComputed<FillRepeat>(repeatStyle.X()), css::ToComputed<FillRepeat>(repeatStyle.Y())}};
   }
 }

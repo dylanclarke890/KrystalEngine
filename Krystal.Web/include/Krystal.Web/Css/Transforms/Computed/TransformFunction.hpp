@@ -33,61 +33,56 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/TransformFunctions.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/Transform.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToPlatform.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web
 {
-  // MARK: - Conversion
+  struct BlendingContext;
+  class RenderStyle;
+}
 
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
+
+namespace krys::web::css::traits
+{
   template <>
-  struct ToStyle<css::specified::TransformFunction>
+  struct ToComputed<computed::TransformFunction>
   {
-    KRYS_NODISCARD css::computed::TransformFunction operator()(const css::specified::TransformFunction &,
-                                                               const BuilderState &) noexcept;
+    KRYS_NODISCARD computed::TransformFunction operator()(const specified::TransformFunction &,
+                                                          const css::StyleBuilderState &) noexcept;
   };
 
   template <>
-  struct ToCSS<css::computed::TransformFunction>
+  struct Serialise<computed::TransformFunction>
   {
-    KRYS_NODISCARD css::specified::TransformFunction operator()(const css::computed::TransformFunction &,
-                                                                const RenderStyle &) noexcept;
+    void operator()(StringBuilder &, const computed::TransformFunction &, const RenderStyle &) noexcept;
+  };
+
+  template <>
+  struct Serialise<TransformationMatrix>
+  {
+    void operator()(StringBuilder &, const TransformationMatrix &, const RenderStyle &) noexcept;
   };
 
   /// @brief A `matrix()`, or a `matrix3d()` if it isn't affine.
   template <>
-  struct ToCSS<TransformationMatrix>
+  struct Blend<computed::TransformFunction>
   {
-    KRYS_NODISCARD css::specified::TransformFunction operator()(const TransformationMatrix &,
-                                                                const RenderStyle &) noexcept;
+    KRYS_NODISCARD computed::TransformFunction operator()(const computed::TransformFunction &,
+                                                          const computed::TransformFunction &,
+                                                          const BlendingContext &) noexcept;
   };
+}
 
-  // MARK: - Serialization
-
-  template <>
-  struct Serialiser<css::computed::TransformFunction>
-  {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::TransformFunction &) noexcept;
-  };
-
-  template <>
-  struct Serialiser<TransformationMatrix>
-  {
-    void operator()(StringBuilder &, const RenderStyle &, const TransformationMatrix &) noexcept;
-  };
-
-  // MARK: - Blending
-
-  template <>
-  struct Blending<css::computed::TransformFunction>
-  {
-    KRYS_NODISCARD static css::computed::TransformFunction Blend(const css::computed::TransformFunction &,
-                                                                 const css::computed::TransformFunction &,
-                                                                 const BlendingContext &) noexcept;
-  };
-
-  // MARK: - Platform
-
+namespace krys::web::css
+{
   template <>
   struct ToPlatform<css::computed::TransformFunction>
   {

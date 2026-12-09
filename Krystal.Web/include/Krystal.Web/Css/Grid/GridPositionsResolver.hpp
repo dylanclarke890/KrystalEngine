@@ -41,7 +41,7 @@ namespace krys::web
   class RenderGrid;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   enum class GridPositionSide : uint8;
   enum class GridTrackSizingDirection : bool;

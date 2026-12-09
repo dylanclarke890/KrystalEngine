@@ -96,7 +96,7 @@ namespace krys::web
       case MarkedText::Type::Highlight:
       {
         auto renderStyle = renderer.Parent()->GetUncachedPseudoStyle(
-          style::PseudoElementRequest(PseudoElementType::Highlight, markedText.HighlightName),
+          css::PseudoElementRequest(PseudoElementType::Highlight, markedText.HighlightName),
           &renderer.Style());
         ComputeStyleForPseudoElementStyle(style, renderStyle.get(), paintInfo);
         break;
@@ -109,24 +109,24 @@ namespace krys::web
           break;
         }
 
-        style.BackgroundColor = RenderTheme::Singleton().AnnotationHighlightBackgroundColor(
-          style::ColorOption::UseSystemAppearance);
-        style.TextStyles.FillColor = RenderTheme::Singleton().AnnotationHighlightForegroundColor(
-          style::ColorOption::UseSystemAppearance);
+        style.BackgroundColor =
+          RenderTheme::Singleton().AnnotationHighlightBackgroundColor(css::ColorOption::UseSystemAppearance);
+        style.TextStyles.FillColor =
+          RenderTheme::Singleton().AnnotationHighlightForegroundColor(css::ColorOption::UseSystemAppearance);
         break;
       }
       case MarkedText::Type::TextExtractionHighlight:
         // FIXME: This just uses the same color as annotation highlights for now, but we may eventually
         // require a different appearance.
-        style.BackgroundColor = RenderTheme::Singleton().AnnotationHighlightBackgroundColor(
-          style::ColorOption::UseSystemAppearance);
-        style.TextStyles.FillColor = RenderTheme::Singleton().AnnotationHighlightForegroundColor(
-          style::ColorOption::UseSystemAppearance);
+        style.BackgroundColor =
+          RenderTheme::Singleton().AnnotationHighlightBackgroundColor(css::ColorOption::UseSystemAppearance);
+        style.TextStyles.FillColor =
+          RenderTheme::Singleton().AnnotationHighlightForegroundColor(css::ColorOption::UseSystemAppearance);
         break;
       case MarkedText::Type::TextMatch:
         // Text matches always use the light system appearance.
         style.BackgroundColor =
-          RenderTheme::Singleton().TextSearchHighlightColor(style::ColorOption::UseSystemAppearance);
+          RenderTheme::Singleton().TextSearchHighlightColor(css::ColorOption::UseSystemAppearance);
         break;
       case MarkedText::Type::DraggedContent:     style.Alpha = 0.25; break;
       case MarkedText::Type::TransparentContent: style.Alpha = 0.0; break;
@@ -159,7 +159,7 @@ namespace krys::web
     markedStyle.TextDecorationStyles = TextDecorationPainter::StylesForRenderer(
       renderer, lineStyle.TextDecorationLineInEffect(), isFirstLine, paintInfo.PaintBehavior);
     markedStyle.TextStyles = ComputeTextPaintStyle(renderer, lineStyle, paintInfo);
-    markedStyle.TextShadow = paintInfo.ForceTextColor() ? css::computed::TextShadows {css::keywords::None {}}
+    markedStyle.TextShadow = paintInfo.ForceTextColor() ? css::computed::TextShadow {css::keywords::None {}}
                                                         : lineStyle.TextShadow();
     return markedStyle;
   }

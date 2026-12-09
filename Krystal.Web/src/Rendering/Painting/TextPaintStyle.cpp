@@ -76,7 +76,7 @@ namespace krys::web
   TextPaintStyle ComputeTextSelectionPaintStyle(const TextPaintStyle &textPaintStyle,
                                                 const RenderText &renderer, const RenderStyle &lineStyle,
                                                 const PaintInfo &paintInfo,
-                                                css::computed::TextShadows &selectionShadow) noexcept
+                                                css::computed::TextShadow &selectionShadow) noexcept
   {
     TextPaintStyle selectionPaintStyle = textPaintStyle;
 
@@ -97,7 +97,7 @@ namespace krys::web
     if (auto pseudoStyle = renderer.SelectionPseudoStyle())
     {
       selectionPaintStyle.HasExplicitlySetFillColor = pseudoStyle->HasExplicitlySetColor();
-      selectionShadow = paintInfo.ForceTextColor() ? css::computed::TextShadows {css::keywords::None {}}
+      selectionShadow = paintInfo.ForceTextColor() ? css::computed::TextShadow {css::keywords::None {}}
                                                    : pseudoStyle->TextShadow();
       auto viewportSize = renderer.View().FrameView().Size();
       float strokeWidth = pseudoStyle->UsedStrokeWidth(viewportSize);
@@ -115,7 +115,7 @@ namespace krys::web
     }
     else
     {
-      selectionShadow = paintInfo.ForceTextColor() ? css::computed::TextShadows {css::keywords::None {}}
+      selectionShadow = paintInfo.ForceTextColor() ? css::computed::TextShadow {css::keywords::None {}}
                                                    : lineStyle.TextShadow();
     }
     return selectionPaintStyle;
@@ -159,7 +159,7 @@ namespace krys::web
 
       if (forceBackgroundToWhite)
       {
-        if (style::HasAnyBackgroundClipText(renderer.Style().BackgroundLayers()))
+        if (css::HasAnyBackgroundClipText(renderer.Style().BackgroundLayers()))
         {
           paintStyle.FillColor = Colour::black;
         }

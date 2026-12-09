@@ -1,6 +1,8 @@
 ﻿#include "Krystal.Web/Css/Values/Specified/Ratio.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
+#include "Krystal.Web/Css/Sizing/Specified/AspectRatio.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 
 namespace krys::web::css::tests
 {
@@ -27,5 +29,42 @@ namespace krys::web::css::tests
     CHECK(Serialise(css::specified::Ratio {1.5_css_number, 0.5_css_number}) == u8"1.5 / 0.5");
     // The denominator is always serialised, even when it was omitted.
     CHECK(Serialise(css::specified::Ratio {2_css_number}) == u8"2 / 1");
+  }
+
+  TEST_CASE("aspect-ratio: parsing", "[CSS][Properties][Consumers]")
+  {
+    CHECK(ParseToText<specified::AspectRatio>(u8"16 / 9") == "16 / 9");
+    CHECK(ParseToText<specified::AspectRatio>(u8"16/9") == "16 / 9");
+    CHECK(ParseToText<specified::AspectRatio>(u8"2") == "2 / 1");
+    CHECK(ParseToText<specified::AspectRatio>(u8"0 / 0") == "0 / 0");
+    CHECK(ParseToText<specified::AspectRatio>(u8"calc(1 + 1) / 3") == "calc(2) / 3");
+
+    CHECK(ParseToText<specified::AspectRatio>(u8"-1 / 2") == "<null>");
+    CHECK(ParseToText<specified::AspectRatio>(u8"1 / -2") == "<null>");
+    CHECK(ParseToText<specified::AspectRatio>(u8"1 /") == "<null>");
+    CHECK(ParseToText<specified::AspectRatio>(u8"1px") == "<null>");
+
+    CHECK(ParseToText<specified::AspectRatio>(u8"auto") == "auto");
+    // Either order, serialised auto first.
+    CHECK(ParseToText<specified::AspectRatio>(u8"16 / 9 auto") == "auto 16 / 9");
+    CHECK(ParseToText<specified::AspectRatio>(u8"auto auto") == "<partial>");
+  }
+
+  TEST_CASE("ratio: parsing", "[CSS][Properties][Consumers]")
+  {
+    ParserContext context {ParserMode::HTMLStandard};
+    PropertyParserState state {.Context = context};
+
+    // A failed ratio leaves the range untouched.
+    Tokens tokens {u8"3 / foo"};
+    auto range = tokens.Tokenizer.Tokens();
+    CHECK_FALSE(Parse<specified::Ratio>(range, state));
+    CHECK(range.Peek().Type() == TokenType::Number);
+
+    Tokens single {u8"3 foo"};
+    range = single.Tokenizer.Tokens();
+    auto ratio = Parse<specified::Ratio>(range, state);
+    REQUIRE(ratio);
+    CHECK(range.Peek().Type() == TokenType::Ident);
   }
 }

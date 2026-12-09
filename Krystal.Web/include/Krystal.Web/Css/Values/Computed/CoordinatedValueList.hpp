@@ -29,11 +29,11 @@
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/Css/Values/Computed/CoordinatedValueListValue.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
 #include <algorithm>
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   /// @brief The values of a group of coordinating list properties (e.g. the background layers).
   // https://drafts.csswg.org/css-values-4/#coordinating-list-property
@@ -190,7 +190,7 @@ namespace krys::web::style
     KRYS_NODISCARD bool IsInitial() const noexcept
     {
       return _data->Values.size() == 1 && _data->Values[0].IsInitial()
-             && AllNonBasePropertiesAreUnsetOrFilled(_data->Values[0]);
+             && css::AllNonBasePropertiesAreUnsetOrFilled(_data->Values[0]);
     }
 
     KRYS_NODISCARD bool operator==(const CoordinatedValueList &other) const noexcept
@@ -226,7 +226,7 @@ namespace krys::web::style
   {
     for (size_t i = 1; i < _data->Values.size(); ++i)
     {
-      if (AllPropertiesAreUnsetOrFilled(_data->Values[i]))
+      if (css::AllPropertiesAreUnsetOrFilled(_data->Values[i]))
       {
         _data->Values.erase(_data->Values.begin() + static_cast<ptrdiff_t>(i), _data->Values.end());
         break;
@@ -239,7 +239,7 @@ namespace krys::web::style
   {
     auto fillUnsetProperty = [this]<css::PropertyId propertyId>()
     {
-      using PropertyAccessor = CoordinatedValueListPropertyAccessor<propertyId>;
+      using PropertyAccessor = css::CoordinatedValueListPropertyAccessor<propertyId>;
 
       size_t i = 0;
       for (; i < _data->Values.size() && PropertyAccessor {_data->Values[i]}.IsSet(); ++i)
@@ -255,7 +255,7 @@ namespace krys::web::style
       }
     };
 
-    EachCoordinatedValueListProperties<T>(fillUnsetProperty);
+    css::EachCoordinatedValueListProperties<T>(fillUnsetProperty);
   }
 
   template <typename T>
@@ -265,7 +265,7 @@ namespace krys::web::style
     // specified in one particular coordinating list property, the coordinating list
     // base property. (In the case of backgrounds, this is the background-image property.).
 
-    using BasePropertyAccessor = CoordinatedValueListPropertyConstAccessor<T::BaseProperty.value>;
+    using BasePropertyAccessor = css::CoordinatedValueListPropertyConstAccessor<T::BaseProperty.value>;
 
     uint32 result = 0;
     for (auto &value : _data->Values)

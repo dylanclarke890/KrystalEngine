@@ -24,41 +24,39 @@
 
 #include "Krystal.Web/Css/Contain/Computed/Contain.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Contain/Specified/Contain.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  css::computed::Contain
-    SpecifiedConversion<css::computed::Contain>::operator()(BuilderState &,
-                                                            const css::specified::Contain &value) noexcept
+  computed::Contain ToComputed<computed::Contain>::operator()(const specified::Contain &value) noexcept
   {
-    using css::computed::ContainValue;
+    using computed::ContainValue;
     return krys::SwitchOn(
       value.Value,
-      [](const css::specified::ContainKeywords &combination) -> css::computed::Contain
+      [](const specified::ContainKeywords &combination) -> computed::Contain
       {
-        css::computed::ContainValueEnumSet result;
+        computed::Contain::Set result;
         if (combination.Size)
         {
-          result.Value.Add(krys::SwitchOn(
-            *combination.Size, [](css::keywords::Size) { return ContainValue::Size; },
-            [](css::keywords::InlineSize) { return ContainValue::InlineSize; }));
+          result->Add(krys::SwitchOn(
+            *combination.Size, [](keywords::Size) { return ContainValue::Size; },
+            [](keywords::InlineSize) { return ContainValue::InlineSize; }));
         }
         if (combination.Layout)
         {
-          result.Value.Add(ContainValue::Layout);
+          result->Add(ContainValue::Layout);
         }
         if (combination.Style)
         {
-          result.Value.Add(ContainValue::Style);
+          result->Add(ContainValue::Style);
         }
         if (combination.Paint)
         {
-          result.Value.Add(ContainValue::Paint);
+          result->Add(ContainValue::Paint);
         }
-        return krys::move(result);
+        return result;
       },
-      [](auto keyword) -> css::computed::Contain { return keyword; });
+      [](auto keyword) -> computed::Contain { return keyword; });
   }
 }

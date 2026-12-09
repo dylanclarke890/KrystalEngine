@@ -27,19 +27,19 @@
 #include "Krystal.Web/Css/Overflow/OverflowParsing.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Overflow/Specified/BlockEllipsis.hpp"
-#include "Krystal.Web/Css/Overflow/Specified/MaximumLines.hpp"
-#include "Krystal.Web/Css/Overflow/Specified/ScrollbarGutter.hpp"
+#include "Krystal.Web/Css/Overflow/Specified/MaxLines.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Specified.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserResult.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
 namespace krys::web::css::parse_property
 {
   bool ConsumeOverflowShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
-                                PropertyParserResult &result) noexcept
+                                ShorthandResult &result) noexcept
   {
     ValueId xValueId = tokens.Consume().ValueId();
     tokens.DiscardWhitespace();
@@ -65,49 +65,41 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    if (!tokens.IsAtEnd())
-    {
-      return false;
-    }
-
-    result.AddPropertyForCurrentShorthand(
-      state, PropertyId::OverflowX, PropertyParsing::CreateKeywordProperty(PropertyId::OverflowX, xValueId));
-    result.AddPropertyForCurrentShorthand(
-      state, PropertyId::OverflowY, PropertyParsing::CreateKeywordProperty(PropertyId::OverflowY, yValueId));
+    result.Add(PropertyId::OverflowX,
+               PropertyParsing::CreateKeywordProperty(PropertyId::OverflowX, xValueId));
+    result.Add(PropertyId::OverflowY,
+               PropertyParsing::CreateKeywordProperty(PropertyId::OverflowY, yValueId));
 
     return true;
   }
 
   bool ConsumeLineClampShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
-                                 PropertyParserResult &result) noexcept
+                                 ShorthandResult &result) noexcept
   {
     if (tokens.Peek().ValueId() == ValueId::None)
     {
       // Sets max-lines to none, continue to auto, and block-ellipsis to none.
-      result.AddPropertyForCurrentShorthand(state, PropertyId::MaxLines,
-                                            css::specified::MaximumLines {keywords::None {}});
-      result.AddPropertyForCurrentShorthand(
-        state, PropertyId::Continue,
-        PropertyParsing::CreateKeywordProperty(PropertyId::Continue, ValueId::Auto));
-      result.AddPropertyForCurrentShorthand(state, PropertyId::BlockEllipsis,
-                                            css::specified::BlockEllipsis {keywords::None {}});
+      result.Add(PropertyId::MaxLines, css::specified::MaxLines {keywords::None {}});
+      result.Add(PropertyId::Continue,
+                 PropertyParsing::CreateKeywordProperty(PropertyId::Continue, ValueId::Auto));
+      result.Add(PropertyId::BlockEllipsis, css::specified::BlockEllipsis {keywords::None {}});
 
       DiscardIdent(tokens);
 
-      return tokens.IsAtEnd();
+      return true;
     }
 
-    Maybe<css::specified::MaximumLines> maxLines;
+    Maybe<css::specified::MaxLines> maxLines;
     Maybe<css::specified::BlockEllipsis> blockEllipsis;
 
     for (size_t propertiesParsed = 0uz; propertiesParsed < 2uz && !tokens.IsAtEnd(); ++propertiesParsed)
     {
-      if (!maxLines && (maxLines = ConsumeSpecified<css::specified::MaximumLines>(tokens, state)))
+      if (!maxLines && (maxLines = Parse<css::specified::MaxLines>(tokens, state)))
       {
         continue;
       }
 
-      if (!blockEllipsis && (blockEllipsis = ConsumeSpecified<css::specified::BlockEllipsis>(tokens, state)))
+      if (!blockEllipsis && (blockEllipsis = Parse<css::specified::BlockEllipsis>(tokens, state)))
       {
         continue;
       }
@@ -123,52 +115,13 @@ namespace krys::web::css::parse_property
 
     if (!maxLines)
     {
-      maxLines = css::specified::MaximumLines {keywords::None {}};
+      maxLines = css::specified::MaxLines {keywords::None {}};
     }
 
-    result.AddPropertyForCurrentShorthand(state, PropertyId::MaxLines, krys::move(maxLines));
-    result.AddPropertyForCurrentShorthand(
-      state, PropertyId::Continue,
-      PropertyParsing::CreateKeywordProperty(PropertyId::Continue, ValueId::Discard));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::BlockEllipsis, krys::move(blockEllipsis));
-    return tokens.IsAtEnd();
-  }
-
-  Maybe<css::specified::ScrollbarGutter> ConsumeScrollbarGutter(TokenRange &tokens,
-                                                                PropertyParserState &) noexcept
-  {
-    using css::specified::ScrollbarGutter;
-    if (ConsumeIdentRaw<ValueId::Auto>(tokens))
-    {
-      return ScrollbarGutter {keywords::Auto {}};
-    }
-
-    // stable && both-edges?
-    bool stable = false;
-    bool bothEdges = false;
-    while (!tokens.IsAtEnd())
-    {
-      if (!stable && ConsumeIdentRaw<ValueId::Stable>(tokens))
-      {
-        stable = true;
-      }
-      else if (!bothEdges && ConsumeIdentRaw<ValueId::BothEdges>(tokens))
-      {
-        bothEdges = true;
-      }
-      else
-      {
-        break;
-      }
-    }
-    if (!stable)
-    {
-      return null;
-    }
-    if (!bothEdges)
-    {
-      return ScrollbarGutter {keywords::Stable {}};
-    }
-    return ScrollbarGutter {SpaceSeparatedTuple {keywords::Stable {}, keywords::BothEdges {}}};
+    result.Add(PropertyId::MaxLines, krys::move(maxLines));
+    result.Add(PropertyId::Continue,
+               PropertyParsing::CreateKeywordProperty(PropertyId::Continue, ValueId::Discard));
+    result.Add(PropertyId::BlockEllipsis, krys::move(blockEllipsis));
+    return true;
   }
 }

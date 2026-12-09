@@ -584,8 +584,8 @@ namespace krys::web::tests
 
     SECTION("the host's accelerated buffer is prepared in the rendering update")
     {
-      style::tests::ResolverFixture fixture(u8"<!DOCTYPE html><canvas id=canvas width=20 height=10></canvas>",
-                                            style::tests::WithView::No);
+      css::tests::ResolverFixture fixture(u8"<!DOCTYPE html><canvas id=canvas width=20 height=10></canvas>",
+                                          css::tests::WithView::No);
       auto frame = web::Frame::Create(CreateUnique<AcceleratingWebClient>());
       auto &client = static_cast<AcceleratingWebClient &>(frame->GetWebClient());
       fixture.Frame = ShareRefPtr(&*frame);

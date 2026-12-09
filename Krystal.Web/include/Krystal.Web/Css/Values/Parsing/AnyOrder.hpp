@@ -3,28 +3,12 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::parse_property
 {
-  namespace detail
-  {
-    /// @brief The consumer of a component of a `||` or `&&` combination: a variant's alternatives, or the
-    /// type.
-    template <typename T>
-    struct AnyOrderComponentConsumer
-    {
-      using Type = MetaConsumer<T>;
-    };
-
-    template <typename... Ts>
-    struct AnyOrderComponentConsumer<Variant<Ts...>>
-    {
-      using Type = MetaConsumer<Ts...>;
-    };
-  }
-
   /// @brief Consumes one component of `A || B || ...` into the first of @p components that it matches and
   /// that isn't set yet, for a shorthand that interleaves them with other longhands' values.
   /// @return Whether one was consumed.
@@ -39,7 +23,7 @@ namespace krys::web::css::parse_property
       {
         return;
       }
-      if (auto value = detail::AnyOrderComponentConsumer<T>::Type::Consume(tokens, state))
+      if (auto value = Parse<T>(tokens, state))
       {
         component = krys::move(*value);
         consumed = true;

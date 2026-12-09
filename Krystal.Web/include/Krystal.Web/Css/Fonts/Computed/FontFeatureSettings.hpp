@@ -27,9 +27,15 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontFeatureSettings.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontTaggedSettings.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
 
 namespace krys::web::css::computed
 {
@@ -69,23 +75,18 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::FontFeatureSettings>
+  struct ToComputed<computed::FontFeatureSettings>
   {
-    KRYS_NODISCARD css::computed::FontFeatureSettings
-      operator()(BuilderState &, const css::specified::FontFeatureSettings &) noexcept;
+    KRYS_NODISCARD computed::FontFeatureSettings operator()(const specified::FontFeatureSettings &,
+                                                            const css::StyleBuilderState &) noexcept;
   };
 
-  // MARK: - Serialization
-
   template <>
-  struct Serialiser<css::computed::FontFeatureSettings>
+  struct Serialise<computed::FontFeatureSettings>
   {
-    void operator()(StringBuilder &, const RenderStyle &,
-                    const css::computed::FontFeatureSettings &) noexcept;
+    void operator()(StringBuilder &, const computed::FontFeatureSettings &) noexcept;
   };
 }

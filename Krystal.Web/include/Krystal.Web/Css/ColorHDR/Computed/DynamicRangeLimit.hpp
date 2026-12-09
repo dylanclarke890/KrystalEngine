@@ -30,7 +30,21 @@
 #include "Krystal.Core/Types/CompactVariant.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/ColorHDR/Computed/DynamicRangeLimitMix.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToPlatform.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+
+namespace krys::web
+{
+  struct BlendingContext;
+}
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+  class ToLengthConversionData;
+}
 
 namespace krys::web::css::specified
 {
@@ -141,52 +155,24 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: Conversion
-
   template <>
-  struct ToCSS<css::computed::DynamicRangeLimit>
+  struct ToComputed<computed::DynamicRangeLimit>
   {
-    KRYS_NODISCARD css::specified::DynamicRangeLimit operator()(const css::computed::DynamicRangeLimit &limit,
-                                                                const RenderStyle &style) noexcept;
+    KRYS_NODISCARD computed::DynamicRangeLimit operator()(const specified::DynamicRangeLimit &,
+                                                          const css::StyleBuilderState &) noexcept;
+
+    KRYS_NODISCARD computed::DynamicRangeLimit operator()(const specified::DynamicRangeLimit &,
+                                                          const ToLengthConversionData &) noexcept;
   };
 
   template <>
-  struct ToStyle<css::specified::DynamicRangeLimit>
+  struct Blend<computed::DynamicRangeLimit>
   {
-    KRYS_NODISCARD css::computed::DynamicRangeLimit operator()(const css::specified::DynamicRangeLimit &limit,
-                                                               const BuilderState &state) noexcept;
-
-    KRYS_NODISCARD css::computed::DynamicRangeLimit
-      operator()(const css::specified::DynamicRangeLimit &limit,
-                 const css::ToLengthConversionData &conversionData) noexcept;
-  };
-
-  template <>
-  struct SpecifiedConversion<css::computed::DynamicRangeLimit>
-  {
-    KRYS_NODISCARD css::computed::DynamicRangeLimit
-      operator()(BuilderState &, const css::specified::DynamicRangeLimit &) noexcept;
-  };
-
-  // MARK: Serialisation
-
-  template <>
-  struct Serialiser<css::computed::DynamicRangeLimit>
-  {
-    void operator()(StringBuilder &builder, const RenderStyle &style,
-                    const css::computed::DynamicRangeLimit &value) noexcept;
-  };
-
-  // MARK: Blending
-
-  template <>
-  struct Blending<css::computed::DynamicRangeLimit>
-  {
-    KRYS_NODISCARD static css::computed::DynamicRangeLimit Blend(const css::computed::DynamicRangeLimit &from,
-                                                                 const css::computed::DynamicRangeLimit &to,
-                                                                 const BlendingContext &context) noexcept;
+    KRYS_NODISCARD computed::DynamicRangeLimit operator()(const computed::DynamicRangeLimit &from,
+                                                          const computed::DynamicRangeLimit &to,
+                                                          const BlendingContext &context) noexcept;
   };
 }
 

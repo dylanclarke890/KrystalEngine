@@ -24,13 +24,13 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
-#include "Krystal.Web/Css/Values/Range.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 
 namespace krys::web::css
 {
-  enum class Category : uint8;
+  enum class NumericKind : uint8;
 }
 
 namespace krys::web::css::specified::calc
@@ -81,10 +81,10 @@ namespace krys::web::css::specified::calc
   struct SimplificationOptions
   {
     /// @brief The context in which the simplification is taking place.
-    css::Category Category;
+    css::NumericKind Kind;
 
     /// @brief The allowed numeric range for the calculated result.
-    css::Range Range;
+    css::NumericRange Range;
 
     /// @brief Contains information needed to convert length units into their canonical forms.
     Maybe<ToLengthConversionData> ConversionData;

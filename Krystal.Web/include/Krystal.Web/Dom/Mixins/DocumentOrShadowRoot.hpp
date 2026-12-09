@@ -44,9 +44,9 @@ namespace krys::web::html
   class RadioButtonGroups;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class Scope;
+  class StyleScope;
 }
 
 namespace krys::web
@@ -102,7 +102,7 @@ namespace krys::web
 
   protected:
     /// @brief Created by the document or shadow root's constructor.
-    UniquePtr<style::Scope> _styleScope;
+    UniquePtr<css::StyleScope> _styleScope;
 
     /// @param rootNode The document or shadow root itself.
     /// @param registry Shared by the document or shadow root; null for none.
@@ -270,7 +270,7 @@ namespace krys::web
     }
 
     /// @brief The style sheet bookkeeping of this document or shadow root.
-    KRYS_NODISCARD style::Scope &StyleScope() const noexcept
+    KRYS_NODISCARD css::StyleScope &StyleScope() const noexcept
     {
       return *_styleScope;
     }

@@ -7,16 +7,16 @@
 #include "Krystal.Web/Css/Sizing/Computed/MaximumSize.hpp"
 #include "Krystal.Web/Css/Sizing/Computed/MinimumSize.hpp"
 #include "Krystal.Web/Css/Sizing/Computed/PreferredSize.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
+#include "Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using css::PropertyId;
   using namespace css::literals;
@@ -86,13 +86,14 @@ namespace krys::web::style::tests
       CHECK(bStyle.LogicalAspectRatio() == 0.25);
       bStyle.SetWritingMode(StyleWritingMode::HorizontalTb);
 
-      CHECK(CanBlend(css::computed::AspectRatio {css::computed::Ratio {1, 1}},
-                     css::computed::AspectRatio {css::computed::Ratio {4, 1}}));
-      CHECK_FALSE(CanBlend(css::computed::AspectRatio {css::computed::Ratio {1, 1}},
-                           css::computed::AspectRatio {css::keywords::Auto {}, css::computed::Ratio {4, 1}}));
-      auto blended = Blending<css::computed::AspectRatio> {}.Blend(
-        css::computed::AspectRatio {css::computed::Ratio {1, 1}},
-        css::computed::AspectRatio {css::computed::Ratio {4, 1}}, aStyle, bStyle, BlendingContext {0.5});
+      CHECK(css::CanBlend(css::computed::AspectRatio {css::computed::Ratio {1, 1}},
+                          css::computed::AspectRatio {css::computed::Ratio {4, 1}}));
+      CHECK_FALSE(
+        css::CanBlend(css::computed::AspectRatio {css::computed::Ratio {1, 1}},
+                      css::computed::AspectRatio {css::keywords::Auto {}, css::computed::Ratio {4, 1}}));
+      auto blended = css::Blend(css::computed::AspectRatio {css::computed::Ratio {1, 1}},
+                                css::computed::AspectRatio {css::computed::Ratio {4, 1}},
+                                css::lerp::Context {aStyle, bStyle, 0.5});
       CHECK(blended.Width() == 2);
       CHECK(blended.Height() == 1);
     }
@@ -122,8 +123,7 @@ namespace krys::web::style::tests
                                                   css::computed::ContainIntrinsicSize::Length {10}});
     CHECK_FALSE(IsInvalid());
 
-    auto blended = Blending<css::computed::ContainIntrinsicSize> {}.Blend(
-      length, css::computed::ContainIntrinsicSize {30_css_px}, BlendingContext {0.5});
+    auto blended = css::Blend(length, css::computed::ContainIntrinsicSize {30_css_px}, BlendingContext {0.5});
     CHECK(blended.TryLength() == css::computed::ContainIntrinsicSize::Length {20});
   }
 
@@ -132,7 +132,7 @@ namespace krys::web::style::tests
     using css::computed::BoxSizing;
 
     CHECK(Convert<BoxSizing, PropertyId::BoxSizing>(u8"border-box") == BoxSizing::BorderBox);
-    CHECK(FromValueId<BoxSizing>(ToValueId(BoxSizing::ContentBox)) == BoxSizing::ContentBox);
+    CHECK(css::FromValueId<BoxSizing>(css::ToValueId(BoxSizing::ContentBox)) == BoxSizing::ContentBox);
     CHECK(Serialised(BoxSizing::BorderBox) == "border-box");
   }
 }

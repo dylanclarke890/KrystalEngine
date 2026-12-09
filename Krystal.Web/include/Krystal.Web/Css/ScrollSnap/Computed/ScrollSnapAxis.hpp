@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Internals/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
@@ -45,37 +45,15 @@ namespace krys::web::css::computed
   {
     return ScrollSnapAxis::Both;
   }
-}
 
-namespace krys::web
-{
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(css::computed::ScrollSnapAxis axis) noexcept
+  consteval auto EnumKeywords(ScrollSnapAxis) noexcept
   {
-    switch (axis)
-    {
-      case css::computed::ScrollSnapAxis::XAxis:  return css::ValueId::X;
-      case css::computed::ScrollSnapAxis::YAxis:  return css::ValueId::Y;
-      case css::computed::ScrollSnapAxis::Block:  return css::ValueId::Block;
-      case css::computed::ScrollSnapAxis::Inline: return css::ValueId::Inline;
-      case css::computed::ScrollSnapAxis::Both:   return css::ValueId::Both;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
-  template <>
-  KRYS_NODISCARD constexpr css::computed::ScrollSnapAxis FromValueId(css::ValueId valueID) noexcept
-  {
-    switch (valueID)
-    {
-      case css::ValueId::X:      return css::computed::ScrollSnapAxis::XAxis;
-      case css::ValueId::Y:      return css::computed::ScrollSnapAxis::YAxis;
-      case css::ValueId::Block:  return css::computed::ScrollSnapAxis::Block;
-      case css::ValueId::Inline: return css::computed::ScrollSnapAxis::Inline;
-      case css::ValueId::Both:   return css::computed::ScrollSnapAxis::Both;
-      default:                   break;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::computed::ScrollSnapAxis::Both;
+    return KeywordTable<ScrollSnapAxis>({
+      {ScrollSnapAxis::XAxis, ValueId::X},
+      {ScrollSnapAxis::YAxis, ValueId::Y},
+      {ScrollSnapAxis::Block, ValueId::Block},
+      {ScrollSnapAxis::Inline, ValueId::Inline},
+      {ScrollSnapAxis::Both, ValueId::Both},
+    });
   }
 }

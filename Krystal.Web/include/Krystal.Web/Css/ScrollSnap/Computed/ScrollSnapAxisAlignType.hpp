@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Internals/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
@@ -44,13 +44,14 @@ namespace krys::web::css::computed
   {
     return ScrollSnapAxisAlignType::End;
   }
-}
 
-namespace krys::web
-{
-#define KRYS_MAPPING_TYPE css::computed::ScrollSnapAxisAlignType
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(None) CASE(Start) CASE(Center) CASE(End)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
+  consteval auto EnumKeywords(ScrollSnapAxisAlignType) noexcept
+  {
+    return KeywordTable<ScrollSnapAxisAlignType>({
+      {ScrollSnapAxisAlignType::None, ValueId::None},
+      {ScrollSnapAxisAlignType::Start, ValueId::Start},
+      {ScrollSnapAxisAlignType::Center, ValueId::Center},
+      {ScrollSnapAxisAlignType::End, ValueId::End},
+    });
+  }
 }

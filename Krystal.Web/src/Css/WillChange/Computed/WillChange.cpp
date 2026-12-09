@@ -24,10 +24,11 @@
  */
 
 #include "Krystal.Web/Css/WillChange/Computed/WillChange.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/WillChange/Specified/WillChange.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include <algorithm>
 
 namespace krys::web::css::computed
@@ -178,38 +179,38 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-  css::computed::WillChange SpecifiedConversion<css::computed::WillChange>::operator()(
-    BuilderState &state, const css::specified::WillChange &value) noexcept
+  computed::WillChange
+    ToComputed<computed::WillChange>::operator()(const specified::WillChange &value,
+                                                 const css::StyleBuilderState &state) noexcept
   {
-    // FIXME: This should also be storing <custom-ident> values that aren't valid css::PropertyIds for
+    // FIXME: This should also be storing <custom-ident> values that aren't valid PropertyIds for
     // computed value serialization.
-    using Feature = css::computed::WillChangeAnimatableFeature::Feature;
+    using Feature = computed::WillChangeAnimatableFeature::Feature;
     const auto *features =
-      std::get_if<css::CommaSeparatedList<css::specified::AnimateableFeature>>(&value.Value);
+      std::get_if<CommaSeparated<SmallList<specified::AnimateableFeature, 0>>>(&value.Value);
     if (!features)
     {
-      return css::keywords::Auto {};
+      return keywords::Auto {};
     }
 
     // The document's property settings stand in for its settings.
     const auto &settings = state.GetDocument().CssParserContext().PropertySettings;
-    auto result = css::computed::WillChangeAnimatableFeatures {};
+    auto result = computed::WillChangeAnimatableFeatures {};
     for (const auto &feature : *features)
     {
       krys::SwitchOn(
-        feature, [&](css::keywords::ScrollPosition) { result.AddFeature(Feature::ScrollPosition); },
-        [&](css::keywords::Contents) { result.AddFeature(Feature::Contents); },
-        [&](const css::PropertyIdentifier &property)
+        feature, [&](keywords::ScrollPosition) { result.AddFeature(Feature::ScrollPosition); },
+        [&](keywords::Contents) { result.AddFeature(Feature::Contents); },
+        [&](const PropertyIdentifier &property)
         {
-          if (css::IsExposed(property.Value, &settings))
+          if (IsExposed(property.Value, &settings))
           {
             result.AddFeature(Feature::Property, property.Value);
           }
         },
-        [](const css::CustomIdentifier &) {});
+        [](const CustomIdentifier &) {});
     }
     return result;
   }

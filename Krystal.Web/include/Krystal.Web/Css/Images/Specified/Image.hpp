@@ -1,16 +1,28 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/FilterEffects/Specified/Filter.hpp"
 #include "Krystal.Web/Css/Images/Specified/Gradient.hpp"
-#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/Internals/Indirect.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Generic/Indirect.hpp"
+#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
+#include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/MayDependOnBaseUrlIn.hpp"
+#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -99,7 +111,7 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-images-4/#funcdef-image-set
   struct ImageSet
   {
-    CommaSeparatedList<ImageSetOption> Options;
+    CommaSeparated<SmallList<ImageSetOption, 0>> Options;
 
     KRYS_NODISCARD bool operator==(const ImageSet &) const noexcept = default;
   };
@@ -133,7 +145,7 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-images-4/#funcdef-cross-fade
   struct CrossFade
   {
-    CommaSeparatedList<CrossFadeImage> Images;
+    CommaSeparated<SmallList<CrossFadeImage, 0>> Images;
 
     KRYS_NODISCARD bool operator==(const CrossFade &) const noexcept = default;
   };
@@ -169,17 +181,58 @@ namespace krys::web::css::specified
   KRYS_NODISCARD Image ImageAtUrl(net::Url url, CSSOMStringAtom initiatorType = null) noexcept;
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct Serialiser<specified::ImageUrl>
+  struct Parse<specified::Image>
+  {
+    KRYS_NODISCARD Maybe<specified::Image> operator()(TokenRange &, PropertyParserState &,
+                                                      const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Parse<specified::CrossFadeImage>
+  {
+    KRYS_NODISCARD Maybe<specified::CrossFadeImage> operator()(TokenRange &, PropertyParserState &,
+                                                               const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Parse<specified::CrossFade> : ParseParts<specified::CrossFade>
+  {
+  };
+
+  template <>
+  struct Parse<specified::FilterImage>
+  {
+    KRYS_NODISCARD Maybe<specified::FilterImage> operator()(TokenRange &, PropertyParserState &,
+                                                            const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Serialise<specified::ImageSetOption> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+
+  template <>
+  struct Serialise<specified::CrossFadeImage> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+
+  template <>
+  struct Serialise<specified::FilterImage> : SerialiseSeparated<ValueSeparator::Comma>
+  {
+  };
+
+  template <>
+  struct Serialise<specified::ImageUrl>
   {
     void operator()(StringBuilder &builder, const specified::ImageUrl &value) noexcept;
   };
 
   /// @brief Depends on no computed style.
   template <>
-  struct ComputedStyleDependenciesCollector<specified::ImageUrl>
+  struct CollectDependencies<specified::ImageUrl>
   {
     void operator()(ComputedStyleDependencies &, const specified::ImageUrl &) noexcept
     {
@@ -187,7 +240,7 @@ namespace krys::web::css
   };
 
   template <>
-  struct BaseUrlDependency<specified::ImageUrl>
+  struct MayDependOnBaseUrlIn<specified::ImageUrl>
   {
     KRYS_NODISCARD bool operator()(const specified::ImageUrl &value) const noexcept
     {
@@ -197,8 +250,8 @@ namespace krys::web::css
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::Image);
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ImageSetOption, 3)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ImageSetOption, 3)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::ImageSet);
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::CrossFadeImage, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::CrossFadeImage, 2)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::CrossFade);
-KRYS_DEFINE_COMMA_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::FilterImage, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::FilterImage, 2)

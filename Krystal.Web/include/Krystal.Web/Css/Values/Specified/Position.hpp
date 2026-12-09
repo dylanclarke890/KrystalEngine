@@ -24,14 +24,21 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Concepts.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Core/TypeTraits.hpp"
-#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/Internals/Concepts.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/ListItem.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#include <tuple>
 
 namespace krys::web::css::specified
 {
@@ -79,8 +86,8 @@ namespace krys::web::css::specified
 
   struct FourComponentPositionHorizontal
   {
-    SpaceSeparatedTuple<Variant<keywords::Left, keywords::Right, keywords::XStart, keywords::XEnd>,
-                        LengthPercentage<>>
+    SpaceSeparated<std::tuple<Variant<keywords::Left, keywords::Right, keywords::XStart, keywords::XEnd>,
+                              LengthPercentage<>>>
       Offset;
 
     KRYS_NODISCARD bool operator==(const FourComponentPositionHorizontal &) const noexcept = default;
@@ -89,8 +96,8 @@ namespace krys::web::css::specified
 
   struct FourComponentPositionVertical
   {
-    SpaceSeparatedTuple<Variant<keywords::Top, keywords::Bottom, keywords::YStart, keywords::YEnd>,
-                        LengthPercentage<>>
+    SpaceSeparated<std::tuple<Variant<keywords::Top, keywords::Bottom, keywords::YStart, keywords::YEnd>,
+                              LengthPercentage<>>>
       Offset;
 
     KRYS_NODISCARD bool operator==(const FourComponentPositionVertical &) const noexcept = default;
@@ -98,15 +105,15 @@ namespace krys::web::css::specified
   KRYS_DEFINE_TYPE_WRAPPER_GET(FourComponentPositionVertical, Offset)
 
   using TwoComponentPositionHorizontalVertical =
-    SpaceSeparatedTuple<TwoComponentPositionHorizontal, TwoComponentPositionVertical>;
+    SpaceSeparated<std::tuple<TwoComponentPositionHorizontal, TwoComponentPositionVertical>>;
 
   using ThreeComponentPositionHorizontalVerticalLengthFirst =
-    SpaceSeparatedTuple<FourComponentPositionHorizontal, ThreeComponentPositionVertical>;
+    SpaceSeparated<std::tuple<FourComponentPositionHorizontal, ThreeComponentPositionVertical>>;
   using ThreeComponentPositionHorizontalVerticalLengthSecond =
-    SpaceSeparatedTuple<ThreeComponentPositionHorizontal, FourComponentPositionVertical>;
+    SpaceSeparated<std::tuple<ThreeComponentPositionHorizontal, FourComponentPositionVertical>>;
 
   using FourComponentPositionHorizontalVertical =
-    SpaceSeparatedTuple<FourComponentPositionHorizontal, FourComponentPositionVertical>;
+    SpaceSeparated<std::tuple<FourComponentPositionHorizontal, FourComponentPositionVertical>>;
 
   /// @brief A `<position>`, e.g. `left 10px top`, in the two-, three- or four-component form it was written
   /// in.
@@ -133,6 +140,17 @@ namespace krys::web::css::specified
     Kind Value;
   };
   KRYS_DEFINE_TYPE_WRAPPER_GET(Position, Value)
+
+  // <bg-position> = <position> | <position-three>
+  // https://drafts.csswg.org/css-backgrounds-3/#typedef-bg-position
+  /// @brief A position that can have an offset from only one of its edges, such as `left 10px top`.
+  struct BackgroundPosition
+  {
+    Position Value;
+
+    KRYS_NODISCARD bool operator==(const BackgroundPosition &) const noexcept = default;
+  };
+  KRYS_DEFINE_TYPE_WRAPPER_GET(BackgroundPosition, Value)
 
   /// @brief The horizontal half of a `<position>` (e.g. `background-position-x`).
   struct PositionX
@@ -195,13 +213,56 @@ namespace krys::web::css
 
   template <>
   constexpr inline bool IsListItem<specified::PositionY> = true;
+}
 
-  // Instantiated in Position.cpp, with the serialisation and visitation of the types they hold.
-  extern template struct SpecifiedType<specified::Position>;
-  extern template struct SpecifiedType<specified::PositionX>;
-  extern template struct SpecifiedType<CommaSeparatedList<specified::PositionX>>;
-  extern template struct SpecifiedType<specified::PositionY>;
-  extern template struct SpecifiedType<CommaSeparatedList<specified::PositionY>>;
+namespace krys::web::css::traits
+{
+  template <>
+  struct Parse<specified::TwoComponentPositionHorizontal>
+      : ParseParts<specified::TwoComponentPositionHorizontal>
+  {
+  };
+
+  template <>
+  struct Parse<specified::TwoComponentPositionVertical> : ParseParts<specified::TwoComponentPositionVertical>
+  {
+  };
+
+  /// @brief `<position-one> | <position-two>`. A part left out is `center`.
+  template <>
+  struct Parse<specified::TwoComponentPositionHorizontalVertical>
+  {
+    KRYS_NODISCARD Maybe<specified::TwoComponentPositionHorizontalVertical>
+      operator()(TokenRange &, PropertyParserState &, const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Parse<specified::PositionY>
+  {
+    KRYS_NODISCARD Maybe<specified::PositionY> operator()(TokenRange &, PropertyParserState &,
+                                                          const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Parse<specified::PositionX>
+  {
+    KRYS_NODISCARD Maybe<specified::PositionX> operator()(TokenRange &, PropertyParserState &,
+                                                          const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Parse<specified::Position>
+  {
+    KRYS_NODISCARD Maybe<specified::Position> operator()(TokenRange &, PropertyParserState &,
+                                                         const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Parse<specified::BackgroundPosition>
+  {
+    KRYS_NODISCARD Maybe<specified::BackgroundPosition> operator()(TokenRange &, PropertyParserState &,
+                                                                   const NumberParsingOptions &) noexcept;
+  };
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::TwoComponentPositionHorizontal, 1)
@@ -211,5 +272,6 @@ KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ThreeComponentPosi
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::FourComponentPositionHorizontal, 1)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::FourComponentPositionVertical, 1)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::Position, 1)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::BackgroundPosition, 1)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::PositionX, 1)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::PositionY, 1)

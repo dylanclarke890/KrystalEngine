@@ -1,13 +1,21 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridTrackSizes.hpp"
-#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#include <tuple>
 
 namespace krys::web::css::specified
 {
@@ -15,7 +23,7 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-grid-2/#typedef-line-names
   struct GridLineNames
   {
-    SpaceSeparatedList<CustomIdentifier> Names;
+    SpaceSeparated<SmallList<CustomIdentifier, 0>> Names;
 
     KRYS_NODISCARD bool operator==(const GridLineNames &) const noexcept = default;
   };
@@ -24,44 +32,60 @@ namespace krys::web::css::specified
 
   using GridRepeatItem = Variant<GridTrackSize, GridLineNames>;
 
-  using GridRepeatCount =
-    Variant<Integer<Range {1, Range::Inf}, uint32>, keywords::AutoFill, keywords::AutoFit>;
+  using GridRepeatCount = Variant<Integer<Positive>, keywords::AutoFill, keywords::AutoFit>;
 
   // repeat( [ <integer [1,∞]> | auto-fill | auto-fit ] , [ <line-names>? <track-size> ]+ <line-names>? ), or
   // only line names in a subgrid.
   // https://drafts.csswg.org/css-grid-2/#funcdef-repeat
-  using GridRepeatFunction =
-    FunctionNotation<ValueId::Repeat,
-                     CommaSeparatedTuple<GridRepeatCount, SpaceSeparatedList<GridRepeatItem>>>;
+  using GridRepeatFunction = FunctionNotation<
+    ValueId::Repeat,
+    CommaSeparated<std::tuple<GridRepeatCount, SpaceSeparated<SmallList<GridRepeatItem, 0>>>>>;
 
   using GridTrackListItem = Variant<GridTrackSize, GridLineNames, GridRepeatFunction>;
 
   // <track-list> | <auto-track-list>
   // https://drafts.csswg.org/css-grid-2/#typedef-track-list
-  using GridTrackList = SpaceSeparatedList<GridTrackListItem>;
+  using GridTrackList = SpaceSeparated<SmallList<GridTrackListItem, 0>>;
 
   /// @brief `subgrid` and its lines' names; without any, it's the keyword alone.
-  using GridSubgrid = SpaceSeparatedTuple<keywords::Subgrid, GridTrackList>;
+  using GridSubgrid = SpaceSeparated<std::tuple<keywords::Subgrid, GridTrackList>>;
 
   /// @brief `grid-template-columns`' and `grid-template-rows`' value.
   // none | <track-list> | <auto-track-list> | subgrid <line-name-list>?
   // https://drafts.csswg.org/css-grid-2/#propdef-grid-template-columns
-  using GridTemplateList = Variant<keywords::None, keywords::Subgrid, GridSubgrid, GridTrackList>;
+  struct GridTemplateList
+  {
+    Variant<keywords::None, keywords::Subgrid, GridSubgrid, GridTrackList> Value;
+
+    KRYS_FORWARD_VARIANT_FUNCTIONS(GridTemplateList, Value)
+
+    KRYS_NODISCARD bool operator==(const GridTemplateList &) const noexcept = default;
+  };
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::GridLineNames);
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct Serialiser<specified::GridLineNames>
+  struct Parse<specified::GridLineNames>
+  {
+    KRYS_NODISCARD Maybe<specified::GridLineNames> operator()(TokenRange &, PropertyParserState &,
+                                                              const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Parse<specified::GridTemplateList>
+  {
+    KRYS_NODISCARD Maybe<specified::GridTemplateList> operator()(TokenRange &, PropertyParserState &,
+                                                                 const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Serialise<specified::GridLineNames>
   {
     void operator()(StringBuilder &builder, const specified::GridLineNames &value) noexcept;
   };
 }
 
-namespace krys::web::css
-{
-  // Instantiated in GridTemplateList.cpp.
-  extern template struct SpecifiedType<specified::GridTemplateList>;
-}
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::GridTemplateList)

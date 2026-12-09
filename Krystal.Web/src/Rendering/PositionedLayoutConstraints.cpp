@@ -57,7 +57,7 @@ namespace krys::web
         _style(selfStyleOverride),
         _alignment(_containingAxis == LogicalBoxAxis::Inline ? selfStyleOverride.JustifySelf().Resolve()
                                                              : selfStyleOverride.AlignSelf().Resolve()),
-        _defaultAnchorBox(NeedsAnchor() ? style::AnchorPositionEvaluator::DefaultAnchorForBox(renderer)
+        _defaultAnchorBox(NeedsAnchor() ? css::AnchorPositionEvaluator::DefaultAnchorForBox(renderer)
                                         : nullptr),
         _marginBefore(css::computed::MarginEdge::Fixed {0}),
         _marginAfter(css::computed::MarginEdge::Fixed {0}), _insetBefore(css::computed::InsetEdge::Fixed {0}),
@@ -112,24 +112,22 @@ namespace krys::web
 
   LayoutUnit PositionedLayoutConstraints::MarginBeforeValue() const noexcept
   {
-    return style::EvaluateMinimum<LayoutUnit>(_marginBefore, _containingInlineSize,
-                                              _style.UsedZoomForLength());
+    return css::EvaluateMinimum<LayoutUnit>(_marginBefore, _containingInlineSize, _style.UsedZoomForLength());
   }
 
   LayoutUnit PositionedLayoutConstraints::MarginAfterValue() const noexcept
   {
-    return style::EvaluateMinimum<LayoutUnit>(_marginAfter, _containingInlineSize,
-                                              _style.UsedZoomForLength());
+    return css::EvaluateMinimum<LayoutUnit>(_marginAfter, _containingInlineSize, _style.UsedZoomForLength());
   }
 
   LayoutUnit PositionedLayoutConstraints::InsetBeforeValue() const noexcept
   {
-    return style::EvaluateMinimum<LayoutUnit>(_insetBefore, ContainingSize(), _style.UsedZoomForLength());
+    return css::EvaluateMinimum<LayoutUnit>(_insetBefore, ContainingSize(), _style.UsedZoomForLength());
   }
 
   LayoutUnit PositionedLayoutConstraints::InsetAfterValue() const noexcept
   {
-    return style::EvaluateMinimum<LayoutUnit>(_insetAfter, ContainingSize(), _style.UsedZoomForLength());
+    return css::EvaluateMinimum<LayoutUnit>(_insetAfter, ContainingSize(), _style.UsedZoomForLength());
   }
 
   bool PositionedLayoutConstraints::NeedsAnchor() const noexcept
@@ -238,15 +236,15 @@ namespace krys::web
     if (LogicalBoxAxis::Inline == _containingAxis)
     {
       _containingRange =
-        gridContainer->GridAreaRangeForOutOfFlow(_renderer, style::GridTrackSizingDirection::Columns);
+        gridContainer->GridAreaRangeForOutOfFlow(_renderer, css::GridTrackSizingDirection::Columns);
       _containingInlineSize = _containingRange.Size();
     }
     else
     {
       _containingRange =
-        gridContainer->GridAreaRangeForOutOfFlow(_renderer, style::GridTrackSizingDirection::Rows);
+        gridContainer->GridAreaRangeForOutOfFlow(_renderer, css::GridTrackSizingDirection::Rows);
       _containingInlineSize =
-        gridContainer->GridAreaRangeForOutOfFlow(_renderer, style::GridTrackSizingDirection::Columns).Size();
+        gridContainer->GridAreaRangeForOutOfFlow(_renderer, css::GridTrackSizingDirection::Columns).Size();
     }
   }
 
@@ -278,7 +276,7 @@ namespace krys::web
     }
 
     // Store the anchor geometry.
-    LayoutRect anchorRect = style::AnchorPositionEvaluator::ComputeAnchorRectRelativeToContainingBlock(
+    LayoutRect anchorRect = css::AnchorPositionEvaluator::ComputeAnchorRectRelativeToContainingBlock(
       *_defaultAnchorBox, *_container, _renderer);
     _anchorArea = ExtractRange(anchorRect);
 

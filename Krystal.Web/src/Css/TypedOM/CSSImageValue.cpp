@@ -28,14 +28,16 @@
  */
 
 #include "Krystal.Web/Css/TypedOM/CSSImageValue.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Content/Specified/Content.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/CSSOM/PropertyValueVTable.hpp"
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Images/Specified/ImageOrNone.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/ShapeOutside.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedStorage.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceLoader.hpp"
@@ -66,17 +68,16 @@ namespace krys::web
     {
       return null;
     }
-    const auto *operations = &css::OperationsOfProperty(property);
     css::specified::ImageOrNone image {_image};
-    if (operations == &css::SpecifiedType<css::specified::ImageOrNone>::Operations)
+    if (css::IsSpecifiedTypeOf<css::specified::ImageOrNone>(property))
     {
       return css::Property(property, krys::move(image));
     }
-    using Images = css::CommaSeparatedList<css::specified::ImageOrNone>;
-    if (operations == &css::SpecifiedType<Images>::Operations)
+    using Images = css::CommaSeparated<SmallList<css::specified::ImageOrNone, 0>>;
+    if (css::IsSpecifiedTypeOf<Images>(property))
     {
       Images images;
-      images.Value.push_back(krys::move(image));
+      images->push_back(krys::move(image));
       return css::Property(property, krys::move(images));
     }
     if (property == css::PropertyId::ShapeOutside)
@@ -86,7 +87,7 @@ namespace krys::web
     if (property == css::PropertyId::Content)
     {
       css::specified::ContentList content;
-      content.Items.Value.push_back(_image);
+      content.Items->push_back(_image);
       return css::Property(property, css::specified::Content {krys::move(content)});
     }
     return null;

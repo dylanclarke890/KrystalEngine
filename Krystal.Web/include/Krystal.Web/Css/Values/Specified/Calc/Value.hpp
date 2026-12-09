@@ -35,7 +35,7 @@
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Css/Values/Range.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
 
 namespace krys::web
@@ -57,30 +57,32 @@ namespace krys::web::css
 
   struct ComputedStyleDependencies;
   struct NoConversionDataRequiredTag;
-  struct PropertyParserOptions;
+  struct NumberParsingOptions;
   struct PropertyParserState;
 
-  enum class Category : uint8;
+  enum class NumericKind : uint8;
   enum class UnitType : uint8;
 }
 
 namespace krys::web::css::specified::calc
 {
-  /// @brief Boxes a `calc::Tree` along with the `css::Category` and `css::Range` used to construct it.
+  /// @brief Boxes a `calc::Tree` along with the `css::NumericKind` and `css::NumericRange` used to construct
+  /// it.
   class Value final : public RefCounted<Value>
   {
   private:
-    css::Category _category;
-    css::Range _range;
+    css::NumericKind _kind;
+    css::NumericRange _range;
     calc::Tree _tree;
 
   public:
-    KRYS_NODISCARD static RefPtr<Value> Parse(TokenRange &, PropertyParserState &, css::Category, css::Range,
-                                              AllowedSymbols, PropertyParserOptions) noexcept;
+    KRYS_NODISCARD static RefPtr<Value> Parse(TokenRange &, PropertyParserState &, css::NumericKind,
+                                              css::NumericRange, AllowedSymbols,
+                                              NumberParsingOptions) noexcept;
 
     KRYS_NODISCARD static Ref<Value> Create(const css::computed::calc::Value &, const RenderStyle &) noexcept;
 
-    KRYS_NODISCARD static Ref<Value> Create(css::Category, css::Range, calc::Tree &&) noexcept;
+    KRYS_NODISCARD static Ref<Value> Create(css::NumericKind, css::NumericRange, calc::Tree &&) noexcept;
 
     ~Value() noexcept;
 
@@ -95,12 +97,12 @@ namespace krys::web::css::specified::calc
 
     KRYS_NODISCARD Ref<Value> CopySimplified(NoConversionDataRequiredTag, const SymbolTable &) const noexcept;
 
-    KRYS_NODISCARD css::Category GetCategory() const noexcept
+    KRYS_NODISCARD css::NumericKind GetKind() const noexcept
     {
-      return _category;
+      return _kind;
     }
 
-    KRYS_NODISCARD css::Range GetRange() const noexcept
+    KRYS_NODISCARD css::NumericRange GetRange() const noexcept
     {
       return _range;
     }
@@ -142,7 +144,7 @@ namespace krys::web::css::specified::calc
     KRYS_NODISCARD Ref<css::computed::calc::Value> CreateCalculationValue(const ToLengthConversionData &,
                                                                           const SymbolTable &) const noexcept;
 
-    void CollectComputedStyleDependencies(ComputedStyleDependencies &) const noexcept;
+    void CollectDependencies(ComputedStyleDependencies &) const noexcept;
 
     KRYS_NODISCARD CSSOMString CssText() const noexcept;
 
@@ -154,7 +156,7 @@ namespace krys::web::css::specified::calc
     }
 
   private:
-    explicit Value(css::Category, css::Range, calc::Tree &&) noexcept;
+    explicit Value(css::NumericKind, css::NumericRange, calc::Tree &&) noexcept;
 
     KRYS_NODISCARD double ClampToPermittedRange(double) const noexcept;
   };

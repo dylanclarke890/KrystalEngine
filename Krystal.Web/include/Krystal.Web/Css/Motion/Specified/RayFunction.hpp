@@ -25,16 +25,16 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Motion/Generic/RaySize.hpp"
+#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
 
 namespace krys::web::css::specified
 {
-  using RaySize = Variant<keywords::ClosestCorner, keywords::ClosestSide, keywords::FarthestCorner,
-                          keywords::FarthestSide, keywords::Sides>;
+  using RaySize = css::RaySize;
 
   // ray() = ray( <angle> && <ray-size>? && contain? && [at <position>]? )
-  // <ray-size> = closest-side | closest-corner | farthest-side | farthest-corner | sides
   // https://drafts.csswg.org/motion-1/#ray-function
   struct Ray
   {
@@ -70,10 +70,10 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct Serialiser<specified::Ray>
+  struct Serialise<specified::Ray>
   {
     void operator()(StringBuilder &builder, const specified::Ray &value) noexcept;
   };

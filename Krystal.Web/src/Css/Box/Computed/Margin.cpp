@@ -23,21 +23,21 @@
  */
 
 #include "Krystal.Web/Css/Box/Computed/Margin.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitInfo.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 #include "Krystal.Web/Css/Box/Specified/MarginEdge.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   /// @brief Margins in font-relative units grow with the text zoom, and those in absolute ones don't.
-  KRYS_NODISCARD static css::ToLengthConversionData
-    MarginConversionData(BuilderState &state, bool isFontIndependentLength) noexcept
+  KRYS_NODISCARD static ToLengthConversionData MarginConversionData(const css::StyleBuilderState &state,
+                                                                    bool isFontIndependentLength) noexcept
   {
     if (state.UseSVGZoomRulesForLength())
     {
@@ -49,45 +49,54 @@ namespace krys::web::style
     {
       usedZoom = state.ZoomWithTextZoomFactor();
     }
-    else if (!EvaluationTimeZoomEnabled(state))
+    else if (!css::EvaluationTimeZoomEnabled(state))
     {
       usedZoom = state.Style().UsedZoom();
     }
     return state.CssToLengthConversionData().CopyWithAdjustedZoom(
-      usedZoom, css::computed::MarginEdge::Fixed::Range.ZoomOptions);
+      usedZoom, computed::MarginEdge::Fixed::Range.ZoomOptions);
   }
+}
 
-  css::computed::MarginEdge SpecifiedConversion<css::computed::MarginEdge>::operator()(
-    BuilderState &state, const css::specified::MarginEdge &value) noexcept
+namespace krys::web::css::traits
+{
+  computed::MarginEdge
+    ToComputed<computed::MarginEdge>::operator()(const specified::MarginEdge &value,
+                                                 const css::StyleBuilderState &state) noexcept
   {
-    using css::computed::MarginEdge;
-    using Specified = css::specified::MarginEdge;
-    using SpecifiedNumeric = MarginEdge::Specified::CSS;
+    using computed::MarginEdge;
+    using SpecifiedNumeric = MarginEdge::LengthPercentage::CSS;
     return krys::SwitchOn(
       value,
-      [&](const Specified::Raw &raw) -> MarginEdge
+      [&](const SpecifiedNumeric &numeric) -> MarginEdge
       {
-        auto conversionData =
-          MarginConversionData(state, css::IsFontIndependentLength(css::ToUnitType(raw.Unit)));
-        auto computed = ConvertToStyle(SpecifiedNumeric {raw}, conversionData);
-        if (raw.Unit == css::LengthUnit::QuirkyEm)
-        {
-          return krys::SwitchOn(
-            computed, [](const MarginEdge::Fixed &fixed) { return MarginEdge {fixed, true}; },
-            [](const auto &other) { return MarginEdge {other}; });
-        }
-        return MarginEdge {computed};
+        return krys::SwitchOn(
+          numeric,
+          [&](const SpecifiedNumeric::Literal &literal) -> MarginEdge
+          {
+            auto conversionData =
+              MarginConversionData(state, IsFontIndependentLength(ToUnitType(literal.Unit)));
+            auto computed = css::ToComputed(SpecifiedNumeric {literal}, conversionData);
+            if (literal.Unit == LengthUnit::QuirkyEm)
+            {
+              return krys::SwitchOn(
+                computed, [](const MarginEdge::Fixed &fixed) { return MarginEdge {fixed, true}; },
+                [](const auto &other) { return MarginEdge {other}; });
+            }
+            return MarginEdge {computed};
+          },
+          [&](const SpecifiedNumeric::Calc &calc) -> MarginEdge
+          {
+            ComputedStyleDependencies dependencies;
+            calc.Calc().CollectDependencies(dependencies);
+            bool isFontIndependent = IsLength(calc.Calc().PrimitiveType()) && dependencies.Properties.empty()
+                                     && dependencies.RootProperties.empty()
+                                     && !dependencies.ViewportDimensions && !dependencies.ContainerDimensions
+                                     && !dependencies.Anchors;
+            return MarginEdge {
+              css::ToComputed(SpecifiedNumeric {calc}, MarginConversionData(state, isFontIndependent))};
+          });
       },
-      [&](const Specified::Calc &calc) -> MarginEdge
-      {
-        css::ComputedStyleDependencies dependencies;
-        calc.Calc().CollectComputedStyleDependencies(dependencies);
-        bool isFontIndependent = css::IsLength(calc.Calc().PrimitiveType()) && dependencies.Properties.empty()
-                                 && dependencies.RootProperties.empty() && !dependencies.ViewportDimensions
-                                 && !dependencies.ContainerDimensions && !dependencies.Anchors;
-        return MarginEdge {
-          ConvertToStyle(SpecifiedNumeric {calc}, MarginConversionData(state, isFontIndependent))};
-      },
-      [](css::keywords::Auto keyword) -> MarginEdge { return keyword; });
+      [](keywords::Auto keyword) -> MarginEdge { return keyword; });
   }
 }

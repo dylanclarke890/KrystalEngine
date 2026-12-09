@@ -25,9 +25,8 @@
 #include "Krystal.Web/Css/ColorAdjust/Computed/ColorScheme.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 
 namespace krys::web::css::computed
 {
@@ -49,32 +48,22 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
-  css::computed::ColorScheme SpecifiedConversion<css::computed::ColorScheme>::operator()(
-    BuilderState &state, const css::specified::ColorScheme &value) noexcept
-  {
-    return ConvertToStyle(value, state);
-  }
-
-  // MARK: - Serialisation
-
-  void Serialiser<css::computed::ColorScheme>::operator()(StringBuilder &builder, const RenderStyle &style,
-                                                          const css::computed::ColorScheme &value) noexcept
+  void Serialise<computed::ColorScheme>::operator()(StringBuilder &builder,
+                                                    const computed::ColorScheme &value) noexcept
   {
     if (value.IsNormal())
     {
-      Serialise(builder, style, css::keywords::Normal {});
+      css::Serialise(builder, keywords::Normal {});
       return;
     }
 
-    Serialise(builder, style, value.Schemes);
+    css::Serialise(builder, value.Schemes);
     if (value.Only)
     {
       builder.Append(u8" ");
-      Serialise(builder, style, *value.Only);
+      css::Serialise(builder, *value.Only);
     }
   }
 }

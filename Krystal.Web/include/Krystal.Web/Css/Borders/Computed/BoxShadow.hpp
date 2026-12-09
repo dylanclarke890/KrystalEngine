@@ -26,28 +26,30 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Borders/Shadow.hpp"
+#include "Krystal.Web/Css/Borders/Computed/Shadow.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BoxShadow.hpp"
-#include "Krystal.Web/Css/Borders/Specified/BoxShadowProperty.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumeric.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
 
 namespace krys::web::css::computed
 {
-  struct BoxShadow
+  struct SingleBoxShadow
   {
     css::computed::Color Color;
-    css::SpaceSeparatedPoint<css::computed::Length<css::AllUnzoomed>> Location;
+    css::SpaceSeparated<css::XAndY<css::computed::Length<css::AllUnzoomed>>> Location;
     css::computed::Length<css::NonNegativeUnzoomed> Blur;
     css::computed::Length<css::AllUnzoomed> Spread;
     Maybe<css::keywords::Inset> Inset;
 
-    KRYS_NODISCARD bool operator==(const BoxShadow &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const SingleBoxShadow &) const noexcept = default;
   };
 
   template <size_t I>
-  const auto &get(const BoxShadow &value)
+  const auto &get(const SingleBoxShadow &value)
   {
     if constexpr (!I)
     {
@@ -72,94 +74,83 @@ namespace krys::web::css::computed
   }
 
   // <box-shadow-list> = <single-box-shadow>#
-  using BoxShadowList = style::ShadowList<BoxShadow>;
+  using BoxShadowList = css::computed::ShadowList<SingleBoxShadow>;
 
   // <'box-shadow'> = none | <box-shadow-list>
   // https://www.w3.org/TR/css-backgrounds-3/#propdef-box-shadow
-  using BoxShadows = style::Shadows<BoxShadow>;
+  using BoxShadow = css::computed::Shadows<SingleBoxShadow>;
 
   // MARK: - Shadow-specific Interfaces
 
-  KRYS_NODISCARD inline style::ShadowStyle GetShadowStyle(const BoxShadow &shadow) noexcept
+  KRYS_NODISCARD inline css::computed::ShadowStyle GetShadowStyle(const SingleBoxShadow &shadow) noexcept
   {
-    return shadow.Inset.has_value() ? style::ShadowStyle::Inset : style::ShadowStyle::Normal;
+    return shadow.Inset.has_value() ? css::computed::ShadowStyle::Inset : css::computed::ShadowStyle::Normal;
   }
 
-  KRYS_NODISCARD inline bool IsInset(const BoxShadow &shadow) noexcept
+  KRYS_NODISCARD inline bool IsInset(const SingleBoxShadow &shadow) noexcept
   {
     return shadow.Inset.has_value();
   }
 
-  KRYS_NODISCARD inline LayoutUnit PaintingSpread(const BoxShadow &shadow,
-                                                  const style::ZoomFactor &zoomFactor) noexcept
+  KRYS_NODISCARD inline LayoutUnit PaintingSpread(const SingleBoxShadow &shadow,
+                                                  const css::ZoomFactor &zoomFactor) noexcept
   {
     return LayoutUnit {shadow.Spread.ResolveZoom(zoomFactor)};
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversions
-
   template <>
-  struct ToCSS<css::computed::BoxShadow>
+  struct Serialise<computed::SingleBoxShadow> : SerialiseSeparated<ValueSeparator::Space>
   {
-    KRYS_NODISCARD css::specified::BoxShadow operator()(const css::computed::BoxShadow &,
-                                                        const RenderStyle &) noexcept;
   };
 
   template <>
-  struct ToStyle<css::specified::BoxShadow>
+  struct ToComputed<computed::SingleBoxShadow>
   {
-    KRYS_NODISCARD css::computed::BoxShadow operator()(const css::specified::BoxShadow &,
-                                                       const BuilderState &) noexcept;
+    KRYS_NODISCARD computed::SingleBoxShadow operator()(const specified::SingleBoxShadow &,
+                                                        const css::StyleBuilderState &) noexcept;
   };
 
   template <>
-  struct SpecifiedConversion<css::computed::BoxShadows>
+  struct ToComputed<computed::BoxShadow>
   {
-    KRYS_NODISCARD css::computed::BoxShadows operator()(BuilderState &,
-                                                        const css::specified::BoxShadowProperty &) noexcept;
-  };
-
-  // MARK: - Serialization
-
-  template <>
-  struct Serialiser<css::computed::BoxShadowList>
-  {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::BoxShadowList &) noexcept;
-  };
-
-  // MARK: - Blending
-
-  template <>
-  struct Blending<css::computed::BoxShadow>
-  {
-    KRYS_NODISCARD static css::computed::BoxShadow Blend(const css::computed::BoxShadow &,
-                                                         const css::computed::BoxShadow &,
-                                                         const RenderStyle &, const RenderStyle &,
-                                                         const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::BoxShadow operator()(const specified::BoxShadow &,
+                                                  const css::StyleBuilderState &) noexcept;
   };
 
   template <>
-  struct Blending<css::computed::BoxShadows>
+  struct Serialise<computed::BoxShadowList>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::BoxShadows &, const css::computed::BoxShadows &,
-                                        CompositeOperation) noexcept;
+    void operator()(StringBuilder &, const computed::BoxShadowList &, const RenderStyle &) noexcept;
+  };
+
+  template <>
+  struct Blend<computed::SingleBoxShadow>
+  {
+    KRYS_NODISCARD computed::SingleBoxShadow operator()(const computed::SingleBoxShadow &,
+                                                        const computed::SingleBoxShadow &,
+                                                        const css::lerp::Context &) noexcept;
+  };
+
+  template <>
+  struct Blend<computed::BoxShadow>
+  {
+    KRYS_NODISCARD static bool CanBlend(const computed::BoxShadow &, const computed::BoxShadow &,
+                                        const BlendingContext &) noexcept;
 
     KRYS_NODISCARD static constexpr bool
-      RequiresInterpolationForAccumulativeIteration(const css::computed::BoxShadows &,
-                                                    const css::computed::BoxShadows &) noexcept
+      RequiresInterpolationForAccumulativeIteration(const computed::BoxShadow &,
+                                                    const computed::BoxShadow &) noexcept
     {
       return true;
     }
 
-    KRYS_NODISCARD static css::computed::BoxShadows Blend(const css::computed::BoxShadows &,
-                                                          const css::computed::BoxShadows &,
-                                                          const RenderStyle &, const RenderStyle &,
-                                                          const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::BoxShadow operator()(const computed::BoxShadow &, const computed::BoxShadow &,
+                                                  const css::lerp::Context &) noexcept;
   };
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::BoxShadow, 5)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::BoxShadows)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::SingleBoxShadow, 5)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::BoxShadow)

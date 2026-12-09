@@ -26,7 +26,7 @@
 #include "Krystal.Web/Css/FilterEffects/Specified/Filter.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/BlurFunction.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/BrightnessFunction.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/ContrastFunction.hpp"
@@ -38,14 +38,14 @@
 #include "Krystal.Web/Css/FilterEffects/Computed/OpacityFunction.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/SaturateFunction.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/SepiaFunction.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterFunctions.hpp"
 #include <algorithm>
 #include <ranges>
 
-namespace krys::web::style
+namespace krys::web::css
 {
   namespace
   {
@@ -57,234 +57,6 @@ namespace krys::web::style
     }
   }
 
-  // MARK: - Conversions
-  // MARK: (FilterValue)
-  css::specified::FilterData
-    ToCSS<css::computed::FilterValue>::operator()(const css::computed::FilterValue &value,
-                                                  const RenderStyle &style) noexcept
-  {
-    using Kind = krys::FilterFunction::Kind;
-    return krys::SwitchOn(
-      value.Value,
-      [&](const krys::FilterFunction &function) -> css::specified::FilterData
-      {
-        switch (function.Type)
-        {
-          case Kind::Grayscale:
-            return css::specified::FilterData {
-              css::specified::GrayscaleFunction {ToCSSGrayscale(function, style)}};
-          case Kind::Sepia:
-            return css::specified::FilterData {css::specified::SepiaFunction {ToCSSSepia(function, style)}};
-          case Kind::Saturate:
-            return css::specified::FilterData {
-              css::specified::SaturateFunction {ToCSSSaturate(function, style)}};
-          case Kind::HueRotate:
-            return css::specified::FilterData {
-              css::specified::HueRotateFunction {ToCSSHueRotate(function, style)}};
-          case Kind::Invert:
-            return css::specified::FilterData {css::specified::InvertFunction {ToCSSInvert(function, style)}};
-          case Kind::Opacity:
-            return css::specified::FilterData {
-              css::specified::OpacityFunction {ToCSSOpacity(function, style)}};
-          case Kind::Brightness:
-            return css::specified::FilterData {
-              css::specified::BrightnessFunction {ToCSSBrightness(function, style)}};
-          case Kind::Contrast:
-            return css::specified::FilterData {
-              css::specified::ContrastFunction {ToCSSContrast(function, style)}};
-          case Kind::Blur:
-            return css::specified::FilterData {css::specified::BlurFunction {ToCSSBlur(function, style)}};
-          case Kind::DropShadow: break;
-        }
-        krys_unreachable();
-      },
-      [&](const css::computed::DropShadowFilter &shadow) -> css::specified::FilterData
-      {
-        return css::specified::FilterData {
-          css::specified::DropShadowFunction {ToCSSDropShadow(shadow, style)}};
-      },
-      [&](const css::computed::FilterReference &reference) -> css::specified::FilterData
-      {
-        return css::specified::FilterData {
-          css::specified::FilterReference {ToCSSFilterReference(reference, style)}};
-      });
-  }
-
-  css::computed::FilterValue
-    ToStyle<css::specified::FilterData>::operator()(const css::specified::FilterData &value,
-                                                    const BuilderState &state) noexcept
-  {
-    return krys::SwitchOn(value, [&](const auto &function) -> css::computed::FilterValue
-                          { return CreateFilterValue(function, state); });
-  }
-
-  // MARK: (Filter)
-  css::specified::Filter ToCSS<css::computed::Filter>::operator()(const css::computed::Filter &value,
-                                                                  const RenderStyle &style) noexcept
-  {
-    return krys::SwitchOn(
-      value, [&](css::keywords::None keyword) -> css::specified::Filter { return keyword; },
-      [&](const css::computed::FilterValueList &list) -> css::specified::Filter
-      {
-        return css::specified::FilterValueList(
-          std::from_range, list
-                             | std::views::transform([&](const css::computed::FilterValue &value)
-                                                     { return ConvertToCSS(value, style); }));
-      });
-  }
-
-  css::computed::Filter ToStyle<css::specified::Filter>::operator()(const css::specified::Filter &value,
-                                                                    const BuilderState &state) noexcept
-  {
-    return krys::SwitchOn(
-      value, [&](css::keywords::None keyword) -> css::computed::Filter { return keyword; },
-      [&](const css::specified::FilterValueList &list) -> css::computed::Filter
-      {
-        return css::computed::FilterValueList(
-          std::from_range, list
-                             | std::views::transform([&](const css::specified::FilterData &value)
-                                                     { return ConvertToStyle(value, state); }));
-      });
-  }
-
-  css::computed::Filter
-    SpecifiedConversion<css::computed::Filter>::operator()(BuilderState &state,
-                                                           const css::specified::Filter &value) noexcept
-  {
-    return ConvertToStyle(value, state);
-  }
-
-  // MARK: - Serialization
-  void Serialiser<css::computed::Filter>::operator()(StringBuilder &builder, const RenderStyle &style,
-                                                     const css::computed::Filter &value) noexcept
-  {
-    css::Serialise(builder, ConvertToCSS(value, style));
-  }
-
-  // MARK: - Blending
-  namespace
-  {
-    /// @brief @p from blended into @p to, either of which is missing (not both), which is the identity.
-    KRYS_NODISCARD css::computed::FilterValue BlendFilterValues(const css::computed::FilterValue *from,
-                                                                const css::computed::FilterValue *to,
-                                                                const BlendingContext &context) noexcept
-    {
-      krys_debug_assert(from || to);
-      if (from && to && !from->IsSameKind(*to))
-      {
-        return *to;
-      }
-
-      const auto &either = to ? *to : *from;
-      if (either.Function())
-      {
-        return css::computed::FilterValue {
-          web::Blend(from ? from->Function() : nullptr, to ? to->Function() : nullptr, context)};
-      }
-      if (either.DropShadow())
-      {
-        // Shadows blend their colours resolved against each end's current colour.
-        Maybe<krys::FilterFunction> fromShadow;
-        if (from)
-        {
-          fromShadow = from->DropShadow()->Resolved(context.FromCurrentColor);
-        }
-        Maybe<krys::FilterFunction> toShadow;
-        if (to)
-        {
-          toShadow = to->DropShadow()->Resolved(context.ToCurrentColor);
-        }
-        auto blended =
-          web::Blend(fromShadow ? &*fromShadow : nullptr, toShadow ? &*toShadow : nullptr, context);
-        return css::computed::DropShadowFilter {.Location = blended.Offset,
-                                                .StdDeviation = blended.ShadowStandardDeviation(),
-                                                .Colour = css::computed::Color {blended.ShadowColour}};
-      }
-      // References don't interpolate (CanBlend), so they're swapped halfway.
-      return context.Progress > 0.5 && to ? *to : (from ? *from : *to);
-    }
-  }
-
-  // https://drafts.csswg.org/filter-effects-1/#interpolation-of-filters
-  bool Blending<css::computed::Filter>::CanBlend(const css::computed::Filter &from,
-                                                 const css::computed::Filter &to,
-                                                 CompositeOperation compositeOperation) noexcept
-  {
-    // We can't interpolate between lists if a reference filter is involved.
-    if (from.HasReferenceFilter() || to.HasReferenceFilter())
-    {
-      return false;
-    }
-
-    // Additive and accumulative composition will always yield interpolation.
-    if (compositeOperation != CompositeOperation::Replace)
-    {
-      return true;
-    }
-
-    // Lists interpolate when they start with the same functions, so either being empty is fine.
-    const auto &fromList = from._value;
-    const auto &toList = to._value;
-    for (size_t i = 0, length = std::min(fromList.size(), toList.size()); i < length; ++i)
-    {
-      if (!fromList[i].IsSameKind(toList[i]))
-      {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  css::computed::Filter Blending<css::computed::Filter>::Blend(const css::computed::Filter &from,
-                                                               const css::computed::Filter &to,
-                                                               const BlendingContext &context) noexcept
-  {
-    using FilterList = std::remove_cvref_t<decltype(from._value)>;
-    const auto &fromList = from._value;
-    const auto &toList = to._value;
-    const auto fromLength = fromList.size();
-    const auto toLength = toList.size();
-
-    auto blendedFilterList = [&]() -> FilterList
-    {
-      // Adding the lists appends one to the other.
-      if (context.CompositeOperation == CompositeOperation::Add)
-      {
-        krys_debug_assert(context.Progress == 1.0);
-        return FilterList {FilterList::Container(
-          std::from_range,
-          std::views::iota(0uz, fromLength + toLength)
-            | std::views::transform(
-              [&](auto index)
-              { return index < fromLength ? fromList[index] : toList[index - fromLength]; }))};
-      }
-
-      if (context.IsDiscrete)
-      {
-        krys_debug_assert(!context.Progress || context.Progress == 1.0);
-        return context.Progress ? toList : fromList;
-      }
-
-      // A function missing from the shorter list is blended with the identity.
-      return FilterList {FilterList::Container(
-        std::from_range, std::views::iota(0uz, std::max(fromLength, toLength))
-                           | std::views::transform(
-                             [&](auto index)
-                             {
-                               return BlendFilterValues(index < fromLength ? &fromList[index] : nullptr,
-                                                        index < toLength ? &toList[index] : nullptr, context);
-                             }))};
-    }();
-
-    if (blendedFilterList.empty())
-    {
-      return css::keywords::None {};
-    }
-
-    return css::computed::Filter {krys::move(blendedFilterList)};
-  }
-
-  // MARK: - Platform
   Maybe<List<krys::FilterFunction>> ToFilterFunctions(const css::computed::Filter &filter,
                                                       const RenderStyle &style) noexcept
   {
@@ -329,7 +101,7 @@ namespace krys::web::css::computed
   {
     return krys::SwitchOn(
       Value, [](const krys::FilterFunction &function) { return krys::IsIdentity(function); },
-      [](const DropShadowFilter &shadow) { return krys::IsIdentity(style::ShadowFunctionOf(shadow)); },
+      [](const DropShadowFilter &shadow) { return krys::IsIdentity(css::ShadowFunctionOf(shadow)); },
       [](const FilterReference &) { return false; });
   }
 
@@ -349,7 +121,7 @@ namespace krys::web::css::computed
   {
     return krys::SwitchOn(
       Value, [](const krys::FilterFunction &function) { return web::Outsets(function); },
-      [](const DropShadowFilter &shadow) { return web::Outsets(style::ShadowFunctionOf(shadow)); },
+      [](const DropShadowFilter &shadow) { return web::Outsets(css::ShadowFunctionOf(shadow)); },
       [](const FilterReference &) { return IntOutsets {}; });
   }
 
@@ -398,5 +170,221 @@ namespace krys::web::css::computed
       outsets += value.Outsets();
     }
     return outsets;
+  }
+}
+
+namespace krys::web::css
+{
+  namespace
+  {
+    /// @brief @p from blended into @p to, either of which is missing (not both), which is the identity.
+    KRYS_NODISCARD computed::FilterValue BlendFilterValues(const computed::FilterValue *from,
+                                                           const computed::FilterValue *to,
+                                                           const css::lerp::Context &context) noexcept
+    {
+      krys_debug_assert(from || to);
+      if (from && to && !from->IsSameKind(*to))
+      {
+        return *to;
+      }
+
+      const auto &either = to ? *to : *from;
+      if (either.Function())
+      {
+        return computed::FilterValue {
+          web::Blend(from ? from->Function() : nullptr, to ? to->Function() : nullptr, context)};
+      }
+      if (either.DropShadow())
+      {
+        // Shadows blend their colours resolved against each end's current colour.
+        Maybe<krys::FilterFunction> fromShadow;
+        if (from)
+        {
+          fromShadow = from->DropShadow()->Resolved(context.FromStyle.Color());
+        }
+        Maybe<krys::FilterFunction> toShadow;
+        if (to)
+        {
+          toShadow = to->DropShadow()->Resolved(context.ToStyle.Color());
+        }
+        auto blended =
+          web::Blend(fromShadow ? &*fromShadow : nullptr, toShadow ? &*toShadow : nullptr, context);
+        return computed::DropShadowFilter {.Location = blended.Offset,
+                                           .StdDeviation = blended.ShadowStandardDeviation(),
+                                           .Colour = computed::Color {blended.ShadowColour}};
+      }
+      // References don't interpolate (CanBlend), so they're swapped halfway.
+      return context.Progress > 0.5 && to ? *to : (from ? *from : *to);
+    }
+  }
+}
+
+namespace krys::web::css::traits
+{
+  specified::FilterData ToSpecified<specified::FilterData>::operator()(const computed::FilterValue &value,
+                                                                       const RenderStyle &style) noexcept
+  {
+    using Kind = krys::FilterFunction::Kind;
+    return krys::SwitchOn(
+      value.Value,
+      [&](const krys::FilterFunction &function) -> specified::FilterData
+      {
+        switch (function.Type)
+        {
+          case Kind::Grayscale:
+            return specified::FilterData {
+              specified::GrayscaleFunction {css::ToSpecifiedGrayscale(function, style)}};
+          case Kind::Sepia:
+            return specified::FilterData {specified::SepiaFunction {css::ToSpecifiedSepia(function, style)}};
+          case Kind::Saturate:
+            return specified::FilterData {
+              specified::SaturateFunction {css::ToSpecifiedSaturate(function, style)}};
+          case Kind::HueRotate:
+            return specified::FilterData {
+              specified::HueRotateFunction {css::ToSpecifiedHueRotate(function, style)}};
+          case Kind::Invert:
+            return specified::FilterData {
+              specified::InvertFunction {css::ToSpecifiedInvert(function, style)}};
+          case Kind::Opacity:
+            return specified::FilterData {
+              specified::OpacityFunction {css::ToSpecifiedOpacity(function, style)}};
+          case Kind::Brightness:
+            return specified::FilterData {
+              specified::BrightnessFunction {css::ToSpecifiedBrightness(function, style)}};
+          case Kind::Contrast:
+            return specified::FilterData {
+              specified::ContrastFunction {css::ToSpecifiedContrast(function, style)}};
+          case Kind::Blur:
+            return specified::FilterData {specified::BlurFunction {css::ToSpecifiedBlur(function, style)}};
+          case Kind::DropShadow: break;
+        }
+        krys_unreachable();
+      },
+      [&](const computed::DropShadowFilter &shadow) -> specified::FilterData
+      {
+        return specified::FilterData {
+          specified::DropShadowFunction {css::ToSpecifiedDropShadow(shadow, style)}};
+      },
+      [&](const computed::FilterReference &reference) -> specified::FilterData
+      {
+        return specified::FilterData {
+          specified::FilterReference {css::ToSpecifiedFilterReference(reference, style)}};
+      });
+  }
+
+  computed::FilterValue
+    ToComputed<computed::FilterValue>::operator()(const specified::FilterData &value,
+                                                  const css::StyleBuilderState &state) noexcept
+  {
+    return krys::SwitchOn(value, [&](const auto &function) -> computed::FilterValue
+                          { return css::CreateFilterValue(function, state); });
+  }
+
+  specified::Filter ToSpecified<specified::Filter>::operator()(const computed::Filter &value,
+                                                               const RenderStyle &style) noexcept
+  {
+    return krys::SwitchOn(
+      value, [&](keywords::None keyword) -> specified::Filter { return keyword; },
+      [&](const computed::FilterValueList &list) -> specified::Filter
+      {
+        return specified::FilterValueList(
+          std::from_range,
+          list
+            | std::views::transform([&](const computed::FilterValue &value)
+                                    { return css::ToSpecified<specified::FilterData>(value, style); }));
+      });
+  }
+
+  computed::Filter ToComputed<computed::Filter>::operator()(const specified::Filter &value,
+                                                            const css::StyleBuilderState &state) noexcept
+  {
+    return krys::SwitchOn(
+      value, [&](keywords::None keyword) -> computed::Filter { return keyword; },
+      [&](const specified::FilterValueList &list) -> computed::Filter
+      {
+        return computed::FilterValueList(
+          std::from_range,
+          list
+            | std::views::transform([&](const specified::FilterData &value)
+                                    { return css::ToComputed<computed::FilterValue>(value, state); }));
+      });
+  }
+
+  void Serialise<computed::Filter>::operator()(StringBuilder &builder, const computed::Filter &value,
+                                               const RenderStyle &style) noexcept
+  {
+    css::Serialise(builder, css::ToSpecified<specified::Filter>(value, style));
+  }
+
+  // https://drafts.csswg.org/filter-effects-1/#interpolation-of-filters
+  bool Blend<computed::Filter>::CanBlend(const computed::Filter &from, const computed::Filter &to,
+                                         const BlendingContext &context) noexcept
+  {
+    // We can't interpolate between lists if a reference filter is involved.
+    if (from.HasReferenceFilter() || to.HasReferenceFilter())
+    {
+      return false;
+    }
+
+    // Additive and accumulative composition will always yield interpolation.
+    if (context.CompositeOperation != CompositeOperation::Replace)
+    {
+      return true;
+    }
+
+    // Lists interpolate when they start with the same functions, so either being empty is fine.
+    const auto &fromList = from._value;
+    const auto &toList = to._value;
+    for (size_t i = 0, length = std::min(fromList.size(), toList.size()); i < length; ++i)
+    {
+      if (!fromList[i].IsSameKind(toList[i]))
+      {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  computed::Filter Blend<computed::Filter>::operator()(const computed::Filter &from,
+                                                       const computed::Filter &to,
+                                                       const css::lerp::Context &context) noexcept
+  {
+    using FilterList = std::remove_cvref_t<decltype(from._value)>;
+    const auto &fromList = from._value;
+    const auto &toList = to._value;
+    const auto fromLength = fromList.size();
+    const auto toLength = toList.size();
+
+    auto blendedFilterList = [&]() -> FilterList
+    {
+      // Adding the lists appends one to the other.
+      if (context.CompositeOperation == CompositeOperation::Add)
+      {
+        krys_debug_assert(context.Progress == 1.0);
+        return FilterList {FilterList::Container(
+          std::from_range,
+          std::views::iota(0uz, fromLength + toLength)
+            | std::views::transform(
+              [&](auto index)
+              { return index < fromLength ? fromList[index] : toList[index - fromLength]; }))};
+      }
+
+      // A function missing from the shorter list is blended with the identity.
+      return FilterList {FilterList::Container(
+        std::from_range, std::views::iota(0uz, std::max(fromLength, toLength))
+                           | std::views::transform(
+                             [&](auto index)
+                             {
+                               return BlendFilterValues(index < fromLength ? &fromList[index] : nullptr,
+                                                        index < toLength ? &toList[index] : nullptr, context);
+                             }))};
+    }();
+
+    if (blendedFilterList.empty())
+    {
+      return keywords::None {};
+    }
+
+    return computed::Filter {krys::move(blendedFilterList)};
   }
 }

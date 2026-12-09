@@ -27,10 +27,10 @@
 #include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  void Serialiser<specified::ResolvedColor>::operator()(StringBuilder &builder,
-                                                        const specified::ResolvedColor &value) noexcept
+  void Serialise<specified::ResolvedColor>::operator()(StringBuilder &builder,
+                                                       const specified::ResolvedColor &value) noexcept
   {
     builder.Append(SerialisationForCss(value.Value));
   }

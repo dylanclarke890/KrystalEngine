@@ -24,8 +24,12 @@
 
 #pragma once
 
+#include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionVisibility.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Generic/EnumSetOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::computed
 {
@@ -39,20 +43,32 @@ namespace krys::web::css::computed
     NoOverflow,
   };
 
-  using PositionVisibilityValueEnumSet = css::SpaceSeparatedEnumSet<PositionVisibilityValue>;
+  consteval auto EnumKeywords(PositionVisibilityValue) noexcept
+  {
+    return KeywordTable<PositionVisibilityValue>({
+      {PositionVisibilityValue::AnchorsValid, ValueId::AnchorsValid},
+      {PositionVisibilityValue::AnchorsVisible, ValueId::AnchorsVisible},
+      {PositionVisibilityValue::NoOverflow, ValueId::NoOverflow},
+    });
+  }
 
-  struct PositionVisibility
-      : css::EnumSetOrKeywordBase<PositionVisibility, PositionVisibilityValueEnumSet, css::keywords::Always>
+  struct PositionVisibility : EnumSetOrKeyword<PositionVisibility, PositionVisibilityValue, keywords::Always>
   {
     using Base::Base;
-
-    /// @brief The typed specified value it converts from.
-    using Specified = css::specified::PositionVisibility;
 
     KRYS_NODISCARD constexpr bool IsAlways() const noexcept
     {
       return IsKeyword();
     }
+  };
+}
+
+namespace krys::web::css::traits
+{
+  template <>
+  struct ToComputed<computed::PositionVisibility>
+  {
+    KRYS_NODISCARD computed::PositionVisibility operator()(const specified::PositionVisibility &) noexcept;
   };
 }
 

@@ -9,8 +9,8 @@
 
 namespace krys::web::tests
 {
+  using css::tests::ResolverFixture;
   using css::tests::ToNarrow;
-  using style::tests::ResolverFixture;
 
   namespace
   {
@@ -119,7 +119,7 @@ namespace krys::web::tests
 
     SECTION("Without a view, text has no renderer")
     {
-      ResolverFixture noView {u8"<p id=p>text</p>", style::tests::WithView::No};
+      ResolverFixture noView {u8"<p id=p>text</p>", css::tests::WithView::No};
       noView.Document->UpdateStyleIfNeeded();
       CHECK_FALSE(TextChild(noView, u8"p").Renderer());
       REQUIRE_FALSE(TextChild(noView, u8"p").AppendData(u8"!").HasException());

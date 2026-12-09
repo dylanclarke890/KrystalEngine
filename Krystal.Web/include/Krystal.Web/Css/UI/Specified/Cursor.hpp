@@ -1,12 +1,19 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/Array.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
-#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -25,7 +32,7 @@ namespace krys::web::css::specified
   struct CursorImage
   {
     Image Source;
-    Maybe<SpaceSeparatedPair<Number<>>> HotSpot;
+    Maybe<SpaceSeparated<Array<Number<>, 2>>> HotSpot;
 
     KRYS_NODISCARD bool operator==(const CursorImage &) const noexcept = default;
   };
@@ -47,13 +54,13 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-ui-4/#propdef-cursor
   struct Cursor
   {
-    CommaSeparatedList<CursorImage> Images;
+    CommaSeparated<SmallList<CursorImage, 0>> Images;
     CursorPredefined Predefined;
 
     /// @brief The keyword, when there are no images.
     KRYS_NODISCARD Maybe<CursorPredefined> Keyword() const noexcept
     {
-      return Images.Value.empty() ? Maybe<CursorPredefined> {Predefined} : null;
+      return Images.empty() ? Maybe<CursorPredefined> {Predefined} : null;
     }
 
     KRYS_NODISCARD bool operator==(const Cursor &) const noexcept = default;
@@ -73,10 +80,22 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct Serialiser<specified::CursorPredefined>
+  struct Parse<specified::Cursor>
+  {
+    KRYS_NODISCARD Maybe<specified::Cursor> operator()(TokenRange &, PropertyParserState &,
+                                                       const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Serialise<specified::CursorImage> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+
+  template <>
+  struct Serialise<specified::CursorPredefined>
   {
     void operator()(StringBuilder &builder, const specified::CursorPredefined &value) noexcept
     {
@@ -86,7 +105,7 @@ namespace krys::web::css
 
   /// @brief Depends on no computed style.
   template <>
-  struct ComputedStyleDependenciesCollector<specified::CursorPredefined>
+  struct CollectDependencies<specified::CursorPredefined>
   {
     void operator()(ComputedStyleDependencies &, const specified::CursorPredefined &) noexcept
     {
@@ -95,14 +114,11 @@ namespace krys::web::css
 
   /// @brief Each image followed by a comma, then the keyword.
   template <>
-  struct Serialiser<specified::Cursor>
+  struct Serialise<specified::Cursor>
   {
     void operator()(StringBuilder &builder, const specified::Cursor &value) noexcept;
   };
-
-  // Instantiated in Cursor.cpp, with the serialisation and visitation of the types it holds.
-  extern template struct SpecifiedType<specified::Cursor>;
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::CursorImage, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::CursorImage, 2)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::Cursor, 2)

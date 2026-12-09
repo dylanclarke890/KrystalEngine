@@ -1,9 +1,9 @@
 ﻿#include "Krystal.Web/Dom/Nodes/Algorithms/ElementAlgorithms.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
-#include "Krystal.Web/Css/Internals/Invalidation/AttributeChangeInvalidation.hpp"
-#include "Krystal.Web/Css/Internals/Invalidation/ClassChangeInvalidation.hpp"
-#include "Krystal.Web/Css/Internals/Invalidation/IdChangeInvalidation.hpp"
-#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassStateInvalidation.hpp"
+#include "Krystal.Web/Css/Resolution/Invalidation/AttributeChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Resolution/Invalidation/ClassChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Resolution/Invalidation/IdChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassStateInvalidation.hpp"
 #include "Krystal.Web/Dom/Internals/NameValidation.hpp"
 #include "Krystal.Web/Dom/MutationObserver/MutationObserverAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/Attr.hpp"
@@ -32,10 +32,10 @@ namespace krys::web::dom
       KRYS_NON_COPY_MOVABLE(AttributeChangeStyleInvalidation);
 
     private:
-      Maybe<style::AttributeChangeInvalidation> _attributeInvalidation;
-      Maybe<style::ClassChangeInvalidation> _classInvalidation;
-      Maybe<style::IdChangeInvalidation> _idInvalidation;
-      style::PseudoClassChangeInvalidations _pseudoClassInvalidations;
+      Maybe<css::AttributeChangeInvalidation> _attributeInvalidation;
+      Maybe<css::ClassChangeInvalidation> _classInvalidation;
+      Maybe<css::IdChangeInvalidation> _idInvalidation;
+      css::PseudoClassChangeInvalidations _pseudoClassInvalidations;
 
     public:
       AttributeChangeStyleInvalidation(Element &element, const Attr &attribute, Maybe<DOMStringView> oldValue,
@@ -70,8 +70,8 @@ namespace krys::web::dom
           }
         }
 
-        style::InvalidatePseudoClassesForAttributeChange(_pseudoClassInvalidations, element, name, oldValue,
-                                                         newValue);
+        css::InvalidatePseudoClassesForAttributeChange(_pseudoClassInvalidations, element, name, oldValue,
+                                                       newValue);
       }
     };
   }

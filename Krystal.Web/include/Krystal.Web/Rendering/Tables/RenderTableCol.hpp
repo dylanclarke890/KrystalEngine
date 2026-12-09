@@ -157,7 +157,7 @@ namespace krys::web
       return false;
     }
 
-    void StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
 
     KRYS_NODISCARD RenderTable *Table() const noexcept;
   };

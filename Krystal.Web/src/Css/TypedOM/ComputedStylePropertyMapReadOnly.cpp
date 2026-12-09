@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Css/TypedOM/ComputedStylePropertyMapReadOnly.hpp"
-#include "Krystal.Web/Css/CSSOM/Extractor/Extractor.hpp"
+#include "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -55,17 +55,17 @@ namespace krys::web
 
   Maybe<css::Property> ComputedStylePropertyMapReadOnly::GetProperty(css::PropertyId property) const noexcept
   {
-    return style::Extractor(_element.get())
-      .GetProperty(property, style::Extractor::UpdateLayout::Yes,
-                   style::ExtractorState::PropertyValueType::Computed);
+    return css::ComputedStyleExtractor(_element.get())
+      .GetProperty(property, css::ComputedStyleExtractor::UpdateLayout::Yes,
+                   css::ComputedStyleExtractorState::PropertyValueType::Computed);
   }
 
   CSSOMString
     ComputedStylePropertyMapReadOnly::ShorthandPropertySerialisation(css::PropertyId property) const noexcept
   {
-    return style::Extractor(_element.get())
-      .PropertyValueSerialisation(property, style::Extractor::UpdateLayout::Yes,
-                                  style::ExtractorState::PropertyValueType::Computed);
+    return css::ComputedStyleExtractor(_element.get())
+      .PropertyValueSerialisation(property, css::ComputedStyleExtractor::UpdateLayout::Yes,
+                                  css::ComputedStyleExtractorState::PropertyValueType::Computed);
   }
 
   RefPtr<CSSStyleValue>
@@ -73,7 +73,7 @@ namespace krys::web
                                                           const CSSOMStringAtom &property) const noexcept
   {
     UniquePtr<RenderStyle> ownedStyle;
-    const auto *style = style::Extractor(_element.get()).ComputeStyleForCustomProperty(ownedStyle);
+    const auto *style = css::ComputedStyleExtractor(_element.get()).ComputeStyleForCustomProperty(ownedStyle);
     const auto *value = style ? style->CustomPropertyValue(property) : nullptr;
     return value ? CSSStyleValueFactory::ReifyCustomProperty(document, *value, *style) : nullptr;
   }
@@ -86,7 +86,8 @@ namespace krys::web
     {
       return 0;
     }
-    std::ignore = style::Extractor::UpdateStyleIfNeededForProperty(*element, css::PropertyId::Custom);
+    std::ignore =
+      css::ComputedStyleExtractor::UpdateStyleIfNeededForProperty(*element, css::PropertyId::Custom);
     const auto *style = element->ComputedStyle();
     if (!style)
     {
@@ -107,7 +108,8 @@ namespace krys::web
     }
 
     // Brings the custom properties up to date.
-    std::ignore = style::Extractor::UpdateStyleIfNeededForProperty(*element, css::PropertyId::Custom);
+    std::ignore =
+      css::ComputedStyleExtractor::UpdateStyleIfNeededForProperty(*element, css::PropertyId::Custom);
     const auto *style = element->ComputedStyle();
     if (!style)
     {
@@ -121,7 +123,7 @@ namespace krys::web
     entries.reserve(exposedProperties.size() + inheritedCustomProperties.Size()
                     + nonInheritedCustomProperties.Size());
 
-    style::Extractor extractor(element.get());
+    css::ComputedStyleExtractor extractor(element.get());
     for (const auto &property : exposedProperties)
     {
       if (IsShorthand(property))
@@ -129,16 +131,17 @@ namespace krys::web
         // A shorthand's value is its serialisation.
         List<Ref<CSSStyleValue>> values;
         if (auto value = CSSStyleValueFactory::ConstructStyleValueForShorthandSerialisation(
-              extractor.PropertyValueSerialisation(property, style::Extractor::UpdateLayout::No,
-                                                   style::ExtractorState::PropertyValueType::Computed)))
+              extractor.PropertyValueSerialisation(
+                property, css::ComputedStyleExtractor::UpdateLayout::No,
+                css::ComputedStyleExtractorState::PropertyValueType::Computed)))
         {
           values.emplace_back(krys::move(value));
         }
         entries.push_back(Entry {CSSOMString(ToString(property)), krys::move(values)});
         continue;
       }
-      auto value = extractor.GetProperty(property, style::Extractor::UpdateLayout::No,
-                                         style::ExtractorState::PropertyValueType::Computed);
+      auto value = extractor.GetProperty(property, css::ComputedStyleExtractor::UpdateLayout::No,
+                                         css::ComputedStyleExtractorState::PropertyValueType::Computed);
       entries.push_back(Entry {CSSOMString(ToString(property)), ReifyValueToList(document, value)});
     }
     for (const auto *customProperties : {&nonInheritedCustomProperties, &inheritedCustomProperties})

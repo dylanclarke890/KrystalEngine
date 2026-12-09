@@ -26,13 +26,11 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Color/ColorType.hpp"
-#include "Krystal.Web/Css/Color/Specified/ColorOrAuto.hpp"
-#include "Krystal.Web/Css/Color/Specified/OpacityValue.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 
 namespace krys
 {
@@ -42,7 +40,6 @@ namespace krys
 namespace krys::web::css::specified
 {
   class Color;
-  struct DynamicRangeLimit;
 }
 
 namespace krys::web::css
@@ -65,12 +62,7 @@ namespace krys::web::css
     // MARK: Mode specific color settings.
     KRYS_NODISCARD bool IsColorKeywordAllowed(ValueId id, const ParserContext &context) noexcept;
 
-    // MARK: <color> consuming (unresolved)
-    KRYS_NODISCARD Maybe<css::specified::Color>
-      ConsumeUnresolvedColor(TokenRange &tokens, PropertyParserState &state,
-                             const ColorParsingOptions &options = {}) noexcept;
-
-    /// @brief A `<color>` as a property holds it, with a hex colour as the `rgb()` it serialises as.
+    /// @brief A `<color>` of the kinds that @p options allows. `Parse<specified::Color>` allows every kind.
     KRYS_NODISCARD Maybe<css::specified::Color>
       ConsumeColor(TokenRange &tokens, PropertyParserState &state,
                    const ColorParsingOptions &options = {}) noexcept;
@@ -100,29 +92,5 @@ namespace krys::web::css
     // when using this function and should switch to parseColorRaw().
     KRYS_NODISCARD Colour DeprecatedParseColorRawWithoutContext(
       CSSOMStringView string, const ColorParsingOptions &options = {}) noexcept;
-
-    // MARK: <dynamic-range-limit> (unresolved)
-    KRYS_NODISCARD Maybe<css::specified::DynamicRangeLimit>
-      ConsumeUnresolvedDynamicRangeLimit(TokenRange &tokens, PropertyParserState &state) noexcept;
-
-    // MARK: <dynamic-range-limit> (Value)
-    KRYS_NODISCARD Maybe<css::specified::DynamicRangeLimit>
-      ConsumeDynamicRangeLimit(TokenRange &tokens, PropertyParserState &state) noexcept;
   }
-}
-
-namespace krys::web::css::parse_property
-{
-  // <opacity-value> = <number> | <percentage>
-  // https://drafts.csswg.org/css-color-4/#typedef-opacity-opacity-value
-  KRYS_NODISCARD Maybe<css::specified::OpacityValue> ConsumeOpacity(TokenRange &tokens,
-                                                                    PropertyParserState &state) noexcept;
-}
-
-namespace krys::web::css::parse_property
-{
-  // <'accent-color'>, <'caret-color'> = auto | <color>
-  // https://drafts.csswg.org/css-ui-4/#widget-accent
-  KRYS_NODISCARD Maybe<css::specified::ColorOrAuto> ConsumeColorOrAuto(TokenRange &tokens,
-                                                                       PropertyParserState &state) noexcept;
 }

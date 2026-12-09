@@ -1,9 +1,9 @@
 ﻿#include "Krystal.Web/Css/CSSOM/DOMCSSNamespace.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
-#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyRegistry.hpp"
 #include "Krystal.Web/Css/PropertiesValuesApi/RegisteredCustomProperty.hpp"
+#include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 

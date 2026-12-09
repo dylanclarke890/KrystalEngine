@@ -24,7 +24,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Backgrounds/Computed/BackgroundLayers.hpp"
-#include "Krystal.Web/Css/Borders/Shadow.hpp"
+#include "Krystal.Web/Css/Borders/Computed/Shadow.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorInlineBox.hpp"
@@ -132,7 +132,7 @@ namespace krys::web
                         RenderElement *backgroundObject = nullptr,
                         BaseBackgroundColorUsage = BaseBackgroundColorUse) const noexcept;
 
-    void PaintBoxShadow(const LayoutRect &, const RenderStyle &, style::ShadowStyle,
+    void PaintBoxShadow(const LayoutRect &, const RenderStyle &, css::computed::ShadowStyle,
                         RectEdges<bool> closedEdges = {true}) const noexcept;
 
     KRYS_NODISCARD static bool PaintsOwnBackground(const RenderBoxModelObject &) noexcept;

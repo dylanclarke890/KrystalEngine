@@ -26,7 +26,8 @@
 #include "Krystal.Colour/ColourBlending.hpp"
 #include "Krystal.Text/UnicodeHelpers.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
-#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
+#include "Krystal.Web/Css/WritingModes/Computed/UnicodeBidi.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/Elements/HTMLHRElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLOptGroupElement.hpp"
@@ -44,7 +45,6 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreeBuilder.hpp"
-#include "Krystal.Web/Text/UnicodeBidi.hpp"
 #include <cmath>
 
 namespace krys::web
@@ -108,7 +108,7 @@ namespace krys::web
     auto paddingBox = RenderTheme::Singleton().PopupInternalPaddingBox(Style());
     if (!GetWritingMode().IsHorizontal())
     {
-      paddingBox = {paddingBox.Left(), paddingBox.Top(), paddingBox.Right(), paddingBox.Bottom()};
+      paddingBox = {paddingBox->Left(), paddingBox->Top(), paddingBox->Right(), paddingBox->Bottom()};
     }
     innerStyle.SetPaddingBox(krys::move(paddingBox));
 
@@ -150,7 +150,7 @@ namespace krys::web
       }
       if (auto *lineLayout = layout_integration::LineLayout::Containing(*_innerBlock))
       {
-        (void)lineLayout->StyleWillChange(*_innerBlock, innerStyle, style::DifferenceResult::Layout);
+        (void)lineLayout->StyleWillChange(*_innerBlock, innerStyle, css::StyleDifferenceResult::Layout);
       }
       layout_integration::LineLayout::UpdateStyle(*_innerBlock);
       for (auto *child = _innerBlock->FirstChild(); child; child = child->NextSibling())
@@ -176,7 +176,7 @@ namespace krys::web
     }
   }
 
-  void RenderMenuList::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
+  void RenderMenuList::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
   {
     // NOLINTNEXTLINE(bugprone-parent-virtual-call): as WebKit.
     RenderBlock::StyleDidChange(diff, oldStyle);
@@ -340,7 +340,7 @@ namespace krys::web
     if (logicalWidth.IsCalculated())
     {
       minLogicalWidth =
-        std::max(0_lu, style::Evaluate<LayoutUnit>(logicalWidth, 0_lu, Style().UsedZoomForLength()));
+        std::max(0_lu, css::Evaluate<LayoutUnit>(logicalWidth, 0_lu, Style().UsedZoomForLength()));
     }
     else if (!logicalWidth.IsPercent())
     {
@@ -399,8 +399,8 @@ namespace krys::web
       return;
     }
     {
-      style::PseudoClassChangeInvalidation styleInvalidation(SelectElement(), css::SelectorPseudoClass::Open,
-                                                             true);
+      css::PseudoClassChangeInvalidation styleInvalidation(SelectElement(), css::SelectorPseudoClass::Open,
+                                                           true);
       _popupIsVisible = true;
     }
 
@@ -671,8 +671,8 @@ namespace krys::web
 
   void RenderMenuList::PopupDidHide() noexcept
   {
-    style::PseudoClassChangeInvalidation styleInvalidation(SelectElement(), css::SelectorPseudoClass::Open,
-                                                           false);
+    css::PseudoClassChangeInvalidation styleInvalidation(SelectElement(), css::SelectorPseudoClass::Open,
+                                                         false);
     _popupIsVisible = false;
   }
 

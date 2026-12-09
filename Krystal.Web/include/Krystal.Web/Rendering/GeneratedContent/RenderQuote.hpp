@@ -59,7 +59,7 @@ namespace krys::web
   private:
     KRYS_NODISCARD bool IsOpen() const noexcept;
 
-    void StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
 
     void InsertedIntoTree() noexcept override;
 

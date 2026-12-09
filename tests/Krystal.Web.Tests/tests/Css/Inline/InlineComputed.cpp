@@ -1,18 +1,16 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
+#include "Krystal.Web/Css/Inline/Computed/BaselineShift.hpp"
 #include "Krystal.Web/Css/Inline/Computed/LineFitEdge.hpp"
 #include "Krystal.Web/Css/Inline/Computed/LineHeight.hpp"
-#include "Krystal.Web/Css/Inline/Computed/SVGBaselineShift.hpp"
 #include "Krystal.Web/Css/Inline/Computed/TextBoxEdge.hpp"
 #include "Krystal.Web/Css/Inline/Computed/VerticalAlign.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
-#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using css::PropertyId;
 
@@ -62,10 +60,9 @@ namespace krys::web::style::tests
 
   TEST_CASE_METHOD(BuilderFixture, "Style baseline-shift", "[Style][Values][Inline]")
   {
-    CHECK(Serialised(style::ComputedStyle::InitialBaselineShift()) == "0px");
-    CHECK(Convert<css::computed::SVGBaselineShift, PropertyId::BaselineShift>(u8"sub").IsSub());
-    CHECK(Convert<css::computed::SVGBaselineShift, PropertyId::BaselineShift>(u8"super").IsSuper());
-    CHECK(Serialised(Convert<css::computed::SVGBaselineShift, PropertyId::BaselineShift>(u8"10px"))
-          == "10px");
+    CHECK(Serialised(css::ComputedStyle::InitialBaselineShift()) == "0px");
+    CHECK(Convert<css::computed::BaselineShift, PropertyId::BaselineShift>(u8"sub").IsSub());
+    CHECK(Convert<css::computed::BaselineShift, PropertyId::BaselineShift>(u8"super").IsSuper());
+    CHECK(Serialised(Convert<css::computed::BaselineShift, PropertyId::BaselineShift>(u8"10px")) == "10px");
   }
 }

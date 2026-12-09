@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Images/Computed/ImageWrapper.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -89,28 +90,24 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::ImageOrNone>
+  struct ToComputed<computed::ImageOrNone>
   {
-    KRYS_NODISCARD css::computed::ImageOrNone operator()(BuilderState &,
-                                                         const css::specified::ImageOrNone &) noexcept;
+    KRYS_NODISCARD computed::ImageOrNone operator()(const specified::ImageOrNone &,
+                                                    const css::StyleBuilderState &) noexcept;
   };
 
-  // MARK: - Blending
-
   template <>
-  struct Blending<css::computed::ImageOrNone>
+  struct Blend<computed::ImageOrNone>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::ImageOrNone &,
-                                        const css::computed::ImageOrNone &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::ImageOrNone &,
+                                        const computed::ImageOrNone &) noexcept;
 
-    KRYS_NODISCARD css::computed::ImageOrNone Blend(const css::computed::ImageOrNone &,
-                                                    const css::computed::ImageOrNone &,
-                                                    const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::ImageOrNone operator()(const computed::ImageOrNone &,
+                                                    const computed::ImageOrNone &,
+                                                    const css::lerp::Context &) noexcept;
   };
 }
 

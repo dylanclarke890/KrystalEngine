@@ -24,64 +24,57 @@
 
 #include "Krystal.Web/Css/Sizing/Computed/ContainIntrinsicSize.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Sizing/Specified/ContainIntrinsicSize.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  css::computed::ContainIntrinsicSize SpecifiedConversion<css::computed::ContainIntrinsicSize>::operator()(
-    BuilderState &state, const css::specified::ContainIntrinsicSize &value) noexcept
+  computed::ContainIntrinsicSize
+    ToComputed<computed::ContainIntrinsicSize>::operator()(const specified::ContainIntrinsicSize &value,
+                                                           const css::StyleBuilderState &state) noexcept
   {
-    using Computed = css::computed::ContainIntrinsicSize;
+    using Computed = computed::ContainIntrinsicSize;
 
     const auto &specified = value;
     return krys::SwitchOn(
       specified.Size,
-      [&](css::keywords::None) -> Computed
+      [&](keywords::None) -> Computed
       {
         if (specified.Auto)
         {
-          return {css::keywords::Auto {}, css::keywords::None {}};
+          return {keywords::Auto {}, keywords::None {}};
         }
-        return css::keywords::None {};
+        return keywords::None {};
       },
-      [&](const css::specified::Length<css::NonNegative, float> &length) -> Computed
+      [&](const specified::Length<NonNegative> &length) -> Computed
       {
         // The length isn't zoomed.
         auto computed = Computed::Length {
-          ConvertToStyle(length, state.CssToLengthConversionData().CopyWithAdjustedZoom(1.0f))};
+          css::ToComputed(length, state.CssToLengthConversionData().CopyWithAdjustedZoom(1.0f))};
         if (specified.Auto)
         {
-          return {css::keywords::Auto {}, computed};
+          return {keywords::Auto {}, computed};
         }
         return computed;
       });
   }
 
-  // MARK: - Blending
-
-  bool Blending<css::computed::ContainIntrinsicSize>::CanBlend(
-    const css::computed::ContainIntrinsicSize &a, const css::computed::ContainIntrinsicSize &b) noexcept
+  bool Blend<computed::ContainIntrinsicSize>::CanBlend(const computed::ContainIntrinsicSize &a,
+                                                       const computed::ContainIntrinsicSize &b) noexcept
   {
     return a._type == b._type && a.HasLength();
   }
 
-  css::computed::ContainIntrinsicSize
-    Blending<css::computed::ContainIntrinsicSize>::Blend(const css::computed::ContainIntrinsicSize &a,
-                                                         const css::computed::ContainIntrinsicSize &b,
-                                                         const BlendingContext &context) noexcept
+  computed::ContainIntrinsicSize
+    Blend<computed::ContainIntrinsicSize>::operator()(const computed::ContainIntrinsicSize &a,
+                                                      const computed::ContainIntrinsicSize &b,
+                                                      const BlendingContext &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
     krys_debug_assert(a._type == b._type);
     krys_debug_assert(a.HasLength());
 
-    return css::computed::ContainIntrinsicSize {a._type, style::Blend(a._length, b._length, context)};
+    return computed::ContainIntrinsicSize {a._type, css::Blend(a._length, b._length, context)};
   }
 }

@@ -26,17 +26,23 @@
 #pragma once
 
 #include "Krystal.Web/Css/Grid/Specified/ItemTolerance.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+
+namespace krys::web
+{
+  struct BlendingContext;
+}
 
 namespace krys::web::css::computed
 {
   // <'item-tolerance'> = normal | <length-percentage [0,∞]> | infinite
   // https://drafts.csswg.org/css-grid-3/#item-tolerance
   struct ItemTolerance
-      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::NonNegativeUnzoomed>,
-                                         css::keywords::Normal, css::keywords::Infinite>
+      : css::computed::LengthPercentageOrKeyword<css::NonNegativeUnzoomed, css::keywords::Normal,
+                                                 css::keywords::Infinite>
   {
     using Base::Base;
 
@@ -52,19 +58,17 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Blending
-
   template <>
-  struct Blending<css::computed::ItemTolerance>
+  struct Blend<computed::ItemTolerance>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::ItemTolerance &,
-                                        const css::computed::ItemTolerance &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::ItemTolerance &,
+                                        const computed::ItemTolerance &) noexcept;
 
-    KRYS_NODISCARD static css::computed::ItemTolerance Blend(const css::computed::ItemTolerance &,
-                                                             const css::computed::ItemTolerance &,
-                                                             const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::ItemTolerance operator()(const computed::ItemTolerance &,
+                                                      const computed::ItemTolerance &,
+                                                      const BlendingContext &) noexcept;
   };
 }
 

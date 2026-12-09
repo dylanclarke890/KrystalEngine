@@ -3,13 +3,13 @@
 #include "Krystal.Booey/View.hpp"
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
 #include "Krystal.Gfx.Tests/Golden.hpp"
-#include "Krystal.Web/Geometry/DOMRectList.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
+#include "Krystal.Web/Geometry/DOMRectList.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLTextFormControlElement.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
@@ -111,9 +111,10 @@ namespace krys::boo::tests
       return static_cast<uint32>(it.CodeUnitsSince(data.data()));
     }
 
-    /// @brief Whether @p chrome's endpoint (a path and offset) and Krystal.Web's are the same visible position. A
-    /// range can be held by different but equivalent endpoints: extending forward, Chrome moves its anchor to
-    /// the position's canonical form, as the start of the next text node, where Krystal.Web keeps the original.
+    /// @brief Whether @p chrome's endpoint (a path and offset) and Krystal.Web's are the same visible
+    /// position. A range can be held by different but equivalent endpoints: extending forward, Chrome moves
+    /// its anchor to the position's canonical form, as the start of the next text node, where Krystal.Web
+    /// keeps the original.
     KRYS_NODISCARD bool AreEquivalent(web::Document &document, const std::string &chrome,
                                       const std::string &web)
     {
@@ -162,7 +163,8 @@ namespace krys::boo::tests
 
     using Rect = std::array<double, 4>;
 
-    /// @brief Rects that touch on a line, merged: Chrome and Krystal.Web can split a selection's text differently.
+    /// @brief Rects that touch on a line, merged: Chrome and Krystal.Web can split a selection's text
+    /// differently.
     KRYS_NODISCARD std::vector<Rect> MergeTouching(std::vector<Rect> rects)
     {
       std::ranges::sort(rects, [](const Rect &a, const Rect &b)
@@ -217,7 +219,8 @@ namespace krys::boo::tests
       {
         return false;
       }
-      // Each edge within a pixel: Krystal.Web snaps a partly selected box's rect to pixels, and Chrome doesn't.
+      // Each edge within a pixel: Krystal.Web snaps a partly selected box's rect to pixels, and Chrome
+      // doesn't.
       for (size_t i = 0; i < a.size(); ++i)
       {
         Rect edgesA {a[i][0], a[i][1], a[i][0] + a[i][2], a[i][1] + a[i][3]};
@@ -407,9 +410,9 @@ namespace krys::boo::tests
         {
           ++count;
           mismatches +=
-            std::format("{}: {} => Chrome {} {} {} {} text={}\n   Krystal.Web {} {} {} {} text={}\n", lineNumber,
-                        action, chrome.Anchor, chrome.Focus, chrome.CaretX, chromeRects, chromeText,
-                        actual.Anchor, actual.Focus, actual.CaretX, actualRects, actualText);
+            std::format("{}: {} => Chrome {} {} {} {} text={}\n   Krystal.Web {} {} {} {} text={}\n",
+                        lineNumber, action, chrome.Anchor, chrome.Focus, chrome.CaretX, chromeRects,
+                        chromeText, actual.Anchor, actual.Focus, actual.CaretX, actualRects, actualText);
         }
       }
       INFO(count << " actions differ from Chrome's:\n" << mismatches);
@@ -590,7 +593,7 @@ namespace krys::boo::tests
       auto *last = paragraph.LastChild();
       REQUIRE(Is<web::Element>(last));
       CHECK(isRightToLeft(*last));
-      CHECK(last->Renderer()->Style().UnicodeBidi() == web::UnicodeBidi::Embed);
+      CHECK(last->Renderer()->Style().UnicodeBidi() == web::css::computed::UnicodeBidi::Embed);
       CHECK(paragraph.TextContent() == web::DOMString(u8"hello world"));
       CHECK_FALSE(isRightToLeft(paragraph));
     }

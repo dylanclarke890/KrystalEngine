@@ -29,9 +29,9 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Color/PlatformColorResolutionState.hpp"
 #include "Krystal.Web/Css/Color/Specified/ColorMixResolver.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 
 namespace krys::web::css
 {
@@ -40,14 +40,15 @@ namespace krys::web::css
     KRYS_NODISCARD bool SumTo100Percent(const specified::ColorMix::Component::PercentageType &a,
                                         const specified::ColorMix::Component::PercentageType &b) noexcept
     {
-      return a.IsRaw() && b.IsRaw() && a.GetRaw()->Value + b.GetRaw()->Value == 100.0;
+      return a.IsLiteral() && b.IsLiteral() && a.GetLiteral()->Value + b.GetLiteral()->Value == 100.0;
     }
 
-    KRYS_NODISCARD Maybe<PercentageRaw<>>
+    KRYS_NODISCARD Maybe<PercentageLiteral<>>
       SubtractFrom100Percent(const specified::ColorMix::Component::PercentageType &percentage) noexcept
     {
-      return percentage.IsRaw() ? std::make_optional(PercentageRaw<> {100.0 - percentage.GetRaw()->Value})
-                                : null;
+      return percentage.IsLiteral()
+               ? std::make_optional(PercentageLiteral<> {100.0 - percentage.GetLiteral()->Value})
+               : null;
     }
 
     void SerialiseColorMixPercentage1(StringBuilder &builder, const specified::ColorMix &value) noexcept
@@ -137,8 +138,8 @@ namespace krys::web::css::specified
       return {};
     }
 
-    Maybe<css::computed::Percentage<Range {0, 100}>> percentage1;
-    Maybe<css::computed::Percentage<Range {0, 100}>> percentage2;
+    Maybe<css::computed::Percentage<NumericRange {0, 100}>> percentage1;
+    Maybe<css::computed::Percentage<NumericRange {0, 100}>> percentage2;
     if (RequiresConversionData(unresolved.MixComponents1.Percentage)
         || RequiresConversionData(unresolved.MixComponents2.Percentage))
     {
@@ -147,13 +148,17 @@ namespace krys::web::css::specified
         return {};
       }
 
-      percentage1 = style::ConvertToStyle(unresolved.MixComponents1.Percentage, *state.ConversionData);
-      percentage2 = style::ConvertToStyle(unresolved.MixComponents2.Percentage, *state.ConversionData);
+      percentage1 = ToComputed<Maybe<computed::Percentage<NumericRange {0, 100}>>>(
+        unresolved.MixComponents1.Percentage, *state.ConversionData);
+      percentage2 = ToComputed<Maybe<computed::Percentage<NumericRange {0, 100}>>>(
+        unresolved.MixComponents2.Percentage, *state.ConversionData);
     }
     else
     {
-      percentage1 = style::ConvertToStyleNoConversionDataRequired(unresolved.MixComponents1.Percentage);
-      percentage2 = style::ConvertToStyleNoConversionDataRequired(unresolved.MixComponents2.Percentage);
+      percentage1 = ToComputed<Maybe<computed::Percentage<NumericRange {0, 100}>>>(
+        unresolved.MixComponents1.Percentage, NoConversionDataRequiredTag {});
+      percentage2 = ToComputed<Maybe<computed::Percentage<NumericRange {0, 100}>>>(
+        unresolved.MixComponents2.Percentage, NoConversionDataRequiredTag {});
     }
 
     return Mix(ColorMixResolver {
@@ -176,10 +181,10 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  void Serialiser<specified::ColorMix>::operator()(StringBuilder &builder,
-                                                   const specified::ColorMix &value) noexcept
+  void Serialise<specified::ColorMix>::operator()(StringBuilder &builder,
+                                                  const specified::ColorMix &value) noexcept
   {
     builder.Append(u8"color-mix(");
     if (value.ColourInterpolationMethod != specified::DefaultInterpolationMethodForColorMix)
@@ -189,20 +194,20 @@ namespace krys::web::css
       builder.Append(u8", ");
     }
 
-    Serialise(builder, value.MixComponents1.Color);
+    css::Serialise(builder, value.MixComponents1.Color);
     SerialiseColorMixPercentage1(builder, value);
     builder.Append(u8", ");
-    Serialise(builder, value.MixComponents2.Color);
+    css::Serialise(builder, value.MixComponents2.Color);
     SerialiseColorMixPercentage2(builder, value);
     builder.Append(u8')');
   }
 
-  void ComputedStyleDependenciesCollector<specified::ColorMix>::operator()(
-    ComputedStyleDependencies &dependencies, const specified::ColorMix &value) noexcept
+  void CollectDependencies<specified::ColorMix>::operator()(ComputedStyleDependencies &dependencies,
+                                                            const specified::ColorMix &value) noexcept
   {
-    CollectComputedStyleDependencies(dependencies, value.MixComponents1.Color);
-    CollectComputedStyleDependencies(dependencies, value.MixComponents1.Percentage);
-    CollectComputedStyleDependencies(dependencies, value.MixComponents2.Color);
-    CollectComputedStyleDependencies(dependencies, value.MixComponents2.Percentage);
+    css::CollectDependencies(dependencies, value.MixComponents1.Color);
+    css::CollectDependencies(dependencies, value.MixComponents1.Percentage);
+    css::CollectDependencies(dependencies, value.MixComponents2.Color);
+    css::CollectDependencies(dependencies, value.MixComponents2.Percentage);
   }
 }

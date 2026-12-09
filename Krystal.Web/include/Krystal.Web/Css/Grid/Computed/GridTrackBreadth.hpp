@@ -32,19 +32,18 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 
 namespace krys::web::css::computed
 {
   using namespace css::literals;
 
-  // FIXME: Make LengthWrapperBase support additional numeric types in addition to the <length-percentage> one
-  // and then replace GridTrackBreadth with that.
+  // FIXME: Make LengthPercentageOrKeyword support numeric types other than <length-percentage>, and then
+  // replace GridTrackBreadth with it.
 
   struct GridTrackBreadthLength
-      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::NonNegative>,
-                                         css::keywords::MinContent, css::keywords::MaxContent,
-                                         css::keywords::Auto>
+      : css::computed::LengthPercentageOrKeyword<css::NonNegative, css::keywords::MinContent,
+                                                 css::keywords::MaxContent, css::keywords::Auto>
   {
     using Base::Base;
 
@@ -108,18 +107,18 @@ namespace krys::web::css::computed
     {
     }
 
-    GridTrackBreadth(css::ValueLiteral<css::LengthUnit::Px> literal) noexcept
-        : _length(literal), _flex(0_css_fr), _type(GridTrackBreadthType::Length)
+    GridTrackBreadth(css::UnitConstant<css::LengthUnit::Px> constant) noexcept
+        : _length(constant), _flex(0_css_fr), _type(GridTrackBreadthType::Length)
     {
     }
 
-    GridTrackBreadth(css::ValueLiteral<css::PercentageUnit::Percentage> literal) noexcept
-        : _length(literal), _flex(0_css_fr), _type(GridTrackBreadthType::Length)
+    GridTrackBreadth(css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept
+        : _length(constant), _flex(0_css_fr), _type(GridTrackBreadthType::Length)
     {
     }
 
-    GridTrackBreadth(css::ValueLiteral<css::FlexUnit::Fr> literal) noexcept
-        : _length(0_css_px), _flex(literal), _type(GridTrackBreadthType::Flex)
+    GridTrackBreadth(css::UnitConstant<css::FlexUnit::Fr> constant) noexcept
+        : _length(0_css_px), _flex(constant), _type(GridTrackBreadthType::Flex)
     {
     }
 
@@ -189,16 +188,14 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Blending
-
   template <>
-  struct Blending<css::computed::GridTrackBreadth>
+  struct Blend<computed::GridTrackBreadth>
   {
-    KRYS_NODISCARD static css::computed::GridTrackBreadth Blend(const css::computed::GridTrackBreadth &,
-                                                                const css::computed::GridTrackBreadth &,
-                                                                const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::GridTrackBreadth operator()(const computed::GridTrackBreadth &,
+                                                         const computed::GridTrackBreadth &,
+                                                         const BlendingContext &) noexcept;
   };
 }
 

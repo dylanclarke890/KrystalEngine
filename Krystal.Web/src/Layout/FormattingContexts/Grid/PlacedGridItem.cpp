@@ -33,7 +33,7 @@ namespace krys::web::layout
                                  ComputedSizes inlineAxisSizes, ComputedSizes blockAxisSizes,
                                  const StyleSelfAlignmentData &inlineAxisAlignment,
                                  const StyleSelfAlignmentData &blockAxisAlignment,
-                                 const style::ZoomFactor &usedZoom) noexcept
+                                 const css::ZoomFactor &usedZoom) noexcept
       : _layoutBox(unplacedGridItem._layoutBox), _inlineAxisSizes(krys::move(inlineAxisSizes)),
         _blockAxisSizes(krys::move(blockAxisSizes)), _inlineAxisAlignment(inlineAxisAlignment),
         _blockAxisAlignment(blockAxisAlignment), _usedZoom(usedZoom), _gridAreaLines(gridAreaLines)

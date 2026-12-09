@@ -2,23 +2,15 @@
 
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
-#include "Krystal.Web/Css/Values/Range.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumericOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
 
 namespace krys::web::css::specified
 {
   // <'text-decoration-thickness'> = auto | from-font | <length-percentage>
   // https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-thickness
   using TextDecorationThickness =
-    PrimitiveNumericOrKeyword<LengthPercentage<AllUnzoomed>, keywords::Auto, keywords::FromFont>;
-}
-
-namespace krys::web::css
-{
-  // Instantiated in TextDecorationThickness.cpp.
-  extern template struct SpecifiedType<specified::TextDecorationThickness>;
+    NumericVariant<LengthPercentage<AllUnzoomed>, keywords::Auto, keywords::FromFont>;
 }

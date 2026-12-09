@@ -39,8 +39,8 @@
 
 namespace krys::web::css::computed
 {
-  // NOTE: This differs from css::BasicShape due to lack of RectFunction and XywhFunction, both of
-  // which convert to InsetFunction during style conversion.
+  // NOTE: This differs from specified::BasicShape in not having RectFunction and XywhFunction, which both
+  // compute to InsetFunction.
   using BasicShape =
     Variant<css::computed::CircleFunction, css::computed::EllipseFunction, css::computed::InsetFunction,
             css::computed::PathFunction, css::computed::PolygonFunction, css::computed::ShapeFunction>;
@@ -48,13 +48,36 @@ namespace krys::web::css::computed
   template <typename T>
   concept ShapeWithCenterCoordinate =
     std::same_as<T, css::computed::CircleFunction> || std::same_as<T, css::computed::EllipseFunction>;
-
-  // MARK: - Path
-
-  // MARK: - Winding
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
+{
+  template <>
+  struct ToComputed<computed::BasicShape>
+  {
+    KRYS_NODISCARD computed::BasicShape operator()(const specified::BasicShape &,
+                                                   const css::StyleBuilderState &,
+                                                   Maybe<float> zoom = 1.0f) noexcept;
+  };
+
+  template <>
+  struct Serialise<computed::BasicShape>
+  {
+    void operator()(StringBuilder &, const computed::BasicShape &, const RenderStyle &,
+                    computed::PathConversion = computed::PathConversion::None) noexcept;
+  };
+
+  template <>
+  struct Blend<computed::BasicShape>
+  {
+    KRYS_NODISCARD static bool CanBlend(const computed::BasicShape &, const computed::BasicShape &) noexcept;
+
+    KRYS_NODISCARD computed::BasicShape operator()(const computed::BasicShape &, const computed::BasicShape &,
+                                                   const BlendingContext &) noexcept;
+  };
+}
+
+namespace krys::web::css
 {
   template <>
   struct PathComputation<css::computed::BasicShape>
@@ -66,44 +89,5 @@ namespace krys::web::style
   struct WindRuleComputation<css::computed::BasicShape>
   {
     KRYS_NODISCARD WindRule operator()(const css::computed::BasicShape &) noexcept;
-  };
-
-  // MARK: - Conversion
-
-  template <>
-  struct ToCSS<css::computed::BasicShape>
-  {
-    KRYS_NODISCARD css::specified::BasicShape
-      operator()(const css::computed::BasicShape &, const RenderStyle &,
-                 css::computed::PathConversion = css::computed::PathConversion::None) noexcept;
-  };
-
-  template <>
-  struct ToStyle<css::specified::BasicShape>
-  {
-    KRYS_NODISCARD css::computed::BasicShape
-      operator()(const css::specified::BasicShape &, const BuilderState &, Maybe<float> zoom = 1.0f) noexcept;
-  };
-
-  // MARK: - Serialization
-
-  template <>
-  struct Serialiser<css::computed::BasicShape>
-  {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::BasicShape &,
-                    css::computed::PathConversion = css::computed::PathConversion::None) noexcept;
-  };
-
-  // MARK: - Blending
-
-  template <>
-  struct Blending<css::computed::BasicShape>
-  {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::BasicShape &,
-                                        const css::computed::BasicShape &) noexcept;
-
-    KRYS_NODISCARD static css::computed::BasicShape Blend(const css::computed::BasicShape &,
-                                                          const css::computed::BasicShape &,
-                                                          const BlendingContext &) noexcept;
   };
 }

@@ -25,11 +25,25 @@
 
 #pragma once
 
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontStyle.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSelectionAlgorithm.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
+
+namespace krys::web
+{
+  struct BlendingContext;
+}
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
 
 namespace krys::web::css::computed
 {
@@ -37,7 +51,7 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-fonts-4/#propdef-font-style
   struct FontStyle
   {
-    using Angle = css::computed::Angle<css::Range {-90, 90}>;
+    using Angle = css::computed::Angle<css::NumericRange {-90, 90}>;
 
     FontStyle(css::keywords::Normal) noexcept : _platformSlope {std::nullopt}
     {
@@ -101,7 +115,7 @@ namespace krys::web::css::computed
         return visitor(css::keywords::Oblique {});
       }
       return visitor(
-        css::SpaceSeparatedTuple {css::keywords::Oblique {}, Angle {static_cast<float>(*_platformSlope)}});
+        css::CreateSpaceSeparated(css::keywords::Oblique {}, Angle {static_cast<float>(*_platformSlope)}));
     }
 
     KRYS_NODISCARD Maybe<FontSelectionValue> PlatformSlope() const noexcept
@@ -129,28 +143,22 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::FontStyle>
+  struct ToComputed<computed::FontStyle>
   {
-    KRYS_NODISCARD css::computed::FontStyle operator()(BuilderState &,
-                                                       const css::specified::FontStyle &) noexcept;
+    KRYS_NODISCARD computed::FontStyle operator()(const specified::FontStyle &,
+                                                  const css::StyleBuilderState &) noexcept;
   };
 
-  // MARK: - Blending
-
   template <>
-  struct Blending<css::computed::FontStyle>
+  struct Blend<computed::FontStyle>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::FontStyle &,
-                                        const css::computed::FontStyle &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::FontStyle &, const computed::FontStyle &) noexcept;
 
-    KRYS_NODISCARD static css::computed::FontStyle Blend(const css::computed::FontStyle &,
-                                                         const css::computed::FontStyle &,
-                                                         const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::FontStyle operator()(const computed::FontStyle &, const computed::FontStyle &,
+                                                  const BlendingContext &) noexcept;
   };
 }
 

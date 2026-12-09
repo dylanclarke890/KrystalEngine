@@ -25,63 +25,69 @@
 #include "Krystal.Web/Css/Motion/Computed/OffsetPath.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Motion/Specified/OffsetPath.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  // MARK: - Conversion
+  RefPtr<PathOperation>
+    ToPlatform<css::computed::OffsetPath>::operator()(const css::computed::OffsetPath &value) noexcept
+  {
+    return value._operation;
+  }
+}
 
-  css::computed::OffsetPath SpecifiedConversion<css::computed::OffsetPath>::operator()(
-    BuilderState &state, const css::specified::OffsetPath &offsetPath) noexcept
+namespace krys::web::css::traits
+{
+  computed::OffsetPath
+    ToComputed<computed::OffsetPath>::operator()(const specified::OffsetPath &offsetPath,
+                                                 const css::StyleBuilderState &state) noexcept
   {
     auto offsetPathOf = [](RefPtr<PathOperation> operation)
     {
-      return css::computed::OffsetPath {krys::move(operation)};
+      return computed::OffsetPath {krys::move(operation)};
     };
 
     return krys::SwitchOn(
-      offsetPath.Value,
-      [](css::keywords::None) -> css::computed::OffsetPath { return css::keywords::None {}; },
-      [&](const css::specified::OffsetPath::PathAndBox &pathAndBox) -> css::computed::OffsetPath
+      offsetPath.Value, [](keywords::None) -> computed::OffsetPath { return keywords::None {}; },
+      [&](const specified::OffsetPath::PathAndBox &pathAndBox) -> computed::OffsetPath
       {
-        auto box = pathAndBox.Box ? ToCSSBoxType(*pathAndBox.Box) : CSSBoxType::BoxMissing;
+        auto box = pathAndBox.Box ? css::ToCSSBoxType(*pathAndBox.Box) : CSSBoxType::BoxMissing;
         if (!pathAndBox.Path)
         {
           return offsetPathOf(BoxPathOperation::Create(box));
         }
         return krys::SwitchOn(
-          *pathAndBox.Path, [&](const css::specified::RayFunction &ray) -> css::computed::OffsetPath
-          { return offsetPathOf(RayPathOperation::Create(ConvertToStyle(ray, state), box)); },
-          [&](const css::specified::Url &url) -> css::computed::OffsetPath
-          { return offsetPathOf(ReferencePathOperationFor(state, url)); },
-          [&](const css::specified::BasicShape &shape) -> css::computed::OffsetPath
+          *pathAndBox.Path,
+          [&](const specified::RayFunction &ray) -> computed::OffsetPath
           {
-            return offsetPathOf(ShapePathOperation::Create(ConvertToStyle(shape, state, std::nullopt), box));
+            return offsetPathOf(
+              RayPathOperation::Create(css::ToComputed<computed::RayFunction>(ray, state), box));
+          },
+          [&](const specified::Url &url) -> computed::OffsetPath
+          { return offsetPathOf(css::ReferencePathOperationFor(state, url)); },
+          [&](const specified::BasicShape &shape) -> computed::OffsetPath
+          {
+            return offsetPathOf(ShapePathOperation::Create(
+              css::ToComputed<computed::BasicShape>(shape, state, std::nullopt), box));
           });
       });
   }
 
-  // MARK: - Serialization
-
-  void Serialiser<css::computed::OffsetPath>::operator()(StringBuilder &builder, const RenderStyle &style,
-                                                         const css::computed::OffsetPath &value) noexcept
+  void Serialise<computed::OffsetPath>::operator()(StringBuilder &builder, const computed::OffsetPath &value,
+                                                   const RenderStyle &style) noexcept
   {
     return krys::SwitchOn(
-      value, [&](const css::computed::BasicShapePath &path)
-      { Serialise(builder, style, path, css::computed::PathConversion::ForceAbsolute); },
-      [&](const auto &path) { Serialise(builder, style, path); });
+      value, [&](const computed::BasicShapePath &path)
+      { css::Serialise(builder, path, style, computed::PathConversion::ForceAbsolute); },
+      [&](const auto &path) { css::Serialise(builder, path, style); });
   }
 
-  // MARK: - Blending
-
-  bool Blending<css::computed::OffsetPath>::CanBlend(const css::computed::OffsetPath &a,
-                                                     const css::computed::OffsetPath &b) noexcept
+  bool Blend<computed::OffsetPath>::CanBlend(const computed::OffsetPath &a,
+                                             const computed::OffsetPath &b) noexcept
   {
     if (a.IsNone() || b.IsNone())
     {
@@ -91,26 +97,11 @@ namespace krys::web::style
     return a._operation->CanBlend(*b._operation);
   }
 
-  css::computed::OffsetPath
-    Blending<css::computed::OffsetPath>::Blend(const css::computed::OffsetPath &a,
-                                               const css::computed::OffsetPath &b,
-                                               const BlendingContext &context) noexcept
+  computed::OffsetPath Blend<computed::OffsetPath>::operator()(const computed::OffsetPath &a,
+                                                               const computed::OffsetPath &b,
+                                                               const BlendingContext &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1.0);
-      return context.Progress ? b : a;
-    }
-
     krys_debug_assert(CanBlend(a, b));
-    return css::computed::OffsetPath {a._operation->Blend(b._operation.get(), context)};
-  }
-
-  // MARK: - Platform
-
-  RefPtr<PathOperation>
-    ToPlatform<css::computed::OffsetPath>::operator()(const css::computed::OffsetPath &value) noexcept
-  {
-    return value._operation;
+    return computed::OffsetPath {a._operation->Blend(b._operation.get(), context)};
   }
 }

@@ -1,11 +1,14 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#include <tuple>
 
 namespace krys::web::css::specified
 {
@@ -13,13 +16,27 @@ namespace krys::web::css::specified
   /// @brief In its shortest form: a rotation around `z` is the angle alone, and around one axis is its
   /// keyword.
   // https://drafts.csswg.org/css-transforms-2/#propdef-rotate
-  using Rotate = Variant<keywords::None, Angle<>, SpaceSeparatedTuple<keywords::X, Angle<>>,
-                         SpaceSeparatedTuple<keywords::Y, Angle<>>,
-                         SpaceSeparatedTuple<Number<>, Number<>, Number<>, Angle<>>>;
+  struct Rotate
+  {
+    Variant<keywords::None, Angle<>, SpaceSeparated<std::tuple<keywords::X, Angle<>>>,
+            SpaceSeparated<std::tuple<keywords::Y, Angle<>>>,
+            SpaceSeparated<std::tuple<Number<>, Number<>, Number<>, Angle<>>>>
+      Value;
+
+    KRYS_FORWARD_VARIANT_FUNCTIONS(Rotate, Value)
+
+    KRYS_NODISCARD bool operator==(const Rotate &) const noexcept = default;
+  };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  // Instantiated in Rotate.cpp.
-  extern template struct SpecifiedType<specified::Rotate>;
+  template <>
+  struct Parse<specified::Rotate>
+  {
+    KRYS_NODISCARD Maybe<specified::Rotate> operator()(TokenRange &, PropertyParserState &,
+                                                       const NumberParsingOptions &) noexcept;
+  };
 }
+
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::Rotate)

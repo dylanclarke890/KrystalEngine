@@ -30,6 +30,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Masking/Specified/GeometryBox.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Rendering/PathOperation.hpp"
 
 namespace krys::web::css::computed
@@ -76,7 +77,7 @@ namespace krys::web::css::computed
       {
         return visitor(Ray());
       }
-      return visitor(css::SpaceSeparatedTuple {Ray(), ReferenceBox()});
+      return visitor(css::CreateSpaceSeparated(Ray(), ReferenceBox()));
     }
 
     KRYS_NODISCARD bool operator==(const RayPath &other) const noexcept
@@ -129,7 +130,7 @@ namespace krys::web::css::computed
       {
         return visitor(Url());
       }
-      return visitor(css::SpaceSeparatedTuple {Url(), ReferenceBox()});
+      return visitor(css::CreateSpaceSeparated(Url(), ReferenceBox()));
     }
 
     KRYS_NODISCARD bool operator==(const ReferencePath &other) const noexcept
@@ -176,7 +177,7 @@ namespace krys::web::css::computed
       {
         return visitor(GetShape());
       }
-      return visitor(css::SpaceSeparatedTuple {GetShape(), ReferenceBox()});
+      return visitor(css::CreateSpaceSeparated(GetShape(), ReferenceBox()));
     }
 
     KRYS_NODISCARD bool operator==(const BasicShapePath &other) const noexcept
@@ -255,10 +256,18 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
+  template <>
+  struct Serialise<computed::BasicShapePath>
+  {
+    void operator()(StringBuilder &, const computed::BasicShapePath &, const RenderStyle &,
+                    computed::PathConversion = computed::PathConversion::None) noexcept;
+  };
+}
 
+namespace krys::web::css
+{
   /// @brief The reference box a `<geometry-box>` names.
   KRYS_NODISCARD CSSBoxType ToCSSBoxType(const css::specified::GeometryBox &box) noexcept;
 
@@ -267,18 +276,10 @@ namespace krys::web::style
 
   /// @brief The path of a `<url>` referencing an SVG element in the tree scope of @p state's element.
   // FIXME: References aren't hooked up to support remote URLs yet, so only document-local ones work.
-  KRYS_NODISCARD Ref<PathOperation> ReferencePathOperationFor(BuilderState &state,
+  KRYS_NODISCARD Ref<PathOperation> ReferencePathOperationFor(const StyleBuilderState &state,
                                                               const css::specified::Url &url) noexcept;
 
-  // MARK: - Serialization
-
   // `BasicShapePath` is special-cased to handle non-standard `PathConversion` argument.
-  template <>
-  struct Serialiser<css::computed::BasicShapePath>
-  {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::BasicShapePath &,
-                    css::computed::PathConversion = css::computed::PathConversion::None) noexcept;
-  };
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::RayPath)

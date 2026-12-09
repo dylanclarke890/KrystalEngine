@@ -24,11 +24,14 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Web/Css/Text/Specified/TextAlignLast.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 
-namespace krys::web::css::specified
+namespace krys::web::css
 {
-  struct TextAlignLastKeyword;
+  class StyleBuilderState;
 }
 
 namespace krys::web::css::computed
@@ -46,17 +49,28 @@ namespace krys::web::css::computed
     Center,
     Justify,
   };
+
+  consteval auto EnumKeywords(TextAlignLast) noexcept
+  {
+    return KeywordTable<TextAlignLast>({
+      {TextAlignLast::Auto, ValueId::Auto},
+      {TextAlignLast::Start, ValueId::Start},
+      {TextAlignLast::End, ValueId::End},
+      {TextAlignLast::Left, ValueId::Left},
+      {TextAlignLast::Right, ValueId::Right},
+      {TextAlignLast::Center, ValueId::Center},
+      {TextAlignLast::Justify, ValueId::Justify},
+    });
+  }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   // NOTE: Custom conversion is required to resolve `match-parent`.
   template <>
-  struct SpecifiedConversion<css::computed::TextAlignLast>
+  struct ToComputed<computed::TextAlignLast>
   {
-    KRYS_NODISCARD css::computed::TextAlignLast
-      operator()(BuilderState &, const css::specified::TextAlignLastKeyword &) noexcept;
+    KRYS_NODISCARD computed::TextAlignLast operator()(const specified::TextAlignLast &,
+                                                      const css::StyleBuilderState &) noexcept;
   };
 }

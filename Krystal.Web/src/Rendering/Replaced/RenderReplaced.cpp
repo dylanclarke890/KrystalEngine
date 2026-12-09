@@ -177,7 +177,7 @@ namespace krys::web
     return false;
   }
 
-  void RenderReplaced::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
+  void RenderReplaced::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
   {
     RenderBox::StyleDidChange(diff, oldStyle);
     auto previousUsedZoom = oldStyle ? oldStyle->UsedZoom() : 1.0f;
@@ -635,10 +635,10 @@ namespace krys::web
 
     const auto &objectPosition = Style().ObjectPosition();
 
-    auto xOffset = style::Evaluate<LayoutUnit>(objectPosition.X, contentRect.Width() - finalRect.Width(),
-                                               style::ZoomNeeded {});
-    auto yOffset = style::Evaluate<LayoutUnit>(objectPosition.Y, contentRect.Height() - finalRect.Height(),
-                                               style::ZoomNeeded {});
+    auto xOffset = css::Evaluate<LayoutUnit>(objectPosition.X, contentRect.Width() - finalRect.Width(),
+                                             css::ZoomNeeded {});
+    auto yOffset = css::Evaluate<LayoutUnit>(objectPosition.Y, contentRect.Height() - finalRect.Height(),
+                                             css::ZoomNeeded {});
 
     finalRect.Move(xOffset, yOffset);
 
@@ -707,9 +707,9 @@ namespace krys::web
 
     // This solves above equation for 'width' (== logicalWidth).
     auto marginStart =
-      style::EvaluateMinimum<LayoutUnit>(Style().MarginStart(), logicalWidth, Style().UsedZoomForLength());
+      css::EvaluateMinimum<LayoutUnit>(Style().MarginStart(), logicalWidth, Style().UsedZoomForLength());
     auto marginEnd =
-      style::EvaluateMinimum<LayoutUnit>(Style().MarginEnd(), logicalWidth, Style().UsedZoomForLength());
+      css::EvaluateMinimum<LayoutUnit>(Style().MarginEnd(), logicalWidth, Style().UsedZoomForLength());
 
     return std::max(
       0_lu, (logicalWidth
@@ -1136,7 +1136,7 @@ namespace krys::web
           || (!containerWidth && (ContainingBlock()->Style().LogicalWidth().IsSpecified())))
       {
         return AdjustContentBoxLogicalWidthForBoxSizing(
-          style::Evaluate<LayoutUnit>(logicalWidth, containerWidth, Style().UsedZoomForLength()));
+          css::Evaluate<LayoutUnit>(logicalWidth, containerWidth, Style().UsedZoomForLength()));
       }
       return 0_lu;
     }
@@ -1200,13 +1200,13 @@ namespace krys::web
   bool RenderReplaced::ReplacedMinLogicalHeightComputesAsNone() const noexcept
   {
     return ReplacedMinMaxLogicalHeightComputesAsNone(Style().LogicalMinHeight(),
-                                                     style::ComputedStyle::InitialMinHeight());
+                                                     css::ComputedStyle::InitialMinHeight());
   }
 
   bool RenderReplaced::ReplacedMaxLogicalHeightComputesAsNone() const noexcept
   {
     return ReplacedMinMaxLogicalHeightComputesAsNone(Style().LogicalMaxHeight(),
-                                                     style::ComputedStyle::InitialMaxHeight());
+                                                     css::ComputedStyle::InitialMaxHeight());
   }
 
   LayoutUnit RenderReplaced::ComputeReplacedLogicalHeightRespectingMinMaxHeight(
@@ -1295,7 +1295,7 @@ namespace krys::web
           computedValues.Extent - LayoutUnit(block.ScrollbarLogicalHeight()) - borderPaddingAdjustment;
 
         return AdjustContentBoxLogicalHeightForBoxSizing(
-          style::Evaluate<LayoutUnit>(logicalHeight, newContentHeight, Style().UsedZoomForLength()));
+          css::Evaluate<LayoutUnit>(logicalHeight, newContentHeight, Style().UsedZoomForLength()));
       }
 
       LayoutUnit availableHeight;
@@ -1333,8 +1333,8 @@ namespace krys::web
             // Don't let table cells squeeze percent-height replaced elements
             // <http://bugs.webkit.org/show_bug.cgi?id=15359>
             availableHeight = std::max(availableHeight, IntrinsicLogicalHeight());
-            return style::Evaluate<LayoutUnit>(
-              logicalHeight, availableHeight - BorderAndPaddingLogicalHeight(), Style().UsedZoomForLength());
+            return css::Evaluate<LayoutUnit>(logicalHeight, availableHeight - BorderAndPaddingLogicalHeight(),
+                                             Style().UsedZoomForLength());
           }
           Downcast<RenderBlock>(*container).AddPercentHeightDescendant(const_cast<RenderReplaced &>(*this));
           container = container->ContainingBlock();
@@ -1342,7 +1342,7 @@ namespace krys::web
       }
 
       return AdjustContentBoxLogicalHeightForBoxSizing(
-        style::Evaluate<LayoutUnit>(logicalHeight, availableHeight, Style().UsedZoomForLength()));
+        css::Evaluate<LayoutUnit>(logicalHeight, availableHeight, Style().UsedZoomForLength()));
     };
 
     auto content = [&]

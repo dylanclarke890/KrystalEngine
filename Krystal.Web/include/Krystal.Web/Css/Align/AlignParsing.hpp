@@ -25,62 +25,21 @@
 
 #pragma once
 
-#include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Core/Types/Maybe.hpp"
-
-namespace krys::web::css::specified
-{
-  struct AlignContent;
-  struct AlignItems;
-  struct AlignSelf;
-  struct JustifyContent;
-  struct JustifyItems;
-  struct JustifySelf;
-}
+#include "Krystal.Core/Attributes.hpp"
 
 namespace krys::web::css
 {
-  struct PropertyParserResult;
   struct PropertyParserState;
+  struct ShorthandResult;
   class PropertyShorthand;
   class TokenRange;
 
   namespace parse_property
   {
-    /// @grammar <'align-content'>
-    /// @see https://drafts.csswg.org/css-align/#propdef-align-content
-    KRYS_NODISCARD Maybe<css::specified::AlignContent>
-      ConsumeAlignContent(TokenRange &tokens, PropertyParserState &state) noexcept;
-
-    /// @grammar <'justify-content'>
-    /// @see https://drafts.csswg.org/css-align/#propdef-justify-content
-    KRYS_NODISCARD Maybe<css::specified::JustifyContent>
-      ConsumeJustifyContent(TokenRange &tokens, PropertyParserState &state) noexcept;
-
-    /// @grammar <'align-self'>
-    /// @see https://drafts.csswg.org/css-align/#propdef-align-self
-    KRYS_NODISCARD Maybe<css::specified::AlignSelf> ConsumeAlignSelf(TokenRange &tokens,
-                                                                     PropertyParserState &state) noexcept;
-
-    /// @grammar <'justify-self'>
-    /// @see https://drafts.csswg.org/css-align/#propdef-justify-self
-    KRYS_NODISCARD Maybe<css::specified::JustifySelf> ConsumeJustifySelf(TokenRange &tokens,
-                                                                         PropertyParserState &state) noexcept;
-
-    /// @grammar <'align-items'>
-    /// @see https://drafts.csswg.org/css-align/#propdef-align-items
-    KRYS_NODISCARD Maybe<css::specified::AlignItems> ConsumeAlignItems(TokenRange &tokens,
-                                                                       PropertyParserState &state) noexcept;
-
-    /// @grammar <'justify-items'>
-    /// @see https://drafts.csswg.org/css-align/#propdef-justify-items
-    KRYS_NODISCARD Maybe<css::specified::JustifyItems>
-      ConsumeJustifyItems(TokenRange &tokens, PropertyParserState &state) noexcept;
-
     /// @brief Parses `place-content`, `place-items`, `place-self` or `gap` into its two longhands: the second
     /// repeats the first when it's omitted.
     KRYS_NODISCARD bool ConsumeAlignShorthand(TokenRange &tokens, PropertyParserState &state,
                                               const PropertyShorthand &shorthand,
-                                              PropertyParserResult &result) noexcept;
+                                              ShorthandResult &result) noexcept;
   }
 }

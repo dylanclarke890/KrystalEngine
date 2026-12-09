@@ -24,18 +24,18 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumbers.hpp"
+#include "Krystal.Web/Css/Multicol/Specified/ColumnCount.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 
 namespace krys::web::css::computed
 {
-  // <'column-width'> = auto | <integer [1,∞]>
+  // <'column-count'> = auto | <integer [1,∞]>
   // https://www.w3.org/TR/css-multicol-1/#propdef-column-count
-  struct ColumnCount : css::ValueOrKeyword<css::computed::Integer<css::Range {1, css::Range::Inf}, uint16>,
-                                           css::keywords::Auto>
+  struct ColumnCount : css::ValueOrKeyword<css::computed::Integer<css::Positive, uint16>, css::keywords::Auto>
   {
     using Base::Base;
-    using Specified = css::specified::CountOrAuto;
+    using Specified = css::specified::ColumnCount;
 
     KRYS_NODISCARD bool IsAuto() const noexcept
     {
@@ -44,19 +44,17 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Blending
-
   template <>
-  struct Blending<css::computed::ColumnCount>
+  struct Blend<computed::ColumnCount>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::ColumnCount &,
-                                        const css::computed::ColumnCount &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::ColumnCount &,
+                                        const computed::ColumnCount &) noexcept;
 
-    KRYS_NODISCARD static css::computed::ColumnCount Blend(const css::computed::ColumnCount &,
-                                                           const css::computed::ColumnCount &,
-                                                           const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::ColumnCount operator()(const computed::ColumnCount &,
+                                                    const computed::ColumnCount &,
+                                                    const BlendingContext &) noexcept;
   };
 }
 

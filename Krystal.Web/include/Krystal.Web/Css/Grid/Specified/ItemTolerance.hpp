@@ -2,23 +2,15 @@
 
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
-#include "Krystal.Web/Css/Values/Range.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumericOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
 
 namespace krys::web::css::specified
 {
   // <'item-tolerance'> = normal | <length-percentage [0,∞]> | infinite
   // https://drafts.csswg.org/css-grid-3/#item-tolerance
   using ItemTolerance =
-    PrimitiveNumericOrKeyword<LengthPercentage<NonNegativeUnzoomed>, keywords::Normal, keywords::Infinite>;
-}
-
-namespace krys::web::css
-{
-  // Instantiated in ItemTolerance.cpp.
-  extern template struct SpecifiedType<specified::ItemTolerance>;
+    NumericVariant<LengthPercentage<NonNegativeUnzoomed>, keywords::Normal, keywords::Infinite>;
 }

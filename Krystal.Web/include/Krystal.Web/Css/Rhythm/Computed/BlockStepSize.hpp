@@ -24,9 +24,17 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveLength.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Rhythm/Specified/BlockStepSize.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+
+namespace krys::web
+{
+  struct BlendingContext;
+}
 
 namespace krys::web::css::computed
 {
@@ -37,7 +45,7 @@ namespace krys::web::css::computed
   {
     using Base::Base;
     using Length = typename Base::Value;
-    using Specified = css::specified::PrimitiveLengthOrKeyword<css::NonNegative, css::keywords::None>;
+    using Specified = css::specified::BlockStepSize;
 
     KRYS_NODISCARD bool IsNone() const noexcept
     {
@@ -56,23 +64,21 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Blending
-
   template <>
-  struct Blending<css::computed::BlockStepSize>
+  struct Blend<computed::BlockStepSize>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::BlockStepSize &,
-                                        const css::computed::BlockStepSize &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::BlockStepSize &,
+                                        const computed::BlockStepSize &) noexcept;
 
     KRYS_NODISCARD static bool
-      RequiresInterpolationForAccumulativeIteration(const css::computed::BlockStepSize &,
-                                                    const css::computed::BlockStepSize &) noexcept;
+      RequiresInterpolationForAccumulativeIteration(const computed::BlockStepSize &,
+                                                    const computed::BlockStepSize &) noexcept;
 
-    KRYS_NODISCARD static css::computed::BlockStepSize Blend(const css::computed::BlockStepSize &,
-                                                             const css::computed::BlockStepSize &,
-                                                             const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::BlockStepSize operator()(const computed::BlockStepSize &,
+                                                      const computed::BlockStepSize &,
+                                                      const BlendingContext &) noexcept;
   };
 }
 

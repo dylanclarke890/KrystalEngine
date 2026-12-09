@@ -26,7 +26,7 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Web/Css/AnchorPosition/CSSPositionTryRule.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
-#include "Krystal.Web/Css/Internals/Scope.hpp"
+#include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 

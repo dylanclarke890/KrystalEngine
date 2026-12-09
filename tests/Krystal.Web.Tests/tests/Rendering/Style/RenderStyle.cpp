@@ -7,7 +7,7 @@
 namespace krys::web::tests
 {
   using namespace css::literals;
-  using style::ComputedStyle;
+  using css::ComputedStyle;
 
   namespace
   {
@@ -157,20 +157,20 @@ namespace krys::web::tests
     CHECK_FALSE(style.HasCachedPseudoStyles());
 
     auto before = RenderStyle::CreatePtr();
-    before->SetPseudoElementIdentifier(style::PseudoElementIdentifier {PseudoElementType::Before});
+    before->SetPseudoElementIdentifier(css::PseudoElementIdentifier {PseudoElementType::Before});
     before->SetColor(Colour {Blue});
     auto *cached = style.AddCachedPseudoStyle(krys::move(before));
     REQUIRE(cached);
     CHECK(style.HasCachedPseudoStyles());
-    CHECK(style.GetCachedPseudoStyle(style::PseudoElementIdentifier {PseudoElementType::Before}) == cached);
-    CHECK_FALSE(style.GetCachedPseudoStyle(style::PseudoElementIdentifier {PseudoElementType::After}));
+    CHECK(style.GetCachedPseudoStyle(css::PseudoElementIdentifier {PseudoElementType::Before}) == cached);
+    CHECK_FALSE(style.GetCachedPseudoStyle(css::PseudoElementIdentifier {PseudoElementType::After}));
     CHECK(cached->GetPseudoElementType() == PseudoElementType::Before);
 
     // Cloning includes the pseudo-element styles only when asked.
     CHECK_FALSE(RenderStyle::Clone(style).HasCachedPseudoStyles());
     auto clone = RenderStyle::CloneIncludingPseudoElements(style);
     const auto *clonedBefore =
-      clone.GetCachedPseudoStyle(style::PseudoElementIdentifier {PseudoElementType::Before});
+      clone.GetCachedPseudoStyle(css::PseudoElementIdentifier {PseudoElementType::Before});
     REQUIRE(clonedBefore);
     CHECK(clonedBefore != cached);
     CHECK(clonedBefore->Color() == Blue);

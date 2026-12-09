@@ -6,7 +6,7 @@
 
 namespace krys::web::svg::tests
 {
-  using style::tests::ResolverFixture;
+  using css::tests::ResolverFixture;
 
   TEST_CASE("SVGURIReference: references", "[SVG][SVGURIReference]")
   {

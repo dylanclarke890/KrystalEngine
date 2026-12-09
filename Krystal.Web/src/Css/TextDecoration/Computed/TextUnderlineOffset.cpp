@@ -25,7 +25,8 @@
 #include "Krystal.Web/Css/TextDecoration/Computed/TextUnderlineOffset.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::css::computed
@@ -34,40 +35,33 @@ namespace krys::web::css::computed
   {
     return krys::SwitchOn(
       *this, [&](const css::keywords::Auto &) -> float { return autoValue; }, [&](const Fixed &fixed) -> float
-      { return style::Evaluate<float>(fixed, style.UsedZoomForLength()); }, [&](const Calc &calc) -> float
-      { return style::Evaluate<float>(calc, style.ComputedFontSize(), style.UsedZoomForLength()); },
+      { return css::Evaluate<float>(fixed, style.UsedZoomForLength()); }, [&](const Calc &calc) -> float
+      { return css::Evaluate<float>(calc, style.ComputedFontSize(), style.UsedZoomForLength()); },
       [&](const Percentage &percentage) -> float
-      { return style::Evaluate<float>(percentage, style.ComputedFontSize()); });
+      { return css::Evaluate<float>(percentage, style.ComputedFontSize()); });
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Blending
-  bool Blending<css::computed::TextUnderlineOffset>::CanBlend(const css::computed::TextUnderlineOffset &a,
-                                                              const css::computed::TextUnderlineOffset &b,
-                                                              const RenderStyle &aStyle,
-                                                              const RenderStyle &bStyle) noexcept
+  bool Blend<computed::TextUnderlineOffset>::CanBlend(const computed::TextUnderlineOffset &a,
+                                                      const computed::TextUnderlineOffset &b,
+                                                      const css::lerp::Context &context) noexcept
   {
     if (a.IsAuto() || b.IsAuto())
     {
       return false;
     }
 
-    return a.Resolve(aStyle) != b.Resolve(bStyle);
+    return a.Resolve(context.FromStyle) != b.Resolve(context.ToStyle);
   }
 
-  css::computed::TextUnderlineOffset Blending<css::computed::TextUnderlineOffset>::Blend(
-    const css::computed::TextUnderlineOffset &a, const css::computed::TextUnderlineOffset &b,
-    const RenderStyle &aStyle, const RenderStyle &bStyle, const BlendingContext &context) noexcept
+  computed::TextUnderlineOffset
+    Blend<computed::TextUnderlineOffset>::operator()(const computed::TextUnderlineOffset &a,
+                                                     const computed::TextUnderlineOffset &b,
+                                                     const css::lerp::Context &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1.0);
-      return context.Progress ? b : a;
-    }
-
-    return css::computed::TextUnderlineOffset {
-      css::computed::TextUnderlineOffset::Fixed {web::Blend(a.Resolve(aStyle), b.Resolve(bStyle), context)}};
+    return computed::TextUnderlineOffset {computed::TextUnderlineOffset::Fixed {
+      web::Blend(a.Resolve(context.FromStyle), b.Resolve(context.ToStyle), context)}};
   }
 }

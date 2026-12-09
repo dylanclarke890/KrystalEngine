@@ -1,8 +1,16 @@
 ﻿#include "Krystal.Web/Css/Sizing/Specified/PreferredSize.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  template struct SpecifiedType<specified::PreferredSize>;
+  Maybe<specified::PreferredSize>
+    Parse<specified::PreferredSize>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                const NumberParsingOptions &options) noexcept
+  {
+    auto allowed = options;
+    allowed.AllowAnchorSize = true;
+    return specified::PreferredSize::ParseAs<specified::PreferredSize> {}(tokens, state, allowed);
+  }
 }

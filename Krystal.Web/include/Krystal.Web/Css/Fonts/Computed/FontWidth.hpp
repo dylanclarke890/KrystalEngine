@@ -26,9 +26,21 @@
 #pragma once
 
 #include "Krystal.Web/Css/Fonts/Specified/FontWidth.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSelectionAlgorithm.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+
+namespace krys::web
+{
+  struct BlendingContext;
+}
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
 
 namespace krys::web::css::computed
 {
@@ -109,25 +121,20 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::FontWidth>
+  struct ToComputed<computed::FontWidth>
   {
-    KRYS_NODISCARD css::computed::FontWidth operator()(BuilderState &,
-                                                       const css::specified::FontWidth &) noexcept;
+    KRYS_NODISCARD computed::FontWidth operator()(const specified::FontWidth &,
+                                                  const css::StyleBuilderState &) noexcept;
   };
 
-  // MARK: - Blending
-
   template <>
-  struct Blending<css::computed::FontWidth>
+  struct Blend<computed::FontWidth>
   {
-    KRYS_NODISCARD static css::computed::FontWidth Blend(const css::computed::FontWidth &,
-                                                         const css::computed::FontWidth &,
-                                                         const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::FontWidth operator()(const computed::FontWidth &, const computed::FontWidth &,
+                                                  const BlendingContext &) noexcept;
   };
 }
 

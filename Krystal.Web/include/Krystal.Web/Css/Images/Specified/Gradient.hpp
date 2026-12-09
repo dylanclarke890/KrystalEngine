@@ -28,51 +28,41 @@
 
 #include "Krystal.Colour/AlphaPremultiplication.hpp"
 #include "Krystal.Colour/ColourInterpolationMethod.hpp"
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/Array.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Images/Generic/Gradient.hpp"
+#include "Krystal.Web/Css/Images/Generic/RadialExtent.hpp"
+#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
+#include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include <tuple>
 
 namespace krys::web::css::specified
 {
   // MARK: - Common Types
 
-  using Horizontal = Variant<keywords::Left, keywords::Right>;
-  using Vertical = Variant<keywords::Top, keywords::Bottom>;
-
-  using RadialGradientExtent =
-    Variant<keywords::ClosestCorner, keywords::ClosestSide, keywords::FarthestCorner, keywords::FarthestSide>;
+  using HorizontalSide = css::HorizontalSide;
+  using VerticalSide = css::VerticalSide;
 
   // MARK: - Gradient Color Interpolation Definitions.
 
-  struct GradientColorInterpolationMethod
-  {
-    enum class Default : bool
-    {
-      SRGB,
-      OKLab,
-    };
-
-    ColourInterpolationMethod Method;
-    Default DefaultMethod;
-
-    KRYS_NODISCARD static GradientColorInterpolationMethod
-      LegacyMethod(krys::AlphaPremultiplication alphaPremultiplication) noexcept
-    {
-      return {{ColourInterpolationMethod::SRGB {}, alphaPremultiplication}, Default::SRGB};
-    }
-
-    KRYS_NODISCARD bool operator==(const GradientColorInterpolationMethod &) const noexcept = default;
-  };
+  using GradientColorInterpolationMethod = css::GradientColorInterpolationMethod;
 
   // MARK: - Gradient Color Stop Definitions.
 
   template <typename Stop>
-  using GradientColorStopList = CommaSeparatedList<Stop, 2>;
+  using GradientColorStopList = CommaSeparated<SmallList<Stop, 2>>;
 
   template <typename C, typename P>
   struct GradientColorStop
@@ -116,8 +106,8 @@ namespace krys::web::css::specified
 
   struct LinearGradient
   {
-    using GradientLineType =
-      Variant<Angle<>, Horizontal, Vertical, SpaceSeparatedTuple<Horizontal, Vertical>>;
+    using GradientLineType = Variant<Angle<>, HorizontalSide, VerticalSide,
+                                     SpaceSeparated<std::tuple<HorizontalSide, VerticalSide>>>;
 
     GradientColorInterpolationMethod ColourInterpolationMethod;
     GradientLineType GradientLine;
@@ -147,11 +137,11 @@ namespace krys::web::css::specified
 
   struct RadialGradient
   {
-    using Extent = RadialGradientExtent;
+    using Extent = RadialExtent;
 
     struct Ellipse
     {
-      using SizeType = SpaceSeparatedArray<LengthPercentage<NonNegative>, 2>;
+      using SizeType = SpaceSeparated<Array<LengthPercentage<NonNegative>, 2>>;
 
       Variant<SizeType, Extent> Size;
       Maybe<web::css::specified::Position> Position;
@@ -286,62 +276,74 @@ namespace krys::web::css::specified
     FunctionNotation<ValueId::RepeatingConicGradient, ConicGradient>>;
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct ComputedStyleDependenciesCollector<specified::GradientColorInterpolationMethod>
+  struct Parse<specified::LinearGradient>
   {
-    constexpr void operator()(ComputedStyleDependencies &,
-                              const specified::GradientColorInterpolationMethod &) noexcept
-    {
-    }
+    KRYS_NODISCARD Maybe<specified::LinearGradient> operator()(TokenRange &, PropertyParserState &,
+                                                               const NumberParsingOptions &) noexcept;
   };
 
   template <>
-  struct Serialiser<specified::GradientAngularColorStop>
+  struct Parse<specified::RadialGradient>
+  {
+    KRYS_NODISCARD Maybe<specified::RadialGradient> operator()(TokenRange &, PropertyParserState &,
+                                                               const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Parse<specified::ConicGradient>
+  {
+    KRYS_NODISCARD Maybe<specified::ConicGradient> operator()(TokenRange &, PropertyParserState &,
+                                                              const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Serialise<specified::GradientAngularColorStop>
   {
     void operator()(StringBuilder &builder, const specified::GradientAngularColorStop &stop) noexcept;
   };
 
   template <>
-  struct Serialiser<specified::GradientLinearColorStop>
+  struct Serialise<specified::GradientLinearColorStop>
   {
     void operator()(StringBuilder &builder, const specified::GradientLinearColorStop &stop) noexcept;
   };
 
   template <>
-  struct Serialiser<specified::LinearGradient>
+  struct Serialise<specified::LinearGradient>
   {
     void operator()(StringBuilder &builder, const specified::LinearGradient &gradient) noexcept;
   };
 
   template <>
-  struct Serialiser<specified::RadialGradient::Ellipse>
+  struct Serialise<specified::RadialGradient::Ellipse>
   {
     void operator()(StringBuilder &builder, const specified::RadialGradient::Ellipse &ellipse) noexcept;
   };
 
   template <>
-  struct Serialiser<specified::RadialGradient::Circle>
+  struct Serialise<specified::RadialGradient::Circle>
   {
     void operator()(StringBuilder &builder, const specified::RadialGradient::Circle &circle) noexcept;
   };
 
   template <>
-  struct Serialiser<specified::RadialGradient>
+  struct Serialise<specified::RadialGradient>
   {
     void operator()(StringBuilder &builder, const specified::RadialGradient &gradient) noexcept;
   };
 
   template <>
-  struct Serialiser<specified::ConicGradient::GradientBoxType>
+  struct Serialise<specified::ConicGradient::GradientBoxType>
   {
     void operator()(StringBuilder &builder,
                     const specified::ConicGradient::GradientBoxType &gradientBox) noexcept;
   };
 
   template <>
-  struct Serialiser<specified::ConicGradient>
+  struct Serialise<specified::ConicGradient>
   {
     void operator()(StringBuilder &builder, const specified::ConicGradient &gradient) noexcept;
   };
@@ -370,7 +372,7 @@ namespace std
   class tuple_element<I, krys::web::css::specified::GradientColorStop<C, P>>
   {
   public:
-    using type =
-      decltype(krys::web::css::get<I>(std::declval<krys::web::css::specified::GradientColorStop<C, P>>()));
+    using type = decltype(krys::web::css::specified::get<I>(
+      std::declval<krys::web::css::specified::GradientColorStop<C, P>>()));
   };
 }

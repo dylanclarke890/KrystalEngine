@@ -32,26 +32,25 @@
 #include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Utils/NestingLevelIncrementer.hpp"
+#include "Krystal.Web/Css/AnchorPosition/PositionTryRule.hpp"
 #include "Krystal.Web/Css/Animations/AnimationsParsing.hpp"
+#include "Krystal.Web/Css/Animations/KeyframeRule.hpp"
+#include "Krystal.Web/Css/Animations/KeyframesRule.hpp"
+#include "Krystal.Web/Css/Cascade/ImportRule.hpp"
 #include "Krystal.Web/Css/Conditional/ContainerQueryParser.hpp"
 #include "Krystal.Web/Css/Conditional/SupportsParser.hpp"
 #include "Krystal.Web/Css/CounterStyles/CounterStyleDescriptors.hpp"
+#include "Krystal.Web/Css/CounterStyles/CounterStyleRule.hpp"
 #include "Krystal.Web/Css/CounterStyles/CounterStylesParsing.hpp"
 #include "Krystal.Web/Css/CSSOM/ImmutableStyleProperties.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/CSSOM/ParserIdioms.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleSheetContents.hpp"
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
-#include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
-#include "Krystal.Web/Css/Internals/ParserFastPaths.hpp"
-#include "Krystal.Web/Css/Internals/Rules/CounterStyleRule.hpp"
-#include "Krystal.Web/Css/Internals/Rules/FunctionRule.hpp"
-#include "Krystal.Web/Css/Internals/Rules/ImportRule.hpp"
-#include "Krystal.Web/Css/Internals/Rules/KeyframeRule.hpp"
-#include "Krystal.Web/Css/Internals/Rules/KeyframesRule.hpp"
-#include "Krystal.Web/Css/Internals/Rules/PositionTryRule.hpp"
 #include "Krystal.Web/Css/MediaQueries/MediaQueryParser.hpp"
+#include "Krystal.Web/Css/Mixins/FunctionRule.hpp"
 #include "Krystal.Web/Css/Properties/Descriptors.hpp"
+#include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyParsing.hpp"
 #include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertySyntax.hpp"
 #include "Krystal.Web/Css/Selectors/MutableSelector.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorParser.hpp"
@@ -59,16 +58,17 @@
 #include "Krystal.Web/Css/Syntax/DescriptorParsing.hpp"
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Generic/DashedIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/IntegerDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ParserFastPaths.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Values/PropertyParser.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParser.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Css/Variables/VariableData.hpp"
 #include "Krystal.Web/Css/Variables/VariableParser.hpp"
@@ -561,7 +561,8 @@ namespace krys::web::css
     if (tokens.Peek().Type() == TokenType::OpenCurly)
     {
       auto rangeCopyForDashedIdent = initialRange;
-      auto customProperty = parse_property::ConsumeDashedIdentRaw(rangeCopyForDashedIdent);
+      auto state = PropertyParserState {.Context = _context};
+      auto customProperty = css::Parse<DashedIdentifier>(rangeCopyForDashedIdent, state);
       // This rule is ambigous with a custom property because it looks like "--ident: ...."
       if (customProperty && rangeCopyForDashedIdent.Peek().Type() == TokenType::Colon)
       {
@@ -903,13 +904,13 @@ namespace krys::web::css
       List<uint32> values;
       while (!tokens.IsAtEnd())
       {
-        auto value = MetaConsumer<css::specified::Integer<NonNegative>>::Consume(tokens, state);
+        auto value = css::Parse<css::specified::Integer<NonNegative>>(tokens, state);
         if (!value)
         {
           return null;
         }
-        values.push_back(static_cast<uint32>(
-          style::ConvertToStyle(*value, css::ToLengthConversionData::WithoutElement()).Value));
+        values.push_back(
+          static_cast<uint32>(ToComputed(*value, css::ToLengthConversionData::WithoutElement()).Value));
         if (maxValues && values.size() > *maxValues)
         {
           return null;
@@ -990,7 +991,8 @@ namespace krys::web::css
   RefPtr<FontPaletteValuesRule> Parser::ConsumeFontPaletteValuesRule(TokenRange prelude,
                                                                      TokenRange block) noexcept
   {
-    auto name = parse_property::ConsumeDashedIdentRaw(prelude);
+    auto state = PropertyParserState {.Context = _context};
+    auto name = css::Parse<DashedIdentifier>(prelude, state);
     if (!name || !prelude.IsAtEnd())
     {
       return nullptr; // Parse error; expected custom ident in @font-palette-values header
@@ -1016,8 +1018,8 @@ namespace krys::web::css
         [](keywords::Dark) { return FontPaletteIndex(FontPaletteIndex::Type::Dark); },
         [](const css::specified::Integer<NonNegative> &index)
         {
-          return FontPaletteIndex(static_cast<uint32>(
-            style::ConvertToStyle(index, css::ToLengthConversionData::WithoutElement()).Value));
+          return FontPaletteIndex(
+            static_cast<uint32>(ToComputed(index, css::ToLengthConversionData::WithoutElement()).Value));
         });
     }
 
@@ -1026,8 +1028,8 @@ namespace krys::web::css
     {
       for (const auto &item : descriptors.OverrideColors->Value)
       {
-        auto key = static_cast<uint32>(
-          style::ConvertToStyle(item.Index, css::ToLengthConversionData::WithoutElement()).Value);
+        auto key =
+          static_cast<uint32>(ToComputed(item.Index, css::ToLengthConversionData::WithoutElement()).Value);
         auto color = item.Color.GetAbsoluteColor();
         if (!color.IsValid())
         {
@@ -1038,8 +1040,8 @@ namespace krys::web::css
       }
     }
 
-    return FontPaletteValuesRule::Create(CSSOMStringAtom(*name), krys::move(fontFamilies),
-                                         krys::move(basePalette), krys::move(overrideColors));
+    return FontPaletteValuesRule::Create(name->Value, krys::move(fontFamilies), krys::move(basePalette),
+                                         krys::move(overrideColors));
   }
 
   RefPtr<KeyframesRule> Parser::ConsumeKeyframesRule(TokenRange prelude, TokenRange block) noexcept
@@ -1096,7 +1098,8 @@ namespace krys::web::css
   RefPtr<PositionTryRule> Parser::ConsumePositionTryRule(TokenRange prelude, TokenRange block) noexcept
   {
     // Prelude should ONLY be a <dashed-ident>.
-    auto ruleName = parse_property::ConsumeDashedIdentRaw(prelude);
+    auto state = PropertyParserState {.Context = _context};
+    auto ruleName = css::Parse<DashedIdentifier>(prelude, state);
     if (!ruleName)
     {
       return nullptr;
@@ -1107,7 +1110,7 @@ namespace krys::web::css
     }
 
     auto declarations = ConsumeDeclarationListInNewNestingContext(block, RuleType::PositionTry);
-    return PositionTryRule::Create(CSSOMStringAtom(*ruleName),
+    return PositionTryRule::Create(krys::move(ruleName->Value),
                                    CreateStyleProperties(declarations, _context.Mode));
   }
 
@@ -1183,7 +1186,7 @@ namespace krys::web::css
           // "If a default value and a parameter type are both provided, then the default value must parse
           // successfully according to that parameter type's syntax. Otherwise, the @function rule is
           // invalid."
-          if (!PropertyParser::IsValidCustomPropertyValueForSyntax(parameter.Type, defaultRange, _context))
+          if (!IsValidCustomPropertyValue(parameter.Type, defaultRange, _context))
           {
             return null;
           }
@@ -1469,8 +1472,7 @@ namespace krys::web::css
       {
         return false;
       }
-      auto dependencies =
-        PropertyParser::CollectParsedCustomPropertyValueDependencies(*syntax, tokens, _context);
+      auto dependencies = CollectCustomPropertyValueDependencies(*syntax, tokens, _context);
       if (!dependencies.IsComputationallyIndependent())
       {
         return false;

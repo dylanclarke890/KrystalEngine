@@ -23,8 +23,8 @@
  */
 
 #include "Krystal.Web/Css/Conditional/ContainerQueryEvaluator.hpp"
-#include "Krystal.Web/Css/Internals/Scope.hpp"
-#include "Krystal.Web/Css/Internals/Update.hpp"
+#include "Krystal.Web/Css/Resolution/StyleScope.hpp"
+#include "Krystal.Web/Css/Resolution/StyleUpdate.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
@@ -35,7 +35,7 @@
 #include <algorithm>
 #include <ranges>
 
-namespace krys::web::style
+namespace krys::web::css
 {
   ContainerQueryEvaluator::ContainerQueryEvaluator(const Element &element, SelectionMode selectionMode,
                                                    ScopeOrdinal scopeOrdinal,

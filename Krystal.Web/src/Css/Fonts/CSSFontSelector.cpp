@@ -27,32 +27,37 @@
 #include "Krystal.Web/Css/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/Css/CounterStyles/CounterStyleRegistry.hpp"
+#include "Krystal.Web/Css/CSSOM/Rule.hpp"
 #include "Krystal.Web/Css/Fonts/FontFaceSet.hpp"
 #include "Krystal.Web/Css/Fonts/FontFaceSource.hpp"
 #include "Krystal.Web/Css/Fonts/FontSelectionValueInlines.hpp"
 #include "Krystal.Web/Css/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Css/Fonts/SegmentedFontFace.hpp"
-#include "Krystal.Web/Css/Fonts/Specified/FontFaceDescriptors.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/FontDisplay.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontFaceSources.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/FontFaceStyle.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/FontFaceWeight.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/FontFaceWidth.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontFeatureSettings.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/UnicodeRanges.hpp"
-#include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
-#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/Properties/Descriptors.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueIdMappings.hpp"
+#include "Krystal.Web/Css/Resolution/StyleScope.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCache.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDescription.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontFeatureValues.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include <algorithm>
+#include <tuple>
 
 namespace krys::web::css
 {
@@ -65,7 +70,7 @@ namespace krys::web::css
     /// @brief The value of a descriptor's number, which has no element to be relative to.
     KRYS_NODISCARD double ResolveDescriptor(const specified::Numeric auto &value) noexcept
     {
-      return style::ConvertToStyle(value, ToLengthConversionData::WithoutElement()).Value;
+      return ToComputed(value, ToLengthConversionData::WithoutElement()).Value;
     }
 
     KRYS_NODISCARD FontSelectionRange WeightRange(const specified::FontFaceWeight &weight) noexcept
@@ -78,7 +83,7 @@ namespace krys::web::css
         weight, [](keywords::Normal) { return FontSelectionRange {NormalWeightValue()}; },
         [](keywords::Bold) { return FontSelectionRange {BoldWeightValue()}; },
         [&](const specified::FontWeightNumber &number) { return FontSelectionRange {resolve(number)}; },
-        [&](const SpaceSeparatedPair<specified::FontWeightNumber> &range)
+        [&](const SpaceSeparated<Array<specified::FontWeightNumber, 2>> &range)
         { return FontSelectionRange {resolve(get<0>(range)), resolve(get<1>(range))}; });
     }
 
@@ -91,7 +96,7 @@ namespace krys::web::css
       };
       return krys::SwitchOn(
         width, [&](const Percentage &percentage) { return FontSelectionRange {resolve(percentage)}; },
-        [&](const SpaceSeparatedPair<Percentage> &range)
+        [&](const SpaceSeparated<Array<Percentage, 2>> &range)
         { return FontSelectionRange {resolve(get<0>(range)), resolve(get<1>(range))}; },
         [](auto keyword) { return FontSelectionRange {*FontWidthValue(keyword.Value)}; });
     }
@@ -107,8 +112,8 @@ namespace krys::web::css
         [](keywords::Italic) { return FontSelectionRange {ItalicValue()}; }, [](keywords::Oblique)
         { return FontSelectionRange {ItalicValue()}; }, [&](const specified::FontObliqueWithAngle &oblique)
         { return FontSelectionRange {resolve(get<1>(oblique))}; },
-        [&](const SpaceSeparatedTuple<keywords::Oblique, specified::FontObliqueAngle,
-                                      specified::FontObliqueAngle> &oblique)
+        [&](const SpaceSeparated<
+            std::tuple<keywords::Oblique, specified::FontObliqueAngle, specified::FontObliqueAngle>> &oblique)
         { return FontSelectionRange {resolve(get<1>(oblique)), resolve(get<2>(oblique))}; });
     }
 
@@ -116,15 +121,14 @@ namespace krys::web::css
       FeatureSettings(const specified::FontFeatureSettings &settings) noexcept
     {
       FontFeatureSettings result;
-      if (const auto *features = std::get_if<CommaSeparatedList<specified::FontFeatureTagValue>>(&settings))
+      if (const auto *features =
+            std::get_if<CommaSeparated<SmallList<specified::FontFeatureTagValue, 0>>>(&settings))
       {
         for (const auto &feature : *features)
         {
           result.insert(
             {feature.Tag.Value,
-             feature.Value
-               ? style::ConvertToStyle(*feature.Value, ToLengthConversionData::WithoutElement()).Value
-               : 1});
+             feature.Value ? ToComputed(*feature.Value, ToLengthConversionData::WithoutElement()).Value : 1});
         }
       }
       return result;
@@ -133,7 +137,7 @@ namespace krys::web::css
     void AppendSources(CSSFontFace &fontFace, const specified::FontFaceSources &sources, Document *document,
                        bool isInitiatingElementInUserAgentShadowTree) noexcept
     {
-      for (const auto &source : sources)
+      for (const auto &source : sources.Value)
       {
         krys::SwitchOn(
           source,
@@ -291,7 +295,7 @@ namespace krys::web::css
     }
     if (descriptors.FontDisplay)
     {
-      fontFace->SetDisplay(FromValueId<FontLoadingBehavior>(css::SpecifiedKeyword(*descriptors.FontDisplay)));
+      fontFace->SetDisplay(css::ToComputed<FontLoadingBehavior>(*descriptors.FontDisplay));
     }
     if (descriptors.SizeAdjust)
     {

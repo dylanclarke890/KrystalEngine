@@ -2,8 +2,8 @@
 #include "Krystal.Web.Tests/Css/PositionTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/ShapeFunction.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 
 namespace krys::web::css::tests
 {
@@ -172,18 +172,18 @@ namespace krys::web::css::tests
 
   TEST_CASE("ShapeFunction(Dependencies)", "[CSS][Shapes][ShapeFunction]")
   {
-    CHECK(CollectComputedStyleDependencies(
+    CHECK(CollectDependencies(
             MakeShape({css::specified::MoveCommand {css::specified::ToPosition {CentrePosition()}},
                        css::specified::CloseCommand {}}))
             .Properties.empty());
-    CHECK(CollectComputedStyleDependencies(
+    CHECK(CollectDependencies(
             MakeShape({css::specified::SmoothCommand {css::specified::SmoothCommand::By {
               .Offset = Coordinates(LP {1_css_px}, LP {2_css_px}),
               .ControlPoint = css::specified::RelativeControlPoint {.Offset = Coordinates(LP {3_css_em},
                                                                                           LP {4_css_px})}}}}))
             .Properties
           == List<PropertyId> {PropertyId::FontSize});
-    CHECK(CollectComputedStyleDependencies(
+    CHECK(CollectDependencies(
             MakeShape({Arc(css::specified::ArcCommand::To {CentrePosition()}, {LP {1_css_em}})}))
             .Properties
           == List<PropertyId> {PropertyId::FontSize});

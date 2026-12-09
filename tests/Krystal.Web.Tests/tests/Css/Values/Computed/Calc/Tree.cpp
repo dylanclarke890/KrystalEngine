@@ -5,7 +5,7 @@
 #include "Krystal.Web/Css/Values/Computed/Calc/TreeEvaluation.hpp"
 #include "Krystal.Web/Css/Values/Computed/Calc/TreeTraversal.hpp"
 #include "Krystal.Web/Css/Values/Computed/Calc/Value.hpp"
-#include "Krystal.Web/Css/Values/NumericCategory.hpp"
+#include "Krystal.Web/Css/Values/Units/NumericKind.hpp"
 #include "Krystal.Web/Css/Viewport/ZoomPrimitives.hpp"
 
 namespace krys::web::css::computed::calc::tests
@@ -23,7 +23,7 @@ namespace krys::web::css::computed::calc::tests
     double Evaluate(Child &&root, double percentResolutionLength, float zoom = 1.0f)
     {
       return calc::Evaluate(Tree {.Root = krys::move(root)}, percentResolutionLength,
-                            style::ZoomFactor {zoom, 1.0f});
+                            css::ZoomFactor {zoom, 1.0f});
     }
   }
 
@@ -75,7 +75,13 @@ namespace krys::web::css::computed::calc::tests
 
     // Dimensions are scaled by the zoom, percentages aren't (the resolution length is already zoomed).
     CHECK(Evaluate(Add(CreateDimension(10.0), CreatePercentage(50.0)), 200.0, 2.0f) == 120.0);
-    CHECK(Evaluate(CreateNumber(3.0), 0.0, 2.0f) == 6.0);
+    // Numbers aren't lengths, so they aren't scaled either.
+    CHECK(Evaluate(CreateNumber(3.0), 0.0, 2.0f) == 3.0);
+    CHECK(Evaluate(
+            Multiply(CreateNumber(2.0),
+                     CreateChild(Min {.Children = ChildList(CreatePercentage(50.0), CreateDimension(10.0))})),
+            1000.0, 2.0f)
+          == 40.0);
 
     CHECK(Evaluate(Subtract(CreatePercentage(100.0), CreateDimension(20.0)), 50.0) == 30.0);
     CHECK(Evaluate(Multiply(CreateNumber(2.0), CreatePercentage(10.0)), 100.0) == 20.0);
@@ -101,26 +107,26 @@ namespace krys::web::css::computed::calc::tests
                    0.0)
           == 5.0);
 
-    CHECK(calc::Evaluate(Tree {.Root = CreateDimension(4.0)}, 0.0, style::ZoomNeeded {}) == 4.0);
+    CHECK(calc::Evaluate(Tree {.Root = CreateDimension(4.0)}, 0.0, css::ZoomNeeded {}) == 4.0);
   }
 
   TEST_CASE("Style calc Value", "[Style][Calc][Value]")
   {
-    auto value = Value::Create(css::Category::LengthPercentage, css::NonNegative,
+    auto value = Value::Create(css::NumericKind::LengthPercentage, css::NonNegative,
                                Tree {.Root = Subtract(CreatePercentage(100.0), CreateDimension(20.0))});
-    CHECK(value->GetCategory() == css::Category::LengthPercentage);
+    CHECK(value->GetKind() == css::NumericKind::LengthPercentage);
     CHECK(value->GetRange() == css::NonNegative);
-    CHECK(value->Evaluate(50.0, style::ZoomNeeded {}) == 30.0);
+    CHECK(value->Evaluate(50.0, css::ZoomNeeded {}) == 30.0);
 
     // Results are clamped to the range.
-    CHECK(value->Evaluate(10.0, style::ZoomNeeded {}) == 0.0);
+    CHECK(value->Evaluate(10.0, css::ZoomNeeded {}) == 0.0);
 
     // NaN evaluates to 0.
-    auto nan = Value::Create(css::Category::LengthPercentage, css::All,
+    auto nan = Value::Create(css::NumericKind::LengthPercentage, css::All,
                              Tree {.Root = CreateDimension(Limits<double>::quiet_NaN())});
-    CHECK(nan->Evaluate(0.0, style::ZoomFactor {1.0f, 1.0f}) == 0.0);
+    CHECK(nan->Evaluate(0.0, css::ZoomFactor {1.0f, 1.0f}) == 0.0);
 
-    auto copy = Value::Create(value->GetCategory(), value->GetRange(), value->CopyTree());
+    auto copy = Value::Create(value->GetKind(), value->GetRange(), value->CopyTree());
     CHECK(*copy == *value);
     CHECK(value->CopyRoot() == value->GetTree().Root);
   }

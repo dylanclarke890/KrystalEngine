@@ -129,7 +129,7 @@ namespace krys::web::layout
       css::computed::TextBoxTrim TextBoxTrim;
       css::computed::TextBoxEdge TextBoxEdge;
       css::computed::LineFitEdge LineFitEdge;
-      style::ZoomFactor ZoomFactor {1.0f, 1.0f};
+      css::ZoomFactor ZoomFactor {1.0f, 1.0f};
       web::LineBoxSizing LineBoxSizing;
       InlineLayoutUnit PrimaryFontSize {0};
       VerticalAlignment VerticalAlignmentValue;

@@ -27,20 +27,9 @@
 #include "Krystal.Web/Css/Shapes/Computed/InsetFunction.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/XywhFunction.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  // NOTE: There is no style::Xywh type. Style conversion of css::Xywh yields a style::Inset.
-  template <>
-  struct ToStyle<css::specified::Xywh>
-  {
-    KRYS_NODISCARD css::computed::Inset operator()(const css::specified::Xywh &,
-                                                   const BuilderState &) noexcept;
-  };
-
-  template <>
-  struct ToStyle<css::specified::XywhFunction>
-  {
-    KRYS_NODISCARD css::computed::InsetFunction operator()(const css::specified::XywhFunction &,
-                                                           const BuilderState &) noexcept;
-  };
+  /// @brief The inset that a `xywh()` computes to.
+  KRYS_NODISCARD computed::Inset ToComputedInset(const specified::Xywh &,
+                                                 const css::StyleBuilderState &) noexcept;
 }

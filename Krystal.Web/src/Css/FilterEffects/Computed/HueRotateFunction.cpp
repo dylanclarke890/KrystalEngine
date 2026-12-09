@@ -25,28 +25,28 @@
 #include "Krystal.Web/Css/FilterEffects/Computed/HueRotateFunction.hpp"
 
 #include "Krystal.Paint/FilterFunction.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Css/FilterEffects/FilterFunctionDescriptor.hpp"
 #include "Krystal.Web/Css/FilterEffects/Specified/HueRotateFunction.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  KRYS_NODISCARD css::specified::HueRotate ToCSSHueRotate(const krys::FilterFunction &function,
-                                                          const RenderStyle &style) noexcept
+  KRYS_NODISCARD css::specified::HueRotate ToSpecifiedHueRotate(const krys::FilterFunction &function,
+                                                                const RenderStyle &style) noexcept
   {
-    return {
-      css::specified::HueRotate::Parameter {ConvertToCSS(css::computed::Angle<> {function.Amount}, style)}};
+    return {css::specified::HueRotate::Parameter {
+      css::ToSpecified(css::computed::Angle<> {function.Amount}, style)}};
   }
 
   KRYS_NODISCARD css::computed::FilterValue CreateFilterValue(const css::specified::HueRotate &filter,
-                                                              const BuilderState &state) noexcept
+                                                              const StyleBuilderState &state) noexcept
   {
     double value;
     if (auto parameter = filter.Value)
     {
-      value = ConvertToStyle(*parameter, state).Value;
+      value = css::ToComputed(*parameter, state).Value;
     }
     else
     {

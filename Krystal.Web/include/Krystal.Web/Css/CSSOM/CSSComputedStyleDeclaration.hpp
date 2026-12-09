@@ -4,7 +4,7 @@
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleProperties.hpp"
-#include "Krystal.Web/Css/CSSOM/Extractor/Extractor.hpp"
+#include "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
 
 namespace krys::web::css
@@ -25,11 +25,11 @@ namespace krys::web
   {
   private:
     const Ref<Element> _element;
-    Maybe<style::PseudoElementIdentifier> _pseudoElementIdentifier;
+    Maybe<css::PseudoElementIdentifier> _pseudoElementIdentifier;
     // Whether there's no element or pseudo-element to resolve values for, which leaves no declarations.
     bool _hasNoTarget {false};
 
-    CSSComputedStyleDeclaration(Element &element, const Maybe<style::PseudoElementIdentifier> &pseudoElement,
+    CSSComputedStyleDeclaration(Element &element, const Maybe<css::PseudoElementIdentifier> &pseudoElement,
                                 bool hasNoTarget) noexcept;
 
   public:
@@ -37,7 +37,7 @@ namespace krys::web
 
     /// @brief The declarations of @p element, or of its pseudo-element @p pseudoElement.
     KRYS_NODISCARD static Ref<CSSComputedStyleDeclaration>
-      Create(Element &element, const Maybe<style::PseudoElementIdentifier> &pseudoElement) noexcept;
+      Create(Element &element, const Maybe<css::PseudoElementIdentifier> &pseudoElement) noexcept;
 
     /// @brief Declarations without any, for a pseudo-element that isn't one.
     KRYS_NODISCARD static Ref<CSSComputedStyleDeclaration> CreateEmpty(Element &element) noexcept;
@@ -94,6 +94,6 @@ namespace krys::web
 
     KRYS_NODISCARD const FixedList<css::PropertyId> &ExposedLonghands() const noexcept;
 
-    KRYS_NODISCARD style::Extractor GetExtractor() const noexcept;
+    KRYS_NODISCARD css::ComputedStyleExtractor GetExtractor() const noexcept;
   };
 }

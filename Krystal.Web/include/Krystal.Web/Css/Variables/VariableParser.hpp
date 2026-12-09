@@ -35,7 +35,7 @@
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   class CustomProperty;
 }
@@ -57,7 +57,7 @@ namespace krys::web::css
       ParseDeclarationValue(const CSSOMStringAtom &variableName, TokenRange tokens,
                             const ParserContext &context) noexcept;
 
-    KRYS_NODISCARD static RefPtr<const style::CustomProperty>
+    KRYS_NODISCARD static RefPtr<const css::computed::CustomProperty>
       ParseInitialValueForUniversalSyntax(const CSSOMStringAtom &variableName, TokenRange tokens) noexcept;
 
     KRYS_NODISCARD static bool IsValidVariableName(const Token &token) noexcept;

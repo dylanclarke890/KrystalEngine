@@ -29,21 +29,21 @@
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+ConstructionInlines.hpp"
 #include "Krystal.Web/Css/Color/Specified/KeywordColor.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
-#include "Krystal.Web/Css/Internals/Resolver.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyRegistry.hpp"
+#include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/Css/Text/Computed/TextTransform.hpp"
 #include "Krystal.Web/Css/TextDecoration/Computed/TextDecorationLine.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Rendering/MotionPath.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleBase+ConstructionInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Rendering/Style/StyleInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleSelfAlignmentData.hpp"
@@ -57,17 +57,15 @@ namespace krys::web
 
   RenderStyle &RenderStyle::operator=(RenderStyle &&) noexcept = default;
 
-  RenderStyle::RenderStyle(CreateDefaultStyleTag tag) noexcept : RenderStyleProperties {tag}
+  RenderStyle::RenderStyle(CreateDefaultStyleTag tag) noexcept : css::ComputedStyle {tag}
   {
   }
 
-  RenderStyle::RenderStyle(const RenderStyle &other, CloneTag tag) noexcept
-      : RenderStyleProperties {other, tag}
+  RenderStyle::RenderStyle(const RenderStyle &other, CloneTag tag) noexcept : css::ComputedStyle {other, tag}
   {
   }
 
-  RenderStyle::RenderStyle(RenderStyle &a, RenderStyle &&b) noexcept
-      : RenderStyleProperties {a, krys::move(b)}
+  RenderStyle::RenderStyle(RenderStyle &a, RenderStyle &&b) noexcept : css::ComputedStyle {a, krys::move(b)}
   {
   }
 
@@ -88,7 +86,7 @@ namespace krys::web
   }
 
   UniquePtr<RenderStyle>
-    RenderStyle::CreatePtrWithRegisteredInitialValues(const style::CustomPropertyRegistry &registry) noexcept
+    RenderStyle::CreatePtrWithRegisteredInitialValues(const css::CustomPropertyRegistry &registry) noexcept
   {
     return ClonePtr(registry.InitialValuePrototypeStyle());
   }
@@ -137,12 +135,12 @@ namespace krys::web
 
   void RenderStyle::CopyPseudoElementsFrom(const RenderStyle &other) noexcept
   {
-    if (!other._computedStyle._cachedPseudoStyles)
+    if (!other._cachedPseudoStyles)
     {
       return;
     }
 
-    for (auto &[key, pseudoElementStyle] : other._computedStyle._cachedPseudoStyles->Styles)
+    for (auto &[key, pseudoElementStyle] : other._cachedPseudoStyles->Styles)
     {
       if (!pseudoElementStyle)
       {
@@ -164,21 +162,14 @@ namespace krys::web
       return false;
     }
 
-    if (_computedStyle._nonInheritedData->BoxData.get()
-        != other->_computedStyle._nonInheritedData->BoxData.get())
+    if (_nonInheritedData->BoxData.get() != other->_nonInheritedData->BoxData.get())
     {
-      if (_computedStyle._nonInheritedData->BoxData->Width
-            != other->_computedStyle._nonInheritedData->BoxData->Width
-          || _computedStyle._nonInheritedData->BoxData->MinWidth
-               != other->_computedStyle._nonInheritedData->BoxData->MinWidth
-          || _computedStyle._nonInheritedData->BoxData->MaxWidth
-               != other->_computedStyle._nonInheritedData->BoxData->MaxWidth
-          || _computedStyle._nonInheritedData->BoxData->Height
-               != other->_computedStyle._nonInheritedData->BoxData->Height
-          || _computedStyle._nonInheritedData->BoxData->MinHeight
-               != other->_computedStyle._nonInheritedData->BoxData->MinHeight
-          || _computedStyle._nonInheritedData->BoxData->MaxHeight
-               != other->_computedStyle._nonInheritedData->BoxData->MaxHeight)
+      if (_nonInheritedData->BoxData->Width != other->_nonInheritedData->BoxData->Width
+          || _nonInheritedData->BoxData->MinWidth != other->_nonInheritedData->BoxData->MinWidth
+          || _nonInheritedData->BoxData->MaxWidth != other->_nonInheritedData->BoxData->MaxWidth
+          || _nonInheritedData->BoxData->Height != other->_nonInheritedData->BoxData->Height
+          || _nonInheritedData->BoxData->MinHeight != other->_nonInheritedData->BoxData->MinHeight
+          || _nonInheritedData->BoxData->MaxHeight != other->_nonInheritedData->BoxData->MaxHeight)
       {
         return true;
       }
@@ -194,19 +185,15 @@ namespace krys::web
       return true;
     }
 
-    if (_computedStyle._nonInheritedData->SurroundData.get()
-        && other->_computedStyle._nonInheritedData->SurroundData.get()
-        && _computedStyle._nonInheritedData->SurroundData
-             != other->_computedStyle._nonInheritedData->SurroundData)
+    if (_nonInheritedData->SurroundData.get() && other->_nonInheritedData->SurroundData.get()
+        && _nonInheritedData->SurroundData != other->_nonInheritedData->SurroundData)
     {
-      if (_computedStyle._nonInheritedData->SurroundData->Margin
-          != other->_computedStyle._nonInheritedData->SurroundData->Margin)
+      if (_nonInheritedData->SurroundData->Margin != other->_nonInheritedData->SurroundData->Margin)
       {
         return true;
       }
 
-      if (_computedStyle._nonInheritedData->SurroundData->Padding
-          != other->_computedStyle._nonInheritedData->SurroundData->Padding)
+      if (_nonInheritedData->SurroundData->Padding != other->_nonInheritedData->SurroundData->Padding)
       {
         return true;
       }
@@ -214,8 +201,7 @@ namespace krys::web
 
     if (Position() != css::computed::PositionType::Static)
     {
-      if (_computedStyle._nonInheritedData->SurroundData->Inset
-          != other->_computedStyle._nonInheritedData->SurroundData->Inset)
+      if (_nonInheritedData->SurroundData->Inset != other->_nonInheritedData->SurroundData->Inset)
       {
         return true;
       }
@@ -267,7 +253,7 @@ namespace krys::web
       case css::PropertyId::ColumnRuleColor:     return ColumnRuleColor();
       case css::PropertyId::TextEmphasisColor:   return TextEmphasisColor();
       case css::PropertyId::TextDecorationColor: return TextDecorationColor();
-      case css::PropertyId::CaretColor:          return CaretColor();
+      case css::PropertyId::CaretColor:          return CaretColor().ColorOrCurrentColor();
       default:                                   krys_debug_assert_msg(false, "Unreachable"); break;
     }
 
@@ -313,8 +299,8 @@ namespace krys::web
 
   float RenderStyle::OutlineSize() const noexcept
   {
-    return std::max(0.0f, style::Evaluate<float>(OutlineWidth(), style::ZoomNeeded {})
-                            + style::Evaluate<float>(OutlineOffset(), style::ZoomNeeded {}));
+    return std::max(0.0f, css::Evaluate<float>(OutlineWidth(), css::ZoomNeeded {})
+                            + css::Evaluate<float>(OutlineOffset(), css::ZoomNeeded {}));
   }
 
   CSSOMString RenderStyle::AltFromContent() const noexcept
@@ -357,7 +343,7 @@ namespace krys::web
 
     return krys::SwitchOn(
       StrokeWidth(), [&](const css::computed::StrokeWidth::Fixed &fixedStrokeWidth) -> float
-      { return style::Evaluate<float>(fixedStrokeWidth, style::ZoomNeeded {}); },
+      { return css::Evaluate<float>(fixedStrokeWidth, css::ZoomNeeded {}); },
       [&](const css::computed::StrokeWidth::Percentage &percentageStrokeWidth) -> float
       {
         // According to the spec, https://drafts.csswg.org/fill-stroke-3/#stroke-width, the percentage is relative to
@@ -369,8 +355,8 @@ namespace krys::web
       {
         // FIXME: It is almost certainly wrong that calc and percentage are being handled differently -
         // https://bugs.webkit.org/show_bug.cgi?id=296482
-        return style::Evaluate<float>(calcStrokeWidth, static_cast<float>(viewportSize.Width()),
-                                      style::ZoomNeeded {});
+        return css::Evaluate<float>(calcStrokeWidth, static_cast<float>(viewportSize.Width()),
+                                    css::ZoomNeeded {});
       });
   }
 
@@ -411,7 +397,7 @@ namespace krys::web
     }
 
     auto value = UserSelect();
-    if (UserModify() != UserModify::ReadOnly && UserDrag() != UserDrag::Element)
+    if (UserModify() != css::computed::UserModify::ReadOnly && UserDrag() != css::computed::UserDrag::Element)
     {
       return value == css::computed::UserSelect::None ? css::computed::UserSelect::Text : value;
     }
@@ -444,7 +430,7 @@ namespace krys::web
       });
   }
 
-  Colour RenderStyle::UsedAccentColor(style::ColorOptions styleColorOptions) const noexcept
+  Colour RenderStyle::UsedAccentColor(css::ColorOptions styleColorOptions) const noexcept
   {
     return krys::SwitchOn(
       AccentColor(), [](const css::keywords::Auto &) -> Colour { return {}; },
@@ -472,34 +458,34 @@ namespace krys::web
     return krys::SwitchOn(
       outsetValue, [&](const typename OutsetValue::Number &number)
       { return LayoutUnit(number.Value * borderWidth); }, [&](const typename OutsetValue::Length &length)
-      { return LayoutUnit(length.ResolveZoom(style::ZoomNeeded {})); });
+      { return LayoutUnit(length.ResolveZoom(css::ZoomNeeded {})); });
   }
 
   LayoutBoxExtent RenderStyle::ImageOutsets(const css::computed::BorderImage &image) const noexcept
   {
     return {
-      ComputeOutset(image.Outset.Values.Top(),
-                    style::Evaluate<LayoutUnit>(BorderTopWidth(), style::ZoomNeeded {})),
-      ComputeOutset(image.Outset.Values.Right(),
-                    style::Evaluate<LayoutUnit>(BorderRightWidth(), style::ZoomNeeded {})),
-      ComputeOutset(image.Outset.Values.Bottom(),
-                    style::Evaluate<LayoutUnit>(BorderBottomWidth(), style::ZoomNeeded {})),
-      ComputeOutset(image.Outset.Values.Left(),
-                    style::Evaluate<LayoutUnit>(BorderLeftWidth(), style::ZoomNeeded {})),
+      ComputeOutset(image.Outset.Values->Top(),
+                    css::Evaluate<LayoutUnit>(BorderTopWidth(), css::ZoomNeeded {})),
+      ComputeOutset(image.Outset.Values->Right(),
+                    css::Evaluate<LayoutUnit>(BorderRightWidth(), css::ZoomNeeded {})),
+      ComputeOutset(image.Outset.Values->Bottom(),
+                    css::Evaluate<LayoutUnit>(BorderBottomWidth(), css::ZoomNeeded {})),
+      ComputeOutset(image.Outset.Values->Left(),
+                    css::Evaluate<LayoutUnit>(BorderLeftWidth(), css::ZoomNeeded {})),
     };
   }
 
   LayoutBoxExtent RenderStyle::ImageOutsets(const css::computed::MaskBorder &image) const noexcept
   {
     return {
-      ComputeOutset(image.Outset.Values.Top(),
-                    style::Evaluate<LayoutUnit>(BorderTopWidth(), style::ZoomNeeded {})),
-      ComputeOutset(image.Outset.Values.Right(),
-                    style::Evaluate<LayoutUnit>(BorderRightWidth(), style::ZoomNeeded {})),
-      ComputeOutset(image.Outset.Values.Bottom(),
-                    style::Evaluate<LayoutUnit>(BorderBottomWidth(), style::ZoomNeeded {})),
-      ComputeOutset(image.Outset.Values.Left(),
-                    style::Evaluate<LayoutUnit>(BorderLeftWidth(), style::ZoomNeeded {})),
+      ComputeOutset(image.Outset.Values->Top(),
+                    css::Evaluate<LayoutUnit>(BorderTopWidth(), css::ZoomNeeded {})),
+      ComputeOutset(image.Outset.Values->Right(),
+                    css::Evaluate<LayoutUnit>(BorderRightWidth(), css::ZoomNeeded {})),
+      ComputeOutset(image.Outset.Values->Bottom(),
+                    css::Evaluate<LayoutUnit>(BorderBottomWidth(), css::ZoomNeeded {})),
+      ComputeOutset(image.Outset.Values->Left(),
+                    css::Evaluate<LayoutUnit>(BorderLeftWidth(), css::ZoomNeeded {})),
     };
   }
 
@@ -565,13 +551,15 @@ namespace krys::web
     auto writingMode = renderer.ContainingBlock()->Style().GetWritingMode();
     switch (computedClear)
     {
-      case Clear::None:  return UsedClear::None;
-      case Clear::Both:  return UsedClear::Both;
-      case Clear::Left:  return writingMode.IsLogicalLeftLineLeft() ? UsedClear::Left : UsedClear::Right;
-      case Clear::Right: return writingMode.IsLogicalLeftLineLeft() ? UsedClear::Right : UsedClear::Left;
-      case Clear::InlineStart:
+      case css::computed::Clear::None: return UsedClear::None;
+      case css::computed::Clear::Both: return UsedClear::Both;
+      case css::computed::Clear::Left:
+        return writingMode.IsLogicalLeftLineLeft() ? UsedClear::Left : UsedClear::Right;
+      case css::computed::Clear::Right:
+        return writingMode.IsLogicalLeftLineLeft() ? UsedClear::Right : UsedClear::Left;
+      case css::computed::Clear::InlineStart:
         return writingMode.IsLogicalLeftInlineStart() ? UsedClear::Left : UsedClear::Right;
-      case Clear::InlineEnd:
+      case css::computed::Clear::InlineEnd:
         return writingMode.IsLogicalLeftInlineStart() ? UsedClear::Right : UsedClear::Left;
     }
 
@@ -584,12 +572,14 @@ namespace krys::web
     auto writingMode = renderer.ContainingBlock()->Style().GetWritingMode();
     switch (computedFloat)
     {
-      case Float::None:  return UsedFloat::None;
-      case Float::Left:  return writingMode.IsLogicalLeftLineLeft() ? UsedFloat::Left : UsedFloat::Right;
-      case Float::Right: return writingMode.IsLogicalLeftLineLeft() ? UsedFloat::Right : UsedFloat::Left;
-      case Float::InlineStart:
+      case css::computed::Float::None: return UsedFloat::None;
+      case css::computed::Float::Left:
+        return writingMode.IsLogicalLeftLineLeft() ? UsedFloat::Left : UsedFloat::Right;
+      case css::computed::Float::Right:
+        return writingMode.IsLogicalLeftLineLeft() ? UsedFloat::Right : UsedFloat::Left;
+      case css::computed::Float::InlineStart:
         return writingMode.IsLogicalLeftInlineStart() ? UsedFloat::Left : UsedFloat::Right;
-      case Float::InlineEnd:
+      case css::computed::Float::InlineEnd:
         return writingMode.IsLogicalLeftInlineStart() ? UsedFloat::Right : UsedFloat::Left;
     }
 

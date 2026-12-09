@@ -183,7 +183,7 @@ namespace krys::web
 
     void DidAttachRenderers() noexcept override;
 
-    void DidRecalcStyle(EnumSet<style::Change>) noexcept override;
+    void DidRecalcStyle(EnumSet<css::StyleChange>) noexcept override;
 
     void OnRemove(bool isSubtreeRoot, ContainerNode &oldAncestor) noexcept override;
 

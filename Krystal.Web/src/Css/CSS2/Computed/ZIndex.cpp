@@ -24,46 +24,33 @@
 
 #include "Krystal.Web/Css/CSS2/Computed/ZIndex.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/CSS2/Specified/ZIndex.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
-  css::computed::ZIndex
-    SpecifiedConversion<css::computed::ZIndex>::operator()(BuilderState &state,
-                                                           const css::specified::ZIndex &value) noexcept
+  computed::ZIndex ToComputed<computed::ZIndex>::operator()(const specified::ZIndex &value,
+                                                            const css::StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value, [](css::keywords::Auto keyword) -> css::computed::ZIndex { return keyword; },
-      [&](const auto &integer) -> css::computed::ZIndex
-      { return ConvertToStyle(css::specified::Integer<> {integer}, state); });
+      value, [](keywords::Auto keyword) -> computed::ZIndex { return keyword; },
+      [&](const auto &integer) -> computed::ZIndex
+      { return css::ToComputed(specified::Integer<> {integer}, state); });
   }
 
-  // MARK: - Blending
-
-  bool Blending<css::computed::ZIndex>::CanBlend(const css::computed::ZIndex &a,
-                                                 const css::computed::ZIndex &b) noexcept
+  bool Blend<computed::ZIndex>::CanBlend(const computed::ZIndex &a, const computed::ZIndex &b) noexcept
   {
     return !a.IsAuto() && !b.IsAuto();
   }
 
-  css::computed::ZIndex Blending<css::computed::ZIndex>::Blend(const css::computed::ZIndex &a,
-                                                               const css::computed::ZIndex &b,
-                                                               const BlendingContext &context) noexcept
+  computed::ZIndex Blend<computed::ZIndex>::operator()(const computed::ZIndex &a, const computed::ZIndex &b,
+                                                       const BlendingContext &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
     krys_debug_assert(!a.IsAuto());
     krys_debug_assert(!b.IsAuto());
-    return {krys::web::style::Blend(*a.TryValue(), *b.TryValue(), context)};
+    return {css::Blend(*a.TryValue(), *b.TryValue(), context)};
   }
 }

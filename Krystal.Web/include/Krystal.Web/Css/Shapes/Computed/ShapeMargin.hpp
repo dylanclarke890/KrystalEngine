@@ -24,17 +24,12 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveLengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 
 namespace krys::web::css::computed
 {
   // <'shape-margin'> = <length-percentage [0,∞]>
   // https://www.w3.org/TR/css-shapes/#propdef-shape-margin
-  struct ShapeMargin : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::NonNegative>>
-  {
-    using Base::Base;
-  };
+  using ShapeMargin = css::computed::LengthPercentage<css::NonNegative>;
 }
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ShapeMargin)

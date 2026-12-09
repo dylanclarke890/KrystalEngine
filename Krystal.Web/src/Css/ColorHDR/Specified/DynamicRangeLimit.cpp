@@ -25,8 +25,12 @@
 
 #include "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimit.hpp"
 #include "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimitMix.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 
 namespace krys::web::css::specified
 {
@@ -61,5 +65,67 @@ namespace krys::web::css::specified
 
 namespace krys::web::css
 {
-  template struct SpecifiedType<specified::DynamicRangeLimit>;
+  // <dynamic-range-limit-mix-component> = <'dynamic-range-limit'> && <percentage [0,100]>
+  KRYS_NODISCARD static Maybe<specified::DynamicRangeLimitMixComponent>
+    ParseDynamicRangeLimitMixComponent(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    using specified::DynamicRangeLimitMixPercentage;
+
+    auto percentage = Parse<DynamicRangeLimitMixPercentage>(tokens, state);
+    auto limit = Parse<specified::DynamicRangeLimit>(tokens, state);
+    if (!limit)
+    {
+      return null;
+    }
+    if (!percentage)
+    {
+      percentage = Parse<DynamicRangeLimitMixPercentage>(tokens, state);
+      if (!percentage)
+      {
+        return null;
+      }
+    }
+    return specified::DynamicRangeLimitMixComponent {krys::move(*limit), krys::move(*percentage)};
+  }
+}
+
+namespace krys::web::css::traits
+{
+  Maybe<specified::DynamicRangeLimit>
+    Parse<specified::DynamicRangeLimit>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                    const NumberParsingOptions &) noexcept
+  {
+    if (auto keyword =
+          css::Parse<Variant<keywords::Standard, keywords::Constrained, keywords::NoLimit>>(tokens, state))
+    {
+      return krys::SwitchOn(*keyword, [](auto limit) { return specified::DynamicRangeLimit {limit}; });
+    }
+
+    if (tokens.Peek().FunctionId() != ValueId::DynamicRangeLimitMix)
+    {
+      return null;
+    }
+    auto copy = tokens;
+    auto args = parse_property::ConsumeFunction(copy);
+
+    specified::DynamicRangeLimitMixParameters::Container components;
+    do
+    {
+      auto component = ParseDynamicRangeLimitMixComponent(args, state);
+      if (!component)
+      {
+        return null;
+      }
+      components.push_back(krys::move(*component));
+    } while (parse_property::ConsumeComma(args));
+    if (!args.IsAtEnd() || components.size() < 2)
+    {
+      return null;
+    }
+
+    tokens = copy;
+    return specified::DynamicRangeLimit {
+      specified::DynamicRangeLimitMixFunction {specified::DynamicRangeLimitMixFunctionValue {
+        specified::DynamicRangeLimitMixParameters {krys::move(components)}}}};
+  }
 }

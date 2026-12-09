@@ -137,7 +137,7 @@ namespace krys::web::layout_integration
     bool RootStyleWillChange(const RenderBlockFlow &root, const RenderStyle &newStyle) noexcept;
 
     bool StyleWillChange(const RenderElement &renderer, const RenderStyle &newStyle,
-                         style::Difference diff) noexcept;
+                         css::StyleDifference diff) noexcept;
 
     bool BoxContentWillChange(const RenderBox &renderer) noexcept;
 

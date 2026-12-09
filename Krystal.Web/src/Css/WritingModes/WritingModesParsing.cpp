@@ -1,12 +1,13 @@
 ﻿#include "Krystal.Web/Css/WritingModes/WritingModesParsing.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserResult.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumbers.hpp"
-#include "Krystal.Web/Css/Values/UnitType.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp"
+#include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitInfo.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -31,19 +32,17 @@ namespace krys::web::css::parse_property
     return ValueId::Invalid;
   }
 
-  bool ConsumeGlyphOrientationVerticalShorthand(TokenRange &tokens, PropertyParserState &state,
-                                                const PropertyShorthand &,
-                                                PropertyParserResult &result) noexcept
+  bool ConsumeGlyphOrientationVerticalShorthand(TokenRange &tokens, PropertyParserState &,
+                                                const PropertyShorthand &, ShorthandResult &result) noexcept
   {
     auto value = TextOrientationForGlyphOrientation(tokens.ConsumeIncludingWhitespace());
-    if (value == ValueId::Invalid || !tokens.IsAtEnd())
+    if (value == ValueId::Invalid)
     {
       return false;
     }
 
-    result.AddPropertyForCurrentShorthand(
-      state, PropertyId::TextOrientation,
-      PropertyParsing::CreateKeywordProperty(PropertyId::TextOrientation, value));
+    result.Add(PropertyId::TextOrientation,
+               PropertyParsing::CreateKeywordProperty(PropertyId::TextOrientation, value));
     return true;
   }
 }

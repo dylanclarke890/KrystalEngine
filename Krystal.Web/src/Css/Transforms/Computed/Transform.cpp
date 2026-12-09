@@ -24,78 +24,71 @@
 
 #include "Krystal.Web/Css/Transforms/Computed/Transform.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/Transform.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  // MARK: - Conversion
-  css::computed::Transform
-    SpecifiedConversion<css::computed::Transform>::operator()(BuilderState &state,
-                                                              const css::specified::Transform &value) noexcept
-  {
-    return krys::SwitchOn(
-      value, [](css::keywords::None keyword) -> css::computed::Transform { return keyword; },
-      [&](const css::specified::TransformList &list) -> css::computed::Transform
-      {
-        return css::computed::TransformList {css::computed::TransformList::Container(
-          std::from_range, list
-                             | std::views::transform([&](const css::specified::TransformFunction &function)
-                                                     { return ConvertToStyle(function, state); }))};
-      });
-  }
-
-  // MARK: - Blending
-  bool Blending<css::computed::Transform>::CanBlend(const css::computed::Transform &from,
-                                                    const css::computed::Transform &to,
-                                                    CompositeOperation compositeOperation) noexcept
-  {
-    return style::CanBlend(from._value, to._value, compositeOperation);
-  }
-
-  namespace
-  {
-    KRYS_NODISCARD css::computed::Transform
-      TransformFromBlendedList(css::computed::TransformList &&list) noexcept
-    {
-      if (list.empty())
-      {
-        return css::keywords::None {};
-      }
-      return css::computed::Transform {krys::move(list)};
-    }
-  }
-
-  css::computed::Transform Blending<css::computed::Transform>::Blend(const css::computed::Transform &from,
-                                                                     const css::computed::Transform &to,
-                                                                     const BlendingContext &context) noexcept
-  {
-    return TransformFromBlendedList(
-      Blending<css::computed::TransformList> {}.Blend(from._value, to._value, context));
-  }
-
-  css::computed::Transform
-    Blending<css::computed::Transform>::Blend(const css::computed::Transform &from,
-                                              const css::computed::Transform &to,
-                                              const interpolation::Context &context) noexcept
-  {
-    return TransformFromBlendedList(
-      Blending<css::computed::TransformList> {}.Blend(from._value, to._value, context));
-  }
-
-  // MARK: - Platform
   TransformOperations ToPlatform<css::computed::Transform>::operator()(const css::computed::Transform &value,
                                                                        const SizeF &size) noexcept
   {
     List<TransformOperation> operations;
     for (const auto &transformFunction : value)
     {
-      operations.push_back(style::ConvertToPlatform(transformFunction, size));
+      operations.push_back(css::ConvertToPlatform(transformFunction, size));
     }
     return TransformOperations {krys::move(operations)};
+  }
+}
+
+namespace krys::web::css
+{
+  namespace
+  {
+    KRYS_NODISCARD computed::Transform TransformFromBlendedList(computed::TransformList &&list) noexcept
+    {
+      if (list.empty())
+      {
+        return keywords::None {};
+      }
+      return computed::Transform {krys::move(list)};
+    }
+  }
+}
+
+namespace krys::web::css::traits
+{
+  computed::Transform
+    ToComputed<computed::Transform>::operator()(const specified::Transform &value,
+                                                const css::StyleBuilderState &state) noexcept
+  {
+    return krys::SwitchOn(
+      value, [](keywords::None keyword) -> computed::Transform { return keyword; },
+      [&](const specified::TransformList &list) -> computed::Transform
+      {
+        return computed::TransformList {computed::TransformList::Container(
+          std::from_range, list
+                             | std::views::transform(
+                               [&](const specified::TransformFunction &function)
+                               { return css::ToComputed<computed::TransformFunction>(function, state); }))};
+      });
+  }
+
+  bool Blend<computed::Transform>::CanBlend(const computed::Transform &from, const computed::Transform &to,
+                                            const BlendingContext &context) noexcept
+  {
+    return css::CanBlend(from._value, to._value, context);
+  }
+
+  computed::Transform Blend<computed::Transform>::operator()(const computed::Transform &from,
+                                                             const computed::Transform &to,
+                                                             const css::lerp::Context &context) noexcept
+  {
+    return TransformFromBlendedList(css::Blend(from._value, to._value, context));
   }
 }

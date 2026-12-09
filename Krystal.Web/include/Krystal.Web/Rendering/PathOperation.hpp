@@ -180,12 +180,12 @@ namespace krys::web
 
     KRYS_NODISCARD WindRule GetWindRule() const noexcept
     {
-      return style::ComputeWindRule(_shape);
+      return css::ComputeWindRule(_shape);
     }
 
     KRYS_NODISCARD Path PathForReferenceRect(const RectF &boundingRect) const noexcept
     {
-      return style::ComputePath(_shape, boundingRect);
+      return css::ComputePath(_shape, boundingRect);
     }
 
     KRYS_NODISCARD Maybe<Path> GetPath(const TransformOperationData &) const noexcept override;

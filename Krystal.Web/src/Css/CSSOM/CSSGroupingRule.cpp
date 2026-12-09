@@ -33,8 +33,8 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSRuleList.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
+#include "Krystal.Web/Css/CSSOM/Rule.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleSheetContents.hpp"
-#include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
 #include "Krystal.Web/Css/Syntax/Parser.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 

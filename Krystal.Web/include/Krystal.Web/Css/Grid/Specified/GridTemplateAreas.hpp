@@ -24,11 +24,14 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridNamedAreaMap.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -75,10 +78,14 @@ namespace krys::web::css::specified
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  // Instantiated in GridTemplateAreas.cpp.
-  extern template struct SpecifiedType<specified::GridTemplateAreas>;
+  template <>
+  struct Parse<specified::GridTemplateAreas>
+  {
+    KRYS_NODISCARD Maybe<specified::GridTemplateAreas> operator()(TokenRange &, PropertyParserState &,
+                                                                  const NumberParsingOptions &) noexcept;
+  };
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::GridTemplateAreas)

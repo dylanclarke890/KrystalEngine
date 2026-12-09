@@ -24,23 +24,23 @@
 
 #include "Krystal.Web/Css/FilterEffects/Computed/FilterReference.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Css/FilterEffects/Specified/FilterReference.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   KRYS_NODISCARD css::specified::FilterReference
-    ToCSSFilterReference(const css::computed::FilterReference &reference, const RenderStyle &style) noexcept
+    ToSpecifiedFilterReference(const css::computed::FilterReference &reference,
+                               const RenderStyle &style) noexcept
   {
-    return {.Url = ConvertToCSS(reference.Url, style)};
+    return {.Url = css::ToSpecified<css::specified::Url>(reference.Url, style)};
   }
 
   css::computed::FilterValue CreateFilterValue(const css::specified::FilterReference &filter,
-                                               const BuilderState &state) noexcept
+                                               const StyleBuilderState &state) noexcept
   {
-    auto url = ToStyleWithScriptExecutionContext(filter.Url, state.GetDocument());
+    auto url = ToComputedUrl(filter.Url, state.GetDocument());
 
     // FIXME: Unify all the fragment accessing/construction.
     utf8_stringview resolved = url.Resolved.String();

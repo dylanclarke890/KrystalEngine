@@ -25,7 +25,9 @@
 #pragma once
 
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutPoint.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
@@ -94,9 +96,9 @@ namespace krys::web
     void Paint() noexcept;
 
     /// @brief A shadow's offset turned into the line's coordinates under @p writingMode.
-    KRYS_NODISCARD static SizeF
-      RotateShadowOffset(const css::SpaceSeparatedPoint<css::computed::Length<css::AllUnzoomed>> &offset,
-                         WritingMode writingMode, const style::ZoomFactor &zoomFactor) noexcept;
+    KRYS_NODISCARD static SizeF RotateShadowOffset(
+      const css::SpaceSeparated<css::XAndY<css::computed::Length<css::AllUnzoomed>>> &offset,
+      WritingMode writingMode, const css::ZoomFactor &zoomFactor) noexcept;
 
   protected:
     KRYS_NODISCARD const inline_iterator::InlineContentBoxPath &TextBox() const noexcept

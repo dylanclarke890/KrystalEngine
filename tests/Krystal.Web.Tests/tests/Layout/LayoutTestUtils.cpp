@@ -29,7 +29,7 @@ namespace krys::web::layout::tests
     return html;
   }
 
-  utf8_string DumpWithIds(style::tests::ResolverFixture &fixture) noexcept
+  utf8_string DumpWithIds(css::tests::ResolverFixture &fixture) noexcept
   {
     return ExternalRepresentation(fixture.Frame.get(), {RenderAsTextFlag::ShowIDAndClass});
   }
@@ -42,7 +42,7 @@ namespace krys::web::layout::tests
     }
   }
 
-  void DetachLineLayouts(style::tests::ResolverFixture &fixture) noexcept
+  void DetachLineLayouts(css::tests::ResolverFixture &fixture) noexcept
   {
     for (auto &blockFlow : DescendantsOfType<RenderBlockFlow>(*fixture.Document->GetRenderView()))
     {
@@ -57,7 +57,7 @@ namespace krys::web::layout::tests
     return *root;
   }
 
-  const ElementBox &RootBoxOf(style::tests::ResolverFixture &fixture, DOMStringView id) noexcept
+  const ElementBox &RootBoxOf(css::tests::ResolverFixture &fixture, DOMStringView id) noexcept
   {
     auto *renderer = DynamicDowncast<RenderBlockFlow>(fixture.ById(id).Renderer());
     REQUIRE(renderer);

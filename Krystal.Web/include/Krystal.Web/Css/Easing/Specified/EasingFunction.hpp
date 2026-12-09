@@ -24,11 +24,18 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Easing/Specified/CubicBezierEasingFunction.hpp"
 #include "Krystal.Web/Css/Easing/Specified/LinearEasingFunction.hpp"
 #include "Krystal.Web/Css/Easing/Specified/StepsEasingFunction.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/ListItem.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -65,9 +72,16 @@ namespace krys::web::css
 {
   template <>
   constexpr inline bool IsListItem<specified::EasingFunction> = true;
+}
 
-  // Instantiated in EasingFunction.cpp, with the serialisation and visitation of the types it holds.
-  extern template struct SpecifiedType<CommaSeparatedList<specified::EasingFunction>>;
+namespace krys::web::css::traits
+{
+  template <>
+  struct Parse<specified::EasingFunction>
+  {
+    KRYS_NODISCARD Maybe<specified::EasingFunction> operator()(TokenRange &, PropertyParserState &,
+                                                               const NumberParsingOptions &) noexcept;
+  };
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::EasingFunction)

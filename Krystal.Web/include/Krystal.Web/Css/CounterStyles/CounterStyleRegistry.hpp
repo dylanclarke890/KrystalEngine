@@ -32,11 +32,6 @@
 #include "Krystal.Web/Css/CounterStyles/CounterStyle.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 
-namespace krys::web::style
-{
-  struct CounterStyle;
-}
-
 namespace krys::web::css
 {
   using CounterStyleMap = HashMap<CSSOMStringAtom, Ref<CounterStyle>>;

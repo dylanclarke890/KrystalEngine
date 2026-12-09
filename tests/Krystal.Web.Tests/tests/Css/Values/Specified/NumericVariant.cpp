@@ -2,9 +2,9 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/StylePropertiesTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
+#include "Krystal.Web/Css/CSSOM/PropertyValueStorage.hpp"
 #include "Krystal.Web/Css/Inline/Specified/LineHeight.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedStorage.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 
 namespace krys::web::css::tests
 {
@@ -29,7 +29,7 @@ namespace krys::web::css::tests
       // Every unit, the first and last of which are next to other alternatives' tags.
       for (auto unit = 0uz; unit < Length::UnitTraits::Count; ++unit)
       {
-        Length length {typename Length::Raw {static_cast<typename Length::UnitType>(unit), 2.0}};
+        Length length {typename Length::Literal {static_cast<typename Length::UnitType>(unit), 2.0}};
         LineHeight value {length};
         CHECK(value.TryGet<Length>() == length);
         CHECK_FALSE(value.TryGet<Number>());

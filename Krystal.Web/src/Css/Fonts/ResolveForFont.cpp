@@ -30,23 +30,25 @@
  */
 
 #include "Krystal.Web/Css/Fonts/ResolveForFont.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/Css/Fonts/FontSelectionValueInlines.hpp"
 #include "Krystal.Web/Css/Fonts/FontSizeFunctions.hpp"
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueIdMappings.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesEvaluateCalc.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/Evaluation.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
 #include <algorithm>
 
-namespace krys::web::style
+namespace krys::web::css
 {
   static FontSelectionValue
     FontWeightFromUnresolvedFontWeight(const css::parse_property::UnresolvedFontWeight &unresolvedWeight,
@@ -77,7 +79,7 @@ namespace krys::web::style
           return NormalWeightValue();
         }
         return FontSelectionValue::ClampFloat(
-          static_cast<float>(ConvertToStyleNoConversionDataRequired(weight).Value));
+          static_cast<float>(css::ToComputed(weight, css::NoConversionDataRequiredTag {}).Value));
       });
   }
 
@@ -102,7 +104,7 @@ namespace krys::web::style
           return NormalWidthValue();
         }
         return FontSelectionValue::ClampFloat(
-          static_cast<float>(ConvertToStyleNoConversionDataRequired(percentage).Value));
+          static_cast<float>(css::ToComputed(percentage, css::NoConversionDataRequiredTag {}).Value));
       });
   }
 
@@ -143,7 +145,7 @@ namespace krys::web::style
         }
 
         return {.Slope = FontSelectionValue::ClampFloat(
-                  static_cast<float>(ConvertToStyleNoConversionDataRequired(angle).Value)),
+                  static_cast<float>(css::ToComputed(angle, css::NoConversionDataRequiredTag {}).Value)),
                 .Axis = FontStyleAxis::slnt};
       });
   }
@@ -180,7 +182,7 @@ namespace krys::web::style
                                                document.GetSettings().Values),
                     .Keyword = ident};
 
-          // As the style builder resolves them (BuilderCustom::LargerFontSize and SmallerFontSize).
+          // As the style builder resolves them (StyleBuilderCustom::LargerFontSize and SmallerFontSize).
           case css::ValueId::Larger:  return {.Size = parentSize * 1.2f, .Keyword = css::ValueId::Invalid};
 
           case css::ValueId::Smaller: return {.Size = parentSize / 1.2f, .Keyword = css::ValueId::Invalid};
@@ -200,13 +202,13 @@ namespace krys::web::style
         {
           return {.Size = 0.0f, .Keyword = css::ValueId::Invalid};
         }
-        if (auto raw = lengthPercentage.GetRaw())
+        if (auto literal = lengthPercentage.GetLiteral())
         {
           return css::SwitchOnUnitType(
-            raw->Unit,
+            literal->Unit,
             [&](css::PercentageUnit) -> ResolvedFontSize
             {
-              return {.Size = parentSize * static_cast<float>(raw->Value) / 100.0f,
+              return {.Size = parentSize * static_cast<float>(literal->Value) / 100.0f,
                       .Keyword = css::ValueId::Invalid};
             },
             [&](css::LengthUnit lengthUnit) -> ResolvedFontSize
@@ -217,13 +219,14 @@ namespace krys::web::style
               // FIXME: Passing null for the RenderView parameter means that vw and vh units will evaluate to
               //        zero and vmin and vmax units will evaluate as if they were px units.
               return {.Size = static_cast<float>(ComputeUnzoomedNonCalcLengthDouble(
-                        raw->Value, lengthUnit, css::PropertyId::FontSize, &fontCascade,
-                        css::RangeZoomOptions::Default, document.GetRenderView())),
+                        literal->Value, lengthUnit, css::PropertyId::FontSize, &fontCascade,
+                        css::NumericRangeZoomOptions::Default, document.GetRenderView())),
                       .Keyword = css::ValueId::Invalid};
             });
         }
-        return {.Size = Evaluate<float>(ConvertToStyleNoConversionDataRequired(lengthPercentage), parentSize,
-                                        ZoomNeeded {}),
+        return {.Size =
+                  Evaluate<float>(css::ToComputed(lengthPercentage, css::NoConversionDataRequiredTag {}),
+                                  parentSize, ZoomNeeded {}),
                 .Keyword = css::ValueId::Invalid};
       });
   }
@@ -287,7 +290,7 @@ namespace krys::web::style
     // Map the font property longhands into the style.
     float parentSize = fontDescription.SpecifiedSize;
 
-    // Font family applied in the same way as BuilderCustom::ApplyValueFontFamily
+    // Font family applied in the same way as StyleBuilderCustom::ApplyValueFontFamily
     // Before mapping in a new font-family property, we should reset the generic family.
     bool oldFamilyUsedFixedDefaultSize = fontDescription.UseFixedDefaultSize();
 
@@ -317,7 +320,7 @@ namespace krys::web::style
     fontDescription.Selection.Slope = resolvedFontStyle.Slope;
     fontDescription.StyleAxis = resolvedFontStyle.Axis;
 
-    fontDescription.Variants.Caps = FromValueId<FontVariantCaps>(unresolvedFont.VariantCaps);
+    fontDescription.Variants.Caps = *css::FromValueId<FontVariantCaps>(unresolvedFont.VariantCaps);
 
     fontDescription.Selection.Weight =
       FontWeightFromUnresolvedFontWeight(unresolvedFont.Weight, fontDescription);

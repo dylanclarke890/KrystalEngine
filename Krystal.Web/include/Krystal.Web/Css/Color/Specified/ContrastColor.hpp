@@ -49,16 +49,16 @@ namespace krys::web::css::specified
   KRYS_NODISCARD bool ContainsColorSchemeDependentColor(const ContrastColor &unresolved) noexcept;
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct Serialiser<specified::ContrastColor>
+  struct Serialise<specified::ContrastColor>
   {
     void operator()(StringBuilder &builder, const specified::ContrastColor &value) noexcept;
   };
 
   template <>
-  struct ComputedStyleDependenciesCollector<specified::ContrastColor>
+  struct CollectDependencies<specified::ContrastColor>
   {
     void operator()(ComputedStyleDependencies &dependencies, const specified::ContrastColor &value) noexcept;
   };

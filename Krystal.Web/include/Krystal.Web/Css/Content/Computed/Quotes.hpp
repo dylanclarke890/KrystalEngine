@@ -22,7 +22,11 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Generic/SharedFixedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -35,7 +39,7 @@ namespace krys::web::css::computed
   // https://www.w3.org/TR/css-content-3/#propdef-quotes
   struct Quotes
   {
-    using Data = css::SpaceSeparatedRefCountedFixedList<CSSOMString>;
+    using Data = css::SpaceSeparated<css::SharedFixedList<CSSOMString>>;
 
     Quotes(css::keywords::Auto keyword) noexcept : _value {keyword}
     {
@@ -81,14 +85,12 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::Quotes>
+  struct ToComputed<computed::Quotes>
   {
-    KRYS_NODISCARD css::computed::Quotes operator()(BuilderState &, const css::specified::Quotes &) noexcept;
+    KRYS_NODISCARD computed::Quotes operator()(const specified::Quotes &) noexcept;
   };
 }
 

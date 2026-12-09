@@ -26,7 +26,7 @@
 #include "Krystal.Web/Css/Grid/Computed/GridTrackSizes.hpp"
 
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridTrackSizes.hpp"
 
 namespace krys::web::css::computed
@@ -38,16 +38,16 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
-  css::computed::GridTrackSizes SpecifiedConversion<css::computed::GridTrackSizes>::operator()(
-    BuilderState &state, const css::specified::GridTrackSizes &value) noexcept
+  computed::GridTrackSizes
+    ToComputed<computed::GridTrackSizes>::operator()(const specified::GridTrackSizes &value,
+                                                     const css::StyleBuilderState &state) noexcept
   {
-    return css::computed::GridTrackSizeList(
-      std::from_range, value
-                         | std::views::transform([&](const css::specified::GridTrackSize &size)
-                                                 { return ConvertToStyle(size, state); }));
+    return computed::GridTrackSizeList(
+      std::from_range,
+      value
+        | std::views::transform([&](const specified::GridTrackSize &size)
+                                { return css::ToComputed<computed::GridTrackSize>(size, state); }));
   }
 }

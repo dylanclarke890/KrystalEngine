@@ -1,11 +1,16 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/ListItem.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -40,7 +45,7 @@ namespace krys::web::css::specified
   // <single-animation-range-[start|end]> = normal | <length-percentage> | <timeline-range-name>
   //                                        <length-percentage>?
   // https://drafts.csswg.org/scroll-animations-1/#propdef-animation-range-start
-  /// @brief An item of `animation-range-start` or `animation-range-end`.
+  /// @brief What `animation-range-start` and `animation-range-end` take.
   struct SingleAnimationRange
   {
     Variant<keywords::Normal, LengthPercentage<>, NamedAnimationRange> Value;
@@ -54,14 +59,13 @@ namespace krys::web::css::specified
   KRYS_DEFINE_TYPE_WRAPPER_GET(SingleAnimationRange, Value);
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  constexpr inline bool IsListItem<specified::SingleAnimationRange> = true;
-
-  // Instantiated in SingleAnimationRange.cpp, with the serialisation and visitation of the types it holds.
-  extern template struct SpecifiedType<CommaSeparatedList<specified::SingleAnimationRange>>;
+  struct Serialise<specified::NamedAnimationRange> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::NamedAnimationRange, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::NamedAnimationRange, 2)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::SingleAnimationRange);

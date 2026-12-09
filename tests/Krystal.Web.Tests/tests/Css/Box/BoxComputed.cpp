@@ -5,13 +5,11 @@
 #include "Krystal.Web/Css/Box/Computed/MarginTrim.hpp"
 #include "Krystal.Web/Css/Box/Computed/Padding.hpp"
 #include "Krystal.Web/Css/Position/Computed/Inset.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueIdMappings.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using css::PropertyId;
   using namespace css::literals;
@@ -53,8 +51,8 @@ namespace krys::web::style::tests
         auto value = declarations->GetProperty(property);
         REQUIRE(value);
         CHECK(value->HasSpecified());
-        return ConvertSpecified<css::computed::MarginEdge>(
-          *State, css::SpecifiedValue<PropertyId::MarginTop>(*value));
+        return css::ToComputed<css::computed::MarginEdge>(css::SpecifiedValue<PropertyId::MarginTop>(*value),
+                                                          *State);
       };
       auto quirky = convert(PropertyId::MarginTop);
       CHECK(quirky.HasQuirk());
@@ -82,15 +80,17 @@ namespace krys::web::style::tests
     CHECK_FALSE(IsInvalid());
 
     auto block = Convert<css::computed::MarginTrim, PropertyId::MarginTrim>(u8"block");
-    CHECK(block.ContainsAll(
-      {css::computed::MarginTrimSide::BlockStart, css::computed::MarginTrimSide::BlockEnd}));
+    CHECK(block
+          == css::computed::MarginTrim {css::computed::MarginTrimSide::BlockStart,
+                                        css::computed::MarginTrimSide::BlockEnd});
     CHECK_FALSE(block.ContainsAny(
       {css::computed::MarginTrimSide::InlineStart, css::computed::MarginTrimSide::InlineEnd}));
     CHECK(Serialised(block) == "block");
 
     auto sides = Convert<css::computed::MarginTrim, PropertyId::MarginTrim>(u8"inline-start block-end");
-    CHECK(sides.ContainsOnly(
-      {css::computed::MarginTrimSide::InlineStart, css::computed::MarginTrimSide::BlockEnd}));
+    CHECK(sides
+          == css::computed::MarginTrim {css::computed::MarginTrimSide::InlineStart,
+                                        css::computed::MarginTrimSide::BlockEnd});
     CHECK(Serialised(sides) == "inline-start block-end");
 
     CHECK(Serialised(css::computed::MarginTrim {

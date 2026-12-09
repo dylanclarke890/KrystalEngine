@@ -162,7 +162,7 @@ namespace krys::web
       return 0_lu;
     }
 
-    void StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
 
     KRYS_NODISCARD virtual SizeF ComputeIntrinsicSize() const noexcept;
 

@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLFormControlElement.hpp"
-#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
-#include "Krystal.Web/Css/Internals/TreeResolver.hpp"
+#include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Resolution/StyleTreeResolver.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Events/ScopedEventQueue.hpp"
@@ -42,13 +42,13 @@ namespace krys::web
     }
   }
 
-  void HTMLFormControlElement::DidRecalcStyle(EnumSet<style::Change>) noexcept
+  void HTMLFormControlElement::DidRecalcStyle(EnumSet<css::StyleChange>) noexcept
   {
     // The renderer takes the element's state after style resolution: doing so can change the selection,
     // which lays out.
     if (Renderer())
     {
-      style::DeprecatedQueuePostResolutionCallback(
+      css::DeprecatedQueuePostResolutionCallback(
         [element = ShareRef(*this)]
         {
           if (auto *renderer = element->Renderer())
@@ -133,7 +133,7 @@ namespace krys::web
       bool newRequired = value.has_value();
       if (_isRequired != newRequired)
       {
-        style::PseudoClassChangeInvalidation requiredInvalidation(
+        css::PseudoClassChangeInvalidation requiredInvalidation(
           *this, {
                    {css::SelectorPseudoClass::Required, newRequired},
                    {css::SelectorPseudoClass::Optional, !newRequired},

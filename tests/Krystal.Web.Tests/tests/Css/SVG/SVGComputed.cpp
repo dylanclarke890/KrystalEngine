@@ -1,15 +1,14 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
+#include "Krystal.Web/Css/SVG/Computed/PaintOrder.hpp"
 #include "Krystal.Web/Css/SVG/Computed/SVGPaint.hpp"
-#include "Krystal.Web/Css/SVG/Computed/SVGPaintOrder.hpp"
 #include "Krystal.Web/Css/SVG/Computed/SVGPathData.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
-#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using css::PropertyId;
 
@@ -50,22 +49,20 @@ namespace krys::web::style::tests
     SECTION("blending")
     {
       auto blue = ConvertPaint(*this, u8"blue");
-      CHECK(Blending<css::computed::SVGPaint> {}.CanBlend(red, blue));
-      CHECK(
-        Serialised(Blending<css::computed::SVGPaint> {}.Blend(red, blue, Style, Style, BlendingContext {0.5}))
-        == "rgb(128, 0, 128)");
-      CHECK_FALSE(Blending<css::computed::SVGPaint> {}.CanBlend(red, url));
+      CHECK(css::CanBlend(red, blue));
+      CHECK(Serialised(css::Blend(red, blue, css::lerp::Context {Style, Style, 0.5})) == "rgb(128, 0, 128)");
+      CHECK_FALSE(css::CanBlend(red, url));
       // Only colours compare for blending; everything else of the same type is equal.
       CHECK(
-        Blending<css::computed::SVGPaint> {}.Equals(url, ConvertPaint(*this, u8"url(#other)"), Style, Style));
-      CHECK_FALSE(Blending<css::computed::SVGPaint> {}.Equals(red, url, Style, Style));
+        css::EqualsForBlending(url, ConvertPaint(*this, u8"url(#other)"), css::lerp::Context {Style, Style}));
+      CHECK_FALSE(css::EqualsForBlending(red, url, css::lerp::Context {Style, Style}));
     }
   }
 
   TEST_CASE_METHOD(BuilderFixture, "Style SVG paint order", "[Style][Values][SVG]")
   {
-    CHECK(Convert<css::computed::SVGPaintOrder, PropertyId::PaintOrder>(u8"normal").IsNormal());
-    auto order = Convert<css::computed::SVGPaintOrder, PropertyId::PaintOrder>(u8"markers stroke");
+    CHECK(Convert<css::computed::PaintOrder, PropertyId::PaintOrder>(u8"normal").IsNormal());
+    auto order = Convert<css::computed::PaintOrder, PropertyId::PaintOrder>(u8"markers stroke");
     CHECK(Serialised(order) == "markers stroke");
     auto types = order.PaintTypes();
     CHECK(types[0] == css::computed::PaintType::Markers);
@@ -81,10 +78,8 @@ namespace krys::web::style::tests
     CHECK(Serialised(from) == "path(\"M 0 0 L 10 10\")");
 
     auto to = Convert<css::computed::SVGPathData, PropertyId::D>(u8"path('M 10 10 L 30 50')");
-    CHECK(Blending<css::computed::SVGPathData> {}.CanBlend(from, to));
-    CHECK(Serialised(Blending<css::computed::SVGPathData> {}.Blend(from, to, BlendingContext {0.5}))
-          == "path(\"M 5 5 L 20 30\")");
-    CHECK_FALSE(Blending<css::computed::SVGPathData> {}.CanBlend(
-      from, Convert<css::computed::SVGPathData, PropertyId::D>(u8"none")));
+    CHECK(css::CanBlend(from, to));
+    CHECK(Serialised(css::Blend(from, to, BlendingContext {0.5})) == "path(\"M 5 5 L 20 30\")");
+    CHECK_FALSE(css::CanBlend(from, Convert<css::computed::SVGPathData, PropertyId::D>(u8"none")));
   }
 }

@@ -901,13 +901,13 @@ namespace krys::web
         continue;
       }
 
-      UserDrag dragMode = renderer->Style().UserDrag();
-      if (_dragSourceAction.contains(DragSourceAction::DHTML) && dragMode == UserDrag::Element)
+      css::computed::UserDrag dragMode = renderer->Style().UserDrag();
+      if (_dragSourceAction.contains(DragSourceAction::DHTML) && dragMode == css::computed::UserDrag::Element)
       {
         state.Type = DragSourceAction::DHTML;
         return ShareRefPtr(element);
       }
-      if (dragMode == UserDrag::Auto)
+      if (dragMode == css::computed::UserDrag::Auto)
       {
         if (auto *image = DynamicDowncast<HTMLImageElement>(*element);
             image && _dragSourceAction.contains(DragSourceAction::Image)

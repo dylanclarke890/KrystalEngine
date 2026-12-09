@@ -57,41 +57,41 @@ namespace krys::web
 
     KRYS_NODISCARD bool SupportsFocusRing(const RenderElement &, const RenderStyle &) const noexcept final;
 
-    KRYS_NODISCARD bool SupportsSelectionForegroundColors(style::ColorOptions) const noexcept final
+    KRYS_NODISCARD bool SupportsSelectionForegroundColors(css::ColorOptions) const noexcept final
     {
       return false;
     }
 
-    KRYS_NODISCARD bool SupportsListBoxSelectionForegroundColors(style::ColorOptions) const noexcept final
+    KRYS_NODISCARD bool SupportsListBoxSelectionForegroundColors(css::ColorOptions) const noexcept final
     {
       return true;
     }
 
     KRYS_NODISCARD bool ShouldHaveCapsLockIndicator(const web::HTMLInputElement &) const noexcept final;
 
-    KRYS_NODISCARD Colour PlatformActiveSelectionBackgroundColor(style::ColorOptions) const noexcept final;
+    KRYS_NODISCARD Colour PlatformActiveSelectionBackgroundColor(css::ColorOptions) const noexcept final;
 
-    KRYS_NODISCARD Colour PlatformInactiveSelectionBackgroundColor(style::ColorOptions) const noexcept final;
+    KRYS_NODISCARD Colour PlatformInactiveSelectionBackgroundColor(css::ColorOptions) const noexcept final;
 
-    KRYS_NODISCARD Colour PlatformActiveSelectionForegroundColor(style::ColorOptions) const noexcept final;
+    KRYS_NODISCARD Colour PlatformActiveSelectionForegroundColor(css::ColorOptions) const noexcept final;
 
-    KRYS_NODISCARD Colour PlatformInactiveSelectionForegroundColor(style::ColorOptions) const noexcept final;
-
-    KRYS_NODISCARD
-    Colour PlatformActiveListBoxSelectionBackgroundColor(style::ColorOptions) const noexcept final;
+    KRYS_NODISCARD Colour PlatformInactiveSelectionForegroundColor(css::ColorOptions) const noexcept final;
 
     KRYS_NODISCARD
-    Colour PlatformActiveListBoxSelectionForegroundColor(style::ColorOptions) const noexcept final;
+    Colour PlatformActiveListBoxSelectionBackgroundColor(css::ColorOptions) const noexcept final;
 
     KRYS_NODISCARD
-    Colour PlatformInactiveListBoxSelectionBackgroundColor(style::ColorOptions) const noexcept final;
+    Colour PlatformActiveListBoxSelectionForegroundColor(css::ColorOptions) const noexcept final;
 
     KRYS_NODISCARD
-    Colour PlatformInactiveListBoxSelectionForegroundColor(style::ColorOptions) const noexcept final;
+    Colour PlatformInactiveListBoxSelectionBackgroundColor(css::ColorOptions) const noexcept final;
 
-    KRYS_NODISCARD Colour PlatformFocusRingColor(style::ColorOptions) const noexcept final;
+    KRYS_NODISCARD
+    Colour PlatformInactiveListBoxSelectionForegroundColor(css::ColorOptions) const noexcept final;
 
-    KRYS_NODISCARD Colour SystemColor(css::ValueId, style::ColorOptions) const noexcept final;
+    KRYS_NODISCARD Colour PlatformFocusRingColor(css::ColorOptions) const noexcept final;
+
+    KRYS_NODISCARD Colour SystemColor(css::ValueId, css::ColorOptions) const noexcept final;
 
     void AdjustTextFieldStyle(RenderStyle &, const web::Element *) const noexcept final;
 

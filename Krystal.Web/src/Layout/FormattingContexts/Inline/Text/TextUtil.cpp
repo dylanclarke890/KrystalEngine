@@ -32,6 +32,7 @@
 #include "Krystal.Text/CharacterProperties.hpp"
 #include "Krystal.Text/UnicodeHelpers.hpp"
 #include "Krystal.Web/Css/Text/Computed/TabSize.hpp"
+#include "Krystal.Web/Css/WritingModes/Computed/UnicodeBidi.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/TextRuns/ComplexTextController.hpp"
@@ -41,7 +42,6 @@
 #include "Krystal.Web/Rendering/Line/BreakablePositions.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
-#include "Krystal.Web/Text/UnicodeBidi.hpp"
 #include <cmath>
 #include <numeric>
 
@@ -207,7 +207,7 @@ namespace krys::web::layout
                                                            : text::TextDirection::LTR,
                           .DirectionalOverride = directionalOverride,
                           .XPos = contentLogicalLeft,
-                          .TabSize = style::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace()),
+                          .TabSize = css::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace()),
                           .TextSpacingState = spacingState};
       width = fontCascade.Width(run);
     }
@@ -729,7 +729,7 @@ namespace krys::web::layout
                                              const RenderStyle &style) noexcept
   {
     if (!inlineTextItem.Length()
-        || !style.HangingPunctuation().Contains(css::computed::HangingPunctuationValue::First))
+        || !style.HangingPunctuation().contains(css::computed::HangingPunctuationValue::First))
     {
       return false;
     }
@@ -758,7 +758,7 @@ namespace krys::web::layout
                                            const RenderStyle &style) noexcept
   {
     if (!inlineTextItem.Length()
-        || !style.HangingPunctuation().Contains(css::computed::HangingPunctuationValue::Last))
+        || !style.HangingPunctuation().contains(css::computed::HangingPunctuationValue::Last))
     {
       return false;
     }

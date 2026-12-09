@@ -5,14 +5,12 @@
 #include "Krystal.Web/Css/Tables/Computed/CaptionSide.hpp"
 #include "Krystal.Web/Css/Tables/Computed/EmptyCells.hpp"
 #include "Krystal.Web/Css/Tables/Computed/TableLayout.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
-#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 #include <algorithm>
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using css::PropertyId;
   using namespace css::literals;
@@ -24,8 +22,8 @@ namespace krys::web::style::tests
     CHECK(Serialised(single) == "4px");
 
     auto pair = Convert<css::computed::BorderSpacing, PropertyId::BorderSpacing>(u8"4px 2px");
-    CHECK(pair.Width() == 4_css_px);
-    CHECK(pair.Height() == 2_css_px);
+    CHECK(pair->Width() == 4_css_px);
+    CHECK(pair->Height() == 2_css_px);
     CHECK(Serialised(pair) == "4px 2px");
 
     CHECK(ComputedStyle::InitialBorderSpacing() == css::computed::BorderSpacing {0_css_px});
@@ -37,7 +35,8 @@ namespace krys::web::style::tests
 
     auto roundTrips = []<typename T>(std::initializer_list<T> values)
     {
-      return std::ranges::all_of(values, [](T value) { return FromValueId<T>(ToValueId(value)) == value; });
+      return std::ranges::all_of(values,
+                                 [](T value) { return css::FromValueId<T>(css::ToValueId(value)) == value; });
     };
 
     SECTION("border-collapse")

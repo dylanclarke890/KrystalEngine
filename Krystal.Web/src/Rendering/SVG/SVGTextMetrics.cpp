@@ -18,10 +18,10 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/SVGTextMetrics.hpp"
+#include "Krystal.Web/Css/WritingModes/Computed/UnicodeBidi.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
-#include "Krystal.Web/Text/UnicodeBidi.hpp"
 
 namespace krys::web
 {

@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Values/Computed/Ratio.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 namespace krys::web::css::specified
 {
@@ -122,7 +123,7 @@ namespace krys::web::css::computed
         case AspectRatioType::Auto:         return visitor(keywords::Auto {});
         case AspectRatioType::AutoZero:
         case AspectRatioType::Ratio:        return visitor(_ratio);
-        case AspectRatioType::AutoAndRatio: return visitor(SpaceSeparatedTuple {keywords::Auto {}, _ratio});
+        case AspectRatioType::AutoAndRatio: return visitor(CreateSpaceSeparated(keywords::Auto {}, _ratio));
       }
       krys_unreachable();
     }
@@ -130,7 +131,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const AspectRatio &) const noexcept = default;
 
   private:
-    friend struct style::Blending<AspectRatio>;
+    friend struct css::traits::Blend<AspectRatio>;
 
     AspectRatio(AspectRatioType type, css::computed::Ratio ratio) noexcept : _type {type}, _ratio {ratio}
     {
@@ -141,28 +142,23 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::AspectRatio>
+  struct ToComputed<computed::AspectRatio>
   {
-    KRYS_NODISCARD css::computed::AspectRatio operator()(BuilderState &,
-                                                         const css::specified::AspectRatio &) noexcept;
+    KRYS_NODISCARD computed::AspectRatio operator()(const specified::AspectRatio &,
+                                                    const css::StyleBuilderState &) noexcept;
   };
 
-  // MARK: - Blending
-
   template <>
-  struct Blending<css::computed::AspectRatio>
+  struct Blend<computed::AspectRatio>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::AspectRatio &,
-                                        const css::computed::AspectRatio &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::AspectRatio &,
+                                        const computed::AspectRatio &) noexcept;
 
-    static css::computed::AspectRatio Blend(const css::computed::AspectRatio &,
-                                            const css::computed::AspectRatio &, const RenderStyle &,
-                                            const RenderStyle &, const BlendingContext &) noexcept;
+    computed::AspectRatio operator()(const computed::AspectRatio &, const computed::AspectRatio &,
+                                     const css::lerp::Context &) noexcept;
   };
 }
 

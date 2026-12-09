@@ -30,8 +30,8 @@
 #include "Krystal.Web/Css/TypedOM/Transform/CSSPerspective.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSStyleValueFactory.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSUnitValue.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 #include "Krystal.Web/Geometry/DOMMatrix.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 

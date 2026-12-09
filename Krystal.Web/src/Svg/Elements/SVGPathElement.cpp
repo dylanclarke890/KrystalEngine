@@ -161,7 +161,7 @@ namespace krys::web
     {
       if (const auto &pathFunction = renderer->Style().D().TryPath())
       {
-        return style::ComputePath(pathFunction->Parameters, RectF {});
+        return css::ComputePath(pathFunction->Parameters, RectF {});
       }
       return {};
     }

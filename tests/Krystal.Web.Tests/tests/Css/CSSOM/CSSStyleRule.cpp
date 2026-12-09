@@ -4,7 +4,7 @@
 #include "Krystal.Web.Tests/Css/RuleTestUtils.hpp"
 #include "Krystal.Web/Css/Conditional/CSSMediaRule.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleProperties.hpp"
-#include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
+#include "Krystal.Web/Css/CSSOM/Rule.hpp"
 #include "Krystal.Web/Css/Nesting/CSSNestedDeclarations.hpp"
 
 namespace krys::web::css::tests

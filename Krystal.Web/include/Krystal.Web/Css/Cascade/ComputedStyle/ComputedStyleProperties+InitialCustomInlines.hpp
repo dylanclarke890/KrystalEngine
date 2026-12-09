@@ -51,6 +51,7 @@
 #include "Krystal.Web/Css/Text/Computed/TextTransform.hpp"
 #include "Krystal.Web/Css/TextDecoration/Computed/TextDecorationLine.hpp"
 #include "Krystal.Web/Css/UI/Computed/Appearance.hpp"
+#include "Krystal.Web/Css/WritingModes/Computed/UnicodeBidi.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Rendering/Style/StyleBackdropFilterData.hpp"
@@ -70,9 +71,8 @@
 #include "Krystal.Web/Rendering/Style/StyleSurroundData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleTransformData.hpp"
 #include "Krystal.Web/Rendering/Style/SVGRenderStyle.hpp"
-#include "Krystal.Web/Text/UnicodeBidi.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   inline Colour ComputedStyleProperties::InitialColor() noexcept
   {

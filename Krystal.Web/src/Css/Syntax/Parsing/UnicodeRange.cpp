@@ -31,7 +31,7 @@
 #include "Krystal.Text/Encodings/Decode.hpp"
 #include "Krystal.Text/Encodings/UTF.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -132,7 +132,7 @@ namespace krys::web::css::parse_property
     }
   }
 
-  // MARK: <unicode-tokens-token> consuming (unresolved)
+  // MARK: <unicode-tokens-token> consuming
   static Maybe<css::specified::UnicodeRange> ConsumeUnicodeRangeTokenUnresolved(TokenRange &tokens) noexcept
   {
     auto unicodeRangeString = ConsumeUnicodeRangeString(tokens);

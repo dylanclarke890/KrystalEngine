@@ -1,11 +1,11 @@
 ﻿#include "Krystal.Web/Css/CSSOM/StyleSheetContents.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Move.hpp"
+#include "Krystal.Web/Css/Cascade/ImportRule.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
+#include "Krystal.Web/Css/CSSOM/Rule.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleProperties.hpp"
-#include "Krystal.Web/Css/Internals/Rules/ImportRule.hpp"
-#include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
-#include "Krystal.Web/Css/Internals/Rules/RuleData.hpp"
+#include "Krystal.Web/Css/Resolution/Rules/RuleData.hpp"
 #include "Krystal.Web/Css/Syntax/Parser.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Loader/Cache/CachedCSSStyleSheet.hpp"
@@ -16,11 +16,11 @@ namespace krys::web::css
 {
   namespace
   {
-    /// @brief The most selector components a style rule can have; `style::RuleData` stores the index of one.
-    constexpr uint32 MaximumSelectorComponentCount = style::RuleData::MaximumSelectorComponentCount;
+    /// @brief The most selector components a style rule can have; `css::RuleData` stores the index of one.
+    constexpr uint32 MaximumSelectorComponentCount = css::RuleData::MaximumSelectorComponentCount;
 
     /// @brief Whether @p rule is a nesting style rule whose selectors, as written, have more components than
-    /// `style::RuleData` holds.
+    /// `css::RuleData` holds.
     KRYS_NODISCARD bool HasTooManyOriginalSelectorComponents(const Rule &rule) noexcept
     {
       const auto *styleRuleWithNesting = DynamicDowncast<StyleRuleWithNesting>(rule);
@@ -28,7 +28,7 @@ namespace krys::web::css
              && styleRuleWithNesting->OriginalSelectorList().ComponentCount() > MaximumSelectorComponentCount;
     }
 
-    /// @brief @p rule as a style rule, if it is one with more selector components than `style::RuleData`
+    /// @brief @p rule as a style rule, if it is one with more selector components than `css::RuleData`
     /// holds.
     KRYS_NODISCARD const StyleRule *StyleRuleWithTooManySelectorComponents(const Rule &rule) noexcept
     {

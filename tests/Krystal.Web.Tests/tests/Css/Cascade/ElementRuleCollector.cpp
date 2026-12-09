@@ -5,15 +5,15 @@
 #include "Krystal.Web.Tests/Css/StyleTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
+#include "Krystal.Web/Css/Animations/KeyframeRule.hpp"
 #include "Krystal.Web/Css/Cascade/DeclarationOrigin.hpp"
 #include "Krystal.Web/Css/Cascade/MatchResult.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Internals/Resolver.hpp"
-#include "Krystal.Web/Css/Internals/Rules/KeyframeRule.hpp"
-#include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
-#include "Krystal.Web/Css/Internals/Rules/ScopeRuleSets.hpp"
-#include "Krystal.Web/Css/Internals/Rules/SelectorMatchingState.hpp"
-#include "Krystal.Web/Css/Internals/Scope.hpp"
+#include "Krystal.Web/Css/CSSOM/Rule.hpp"
+#include "Krystal.Web/Css/Resolution/Rules/ScopeRuleSets.hpp"
+#include "Krystal.Web/Css/Resolution/Rules/SelectorMatchingState.hpp"
+#include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
+#include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Css/Syntax/Parser.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
@@ -25,7 +25,7 @@
 #include <string>
 #include <vector>
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using css::tests::ToNarrow;
   using web::tests::ById;
@@ -46,7 +46,7 @@ namespace krys::web::style::tests
 
     KRYS_NODISCARD ScopeRuleSets &RuleSetsFor(web::Element &element)
     {
-      return Scope::ForNode(element).GetResolver().RuleSets();
+      return StyleScope::ForNode(element).GetResolver().RuleSets();
     }
 
     KRYS_NODISCARD Ref<MatchResult> MatchAll(web::Element &element,

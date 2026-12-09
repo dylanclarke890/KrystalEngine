@@ -27,20 +27,9 @@
 #include "Krystal.Web/Css/Shapes/Computed/InsetFunction.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/RectFunction.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  // NOTE: There is no style::RectShape type. Style conversion of css::RectShape yields a style::Inset.
-  template <>
-  struct ToStyle<css::specified::RectShape>
-  {
-    KRYS_NODISCARD css::computed::Inset operator()(const css::specified::RectShape &,
-                                                   const BuilderState &) noexcept;
-  };
-
-  template <>
-  struct ToStyle<css::specified::RectFunction>
-  {
-    KRYS_NODISCARD css::computed::InsetFunction operator()(const css::specified::RectFunction &,
-                                                           const BuilderState &) noexcept;
-  };
+  /// @brief The inset that a `rect()` computes to.
+  KRYS_NODISCARD computed::Inset ToComputedInset(const specified::RectShape &,
+                                                 const css::StyleBuilderState &) noexcept;
 }

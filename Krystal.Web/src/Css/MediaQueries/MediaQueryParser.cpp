@@ -108,8 +108,7 @@ namespace krys::web::css::mq
       {
         break;
       }
-      tokens.Discard();
-      tokens.DiscardWhitespace();
+      tokens.DiscardIncludingWhitespace();
     }
 
     return list;
@@ -143,15 +142,13 @@ namespace krys::web::css::mq
 
       if (tokens.Peek().ValueId() == ValueId::Not)
       {
-        tokens.Discard();
-        tokens.DiscardWhitespace();
+        tokens.DiscardIncludingWhitespace();
         return Prefix::Not;
       }
       if (tokens.Peek().ValueId() == ValueId::Only)
       {
         // 'only' doesn't do anything. It exists to hide the rule from legacy agents.
-        tokens.Discard();
-        tokens.DiscardWhitespace();
+        tokens.DiscardIncludingWhitespace();
         return Prefix::Only;
       }
       return {};
@@ -198,8 +195,7 @@ namespace krys::web::css::mq
       return {};
     }
 
-    tokens.Discard();
-    tokens.DiscardWhitespace();
+    tokens.DiscardIncludingWhitespace();
 
     auto condition = ConsumeCondition(tokens, context);
     if (!condition)

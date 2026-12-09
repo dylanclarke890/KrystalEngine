@@ -28,63 +28,52 @@
 
 #include "Krystal.Web/Css/Motion/Specified/OffsetRotate.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 
 namespace krys::web::css::computed
 {
   using namespace css::literals;
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
-  css::computed::OffsetRotate SpecifiedConversion<css::computed::OffsetRotate>::operator()(
-    BuilderState &state, const css::specified::OffsetRotate &rotate) noexcept
+  computed::OffsetRotate
+    ToComputed<computed::OffsetRotate>::operator()(const specified::OffsetRotate &rotate,
+                                                   const css::StyleBuilderState &state) noexcept
   {
     auto angleInDegrees = 0.0f;
     if (rotate.Angle)
     {
-      angleInDegrees = static_cast<float>(ConvertToStyle(*rotate.Angle, state).Value);
+      angleInDegrees = static_cast<float>(css::ToComputed(*rotate.Angle, state).Value);
     }
 
-    Maybe<css::keywords::Auto> autoKeyword;
+    Maybe<keywords::Auto> autoKeyword;
     if (rotate.Modifier)
     {
-      autoKeyword = css::keywords::Auto {};
+      autoKeyword = keywords::Auto {};
       // `reverse` is `auto 180deg`.
-      if (HoldsAlternative<css::keywords::Reverse>(*rotate.Modifier))
+      if (HoldsAlternative<keywords::Reverse>(*rotate.Modifier))
       {
         angleInDegrees += 180.0f;
       }
     }
 
-    return css::computed::OffsetRotate {autoKeyword, css::computed::OffsetRotate::Angle {angleInDegrees}};
+    return computed::OffsetRotate {autoKeyword, computed::OffsetRotate::Angle {angleInDegrees}};
   }
 
-  // MARK: - Blending
-
-  bool Blending<css::computed::OffsetRotate>::CanBlend(const css::computed::OffsetRotate &from,
-                                                       const css::computed::OffsetRotate &to) noexcept
+  bool Blend<computed::OffsetRotate>::CanBlend(const computed::OffsetRotate &from,
+                                               const computed::OffsetRotate &to) noexcept
   {
     return from.HasAuto() == to.HasAuto();
   }
 
-  css::computed::OffsetRotate
-    Blending<css::computed::OffsetRotate>::Blend(const css::computed::OffsetRotate &from,
-                                                 const css::computed::OffsetRotate &to,
-                                                 const BlendingContext &context) noexcept
+  computed::OffsetRotate Blend<computed::OffsetRotate>::operator()(const computed::OffsetRotate &from,
+                                                                   const computed::OffsetRotate &to,
+                                                                   const BlendingContext &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1.0);
-      return context.Progress ? to : from;
-    }
-
     krys_debug_assert(CanBlend(from, to));
-    return css::computed::OffsetRotate {from.AutoKeyword(),
-                                        krys::web::style::Blend(from.GetAngle(), to.GetAngle(), context)};
+    return computed::OffsetRotate {from.AutoKeyword(), css::Blend(from.GetAngle(), to.GetAngle(), context)};
   }
 }

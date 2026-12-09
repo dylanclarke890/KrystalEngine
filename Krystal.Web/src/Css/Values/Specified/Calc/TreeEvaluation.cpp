@@ -26,7 +26,7 @@
 #include "Krystal.Core/Utils/Apply.hpp"
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Executor.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/RandomCachingKey.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
@@ -285,10 +285,10 @@ namespace krys::web::css::specified::calc
       [&](const Random::SharingFixed &sharingFixed) -> Maybe<double>
       {
         return sharingFixed.Value.SwitchOn(
-          [&](const css::specified::Number<css::ClosedUnitRange>::Raw &raw) -> Maybe<double>
-          { return raw.Value; },
+          [&](const css::specified::Number<css::ClosedUnitRange>::Literal &literal) -> Maybe<double>
+          { return literal.Value; },
           [&](const css::specified::Number<css::ClosedUnitRange>::Calc &calc) -> Maybe<double>
-          { return calc.Evaluate(css::Category::Number, *options.ConversionData->StyleBuilderState()); });
+          { return calc.Evaluate(css::NumericKind::Number, *options.ConversionData->StyleBuilderState()); });
       });
     if (!randomBaseValue)
     {
@@ -334,15 +334,15 @@ namespace krys::web::css::specified::calc
 
     auto builderState = options.ConversionData->StyleBuilderState();
 
-    Maybe<style::ScopedName> anchorSizeScopedName;
+    Maybe<css::computed::ScopedName> anchorSizeScopedName;
     if (anchorSize->ElementName != null)
     {
-      anchorSizeScopedName = style::ScopedName {.Name = anchorSize->ElementName,
-                                                .ScopeOrdinal = builderState->StyleScopeOrdinal()};
+      anchorSizeScopedName = css::computed::ScopedName {.Name = anchorSize->ElementName,
+                                                        .ScopeOrdinal = builderState->StyleScopeOrdinal()};
     }
 
-    auto result = style::AnchorPositionEvaluator::EvaluateSize(*builderState, anchorSizeScopedName,
-                                                               anchorSize->Dimension);
+    auto result =
+      css::AnchorPositionEvaluator::EvaluateSize(*builderState, anchorSizeScopedName, anchorSize->Dimension);
 
     if (!result && anchorSize->Fallback)
     {
@@ -406,17 +406,17 @@ namespace krys::web::css::specified::calc
     auto builderState = options.ConversionData->StyleBuilderState();
 
     auto side = krys::SwitchOn(
-      anchor.Side, [&](const Child &percentage) -> style::AnchorPositionEvaluator::Side
+      anchor.Side, [&](const Child &percentage) -> css::AnchorPositionEvaluator::Side
       { return Evaluate(percentage, options).value_or(0) / 100; },
-      [&](ValueId sideId) -> style::AnchorPositionEvaluator::Side { return sideId; });
+      [&](ValueId sideId) -> css::AnchorPositionEvaluator::Side { return sideId; });
 
-    Maybe<style::ScopedName> anchorScopedName;
+    Maybe<css::computed::ScopedName> anchorScopedName;
     if (anchor.ElementName != null)
     {
-      anchorScopedName =
-        style::ScopedName {.Name = anchor.ElementName, .ScopeOrdinal = builderState->StyleScopeOrdinal()};
+      anchorScopedName = css::computed::ScopedName {.Name = anchor.ElementName,
+                                                    .ScopeOrdinal = builderState->StyleScopeOrdinal()};
     }
 
-    return style::AnchorPositionEvaluator::Evaluate(*builderState, anchorScopedName, side);
+    return css::AnchorPositionEvaluator::Evaluate(*builderState, anchorScopedName, side);
   }
 }

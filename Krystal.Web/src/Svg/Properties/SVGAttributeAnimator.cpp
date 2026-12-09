@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Svg/Properties/SVGAttributeAnimator.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 
 namespace krys::web

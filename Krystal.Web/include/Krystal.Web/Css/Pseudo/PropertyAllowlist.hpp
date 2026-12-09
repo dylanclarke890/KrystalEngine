@@ -30,7 +30,7 @@
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   /// @brief The properties a rule may set, restricted for rules that style some pseudo-elements.
   enum class PropertyAllowlist : uint8

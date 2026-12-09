@@ -71,21 +71,11 @@ namespace krys::web::css::computed
   bool MaskLayer::operator==(const MaskLayer &other) const noexcept
   {
     // NOTE: Default operator== is not used due to exclusion of _clipMax.
-    return style::AllOfCoordinatedValueListProperties<MaskLayer>(
+    return css::AllOfCoordinatedValueListProperties<MaskLayer>(
       [this, &other]<auto propertyID>()
       {
-        using PropertyAccessor = style::CoordinatedValueListPropertyConstAccessor<propertyID>;
+        using PropertyAccessor = css::CoordinatedValueListPropertyConstAccessor<propertyID>;
         return PropertyAccessor {*this} == PropertyAccessor {other};
       });
-  }
-}
-
-namespace krys::web::style
-{
-  // MARK: - Blending
-  bool Blending<css::computed::MaskLayer>::CanBlend(const css::computed::MaskLayer &a,
-                                                    const css::computed::MaskLayer &b) noexcept
-  {
-    return a.GetSize().HasSameType(b.GetSize());
   }
 }

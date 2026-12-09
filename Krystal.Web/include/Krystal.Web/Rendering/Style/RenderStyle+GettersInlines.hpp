@@ -25,79 +25,13 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestRequest.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
-#define KRYS_RENDER_STYLE_PROPERTIES_GETTERS_INLINES_INCLUDE_TRAP 1
-#include "Krystal.Web/Rendering/Style/RenderStyleProperties+GettersInlines.hpp"
-#undef KRYS_RENDER_STYLE_PROPERTIES_GETTERS_INLINES_INCLUDE_TRAP
-
 namespace krys::web
 {
-  // MARK: - Comparisons
-
-  inline bool RenderStyle::operator==(const RenderStyle &other) const noexcept
-  {
-    return _computedStyle == other._computedStyle;
-  }
-
-  inline bool RenderStyle::InheritedEqual(const RenderStyle &other) const noexcept
-  {
-    return _computedStyle.InheritedEqual(other._computedStyle);
-  }
-
-  inline bool RenderStyle::NonInheritedEqual(const RenderStyle &other) const noexcept
-  {
-    return _computedStyle.NonInheritedEqual(other._computedStyle);
-  }
-
-  inline bool RenderStyle::FastPathInheritedEqual(const RenderStyle &other) const noexcept
-  {
-    return _computedStyle.FastPathInheritedEqual(other._computedStyle);
-  }
-
-  inline bool RenderStyle::NonFastPathInheritedEqual(const RenderStyle &other) const noexcept
-  {
-    return _computedStyle.NonFastPathInheritedEqual(other._computedStyle);
-  }
-
-  inline bool
-    RenderStyle::DescendantAffectingNonInheritedPropertiesEqual(const RenderStyle &other) const noexcept
-  {
-    return _computedStyle.DescendantAffectingNonInheritedPropertiesEqual(other._computedStyle);
-  }
-
-  inline bool RenderStyle::BorderAndBackgroundEqual(const RenderStyle &other) const noexcept
-  {
-    return _computedStyle.BorderAndBackgroundEqual(other._computedStyle);
-  }
-
-  inline bool RenderStyle::ContainerTypeAndNamesEqual(const RenderStyle &other) const noexcept
-  {
-    return _computedStyle.ContainerTypeAndNamesEqual(other._computedStyle);
-  }
-
-  inline bool RenderStyle::ColumnSpanEqual(const RenderStyle &other) const noexcept
-  {
-    return _computedStyle.ColumnSpanEqual(other._computedStyle);
-  }
-
-  inline bool RenderStyle::ScrollPaddingEqual(const RenderStyle &other) const noexcept
-  {
-    return _computedStyle.ScrollPaddingEqual(other._computedStyle);
-  }
-
-  inline bool RenderStyle::FontCascadeEqual(const RenderStyle &other) const noexcept
-  {
-    return _computedStyle.FontCascadeEqual(other._computedStyle);
-  }
-
-  inline bool RenderStyle::ScrollSnapDataEquivalent(const RenderStyle &other) const noexcept
-  {
-    return _computedStyle.ScrollSnapDataEquivalent(other._computedStyle);
-  }
-
   // MARK: Derived values
 
   inline bool RenderStyle::CollapseWhiteSpace() const noexcept
@@ -112,7 +46,7 @@ namespace krys::web
 
   inline bool RenderStyle::Preserves3D() const noexcept
   {
-    return UsedTransformStyle3D() == css::computed::TransformStyle3D::Preserve3D;
+    return UsedTransformStyle3D() == css::computed::TransformStyle::Preserve3D;
   }
 
   inline bool RenderStyle::AffectsTransform() const noexcept
@@ -166,31 +100,21 @@ namespace krys::web
            || HasExplicitlySetBorderTopLeftRadius() || HasExplicitlySetBorderTopRightRadius();
   }
 
-  inline float RenderStyle::ComputedLineHeight() const noexcept
-  {
-    return _computedStyle.ComputedLineHeight();
-  }
-
-  inline float RenderStyle::ComputeLineHeight(const css::computed::LineHeight &lineHeight) const noexcept
-  {
-    return _computedStyle.ComputeLineHeight(lineHeight);
-  }
-
   // MARK: Derived used values
 
-  inline UserModify RenderStyle::UsedUserModify() const noexcept
+  inline css::computed::UserModify RenderStyle::UsedUserModify() const noexcept
   {
-    return EffectiveInert() ? UserModify::ReadOnly : UserModify();
+    return EffectiveInert() ? css::computed::UserModify::ReadOnly : UserModify();
   }
 
-  inline PointerEvents RenderStyle::UsedPointerEvents() const noexcept
+  inline css::computed::PointerEvents RenderStyle::UsedPointerEvents() const noexcept
   {
-    return EffectiveInert() ? PointerEvents::None : PointerEvents();
+    return EffectiveInert() ? css::computed::PointerEvents::None : PointerEvents();
   }
 
-  inline css::computed::TransformStyle3D RenderStyle::UsedTransformStyle3D() const noexcept
+  inline css::computed::TransformStyle RenderStyle::UsedTransformStyle3D() const noexcept
   {
-    return TransformStyleForcedToFlat() ? css::computed::TransformStyle3D::Flat : TransformStyle3D();
+    return TransformStyleForcedToFlat() ? css::computed::TransformStyle::Flat : TransformStyle3D();
   }
 
   inline float RenderStyle::UsedPerspective() const noexcept
@@ -335,7 +259,7 @@ namespace krys::web
       }
     }
 
-    return style::RoundForImpreciseConversion<int>(value / zoomFactor);
+    return css::RoundForImpreciseConversion<int>(value / zoomFactor);
   }
 
   KRYS_NODISCARD inline LayoutSize AdjustLayoutSizeForAbsoluteZoom(LayoutSize size,
@@ -372,7 +296,7 @@ namespace krys::web
 
   inline bool RenderStyle::IsInterCharacterRubyPosition() const noexcept
   {
-    return RubyPosition() == RubyPosition::InterCharacter;
+    return RubyPosition() == css::computed::RubyPosition::InterCharacter;
   }
 
   KRYS_NODISCARD inline bool GeneratesBox(const RenderStyle &style) noexcept
@@ -442,7 +366,7 @@ namespace krys::web
 
   inline bool RenderStyle::HasBackgroundImage() const noexcept
   {
-    return style::HasImageInAnyLayer(BackgroundLayers());
+    return css::HasImageInAnyLayer(BackgroundLayers());
   }
 
   inline bool RenderStyle::HasBlendMode() const noexcept
@@ -508,7 +432,7 @@ namespace krys::web
 
   inline bool RenderStyle::HasIsolation() const noexcept
   {
-    return Isolation() != Isolation::Auto;
+    return Isolation() != css::computed::Isolation::Auto;
   }
 
   inline bool RenderStyle::HasMarkers() const noexcept
@@ -518,7 +442,7 @@ namespace krys::web
 
   inline bool RenderStyle::HasMask() const noexcept
   {
-    return style::HasImageInAnyLayer(MaskLayers()) || !MaskBorderSource().IsNone();
+    return css::HasImageInAnyLayer(MaskLayers()) || !MaskBorderSource().IsNone();
   }
 
   inline bool RenderStyle::HasOffsetPath() const noexcept
@@ -554,7 +478,7 @@ namespace krys::web
 
   inline bool RenderStyle::HasPositionedMask() const noexcept
   {
-    return style::HasImageInAnyLayer(MaskLayers());
+    return css::HasImageInAnyLayer(MaskLayers());
   }
 
   inline bool RenderStyle::HasRotate() const noexcept
@@ -594,7 +518,7 @@ namespace krys::web
 
   inline bool RenderStyle::HasTextCombine() const noexcept
   {
-    return TextCombine() != TextCombine::None;
+    return TextCombine() != css::computed::TextCombineUpright::None;
   }
 
   inline bool RenderStyle::HasTextShadow() const noexcept
@@ -610,7 +534,7 @@ namespace krys::web
   inline bool RenderStyle::HasTransformRelatedProperty() const noexcept
   {
     return HasTransform() || HasRotate() || HasScale() || HasTranslate()
-           || TransformStyle3D() == css::computed::TransformStyle3D::Preserve3D || HasPerspective();
+           || TransformStyle3D() == css::computed::TransformStyle::Preserve3D || HasPerspective();
   }
 
   inline bool RenderStyle::HasTransitions() const noexcept
@@ -754,7 +678,7 @@ namespace krys::web
 
   inline bool RenderStyle::IsFloating() const noexcept
   {
-    return Floating() != Float::None;
+    return Floating() != css::computed::Float::None;
   }
 
   constexpr bool RenderStyle::IsOriginalDisplayBlockType() const noexcept
@@ -787,8 +711,6 @@ namespace krys::web
   {
     return UsedContentVisibility() != css::computed::ContentVisibility::Visible;
   }
-
-  // MARK: - Logical getters
 
   // MARK: logical inset value aliases
 
@@ -866,33 +788,33 @@ namespace krys::web
   // MARK: logical grid values
 
   inline const css::computed::GapGutter &
-    RenderStyle::Gap(style::GridTrackSizingDirection direction) const noexcept
+    RenderStyle::Gap(css::GridTrackSizingDirection direction) const noexcept
   {
-    return direction == style::GridTrackSizingDirection::Columns ? ColumnGap() : RowGap();
+    return direction == css::GridTrackSizingDirection::Columns ? ColumnGap() : RowGap();
   }
 
   inline const css::computed::GridTrackSizes &
-    RenderStyle::GridAutoList(style::GridTrackSizingDirection direction) const noexcept
+    RenderStyle::GridAutoList(css::GridTrackSizingDirection direction) const noexcept
   {
-    return direction == style::GridTrackSizingDirection::Columns ? GridAutoColumns() : GridAutoRows();
+    return direction == css::GridTrackSizingDirection::Columns ? GridAutoColumns() : GridAutoRows();
   }
 
   inline const css::computed::GridPosition &
-    RenderStyle::GridItemEnd(style::GridTrackSizingDirection direction) const noexcept
+    RenderStyle::GridItemEnd(css::GridTrackSizingDirection direction) const noexcept
   {
-    return direction == style::GridTrackSizingDirection::Columns ? GridItemColumnEnd() : GridItemRowEnd();
+    return direction == css::GridTrackSizingDirection::Columns ? GridItemColumnEnd() : GridItemRowEnd();
   }
 
   inline const css::computed::GridPosition &
-    RenderStyle::GridItemStart(style::GridTrackSizingDirection direction) const noexcept
+    RenderStyle::GridItemStart(css::GridTrackSizingDirection direction) const noexcept
   {
-    return direction == style::GridTrackSizingDirection::Columns ? GridItemColumnStart() : GridItemRowStart();
+    return direction == css::GridTrackSizingDirection::Columns ? GridItemColumnStart() : GridItemRowStart();
   }
 
   inline const css::computed::GridTemplateList &
-    RenderStyle::GridTemplateList(style::GridTrackSizingDirection direction) const noexcept
+    RenderStyle::GridTemplateList(css::GridTrackSizingDirection direction) const noexcept
   {
-    return direction == style::GridTrackSizingDirection::Columns ? GridTemplateColumns() : GridTemplateRows();
+    return direction == css::GridTrackSizingDirection::Columns ? GridTemplateColumns() : GridTemplateRows();
   }
 
   /// @brief Whether @p style leaves its renderer visible to @p request (ignoring pointer-events).

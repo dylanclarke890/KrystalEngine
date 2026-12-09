@@ -31,6 +31,7 @@
 #include "Krystal.Web/Css/Break/Computed/Orphans.hpp"
 #include "Krystal.Web/Css/Break/Computed/Widows.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
+#include "Krystal.Web/Css/Color/Computed/ColorOrAuto.hpp"
 #include "Krystal.Web/Css/ColorHDR/Computed/DynamicRangeLimit.hpp"
 #include "Krystal.Web/Css/Content/Computed/Quotes.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
@@ -46,7 +47,7 @@
 #include "Krystal.Web/Css/PointerEvents/Computed/TouchAction.hpp"
 #include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarColor.hpp"
 #include "Krystal.Web/Css/Speech/Computed/SpeakAs.hpp"
-#include "Krystal.Web/Css/SVG/Computed/SVGPaintOrder.hpp"
+#include "Krystal.Web/Css/SVG/Computed/PaintOrder.hpp"
 #include "Krystal.Web/Css/Text/Computed/HangingPunctuation.hpp"
 #include "Krystal.Web/Css/Text/Computed/HyphenateCharacter.hpp"
 #include "Krystal.Web/Css/Text/Computed/HyphenateLimitChars.hpp"
@@ -59,7 +60,6 @@
 #include "Krystal.Web/Css/TextDecoration/Computed/TextShadow.hpp"
 #include "Krystal.Web/Css/TextDecoration/Computed/TextUnderlineOffset.hpp"
 #include "Krystal.Web/Css/TextDecoration/Computed/TextUnderlinePosition.hpp"
-#include "Krystal.Web/Css/UI/Computed/AccentColor.hpp"
 #include "Krystal.Web/Css/UI/Computed/Cursor.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCustomPropertyData.hpp"
@@ -92,9 +92,9 @@ namespace krys::web
     float DeviceScaleFactor {1.0f};
 
     css::computed::Color TextEmphasisColor;
-    css::computed::Color CaretColor;
 
-    css::computed::AccentColor AccentColor;
+    css::computed::ColorOrAuto CaretColor;
+    css::computed::ColorOrAuto AccentColor;
 
     css::computed::ScrollbarColor ScrollbarColor;
 
@@ -115,9 +115,9 @@ namespace krys::web
 
     css::computed::ImageOrNone ListStyleImage;
     css::computed::DynamicRangeLimit DynamicRangeLimit;
-    css::computed::TextShadows TextShadow;
+    css::computed::TextShadow TextShadow;
     css::computed::HyphenateCharacter HyphenateCharacter;
-    DataRef<style::CustomPropertyData> CustomProperties;
+    DataRef<css::CustomPropertyData> CustomProperties;
     EnumSet<EventListenerRegionType> EventListenerRegionTypes;
     css::computed::StrokeWidth StrokeWidth;
     css::computed::TextUnderlineOffset TextUnderlineOffset;
@@ -138,7 +138,7 @@ namespace krys::web
     css::computed::TouchAction UsedTouchAction;
 
     unsigned TextSecurity : 2;
-    unsigned UserModify : 2 {static_cast<unsigned>(web::UserModify::ReadOnly)};
+    unsigned UserModify : 2 {static_cast<unsigned>(css::computed::UserModify::ReadOnly)};
     unsigned WordBreak : 3;
     unsigned OverflowWrap : 2;
     unsigned LineBreak : 3 {static_cast<unsigned>(css::computed::LineBreak::Auto)};
@@ -165,7 +165,6 @@ namespace krys::web
     unsigned JoinStyle : 2;
     unsigned HasExplicitlySetStrokeWidth : 1 {false};
     unsigned HasExplicitlySetStrokeColor : 1 {false};
-    unsigned HasAutoCaretColor : 1 {true};
     unsigned EffectiveInert : 1 {false};
     unsigned EffectivelyTransparent : 1 {false};
     unsigned IsInSubtreeWithBlendMode : 1 {false};

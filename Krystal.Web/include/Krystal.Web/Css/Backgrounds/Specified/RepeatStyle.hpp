@@ -1,10 +1,16 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/ListItem.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -18,16 +24,16 @@ namespace krys::web::css::specified
   /// repeat`, and they serialise as the keywords again.
   struct RepeatStyle
   {
-    MinimallySerialisingSpaceSeparatedPoint<Repetition> Values;
+    SpaceSeparated<Coalescing<XAndY<Repetition>>> Values;
 
     KRYS_NODISCARD const Repetition &X() const noexcept
     {
-      return Values.x();
+      return Values->x();
     }
 
     KRYS_NODISCARD const Repetition &Y() const noexcept
     {
-      return Values.y();
+      return Values->y();
     }
 
     template <typename... F>
@@ -58,9 +64,16 @@ namespace krys::web::css
 {
   template <>
   constexpr inline bool IsListItem<specified::RepeatStyle> = true;
+}
 
-  // Instantiated in RepeatStyle.cpp.
-  extern template struct SpecifiedType<CommaSeparatedList<specified::RepeatStyle>>;
+namespace krys::web::css::traits
+{
+  template <>
+  struct Parse<specified::RepeatStyle>
+  {
+    KRYS_NODISCARD Maybe<specified::RepeatStyle> operator()(TokenRange &, PropertyParserState &,
+                                                            const NumberParsingOptions &) noexcept;
+  };
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::RepeatStyle)

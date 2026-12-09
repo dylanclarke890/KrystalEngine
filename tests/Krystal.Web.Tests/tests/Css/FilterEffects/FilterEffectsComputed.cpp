@@ -2,11 +2,12 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterFunctions.hpp"
-#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using Catch::Approx;
   using css::PropertyId;
@@ -48,28 +49,27 @@ namespace krys::web::style::tests
       auto reference = Convert<css::computed::Filter, PropertyId::Filter>(u8"url(#a)");
       CHECK(reference.IsReferenceFilter());
       CHECK(reference.HasReferenceFilter());
-      CHECK_FALSE(
-        Blending<css::computed::Filter> {}.CanBlend(reference, filter, CompositeOperation::Replace));
+      CHECK_FALSE(css::CanBlend(reference, filter, BlendingContext {}));
     }
 
     SECTION("blending")
     {
       auto from = Convert<css::computed::Filter, PropertyId::Filter>(u8"blur(0px)");
       auto to = Convert<css::computed::Filter, PropertyId::Filter>(u8"blur(10px) brightness(3)");
-      CHECK(Blending<css::computed::Filter> {}.CanBlend(from, to, CompositeOperation::Replace));
-      CHECK(Serialised(Blending<css::computed::Filter> {}.Blend(from, to, BlendingContext {0.5}))
+      CHECK(css::CanBlend(from, to, BlendingContext {}));
+      CHECK(Serialised(css::Blend(from, to, css::lerp::Context {Style, Style, 0.5}))
             == "blur(5px) brightness(2)");
-      CHECK(Serialised(Blending<css::computed::Filter> {}.Blend(
-              css::computed::Filter {css::keywords::None {}}, to, BlendingContext {0.5}))
+      CHECK(Serialised(css::Blend(css::computed::Filter {css::keywords::None {}}, to,
+                                  css::lerp::Context {Style, Style, 0.5}))
             == "blur(5px) brightness(2)");
 
       // Shadows blend their colours, resolved against each end's current colour.
       auto shadowFrom =
         Convert<css::computed::Filter, PropertyId::Filter>(u8"drop-shadow(0 0 0 currentcolor)");
       auto shadowTo = Convert<css::computed::Filter, PropertyId::Filter>(u8"drop-shadow(4px 2px 2px blue)");
-      BlendingContext context {0.5};
-      context.FromCurrentColor = Colour::white;
-      CHECK(Serialised(Blending<css::computed::Filter> {}.Blend(shadowFrom, shadowTo, context))
+      auto white = RenderStyle::Create();
+      white.SetColor(Colour {Colour::white});
+      CHECK(Serialised(css::Blend(shadowFrom, shadowTo, css::lerp::Context {white, Style, 0.5}))
             == "drop-shadow(rgb(128, 128, 255) 2px 1px 1px)");
     }
 

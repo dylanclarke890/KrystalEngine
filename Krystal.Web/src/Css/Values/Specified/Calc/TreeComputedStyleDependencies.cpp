@@ -24,15 +24,15 @@
 
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Values/Internals/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeTraversal.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/UnitType.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/ComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Values/Units/LengthUnit.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitTraits.hpp"
 
 namespace krys::web::css::specified::calc
 {
-  static void CollectComputedStyleDependencies(const Child &root,
-                                               ComputedStyleDependencies &dependencies) noexcept
+  static void CollectDependencies(const Child &root, ComputedStyleDependencies &dependencies) noexcept
   {
     krys::SwitchOn(
       root,
@@ -52,14 +52,14 @@ namespace krys::web::css::specified::calc
       {
         if (auto lengthUnit = css::ToUnit<LengthUnit>(root.Unit))
         {
-          css::CollectComputedStyleDependencies(dependencies, *lengthUnit);
+          css::CollectDependencies(dependencies, *lengthUnit);
         }
       },
       [&](const Symbol &root)
       {
         if (auto lengthUnit = css::ToUnit<LengthUnit>(root.Unit))
         {
-          css::CollectComputedStyleDependencies(dependencies, *lengthUnit);
+          css::CollectDependencies(dependencies, *lengthUnit);
         }
       },
       [&](const SiblingCount &)
@@ -75,7 +75,7 @@ namespace krys::web::css::specified::calc
         dependencies.Anchors = true;
         if (anchor->Fallback)
         {
-          CollectComputedStyleDependencies(*anchor->Fallback, dependencies);
+          CollectDependencies(*anchor->Fallback, dependencies);
         }
       },
       [&](const IndirectNode<AnchorSize> &anchorSize)
@@ -83,18 +83,15 @@ namespace krys::web::css::specified::calc
         dependencies.Anchors = true;
         if (anchorSize->Fallback)
         {
-          CollectComputedStyleDependencies(*anchorSize->Fallback, dependencies);
+          CollectDependencies(*anchorSize->Fallback, dependencies);
         }
       },
       [&](const auto &root)
-      {
-        ForAllChildNodes(*root,
-                         [&](const auto &root) { CollectComputedStyleDependencies(root, dependencies); });
-      });
+      { ForAllChildNodes(*root, [&](const auto &root) { CollectDependencies(root, dependencies); }); });
   }
 
-  void CollectComputedStyleDependencies(const Tree &tree, ComputedStyleDependencies &dependencies) noexcept
+  void CollectDependencies(const Tree &tree, ComputedStyleDependencies &dependencies) noexcept
   {
-    CollectComputedStyleDependencies(tree.Root, dependencies);
+    CollectDependencies(tree.Root, dependencies);
   }
 }

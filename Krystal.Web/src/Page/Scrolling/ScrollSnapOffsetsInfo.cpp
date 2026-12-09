@@ -460,7 +460,7 @@ namespace krys::web
     // The scroll container's snapport, where the top left of its border box is the origin.
     auto scrollSnapPort = viewportRect;
     Contract(scrollSnapPort,
-             style::ExtentForRect(style.GetScrollPaddingBox(), viewportRect, style::ZoomNeeded {}));
+             css::ExtentForRect(style.GetScrollPaddingBox(), viewportRect, css::ZoomNeeded {}));
 
     ScrollSnapOffsetsInfo info;
     info.Strictness = container->Strictness;
@@ -485,7 +485,7 @@ namespace krys::web
         scrollSnapArea.MoveBy(scrollPosition);
       }
 
-      Expand(scrollSnapArea, style::ExtentForRect(child->Style().GetScrollMarginBox(), scrollSnapArea));
+      Expand(scrollSnapArea, css::ExtentForRect(child->Style().GetScrollMarginBox(), scrollSnapArea));
       auto alignment = child->Style().ScrollSnapAlign();
       auto stop = child->Style().ScrollSnapStop();
 

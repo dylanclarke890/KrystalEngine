@@ -24,20 +24,24 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/Array.hpp"
+#include "Krystal.Web/Css/Images/Generic/RadialExtent.hpp"
 #include "Krystal.Web/Css/Shapes/PathComputation.hpp"
+#include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/EllipseFunction.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Computed/Position.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 namespace krys::web::css::computed
 {
   struct Ellipse
   {
-    using Extent = css::specified::Ellipse::Extent;
+    using Extent = RadialExtent;
     using Length = css::computed::LengthPercentage<css::NonNegative>;
     using RadialSize = Variant<Length, Extent>;
 
-    css::SpaceSeparatedPair<RadialSize> Radii;
+    css::SpaceSeparated<Array<RadialSize, 2>> Radii;
     Maybe<css::computed::Position> Position;
 
     KRYS_NODISCARD bool operator==(const css::computed::Ellipse &) const noexcept = default;
@@ -59,11 +63,22 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::Ellipse, css::computed::Ellipse)
+  template <>
+  struct Blend<computed::Ellipse>
+  {
+    KRYS_NODISCARD static bool CanBlend(const computed::Ellipse &, const computed::Ellipse &) noexcept;
 
+    KRYS_NODISCARD computed::Ellipse operator()(const computed::Ellipse &, const computed::Ellipse &,
+                                                const BlendingContext &) noexcept;
+  };
+}
+
+namespace krys::web::css
+{
   KRYS_NODISCARD PointF ResolvePosition(const css::computed::Ellipse &value, SizeF boxSize) noexcept;
+
   KRYS_NODISCARD SizeF ResolveRadii(const css::computed::Ellipse &, SizeF boxSize, PointF center) noexcept;
 
   KRYS_NODISCARD web::Path PathForCenterCoordinate(const css::computed::Ellipse &, const RectF &,
@@ -73,16 +88,6 @@ namespace krys::web::style
   struct PathComputation<css::computed::Ellipse>
   {
     KRYS_NODISCARD web::Path operator()(const css::computed::Ellipse &, const RectF &) noexcept;
-  };
-
-  template <>
-  struct Blending<css::computed::Ellipse>
-  {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::Ellipse &,
-                                        const css::computed::Ellipse &) noexcept;
-
-    KRYS_NODISCARD static css::computed::Ellipse
-      Blend(const css::computed::Ellipse &, const css::computed::Ellipse &, const BlendingContext &) noexcept;
   };
 }
 

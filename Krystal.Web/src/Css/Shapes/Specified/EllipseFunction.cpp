@@ -1,4 +1,5 @@
 ﻿/*
+ * Copyright (C) 2016-2023 Apple Inc. All rights reserved.
  * Copyright (C) 2024 Samuel Weinig <sam@webkit.org>
  *
  * Redistribution and use in source and binary forms, with or without
@@ -23,47 +24,41 @@
  */
 
 #include "Krystal.Web/Css/Shapes/Specified/EllipseFunction.hpp"
-#include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  namespace
+  Maybe<specified::Ellipse>
+    Parse<specified::Ellipse>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                          const NumberParsingOptions &options) noexcept
   {
-    KRYS_NODISCARD bool HasDefaultValueForEllipseRadius(const specified::Ellipse::RadialSize &radius) noexcept
+    using RadialSize = specified::Ellipse::RadialSize;
+
+    auto copy = tokens;
+    auto radii = css::Parse<SpaceSeparated<Array<RadialSize, 2>>>(copy, state, options);
+    Maybe<specified::Position> position;
+    if (parse_property::ConsumeIdent<ValueId::At>(copy))
     {
-      return krys::SwitchOn(
-        radius,
-        [](const specified::Ellipse::Extent &extent)
-        {
-          // FIXME: The spec says that `farthest-corner` should be the default, but this does not
-          // match the tests.
-          return std::holds_alternative<keywords::ClosestSide>(extent);
-        },
-        [](const auto &) { return false; });
-    }
-  }
-
-  void Serialiser<specified::Ellipse>::operator()(StringBuilder &builder,
-                                                  const specified::Ellipse &value) noexcept
-  {
-    // <ellipse()> = ellipse( <radial-size>? [ at <position> ]? )
-
-    auto lengthBefore = builder.Length();
-
-    if (!HasDefaultValueForEllipseRadius(get<0>(value.Radii))
-        || !HasDefaultValueForEllipseRadius(get<1>(value.Radii)))
-    {
-      Serialise(builder, value.Radii);
+      position = css::Parse<specified::Position>(copy, state, options);
+      if (!position)
+      {
+        return null;
+      }
     }
 
-    if (value.Position)
+    // FIXME: The spec says that `farthest-corner` should be the default, but this does not match the tests.
+    if (!radii)
     {
-      // FIXME: To match other serialization of Percentage, this should not serialize if equal to the default
-      // value of 50% 50%, but this does not match the tests.
-      bool wroteSomething = builder.Length() != lengthBefore;
-      builder.Append(wroteSomething ? u8" at " : u8"at ");
-      Serialise(builder, *value.Position);
+      RadialSize closestSide {specified::Ellipse::Extent {keywords::ClosestSide {}}};
+      radii = SpaceSeparated<Array<RadialSize, 2>> {closestSide, closestSide};
     }
+
+    tokens = copy;
+    return specified::Ellipse {.Radii = krys::move(*radii), .Position = krys::move(position)};
   }
 }

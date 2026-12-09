@@ -134,7 +134,7 @@ namespace krys::web
 
     void WillBeRemovedFromTree() noexcept override;
 
-    void StyleDidChange(style::Difference, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference, const RenderStyle *oldStyle) noexcept override;
 
     KRYS_NODISCARD const AffineTransform &LocalToParentTransform() const noexcept override;
 

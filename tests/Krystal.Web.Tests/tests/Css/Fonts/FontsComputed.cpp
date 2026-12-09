@@ -1,7 +1,7 @@
 ﻿#include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontFamily.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontFeatureSettings.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontPalette.hpp"
@@ -15,15 +15,14 @@
 #include "Krystal.Web/Css/Fonts/Computed/FontWeight.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontWidth.hpp"
 #include "Krystal.Web/Css/Fonts/GenericFontFamilyNames.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
-#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using css::PropertyId;
 
@@ -44,10 +43,9 @@ namespace krys::web::style::tests
     CHECK(Style.LineHeight().IsNormal());
   }
 
-  TEST_CASE_METHOD(BuilderFixture, "Style FontFamilies", "[Style][Values][Fonts]")
+  TEST_CASE_METHOD(BuilderFixture, "Style FontFamily", "[Style][Values][Fonts]")
   {
-    auto families =
-      Convert<css::computed::FontFamilies, PropertyId::FontFamily>(u8"\"Foo Bar\", serif, Arial");
+    auto families = Convert<css::computed::FontFamily, PropertyId::FontFamily>(u8"\"Foo Bar\", serif, Arial");
     REQUIRE(families.size() == 3);
     CHECK(families.IsSpecifiedFont());
     CHECK(families.First().Value == u8"Foo Bar");
@@ -55,7 +53,7 @@ namespace krys::web::style::tests
     CHECK(families.Last().Value == u8"Arial");
     CHECK(Serialised(families) == "\"Foo Bar\", serif, Arial");
 
-    auto generic = Convert<css::computed::FontFamilies, PropertyId::FontFamily>(u8"monospace, Courier");
+    auto generic = Convert<css::computed::FontFamily, PropertyId::FontFamily>(u8"monospace, Courier");
     CHECK(generic.FirstFontKind() == css::computed::FontFamilyKind::Generic);
     CHECK(generic.First().Value == css::generic_font_family_names::MonospaceFamily());
     CHECK(Serialised(generic) == "monospace, Courier");
@@ -63,7 +61,7 @@ namespace krys::web::style::tests
     CHECK_FALSE(IsInvalid());
 
     CHECK(families
-          == Convert<css::computed::FontFamilies, PropertyId::FontFamily>(u8"\"Foo Bar\", serif, Arial"));
+          == Convert<css::computed::FontFamily, PropertyId::FontFamily>(u8"\"Foo Bar\", serif, Arial"));
     CHECK_FALSE(families == generic);
   }
 
@@ -97,12 +95,11 @@ namespace krys::web::style::tests
       Convert<css::computed::FontVariationSettings, PropertyId::FontVariationSettings>(u8"\"wght\" 400");
     auto to =
       Convert<css::computed::FontVariationSettings, PropertyId::FontVariationSettings>(u8"\"wght\" 600");
-    CHECK(Blending<css::computed::FontVariationSettings> {}.CanBlend(from, to));
-    CHECK_FALSE(Blending<css::computed::FontVariationSettings> {}.CanBlend(from, settings));
-    auto blended = Blending<css::computed::FontVariationSettings> {}.Blend(from, to, BlendingContext {0.5});
+    CHECK(css::CanBlend(from, to));
+    CHECK_FALSE(css::CanBlend(from, settings));
+    auto blended = css::Blend(from, to, BlendingContext {0.5});
     CHECK(blended.Platform()[0].Value() == 500.f);
-    CHECK(Blending<css::computed::FontVariationSettings> {}.Blend(from, to, BlendingContext {1.0, true})
-          == to);
+    CHECK(css::Blend(from, to, BlendingContext {1.0, true}) == to);
   }
 
   TEST_CASE_METHOD(BuilderFixture, "Style FontPalette", "[Style][Values][Fonts]")
@@ -144,15 +141,14 @@ namespace krys::web::style::tests
     CHECK(Serialised(Convert<css::computed::FontSizeAdjust, PropertyId::FontSizeAdjust>(u8"from-font"))
           == "0.52832");
 
-    CHECK(Blending<css::computed::FontSizeAdjust> {}.CanBlend(
-      number, css::computed::FontSizeAdjust {css::computed::FontSizeAdjust::Metric::ExHeight,
-                                             css::computed::FontSizeAdjust::Number {1}}));
-    CHECK_FALSE(Blending<css::computed::FontSizeAdjust> {}.CanBlend(number, capHeight));
-    auto blended = Blending<css::computed::FontSizeAdjust> {}.Blend(
-      number,
-      css::computed::FontSizeAdjust {css::computed::FontSizeAdjust::Metric::ExHeight,
-                                     css::computed::FontSizeAdjust::Number {1}},
-      BlendingContext {0.5});
+    CHECK(
+      css::CanBlend(number, css::computed::FontSizeAdjust {css::computed::FontSizeAdjust::Metric::ExHeight,
+                                                           css::computed::FontSizeAdjust::Number {1}}));
+    CHECK_FALSE(css::CanBlend(number, capHeight));
+    auto blended = css::Blend(number,
+                              css::computed::FontSizeAdjust {css::computed::FontSizeAdjust::Metric::ExHeight,
+                                                             css::computed::FontSizeAdjust::Number {1}},
+                              BlendingContext {0.5});
     CHECK(blended.MetricValue() == 0.75f);
   }
 
@@ -180,14 +176,13 @@ namespace krys::web::style::tests
     CHECK_FALSE(
       Convert<css::computed::FontStyle, PropertyId::FontStyle>(u8"oblique 10deg").IsConsideredItalic());
 
-    CHECK(Blending<css::computed::FontStyle> {}.CanBlend(oblique, angle));
-    CHECK_FALSE(Blending<css::computed::FontStyle> {}.CanBlend(italic, angle));
-    auto blended = Blending<css::computed::FontStyle> {}.Blend(
-      Convert<css::computed::FontStyle, PropertyId::FontStyle>(u8"oblique 10deg"), angle,
-      BlendingContext {0.5});
+    CHECK(css::CanBlend(oblique, angle));
+    CHECK_FALSE(css::CanBlend(italic, angle));
+    auto blended = css::Blend(Convert<css::computed::FontStyle, PropertyId::FontStyle>(u8"oblique 10deg"),
+                              angle, BlendingContext {0.5});
     CHECK(blended.GetAngle().value().Value == 15);
-    CHECK(Blending<css::computed::FontStyle> {}.Blend(normal, normal, BlendingContext {0.5}).IsNormal());
-    CHECK(Blending<css::computed::FontStyle> {}.Blend(normal, angle, BlendingContext {0.25, true}) == normal);
+    CHECK(css::Blend(normal, normal, BlendingContext {0.5}).IsNormal());
+    CHECK(css::Blend(normal, angle, BlendingContext {0.25, true}) == normal);
   }
 
   TEST_CASE_METHOD(BuilderFixture, "Style FontWeight", "[Style][Values][Fonts]")
@@ -212,8 +207,7 @@ namespace krys::web::style::tests
     CHECK(Convert<css::computed::FontWeight, PropertyId::FontWeight>(u8"lighter").Platform()
           == FontSelectionValue {400});
 
-    CHECK(Blending<css::computed::FontWeight> {}.Blend(css::computed::FontWeight {css::keywords::Normal {}},
-                                                       bold, BlendingContext {0.5})
+    CHECK(css::Blend(css::computed::FontWeight {css::keywords::Normal {}}, bold, BlendingContext {0.5})
           == css::computed::FontWeight {FontSelectionValue {550}});
   }
 
@@ -226,8 +220,7 @@ namespace krys::web::style::tests
           == SemiExpandedWidthValue());
     CHECK(Serialised(Convert<css::computed::FontWidth, PropertyId::FontWidth>(u8"150%")) == "150%");
 
-    CHECK(Blending<css::computed::FontWidth> {}.Blend(
-            condensed, css::computed::FontWidth {css::keywords::Normal {}}, BlendingContext {0.5})
+    CHECK(css::Blend(condensed, css::computed::FontWidth {css::keywords::Normal {}}, BlendingContext {0.5})
           == css::computed::FontWidth {FontSelectionValue {87.5f}});
   }
 

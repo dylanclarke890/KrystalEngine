@@ -24,36 +24,35 @@
 
 #include "Krystal.Web/Css/Text/Computed/HangingPunctuation.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Text/Specified/HangingPunctuation.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  css::computed::HangingPunctuation SpecifiedConversion<css::computed::HangingPunctuation>::operator()(
-    BuilderState &, const css::specified::HangingPunctuation &value) noexcept
+  computed::HangingPunctuation
+    ToComputed<computed::HangingPunctuation>::operator()(const specified::HangingPunctuation &value) noexcept
   {
-    using css::computed::HangingPunctuationValue;
+    using computed::HangingPunctuationValue;
     return krys::SwitchOn(
-      value.Value,
-      [](css::keywords::None) -> css::computed::HangingPunctuation { return css::keywords::None {}; },
-      [](const css::specified::HangingPunctuationKeywords &combination) -> css::computed::HangingPunctuation
+      value.Value, [](keywords::None) -> computed::HangingPunctuation { return keywords::None {}; },
+      [](const specified::HangingPunctuationKeywords &combination) -> computed::HangingPunctuation
       {
-        css::computed::HangingPunctuationValueEnumSet result;
+        computed::HangingPunctuation::Set result;
         if (combination.First)
         {
-          result.Value.Add(HangingPunctuationValue::First);
+          result->Add(HangingPunctuationValue::First);
         }
         if (combination.End)
         {
-          result.Value.Add(krys::SwitchOn(
-            *combination.End, [](css::keywords::ForceEnd) { return HangingPunctuationValue::ForceEnd; },
-            [](css::keywords::AllowEnd) { return HangingPunctuationValue::AllowEnd; }));
+          result->Add(krys::SwitchOn(
+            *combination.End, [](keywords::ForceEnd) { return HangingPunctuationValue::ForceEnd; },
+            [](keywords::AllowEnd) { return HangingPunctuationValue::AllowEnd; }));
         }
         if (combination.Last)
         {
-          result.Value.Add(HangingPunctuationValue::Last);
+          result->Add(HangingPunctuationValue::Last);
         }
-        return krys::move(result);
+        return result;
       });
   }
 }

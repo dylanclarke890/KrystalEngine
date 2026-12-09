@@ -27,8 +27,19 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Generic/PropertyIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
 
 namespace krys::web::css::specified
 {
@@ -351,18 +362,21 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
+  template <>
+  struct Serialise<computed::WillChangeAnimatableFeatures> : SerialiseSeparated<ValueSeparator::Comma>
+  {
+  };
 
   template <>
-  struct SpecifiedConversion<css::computed::WillChange>
+  struct ToComputed<computed::WillChange>
   {
-    KRYS_NODISCARD css::computed::WillChange operator()(BuilderState &,
-                                                        const css::specified::WillChange &) noexcept;
+    KRYS_NODISCARD computed::WillChange operator()(const specified::WillChange &,
+                                                   const css::StyleBuilderState &) noexcept;
   };
 }
 
-KRYS_DEFINE_COMMA_SEPARATED_RANGE_LIKE_CONFORMANCE(krys::web::css::computed::WillChangeAnimatableFeatures)
+KRYS_DEFINE_RANGE_LIKE_CONFORMANCE(krys::web::css::computed::WillChangeAnimatableFeatures)
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::WillChangeAnimatableFeature)
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::WillChange)

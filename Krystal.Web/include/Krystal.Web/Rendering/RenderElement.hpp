@@ -30,7 +30,7 @@
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Image/ImageOrientation.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Css/Internals/Difference.hpp"
+#include "Krystal.Web/Css/Resolution/StyleDifference.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
 #include "Krystal.Web/Rendering/RenderPtr.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
@@ -40,7 +40,7 @@ namespace krys::web::layout
   class ElementBox;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   struct PseudoElementIdentifier;
   class PseudoElementRequest;
@@ -155,8 +155,8 @@ namespace krys::web
 
     /// @brief Replaces the renderer's style, doing at least @p minimalStyleDifference of the work a style
     /// change needs.
-    void SetStyle(RenderStyle &&style,
-                  style::DifferenceResult minimalStyleDifference = style::DifferenceResult::Equal) noexcept;
+    void SetStyle(RenderStyle &&style, css::StyleDifferenceResult minimalStyleDifference =
+                                         css::StyleDifferenceResult::Equal) noexcept;
 
     /// @brief The element rendered, or null for an anonymous box.
     KRYS_NODISCARD Element *GetElement() const noexcept;
@@ -346,7 +346,7 @@ namespace krys::web
 
     void SetNeedsOutOfFlowMovementLayout(const RenderStyle *oldStyle) noexcept;
 
-    void SetNeedsLayoutForStyleDifference(style::Difference diff, const RenderStyle *oldStyle) noexcept;
+    void SetNeedsLayoutForStyleDifference(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept;
 
     void SetNeedsLayoutForOverflowChange() noexcept;
 
@@ -385,11 +385,11 @@ namespace krys::web
     /// @brief The style of the pseudo-element @p pseudoElementIdentifier of this renderer's element,
     /// resolving and caching it if it isn't cached yet.
     KRYS_NODISCARD const RenderStyle *
-      GetCachedPseudoStyle(const style::PseudoElementIdentifier &pseudoElementIdentifier,
+      GetCachedPseudoStyle(const css::PseudoElementIdentifier &pseudoElementIdentifier,
                            const RenderStyle *parentStyle = nullptr) const noexcept;
 
     KRYS_NODISCARD UniquePtr<RenderStyle>
-      GetUncachedPseudoStyle(const style::PseudoElementRequest &pseudoElementRequest,
+      GetUncachedPseudoStyle(const css::PseudoElementRequest &pseudoElementRequest,
                              const RenderStyle *parentStyle = nullptr,
                              const RenderStyle *ownStyle = nullptr) const noexcept;
 
@@ -548,9 +548,9 @@ namespace krys::web
     void AdjustFragmentedFlowStateOnContainingBlockChangeIfNeeded(const RenderStyle &oldStyle,
                                                                   const RenderStyle &newStyle) noexcept;
 
-    virtual void StyleWillChange(style::Difference diff, const RenderStyle &newStyle) noexcept;
+    virtual void StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept;
 
-    virtual void StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept;
+    virtual void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept;
 
     template <typename TFillLayers>
     void UpdateFillImages(const TFillLayers *oldLayers, const TFillLayers *newLayers) noexcept;
@@ -623,14 +623,14 @@ namespace krys::web
 
     KRYS_NODISCARD static RenderPtr<RenderObject> DetachRendererInternal(RenderObject &renderer) noexcept;
 
-    KRYS_NODISCARD style::Difference AdjustStyleDifference(style::Difference diff) const noexcept;
+    KRYS_NODISCARD css::StyleDifference AdjustStyleDifference(css::StyleDifference diff) const noexcept;
 
     /// @brief Repaints, before @p newStyle replaces @p oldStyle, what the change will move or hide.
     /// @return Whether it repainted.
-    bool RepaintBeforeStyleChange(style::Difference diff, const RenderStyle &oldStyle,
+    bool RepaintBeforeStyleChange(css::StyleDifference diff, const RenderStyle &oldStyle,
                                   const RenderStyle &newStyle) noexcept;
 
-    KRYS_NODISCARD bool ShouldRepaintForStyleDifference(style::Difference diff) const noexcept;
+    KRYS_NODISCARD bool ShouldRepaintForStyleDifference(css::StyleDifference diff) const noexcept;
 
     void UpdateReferencedSVGResources() noexcept;
 

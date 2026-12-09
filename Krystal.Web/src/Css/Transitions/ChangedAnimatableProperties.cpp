@@ -32,14 +32,14 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   void ConservativelyCollectChangedAnimatableProperties(const RenderStyle &a, const RenderStyle &b,
                                                         CSSPropertiesBitSet &changingProperties) noexcept
   {
     // Check property values on RenderStyle for changes.
     ChangedAnimatablePropertiesGenerated::ConservativelyCollectChangedAnimatableProperties(
-      a.ComputedStyle(), b.ComputedStyle(), changingProperties);
+      a, b, changingProperties);
 
     // Also, check some non-property and/or derived values on RenderStyle for changes.
 

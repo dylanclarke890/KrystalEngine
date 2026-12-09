@@ -24,12 +24,11 @@
 
 #include "Krystal.Web/Css/ScrollSnap/Computed/ScrollPadding.hpp"
 
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  // MARK: - Evaluation
   LayoutUnit Evaluation<css::computed::ScrollPaddingEdge, LayoutUnit>::operator()(
     const css::computed::ScrollPaddingEdge &edge, LayoutUnit referenceLength, ZoomNeeded token) noexcept
   {
@@ -60,10 +59,10 @@ namespace krys::web::style
                                                const LayoutRect &rect, ZoomNeeded token) noexcept
   {
     return LayoutBoxExtent {
-      Evaluate<LayoutUnit>(padding.Top(), rect.Height(), token),
-      Evaluate<LayoutUnit>(padding.Right(), rect.Width(), token),
-      Evaluate<LayoutUnit>(padding.Bottom(), rect.Height(), token),
-      Evaluate<LayoutUnit>(padding.Left(), rect.Width(), token),
+      Evaluate<LayoutUnit>(padding->Top(), rect.Height(), token),
+      Evaluate<LayoutUnit>(padding->Right(), rect.Width(), token),
+      Evaluate<LayoutUnit>(padding->Bottom(), rect.Height(), token),
+      Evaluate<LayoutUnit>(padding->Left(), rect.Width(), token),
     };
   }
 }

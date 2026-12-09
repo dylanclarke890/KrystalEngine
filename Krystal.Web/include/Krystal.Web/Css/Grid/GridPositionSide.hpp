@@ -26,7 +26,7 @@
 
 #include "Krystal.Core/Numeric.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   enum class GridPositionSide : uint8
   {

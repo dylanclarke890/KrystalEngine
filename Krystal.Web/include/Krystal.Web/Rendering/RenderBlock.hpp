@@ -667,9 +667,9 @@ namespace krys::web
 
     void MarkFixedPositionBoxForLayoutIfNeeded(RenderBox &positionedChild) noexcept;
 
-    void StyleWillChange(style::Difference diff, const RenderStyle &newStyle) noexcept override;
+    void StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept override;
 
-    void StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
 
     bool SimplifiedLayout() noexcept;
 

@@ -1,0 +1,85 @@
+﻿#include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
+#include "Krystal.Web/Css/Align/Specified/AlignContent.hpp"
+#include "Krystal.Web/Css/Align/Specified/AlignItems.hpp"
+#include "Krystal.Web/Css/Align/Specified/AlignSelf.hpp"
+#include "Krystal.Web/Css/Align/Specified/GapGutter.hpp"
+#include "Krystal.Web/Css/Align/Specified/JustifyContent.hpp"
+#include "Krystal.Web/Css/Align/Specified/JustifyItems.hpp"
+#include "Krystal.Web/Css/Align/Specified/JustifySelf.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include <string>
+
+namespace krys::web::css::tests
+{
+  TEST_CASE("align-content: parsing", "[CSS][Align]")
+  {
+    CHECK(ParseToText<specified::AlignContent>(u8"center") == "center");
+    CHECK(ParseToText<specified::AlignContent>(u8"space-between") == "space-between");
+    CHECK(ParseToText<specified::AlignContent>(u8"safe center") == "safe center");
+    CHECK(ParseToText<specified::AlignContent>(u8"unsafe flex-end") == "unsafe flex-end");
+    CHECK(ParseToText<specified::AlignContent>(u8"baseline") == "baseline");
+    CHECK(ParseToText<specified::AlignContent>(u8"first baseline") == "baseline");
+    CHECK(ParseToText<specified::AlignContent>(u8"last baseline") == "last baseline");
+
+    CHECK(ParseToText<specified::AlignContent>(u8"normal") == "normal");
+    CHECK(ParseToText<specified::AlignContent>(u8"safe") == "<null>");
+    CHECK(ParseToText<specified::AlignContent>(u8"safe normal") == "<null>");
+    CHECK(ParseToText<specified::AlignContent>(u8"safe baseline") == "<null>");
+    CHECK(ParseToText<specified::AlignContent>(u8"unsafe space-around") == "<null>");
+    CHECK(ParseToText<specified::AlignContent>(u8"left") == "<null>");
+    CHECK(ParseToText<specified::AlignContent>(u8"safe left") == "<null>");
+    CHECK(ParseToText<specified::AlignContent>(u8"first") == "<null>");
+    CHECK(ParseToText<specified::AlignContent>(u8"baseline first") == "<partial>");
+  }
+
+  TEST_CASE("justify-content: parsing", "[CSS][Align]")
+  {
+    CHECK(ParseToText<specified::JustifyContent>(u8"left") == "left");
+    CHECK(ParseToText<specified::JustifyContent>(u8"unsafe right") == "unsafe right");
+    CHECK(ParseToText<specified::JustifyContent>(u8"stretch") == "stretch");
+    CHECK(ParseToText<specified::JustifyContent>(u8"baseline") == "<null>");
+  }
+
+  TEST_CASE("align-self and align-items: parsing", "[CSS][Align]")
+  {
+    CHECK(ParseToText<specified::AlignSelf>(u8"auto") == "auto");
+    CHECK(ParseToText<specified::AlignSelf>(u8"self-end") == "self-end");
+    CHECK(ParseToText<specified::AlignSelf>(u8"safe self-start") == "safe self-start");
+    CHECK(ParseToText<specified::AlignSelf>(u8"left") == "<null>");
+
+    CHECK(ParseToText<specified::AlignItems>(u8"auto") == "<null>");
+    CHECK(ParseToText<specified::AlignItems>(u8"normal") == "normal");
+    CHECK(ParseToText<specified::AlignItems>(u8"last baseline") == "last baseline");
+
+    CHECK(ParseToText<specified::AlignSelf>(u8"anchor-center") == "anchor-center");
+    CHECK(ParseToText<specified::AlignItems>(u8"safe anchor-center") == "safe anchor-center");
+  }
+
+  TEST_CASE("justify-self and justify-items: parsing", "[CSS][Align]")
+  {
+    CHECK(ParseToText<specified::JustifySelf>(u8"left") == "left");
+    CHECK(ParseToText<specified::JustifySelf>(u8"unsafe right") == "unsafe right");
+    CHECK(ParseToText<specified::JustifySelf>(u8"auto") == "auto");
+
+    CHECK(ParseToText<specified::JustifyItems>(u8"legacy") == "legacy");
+    CHECK(ParseToText<specified::JustifyItems>(u8"legacy left") == "legacy left");
+    CHECK(ParseToText<specified::JustifyItems>(u8"center legacy") == "legacy center");
+    CHECK(ParseToText<specified::JustifyItems>(u8"center") == "center");
+    CHECK(ParseToText<specified::JustifyItems>(u8"safe center") == "safe center");
+    CHECK(ParseToText<specified::JustifyItems>(u8"right") == "right");
+    CHECK(ParseToText<specified::JustifyItems>(u8"self-start") == "self-start");
+    CHECK(ParseToText<specified::JustifyItems>(u8"auto") == "<null>");
+    CHECK(ParseToText<specified::JustifyItems>(u8"legacy start") == "<partial>");
+  }
+
+  TEST_CASE("row-gap and column-gap: parsing", "[CSS][Align]")
+  {
+    CHECK(ParseToText<specified::GapGutter>(u8"normal") == "normal");
+    CHECK(ParseToText<specified::GapGutter>(u8"10px") == "10px");
+    CHECK(ParseToText<specified::GapGutter>(u8"5%") == "5%");
+    CHECK(ParseToText<specified::GapGutter>(u8"-1px") == "<null>");
+    CHECK(ParseToText<specified::GapGutter>(u8"auto") == "<null>");
+  }
+}

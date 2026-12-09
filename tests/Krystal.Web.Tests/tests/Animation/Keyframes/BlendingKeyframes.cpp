@@ -1,14 +1,14 @@
 ﻿#include "Krystal.Web/Animation/Keyframes/BlendingKeyframes.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
-#include "Krystal.Web/Css/Internals/Resolver.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleProperties+GettersInlines.hpp"
+#include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
+#include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
 namespace krys::web::tests
 {
   namespace
   {
-    using style::tests::ResolverFixture;
+    using css::tests::ResolverFixture;
 
     /// @brief The keyframes of the `@keyframes` rule named @p name, resolved for #a.
     KRYS_NODISCARD BlendingKeyframes Keyframes(ResolverFixture &fixture, utf8_stringview name,

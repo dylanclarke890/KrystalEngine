@@ -2,17 +2,17 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
-#include "Krystal.Web/Css/CSSOM/Extractor/Extractor.hpp"
+#include "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/Css/Transitions/ChangedAnimatableProperties.hpp"
-#include "Krystal.Web/Css/Values/Computed/PrimitiveNumeric.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationClient.hpp"
 #include "Krystal.Web/Css/Variables/Computed/CustomProperty.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   namespace
   {
-    struct TestClient final : interpolation::Client
+    struct TestClient final : css::lerp::Client
     {
       web::Document *TestDocument;
       const RenderStyle *Style;
@@ -54,7 +54,7 @@ namespace krys::web::style::tests
 
       KRYS_NODISCARD std::string Value(const RenderStyle &style, css::PropertyId property) noexcept
       {
-        Extractor extractor(&ById(u8"a"));
+        ComputedStyleExtractor extractor(&ById(u8"a"));
         return css::tests::ToNarrow(extractor.PropertyValueSerialisationInStyle(style, property));
       }
 
@@ -66,7 +66,7 @@ namespace krys::web::style::tests
         TestClient client;
         client.TestDocument = Document.get();
         client.Style = From.get();
-        interpolation::Interpolate(property, *destination, *From, *To, progress, operation, client);
+        css::lerp::Interpolate(property, *destination, *From, *To, progress, operation, client);
         return destination;
       }
 
@@ -124,7 +124,7 @@ namespace krys::web::style::tests
     // `auto` and a length can't be interpolated, so they swap too.
     TestClient client;
     CHECK_FALSE(
-      interpolation::CanInterpolate(css::PropertyId::Width, *fixture.From, *fixture.To, *fixture.Document));
+      css::lerp::CanInterpolate(css::PropertyId::Width, *fixture.From, *fixture.To, *fixture.Document));
     CHECK(fixture.Blended(css::PropertyId::Width, 0.4) == "auto");
     CHECK(fixture.Blended(css::PropertyId::Width, 0.6) == "10px");
   }
@@ -154,27 +154,138 @@ namespace krys::web::style::tests
     auto length = fixture.Interpolated(lengthName, 0.25);
     const auto *lengthValue = length->CustomPropertyValue(lengthName);
     REQUIRE(lengthValue);
-    REQUIRE(std::holds_alternative<CustomProperty::Value>(lengthValue->GetValue()));
-    const auto &syntaxValue = std::get<CustomProperty::Value>(lengthValue->GetValue());
-    REQUIRE(std::holds_alternative<css::computed::Length<>>(syntaxValue));
-    CHECK(std::get<css::computed::Length<>>(syntaxValue).UnresolvedValue() == 5);
+    REQUIRE(std::holds_alternative<css::computed::CustomPropertyValue>(lengthValue->GetValue()));
+    const auto &syntaxValue = std::get<css::computed::CustomPropertyValue>(lengthValue->GetValue());
+    REQUIRE(syntaxValue.HoldsAlternative<css::computed::Length<>>());
+    CHECK(get<css::computed::Length<>>(syntaxValue).UnresolvedValue() == 5);
 
     const CSSOMStringAtom tokensName {u8"--tokens"};
     auto tokens = fixture.Interpolated(tokensName, 0.6);
     CHECK(tokens->CustomPropertyValue(tokensName) == fixture.To->CustomPropertyValue(tokensName));
   }
 
+  TEST_CASE("Interpolation: layer lists of different lengths", "[Style][Interpolation]")
+  {
+    auto equals = [](InterpolationFixture &fixture, css::PropertyId property)
+    {
+      return css::lerp::Equals(property, *fixture.From, *fixture.To, *fixture.Document);
+    };
+    auto canInterpolate = [](InterpolationFixture &fixture, css::PropertyId property)
+    {
+      return css::lerp::CanInterpolate(property, *fixture.From, *fixture.To, *fixture.Document);
+    };
+
+    SECTION("Another layer is a difference")
+    {
+      InterpolationFixture fixture(u8R"(
+        #a { background-image: linear-gradient(red, red), linear-gradient(blue, blue);
+             background-size: 10px, 30px; background-clip: border-box }
+        #b { background-image: linear-gradient(red, red); background-size: 10px;
+             background-clip: border-box, border-box }
+      )");
+      CHECK_FALSE(equals(fixture, css::PropertyId::BackgroundImage));
+      CHECK_FALSE(equals(fixture, css::PropertyId::BackgroundSize));
+      // Lists that repeat to the same values have nothing to animate.
+      CHECK(equals(fixture, css::PropertyId::BackgroundClip));
+      CHECK(equals(fixture, css::PropertyId::BackgroundPositionX));
+
+      // The number of layers can't be interpolated, so the images are swapped, all of them.
+      CHECK_FALSE(canInterpolate(fixture, css::PropertyId::BackgroundImage));
+      CHECK(fixture.Blended(css::PropertyId::BackgroundImage, 0.4)
+            == fixture.Value(*fixture.From, css::PropertyId::BackgroundImage));
+      CHECK(fixture.Blended(css::PropertyId::BackgroundImage, 0.6)
+            == fixture.Value(*fixture.To, css::PropertyId::BackgroundImage));
+
+      // The other lists repeat until they're as long as each other.
+      CHECK(canInterpolate(fixture, css::PropertyId::BackgroundSize));
+      CHECK(fixture.Blended(css::PropertyId::BackgroundSize, 0.5) == "10px auto, 20px auto");
+    }
+
+    SECTION("A list that the other starts with is a difference")
+    {
+      InterpolationFixture fixture(u8R"(
+        #a { background-image: linear-gradient(red, red); background-size: 10px }
+        #b { background-image: linear-gradient(red, red), linear-gradient(blue, blue);
+             background-size: 10px, 30px }
+      )");
+      CHECK_FALSE(equals(fixture, css::PropertyId::BackgroundImage));
+      CHECK_FALSE(equals(fixture, css::PropertyId::BackgroundSize));
+    }
+
+    SECTION("Lists repeat to their least common multiple")
+    {
+      InterpolationFixture fixture(u8R"(
+        div { background-image: linear-gradient(red, red), linear-gradient(red, red),
+                                linear-gradient(red, red), linear-gradient(red, red),
+                                linear-gradient(red, red), linear-gradient(red, red) }
+        #a { background-position-x: 0px, 10px }
+        #b { background-position-x: 0px, 30px, 60px }
+      )");
+      CHECK(fixture.Blended(css::PropertyId::BackgroundPositionX, 0.5) == "0px, 20px, 30px, 5px, 15px, 35px");
+    }
+
+    SECTION("Other properties don't decide whether one can be interpolated")
+    {
+      InterpolationFixture fixture(u8R"(
+        div { background-image: linear-gradient(red, red) }
+        #a { background-position-x: 0px; background-size: cover }
+        #b { background-position-x: 10px; background-size: 20px }
+      )");
+      CHECK(canInterpolate(fixture, css::PropertyId::BackgroundPositionX));
+      CHECK_FALSE(canInterpolate(fixture, css::PropertyId::BackgroundSize));
+      CHECK(fixture.Blended(css::PropertyId::BackgroundPositionX, 0.5) == "5px");
+    }
+  }
+
+  TEST_CASE("Interpolation: caret-color", "[Style][Interpolation]")
+  {
+    SECTION("Colours blend")
+    {
+      InterpolationFixture fixture(
+        u8"#a { caret-color: rgb(0, 0, 0) } #b { caret-color: rgb(200, 100, 50) }");
+      CHECK(fixture.Blended(css::PropertyId::CaretColor, 0.5) == "rgb(100, 50, 25)");
+    }
+
+    SECTION("auto swaps halfway")
+    {
+      InterpolationFixture fixture(u8"#b { caret-color: rgb(200, 100, 50) }");
+      CHECK(fixture.Interpolated(css::PropertyId::CaretColor, 0.4)->CaretColor().IsAuto());
+      CHECK(fixture.Blended(css::PropertyId::CaretColor, 0.6) == "rgb(200, 100, 50)");
+    }
+  }
+
+  TEST_CASE("Interpolation: counters", "[Style][Interpolation]")
+  {
+    InterpolationFixture fixture(u8R"(
+      #a { counter-reset: z 1 a 2; counter-increment: y }
+      #b { counter-reset: m 3 b 4 k 5; counter-increment: y }
+    )");
+    auto equals = [&](css::PropertyId property)
+    {
+      return css::lerp::Equals(property, *fixture.From, *fixture.To, *fixture.Document);
+    };
+    CHECK_FALSE(equals(css::PropertyId::CounterReset));
+    // The counters that other properties name don't matter.
+    CHECK(equals(css::PropertyId::CounterIncrement));
+
+    CHECK(fixture.Blended(css::PropertyId::CounterReset, 0.4) == "z 1 a 2");
+    CHECK(fixture.Blended(css::PropertyId::CounterReset, 0.6) == "m 3 b 4 k 5");
+    CHECK(fixture.Value(*fixture.Interpolated(css::PropertyId::CounterReset, 0.6),
+                        css::PropertyId::CounterIncrement)
+          == "y 1");
+  }
+
   TEST_CASE("Interpolation: what can be interpolated and added", "[Style][Interpolation]")
   {
-    CHECK(interpolation::CanInterpolate(css::PropertyId::Opacity));
-    CHECK(interpolation::CanInterpolate(css::PropertyId::Display));
-    CHECK(interpolation::CanInterpolate(css::PropertyId::Margin));
-    CHECK_FALSE(interpolation::CanInterpolate(css::PropertyId::Direction));
-    CHECK_FALSE(interpolation::CanInterpolate(css::PropertyId::AnimationName));
-    CHECK(interpolation::CanInterpolate(u8"--anything"));
+    CHECK(css::lerp::CanInterpolate(css::PropertyId::Opacity));
+    CHECK(css::lerp::CanInterpolate(css::PropertyId::Display));
+    CHECK(css::lerp::CanInterpolate(css::PropertyId::Margin));
+    CHECK_FALSE(css::lerp::CanInterpolate(css::PropertyId::Direction));
+    CHECK_FALSE(css::lerp::CanInterpolate(css::PropertyId::AnimationName));
+    CHECK(css::lerp::CanInterpolate(u8"--anything"));
 
-    CHECK(interpolation::IsAdditiveOrCumulative(css::PropertyId::Opacity));
-    CHECK_FALSE(interpolation::IsAdditiveOrCumulative(css::PropertyId::StrokeDasharray));
+    CHECK(css::lerp::IsAdditiveOrCumulative(css::PropertyId::Opacity));
+    CHECK_FALSE(css::lerp::IsAdditiveOrCumulative(css::PropertyId::StrokeDasharray));
   }
 
   TEST_CASE("Interpolation: dynamic-range-limit's computed values", "[Style][Interpolation]")
@@ -197,11 +308,11 @@ namespace krys::web::style::tests
       #b { dynamic-range-limit: no-limit }
     )");
 
-    CHECK(interpolation::CanInterpolate(css::PropertyId::DynamicRangeLimit));
-    CHECK(interpolation::CanInterpolate(css::PropertyId::DynamicRangeLimit, *fixture.From, *fixture.To,
-                                        *fixture.Document));
-    CHECK_FALSE(interpolation::Equals(css::PropertyId::DynamicRangeLimit, *fixture.From, *fixture.To,
-                                      *fixture.Document));
+    CHECK(css::lerp::CanInterpolate(css::PropertyId::DynamicRangeLimit));
+    CHECK(css::lerp::CanInterpolate(css::PropertyId::DynamicRangeLimit, *fixture.From, *fixture.To,
+                                    *fixture.Document));
+    CHECK_FALSE(
+      css::lerp::Equals(css::PropertyId::DynamicRangeLimit, *fixture.From, *fixture.To, *fixture.Document));
     CHECK(fixture.Blended(css::PropertyId::DynamicRangeLimit, 0) == "standard");
     CHECK(fixture.Blended(css::PropertyId::DynamicRangeLimit, 0.25)
           == "dynamic-range-limit-mix(standard 75%, no-limit 25%)");
@@ -215,9 +326,9 @@ namespace krys::web::style::tests
       #b { border-spacing: 10px 20px }
     )");
 
-    CHECK(interpolation::CanInterpolate(css::PropertyId::BorderSpacing));
+    CHECK(css::lerp::CanInterpolate(css::PropertyId::BorderSpacing));
     CHECK_FALSE(
-      interpolation::Equals(css::PropertyId::BorderSpacing, *fixture.From, *fixture.To, *fixture.Document));
+      css::lerp::Equals(css::PropertyId::BorderSpacing, *fixture.From, *fixture.To, *fixture.Document));
     CHECK(fixture.Blended(css::PropertyId::BorderSpacing, 0) == "0px");
     CHECK(fixture.Blended(css::PropertyId::BorderSpacing, 0.5) == "5px 10px");
     CHECK(fixture.Blended(css::PropertyId::BorderSpacing, 1) == "10px 20px");
@@ -230,9 +341,8 @@ namespace krys::web::style::tests
       #b { opacity: 0.6; width: 10px; color: red }
     )");
 
-    CHECK_FALSE(
-      interpolation::Equals(css::PropertyId::Opacity, *fixture.From, *fixture.To, *fixture.Document));
-    CHECK(interpolation::Equals(css::PropertyId::Width, *fixture.From, *fixture.To, *fixture.Document));
+    CHECK_FALSE(css::lerp::Equals(css::PropertyId::Opacity, *fixture.From, *fixture.To, *fixture.Document));
+    CHECK(css::lerp::Equals(css::PropertyId::Width, *fixture.From, *fixture.To, *fixture.Document));
 
     CSSPropertiesBitSet changed;
     ConservativelyCollectChangedAnimatableProperties(*fixture.From, *fixture.To, changed);

@@ -32,11 +32,11 @@
 #include "Krystal.Web/Css/Grid/Computed/GridPosition.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridLine.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   namespace
   {
@@ -48,44 +48,20 @@ namespace krys::web::style
       return ClampTo(integerPosition, css::computed::GridPosition::Min(), css::computed::GridPosition::Max());
     }
   }
-
-  // MARK: - Conversion
-  css::computed::GridPosition SpecifiedConversion<css::computed::GridPosition>::operator()(
-    BuilderState &state, const css::specified::GridLine &value) noexcept
-  {
-    using css::computed::GridPosition;
-
-    auto nameOrNull = [](const Maybe<css::CustomIdentifier> &name)
-    {
-      return name ? *name : css::CustomIdentifier {null};
-    };
-    return krys::SwitchOn(
-      value, [](css::keywords::Auto keyword) -> GridPosition { return keyword; },
-      [](const css::CustomIdentifier &name) -> GridPosition { return name; },
-      [&](const css::specified::GridLineNumber &number) -> GridPosition
-      {
-        return GridPosition::Explicit {{ConvertToStyle(number.Number, state).Value}, nameOrNull(number.Name)};
-      },
-      [&](const css::specified::GridLineSpan &span) -> GridPosition
-      {
-        auto number = span.Number ? ConvertToStyle(*span.Number, state).Value : 1;
-        return GridPosition::Span {{number > 0 ? number : 1}, nameOrNull(span.Name)};
-      });
-  }
 }
 
 namespace krys::web::css::computed
 {
   GridPosition::GridPosition(Explicit explicitPosition) noexcept
       : _type {GridPositionType::Explicit},
-        _integerPosition {style::ClampGridIntegerPosition(explicitPosition.Position.Value)},
+        _integerPosition {css::ClampGridIntegerPosition(explicitPosition.Position.Value)},
         _namedGridLine {krys::move(explicitPosition.Name)}
   {
   }
 
   GridPosition::GridPosition(Span spanPosition) noexcept
       : _type {GridPositionType::Span},
-        _integerPosition {style::ClampGridIntegerPosition(spanPosition.Position.Value)},
+        _integerPosition {css::ClampGridIntegerPosition(spanPosition.Position.Value)},
         _namedGridLine {krys::move(spanPosition.Name)}
   {
   }
@@ -116,7 +92,7 @@ namespace krys::web::css::computed
 
   int GridPosition::Max() noexcept
   {
-    return style::maxPositionForTesting.value_or(style::GridMaxPosition);
+    return css::maxPositionForTesting.value_or(css::GridMaxPosition);
   }
 
   int GridPosition::Min() noexcept
@@ -126,6 +102,34 @@ namespace krys::web::css::computed
 
   void GridPosition::SetMaxPositionForTesting(unsigned maxPosition) noexcept
   {
-    style::maxPositionForTesting = static_cast<int>(maxPosition);
+    css::maxPositionForTesting = static_cast<int>(maxPosition);
+  }
+}
+
+namespace krys::web::css::traits
+{
+  computed::GridPosition
+    ToComputed<computed::GridPosition>::operator()(const specified::GridLine &value,
+                                                   const css::StyleBuilderState &state) noexcept
+  {
+    using computed::GridPosition;
+
+    auto nameOrNull = [](const Maybe<CustomIdentifier> &name)
+    {
+      return name ? *name : CustomIdentifier {null};
+    };
+    return krys::SwitchOn(
+      value, [](keywords::Auto keyword) -> GridPosition { return keyword; },
+      [](const CustomIdentifier &name) -> GridPosition { return name; },
+      [&](const specified::GridLineNumber &number) -> GridPosition
+      {
+        return GridPosition::Explicit {{css::ToComputed(number.Number, state).Value},
+                                       nameOrNull(number.Name)};
+      },
+      [&](const specified::GridLineSpan &span) -> GridPosition
+      {
+        auto number = span.Number ? css::ToComputed(*span.Number, state).Value : 1;
+        return GridPosition::Span {{number > 0 ? number : 1}, nameOrNull(span.Name)};
+      });
   }
 }

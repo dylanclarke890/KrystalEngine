@@ -28,24 +28,28 @@
 #pragma once
 
 #include "Krystal.Core/Containers/EnumSet.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/ColorAdjust/Specified/ColorScheme.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
 {
   /// @brief A computed `color-scheme`.
   struct ColorScheme
   {
-    css::SpaceSeparatedList<css::CustomIdentifier> Schemes;
+    css::SpaceSeparated<SmallList<css::CustomIdentifier, 0>> Schemes;
     Maybe<css::keywords::Only> Only;
 
     ColorScheme(css::keywords::Normal) noexcept : Only {null}
     {
     }
 
-    ColorScheme(css::SpaceSeparatedList<css::CustomIdentifier> &&schemes,
+    ColorScheme(css::SpaceSeparated<SmallList<css::CustomIdentifier, 0>> &&schemes,
                 Maybe<css::keywords::Only> only) noexcept
         : Schemes {krys::move(schemes)}, Only {only}
     {
@@ -77,25 +81,12 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::ColorScheme, css::computed::ColorScheme)
-
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::ColorScheme>
+  struct Serialise<computed::ColorScheme>
   {
-    KRYS_NODISCARD css::computed::ColorScheme operator()(BuilderState &,
-                                                         const css::specified::ColorScheme &) noexcept;
-  };
-
-  // MARK: - Serialisation
-
-  template <>
-  struct Serialiser<css::computed::ColorScheme>
-  {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::ColorScheme &) noexcept;
+    void operator()(StringBuilder &, const computed::ColorScheme &) noexcept;
   };
 }
 

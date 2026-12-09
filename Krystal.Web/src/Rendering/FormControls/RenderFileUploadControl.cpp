@@ -278,7 +278,7 @@ namespace krys::web
     if (logicalWidth.IsCalculated())
     {
       minLogicalWidth =
-        std::max(0_lu, style::Evaluate<LayoutUnit>(logicalWidth, 0_lu, Style().UsedZoomForLength()));
+        std::max(0_lu, css::Evaluate<LayoutUnit>(logicalWidth, 0_lu, Style().UsedZoomForLength()));
     }
     else if (!logicalWidth.IsPercent())
     {

@@ -31,11 +31,11 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/TypeList.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesEvaluateCalc.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSymbolReplacement.hpp"
+#include "Krystal.Web/Css/Color/Specified/ChannelKeyword.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/UnevaluatedCalc.hpp"
 
 namespace krys::web::css
 {
@@ -106,19 +106,19 @@ namespace krys::web::css
   // MARK: Style resolved parse type (components are Variants with Style namespaced primitives)
 
   // e.g. for GetStyleColorParseTypeComponentTypeList<ColorRGBFunction<SRGB<float>>, 2> ->
-  // TypeList<style::Percentage, style::Number, keywords::None>
+  // TypeList<css::Percentage, css::Number, keywords::None>
   template <typename Descriptor, size_t Index>
   using GetStyleColorParseTypeComponentTypeList =
-    TransformTypeList<typename GetComponent<Descriptor, Index>::ResultTypeList, style::ToStyleMapping>;
+    TransformTypeList<typename GetComponent<Descriptor, Index>::ResultTypeList, ComputedNumericMapping>;
 
   /// @brief e.g. for GetStyleColorParseTypeComponentResult<ColorRGBFunction<SRGB<float>>, 2>
-  /// -> Variant<style::Percentage, style::Number, keywords::None>
+  /// -> Variant<css::Percentage, css::Number, keywords::None>
   template <typename Descriptor, size_t Index>
   using GetStyleColorParseTypeComponentResult =
     ApplyTypeList<GetStyleColorParseTypeComponentTypeList<Descriptor, Index>, VariantOrSingle>;
 
   /// @brief e.g. for StyleColorParseType<ColorRGBFunction<T>> ->
-  /// std::tuple<Variant<style::Percentage, style::Number, keywords::None>, ...>
+  /// std::tuple<Variant<css::Percentage, css::Number, keywords::None>, ...>
   template <typename Descriptor>
   using StyleColorParseType = std::tuple<GetStyleColorParseTypeComponentResult<Descriptor, 0>,
                                          GetStyleColorParseTypeComponentResult<Descriptor, 1>,
@@ -185,20 +185,20 @@ namespace krys::web::css
 
   /// @brief e.g. for GetCSSColorParseTypeWithCalcAndSymbolsComponentTypeList<ColorRGBFunction<SRGB<float>>,
   /// 2>
-  /// -> TypeList<css::Percentage<>, css::Number<>, keywords::None, css::Symbol>
+  /// -> TypeList<css::Percentage<>, css::Number<>, keywords::None, css::ChannelKeyword>
   template <typename Descriptor, size_t Index>
   using GetCSSColorParseTypeWithCalcAndSymbolsComponentTypeList =
-    PlusSymbol<typename GetComponent<Descriptor, Index>::ResultTypeList>;
+    specified::PlusChannelKeyword<typename GetComponent<Descriptor, Index>::ResultTypeList>;
 
   // e.g. for GetCSSColorParseTypeWithCalcAndSymbolsComponentResult<ColorRGBFunction<SRGB<float>>, 2> ->
-  // Variant<css::Percentage<>, css::Number<>, keywords::None, css::Symbol>
+  // Variant<css::Percentage<>, css::Number<>, keywords::None, css::ChannelKeyword>
   template <typename Descriptor, size_t Index>
   using GetCSSColorParseTypeWithCalcAndSymbolsComponentResult =
     ApplyTypeList<GetCSSColorParseTypeWithCalcAndSymbolsComponentTypeList<Descriptor, Index>,
                   VariantOrSingle>;
 
   // e.g. for CSSColorParseTypeWithCalcAndSymbols<ColorRGBFunction<T>> ->
-  // std::tuple<Variant<css::Percentage<>, css::Number<>, keywords::None, css::Symbol>, ...>
+  // std::tuple<Variant<css::Percentage<>, css::Number<>, keywords::None, css::ChannelKeyword>, ...>
   template <typename Descriptor>
   using CSSColorParseTypeWithCalcAndSymbols =
     std::tuple<GetCSSColorParseTypeWithCalcAndSymbolsComponentResult<Descriptor, 0>,

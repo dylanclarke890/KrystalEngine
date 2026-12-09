@@ -28,7 +28,7 @@
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Color/Specified/ContrastColor.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   struct ColorResolutionState;
 }
@@ -53,8 +53,8 @@ namespace krys::web::css::computed
   KRYS_NODISCARD CSSOMString SerialisationForCSSTokenization(const ContrastColor &contrastColor) noexcept;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  KRYS_NODISCARD css::computed::Color ToStyleColor(const css::specified::ContrastColor &unresolved,
-                                                   ColorResolutionState &state) noexcept;
+  KRYS_NODISCARD css::computed::Color ToComputedColor(const css::specified::ContrastColor &unresolved,
+                                                      ColorResolutionState &state) noexcept;
 }

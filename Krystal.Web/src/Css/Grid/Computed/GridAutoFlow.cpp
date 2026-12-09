@@ -25,31 +25,29 @@
 
 #include "Krystal.Web/Css/Grid/Computed/GridAutoFlow.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridAutoFlow.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-  css::computed::GridAutoFlow SpecifiedConversion<css::computed::GridAutoFlow>::operator()(
-    BuilderState &, const css::specified::GridAutoFlow &value) noexcept
+  computed::GridAutoFlow
+    ToComputed<computed::GridAutoFlow>::operator()(const specified::GridAutoFlow &value) noexcept
   {
-    using Computed = css::computed::GridAutoFlow;
+    using Computed = computed::GridAutoFlow;
     return krys::SwitchOn(
-      value.Value, [](css::keywords::Normal) -> Computed { return css::keywords::Normal {}; },
-      [](const css::specified::GridAutoFlowKeywords &flow) -> Computed
+      value.Value, [](keywords::Normal) -> Computed { return keywords::Normal {}; },
+      [](const specified::GridAutoFlowKeywords &flow) -> Computed
       {
         if (!flow.Direction)
         {
-          return css::keywords::Dense {};
+          return keywords::Dense {};
         }
-        if (krys::HoldsAlternative<css::keywords::Column>(*flow.Direction))
+        if (krys::HoldsAlternative<keywords::Column>(*flow.Direction))
         {
-          return flow.Dense ? Computed {css::keywords::Column {}, css::keywords::Dense {}}
-                            : Computed {css::keywords::Column {}};
+          return flow.Dense ? Computed {keywords::Column {}, keywords::Dense {}}
+                            : Computed {keywords::Column {}};
         }
-        return flow.Dense ? Computed {css::keywords::Row {}, css::keywords::Dense {}}
-                          : Computed {css::keywords::Row {}};
+        return flow.Dense ? Computed {keywords::Row {}, keywords::Dense {}} : Computed {keywords::Row {}};
       });
   }
 }

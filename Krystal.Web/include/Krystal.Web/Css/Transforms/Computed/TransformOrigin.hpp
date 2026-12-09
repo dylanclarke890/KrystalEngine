@@ -24,8 +24,9 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Computed/Position.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 
 namespace krys::web::css::computed
 {
@@ -67,4 +68,12 @@ namespace krys::web::css::computed
   }
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::TransformOrigin, 3)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Serialise<computed::TransformOrigin> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+}
+
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::TransformOrigin, 3)

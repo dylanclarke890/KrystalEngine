@@ -3,10 +3,10 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
+#include "Krystal.Web/Css/CSSOM/RuleType.hpp"
 #include "Krystal.Web/Css/CSSOM/StylePropertiesInlines.hpp"
-#include "Krystal.Web/Css/Internals/Rules/RuleType.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Values/PropertyParser.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParser.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Css/Variables/VariableParser.hpp"
 #include <string>

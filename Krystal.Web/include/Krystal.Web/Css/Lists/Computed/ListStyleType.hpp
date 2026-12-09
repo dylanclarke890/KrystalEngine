@@ -26,8 +26,13 @@
 
 #pragma once
 
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/CounterStyles/Computed/CounterStyle.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -146,17 +151,14 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const ListStyleType &) const noexcept = default;
   };
-
-  // MARK: - Conversion
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
   template <>
-  struct SpecifiedConversion<css::computed::ListStyleType>
+  struct ToComputed<computed::ListStyleType>
   {
-    KRYS_NODISCARD css::computed::ListStyleType operator()(BuilderState &,
-                                                           const css::specified::ListStyleType &) noexcept;
+    KRYS_NODISCARD computed::ListStyleType operator()(const specified::ListStyleType &) noexcept;
   };
 }
 

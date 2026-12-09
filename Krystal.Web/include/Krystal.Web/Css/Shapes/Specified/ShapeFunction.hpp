@@ -24,29 +24,32 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Shapes/Generic/ShapeFunction.hpp"
+#include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/FillRule.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
+#include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
 namespace krys::web::css::specified
 {
   // <coordinate-pair> = <length-percentage>{2}
-  using CoordinatePair = SpaceSeparatedPoint<LengthPercentage<>>;
+  using CoordinatePair = SpaceSeparated<XAndY<LengthPercentage<>>>;
 
-  // <by-to> = by | to
-  // https://drafts.csswg.org/css-shapes-2/#typedef-shape-by-to
-  // Indicates if a command is relative or absolute.
-  using CommandAffinity = Variant<keywords::By, keywords::To>;
-
-  // <arc-sweep> = cw | ccw
-  using ArcSweep = Variant<keywords::Cw, keywords::Ccw>;
-
-  // <arc-size> = large | small
-  using ArcSize = Variant<keywords::Large, keywords::Small>;
-
-  // <control-point-anchor> = start | end | origin
-  using ControlPointAnchor = Variant<keywords::Start, keywords::End, keywords::Origin>;
+  using CommandAffinity = css::CommandAffinity;
+  using ArcSweep = css::ArcSweep;
+  using ArcSize = css::ArcSize;
+  using ControlPointAnchor = css::ControlPointAnchor;
 
   // <to-position> = to <position>
   struct ToPosition
@@ -367,7 +370,7 @@ namespace krys::web::css::specified
   {
     using To = ToPosition;
     using By = ByCoordinatePair;
-    using SizeOfEllipse = MinimallySerialisingSpaceSeparatedSize<LengthPercentage<>>;
+    using SizeOfEllipse = SpaceSeparated<Coalescing<WidthAndHeight<LengthPercentage<>>>>;
 
     constexpr static auto Name = ValueId::Arc;
 
@@ -419,7 +422,7 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-shapes-2/#shape-function
   struct Shape
   {
-    using CommandsType = CommaSeparatedList<ShapeCommand>;
+    using CommandsType = CommaSeparated<SmallList<ShapeCommand, 0>>;
 
     Maybe<web::css::specified::FillRule> FillRule;
     // FIXME: The spec says this should be a <coordinate-pair>, but the tests and some comments indicate it
@@ -450,126 +453,122 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct Serialiser<specified::ToPosition>
+  struct Parse<specified::ToPosition> : ParseAfterKeyword<specified::ToPosition, keywords::To>
   {
-    void operator()(StringBuilder &builder, const specified::ToPosition &) noexcept;
   };
 
   template <>
-  struct Serialiser<specified::ByCoordinatePair>
+  struct Parse<specified::ByCoordinatePair> : ParseAfterKeyword<specified::ByCoordinatePair, keywords::By>
   {
-    void operator()(StringBuilder &builder, const specified::ByCoordinatePair &) noexcept;
   };
 
   template <>
-  struct Serialiser<specified::RelativeControlPoint>
+  struct Parse<specified::RelativeControlPoint>
   {
-    void operator()(StringBuilder &builder, const specified::RelativeControlPoint &) noexcept;
+    KRYS_NODISCARD Maybe<specified::RelativeControlPoint> operator()(TokenRange &, PropertyParserState &,
+                                                                     const NumberParsingOptions &) noexcept;
   };
 
   template <>
-  struct Serialiser<specified::AbsoluteControlPoint>
+  struct Parse<specified::AbsoluteControlPoint>
   {
-    void operator()(StringBuilder &builder, const specified::AbsoluteControlPoint &) noexcept;
+    KRYS_NODISCARD Maybe<specified::AbsoluteControlPoint> operator()(TokenRange &, PropertyParserState &,
+                                                                     const NumberParsingOptions &) noexcept;
   };
 
   template <>
-  struct Serialiser<specified::MoveCommand>
+  struct Parse<specified::MoveCommand> : ParseAfterKeyword<specified::MoveCommand, keywords::Move>
   {
-    void operator()(StringBuilder &builder, const specified::MoveCommand &) noexcept;
   };
 
   template <>
-  struct Serialiser<specified::LineCommand>
+  struct Parse<specified::LineCommand> : ParseAfterKeyword<specified::LineCommand, keywords::Line>
   {
-    void operator()(StringBuilder &builder, const specified::LineCommand &) noexcept;
   };
 
   template <>
-  struct Serialiser<specified::HLineCommand::To>
+  struct Parse<specified::HLineCommand::To> : ParseAfterKeyword<specified::HLineCommand::To, keywords::To>
   {
-    void operator()(StringBuilder &builder, const specified::HLineCommand::To &) noexcept;
   };
 
   template <>
-  struct Serialiser<specified::HLineCommand::By>
+  struct Parse<specified::HLineCommand::By> : ParseAfterKeyword<specified::HLineCommand::By, keywords::By>
   {
-    void operator()(StringBuilder &builder, const specified::HLineCommand::By &) noexcept;
   };
 
   template <>
-  struct Serialiser<specified::HLineCommand>
+  struct Parse<specified::HLineCommand> : ParseAfterKeyword<specified::HLineCommand, keywords::Hline>
   {
-    void operator()(StringBuilder &builder, const specified::HLineCommand &) noexcept;
   };
 
   template <>
-  struct Serialiser<specified::VLineCommand::To>
+  struct Parse<specified::VLineCommand::To> : ParseAfterKeyword<specified::VLineCommand::To, keywords::To>
   {
-    void operator()(StringBuilder &builder, const specified::VLineCommand::To &) noexcept;
   };
 
   template <>
-  struct Serialiser<specified::VLineCommand::By>
+  struct Parse<specified::VLineCommand::By> : ParseAfterKeyword<specified::VLineCommand::By, keywords::By>
   {
-    void operator()(StringBuilder &builder, const specified::VLineCommand::By &) noexcept;
   };
 
   template <>
-  struct Serialiser<specified::VLineCommand>
+  struct Parse<specified::VLineCommand> : ParseAfterKeyword<specified::VLineCommand, keywords::Vline>
   {
-    void operator()(StringBuilder &builder, const specified::VLineCommand &) noexcept;
   };
 
   template <>
-  struct Serialiser<specified::CurveCommand::To>
+  struct Parse<specified::CurveCommand::To>
   {
-    void operator()(StringBuilder &builder, const specified::CurveCommand::To &) noexcept;
+    KRYS_NODISCARD Maybe<specified::CurveCommand::To> operator()(TokenRange &, PropertyParserState &,
+                                                                 const NumberParsingOptions &) noexcept;
   };
 
   template <>
-  struct Serialiser<specified::CurveCommand::By>
+  struct Parse<specified::CurveCommand::By>
   {
-    void operator()(StringBuilder &builder, const specified::CurveCommand::By &) noexcept;
+    KRYS_NODISCARD Maybe<specified::CurveCommand::By> operator()(TokenRange &, PropertyParserState &,
+                                                                 const NumberParsingOptions &) noexcept;
   };
 
   template <>
-  struct Serialiser<specified::CurveCommand>
+  struct Parse<specified::CurveCommand> : ParseAfterKeyword<specified::CurveCommand, keywords::Curve>
   {
-    void operator()(StringBuilder &builder, const specified::CurveCommand &) noexcept;
   };
 
   template <>
-  struct Serialiser<specified::SmoothCommand::To>
+  struct Parse<specified::SmoothCommand::To>
   {
-    void operator()(StringBuilder &builder, const specified::SmoothCommand::To &) noexcept;
+    KRYS_NODISCARD Maybe<specified::SmoothCommand::To> operator()(TokenRange &, PropertyParserState &,
+                                                                  const NumberParsingOptions &) noexcept;
   };
 
   template <>
-  struct Serialiser<specified::SmoothCommand::By>
+  struct Parse<specified::SmoothCommand::By>
   {
-    void operator()(StringBuilder &builder, const specified::SmoothCommand::By &) noexcept;
+    KRYS_NODISCARD Maybe<specified::SmoothCommand::By> operator()(TokenRange &, PropertyParserState &,
+                                                                  const NumberParsingOptions &) noexcept;
   };
 
   template <>
-  struct Serialiser<specified::SmoothCommand>
+  struct Parse<specified::SmoothCommand> : ParseAfterKeyword<specified::SmoothCommand, keywords::Smooth>
   {
-    void operator()(StringBuilder &builder, const specified::SmoothCommand &) noexcept;
   };
 
   template <>
-  struct Serialiser<specified::ArcCommand>
+  struct Parse<specified::ArcCommand>
   {
-    void operator()(StringBuilder &builder, const specified::ArcCommand &) noexcept;
+    KRYS_NODISCARD Maybe<specified::ArcCommand> operator()(TokenRange &, PropertyParserState &,
+                                                           const NumberParsingOptions &) noexcept;
   };
 
   template <>
-  struct Serialiser<specified::Shape>
+  struct Parse<specified::Shape>
   {
-    void operator()(StringBuilder &builder, const specified::Shape &) noexcept;
+    KRYS_NODISCARD Maybe<specified::Shape> operator()(TokenRange &, PropertyParserState &,
+                                                      const NumberParsingOptions &) noexcept;
   };
 }
 

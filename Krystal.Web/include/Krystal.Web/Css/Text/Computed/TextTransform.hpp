@@ -24,7 +24,11 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Web/Css/Values/Generic/EnumSetOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -47,97 +51,38 @@ namespace krys::web::css::computed
     MathAuto,
   };
 
+  consteval auto EnumKeywords(TextTransformValue) noexcept
+  {
+    return KeywordTable<TextTransformValue>({
+      {TextTransformValue::Capitalize, ValueId::Capitalize},
+      {TextTransformValue::Uppercase, ValueId::Uppercase},
+      {TextTransformValue::Lowercase, ValueId::Lowercase},
+      {TextTransformValue::FullWidth, ValueId::FullWidth},
+      {TextTransformValue::FullSizeKana, ValueId::FullSizeKana},
+      {TextTransformValue::MathAuto, ValueId::MathAuto},
+    });
+  }
+
   constexpr auto maxTextTransformValue = TextTransformValue::MathAuto;
 
-  using TextTransformValueEnumSet = css::SpaceSeparatedEnumSet<TextTransformValue>;
-
   // FIXME: This could be packed in to 5 bits if we didn't use an EnumSet.
-  struct TextTransform
+  struct TextTransform : EnumSetOrKeyword<TextTransform, TextTransformValue, keywords::None>
   {
-    using EnumSet = TextTransformValueEnumSet;
-    using value_type = TextTransformValueEnumSet::value_type;
-
-    constexpr TextTransform(css::keywords::None) noexcept
-    {
-    }
-
-    constexpr TextTransform(EnumSet &&set) noexcept : _value {krys::move(set)}
-    {
-    }
-
-    constexpr TextTransform(value_type value) noexcept : TextTransform {EnumSet {value}}
-    {
-    }
-
-    constexpr TextTransform(std::initializer_list<value_type> initializerList) noexcept
-        : TextTransform {EnumSet {initializerList}}
-    {
-    }
-
-    KRYS_NODISCARD constexpr static TextTransform FromRaw(EnumSet::StorageType rawValue) noexcept
-    {
-      return EnumSet::FromRaw(rawValue);
-    }
-
-    KRYS_NODISCARD constexpr EnumSet::StorageType ToRaw() const noexcept
-    {
-      return _value.ToRaw();
-    }
-
-    KRYS_NODISCARD constexpr bool Contains(TextTransformValue e) const noexcept
-    {
-      return _value.contains(e);
-    }
-
-    KRYS_NODISCARD constexpr bool ContainsAny(EnumSet other) const noexcept
-    {
-      return _value.ContainsAny(other.Value);
-    }
-
-    KRYS_NODISCARD constexpr bool ContainsAll(EnumSet other) const noexcept
-    {
-      return _value.ContainsAll(other.Value);
-    }
-
-    KRYS_NODISCARD constexpr bool ContainsOnly(EnumSet other) const noexcept
-    {
-      return _value.ContainsOnly(other.Value);
-    }
+    using Base::Base;
 
     KRYS_NODISCARD constexpr bool IsNone() const noexcept
     {
-      return _value.empty();
+      return IsKeyword();
     }
-
-    template <typename... F>
-    constexpr decltype(auto) SwitchOn(F &&...f) const noexcept
-    {
-      auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
-
-      if (IsNone())
-      {
-        return visitor(css::keywords::None {});
-      }
-
-      return visitor(_value);
-    }
-
-    KRYS_NODISCARD constexpr bool operator==(const TextTransform &) const noexcept = default;
-
-  private:
-    EnumSet _value;
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::TextTransform>
+  struct ToComputed<computed::TextTransform>
   {
-    KRYS_NODISCARD css::computed::TextTransform operator()(BuilderState &,
-                                                           const css::specified::TextTransform &) noexcept;
+    KRYS_NODISCARD computed::TextTransform operator()(const specified::TextTransform &) noexcept;
   };
 }
 

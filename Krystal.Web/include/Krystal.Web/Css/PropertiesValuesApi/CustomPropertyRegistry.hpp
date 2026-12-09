@@ -30,7 +30,7 @@
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Expected.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
-#include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
+#include "Krystal.Web/Css/CSSOM/Rule.hpp"
 #include "Krystal.Web/Css/PropertiesValuesApi/RegisteredCustomProperty.hpp"
 
 namespace krys::web
@@ -39,10 +39,14 @@ namespace krys::web
   class RenderStyle;
 }
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   class CustomProperty;
-  class Scope;
+}
+
+namespace krys::web::css
+{
+  class StyleScope;
 
   /// @brief The custom properties registered in a scope, from the API and from `@property` rules, and a style
   /// holding their initial values.
@@ -64,7 +68,7 @@ namespace krys::web::style
     };
 
   private:
-    Scope &_scope;
+    StyleScope &_scope;
 
     HashMap<CSSOMStringAtom, UniquePtr<css::RegisteredCustomProperty>> _propertiesFromAPI;
     HashMap<CSSOMStringAtom, UniquePtr<css::RegisteredCustomProperty>> _propertiesFromStylesheet;
@@ -73,7 +77,7 @@ namespace krys::web::style
     mutable bool _hasInvalidPrototypeStyle {false};
 
   public:
-    explicit CustomPropertyRegistry(Scope &) noexcept;
+    explicit CustomPropertyRegistry(StyleScope &) noexcept;
 
     ~CustomPropertyRegistry() noexcept;
 
@@ -91,7 +95,7 @@ namespace krys::web::style
 
     bool InvalidatePropertiesWithViewportUnits(Document &) noexcept;
 
-    KRYS_NODISCARD static Expected<Pair<RefPtr<const CustomProperty>, ViewportUnitDependency>,
+    KRYS_NODISCARD static Expected<Pair<RefPtr<const css::computed::CustomProperty>, ViewportUnitDependency>,
                                    ParseInitialValueError>
       ParseInitialValue(const Document &, const CSSOMStringAtom &propertyName,
                         const css::CustomPropertySyntax &, css::TokenRange) noexcept;

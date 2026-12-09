@@ -41,14 +41,14 @@ namespace krys::web
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class BuilderState;
   struct FilterValue;
+  class StyleBuilderState;
 
-  KRYS_NODISCARD css::specified::Brightness ToCSSBrightness(const krys::FilterFunction &,
-                                                            const RenderStyle &) noexcept;
+  KRYS_NODISCARD css::specified::Brightness ToSpecifiedBrightness(const krys::FilterFunction &,
+                                                                  const RenderStyle &) noexcept;
 
   KRYS_NODISCARD css::computed::FilterValue CreateFilterValue(const css::specified::Brightness &,
-                                                              const BuilderState &) noexcept;
+                                                              const StyleBuilderState &) noexcept;
 }

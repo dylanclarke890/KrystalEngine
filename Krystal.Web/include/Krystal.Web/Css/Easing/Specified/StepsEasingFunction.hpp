@@ -25,8 +25,10 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -60,12 +62,12 @@ namespace krys::web::css::specified
       KRYS_NODISCARD constexpr bool operator==(const Kind &) const noexcept = default;
     };
 
-    using JumpStart = Kind<Integer<Range {1, Range::Inf}>, keywords::JumpStart>;
-    using JumpEnd = Kind<Integer<Range {1, Range::Inf}>, keywords::JumpEnd, ShouldSerialiseKeyword::No>;
-    using JumpBoth = Kind<Integer<Range {1, Range::Inf}>, keywords::JumpBoth>;
-    using Start = Kind<Integer<Range {1, Range::Inf}>, keywords::Start>;
-    using End = Kind<Integer<Range {1, Range::Inf}>, keywords::End, ShouldSerialiseKeyword::No>;
-    using JumpNone = Kind<Integer<Range {2, Range::Inf}>, keywords::JumpNone>;
+    using JumpStart = Kind<Integer<Positive>, keywords::JumpStart>;
+    using JumpEnd = Kind<Integer<Positive>, keywords::JumpEnd, ShouldSerialiseKeyword::No>;
+    using JumpBoth = Kind<Integer<Positive>, keywords::JumpBoth>;
+    using Start = Kind<Integer<Positive>, keywords::Start>;
+    using End = Kind<Integer<Positive>, keywords::End, ShouldSerialiseKeyword::No>;
+    using JumpNone = Kind<Integer<NumericRange {2, NumericRange::Inf}>, keywords::JumpNone>;
 
     Variant<JumpStart, JumpEnd, JumpBoth, Start, End, JumpNone> Value;
 
@@ -84,20 +86,20 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <typename T, typename TKeyword, auto TShouldSerialiseKeyword>
-  struct Serialiser<specified::StepsEasingParameters::Kind<T, TKeyword, TShouldSerialiseKeyword>>
+  struct Serialise<specified::StepsEasingParameters::Kind<T, TKeyword, TShouldSerialiseKeyword>>
   {
     void operator()(
       StringBuilder &builder,
       const specified::StepsEasingParameters::Kind<T, TKeyword, TShouldSerialiseKeyword> &value) noexcept
     {
-      Serialise(builder, value.Steps);
+      css::Serialise(builder, value.Steps);
       if constexpr (TShouldSerialiseKeyword == specified::StepsEasingParameters::ShouldSerialiseKeyword::Yes)
       {
         builder.Append(u8", ");
-        Serialise(builder, value.Keyword);
+        css::Serialise(builder, value.Keyword);
       }
     }
   };

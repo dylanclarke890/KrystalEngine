@@ -25,10 +25,25 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/FixedList.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/CounterStyles/Computed/CounterStyle.hpp"
 #include "Krystal.Web/Css/Images/Computed/ImageWrapper.hpp"
+#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include <tuple>
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
 
 namespace krys::web::css::specified
 {
@@ -92,7 +107,7 @@ namespace krys::web::css::computed
     };
 
     using ListItem = Variant<Text, Image, Counter, Quote>;
-    using ListType = css::SpaceSeparatedFixedList<ListItem>;
+    using ListType = css::SpaceSeparated<FixedList<ListItem>>;
 
     // FIXME: This struct could be optimized down to a pointer when unused by using TrailingArray.
     struct Data
@@ -173,10 +188,11 @@ namespace krys::web::css::computed
 
     using CounterFunction = css::FunctionNotation<
       css::ValueId::Counter,
-      css::CommaSeparatedTuple<css::CustomIdentifier, Maybe<css::computed::CounterStyle>>>;
-    using CountersFunction = css::FunctionNotation<
-      css::ValueId::Counters,
-      css::CommaSeparatedTuple<css::CustomIdentifier, CSSOMStringAtom, Maybe<css::computed::CounterStyle>>>;
+      css::CommaSeparated<std::tuple<css::CustomIdentifier, Maybe<css::computed::CounterStyle>>>>;
+    using CountersFunction =
+      css::FunctionNotation<css::ValueId::Counters,
+                            css::CommaSeparated<std::tuple<css::CustomIdentifier, CSSOMStringAtom,
+                                                           Maybe<css::computed::CounterStyle>>>>;
 
     if (Separator.View().empty())
     {
@@ -195,19 +211,22 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
+  template <>
+  struct Serialise<computed::Content::Data> : SerialiseSeparated<ValueSeparator::Slash>
+  {
+  };
 
   template <>
-  struct SpecifiedConversion<css::computed::Content>
+  struct ToComputed<computed::Content>
   {
-    KRYS_NODISCARD css::computed::Content operator()(BuilderState &,
-                                                     const css::specified::Content &) noexcept;
+    KRYS_NODISCARD computed::Content operator()(const specified::Content &,
+                                                css::StyleBuilderState &) noexcept;
   };
 }
 
-KRYS_DEFINE_SLASH_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::Content::Data, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::Content::Data, 2)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::Content::Text)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::Content::Image)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::Content::Quote)

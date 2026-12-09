@@ -1,16 +1,16 @@
 ﻿#include "Krystal.Web/Css/Values/Specified/Calc/TreeSerialisation.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/CalcTestUtils.hpp"
-#include "Krystal.Web/Css/AnchorPosition/Computed/AnchorSizeDimension.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/AnchorSizeDimension.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
-#include "Krystal.Web/Css/Values/UnitType.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 
 namespace krys::web::css::specified::calc::tests
 {
   namespace
   {
     // `Child` is move-only, so it can't come from an initializer list.
-    CSSOMString SerialiseTree(Child &&root, Stage stage = Stage::Specified, css::Range range = All)
+    CSSOMString SerialiseTree(Child &&root, Stage stage = Stage::Specified, css::NumericRange range = All)
     {
       auto tree = Tree {.Root = krys::move(root), .Type = Type::CreateLength(), .Stage = stage};
       return SerialisationForCss(tree, {.Range = range});
@@ -131,8 +131,8 @@ namespace krys::web::css::specified::calc::tests
     CHECK(SerialiseTree(
             OperationNode(Anchor {.ElementName = null, .Side = AnchorSide {Num(50.0, UnitType::Percentage)}}))
           == u8"anchor(50%)");
-    CHECK(SerialiseTree(OperationNode(
-            AnchorSize {.ElementName = u8"--a", .Dimension = style::AnchorSizeDimension::SelfInline}))
+    CHECK(SerialiseTree(OperationNode(AnchorSize {
+            .ElementName = u8"--a", .Dimension = css::specified::AnchorSizeDimension::SelfInline}))
           == u8"anchor-size(--a self-inline)");
     CHECK(SerialiseTree(OperationNode(AnchorSize {.ElementName = null, .Fallback = Num(1.0, UnitType::px)}))
           == u8"anchor-size(1px)");

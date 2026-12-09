@@ -68,7 +68,7 @@
 #include "Krystal.Web/Rendering/Style/StyleSurroundData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleTransformData.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   // MARK: - ComputedStyleBase::NonInheritedFlags
 
@@ -248,7 +248,7 @@ namespace krys::web::style
              : null;
   }
 
-  inline const CSSOMStringAtom &ComputedStyleBase::PseudoElementNameArgument() const
+  inline const CSSOMStringAtom &ComputedStyleBase::PseudoElementNameArgument() const noexcept
   {
     return _nonInheritedData->RareData->PseudoElementNameArgument;
   }
@@ -265,12 +265,12 @@ namespace krys::web::style
 
   // MARK: - Custom properties
 
-  inline const CustomPropertyData &ComputedStyleBase::InheritedCustomProperties() const
+  inline const CustomPropertyData &ComputedStyleBase::InheritedCustomProperties() const noexcept
   {
     return *_rareInheritedData->CustomProperties;
   }
 
-  inline const CustomPropertyData &ComputedStyleBase::NonInheritedCustomProperties() const
+  inline const CustomPropertyData &ComputedStyleBase::NonInheritedCustomProperties() const noexcept
   {
     return *_nonInheritedData->RareData->CustomProperties;
   }
@@ -314,7 +314,7 @@ namespace krys::web::style
 
   // MARK: - Fonts
 
-  inline const FontCascade &ComputedStyleBase::GetFontCascade() const
+  inline const FontCascade &ComputedStyleBase::GetFontCascade() const noexcept
   {
     return _inheritedData->FontData->FontCascade;
   }
@@ -336,87 +336,87 @@ namespace krys::web::style
 
   // MARK: - Aggregates
 
-  inline const css::computed::InsetBox &ComputedStyleBase::GetInsetBox() const
+  inline const css::computed::InsetBox &ComputedStyleBase::GetInsetBox() const noexcept
   {
     return _nonInheritedData->SurroundData->Inset;
   }
 
-  inline const css::computed::MarginBox &ComputedStyleBase::GetMarginBox() const
+  inline const css::computed::MarginBox &ComputedStyleBase::GetMarginBox() const noexcept
   {
     return _nonInheritedData->SurroundData->Margin;
   }
 
-  inline const css::computed::PaddingBox &ComputedStyleBase::GetPaddingBox() const
+  inline const css::computed::PaddingBox &ComputedStyleBase::GetPaddingBox() const noexcept
   {
     return _nonInheritedData->SurroundData->Padding;
   }
 
-  inline const css::computed::ScrollMarginBox &ComputedStyleBase::GetScrollMarginBox() const
+  inline const css::computed::ScrollMarginBox &ComputedStyleBase::GetScrollMarginBox() const noexcept
   {
     return _nonInheritedData->RareData->ScrollMargin;
   }
 
-  inline const css::computed::ScrollPaddingBox &ComputedStyleBase::GetScrollPaddingBox() const
+  inline const css::computed::ScrollPaddingBox &ComputedStyleBase::GetScrollPaddingBox() const noexcept
   {
     return _nonInheritedData->RareData->ScrollPadding;
   }
 
-  inline const css::computed::ScrollTimelines &ComputedStyleBase::GetScrollTimelines() const
+  inline const css::computed::ScrollTimelines &ComputedStyleBase::GetScrollTimelines() const noexcept
   {
     return _nonInheritedData->RareData->ScrollTimelines;
   }
 
-  inline const css::computed::ViewTimelines &ComputedStyleBase::GetViewTimelines() const
+  inline const css::computed::ViewTimelines &ComputedStyleBase::GetViewTimelines() const noexcept
   {
     return _nonInheritedData->RareData->ViewTimelines;
   }
 
-  inline const css::computed::Animations &ComputedStyleBase::Animations() const
+  inline const css::computed::Animations &ComputedStyleBase::Animations() const noexcept
   {
     return _nonInheritedData->MiscData->Animations;
   }
 
-  inline const css::computed::Transitions &ComputedStyleBase::Transitions() const
+  inline const css::computed::Transitions &ComputedStyleBase::Transitions() const noexcept
   {
     return _nonInheritedData->MiscData->Transitions;
   }
 
-  inline const css::computed::BackgroundLayers &ComputedStyleBase::BackgroundLayers() const
+  inline const css::computed::BackgroundLayers &ComputedStyleBase::BackgroundLayers() const noexcept
   {
     return _nonInheritedData->BackgroundData->Background;
   }
 
-  inline const css::computed::MaskLayers &ComputedStyleBase::MaskLayers() const
+  inline const css::computed::MaskLayers &ComputedStyleBase::MaskLayers() const noexcept
   {
     return _nonInheritedData->MiscData->Mask;
   }
 
-  inline const css::computed::MaskBorder &ComputedStyleBase::MaskBorder() const
+  inline const css::computed::MaskBorder &ComputedStyleBase::MaskBorder() const noexcept
   {
     return _nonInheritedData->RareData->MaskBorder->MaskBorder;
   }
 
-  inline const css::computed::BorderImage &ComputedStyleBase::BorderImage() const
+  inline const css::computed::BorderImage &ComputedStyleBase::BorderImage() const noexcept
   {
     return _nonInheritedData->SurroundData->Border.BorderImage->BorderImage;
   }
 
-  inline const css::computed::TransformOrigin &ComputedStyleBase::TransformOrigin() const
+  inline const css::computed::TransformOrigin &ComputedStyleBase::TransformOrigin() const noexcept
   {
     return _nonInheritedData->MiscData->Transform->Origin;
   }
 
-  inline const css::computed::PerspectiveOrigin &ComputedStyleBase::PerspectiveOrigin() const
+  inline const css::computed::PerspectiveOrigin &ComputedStyleBase::PerspectiveOrigin() const noexcept
   {
     return _nonInheritedData->RareData->PerspectiveOrigin;
   }
 
-  inline const OutlineValue &ComputedStyleBase::Outline() const
+  inline const OutlineValue &ComputedStyleBase::Outline() const noexcept
   {
     return _nonInheritedData->BackgroundData->Outline;
   }
 
-  inline const BorderData &ComputedStyleBase::Border() const
+  inline const BorderData &ComputedStyleBase::Border() const noexcept
   {
     return _nonInheritedData->SurroundData->Border;
   }
@@ -426,32 +426,32 @@ namespace krys::web::style
     return Border().BorderWidth();
   }
 
-  inline const css::computed::BorderRadius &ComputedStyleBase::BorderRadii() const
+  inline const css::computed::BorderRadius &ComputedStyleBase::BorderRadii() const noexcept
   {
     return Border().Radii;
   }
 
-  inline const BorderValue &ComputedStyleBase::BorderBottom() const
+  inline const BorderValue &ComputedStyleBase::BorderBottom() const noexcept
   {
     return Border().Bottom();
   }
 
-  inline const BorderValue &ComputedStyleBase::BorderLeft() const
+  inline const BorderValue &ComputedStyleBase::BorderLeft() const noexcept
   {
     return Border().Left();
   }
 
-  inline const BorderValue &ComputedStyleBase::BorderRight() const
+  inline const BorderValue &ComputedStyleBase::BorderRight() const noexcept
   {
     return Border().Right();
   }
 
-  inline const BorderValue &ComputedStyleBase::BorderTop() const
+  inline const BorderValue &ComputedStyleBase::BorderTop() const noexcept
   {
     return Border().Top();
   }
 
-  inline const BorderValue &ComputedStyleBase::ColumnRule() const
+  inline const BorderValue &ComputedStyleBase::ColumnRule() const noexcept
   {
     return _nonInheritedData->MiscData->MultiCol->ColumnRule;
   }
@@ -464,16 +464,4 @@ namespace krys::web::style
   }
 
   // FIXME: Support descriptors
-
-  // FIXME: Add a type that encapsulates both caretColor() and hasAutoCaretColor().
-
-  inline const css::computed::Color &ComputedStyleBase::CaretColor() const
-  {
-    return _rareInheritedData->CaretColor;
-  }
-
-  inline bool ComputedStyleBase::HasAutoCaretColor() const noexcept
-  {
-    return _rareInheritedData->HasAutoCaretColor;
-  }
 }

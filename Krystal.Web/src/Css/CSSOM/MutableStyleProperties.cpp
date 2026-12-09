@@ -35,7 +35,7 @@
 #include "Krystal.Web/Css/Syntax/Token.hpp"
 #include "Krystal.Web/Css/Syntax/TokenBuilder.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/PropertyParser.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParser.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Dom/Nodes/StyledElement.hpp"
 #include <algorithm>

@@ -2,7 +2,8 @@
 #include "Krystal.Core/Strings/Unicode.hpp"
 #include "Krystal.Text/Encodings/Decode.hpp"
 #include "Krystal.Web/Css/Syntax/NumericValue.hpp"
-#include "Krystal.Web/Css/Values/UnitType.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitInfo.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 #include <cmath>
 
 namespace krys::web::css

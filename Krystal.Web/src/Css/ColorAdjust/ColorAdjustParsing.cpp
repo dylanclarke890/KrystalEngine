@@ -30,97 +30,12 @@
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 
 namespace krys::web::css::parse_property
 {
-  Maybe<specified::ColorScheme> ConsumeUnresolvedColorScheme(TokenRange &tokens,
-                                                             PropertyParserState &) noexcept
-  {
-    // <'color-scheme'> = normal | [ light | dark | <custom-ident> ]+ && only?
-    // https://drafts.csswg.org/css-color-adjust/#propdef-color-scheme
-
-    if (tokens.Peek().ValueId() == ValueId::Normal)
-    {
-      tokens.Discard();
-      tokens.DiscardWhitespace();
-
-      // NOTE: `normal` is represented in ColorScheme as an empty list of schemes.
-      return specified::ColorScheme {.Schemes = {}, .Only = {}};
-    }
-
-    Maybe<specified::ColorScheme> result = specified::ColorScheme {.Schemes = {}, .Only = {}};
-
-    if (tokens.Peek().ValueId() == ValueId::Only)
-    {
-      tokens.Discard();
-      tokens.DiscardWhitespace();
-
-      result->Only = keywords::Only {};
-    }
-
-    while (!tokens.IsAtEnd())
-    {
-      if (tokens.Peek().Type() != TokenType::Ident)
-      {
-        return null;
-      }
-
-      auto id = tokens.Peek().ValueId();
-      switch (id)
-      {
-        case ValueId::Normal:
-        {
-          // `normal` is only allowed as a single value, and was handled earlier.
-          // Don't allow it in the list.
-          return null;
-        }
-        case ValueId::Only:
-        {
-          // `only` can either appear first, handled before the loop, or last,
-          // handled here.
-          if (result->Only)
-          {
-            return null;
-          }
-
-          tokens.Discard();
-          tokens.DiscardWhitespace();
-          result->Only = keywords::Only {};
-
-          if (!tokens.IsAtEnd())
-          {
-            return null;
-          }
-
-          break;
-        }
-        default:
-        {
-          if (!IsValidCustomIdentifier(id))
-          {
-            return null;
-          }
-
-          auto value = CSSOMStringAtom {tokens.Consume().IdentCodePoints()};
-          tokens.DiscardWhitespace();
-
-          result->Schemes.Value.push_back(CustomIdentifier {krys::move(value)});
-          break;
-        }
-      }
-    }
-
-    if (result->Schemes.empty())
-    {
-      return null;
-    }
-
-    return result;
-  }
-
-  Maybe<specified::ColorScheme> ParseUnresolvedColorScheme(CSSOMStringView string,
-                                                           const ParserContext &context) noexcept
+  Maybe<specified::ColorScheme> ParseColorScheme(CSSOMStringView string,
+                                                 const ParserContext &context) noexcept
   {
     InputStream input {string};
     Tokenizer tokenizer {input};
@@ -131,7 +46,7 @@ namespace krys::web::css::parse_property
     tokens.DiscardWhitespace();
 
     auto state = PropertyParserState {.Context = context};
-    auto result = ConsumeUnresolvedColorScheme(tokens, state);
+    auto result = Parse<specified::ColorScheme>(tokens, state);
 
     // Handle trailing whitespace.
     tokens.DiscardWhitespace();
@@ -142,17 +57,5 @@ namespace krys::web::css::parse_property
     }
 
     return result;
-  }
-
-  Maybe<css::specified::ColorScheme> ConsumeColorScheme(TokenRange &tokens,
-                                                        PropertyParserState &state) noexcept
-  {
-    auto colorScheme = ConsumeUnresolvedColorScheme(tokens, state);
-    if (!colorScheme)
-    {
-      return {};
-    }
-
-    return krys::move(*colorScheme);
   }
 }

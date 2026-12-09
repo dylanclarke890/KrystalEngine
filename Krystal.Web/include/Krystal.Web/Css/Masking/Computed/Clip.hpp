@@ -24,8 +24,26 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/PrimitiveNumeric.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
+
+namespace krys::web
+{
+  struct BlendingContext;
+}
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
 
 namespace krys::web::css::specified
 {
@@ -59,27 +77,28 @@ namespace krys::web::css::computed
   // <rect()> = rect( <clip-edge> , <clip-edge> , <clip-edge> , <clip-edge> )
   struct ClipRect
   {
-    css::FunctionNotation<css::ValueId::Rect, css::CommaSeparatedRectEdges<ClipEdge>> Value;
+    css::FunctionNotation<css::ValueId::Rect, css::CommaSeparated<RectEdges<ClipEdge>>> Value;
 
-    ClipRect(css::keywords::Auto keyword) noexcept : Value {css::CommaSeparatedRectEdges<ClipEdge> {keyword}}
+    ClipRect(css::keywords::Auto keyword) noexcept
+        : Value {css::CommaSeparated<RectEdges<ClipEdge>> {RectEdges<ClipEdge> {ClipEdge {keyword}}}}
     {
     }
 
     template <typename T>
     ClipRect(T top, T right, T bottom, T left) noexcept
-        : Value {css::CommaSeparatedRectEdges<ClipEdge> {krys::move(top), krys::move(right),
-                                                         krys::move(bottom), krys::move(left)}}
+        : Value {css::CommaSeparated<RectEdges<ClipEdge>> {krys::move(top), krys::move(right),
+                                                           krys::move(bottom), krys::move(left)}}
     {
     }
 
     KRYS_NODISCARD bool IsAllAuto() const noexcept
     {
-      return Value->AllOf([](auto &side) { return side.IsAuto(); });
+      return (*Value)->AllOf([](auto &side) { return side.IsAuto(); });
     }
 
     KRYS_NODISCARD bool IsAnyAuto() const noexcept
     {
-      return Value->AnyOf([](auto &side) { return side.IsAuto(); });
+      return (*Value)->AnyOf([](auto &side) { return side.IsAuto(); });
     }
 
     KRYS_NODISCARD bool operator==(const ClipRect &) const noexcept = default;
@@ -128,35 +147,31 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const Clip &) const noexcept = default;
 
   private:
-    friend struct style::Blending<Clip>;
+    friend struct css::traits::Blend<Clip>;
 
     Maybe<ClipRect> _value;
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::Clip>
+  struct ToComputed<computed::Clip>
   {
-    KRYS_NODISCARD css::computed::Clip operator()(BuilderState &, const css::specified::Clip &) noexcept;
+    KRYS_NODISCARD computed::Clip operator()(const specified::Clip &,
+                                             const css::StyleBuilderState &) noexcept;
   };
 
-  // MARK: - Blending
-
   template <>
-  struct Blending<css::computed::Clip>
+  struct Blend<computed::Clip>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::Clip &, const css::computed::Clip &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::Clip &, const computed::Clip &) noexcept;
 
-    KRYS_NODISCARD static bool
-      RequiresInterpolationForAccumulativeIteration(const css::computed::Clip &,
-                                                    const css::computed::Clip &) noexcept;
+    KRYS_NODISCARD static bool RequiresInterpolationForAccumulativeIteration(const computed::Clip &,
+                                                                             const computed::Clip &) noexcept;
 
-    KRYS_NODISCARD static css::computed::Clip Blend(const css::computed::Clip &, const css::computed::Clip &,
-                                                    const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::Clip operator()(const computed::Clip &, const computed::Clip &,
+                                             const BlendingContext &) noexcept;
   };
 }
 

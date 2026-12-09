@@ -30,7 +30,7 @@
 
 namespace krys::web
 {
-  StyleFilterData::StyleFilterData() noexcept : Filter(style::ComputedStyle::InitialFilter())
+  StyleFilterData::StyleFilterData() noexcept : Filter(css::ComputedStyle::InitialFilter())
   {
   }
 

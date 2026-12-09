@@ -24,41 +24,44 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Scoping/ScopedName.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Core/Containers/FixedList.hpp"
+#include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
+#include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
 
 namespace krys::web::css::specified
 {
-  struct AnchorNames;
+  struct AnchorName;
 }
 
 namespace krys::web::css::computed
 {
-  // <single-anchor-name> = <custom-ident excluding=none>
-  // https://drafts.csswg.org/css-anchor-position-1/#valdef-anchor-name-dashed-ident
-  using AnchorName = style::ScopedName;
-
   // <anchor-name-list> = <single-anchor-name>#
-  using AnchorNameList = css::CommaSeparatedFixedList<AnchorName>;
+  using AnchorNameList = css::CommaSeparated<FixedList<ScopedName>>;
 
   // <'anchor-name'> = none | <anchor-name-list>
   // https://drafts.csswg.org/css-anchor-position-1/#propdef-anchor-name
-  struct AnchorNames : css::ListOrNone<AnchorNameList>
+  struct AnchorName : css::ListOrNone<AnchorNameList>
   {
     using css::ListOrNone<AnchorNameList>::ListOrNone;
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::AnchorNames>
+  struct ToComputed<computed::AnchorName>
   {
-    KRYS_NODISCARD css::computed::AnchorNames operator()(BuilderState &,
-                                                         const css::specified::AnchorNames &) noexcept;
+    KRYS_NODISCARD computed::AnchorName operator()(const specified::AnchorName &,
+                                                   const css::StyleBuilderState &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::AnchorNames)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::AnchorName)

@@ -24,8 +24,11 @@
 
 #pragma once
 
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::specified
 {
@@ -86,7 +89,7 @@ namespace krys::web::css::computed
       {
         case css::computed::ScrollSnapStrictness::Proximity: return visitor(_value->Axis);
         case css::computed::ScrollSnapStrictness::Mandatory:
-          return visitor(css::SpaceSeparatedTuple {_value->Axis, css::keywords::Mandatory {}});
+          return visitor(css::CreateSpaceSeparated(_value->Axis, css::keywords::Mandatory {}));
       }
       krys_unreachable();
     }
@@ -98,15 +101,12 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::ScrollSnapType>
+  struct ToComputed<computed::ScrollSnapType>
   {
-    KRYS_NODISCARD css::computed::ScrollSnapType operator()(BuilderState &,
-                                                            const css::specified::ScrollSnapType &) noexcept;
+    KRYS_NODISCARD computed::ScrollSnapType operator()(const specified::ScrollSnapType &) noexcept;
   };
 }
 

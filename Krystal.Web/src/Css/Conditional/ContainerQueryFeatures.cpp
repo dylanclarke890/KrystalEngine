@@ -24,21 +24,15 @@
 
 #include "Krystal.Web/Css/Conditional/ContainerQueryFeatures.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/Builder.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilder.hpp"
 #include "Krystal.Web/Css/Cascade/MatchResult.hpp"
 #include "Krystal.Web/Css/MediaQueries/GenericMediaQueryEvaluator.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/AngleDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/FrequencyDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/LengthDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/PercentageDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/ResolutionDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/TimeDefinitions.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Css/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -308,17 +302,13 @@ namespace krys::web::css::cq
           return mq::EvaluationResult::False;
         }
 
-        using Consumer =
-          MetaConsumer<specified::Number<>, specified::Percentage<>, specified::Length<>, specified::Angle<>,
-                       specified::Time<>, specified::Frequency<>, specified::Resolution<>>;
-
         // Each value's type, and its number in that type's canonical unit.
-        List<Pair<Category, double>> values;
+        List<Pair<NumericKind, double>> values;
         for (auto &rangeValue : range.Values)
         {
           // A custom property name is substituted as if it were var(), and other values have their
           // substitution functions replaced.
-          auto substituted = [&]() -> RefPtr<const style::CustomProperty>
+          auto substituted = [&]() -> RefPtr<const css::computed::CustomProperty>
           {
             if (!rangeValue.Value)
             {
@@ -337,36 +327,37 @@ namespace krys::web::css::cq
           TokenRange tokens {Span<const Token>(substituted->Tokens())};
           tokens.DiscardWhitespace();
           auto state = PropertyParserState {.Context = StrictParserContext()};
-          auto value = Consumer::Consume(tokens, state);
+          auto value =
+            css::Parse<specified::Number<>, specified::Percentage<>, specified::Length<>, specified::Angle<>,
+                       specified::Time<>, specified::Frequency<>, specified::Resolution<>>(tokens, state);
           tokens.DiscardWhitespace();
           if (!value || !tokens.IsAtEnd())
           {
             return mq::EvaluationResult::False;
           }
           values.push_back(krys::SwitchOn(*value,
-                                          [&]<typename T>(const T &numeric) -> Pair<Category, double>
+                                          [&]<typename T>(const T &numeric) -> Pair<NumericKind, double>
                                           {
-                                            auto computed =
-                                              style::ConvertToStyle(numeric, context.ConversionData);
+                                            auto computed = ToComputed(numeric, context.ConversionData);
                                             if constexpr (SameType<T, specified::Length<>>)
                                             {
-                                              return {T::Category, computed.UnresolvedValue()};
+                                              return {T::Kind, computed.UnresolvedValue()};
                                             }
                                             else
                                             {
-                                              return {T::Category, computed.Value};
+                                              return {T::Kind, computed.Value};
                                             }
                                           }));
         }
 
         // A unitless zero is a zero length when compared against lengths.
-        if (std::ranges::contains(values, Category::Length, &Pair<Category, double>::first))
+        if (std::ranges::contains(values, NumericKind::Length, &Pair<NumericKind, double>::first))
         {
-          for (auto &[category, number] : values)
+          for (auto &[kind, number] : values)
           {
-            if (category == Category::Number && !number)
+            if (kind == NumericKind::Number && !number)
             {
-              category = Category::Length;
+              kind = NumericKind::Length;
             }
           }
         }
@@ -402,19 +393,19 @@ namespace krys::web::css::cq
       }
 
       /// @brief Resolves a queried value for var() references, CSS-wide keywords and registered properties.
-      KRYS_NODISCARD static RefPtr<const style::CustomProperty>
+      KRYS_NODISCARD static RefPtr<const css::computed::CustomProperty>
         ResolveQueriedValue(const specified::CustomProperty &value,
                             const mq::FeatureEvaluationContext &context) noexcept
       {
         auto builderContext =
-          style::BuilderContext {ShareRefPtr(context.Document.get()), context.ConversionData.ParentStyle(),
-                                 context.ConversionData.RootStyle(),
-                                 ShareRefPtr(context.ConversionData.ElementForContainerUnitResolution())};
+          css::StyleBuilderContext {ShareRefPtr(context.Document.get()), context.ConversionData.ParentStyle(),
+                                    context.ConversionData.RootStyle(),
+                                    ShareRefPtr(context.ConversionData.ElementForContainerUnitResolution())};
 
         auto dummyStyle = RenderStyle::Clone(*context.ConversionData.Style());
-        auto dummyMatchResult = style::MatchResult::Create();
+        auto dummyMatchResult = css::MatchResult::Create();
 
-        auto styleBuilder = style::Builder {dummyStyle, krys::move(builderContext), *dummyMatchResult};
+        auto styleBuilder = css::StyleBuilder {dummyStyle, krys::move(builderContext), *dummyMatchResult};
         return styleBuilder.ResolveCustomPropertyForContainerQueries(value);
       }
     };

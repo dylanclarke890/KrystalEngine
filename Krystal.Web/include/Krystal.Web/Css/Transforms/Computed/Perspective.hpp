@@ -24,8 +24,9 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveLength.hpp"
+#include "Krystal.Web/Css/Transforms/Specified/Perspective.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 
 namespace krys::web::css::computed
 {
@@ -36,11 +37,11 @@ namespace krys::web::css::computed
   {
     using Base::Base;
     using Length = typename Base::Value;
-    using Specified = css::specified::PrimitiveLengthOrKeyword<css::NonNegative, css::keywords::None>;
+    using Specified = css::specified::Perspective;
 
     KRYS_NODISCARD float UsedPerspective() const noexcept
     {
-      return std::max(1.0f, TryValue().value_or(1.0f).ResolveZoom(style::ZoomNeeded {}));
+      return std::max(1.0f, TryValue().value_or(1.0f).ResolveZoom(css::ZoomNeeded {}));
     }
 
     KRYS_NODISCARD bool IsNone() const noexcept
@@ -57,19 +58,17 @@ namespace krys::web::css::computed
   static_assert(sizeof(Perspective) == sizeof(float));
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Blending
-
   template <>
-  struct Blending<css::computed::Perspective>
+  struct Blend<computed::Perspective>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::Perspective &,
-                                        const css::computed::Perspective &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::Perspective &,
+                                        const computed::Perspective &) noexcept;
 
-    KRYS_NODISCARD static css::computed::Perspective Blend(const css::computed::Perspective &,
-                                                           const css::computed::Perspective &,
-                                                           const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::Perspective operator()(const computed::Perspective &,
+                                                    const computed::Perspective &,
+                                                    const BlendingContext &) noexcept;
   };
 }
 

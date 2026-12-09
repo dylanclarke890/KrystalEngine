@@ -25,7 +25,10 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
 namespace krys::web::css::specified
 {
@@ -34,11 +37,7 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  struct MaskBorderWidthValueLength
-      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::NonNegative>>
-  {
-    using Base::Base;
-  };
+  using MaskBorderWidthValueLength = css::computed::LengthPercentage<css::NonNegative>;
 
   // <mask-border-width-value> = <length-percentage [0,∞]> | <number [0,∞]> | auto
   struct MaskBorderWidthValue
@@ -54,13 +53,13 @@ namespace krys::web::css::computed
     {
     }
 
-    MaskBorderWidthValue(css::ValueLiteral<css::LengthUnit::Px> literal) noexcept
-        : _value {LengthPercentage {literal}}
+    MaskBorderWidthValue(css::UnitConstant<css::LengthUnit::Px> constant) noexcept
+        : _value {LengthPercentage {constant}}
     {
     }
 
-    MaskBorderWidthValue(css::ValueLiteral<css::PercentageUnit::Percentage> literal) noexcept
-        : _value {LengthPercentage {literal}}
+    MaskBorderWidthValue(css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept
+        : _value {LengthPercentage {constant}}
     {
     }
 
@@ -68,8 +67,8 @@ namespace krys::web::css::computed
     {
     }
 
-    MaskBorderWidthValue(css::ValueLiteral<css::NumberUnit::Number> literal) noexcept
-        : _value {Number {literal}}
+    MaskBorderWidthValue(css::UnitConstant<css::NumberUnit::Number> constant) noexcept
+        : _value {Number {constant}}
     {
     }
 
@@ -129,7 +128,7 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct style::Blending<MaskBorderWidthValue>;
+    friend struct css::traits::Blend<MaskBorderWidthValue>;
 
     Variant<css::keywords::Auto, LengthPercentage, Number> _value {css::keywords::Auto {}};
   };
@@ -139,7 +138,7 @@ namespace krys::web::css::computed
   struct MaskBorderWidth
   {
     using Value = MaskBorderWidthValue;
-    using Edges = css::MinimallySerialisingSpaceSeparatedRectEdges<Value>;
+    using Edges = css::SpaceSeparated<css::Coalescing<RectEdges<Value>>>;
 
     Edges Values {css::keywords::Auto {}};
 
@@ -161,15 +160,15 @@ namespace krys::web::css::computed
     }
 
     MaskBorderWidth(Value::LengthPercentage &&lengthPercentage) noexcept
-        : Values {krys::move(lengthPercentage)}
+        : Values {Value {krys::move(lengthPercentage)}}
     {
     }
 
-    MaskBorderWidth(css::ValueLiteral<css::LengthUnit::Px> literal) noexcept : Values {literal}
+    MaskBorderWidth(css::UnitConstant<css::LengthUnit::Px> constant) noexcept : Values {constant}
     {
     }
 
-    MaskBorderWidth(css::ValueLiteral<css::PercentageUnit::Percentage> literal) noexcept : Values {literal}
+    MaskBorderWidth(css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept : Values {constant}
     {
     }
 
@@ -177,7 +176,7 @@ namespace krys::web::css::computed
     {
     }
 
-    MaskBorderWidth(css::ValueLiteral<css::NumberUnit::Number> literal) noexcept : Values {literal}
+    MaskBorderWidth(css::UnitConstant<css::NumberUnit::Number> constant) noexcept : Values {constant}
     {
     }
 
@@ -187,50 +186,45 @@ namespace krys::web::css::computed
   KRYS_DEFINE_TYPE_WRAPPER_GET(MaskBorderWidth, Values);
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::MaskBorderWidth>
+  struct ToComputed<computed::MaskBorderWidth>
   {
-    KRYS_NODISCARD css::computed::MaskBorderWidth
-      operator()(BuilderState &, const css::specified::BorderImageWidth &) noexcept;
-  };
-
-  // MARK: - Blending
-
-  template <>
-  struct Blending<css::computed::MaskBorderWidthValue>
-  {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::MaskBorderWidthValue &,
-                                        const css::computed::MaskBorderWidthValue &) noexcept;
-
-    KRYS_NODISCARD static bool
-      RequiresInterpolationForAccumulativeIteration(const css::computed::MaskBorderWidthValue &,
-                                                    const css::computed::MaskBorderWidthValue &) noexcept;
-
-    KRYS_NODISCARD static css::computed::MaskBorderWidthValue
-      Blend(const css::computed::MaskBorderWidthValue &, const css::computed::MaskBorderWidthValue &,
-            const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::MaskBorderWidth operator()(const specified::BorderImageWidth &,
+                                                        const css::StyleBuilderState &) noexcept;
   };
 
   template <>
-  struct Blending<css::computed::MaskBorderWidth>
+  struct Blend<computed::MaskBorderWidthValue>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::MaskBorderWidth &,
-                                        const css::computed::MaskBorderWidth &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::MaskBorderWidthValue &,
+                                        const computed::MaskBorderWidthValue &) noexcept;
 
     KRYS_NODISCARD static bool
-      RequiresInterpolationForAccumulativeIteration(const css::computed::MaskBorderWidth &,
-                                                    const css::computed::MaskBorderWidth &) noexcept;
+      RequiresInterpolationForAccumulativeIteration(const computed::MaskBorderWidthValue &,
+                                                    const computed::MaskBorderWidthValue &) noexcept;
 
-    KRYS_NODISCARD static css::computed::MaskBorderWidth Blend(const css::computed::MaskBorderWidth &,
-                                                               const css::computed::MaskBorderWidth &,
-                                                               const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::MaskBorderWidthValue operator()(const computed::MaskBorderWidthValue &,
+                                                             const computed::MaskBorderWidthValue &,
+                                                             const BlendingContext &) noexcept;
+  };
+
+  template <>
+  struct Blend<computed::MaskBorderWidth>
+  {
+    KRYS_NODISCARD static bool CanBlend(const computed::MaskBorderWidth &,
+                                        const computed::MaskBorderWidth &) noexcept;
+
+    KRYS_NODISCARD static bool
+      RequiresInterpolationForAccumulativeIteration(const computed::MaskBorderWidth &,
+                                                    const computed::MaskBorderWidth &) noexcept;
+
+    KRYS_NODISCARD computed::MaskBorderWidth operator()(const computed::MaskBorderWidth &,
+                                                        const computed::MaskBorderWidth &,
+                                                        const BlendingContext &) noexcept;
   };
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::MaskBorderWidth)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::MaskBorderWidthValueLength)
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::MaskBorderWidthValue)

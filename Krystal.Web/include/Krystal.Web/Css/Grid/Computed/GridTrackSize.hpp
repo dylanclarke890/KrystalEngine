@@ -32,9 +32,25 @@
 
 #pragma once
 
+#include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/Css/Grid/Computed/GridTrackBreadth.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridTrackSizes.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+
+namespace krys::web
+{
+  struct BlendingContext;
+}
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
 
 namespace krys::web::css::computed
 {
@@ -63,11 +79,7 @@ namespace krys::web::css::computed
     }
   }
 
-  struct GridTrackFitContentLength
-      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::NonNegative>>
-  {
-    using Base::Base;
-  };
+  using GridTrackFitContentLength = css::computed::LengthPercentage<css::NonNegative>;
 
   using GridTrackFitContent = css::FunctionNotation<css::ValueId::FitContent, GridTrackFitContentLength>;
 
@@ -96,20 +108,20 @@ namespace krys::web::css::computed
       CacheMinMaxTrackBreadthTypes();
     }
 
-    GridTrackSize(css::ValueLiteral<css::LengthUnit::Px> literal) noexcept
-        : _minTrackBreadth(literal), _maxTrackBreadth(literal)
+    GridTrackSize(css::UnitConstant<css::LengthUnit::Px> constant) noexcept
+        : _minTrackBreadth(constant), _maxTrackBreadth(constant)
     {
       CacheMinMaxTrackBreadthTypes();
     }
 
-    GridTrackSize(css::ValueLiteral<css::PercentageUnit::Percentage> literal) noexcept
-        : _minTrackBreadth(literal), _maxTrackBreadth(literal)
+    GridTrackSize(css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept
+        : _minTrackBreadth(constant), _maxTrackBreadth(constant)
     {
       CacheMinMaxTrackBreadthTypes();
     }
 
-    GridTrackSize(css::ValueLiteral<css::FlexUnit::Fr> literal) noexcept
-        : _minTrackBreadth(literal), _maxTrackBreadth(literal)
+    GridTrackSize(css::UnitConstant<css::FlexUnit::Fr> constant) noexcept
+        : _minTrackBreadth(constant), _maxTrackBreadth(constant)
     {
       CacheMinMaxTrackBreadthTypes();
     }
@@ -288,7 +300,7 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct style::Blending<GridTrackSize>;
+    friend struct css::traits::Blend<GridTrackSize>;
 
     enum class Type : uint8
     {
@@ -345,35 +357,28 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct ToStyle<css::specified::GridTrackSize>
+  struct Serialise<computed::GridTrackMinMaxParameters> : SerialiseSeparated<ValueSeparator::Comma>
   {
-    KRYS_NODISCARD css::computed::GridTrackSize operator()(const css::specified::GridTrackSize &,
-                                                           const BuilderState &) noexcept;
   };
 
   template <>
-  struct ToCSS<css::computed::GridTrackSize>
+  struct ToComputed<computed::GridTrackSize>
   {
-    KRYS_NODISCARD css::specified::GridTrackSize operator()(const css::computed::GridTrackSize &,
-                                                            const RenderStyle &) noexcept;
+    KRYS_NODISCARD computed::GridTrackSize operator()(const specified::GridTrackSize &,
+                                                      const css::StyleBuilderState &) noexcept;
   };
 
-  // MARK: - Blending
-
   template <>
-  struct Blending<css::computed::GridTrackSize>
+  struct Blend<computed::GridTrackSize>
   {
-    KRYS_NODISCARD static css::computed::GridTrackSize Blend(const css::computed::GridTrackSize &,
-                                                             const css::computed::GridTrackSize &,
-                                                             const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::GridTrackSize operator()(const computed::GridTrackSize &,
+                                                      const computed::GridTrackSize &,
+                                                      const BlendingContext &) noexcept;
   };
 }
 
-KRYS_DEFINE_COMMA_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::GridTrackMinMaxParameters, 2)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::GridTrackFitContentLength)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::GridTrackMinMaxParameters, 2)
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::GridTrackSize)

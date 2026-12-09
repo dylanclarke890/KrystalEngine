@@ -89,7 +89,7 @@ namespace krys::web
     }
 
     RectF adjustedRect = rect;
-    adjustedRect.Inflate(style::Evaluate<float>(renderer.Style().OutlineWidth(), style::ZoomNeeded {}));
+    adjustedRect.Inflate(css::Evaluate<float>(renderer.Style().OutlineWidth(), css::ZoomNeeded {}));
 
     // Translate to coords in our parent renderer, and then call computeFloatVisibleRectInContainer() on our
     // parent.
@@ -584,8 +584,8 @@ namespace krys::web
         {
           return false;
         }
-        return style::ComputePath(basicShape->GetShape(), referenceBox)
-          .Contains(point, style::ComputeWindRule(basicShape->GetShape()));
+        return css::ComputePath(basicShape->GetShape(), referenceBox)
+          .Contains(point, css::ComputeWindRule(basicShape->GetShape()));
       }
       if (auto box = clipPath.TryBox())
       {
@@ -613,10 +613,10 @@ namespace krys::web
       auto referenceBox = ClipPathReferenceBox(renderer, basicShape->ReferenceBox());
       referenceBox = localToParentTransform.MapRect(referenceBox);
 
-      auto path = style::ComputePath(basicShape->GetShape(), referenceBox);
+      auto path = css::ComputePath(basicShape->GetShape(), referenceBox);
       path.Transform(localToParentTransform.Inverse().value_or(AffineTransform {}));
 
-      context.ClipPath(path, style::ComputeWindRule(basicShape->GetShape()));
+      context.ClipPath(path, css::ComputeWindRule(basicShape->GetShape()));
     }
     else if (auto box = clipPath.TryBox())
     {
@@ -704,7 +704,7 @@ namespace krys::web
     }
 
     SVGLengthContext lengthContext(element);
-    context.SetStrokeThickness(lengthContext.ValueForLength(style.StrokeWidth(), style::ZoomNeeded {}));
+    context.SetStrokeThickness(lengthContext.ValueForLength(style.StrokeWidth(), css::ZoomNeeded {}));
     context.SetLineCap(style.CapStyle());
     context.SetLineJoin(style.JoinStyle());
     if (style.JoinStyle() == LineJoin::Miter)
@@ -736,23 +736,23 @@ namespace krys::web
 
       bool canSetLineDash = false;
       auto dashArray =
-        List<float>(std::from_range,
-                    dashes
-                      | std::views::transform(
-                        [&](const auto &dash) -> float
-                        {
-                          auto value = lengthContext.ValueForLength(dash, style::ZoomNeeded {}) * scaleFactor;
-                          if (value > 0)
-                          {
-                            canSetLineDash = true;
-                          }
-                          return value;
-                        }));
+        List<float>(std::from_range, dashes
+                                       | std::views::transform(
+                                         [&](const auto &dash) -> float
+                                         {
+                                           auto value = lengthContext.ValueForLength(dash, css::ZoomNeeded {})
+                                                        * scaleFactor;
+                                           if (value > 0)
+                                           {
+                                             canSetLineDash = true;
+                                           }
+                                           return value;
+                                         }));
 
       if (canSetLineDash)
       {
         context.SetLineDash(krys::move(dashArray),
-                            lengthContext.ValueForLength(style.StrokeDashOffset(), style::ZoomNeeded {})
+                            lengthContext.ValueForLength(style.StrokeDashOffset(), css::ZoomNeeded {})
                               * scaleFactor);
       }
       else

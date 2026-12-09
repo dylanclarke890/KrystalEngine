@@ -1,4 +1,5 @@
 ﻿/*
+ * Copyright (C) 2016-2023 Apple Inc. All rights reserved.
  * Copyright (C) 2024 Samuel Weinig <sam@webkit.org>
  *
  * Redistribution and use in source and binary forms, with or without
@@ -23,289 +24,240 @@
  */
 
 #include "Krystal.Web/Css/Shapes/Specified/ShapeFunction.hpp"
-#include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css
 {
-  namespace
+  /// @brief The `to` or `by` of a `curve`.
+  // [ to | by ] <end> with <control-point> [ / <control-point> ]?
+  template <typename T>
+  KRYS_NODISCARD static Maybe<T> ParseCurve(TokenRange &tokens, PropertyParserState &state,
+                                            const NumberParsingOptions &options) noexcept
   {
-    void AppendKeyword(StringBuilder &builder, ValueId keyword) noexcept
+    auto copy = tokens;
+    if (!Parse<remove_cvref_t<decltype(T::Affinity)>>(copy, state, options))
     {
-      builder.Append(ToLower(keyword));
+      return null;
+    }
+    auto offset = Parse<decltype(T::Offset)>(copy, state, options);
+    if (!offset || !parse_property::ConsumeIdent<ValueId::With>(copy))
+    {
+      return null;
     }
 
-    // Writes ` <keyword> `.
-    void AppendSpacedKeyword(StringBuilder &builder, ValueId keyword) noexcept
+    using ControlPoint = decltype(T::ControlPoint1);
+    auto first = Parse<ControlPoint>(copy, state, options);
+    if (!first)
     {
-      builder.Append(u8" ");
-      AppendKeyword(builder, keyword);
-      builder.Append(u8" ");
+      return null;
     }
-
-    // Writes `<affinity> <offset>`, shared by the `to`/`by` halves of every command.
-    template <typename T>
-    void SerialiseAffinityAndOffset(StringBuilder &builder, const T &value) noexcept
+    Maybe<ControlPoint> second;
+    if (parse_property::ConsumeSlash(copy))
     {
-      AppendKeyword(builder, value.Affinity.Value);
-      builder.Append(u8" ");
-      Serialise(builder, value.Offset);
-    }
-
-    // Writes `<name> <to-by>`, shared by every command.
-    template <typename T>
-    void SerialiseNameAndToBy(StringBuilder &builder, const T &value) noexcept
-    {
-      AppendKeyword(builder, value.Name);
-      builder.Append(u8" ");
-      Serialise(builder, value.ToBy);
-    }
-
-    template <typename T>
-    void SerialiseControlPoint(StringBuilder &builder, const T &value) noexcept
-    {
-      Serialise(builder, value.Offset);
-
-      if (value.Anchor)
+      second = Parse<ControlPoint>(copy, state, options);
+      if (!second)
       {
-        AppendSpacedKeyword(builder, ValueId::From);
-        Serialise(builder, *value.Anchor);
+        return null;
       }
     }
 
-    template <typename T>
-    void SerialiseCurveToBy(StringBuilder &builder, const T &value) noexcept
-    {
-      SerialiseAffinityAndOffset(builder, value);
+    tokens = copy;
+    return T {.Offset = krys::move(*offset),
+              .ControlPoint1 = krys::move(*first),
+              .ControlPoint2 = krys::move(second)};
+  }
 
-      AppendSpacedKeyword(builder, ValueId::With);
-      Serialise(builder, value.ControlPoint1);
-      if (value.ControlPoint2)
+  /// @brief The `to` or `by` of a `smooth`.
+  // [ to | by ] <end> [ with <control-point> ]?
+  template <typename T>
+  KRYS_NODISCARD static Maybe<T> ParseSmooth(TokenRange &tokens, PropertyParserState &state,
+                                             const NumberParsingOptions &options) noexcept
+  {
+    auto copy = tokens;
+    if (!Parse<remove_cvref_t<decltype(T::Affinity)>>(copy, state, options))
+    {
+      return null;
+    }
+    auto offset = Parse<decltype(T::Offset)>(copy, state, options);
+    if (!offset)
+    {
+      return null;
+    }
+
+    decltype(T::ControlPoint) controlPoint;
+    if (parse_property::ConsumeIdent<ValueId::With>(copy))
+    {
+      controlPoint = Parse<typename decltype(T::ControlPoint)::value_type>(copy, state, options);
+      if (!controlPoint)
       {
-        builder.Append(u8" / ");
-        Serialise(builder, *value.ControlPoint2);
+        return null;
       }
     }
 
-    template <typename T>
-    void SerialiseSmoothToBy(StringBuilder &builder, const T &value) noexcept
-    {
-      SerialiseAffinityAndOffset(builder, value);
+    tokens = copy;
+    return T {.Offset = krys::move(*offset), .ControlPoint = krys::move(controlPoint)};
+  }
+}
 
-      if (value.ControlPoint)
+namespace krys::web::css::traits
+{
+  Maybe<specified::RelativeControlPoint>
+    Parse<specified::RelativeControlPoint>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                       const NumberParsingOptions &options) noexcept
+  {
+    auto copy = tokens;
+    auto offset = css::Parse<specified::CoordinatePair>(copy, state, options);
+    if (!offset)
+    {
+      return null;
+    }
+
+    Maybe<specified::ControlPointAnchor> anchor;
+    if (parse_property::ConsumeIdent<ValueId::From>(copy))
+    {
+      anchor = css::Parse<specified::ControlPointAnchor>(copy, state, options);
+      if (!anchor)
       {
-        AppendSpacedKeyword(builder, ValueId::With);
-        Serialise(builder, *value.ControlPoint);
+        return null;
       }
     }
+
+    tokens = copy;
+    return specified::RelativeControlPoint {.Offset = krys::move(*offset), .Anchor = krys::move(anchor)};
   }
 
-  void Serialiser<specified::ToPosition>::operator()(StringBuilder &builder,
-                                                     const specified::ToPosition &value) noexcept
+  Maybe<specified::AbsoluteControlPoint>
+    Parse<specified::AbsoluteControlPoint>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                       const NumberParsingOptions &options) noexcept
   {
-    // <to-position> = to <position>
-
-    SerialiseAffinityAndOffset(builder, value);
-  }
-
-  void Serialiser<specified::ByCoordinatePair>::operator()(StringBuilder &builder,
-                                                           const specified::ByCoordinatePair &value) noexcept
-  {
-    // <by-coordinate-pair> = by <coordinate-pair>
-
-    SerialiseAffinityAndOffset(builder, value);
-  }
-
-  void Serialiser<specified::RelativeControlPoint>::operator()(
-    StringBuilder &builder, const specified::RelativeControlPoint &value) noexcept
-  {
-    // <relative-control-point> = [<coordinate-pair> [from [start | end | origin]]?]
-    // Specified https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
-
-    SerialiseControlPoint(builder, value);
-  }
-
-  void Serialiser<specified::AbsoluteControlPoint>::operator()(
-    StringBuilder &builder, const specified::AbsoluteControlPoint &value) noexcept
-  {
-    // <to-control-point> = [<position> | <relative-control-point>]
-    // Specified https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
-
-    // Representation diverges from grammar due to overlap between <position> and <relative-control-point>.
-
-    SerialiseControlPoint(builder, value);
-  }
-
-  void Serialiser<specified::MoveCommand>::operator()(StringBuilder &builder,
-                                                      const specified::MoveCommand &value) noexcept
-  {
-    // <move-command> = move [to <position>] | [by <coordinate-pair>]
-    // https://drafts.csswg.org/css-shapes-2/#typedef-shape-move-command
-    // Modified by https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
-
-    SerialiseNameAndToBy(builder, value);
-  }
-
-  void Serialiser<specified::LineCommand>::operator()(StringBuilder &builder,
-                                                      const specified::LineCommand &value) noexcept
-  {
-    // <line-command> = line [to <position>] | [by <coordinate-pair>]
-    // https://drafts.csswg.org/css-shapes-2/#typedef-shape-line-command
-    // Modified by https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
-
-    SerialiseNameAndToBy(builder, value);
-  }
-
-  void Serialiser<specified::HLineCommand::To>::operator()(StringBuilder &builder,
-                                                           const specified::HLineCommand::To &value) noexcept
-  {
-    SerialiseAffinityAndOffset(builder, value);
-  }
-
-  void Serialiser<specified::HLineCommand::By>::operator()(StringBuilder &builder,
-                                                           const specified::HLineCommand::By &value) noexcept
-  {
-    SerialiseAffinityAndOffset(builder, value);
-  }
-
-  void Serialiser<specified::HLineCommand>::operator()(StringBuilder &builder,
-                                                       const specified::HLineCommand &value) noexcept
-  {
-    // <horizontal-line-command> = hline [ to [ <length-percentage> | left | center | right
-    //                                           | x-start | x-end ]
-    //                                  | by <length-percentage> ]
-    // https://drafts.csswg.org/css-shapes-2/#typedef-shape-hv-line-command
-    // Modified by https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2426552611
-
-    SerialiseNameAndToBy(builder, value);
-  }
-
-  void Serialiser<specified::VLineCommand::To>::operator()(StringBuilder &builder,
-                                                           const specified::VLineCommand::To &value) noexcept
-  {
-    SerialiseAffinityAndOffset(builder, value);
-  }
-
-  void Serialiser<specified::VLineCommand::By>::operator()(StringBuilder &builder,
-                                                           const specified::VLineCommand::By &value) noexcept
-  {
-    SerialiseAffinityAndOffset(builder, value);
-  }
-
-  void Serialiser<specified::VLineCommand>::operator()(StringBuilder &builder,
-                                                       const specified::VLineCommand &value) noexcept
-  {
-    // <vertical-line-command> = vline [ to [ <length-percentage> | top | center | bottom | y-start | y-end ]
-    //                                | by <length-percentage> ]
-    // https://drafts.csswg.org/css-shapes-2/#typedef-shape-hv-line-command
-    // Modified by https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2426552611
-
-    SerialiseNameAndToBy(builder, value);
-  }
-
-  void Serialiser<specified::CurveCommand::To>::operator()(StringBuilder &builder,
-                                                           const specified::CurveCommand::To &value) noexcept
-  {
-    SerialiseCurveToBy(builder, value);
-  }
-
-  void Serialiser<specified::CurveCommand::By>::operator()(StringBuilder &builder,
-                                                           const specified::CurveCommand::By &value) noexcept
-  {
-    SerialiseCurveToBy(builder, value);
-  }
-
-  void Serialiser<specified::CurveCommand>::operator()(StringBuilder &builder,
-                                                       const specified::CurveCommand &value) noexcept
-  {
-    // <curve-command> = curve [to <position> with <to-control-point> [/ <to-control-point>]?]
-    //                       | [by <coordinate-pair> with <relative-control-point>
-    //                          [/ <relative-control-point>]?]
-    // https://drafts.csswg.org/css-shapes-2/#typedef-shape-curve-command
-    // Modified by https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
-
-    SerialiseNameAndToBy(builder, value);
-  }
-
-  void
-    Serialiser<specified::SmoothCommand::To>::operator()(StringBuilder &builder,
-                                                         const specified::SmoothCommand::To &value) noexcept
-  {
-    SerialiseSmoothToBy(builder, value);
-  }
-
-  void
-    Serialiser<specified::SmoothCommand::By>::operator()(StringBuilder &builder,
-                                                         const specified::SmoothCommand::By &value) noexcept
-  {
-    SerialiseSmoothToBy(builder, value);
-  }
-
-  void Serialiser<specified::SmoothCommand>::operator()(StringBuilder &builder,
-                                                        const specified::SmoothCommand &value) noexcept
-  {
-    // <smooth-command> = smooth [to <position> [with <to-control-point>]?]
-    //                         | [by <coordinate-pair> [with <relative-control-point>]?]
-    // https://drafts.csswg.org/css-shapes-2/#typedef-shape-smooth-command
-    // Modified by https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
-
-    SerialiseNameAndToBy(builder, value);
-  }
-
-  void Serialiser<specified::ArcCommand>::operator()(StringBuilder &builder,
-                                                     const specified::ArcCommand &value) noexcept
-  {
-    // <arc-command> = arc [to <position>] | [by <coordinate-pair>] of <length-percentage>{1,2}
-    //                     [<arc-sweep>? || <arc-size>? || [rotate <angle>]?]
-    // https://drafts.csswg.org/css-shapes-2/#typedef-shape-arc-command
-    // Modified by https://github.com/w3c/csswg-drafts/issues/10649#issuecomment-2412816773
-
-    SerialiseNameAndToBy(builder, value);
-
-    AppendSpacedKeyword(builder, ValueId::Of);
-    if (value.Size.Width() == value.Size.Height())
+    // FIXME: [<length-percentage> <length-percentage>] is valid for both <position> and
+    // <relative-control-point>. We currently try <relative-control-point> first, but this ambiguity should
+    // probably be explicitly resolved in the spec.
+    if (auto relative = css::Parse<specified::RelativeControlPoint>(tokens, state, options))
     {
-      Serialise(builder, value.Size.Width());
-    }
-    else
-    {
-      Serialise(builder, value.Size);
+      return specified::AbsoluteControlPoint {
+        .Offset = specified::Position {specified::TwoComponentPositionHorizontalVertical {
+          specified::TwoComponentPositionHorizontal {relative->Offset->x()},
+          specified::TwoComponentPositionVertical {relative->Offset->y()}}},
+        .Anchor = relative->Anchor};
     }
 
-    if (!std::holds_alternative<keywords::Ccw>(value.ArcSweep))
-    {
-      builder.Append(u8" ");
-      Serialise(builder, value.ArcSweep);
-    }
-
-    if (!std::holds_alternative<keywords::Small>(value.ArcSize))
-    {
-      builder.Append(u8" ");
-      Serialise(builder, value.ArcSize);
-    }
-
-    if (value.Rotation != 0_css_deg)
-    {
-      AppendSpacedKeyword(builder, ValueId::Rotate);
-      Serialise(builder, value.Rotation);
-    }
+    auto position = css::Parse<specified::Position>(tokens, state, options);
+    return position ? Maybe<specified::AbsoluteControlPoint> {specified::AbsoluteControlPoint {
+                        .Offset = krys::move(*position), .Anchor = null}}
+                    : null;
   }
 
-  void Serialiser<specified::Shape>::operator()(StringBuilder &builder,
-                                                const specified::Shape &value) noexcept
+  Maybe<specified::CurveCommand::To>
+    Parse<specified::CurveCommand::To>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                   const NumberParsingOptions &options) noexcept
   {
-    // shape() = shape( <'fill-rule'>? from <coordinate-pair>, <shape-command>#)
+    return ParseCurve<specified::CurveCommand::To>(tokens, state, options);
+  }
 
-    if (value.FillRule && !std::holds_alternative<keywords::Nonzero>(*value.FillRule))
+  Maybe<specified::CurveCommand::By>
+    Parse<specified::CurveCommand::By>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                   const NumberParsingOptions &options) noexcept
+  {
+    return ParseCurve<specified::CurveCommand::By>(tokens, state, options);
+  }
+
+  Maybe<specified::SmoothCommand::To>
+    Parse<specified::SmoothCommand::To>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                    const NumberParsingOptions &options) noexcept
+  {
+    return ParseSmooth<specified::SmoothCommand::To>(tokens, state, options);
+  }
+
+  Maybe<specified::SmoothCommand::By>
+    Parse<specified::SmoothCommand::By>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                    const NumberParsingOptions &options) noexcept
+  {
+    return ParseSmooth<specified::SmoothCommand::By>(tokens, state, options);
+  }
+
+  Maybe<specified::ArcCommand>
+    Parse<specified::ArcCommand>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                             const NumberParsingOptions &options) noexcept
+  {
+    auto copy = tokens;
+    if (!parse_property::ConsumeIdent<ValueId::Arc>(copy))
     {
-      Serialise(builder, *value.FillRule);
-      builder.Append(u8" ");
+      return null;
+    }
+    auto toBy = css::Parse<decltype(specified::ArcCommand::ToBy)>(copy, state, options);
+    if (!toBy || !parse_property::ConsumeIdent<ValueId::Of>(copy))
+    {
+      return null;
+    }
+    auto size = css::Parse<specified::ArcCommand::SizeOfEllipse>(copy, state, options);
+    if (!size)
+    {
+      return null;
     }
 
-    AppendKeyword(builder, ValueId::From);
-    builder.Append(u8" ");
-    Serialise(builder, value.StartingPoint);
-    builder.Append(u8", ");
-    Serialise(builder, value.Commands);
+    Maybe<specified::ArcSweep> arcSweep;
+    Maybe<specified::ArcSize> arcSize;
+    Maybe<specified::Angle<>> rotation;
+    while (true)
+    {
+      if (!arcSweep && (arcSweep = css::Parse<specified::ArcSweep>(copy, state, options)))
+      {
+        continue;
+      }
+      if (!arcSize && (arcSize = css::Parse<specified::ArcSize>(copy, state, options)))
+      {
+        continue;
+      }
+      if (!rotation && parse_property::ConsumeIdent<ValueId::Rotate>(copy))
+      {
+        rotation = css::Parse<specified::Angle<>>(copy, state, options);
+        if (!rotation)
+        {
+          return null;
+        }
+        continue;
+      }
+      break;
+    }
+
+    tokens = copy;
+    return specified::ArcCommand {.ToBy = krys::move(*toBy),
+                                  .Size = krys::move(*size),
+                                  .ArcSweep = arcSweep.value_or(specified::ArcSweep {keywords::Ccw {}}),
+                                  .ArcSize = arcSize.value_or(specified::ArcSize {keywords::Small {}}),
+                                  .Rotation = rotation.value_or(specified::Angle<> {0_css_deg})};
+  }
+
+  Maybe<specified::Shape> Parse<specified::Shape>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                              const NumberParsingOptions &options) noexcept
+  {
+    auto copy = tokens;
+    auto fillRule = css::Parse<specified::FillRule>(copy, state, options);
+    if (!parse_property::ConsumeIdent<ValueId::From>(copy))
+    {
+      return null;
+    }
+    auto startingPoint = css::Parse<specified::Position>(copy, state, options);
+    if (!startingPoint || !parse_property::ConsumeComma(copy))
+    {
+      return null;
+    }
+    auto commands = css::Parse<specified::Shape::CommandsType>(copy, state, options);
+    if (!commands)
+    {
+      return null;
+    }
+
+    tokens = copy;
+    return specified::Shape {.FillRule = krys::move(fillRule),
+                             .StartingPoint = krys::move(*startingPoint),
+                             .Commands = krys::move(*commands)};
   }
 }

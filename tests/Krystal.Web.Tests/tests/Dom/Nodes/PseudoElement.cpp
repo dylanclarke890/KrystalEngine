@@ -6,7 +6,7 @@
 
 namespace krys::web::dom::tests
 {
-  using style::tests::ResolverFixture;
+  using css::tests::ResolverFixture;
 
   namespace
   {
@@ -51,8 +51,7 @@ namespace krys::web::dom::tests
       CHECK(renderer->GetElement() == before);
       CHECK(renderer->GetType() == RenderObject::Type::Inline);
       CHECK(renderer->Style().Color() == Blue);
-      CHECK(a.ComputedStyle(style::PseudoElementIdentifier {PseudoElementType::Before})
-            == &renderer->Style());
+      CHECK(a.ComputedStyle(css::PseudoElementIdentifier {PseudoElementType::Before}) == &renderer->Style());
 
       auto *after = a.AfterPseudoElement();
       REQUIRE(after);

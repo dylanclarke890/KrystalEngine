@@ -29,7 +29,8 @@
 #include "Krystal.Web/Css/Shapes/PathComputation.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/PathFunction.hpp"
 #include "Krystal.Web/Css/Shapes/WindRuleComputation.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 
 namespace krys::web::css::computed
 {
@@ -74,13 +75,41 @@ namespace krys::web::css::computed
       return value.Zoom;
     }
   }
-
-  // MARK: - Path
-
-  // MARK: - Wind Rule
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
+{
+  template <>
+  struct ToComputed<computed::Path>
+  {
+    KRYS_NODISCARD computed::Path operator()(const specified::Path &, const css::StyleBuilderState &,
+                                             Maybe<float> zoom = 1.0f) noexcept;
+  };
+
+  template <>
+  struct ToComputed<computed::Path::PathData>
+  {
+    KRYS_NODISCARD computed::Path::PathData operator()(const specified::Path::PathData &) noexcept;
+  };
+
+  template <>
+  struct Serialise<computed::Path>
+  {
+    void operator()(StringBuilder &, const computed::Path &, const RenderStyle &,
+                    computed::PathConversion = computed::PathConversion::None) noexcept;
+  };
+
+  template <>
+  struct Blend<computed::Path>
+  {
+    KRYS_NODISCARD static bool CanBlend(const computed::Path &, const computed::Path &) noexcept;
+
+    KRYS_NODISCARD computed::Path operator()(const computed::Path &, const computed::Path &,
+                                             const BlendingContext &) noexcept;
+  };
+}
+
+namespace krys::web::css
 {
   template <>
   struct PathComputation<css::computed::Path>
@@ -92,61 +121,6 @@ namespace krys::web::style
   struct WindRuleComputation<css::computed::Path>
   {
     KRYS_NODISCARD WindRule operator()(const css::computed::Path &) noexcept;
-  };
-
-  // MARK: - Conversion
-
-  // Non-standard parameters, `conversion` and `zoom`, are needed in some instances of Style <-> CSS
-  // conversions for Path.
-
-  template <>
-  struct ToCSS<css::computed::Path>
-  {
-    KRYS_NODISCARD css::specified::Path
-      operator()(const css::computed::Path &, const RenderStyle &,
-                 css::computed::PathConversion = css::computed::PathConversion::None) noexcept;
-  };
-
-  template <>
-  struct ToStyle<css::specified::Path>
-  {
-    KRYS_NODISCARD css::computed::Path operator()(const css::specified::Path &, const BuilderState &,
-                                                  Maybe<float> zoom = 1.0f) noexcept;
-  };
-
-  template <>
-  struct ToCSS<css::computed::Path::PathData>
-  {
-    KRYS_NODISCARD css::specified::Path::PathData
-      operator()(const css::computed::Path::PathData &, const RenderStyle &,
-                 css::computed::PathConversion = css::computed::PathConversion::None) noexcept;
-  };
-
-  template <>
-  struct ToStyle<css::specified::Path::PathData>
-  {
-    KRYS_NODISCARD css::computed::Path::PathData operator()(const css::specified::Path::PathData &,
-                                                            const BuilderState &) noexcept;
-  };
-
-  // MARK: - Serialization
-
-  template <>
-  struct Serialiser<css::computed::Path>
-  {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::Path &,
-                    css::computed::PathConversion = css::computed::PathConversion::None) noexcept;
-  };
-
-  // MARK: - Blending
-
-  template <>
-  struct Blending<css::computed::Path>
-  {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::Path &, const css::computed::Path &) noexcept;
-
-    KRYS_NODISCARD static css::computed::Path Blend(const css::computed::Path &, const css::computed::Path &,
-                                                    const BlendingContext &) noexcept;
   };
 }
 

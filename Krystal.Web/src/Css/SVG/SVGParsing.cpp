@@ -25,160 +25,25 @@
 
 #include "Krystal.Web/Css/SVG/SVGParsing.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
-#include "Krystal.Web/Css/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
-#include "Krystal.Web/Css/Shapes/ShapesParsing.hpp"
-#include "Krystal.Web/Css/SVG/Specified/SVGMarkerResource.hpp"
-#include "Krystal.Web/Css/SVG/Specified/SVGPaint.hpp"
-#include "Krystal.Web/Css/SVG/Specified/SVGPaintOrder.hpp"
-#include "Krystal.Web/Css/SVG/Specified/SVGPathData.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/LengthPercentageDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Url.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserResult.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp"
 
 namespace krys::web::css::parse_property
 {
-  /// @brief A paint's `<color>`; a hex colour is held as the colour it is, so it serialises as `rgb()`.
-  KRYS_NODISCARD static Maybe<css::specified::Color> ConsumePaintColor(TokenRange &tokens,
-                                                                       PropertyParserState &state) noexcept
-  {
-    auto color = ConsumeUnresolvedColor(tokens, state);
-    if (color)
-    {
-      if (auto hex = color->Hex())
-      {
-        return css::specified::Color {css::specified::ResolvedColor {Colour {hex->Value}}};
-      }
-    }
-    return color;
-  }
-
-  Maybe<css::specified::SVGPaint> ConsumeSVGPaint(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    using css::specified::SVGPaint;
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
-    {
-      return SVGPaint {keywords::None {}};
-    }
-    if (auto url = ConsumeUrl(tokens, state, {}))
-    {
-      SVGPaint::UrlAndFallback paint {.Location = krys::move(*url)};
-      if (ConsumeIdentRaw<ValueId::None>(tokens))
-      {
-        paint.Fallback = keywords::None {};
-      }
-      else if (auto fallback = ConsumePaintColor(tokens, state))
-      {
-        paint.Fallback = krys::move(*fallback);
-      }
-      return SVGPaint {krys::move(paint)};
-    }
-    if (auto color = ConsumePaintColor(tokens, state))
-    {
-      return SVGPaint {krys::move(*color)};
-    }
-    return null;
-  }
-
-  Maybe<css::specified::SVGMarkerResource> ConsumeSVGMarkerResource(TokenRange &tokens,
-                                                                    PropertyParserState &state) noexcept
-  {
-    using css::specified::SVGMarkerResource;
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
-    {
-      return SVGMarkerResource {keywords::None {}};
-    }
-    if (auto url = ConsumeUrl(tokens, state, {}))
-    {
-      return SVGMarkerResource {krys::move(*url)};
-    }
-    return null;
-  }
-
-  Maybe<css::specified::SVGPathData> ConsumeD(TokenRange &tokens, PropertyParserState &) noexcept
-  {
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
-    {
-      return css::specified::SVGPathData {keywords::None {}};
-    }
-    if (auto path = ConsumePathFunction(tokens))
-    {
-      return css::specified::SVGPathData {krys::move(*path)};
-    }
-    return null;
-  }
-
-  Maybe<css::specified::SVGPaintOrder> ConsumePaintOrder(TokenRange &tokens, PropertyParserState &) noexcept
-  {
-    // <'paint-order'> = normal | [ fill || stroke || markers ]
-    // https://svgwg.org/svg2-draft/painting.html#PaintOrderProperty
-    using css::specified::SVGPaintOrder;
-    if (ConsumeIdentRaw<ValueId::Normal>(tokens))
-    {
-      return SVGPaintOrder {keywords::Normal {}};
-    }
-
-    // The order matters, so the keywords are kept as given.
-    SmallList<ValueId, 3uz> order;
-    while (!tokens.IsAtEnd())
-    {
-      auto id = ConsumeIdentRaw<ValueId::Fill, ValueId::Stroke, ValueId::Markers>(tokens);
-      if (!id)
-      {
-        return null;
-      }
-      for (auto seen : order)
-      {
-        if (seen == *id)
-        {
-          return null;
-        }
-      }
-      order.push_back(*id);
-    }
-    if (order.empty())
-    {
-      return null;
-    }
-
-    auto keyword = [](ValueId id) -> css::specified::PaintOrderKeyword
-    {
-      switch (id)
-      {
-        case ValueId::Fill:   return keywords::Fill {};
-        case ValueId::Stroke: return keywords::Stroke {};
-        default:              return keywords::Markers {};
-      }
-    };
-
-    // The second is kept only when it isn't the one that follows the first by default.
-    css::specified::SVGPaintOrderKeywords paintOrder {.First = keyword(order[0])};
-    if (order.size() > 1uz
-        && (order[0] == ValueId::Markers ? order[1] == ValueId::Stroke : order[1] == ValueId::Markers))
-    {
-      paintOrder.Second = keyword(order[1]);
-    }
-    return SVGPaintOrder {krys::move(paintOrder)};
-  }
-
   bool ConsumeMarkerShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
-                              PropertyParserResult &result) noexcept
+                              ShorthandResult &result) noexcept
   {
     auto marker = PropertyParsing::ParseStylePropertyLonghand(tokens, PropertyId::MarkerStart, state);
-    if (!marker || !tokens.IsAtEnd())
+    if (!marker)
     {
       return false;
     }
 
-    result.AddPropertyForCurrentShorthand(state, PropertyId::MarkerStart, marker);
-    result.AddPropertyForCurrentShorthand(state, PropertyId::MarkerMid, marker);
-    result.AddPropertyForCurrentShorthand(state, PropertyId::MarkerEnd, marker);
+    result.Add(PropertyId::MarkerStart, marker);
+    result.Add(PropertyId::MarkerMid, marker);
+    result.Add(PropertyId::MarkerEnd, marker);
 
     return true;
   }

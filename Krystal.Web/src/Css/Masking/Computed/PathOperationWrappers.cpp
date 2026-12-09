@@ -26,21 +26,16 @@
 #include "Krystal.Web/Css/Masking/Computed/PathOperationWrappers.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
-#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/SVGURIReference.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  // MARK: - Conversion
-
   CSSBoxType ToCSSBoxType(const css::specified::GeometryBox &box) noexcept
   {
     return krys::SwitchOn(
@@ -67,9 +62,10 @@ namespace krys::web::style
     krys_unreachable();
   }
 
-  Ref<PathOperation> ReferencePathOperationFor(BuilderState &state, const css::specified::Url &url) noexcept
+  Ref<PathOperation> ReferencePathOperationFor(const StyleBuilderState &state,
+                                               const css::specified::Url &url) noexcept
   {
-    auto styleUrl = ToStyleWithScriptExecutionContext(url, state.GetDocument());
+    auto styleUrl = ToComputedUrl(url, state.GetDocument());
     auto fragment = SVGURIReference::FragmentIdentifierFromIRIString(styleUrl, state.GetDocument());
 
     const auto &treeScope = [&]() -> const DocumentOrShadowRoot &
@@ -85,21 +81,23 @@ namespace krys::web::style
     return ReferencePathOperation::Create(styleUrl, fragment,
                                           DynamicDowncast<SVGElement>(target.Element.get()));
   }
+}
 
-  // MARK: - Serialization
-  void
-    Serialiser<css::computed::BasicShapePath>::operator()(StringBuilder &builder, const RenderStyle &style,
-                                                          const css::computed::BasicShapePath &shape,
-                                                          css::computed::PathConversion conversion) noexcept
+namespace krys::web::css::traits
+{
+  void Serialise<computed::BasicShapePath>::operator()(StringBuilder &builder,
+                                                       const computed::BasicShapePath &shape,
+                                                       const RenderStyle &style,
+                                                       computed::PathConversion conversion) noexcept
   {
     if (shape.ReferenceBox() == CSSBoxType::BoxMissing)
     {
-      Serialise(builder, style, shape.GetShape(), conversion);
+      css::Serialise(builder, shape.GetShape(), style, conversion);
       return;
     }
 
-    Serialise(builder, style, shape.GetShape(), conversion);
+    css::Serialise(builder, shape.GetShape(), style, conversion);
     builder.Append(u8' ');
-    Serialise(builder, style, shape.ReferenceBox());
+    css::Serialise(builder, shape.ReferenceBox(), style);
   }
 }

@@ -24,8 +24,22 @@
 
 #pragma once
 
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Values/Computed/Position.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+
+namespace krys::web
+{
+  struct BlendingContext;
+}
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
 
 namespace krys::web::css::specified
 {
@@ -99,31 +113,27 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::OffsetPosition>
+  struct ToComputed<computed::OffsetPosition>
   {
-    KRYS_NODISCARD css::computed::OffsetPosition operator()(BuilderState &,
-                                                            const css::specified::OffsetPosition &) noexcept;
+    KRYS_NODISCARD computed::OffsetPosition operator()(const specified::OffsetPosition &,
+                                                       const css::StyleBuilderState &) noexcept;
   };
 
-  // MARK: - Blending
-
   template <>
-  struct Blending<css::computed::OffsetPosition>
+  struct Blend<computed::OffsetPosition>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::OffsetPosition &,
-                                        const css::computed::OffsetPosition &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::OffsetPosition &,
+                                        const computed::OffsetPosition &) noexcept;
 
     KRYS_NODISCARD bool
-      RequiresInterpolationForAccumulativeIteration(const css::computed::OffsetPosition &,
-                                                    const css::computed::OffsetPosition &) noexcept;
+      RequiresInterpolationForAccumulativeIteration(const computed::OffsetPosition &,
+                                                    const computed::OffsetPosition &) noexcept;
 
-    KRYS_NODISCARD css::computed::OffsetPosition Blend(const css::computed::OffsetPosition &,
-                                                       const css::computed::OffsetPosition &,
+    KRYS_NODISCARD computed::OffsetPosition operator()(const computed::OffsetPosition &,
+                                                       const computed::OffsetPosition &,
                                                        const BlendingContext &) noexcept;
   };
 }

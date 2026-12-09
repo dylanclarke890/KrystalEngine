@@ -23,95 +23,30 @@
  */
 
 #include "Krystal.Web/Css/AnchorPosition/PositionTryParsing.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionParsing.hpp"
-#include "Krystal.Web/Css/AnchorPosition/Specified/PositionArea.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionTryFallback.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/KeywordDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/List.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::parse_property
 {
-  Maybe<CommaSeparatedList<css::specified::PositionTryFallback>>
+  Maybe<CommaSeparated<SmallList<css::specified::PositionTryFallback, 0>>>
     ConsumePositionTryFallbacks(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <'position-try-fallbacks'> = none | [ [<dashed-ident> || <try-tactic>] | <'position-area'> ]#
     // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-try-fallbacks
 
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
+    if (ConsumeIdent<ValueId::None>(tokens))
     {
-      return CommaSeparatedList<css::specified::PositionTryFallback> {
+      return CommaSeparated<SmallList<css::specified::PositionTryFallback, 0>> {
         {css::specified::PositionTryFallback {keywords::None {}}}};
     }
 
-    auto ConsumeFallback = [&](TokenRange &tokens) -> Maybe<css::specified::PositionTryFallback>
-    {
-      // Try to parse <'position-area'>
-      auto rangeCopy = tokens;
-      // consumePositionArea accepts 'none', so detect and reject it beforehand.
-      if (tokens.Peek().ValueId() == ValueId::None)
-      {
-        return null;
-      }
-
-      if (auto positionArea = ConsumePositionArea(tokens, state))
-      {
-        const auto *keywords = std::get_if<css::specified::PositionAreaKeywords>(&positionArea->Value);
-        if (!keywords)
-        {
-          return null;
-        }
-        return css::specified::PositionTryFallback {*keywords};
-      }
-
-      tokens = rangeCopy;
-
-      // Try to parse [<dashed-ident> || <try-tactic>]
-      // <try-tactic> = flip-block || flip-inline || flip-start || flip-x || flip-y
-      auto tryRuleIdent = ConsumeDashedIdentRaw(tokens);
-
-      // The tactics keep their order, which they're applied in.
-      css::SpaceSeparatedList<css::specified::TryTactic> tactics;
-      while (auto tactic = MetaConsumer<keywords::FlipBlock, keywords::FlipInline, keywords::FlipStart,
-                                        keywords::FlipX, keywords::FlipY>::Consume(tokens, state))
-      {
-        for (const auto &seen : tactics)
-        {
-          if (seen.index() == tactic->index())
-          {
-            return null;
-          }
-        }
-        tactics.Value.push_back(krys::move(*tactic));
-      }
-
-      if (!tryRuleIdent)
-      {
-        tryRuleIdent = ConsumeDashedIdentRaw(tokens);
-      }
-
-      // At least one @position-try rule ident or tactic must be present.
-      if (!tryRuleIdent && tactics.Value.empty())
-      {
-        return null;
-      }
-
-      css::specified::TryRuleAndTactics fallback;
-      if (tryRuleIdent)
-      {
-        fallback.Rule = CustomIdentifier {CSSOMStringAtom {*tryRuleIdent}};
-      }
-      if (!tactics.Value.empty())
-      {
-        fallback.Tactics = krys::move(tactics);
-      }
-      return css::specified::PositionTryFallback {krys::move(fallback)};
-    };
-
-    return ConsumeCommaSeparatedList(tokens, ConsumeFallback);
+    return Parse<CommaSeparated<SmallList<css::specified::PositionTryFallback, 0>>>(tokens, state);
   }
 }

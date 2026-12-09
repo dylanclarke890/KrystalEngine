@@ -25,7 +25,7 @@
  */
 
 #include "Krystal.Web/Rendering/MathML/RenderMathMLBlock.hpp"
-#include "Krystal.Web/Css/Values/UnitType.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitRatios.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/Fonts/OpenTypeMathData.hpp"
@@ -263,7 +263,7 @@ namespace krys::web
     }
   }
 
-  void RenderMathMLBlock::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
+  void RenderMathMLBlock::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
   {
     RenderBlock::StyleDidChange(diff, oldStyle);
 

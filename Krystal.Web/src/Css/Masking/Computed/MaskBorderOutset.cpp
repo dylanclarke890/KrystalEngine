@@ -26,51 +26,51 @@
 #include "Krystal.Web/Css/Masking/Computed/MaskBorderOutset.hpp"
 
 #include "Krystal.Web/Css/Borders/Specified/BorderImageOutset.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  using namespace css::literals;
-
-  // MARK: - Conversion
-  css::computed::MaskBorderOutset SpecifiedConversion<css::computed::MaskBorderOutset>::operator()(
-    BuilderState &state, const css::specified::BorderImageOutset &outset) noexcept
+  computed::MaskBorderOutset
+    ToComputed<computed::MaskBorderOutset>::operator()(const specified::BorderImageOutset &outset,
+                                                       const css::StyleBuilderState &state) noexcept
   {
-    auto convert =
-      [&](const css::specified::BorderImageOutsetValue &edge) -> css::computed::MaskBorderOutsetValue
+    auto convert = [&](const specified::BorderImageOutsetValue &edge) -> computed::MaskBorderOutsetValue
     {
-      return krys::SwitchOn(edge, [&](const auto &numeric) -> css::computed::MaskBorderOutsetValue
-                            { return ConvertToStyle(numeric, state); });
+      return krys::SwitchOn(
+        edge,
+        [&](const computed::MaskBorderOutsetValue::Length::CSS &numeric) -> computed::MaskBorderOutsetValue
+        { return css::ToComputed<computed::MaskBorderOutsetValue::Length>(numeric, state); },
+        [&](const computed::MaskBorderOutsetValue::Number::CSS &numeric) -> computed::MaskBorderOutsetValue
+        { return css::ToComputed<computed::MaskBorderOutsetValue::Number>(numeric, state); });
     };
-    return css::computed::MaskBorderOutset {convert(outset.Values.Top()), convert(outset.Values.Right()),
-                                            convert(outset.Values.Bottom()), convert(outset.Values.Left())};
+    return computed::MaskBorderOutset {convert(outset.Values->Top()), convert(outset.Values->Right()),
+                                       convert(outset.Values->Bottom()), convert(outset.Values->Left())};
   }
 
-  // MARK: - Blending
-  inline bool Blending<css::computed::MaskBorderOutsetValue>::CanBlend(
-    const css::computed::MaskBorderOutsetValue &a, const css::computed::MaskBorderOutsetValue &b) noexcept
+  inline bool
+    Blend<computed::MaskBorderOutsetValue>::CanBlend(const computed::MaskBorderOutsetValue &a,
+                                                     const computed::MaskBorderOutsetValue &b) noexcept
   {
     return a.HasSameType(b);
   }
 
-  inline bool Blending<css::computed::MaskBorderOutsetValue>::RequiresInterpolationForAccumulativeIteration(
-    const css::computed::MaskBorderOutsetValue &a, const css::computed::MaskBorderOutsetValue &b) noexcept
+  inline bool Blend<computed::MaskBorderOutsetValue>::RequiresInterpolationForAccumulativeIteration(
+    const computed::MaskBorderOutsetValue &a, const computed::MaskBorderOutsetValue &b) noexcept
   {
     return !a.HasSameType(b);
   }
 
-  inline css::computed::MaskBorderOutsetValue
-    Blending<css::computed::MaskBorderOutsetValue>::Blend(const css::computed::MaskBorderOutsetValue &a,
-                                                          const css::computed::MaskBorderOutsetValue &b,
-                                                          const BlendingContext &context) noexcept
+  inline computed::MaskBorderOutsetValue
+    Blend<computed::MaskBorderOutsetValue>::operator()(const computed::MaskBorderOutsetValue &a,
+                                                       const computed::MaskBorderOutsetValue &b,
+                                                       const BlendingContext &context) noexcept
   {
     if (!a.HasSameType(b))
     {
-      return css::computed::MaskBorderOutsetValue {0_css_px};
+      return computed::MaskBorderOutsetValue {0_css_px};
     }
 
     if (!context.Progress && context.IsReplace())
@@ -83,47 +83,30 @@ namespace krys::web::style
     }
 
     return std::visit(
-      krys::CreateVisitor([&]<typename T>(const T &a, const T &b) -> css::computed::MaskBorderOutsetValue
-                          { return style::Blend(a, b, context); },
-                          [&](const auto &, const auto &) -> css::computed::MaskBorderOutsetValue
+      krys::CreateVisitor([&]<typename T>(const T &a, const T &b) -> computed::MaskBorderOutsetValue
+                          { return css::Blend(a, b, context); },
+                          [&](const auto &, const auto &) -> computed::MaskBorderOutsetValue
                           { krys_unreachable(); }),
       a._value, b._value);
   }
 
-  bool Blending<css::computed::MaskBorderOutset>::CanBlend(const css::computed::MaskBorderOutset &a,
-                                                           const css::computed::MaskBorderOutset &b) noexcept
+  bool Blend<computed::MaskBorderOutset>::CanBlend(const computed::MaskBorderOutset &a,
+                                                   const computed::MaskBorderOutset &b) noexcept
   {
-    return style::CanBlend(a.Values.Top(), b.Values.Top())
-           && style::CanBlend(a.Values.Right(), b.Values.Right())
-           && style::CanBlend(a.Values.Bottom(), b.Values.Bottom())
-           && style::CanBlend(a.Values.Left(), b.Values.Left());
+    return css::CanBlend(a.Values, b.Values);
   }
 
-  bool Blending<css::computed::MaskBorderOutset>::RequiresInterpolationForAccumulativeIteration(
-    const css::computed::MaskBorderOutset &a, const css::computed::MaskBorderOutset &b) noexcept
+  bool Blend<computed::MaskBorderOutset>::RequiresInterpolationForAccumulativeIteration(
+    const computed::MaskBorderOutset &a, const computed::MaskBorderOutset &b) noexcept
   {
-    return style::RequiresInterpolationForAccumulativeIteration(a.Values.Top(), b.Values.Top())
-           && style::RequiresInterpolationForAccumulativeIteration(a.Values.Right(), b.Values.Right())
-           && style::RequiresInterpolationForAccumulativeIteration(a.Values.Bottom(), b.Values.Bottom())
-           && style::RequiresInterpolationForAccumulativeIteration(a.Values.Left(), b.Values.Left());
+    return css::RequiresInterpolationForAccumulativeIteration(a.Values, b.Values);
   }
 
-  css::computed::MaskBorderOutset
-    Blending<css::computed::MaskBorderOutset>::Blend(const css::computed::MaskBorderOutset &a,
-                                                     const css::computed::MaskBorderOutset &b,
-                                                     const BlendingContext &context) noexcept
+  computed::MaskBorderOutset
+    Blend<computed::MaskBorderOutset>::operator()(const computed::MaskBorderOutset &a,
+                                                  const computed::MaskBorderOutset &b,
+                                                  const BlendingContext &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
-    return css::computed::MaskBorderOutset {
-      style::Blend(a.Values.Top(), b.Values.Top(), context),
-      style::Blend(a.Values.Right(), b.Values.Right(), context),
-      style::Blend(a.Values.Bottom(), b.Values.Bottom(), context),
-      style::Blend(a.Values.Left(), b.Values.Left(), context),
-    };
+    return computed::MaskBorderOutset {css::Blend(a.Values, b.Values, context)};
   }
 }

@@ -37,7 +37,7 @@ namespace krys::web
                                                           const Element &element) noexcept
   {
     // content-visibility hidden and auto turns on layout containment.
-    auto hasContainment = style.UsedContain().Contains(css::computed::ContainValue::Layout)
+    auto hasContainment = style.UsedContain().contains(css::computed::ContainValue::Layout)
                           || style.ContentVisibility() == css::computed::ContentVisibility::Hidden
                           || style.ContentVisibility() == css::computed::ContentVisibility::Auto;
     if (!hasContainment)
@@ -69,7 +69,7 @@ namespace krys::web
                                                         const Element &element) noexcept
   {
     auto hasContainment =
-      style.UsedContain().Contains(css::computed::ContainValue::Size)
+      style.UsedContain().contains(css::computed::ContainValue::Size)
       || style.ContentVisibility() == css::computed::ContentVisibility::Hidden
       || (style.ContentVisibility() == css::computed::ContentVisibility::Auto && !element.IsRelevantToUser());
     if (!hasContainment)
@@ -105,7 +105,7 @@ namespace krys::web
   KRYS_NODISCARD inline bool ShouldApplyInlineSizeContainment(const RenderStyle &style,
                                                               const Element &element) noexcept
   {
-    if (!style.UsedContain().Contains(css::computed::ContainValue::InlineSize))
+    if (!style.UsedContain().contains(css::computed::ContainValue::InlineSize))
     {
       return false;
     }
@@ -138,7 +138,7 @@ namespace krys::web
   KRYS_NODISCARD inline bool ShouldApplyStyleContainment(const RenderStyle &style, const Element &) noexcept
   {
     // content-visibility hidden and auto turns on style containment.
-    return style.UsedContain().Contains(css::computed::ContainValue::Style)
+    return style.UsedContain().contains(css::computed::ContainValue::Style)
            || style.ContentVisibility() == css::computed::ContentVisibility::Hidden
            || style.ContentVisibility() == css::computed::ContentVisibility::Auto;
   }
@@ -147,7 +147,7 @@ namespace krys::web
                                                          const Element &element) noexcept
   {
     // content-visibility hidden and auto turns on paint containment.
-    auto hasContainment = style.UsedContain().Contains(css::computed::ContainValue::Paint)
+    auto hasContainment = style.UsedContain().contains(css::computed::ContainValue::Paint)
                           || style.ContentVisibility() == css::computed::ContentVisibility::Hidden
                           || style.ContentVisibility() == css::computed::ContentVisibility::Auto;
     if (!hasContainment)

@@ -36,9 +36,9 @@ namespace krys::web
 
   StyleMaskBorderData::StyleMaskBorderData() noexcept
       : MaskBorder {
-          style::ComputedStyle::InitialMaskBorderSource(), style::ComputedStyle::InitialMaskBorderSlice(),
-          style::ComputedStyle::InitialMaskBorderWidth(), style::ComputedStyle::InitialMaskBorderOutset(),
-          style::ComputedStyle::InitialMaskBorderRepeat()}
+          css::ComputedStyle::InitialMaskBorderSource(), css::ComputedStyle::InitialMaskBorderSlice(),
+          css::ComputedStyle::InitialMaskBorderWidth(), css::ComputedStyle::InitialMaskBorderOutset(),
+          css::ComputedStyle::InitialMaskBorderRepeat()}
   {
   }
 

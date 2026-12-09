@@ -134,7 +134,7 @@ namespace krys::web
     return HTMLElement::AccessKeyAction(sendMouseEvents);
   }
 
-  void HTMLLabelElement::SetActive(bool down, style::InvalidationScope invalidationScope) noexcept
+  void HTMLLabelElement::SetActive(bool down, css::InvalidationScope invalidationScope) noexcept
   {
     if (down == Active())
     {
@@ -150,7 +150,7 @@ namespace krys::web
     }
   }
 
-  void HTMLLabelElement::SetHovered(bool over, style::InvalidationScope invalidationScope,
+  void HTMLLabelElement::SetHovered(bool over, css::InvalidationScope invalidationScope,
                                     HitTestRequest request) noexcept
   {
     if (over == Hovered())

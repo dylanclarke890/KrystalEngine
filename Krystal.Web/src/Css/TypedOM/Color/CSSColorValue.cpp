@@ -27,6 +27,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Color/ColorParsingInlines.hpp"
+#include "Krystal.Web/Css/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/Color/Specified/KeywordColor.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
@@ -41,9 +42,9 @@
 #include "Krystal.Web/Css/TypedOM/Color/CSSOKLCH.hpp"
 #include "Krystal.Web/Css/TypedOM/Color/CSSRGB.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSUnitValue.hpp"
-#include "Krystal.Web/Css/Values/PropertyParser.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/UnitType.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParser.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 
 namespace krys::web
@@ -408,7 +409,7 @@ namespace krys::web
     auto colorTokens = tokens;
     auto parserContext = css::ParserContext {document};
     auto parserState = css::PropertyParserState {.Context = parserContext};
-    auto result = css::parse_property::ConsumeColor(tokens, parserState);
+    auto result = css::Parse<css::specified::Color>(tokens, parserState);
     tokens.DiscardWhitespace();
     if (!result || !tokens.IsAtEnd())
     {
@@ -530,7 +531,7 @@ namespace krys::web
     auto tokens = function.Range();
     auto parserContext = css::ParserContext {css::ParserMode::HTMLStandard};
     auto parserState = css::PropertyParserState {.Context = parserContext};
-    auto color = css::parse_property::ConsumeColor(tokens, parserState);
+    auto color = css::Parse<css::specified::Color>(tokens, parserState);
     tokens.DiscardWhitespace();
     if (color && tokens.IsAtEnd())
     {

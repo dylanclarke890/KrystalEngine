@@ -43,7 +43,7 @@ namespace krys::web
     krys_debug_assert(display == css::computed::Display::Ruby || display == css::computed::Display::RubyBase);
 
     auto style = RenderStyle::CreateAnonymousStyleWithDisplay(parentStyle, display);
-    style.SetUnicodeBidi(UnicodeBidi::Isolate);
+    style.SetUnicodeBidi(css::computed::UnicodeBidi::Isolate);
     if (display == css::computed::Display::RubyBase)
     {
       style.SetTextWrapMode(css::computed::TextWrapMode::NoWrap);

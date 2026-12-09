@@ -24,8 +24,11 @@
 
 #pragma once
 
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
 {
@@ -67,7 +70,7 @@ namespace krys::web::css::computed
           break;
       }
 
-      return visitor(css::SpaceSeparatedTuple {Over, Under});
+      return visitor(css::CreateSpaceSeparated(Over, Under));
     }
 
     KRYS_NODISCARD constexpr bool operator==(const TextEdgePair &) const noexcept = default;

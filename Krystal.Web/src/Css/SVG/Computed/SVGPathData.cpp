@@ -31,55 +31,48 @@
 #include "Krystal.Web/Css/SVG/Computed/SVGPathData.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/SVG/Specified/SVGPathData.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-  css::computed::SVGPathData SpecifiedConversion<css::computed::SVGPathData>::operator()(
-    BuilderState &state, const css::specified::SVGPathData &value) noexcept
+  computed::SVGPathData
+    ToComputed<computed::SVGPathData>::operator()(const specified::SVGPathData &value,
+                                                  const css::StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value.Value, [](const css::keywords::None &keyword) -> css::computed::SVGPathData { return keyword; },
-      [&](const css::specified::PathFunction &path) -> css::computed::SVGPathData
-      { return ConvertToStyle(path, state); });
+      value.Value, [](const keywords::None &keyword) -> computed::SVGPathData { return keyword; },
+      [&](const specified::PathFunction &path) -> computed::SVGPathData
+      { return css::ToComputed<computed::PathFunction>(path, state); });
   }
 
-  // MARK: - Serialization
-  void Serialiser<css::computed::SVGPathData>::operator()(StringBuilder &builder, const RenderStyle &style,
-                                                          const css::computed::SVGPathData &value) noexcept
+  void Serialise<computed::SVGPathData>::operator()(StringBuilder &builder,
+                                                    const computed::SVGPathData &value,
+                                                    const RenderStyle &style) noexcept
   {
     if (value.IsNone())
     {
-      Serialise(builder, style, css::keywords::None {});
+      css::Serialise(builder, keywords::None {}, style);
       return;
     }
-    Serialise(builder, style, *value.TryPath(), css::computed::PathConversion::ForceAbsolute);
+    css::Serialise(builder, *value.TryPath(), style, computed::PathConversion::ForceAbsolute);
   }
 
-  // MARK: - Blending
-  bool Blending<css::computed::SVGPathData>::CanBlend(const css::computed::SVGPathData &a,
-                                                      const css::computed::SVGPathData &b) noexcept
+  bool Blend<computed::SVGPathData>::CanBlend(const computed::SVGPathData &a,
+                                              const computed::SVGPathData &b) noexcept
   {
     auto aPath = a.TryPath();
     auto bPath = b.TryPath();
-    return aPath && bPath && style::CanBlend(*aPath, *bPath);
+    return aPath && bPath && css::CanBlend(*aPath, *bPath);
   }
 
-  css::computed::SVGPathData
-    Blending<css::computed::SVGPathData>::Blend(const css::computed::SVGPathData &a,
-                                                const css::computed::SVGPathData &b,
-                                                const BlendingContext &context) noexcept
+  computed::SVGPathData Blend<computed::SVGPathData>::operator()(const computed::SVGPathData &a,
+                                                                 const computed::SVGPathData &b,
+                                                                 const BlendingContext &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      return context.Progress < 0.5 ? a : b;
-    }
-
-    krys_debug_assert(style::CanBlend(a, b));
-    return style::Blend(*a.TryPath(), *b.TryPath(), context);
+    krys_debug_assert(css::CanBlend(a, b));
+    return css::Blend(*a.TryPath(), *b.TryPath(), context);
   }
 }

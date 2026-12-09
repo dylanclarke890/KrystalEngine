@@ -24,38 +24,11 @@
 
 #include "Krystal.Web/Css/PointerEvents/Computed/TouchAction.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/PointerEvents/Specified/TouchAction.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::TouchAction SpecifiedConversion<css::computed::TouchAction>::operator()(
-    BuilderState &, const css::specified::TouchAction &value) noexcept
-  {
-    using css::computed::TouchActionValue;
-    return krys::SwitchOn(
-      value.Value,
-      [](const css::specified::TouchActionKeywords &combination) -> css::computed::TouchAction
-      {
-        css::computed::TouchActionValueEnumSet result;
-        if (combination.PanX)
-        {
-          result.Value.Add(TouchActionValue::PanX);
-        }
-        if (combination.PanY)
-        {
-          result.Value.Add(TouchActionValue::PanY);
-        }
-        if (combination.PinchZoom)
-        {
-          result.Value.Add(TouchActionValue::PinchZoom);
-        }
-        return krys::move(result);
-      },
-      [](auto keyword) -> css::computed::TouchAction { return keyword; });
-  }
-
-  // MARK: - Platform
   EnumSet<web::TouchAction>
     ToPlatform<css::computed::TouchAction>::operator()(const css::computed::TouchAction &value) noexcept
   {
@@ -78,5 +51,34 @@ namespace krys::web::style
         }
         return result;
       });
+  }
+}
+
+namespace krys::web::css::traits
+{
+  computed::TouchAction
+    ToComputed<computed::TouchAction>::operator()(const specified::TouchAction &value) noexcept
+  {
+    using computed::TouchActionValue;
+    return krys::SwitchOn(
+      value.Value,
+      [](const specified::TouchActionKeywords &combination) -> computed::TouchAction
+      {
+        computed::TouchActionValueEnumSet result;
+        if (combination.PanX)
+        {
+          result->Add(TouchActionValue::PanX);
+        }
+        if (combination.PanY)
+        {
+          result->Add(TouchActionValue::PanY);
+        }
+        if (combination.PinchZoom)
+        {
+          result->Add(TouchActionValue::PinchZoom);
+        }
+        return krys::move(result);
+      },
+      [](auto keyword) -> computed::TouchAction { return keyword; });
   }
 }

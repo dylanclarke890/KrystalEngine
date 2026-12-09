@@ -1,7 +1,8 @@
 ﻿#pragma once
 
 #include "Krystal.Web/Css/Text/Computed/HyphenateLimitEdge.hpp"
-#include "Krystal.Web/Css/Text/Specified/HyphenateLimits.hpp"
+#include "Krystal.Web/Css/Text/Specified/HyphenateLimitChars.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 namespace krys::web::css::computed
 {
@@ -39,24 +40,22 @@ namespace krys::web::css::computed
         {
           return visitor(Word);
         }
-        return visitor(css::SpaceSeparatedTuple {Word, Before});
+        return visitor(css::CreateSpaceSeparated(Word, Before));
       }
-      return visitor(css::SpaceSeparatedTuple {Word, Before, After});
+      return visitor(css::CreateSpaceSeparated(Word, Before, After));
     }
 
     KRYS_NODISCARD constexpr bool operator==(const HyphenateLimitChars &) const noexcept = default;
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::HyphenateLimitChars>
+  struct ToComputed<computed::HyphenateLimitChars>
   {
-    KRYS_NODISCARD css::computed::HyphenateLimitChars
-      operator()(BuilderState &, const css::specified::HyphenateLimitChars &) noexcept;
+    KRYS_NODISCARD computed::HyphenateLimitChars operator()(const specified::HyphenateLimitChars &,
+                                                            const css::StyleBuilderState &) noexcept;
   };
 }
 

@@ -27,17 +27,15 @@
 namespace krys::web
 {
   StyleBoxData::StyleBoxData() noexcept
-      : Width(style::ComputedStyle::InitialWidth()), Height(style::ComputedStyle::InitialHeight()),
-        MinWidth(style::ComputedStyle::InitialMinWidth()),
-        MinHeight(style::ComputedStyle::InitialMinHeight()),
-        MaxWidth(style::ComputedStyle::InitialMaxWidth()),
-        MaxHeight(style::ComputedStyle::InitialMaxHeight()),
-        VerticalAlign(style::ComputedStyle::InitialVerticalAlign()),
-        HasAutoSpecifiedZIndex(static_cast<uint8>(style::ComputedStyle::InitialSpecifiedZIndex()._isAuto)),
-        HasAutoUsedZIndex(static_cast<uint8>(style::ComputedStyle::InitialUsedZIndex()._isAuto)),
+      : Width(css::ComputedStyle::InitialWidth()), Height(css::ComputedStyle::InitialHeight()),
+        MinWidth(css::ComputedStyle::InitialMinWidth()), MinHeight(css::ComputedStyle::InitialMinHeight()),
+        MaxWidth(css::ComputedStyle::InitialMaxWidth()), MaxHeight(css::ComputedStyle::InitialMaxHeight()),
+        VerticalAlign(css::ComputedStyle::InitialVerticalAlign()),
+        HasAutoSpecifiedZIndex(static_cast<uint8>(css::ComputedStyle::InitialSpecifiedZIndex()._isAuto)),
+        HasAutoUsedZIndex(static_cast<uint8>(css::ComputedStyle::InitialUsedZIndex()._isAuto)),
 
-        SpecifiedZIndexValue(style::ComputedStyle::InitialSpecifiedZIndex()._value),
-        UsedZIndexValue(style::ComputedStyle::InitialUsedZIndex()._value)
+        SpecifiedZIndexValue(css::ComputedStyle::InitialSpecifiedZIndex()._value),
+        UsedZIndexValue(css::ComputedStyle::InitialUsedZIndex()._value)
   {
   }
 

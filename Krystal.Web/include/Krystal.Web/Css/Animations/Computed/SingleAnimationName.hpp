@@ -24,8 +24,16 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Scoping/ScopedName.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
 
 namespace krys::web::css::specified
 {
@@ -38,11 +46,12 @@ namespace krys::web::css::computed
   // https://www.w3.org/TR/css-animations-1/#propdef-animation-name
   struct SingleAnimationName
   {
-    SingleAnimationName(css::keywords::None) noexcept : _value {style::ScopedName {null}}
+    SingleAnimationName(css::keywords::None) noexcept : _value {css::computed::ScopedName {null}}
     {
     }
 
-    SingleAnimationName(style::ScopedName &&keyframesName) noexcept : _value {krys::move(keyframesName)}
+    SingleAnimationName(css::computed::ScopedName &&keyframesName) noexcept
+        : _value {krys::move(keyframesName)}
     {
     }
 
@@ -56,9 +65,9 @@ namespace krys::web::css::computed
       return _value.Name != null;
     }
 
-    KRYS_NODISCARD Maybe<style::ScopedName> TryKeyframesName() const noexcept
+    KRYS_NODISCARD Maybe<css::computed::ScopedName> TryKeyframesName() const noexcept
     {
-      return IsKeyframesName() ? Maybe<style::ScopedName> {_value} : std::nullopt;
+      return IsKeyframesName() ? Maybe<css::computed::ScopedName> {_value} : std::nullopt;
     }
 
     template <typename... F>
@@ -76,19 +85,17 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const SingleAnimationName &) const noexcept = default;
 
   private:
-    style::ScopedName _value;
+    css::computed::ScopedName _value;
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::SingleAnimationName>
+  struct ToComputed<computed::SingleAnimationName>
   {
-    KRYS_NODISCARD css::computed::SingleAnimationName
-      operator()(BuilderState &, const css::specified::SingleAnimationName &) noexcept;
+    KRYS_NODISCARD computed::SingleAnimationName operator()(const specified::SingleAnimationName &,
+                                                            const css::StyleBuilderState &) noexcept;
   };
 }
 

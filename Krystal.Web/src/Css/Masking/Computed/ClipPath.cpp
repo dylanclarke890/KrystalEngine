@@ -24,42 +24,38 @@
 
 #include "Krystal.Web/Css/Masking/Computed/ClipPath.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Masking/Specified/ClipPath.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-  css::computed::ClipPath SpecifiedConversion<css::computed::ClipPath>::operator()(
-    BuilderState &state, const css::specified::ClipPath &clipPath) noexcept
+  computed::ClipPath ToComputed<computed::ClipPath>::operator()(const specified::ClipPath &clipPath,
+                                                                const css::StyleBuilderState &state) noexcept
   {
     auto clipPathOf = [](RefPtr<PathOperation> operation)
     {
-      return css::computed::ClipPath {krys::move(operation)};
+      return computed::ClipPath {krys::move(operation)};
     };
 
     return krys::SwitchOn(
-      clipPath.Value, [](css::keywords::None) -> css::computed::ClipPath { return css::keywords::None {}; },
-      [&](const css::specified::Url &url) -> css::computed::ClipPath
-      { return clipPathOf(ReferencePathOperationFor(state, url)); },
-      [&](const css::specified::ClipPath::ShapeAndBox &shapeAndBox) -> css::computed::ClipPath
+      clipPath.Value, [](keywords::None) -> computed::ClipPath { return keywords::None {}; },
+      [&](const specified::Url &url) -> computed::ClipPath
+      { return clipPathOf(css::ReferencePathOperationFor(state, url)); },
+      [&](const specified::ClipPath::ShapeAndBox &shapeAndBox) -> computed::ClipPath
       {
-        auto box = shapeAndBox.Box ? ToCSSBoxType(*shapeAndBox.Box) : CSSBoxType::BoxMissing;
+        auto box = shapeAndBox.Box ? css::ToCSSBoxType(*shapeAndBox.Box) : CSSBoxType::BoxMissing;
         if (shapeAndBox.Shape)
         {
-          return clipPathOf(
-            ShapePathOperation::Create(ConvertToStyle(*shapeAndBox.Shape, state, std::nullopt), box));
+          return clipPathOf(ShapePathOperation::Create(
+            css::ToComputed<computed::BasicShape>(*shapeAndBox.Shape, state, std::nullopt), box));
         }
         return clipPathOf(BoxPathOperation::Create(box));
       });
   }
 
-  // MARK: - Blending
-  bool Blending<css::computed::ClipPath>::CanBlend(const css::computed::ClipPath &a,
-                                                   const css::computed::ClipPath &b) noexcept
+  bool Blend<computed::ClipPath>::CanBlend(const computed::ClipPath &a, const computed::ClipPath &b) noexcept
   {
     if (a.IsNone() || b.IsNone())
     {
@@ -69,17 +65,11 @@ namespace krys::web::style
     return a._operation->CanBlend(*b._operation);
   }
 
-  css::computed::ClipPath Blending<css::computed::ClipPath>::Blend(const css::computed::ClipPath &a,
-                                                                   const css::computed::ClipPath &b,
-                                                                   const BlendingContext &context) noexcept
+  computed::ClipPath Blend<computed::ClipPath>::operator()(const computed::ClipPath &a,
+                                                           const computed::ClipPath &b,
+                                                           const BlendingContext &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1.0);
-      return context.Progress ? b : a;
-    }
-
     krys_debug_assert(CanBlend(a, b));
-    return css::computed::ClipPath {a._operation->Blend(b._operation.get(), context)};
+    return computed::ClipPath {a._operation->Blend(b._operation.get(), context)};
   }
 }

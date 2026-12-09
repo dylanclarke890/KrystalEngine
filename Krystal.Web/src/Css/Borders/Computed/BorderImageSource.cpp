@@ -25,52 +25,44 @@
 
 #include "Krystal.Web/Css/Borders/Computed/BorderImageSource.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Images/Specified/ImageOrNone.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-  css::computed::BorderImageSource SpecifiedConversion<css::computed::BorderImageSource>::operator()(
-    BuilderState &state, const css::specified::ImageOrNone &value) noexcept
+  computed::BorderImageSource
+    ToComputed<computed::BorderImageSource>::operator()(const specified::ImageOrNone &value,
+                                                        const css::StyleBuilderState &state) noexcept
   {
-    const auto *specified = std::get_if<css::specified::Image>(&value.Value);
+    const auto *specified = std::get_if<specified::Image>(&value.Value);
     if (!specified)
     {
-      return css::keywords::None {};
+      return keywords::None {};
     }
 
     auto image = state.CreateStyleImage(*specified);
     if (!image)
     {
-      return css::keywords::None {};
+      return keywords::None {};
     }
 
-    return css::computed::ImageWrapper {Ref<StyleImage> {krys::move(image)}};
+    return computed::ImageWrapper {Ref<StyleImage> {krys::move(image)}};
   }
 
-  // MARK: - Blending
-  bool
-    Blending<css::computed::BorderImageSource>::CanBlend(const css::computed::BorderImageSource &a,
-                                                         const css::computed::BorderImageSource &b) noexcept
+  bool Blend<computed::BorderImageSource>::CanBlend(const computed::BorderImageSource &a,
+                                                    const computed::BorderImageSource &b) noexcept
   {
     return !a.IsNone() && !b.IsNone();
   }
 
-  css::computed::BorderImageSource
-    Blending<css::computed::BorderImageSource>::Blend(const css::computed::BorderImageSource &a,
-                                                      const css::computed::BorderImageSource &b,
-                                                      const BlendingContext &context) noexcept
+  computed::BorderImageSource
+    Blend<computed::BorderImageSource>::operator()(const computed::BorderImageSource &a,
+                                                   const computed::BorderImageSource &b,
+                                                   const css::lerp::Context &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
     krys_debug_assert(CanBlend(a, b));
-    return style::Blend(*a.TryImage(), *b.TryImage(), context);
+    return css::Blend(*a.TryImage(), *b.TryImage(), context);
   }
 }

@@ -26,41 +26,35 @@
 #include "Krystal.Web/Css/Masking/Computed/MaskBorderWidth.hpp"
 
 #include "Krystal.Web/Css/Borders/Specified/BorderImageWidth.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  using namespace css::literals;
-
-  // MARK: - Conversion
-  css::computed::MaskBorderWidth SpecifiedConversion<css::computed::MaskBorderWidth>::operator()(
-    BuilderState &state, const css::specified::BorderImageWidth &width) noexcept
+  computed::MaskBorderWidth
+    ToComputed<computed::MaskBorderWidth>::operator()(const specified::BorderImageWidth &width,
+                                                      const css::StyleBuilderState &state) noexcept
   {
-    auto convert =
-      [&](const css::specified::BorderImageWidthValue &edge) -> css::computed::MaskBorderWidthValue
+    auto convert = [&](const specified::BorderImageWidthValue &edge) -> computed::MaskBorderWidthValue
     {
       return krys::SwitchOn(
-        edge,
-        [](const css::keywords::Auto &keyword) -> css::computed::MaskBorderWidthValue { return keyword; },
-        [&](const css::specified::LengthPercentage<css::NonNegative, float> &length)
-          -> css::computed::MaskBorderWidthValue
-        { return css::computed::MaskBorderWidthValue::LengthPercentage {ConvertToStyle(length, state)}; },
-        [&](const css::specified::Number<css::NonNegative, float> &number)
-          -> css::computed::MaskBorderWidthValue { return ConvertToStyle(number, state); });
+        edge, [](const keywords::Auto &keyword) -> computed::MaskBorderWidthValue { return keyword; },
+        [&](const specified::LengthPercentage<NonNegative> &length) -> computed::MaskBorderWidthValue
+        { return computed::MaskBorderWidthValue::LengthPercentage {css::ToComputed(length, state)}; },
+        [&](const specified::Number<NonNegative> &number) -> computed::MaskBorderWidthValue
+        { return css::ToComputed<computed::MaskBorderWidthValue::Number>(number, state); });
     };
-    return css::computed::MaskBorderWidth {convert(width.Values.Top()), convert(width.Values.Right()),
-                                           convert(width.Values.Bottom()), convert(width.Values.Left())};
+    return computed::MaskBorderWidth {convert(width.Values->Top()), convert(width.Values->Right()),
+                                      convert(width.Values->Bottom()), convert(width.Values->Left())};
   }
 
-  // MARK: - Blending
-  inline bool Blending<css::computed::MaskBorderWidthValue>::CanBlend(
-    const css::computed::MaskBorderWidthValue &a, const css::computed::MaskBorderWidthValue &b) noexcept
+  inline bool
+    Blend<computed::MaskBorderWidthValue>::CanBlend(const computed::MaskBorderWidthValue &a,
+                                                    const computed::MaskBorderWidthValue &b) noexcept
   {
     if (a.HasSameType(b))
     {
@@ -71,65 +65,42 @@ namespace krys::web::style
            && a.IsNumber() == b.IsNumber();
   }
 
-  inline bool Blending<css::computed::MaskBorderWidthValue>::RequiresInterpolationForAccumulativeIteration(
-    const css::computed::MaskBorderWidthValue &a, const css::computed::MaskBorderWidthValue &b) noexcept
+  inline bool Blend<computed::MaskBorderWidthValue>::RequiresInterpolationForAccumulativeIteration(
+    const computed::MaskBorderWidthValue &a, const computed::MaskBorderWidthValue &b) noexcept
   {
     return a.IsCalculated() || b.IsCalculated() || !a.HasSameType(b);
   }
 
-  inline css::computed::MaskBorderWidthValue
-    Blending<css::computed::MaskBorderWidthValue>::Blend(const css::computed::MaskBorderWidthValue &a,
-                                                         const css::computed::MaskBorderWidthValue &b,
-                                                         const BlendingContext &context) noexcept
+  inline computed::MaskBorderWidthValue
+    Blend<computed::MaskBorderWidthValue>::operator()(const computed::MaskBorderWidthValue &a,
+                                                      const computed::MaskBorderWidthValue &b,
+                                                      const BlendingContext &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
     return std::visit(
-      krys::CreateVisitor([&]<typename T>(const T &a, const T &b) -> css::computed::MaskBorderWidthValue
-                          { return style::Blend(a, b, context); },
-                          [&](const auto &, const auto &) -> css::computed::MaskBorderWidthValue
+      krys::CreateVisitor([&]<typename T>(const T &a, const T &b) -> computed::MaskBorderWidthValue
+                          { return css::Blend(a, b, context); },
+                          [&](const auto &, const auto &) -> computed::MaskBorderWidthValue
                           { krys_unreachable(); }),
       a._value, b._value);
   }
 
-  bool Blending<css::computed::MaskBorderWidth>::CanBlend(const css::computed::MaskBorderWidth &a,
-                                                          const css::computed::MaskBorderWidth &b) noexcept
+  bool Blend<computed::MaskBorderWidth>::CanBlend(const computed::MaskBorderWidth &a,
+                                                  const computed::MaskBorderWidth &b) noexcept
   {
-    return style::CanBlend(a.Values.Top(), b.Values.Top())
-           && style::CanBlend(a.Values.Right(), b.Values.Right())
-           && style::CanBlend(a.Values.Bottom(), b.Values.Bottom())
-           && style::CanBlend(a.Values.Left(), b.Values.Left());
+    return css::CanBlend(a.Values, b.Values);
   }
 
-  bool Blending<css::computed::MaskBorderWidth>::RequiresInterpolationForAccumulativeIteration(
-    const css::computed::MaskBorderWidth &a, const css::computed::MaskBorderWidth &b) noexcept
+  bool Blend<computed::MaskBorderWidth>::RequiresInterpolationForAccumulativeIteration(
+    const computed::MaskBorderWidth &a, const computed::MaskBorderWidth &b) noexcept
   {
-    return style::RequiresInterpolationForAccumulativeIteration(a.Values.Top(), b.Values.Top())
-           && style::RequiresInterpolationForAccumulativeIteration(a.Values.Right(), b.Values.Right())
-           && style::RequiresInterpolationForAccumulativeIteration(a.Values.Bottom(), b.Values.Bottom())
-           && style::RequiresInterpolationForAccumulativeIteration(a.Values.Left(), b.Values.Left());
+    return css::RequiresInterpolationForAccumulativeIteration(a.Values, b.Values);
   }
 
-  css::computed::MaskBorderWidth
-    Blending<css::computed::MaskBorderWidth>::Blend(const css::computed::MaskBorderWidth &a,
-                                                    const css::computed::MaskBorderWidth &b,
-                                                    const BlendingContext &context) noexcept
+  computed::MaskBorderWidth
+    Blend<computed::MaskBorderWidth>::operator()(const computed::MaskBorderWidth &a,
+                                                 const computed::MaskBorderWidth &b,
+                                                 const BlendingContext &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
-    return css::computed::MaskBorderWidth {
-      style::Blend(a.Values.Top(), b.Values.Top(), context),
-      style::Blend(a.Values.Right(), b.Values.Right(), context),
-      style::Blend(a.Values.Bottom(), b.Values.Bottom(), context),
-      style::Blend(a.Values.Left(), b.Values.Left(), context),
-    };
+    return computed::MaskBorderWidth {css::Blend(a.Values, b.Values, context)};
   }
 }

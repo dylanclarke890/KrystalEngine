@@ -23,15 +23,16 @@
  */
 
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Conditional/ContainerQueryEvaluator.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
-#include "Krystal.Web/Css/Values/Units.hpp"
-#include "Krystal.Web/Css/Values/UnitType.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
+#include "Krystal.Web/Css/Values/Units/LengthUnit.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitInfo.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitRatios.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitTraits.hpp"
 #include "Krystal.Web/Css/Viewport/ZoomPrimitives.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
@@ -42,12 +43,12 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include <algorithm>
 
-namespace krys::web::style
+namespace krys::web::css
 {
   static double AdjustValueForPageZoom(double dimension,
                                        const css::ToLengthConversionData &conversionData) noexcept
   {
-    if (conversionData.RangeZoomOption() != css::RangeZoomOptions::Unzoomed)
+    if (conversionData.RangeZoomOption() != css::NumericRangeZoomOptions::Unzoomed)
     {
       return dimension;
     }
@@ -93,7 +94,7 @@ namespace krys::web::style
   double ComputeUnzoomedNonCalcLengthDouble(double value, css::LengthUnit lengthUnit,
                                             css::PropertyId propertyToCompute,
                                             const FontCascade *fontCascadeForUnit,
-                                            css::RangeZoomOptions rangeZoomOption,
+                                            css::NumericRangeZoomOptions rangeZoomOption,
                                             const RenderView *renderView) noexcept
   {
     using enum css::LengthUnit;
@@ -265,7 +266,7 @@ namespace krys::web::style
     // types) when evaluationTimeZoomEnabled is true. This ensures font-relative units scale correctly with
     // text zoom while remaining independent of other zoom mechanisms.
     if (conversionData.EvaluationTimeZoomEnabled()
-        && conversionData.RangeZoomOption() == css::RangeZoomOptions::Unzoomed)
+        && conversionData.RangeZoomOption() == css::NumericRangeZoomOptions::Unzoomed)
     {
       if (auto builderState = conversionData.StyleBuilderState())
       {
@@ -292,7 +293,7 @@ namespace krys::web::style
       return computedValue / conversionData.Zoom();
     }
     if ((conversionData.EvaluationTimeZoomEnabled()
-         && conversionData.RangeZoomOption() == css::RangeZoomOptions::Unzoomed))
+         && conversionData.RangeZoomOption() == css::NumericRangeZoomOptions::Unzoomed))
     {
       return computedValue;
     }

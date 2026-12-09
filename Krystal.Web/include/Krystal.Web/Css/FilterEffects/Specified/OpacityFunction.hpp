@@ -24,8 +24,10 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -43,6 +45,14 @@ namespace krys::web::css::specified
   using OpacityFunction = FunctionNotation<ValueId::Opacity, Opacity>;
 
   KRYS_DEFINE_TYPE_WRAPPER_GET(Opacity, Value)
+}
+
+namespace krys::web::css::traits
+{
+  template <>
+  struct Parse<specified::Opacity> : ParseParts<specified::Opacity>
+  {
+  };
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::Opacity, 1)

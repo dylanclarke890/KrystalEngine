@@ -48,11 +48,11 @@ namespace krys::web
       Path path;
       const auto &style = renderer->Style();
       SVGLengthContext lengthContext(&element);
-      float r = lengthContext.ValueForLength(style.R(), style::ZoomNeeded {});
+      float r = lengthContext.ValueForLength(style.R(), css::ZoomNeeded {});
       if (r > 0)
       {
-        float cx = lengthContext.ValueForLength(style.Cx(), style::ZoomNeeded {}, SVGLengthMode::Width);
-        float cy = lengthContext.ValueForLength(style.Cy(), style::ZoomNeeded {}, SVGLengthMode::Height);
+        float cx = lengthContext.ValueForLength(style.Cx(), css::ZoomNeeded {}, SVGLengthMode::Width);
+        float cy = lengthContext.ValueForLength(style.Cy(), css::ZoomNeeded {}, SVGLengthMode::Height);
         path.AddEllipseInRect(RectF(cx - r, cy - r, r * 2, r * 2));
       }
       return path;
@@ -68,21 +68,21 @@ namespace krys::web
 
       const auto &style = renderer->Style();
       SVGLengthContext lengthContext(&element);
-      float rx = lengthContext.ValueForLength(style.Rx(), style::ZoomNeeded {}, SVGLengthMode::Width);
+      float rx = lengthContext.ValueForLength(style.Rx(), css::ZoomNeeded {}, SVGLengthMode::Width);
       if (rx <= 0)
       {
         return {};
       }
 
-      float ry = lengthContext.ValueForLength(style.Ry(), style::ZoomNeeded {}, SVGLengthMode::Height);
+      float ry = lengthContext.ValueForLength(style.Ry(), css::ZoomNeeded {}, SVGLengthMode::Height);
       if (ry <= 0)
       {
         return {};
       }
 
       Path path;
-      float cx = lengthContext.ValueForLength(style.Cx(), style::ZoomNeeded {}, SVGLengthMode::Width);
-      float cy = lengthContext.ValueForLength(style.Cy(), style::ZoomNeeded {}, SVGLengthMode::Height);
+      float cx = lengthContext.ValueForLength(style.Cx(), css::ZoomNeeded {}, SVGLengthMode::Width);
+      float cy = lengthContext.ValueForLength(style.Cy(), css::ZoomNeeded {}, SVGLengthMode::Height);
       path.AddEllipseInRect(RectF(cx - rx, cy - ry, rx * 2, ry * 2));
       return path;
     }
@@ -161,12 +161,12 @@ namespace krys::web
       }
 
       auto location =
-        PointF {lengthContext.ValueForLength(style.X(), style::ZoomNeeded {}, SVGLengthMode::Width),
-                lengthContext.ValueForLength(style.Y(), style::ZoomNeeded {}, SVGLengthMode::Height)};
+        PointF {lengthContext.ValueForLength(style.X(), css::ZoomNeeded {}, SVGLengthMode::Width),
+                lengthContext.ValueForLength(style.Y(), css::ZoomNeeded {}, SVGLengthMode::Height)};
 
       auto radii =
-        SizeF {lengthContext.ValueForLength(style.Rx(), style::ZoomNeeded {}, SVGLengthMode::Width),
-               lengthContext.ValueForLength(style.Ry(), style::ZoomNeeded {}, SVGLengthMode::Height)};
+        SizeF {lengthContext.ValueForLength(style.Rx(), css::ZoomNeeded {}, SVGLengthMode::Width),
+               lengthContext.ValueForLength(style.Ry(), css::ZoomNeeded {}, SVGLengthMode::Height)};
 
       // Per SVG spec: if one of radii.x() and radii.y() is auto or negative, then the other corner
       // radius value is used. If both are auto or negative, then they are both set to 0.

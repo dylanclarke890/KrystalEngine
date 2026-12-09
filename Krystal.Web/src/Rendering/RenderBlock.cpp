@@ -22,6 +22,7 @@
  */
 
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
+#include "Krystal.Web/Css/WritingModes/Computed/UnicodeBidi.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
@@ -54,7 +55,6 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+ContainmentInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
-#include "Krystal.Web/Text/UnicodeBidi.hpp"
 
 namespace krys::web
 {
@@ -829,7 +829,7 @@ namespace krys::web
     };
 
     return style.IsFloating() || style.HasOutOfFlowPosition() || isBlockBoxWithPotentiallyScrollableOverflow()
-           || style.UsedContain().Contains(css::computed::ContainValue::Layout)
+           || style.UsedContain().contains(css::computed::ContainValue::Layout)
            || style.ContainerType() != css::computed::ContainerType::Normal
            || web::ShouldApplyPaintContainment(style, *GetElement())
            || (style.IsDisplayBlockLevel() && !style.BlockStepSize().IsNone());
@@ -918,7 +918,7 @@ namespace krys::web
            || EstablishesIndependentFormattingContext();
   }
 
-  void RenderBlock::StyleWillChange(style::Difference diff, const RenderStyle &newStyle) noexcept
+  void RenderBlock::StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept
   {
     const RenderStyle *oldStyle = HasInitializedStyle() ? &Style() : nullptr;
     SetBlockLevelReplacedOrAtomicInline(newStyle.IsDisplayInlineType());
@@ -980,7 +980,7 @@ namespace krys::web
            || ScrollbarWidthDidChange(oldStyle, newStyle, ScrollbarOrientation::Horizontal);
   }
 
-  void RenderBlock::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
+  void RenderBlock::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
   {
     RenderBox::StyleDidChange(diff, oldStyle);
 
@@ -995,7 +995,7 @@ namespace krys::web
     // end up being the same. We keep track of this change so in layoutBlock, we can know to set
     // relayoutChildren=true.
     auto shouldForceRelayoutChildren = false;
-    if (oldStyle && diff == style::DifferenceResult::Layout && NeedsLayout())
+    if (oldStyle && diff == css::StyleDifferenceResult::Layout && NeedsLayout())
     {
       // Out-of-flow boxes anchored to the padding box.
       shouldForceRelayoutChildren =
@@ -1517,9 +1517,9 @@ namespace krys::web
     // do a full layout.
     if (outOfFlowBox.NeedsOutOfFlowMovementLayoutOnly() && outOfFlowBox.TryLayoutDoingOutOfFlowMovementOnly())
     {
-      if (style::AnchorPositionEvaluator::IsAnchorPositioned(outOfFlowBox.Style()))
+      if (css::AnchorPositionEvaluator::IsAnchorPositioned(outOfFlowBox.Style()))
       {
-        style::AnchorPositionEvaluator::CaptureScrollSnapshots(outOfFlowBox);
+        css::AnchorPositionEvaluator::CaptureScrollSnapshots(outOfFlowBox);
       }
       outOfFlowBox.ClearNeedsLayout();
     }
@@ -3187,7 +3187,7 @@ namespace krys::web
     {
       cw = ContentBoxLogicalWidth();
     }
-    return style::Evaluate<LayoutUnit>(Style().TextIndent().Length, cw, Style().UsedZoomForLength());
+    return css::Evaluate<LayoutUnit>(Style().TextIndent().Length, cw, Style().UsedZoomForLength());
   }
 
   void RenderBlock::OffsetForContents(LayoutPoint &offset) const noexcept

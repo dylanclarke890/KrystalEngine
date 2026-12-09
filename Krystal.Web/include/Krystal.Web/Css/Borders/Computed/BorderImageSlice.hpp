@@ -25,7 +25,11 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/PrimitiveNumeric.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
 namespace krys::web::css::specified
 {
@@ -44,8 +48,8 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr BorderImageSliceValue(css::ValueLiteral<css::NumberUnit::Number> literal) noexcept
-        : _value {Number {literal}}
+    constexpr BorderImageSliceValue(css::UnitConstant<css::NumberUnit::Number> constant) noexcept
+        : _value {Number {constant}}
     {
     }
 
@@ -53,8 +57,8 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr BorderImageSliceValue(css::ValueLiteral<css::PercentageUnit::Percentage> literal) noexcept
-        : _value {Percentage {literal}}
+    constexpr BorderImageSliceValue(css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept
+        : _value {Percentage {constant}}
     {
     }
 
@@ -82,7 +86,7 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct style::Blending<BorderImageSliceValue>;
+    friend struct css::traits::Blend<BorderImageSliceValue>;
 
     Variant<Number, Percentage> _value {Percentage {100}};
   };
@@ -92,7 +96,7 @@ namespace krys::web::css::computed
   struct BorderImageSlice
   {
     using Value = BorderImageSliceValue;
-    using Edges = css::MinimallySerialisingSpaceSeparatedRectEdges<Value>;
+    using Edges = css::SpaceSeparated<css::Coalescing<RectEdges<Value>>>;
 
     Edges Values {Value::Percentage {100}};
     Maybe<css::keywords::Fill> Fill;
@@ -117,9 +121,9 @@ namespace krys::web::css::computed
     {
     }
 
-    BorderImageSlice(css::ValueLiteral<css::NumberUnit::Number> literal,
+    BorderImageSlice(css::UnitConstant<css::NumberUnit::Number> constant,
                      Maybe<css::keywords::Fill> fill = {}) noexcept
-        : Values {Value::Number {literal}}, Fill {fill}
+        : Values {Value::Number {constant}}, Fill {fill}
     {
     }
 
@@ -128,9 +132,9 @@ namespace krys::web::css::computed
     {
     }
 
-    BorderImageSlice(css::ValueLiteral<css::PercentageUnit::Percentage> literal,
+    BorderImageSlice(css::UnitConstant<css::PercentageUnit::Percentage> constant,
                      Maybe<css::keywords::Fill> fill = {}) noexcept
-        : Values {Value::Percentage {literal}}, Fill {fill}
+        : Values {Value::Percentage {constant}}, Fill {fill}
     {
     }
 
@@ -151,49 +155,50 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::BorderImageSlice>
+  struct Serialise<computed::BorderImageSlice> : SerialiseSeparated<ValueSeparator::Space>
   {
-    KRYS_NODISCARD css::computed::BorderImageSlice
-      operator()(BuilderState &, const css::specified::BorderImageSlice &) noexcept;
-  };
-
-  // MARK: - Blending
-
-  template <>
-  struct Blending<css::computed::BorderImageSliceValue>
-  {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::BorderImageSliceValue &,
-                                        const css::computed::BorderImageSliceValue &) noexcept;
-
-    KRYS_NODISCARD static bool
-      RequiresInterpolationForAccumulativeIteration(const css::computed::BorderImageSliceValue &,
-                                                    const css::computed::BorderImageSliceValue &) noexcept;
-
-    KRYS_NODISCARD static css::computed::BorderImageSliceValue
-      Blend(const css::computed::BorderImageSliceValue &, const css::computed::BorderImageSliceValue &,
-            const BlendingContext &) noexcept;
   };
 
   template <>
-  struct Blending<css::computed::BorderImageSlice>
+  struct ToComputed<computed::BorderImageSlice>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::BorderImageSlice &,
-                                        const css::computed::BorderImageSlice &) noexcept;
+    KRYS_NODISCARD computed::BorderImageSlice operator()(const specified::BorderImageSlice &,
+                                                         const css::StyleBuilderState &) noexcept;
+  };
+
+  template <>
+  struct Blend<computed::BorderImageSliceValue>
+  {
+    KRYS_NODISCARD static bool CanBlend(const computed::BorderImageSliceValue &,
+                                        const computed::BorderImageSliceValue &) noexcept;
 
     KRYS_NODISCARD static bool
-      RequiresInterpolationForAccumulativeIteration(const css::computed::BorderImageSlice &,
-                                                    const css::computed::BorderImageSlice &) noexcept;
+      RequiresInterpolationForAccumulativeIteration(const computed::BorderImageSliceValue &,
+                                                    const computed::BorderImageSliceValue &) noexcept;
 
-    KRYS_NODISCARD static css::computed::BorderImageSlice Blend(const css::computed::BorderImageSlice &,
-                                                                const css::computed::BorderImageSlice &,
-                                                                const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::BorderImageSliceValue operator()(const computed::BorderImageSliceValue &,
+                                                              const computed::BorderImageSliceValue &,
+                                                              const BlendingContext &) noexcept;
+  };
+
+  template <>
+  struct Blend<computed::BorderImageSlice>
+  {
+    KRYS_NODISCARD static bool CanBlend(const computed::BorderImageSlice &,
+                                        const computed::BorderImageSlice &) noexcept;
+
+    KRYS_NODISCARD static bool
+      RequiresInterpolationForAccumulativeIteration(const computed::BorderImageSlice &,
+                                                    const computed::BorderImageSlice &) noexcept;
+
+    KRYS_NODISCARD computed::BorderImageSlice operator()(const computed::BorderImageSlice &,
+                                                         const computed::BorderImageSlice &,
+                                                         const BlendingContext &) noexcept;
   };
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::BorderImageSlice, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::BorderImageSlice, 2)
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::BorderImageSliceValue)

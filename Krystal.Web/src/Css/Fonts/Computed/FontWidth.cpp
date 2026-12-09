@@ -25,30 +25,28 @@
 
 #include "Krystal.Web/Css/Fonts/Computed/FontWidth.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontWidth.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-  css::computed::FontWidth
-    SpecifiedConversion<css::computed::FontWidth>::operator()(BuilderState &state,
-                                                              const css::specified::FontWidth &value) noexcept
+  computed::FontWidth
+    ToComputed<computed::FontWidth>::operator()(const specified::FontWidth &value,
+                                                const css::StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value, [&](const css::specified::Percentage<css::NonNegative> &percentage) -> css::computed::FontWidth
-      { return ConvertToStyle(percentage, state); },
-      [](css::specified::PrimitiveKeyword auto keyword) -> css::computed::FontWidth { return keyword; });
+      value, [&](const specified::Percentage<NonNegative> &percentage) -> computed::FontWidth
+      { return css::ToComputed(percentage, state); },
+      [](specified::PrimitiveKeyword auto keyword) -> computed::FontWidth { return keyword; });
   }
 
-  // MARK: Blending
-  css::computed::FontWidth Blending<css::computed::FontWidth>::Blend(const css::computed::FontWidth &a,
-                                                                     const css::computed::FontWidth &b,
-                                                                     const BlendingContext &context) noexcept
+  computed::FontWidth Blend<computed::FontWidth>::operator()(const computed::FontWidth &a,
+                                                             const computed::FontWidth &b,
+                                                             const BlendingContext &context) noexcept
   {
-    return style::Blend(a.GetPercentage(), b.GetPercentage(), context);
+    return css::Blend(a.GetPercentage(), b.GetPercentage(), context);
   }
 }

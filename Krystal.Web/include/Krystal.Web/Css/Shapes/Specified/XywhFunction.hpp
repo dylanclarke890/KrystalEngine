@@ -24,9 +24,16 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderRadius.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
+#include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
 namespace krys::web::css::specified
 {
@@ -34,8 +41,8 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-shapes-1/#funcdef-basic-shape-xywh
   struct Xywh
   {
-    using LocationType = SpaceSeparatedPoint<LengthPercentage<>>;
-    using SizeType = SpaceSeparatedSize<LengthPercentage<NonNegative>>;
+    using LocationType = SpaceSeparated<XAndY<LengthPercentage<>>>;
+    using SizeType = SpaceSeparated<WidthAndHeight<LengthPercentage<NonNegative>>>;
 
     LocationType Location;
     SizeType Size;
@@ -64,10 +71,17 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct Serialiser<specified::Xywh>
+  struct Parse<specified::Xywh>
+  {
+    KRYS_NODISCARD Maybe<specified::Xywh> operator()(TokenRange &, PropertyParserState &,
+                                                     const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Serialise<specified::Xywh>
   {
     void operator()(StringBuilder &builder, const specified::Xywh &value) noexcept;
   };

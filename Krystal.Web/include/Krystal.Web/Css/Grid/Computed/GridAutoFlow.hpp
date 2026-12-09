@@ -24,7 +24,10 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -133,14 +136,14 @@ namespace krys::web::css::computed
         switch (GetPacking())
         {
           case Packing::Dense:
-            return visitor(css::SpaceSeparatedTuple {css::keywords::Column {}, css::keywords::Dense {}});
+            return visitor(css::CreateSpaceSeparated(css::keywords::Column {}, css::keywords::Dense {}));
           case Packing::Sparse: return visitor(css::keywords::Column {});
         }
       case Direction::Row:
         switch (GetPacking())
         {
           case Packing::Dense:
-            return visitor(css::SpaceSeparatedTuple {css::keywords::Row {}, css::keywords::Dense {}});
+            return visitor(css::CreateSpaceSeparated(css::keywords::Row {}, css::keywords::Dense {}));
           case Packing::Sparse: return visitor(css::keywords::Row {});
         }
       case Direction::Normal:
@@ -153,15 +156,12 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::GridAutoFlow>
+  struct ToComputed<computed::GridAutoFlow>
   {
-    KRYS_NODISCARD css::computed::GridAutoFlow operator()(BuilderState &,
-                                                          const css::specified::GridAutoFlow &) noexcept;
+    KRYS_NODISCARD computed::GridAutoFlow operator()(const specified::GridAutoFlow &) noexcept;
   };
 }
 

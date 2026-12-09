@@ -26,8 +26,14 @@
 #pragma once
 
 #include "Krystal.Web/Css/Color/Specified/OpacityValue.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
 
 namespace krys::web::css::computed
 {
@@ -43,11 +49,11 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr Opacity(float literal) noexcept : Value {literal}
+    constexpr Opacity(float value) noexcept : Value {value}
     {
     }
 
-    constexpr Opacity(css::ValueLiteral<css::NumberUnit::Number> literal) noexcept : Value {literal}
+    constexpr Opacity(css::UnitConstant<css::NumberUnit::Number> constant) noexcept : Value {constant}
     {
     }
 
@@ -74,15 +80,13 @@ namespace krys::web::css::computed
   KRYS_DEFINE_TYPE_WRAPPER_GET(Opacity, Value);
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::Opacity>
+  struct ToComputed<computed::Opacity>
   {
-    KRYS_NODISCARD css::computed::Opacity operator()(BuilderState &,
-                                                     const css::specified::OpacityValue &) noexcept;
+    KRYS_NODISCARD computed::Opacity operator()(const specified::OpacityValue &,
+                                                const css::StyleBuilderState &) noexcept;
   };
 }
 

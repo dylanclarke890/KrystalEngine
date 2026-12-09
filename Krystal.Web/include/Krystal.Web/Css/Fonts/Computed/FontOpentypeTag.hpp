@@ -26,8 +26,8 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontTaggedSettings.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
 {
@@ -41,15 +41,12 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Serialization
-
   template <>
-  struct Serialiser<css::computed::FontOpentypeTag>
+  struct Serialise<computed::FontOpentypeTag>
   {
-    void operator()(StringBuilder &builder, const RenderStyle &,
-                    const css::computed::FontOpentypeTag &tag) noexcept
+    void operator()(StringBuilder &builder, const computed::FontOpentypeTag &tag) noexcept
     {
       builder.Append(u8'"');
       for (auto c : tag.Value)

@@ -4,12 +4,12 @@
 #include "Krystal.Web/Css/Contain/Computed/ContainerName.hpp"
 #include "Krystal.Web/Css/Contain/Computed/ContainerType.hpp"
 #include "Krystal.Web/Css/Contain/Computed/ContentVisibility.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
-#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include <algorithm>
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using css::PropertyId;
 
@@ -20,14 +20,14 @@ namespace krys::web::style::tests
 
     CHECK(Convert<Contain, PropertyId::Contain>(u8"none").IsNone());
     auto strict = Convert<Contain, PropertyId::Contain>(u8"strict");
-    CHECK(strict.ContainsAll(
-      {ContainValue::Size, ContainValue::Layout, ContainValue::Paint, ContainValue::Style}));
+    CHECK(strict
+          == Contain {ContainValue::Size, ContainValue::Layout, ContainValue::Paint, ContainValue::Style});
     CHECK(Serialised(strict) == "strict");
     CHECK(Serialised(Convert<Contain, PropertyId::Contain>(u8"content")) == "content");
     auto list = Convert<Contain, PropertyId::Contain>(u8"inline-size layout");
-    CHECK(list.ContainsOnly({ContainValue::InlineSize, ContainValue::Layout}));
+    CHECK(list == Contain {ContainValue::InlineSize, ContainValue::Layout});
     CHECK(Serialised(list) == "inline-size layout");
-    CHECK(FromValueId<ContainValue>(ToValueId(ContainValue::Paint)) == ContainValue::Paint);
+    CHECK(css::FromValueId<ContainValue>(css::ToValueId(ContainValue::Paint)) == ContainValue::Paint);
   }
 
   TEST_CASE_METHOD(BuilderFixture, "Style container queries' keywords", "[Style][Values][Contain]")
@@ -36,7 +36,8 @@ namespace krys::web::style::tests
 
     auto containRoundTrips = []<typename T>(std::initializer_list<T> values)
     {
-      return std::ranges::all_of(values, [](T value) { return FromValueId<T>(ToValueId(value)) == value; });
+      return std::ranges::all_of(values,
+                                 [](T value) { return css::FromValueId<T>(css::ToValueId(value)) == value; });
     };
 
     SECTION("container-name")
@@ -65,5 +66,21 @@ namespace krys::web::style::tests
                                computed::ContentVisibility::Hidden}));
       CHECK(Serialised(computed::ContentVisibility::Hidden) == "hidden");
     }
+  }
+
+  TEST_CASE("content-visibility: blending", "[Style][Values][Contain]")
+  {
+    using css::computed::ContentVisibility;
+    CHECK_FALSE(css::CanBlend(ContentVisibility::Hidden, ContentVisibility::Visible));
+
+    // Discrete, but hidden only holds at its end.
+    CHECK(css::Blend(ContentVisibility::Hidden, ContentVisibility::Auto, BlendingContext {0, true})
+          == ContentVisibility::Hidden);
+    CHECK(css::Blend(ContentVisibility::Hidden, ContentVisibility::Auto, BlendingContext {0.1, true})
+          == ContentVisibility::Auto);
+    CHECK(css::Blend(ContentVisibility::Visible, ContentVisibility::Hidden, BlendingContext {0.9, true})
+          == ContentVisibility::Visible);
+    CHECK(css::Blend(ContentVisibility::Visible, ContentVisibility::Auto, BlendingContext {0.6, true})
+          == ContentVisibility::Auto);
   }
 }

@@ -10,7 +10,7 @@
 namespace krys::web::svg::tests
 {
   using Catch::Approx;
-  using style::tests::ResolverFixture;
+  using css::tests::ResolverFixture;
 
   namespace
   {

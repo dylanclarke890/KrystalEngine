@@ -7,12 +7,11 @@
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionArea.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionTryFallbacks.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionVisibility.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
-#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using css::PropertyId;
 
@@ -21,7 +20,7 @@ namespace krys::web::style::tests
     /// @brief Recreates the fixture's builder state as if building the style for a fallback with `tactics`.
     void UseFallback(BuilderFixture &fixture, List<css::computed::PositionTryFallbackTactic> tactics) noexcept
     {
-      fixture.PositionTryFallback = BuilderPositionTryFallback {nullptr, krys::move(tactics)};
+      fixture.PositionTryFallback = StyleBuilderPositionTryFallback {nullptr, krys::move(tactics)};
       fixture.ResetState();
     }
   }
@@ -75,7 +74,7 @@ namespace krys::web::style::tests
     REQUIRE(rule.IsRuleAndTactics());
     CHECK(rule.RuleAndTacticsFallback.Rule);
     REQUIRE(rule.RuleAndTacticsFallback.Tactics);
-    CHECK(rule.RuleAndTacticsFallback.Tactics->Value[0]
+    CHECK(rule.RuleAndTacticsFallback.Tactics->front()
           == css::computed::PositionTryFallbackTactic::FlipBlock);
 
     CHECK_FALSE(fallbacks[1].RuleAndTacticsFallback.Rule);

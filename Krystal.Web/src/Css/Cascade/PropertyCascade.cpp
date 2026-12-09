@@ -28,11 +28,11 @@
 #include "Krystal.Web/Css/CSSOM/StylePropertiesInlines.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Pseudo/PropertyAllowlist.hpp"
-#include "Krystal.Web/Css/Values/Internals/ComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
 #include <algorithm>
 
-namespace krys::web::style
+namespace krys::web::css
 {
   PropertyCascade::PropertyCascade(const MatchResult &matchResult, IncludedProperties &&includedProperties,
                                    const HashSet<AnimatableCSSProperty> *animatedProperties,
@@ -58,7 +58,7 @@ namespace krys::web::style
 
   PropertyCascade::PropertyCascade(
     const PropertyCascade &parent, Origin maximumOrigin, Maybe<ScopeOrdinal> rollbackScope,
-    Maybe<style::CascadeLayerPriority> maximumCascadeLayerPriorityForRollback) noexcept
+    Maybe<css::CascadeLayerPriority> maximumCascadeLayerPriorityForRollback) noexcept
       : _matchResult(parent._matchResult),
         // Include all properties to the rollback cascade, lower prority layers may not get included
         // otherwise.
@@ -423,7 +423,7 @@ namespace krys::web::style
     if (_animationLayer->HasFontSize || _animationLayer->HasLineHeight)
     {
       css::ComputedStyleDependencies dependencies;
-      property.CollectComputedStyleDependencies(dependencies);
+      property.CollectDependencies(dependencies);
       if (_animationLayer->HasFontSize
           && std::ranges::contains(dependencies.Properties, css::PropertyId::FontSize))
       {
@@ -500,8 +500,8 @@ namespace krys::web::style
     {
       uint32 Index;
       ScopeOrdinal Ordinal;
-      style::CascadeLayerPriority LayerPriority;
-      style::FromStyleAttribute FromStyleAttribute;
+      css::CascadeLayerPriority LayerPriority;
+      css::FromStyleAttribute FromStyleAttribute;
     };
 
     List<ImportantMatch> importantMatches;

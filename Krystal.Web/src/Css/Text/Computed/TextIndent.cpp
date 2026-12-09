@@ -24,45 +24,40 @@
 
 #include "Krystal.Web/Css/Text/Computed/TextIndent.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Text/Specified/TextIndent.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  css::computed::TextIndent SpecifiedConversion<css::computed::TextIndent>::operator()(
-    BuilderState &state, const css::specified::TextIndent &value) noexcept
+  computed::TextIndent
+    ToComputed<computed::TextIndent>::operator()(const specified::TextIndent &value,
+                                                 const css::StyleBuilderState &state) noexcept
   {
-    using css::computed::TextIndentLength;
+    using computed::TextIndentLength;
     return krys::SwitchOn(
-      value, [&](const css::specified::TextIndentLength &length) -> css::computed::TextIndent
-      { return TextIndentLength {ConvertToStyle(length, state)}; },
-      [&](const auto &indent) -> css::computed::TextIndent
-      { return {TextIndentLength {ConvertToStyle(get<0>(indent), state)}, get<1>(indent), get<2>(indent)}; });
+      value.Value, [&](const specified::TextIndentLength &length) -> computed::TextIndent
+      { return TextIndentLength {css::ToComputed(length, state)}; },
+      [&](const auto &indent) -> computed::TextIndent
+      {
+        return {TextIndentLength {css::ToComputed(get<0>(indent), state)}, get<1>(indent), get<2>(indent)};
+      });
   }
 
-  // MARK: - Blending
-  bool Blending<css::computed::TextIndent>::CanBlend(const css::computed::TextIndent &a,
-                                                     const css::computed::TextIndent &b) noexcept
+  bool Blend<computed::TextIndent>::CanBlend(const computed::TextIndent &a,
+                                             const computed::TextIndent &b) noexcept
   {
-    return a.Hanging == b.Hanging && a.EachLine == b.EachLine && style::CanBlend(a.Length, b.Length);
+    return a.Hanging == b.Hanging && a.EachLine == b.EachLine && css::CanBlend(a.Length, b.Length);
   }
 
-  css::computed::TextIndent
-    Blending<css::computed::TextIndent>::Blend(const css::computed::TextIndent &a,
-                                               const css::computed::TextIndent &b,
-                                               const BlendingContext &context) noexcept
+  computed::TextIndent Blend<computed::TextIndent>::operator()(const computed::TextIndent &a,
+                                                               const computed::TextIndent &b,
+                                                               const BlendingContext &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
     krys_debug_assert(a.Hanging == b.Hanging);
     krys_debug_assert(a.EachLine == b.EachLine);
-    return css::computed::TextIndent {style::Blend(a.Length, b.Length, context), a.Hanging, a.EachLine};
+    return computed::TextIndent {css::Blend(a.Length, b.Length, context), a.Hanging, a.EachLine};
   }
 }

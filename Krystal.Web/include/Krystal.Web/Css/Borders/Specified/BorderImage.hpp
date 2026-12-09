@@ -6,8 +6,9 @@
 #include "Krystal.Web/Css/Borders/Specified/BorderImageSlice.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderImageWidth.hpp"
 #include "Krystal.Web/Css/Images/Specified/ImageOrNone.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
+#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -53,12 +54,12 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   /// @brief `source slice / width / outset repeat`, without the parts left out (`slice / / outset` without a
   /// width).
   template <>
-  struct Serialiser<specified::BorderImage>
+  struct Serialise<specified::BorderImage>
   {
     void operator()(StringBuilder &builder, const specified::BorderImage &value) noexcept;
   };

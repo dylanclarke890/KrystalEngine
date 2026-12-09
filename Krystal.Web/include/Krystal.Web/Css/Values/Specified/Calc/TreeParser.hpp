@@ -25,9 +25,9 @@
 #pragma once
 
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserOptions.hpp"
-#include "Krystal.Web/Css/Values/Range.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/AllowedSymbols.hpp"
 
 namespace krys::web::css
@@ -37,7 +37,7 @@ namespace krys::web::css
   struct ParserContext;
   struct PropertyParserState;
 
-  enum class Category : uint8;
+  enum class NumericKind : uint8;
 }
 
 namespace krys::web::css::specified::calc
@@ -48,17 +48,17 @@ namespace krys::web::css::specified::calc
   struct ParserOptions
   {
     /// @brief The context in which the parse is taking place.
-    css::Category Category;
+    css::NumericKind Kind;
 
     /// @brief The allowed numeric range for the calculated result.
-    css::Range Range;
+    css::NumericRange Range;
 
     /// @brief Contains additional symbols that can be used in the calculation. These will need to be resolved
     /// before the calculation can be resolved.
     css::AllowedSymbols AllowedSymbols;
 
     /// @brief Contains options about the specific property the calc() is intended to be used with.
-    css::PropertyParserOptions PropertyOptions;
+    css::NumberParsingOptions NumberOptions;
   };
 
   /// @brief Parses and simplifies the provided TokenRange into a Tree. Returns `null` on failure.

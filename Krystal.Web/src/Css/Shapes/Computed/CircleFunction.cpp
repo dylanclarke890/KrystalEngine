@@ -28,13 +28,13 @@
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 #include <numbers>
 
-namespace krys::web::style
+namespace krys::web::css
 {
   // MARK: - Path Caching
   struct CirclePathPolicy final : public TinyLRUCachePolicy<RectF, web::Path>
@@ -62,7 +62,7 @@ namespace krys::web::style
   // MARK: - Path Generation
   KRYS_NODISCARD PointF ResolvePosition(const css::computed::Circle &value, SizeF boxSize) noexcept
   {
-    return value.Position ? Evaluate<PointF>(*value.Position, boxSize, style::ZoomNeeded {})
+    return value.Position ? Evaluate<PointF>(*value.Position, boxSize, css::ZoomNeeded {})
                           : PointF {boxSize.Width() / 2, boxSize.Height() / 2};
   }
 
@@ -74,7 +74,7 @@ namespace krys::web::style
       [&](const css::computed::Circle::Length &length) -> float
       {
         return Evaluate<float>(length, boxSize.DiagonalLength() / std::numbers::sqrt2_v<float>,
-                               style::ZoomNeeded {});
+                               css::ZoomNeeded {});
       },
       [&](const css::computed::Circle::Extent &extent) -> float
       {
@@ -100,15 +100,16 @@ namespace krys::web::style
   {
     return PathForCenterCoordinate(value, boundingBox, ResolvePosition(value, boundingBox.Size()));
   }
+}
 
-  // MARK: - Blending
-  bool Blending<css::computed::Circle>::CanBlend(const css::computed::Circle &a,
-                                                 const css::computed::Circle &b) noexcept
+namespace krys::web::css::traits
+{
+  bool Blend<computed::Circle>::CanBlend(const computed::Circle &a, const computed::Circle &b) noexcept
   {
     auto canBlendRadius = [](const auto &radiusA, const auto &radiusB)
     {
-      return std::visit(krys::CreateVisitor([](const css::computed::Circle::Length &,
-                                               const css::computed::Circle::Length &) { return true; },
+      return std::visit(krys::CreateVisitor([](const computed::Circle::Length &,
+                                               const computed::Circle::Length &) { return true; },
                                             [](const auto &, const auto &)
                                             {
                                               // FIXME: Determine how to interpolate between keywords. See
@@ -118,28 +119,26 @@ namespace krys::web::style
                         radiusA, radiusB);
     };
 
-    return canBlendRadius(a.Radius, b.Radius) && style::CanBlend(a.Position, b.Position);
+    return canBlendRadius(a.Radius, b.Radius) && css::CanBlend(a.Position, b.Position);
   }
 
-  css::computed::Circle Blending<css::computed::Circle>::Blend(const css::computed::Circle &a,
-                                                               const css::computed::Circle &b,
-                                                               const BlendingContext &context) noexcept
+  computed::Circle Blend<computed::Circle>::operator()(const computed::Circle &a, const computed::Circle &b,
+                                                       const BlendingContext &context) noexcept
   {
     auto blendRadius = [](const auto &radiusA, const auto &radiusB,
-                          const BlendingContext &context) -> css::computed::Circle::RadialSize
+                          const BlendingContext &context) -> computed::Circle::RadialSize
     {
       return std::visit(
-        krys::CreateVisitor(
-          [&](const css::computed::Circle::Length &lengthA,
-              const css::computed::Circle::Length &lengthB) -> css::computed::Circle::RadialSize
-          { return krys::web::style::Blend(lengthA, lengthB, context); },
-          [&](const auto &a, const auto &) -> css::computed::Circle::RadialSize { return a; }),
+        krys::CreateVisitor([&](const computed::Circle::Length &lengthA,
+                                const computed::Circle::Length &lengthB) -> computed::Circle::RadialSize
+                            { return css::Blend(lengthA, lengthB, context); },
+                            [&](const auto &a, const auto &) -> computed::Circle::RadialSize { return a; }),
         radiusA, radiusB);
     };
 
     return {
       .Radius = blendRadius(a.Radius, b.Radius, context),
-      .Position = krys::web::style::Blend(a.Position, b.Position, context),
+      .Position = css::Blend(a.Position, b.Position, context),
     };
   }
 }

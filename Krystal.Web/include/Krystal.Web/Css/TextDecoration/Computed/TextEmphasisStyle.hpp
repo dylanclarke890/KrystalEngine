@@ -25,8 +25,16 @@
 #pragma once
 
 #include "Krystal.Web/Css/TextDecoration/Specified/TextEmphasisStyle.hpp"
+#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
 
 namespace krys::web::css::computed
 {
@@ -48,7 +56,7 @@ namespace krys::web::css::computed
         {
           return visitor(Mark);
         }
-        return visitor(css::SpaceSeparatedTuple {Fill, Mark});
+        return visitor(css::CreateSpaceSeparated(Fill, Mark));
       }
 
       KRYS_NODISCARD bool operator==(const Shape &) const noexcept = default;
@@ -86,15 +94,13 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::TextEmphasisStyle>
+  struct ToComputed<computed::TextEmphasisStyle>
   {
-    KRYS_NODISCARD css::computed::TextEmphasisStyle
-      operator()(BuilderState &, const css::specified::TextEmphasisStyle &) noexcept;
+    KRYS_NODISCARD computed::TextEmphasisStyle operator()(const specified::TextEmphasisStyle &,
+                                                          const css::StyleBuilderState &) noexcept;
   };
 }
 

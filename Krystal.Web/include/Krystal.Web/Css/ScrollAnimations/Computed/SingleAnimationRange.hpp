@@ -24,10 +24,18 @@
 
 #pragma once
 
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Animation/Timelines/TimelineRangeValue.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRangeName.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
 
 namespace krys::web::css::specified
 {
@@ -47,9 +55,14 @@ namespace krys::web::css::computed
     End,
   };
 
-  struct SingleAnimationRangeLength : css::computed::LengthWrapperBase<css::computed::LengthPercentage<>>
+  struct SingleAnimationRangeLength : css::computed::LengthPercentage<>
   {
+    using Base = css::computed::LengthPercentage<>;
     using Base::Base;
+
+    SingleAnimationRangeLength(const Base &value) noexcept : Base {value}
+    {
+    }
 
     KRYS_NODISCARD static SingleAnimationRangeLength DefaultValue(SingleAnimationRangeType) noexcept;
 
@@ -119,7 +132,7 @@ namespace krys::web::css::computed
         {
           return visitor(keyword);
         }
-        return visitor(css::SpaceSeparatedTuple {keyword, _offset});
+        return visitor(css::CreateSpaceSeparated(keyword, _offset));
       };
 
       switch (_name)
@@ -199,7 +212,24 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
+{
+  template <>
+  struct ToComputed<computed::SingleAnimationRangeStart>
+  {
+    KRYS_NODISCARD computed::SingleAnimationRangeStart operator()(const specified::SingleAnimationRange &,
+                                                                  const css::StyleBuilderState &) noexcept;
+  };
+
+  template <>
+  struct ToComputed<computed::SingleAnimationRangeEnd>
+  {
+    KRYS_NODISCARD computed::SingleAnimationRangeEnd operator()(const specified::SingleAnimationRange &,
+                                                                const css::StyleBuilderState &) noexcept;
+  };
+}
+
+namespace krys::web::css
 {
   /// @brief Converts the range edge @p value where there's no element to resolve it against; null if it needs
   /// one.
@@ -214,22 +244,6 @@ namespace krys::web::style
   extern template Maybe<css::computed::SingleAnimationRangeEnd>
     ConvertRangeEdgeWithoutElement<css::computed::SingleAnimationRangeEnd>(
       const css::specified::SingleAnimationRange &) noexcept;
-
-  // MARK: - Conversion
-
-  template <>
-  struct SpecifiedConversion<css::computed::SingleAnimationRangeStart>
-  {
-    KRYS_NODISCARD css::computed::SingleAnimationRangeStart
-      operator()(BuilderState &, const css::specified::SingleAnimationRange &) noexcept;
-  };
-
-  template <>
-  struct SpecifiedConversion<css::computed::SingleAnimationRangeEnd>
-  {
-    KRYS_NODISCARD css::computed::SingleAnimationRangeEnd
-      operator()(BuilderState &, const css::specified::SingleAnimationRange &) noexcept;
-  };
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SingleAnimationRangeLength)

@@ -26,24 +26,22 @@
 #include "Krystal.Web/Css/Masking/Computed/MaskBorderRepeat.hpp"
 
 #include "Krystal.Web/Css/Borders/Specified/BorderImageRepeat.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-  css::computed::MaskBorderRepeat SpecifiedConversion<css::computed::MaskBorderRepeat>::operator()(
-    BuilderState &, const css::specified::BorderImageRepeat &repeat) noexcept
+  computed::MaskBorderRepeat
+    ToComputed<computed::MaskBorderRepeat>::operator()(const specified::BorderImageRepeat &repeat) noexcept
   {
-    auto convert = [](const css::specified::BorderImageRepeatRule &rule)
+    auto convert = [](const specified::BorderImageRepeatRule &rule)
     {
       return krys::SwitchOn(
-        rule, [](const css::keywords::Stretch &) { return NinePieceImageRule::Stretch; },
-        [](const css::keywords::Repeat &) { return NinePieceImageRule::Repeat; },
-        [](const css::keywords::Round &) { return NinePieceImageRule::Round; },
-        [](const css::keywords::Space &) { return NinePieceImageRule::Space; });
+        rule, [](const keywords::Stretch &) { return NinePieceImageRule::Stretch; },
+        [](const keywords::Repeat &) { return NinePieceImageRule::Repeat; },
+        [](const keywords::Round &) { return NinePieceImageRule::Round; },
+        [](const keywords::Space &) { return NinePieceImageRule::Space; });
     };
-    return css::computed::MaskBorderRepeat {convert(repeat.Values.Width()), convert(repeat.Values.Height())};
+    return computed::MaskBorderRepeat {convert(repeat.Values->Width()), convert(repeat.Values->Height())};
   }
 }

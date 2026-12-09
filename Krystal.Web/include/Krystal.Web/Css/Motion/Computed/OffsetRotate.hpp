@@ -26,8 +26,22 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+
+namespace krys::web
+{
+  struct BlendingContext;
+}
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
 
 namespace krys::web::css::specified
 {
@@ -73,7 +87,7 @@ namespace krys::web::css::computed
 
       if (_autoKeyword)
       {
-        return visitor(css::SpaceSeparatedTuple {*_autoKeyword, _angle});
+        return visitor(css::CreateSpaceSeparated(*_autoKeyword, _angle));
       }
       return visitor(_angle);
     }
@@ -86,27 +100,23 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::OffsetRotate>
+  struct ToComputed<computed::OffsetRotate>
   {
-    KRYS_NODISCARD css::computed::OffsetRotate operator()(BuilderState &,
-                                                          const css::specified::OffsetRotate &) noexcept;
+    KRYS_NODISCARD computed::OffsetRotate operator()(const specified::OffsetRotate &,
+                                                     const css::StyleBuilderState &) noexcept;
   };
 
-  // MARK: - Blending
-
   template <>
-  struct Blending<css::computed::OffsetRotate>
+  struct Blend<computed::OffsetRotate>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::OffsetRotate &,
-                                        const css::computed::OffsetRotate &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::OffsetRotate &,
+                                        const computed::OffsetRotate &) noexcept;
 
-    KRYS_NODISCARD css::computed::OffsetRotate Blend(const css::computed::OffsetRotate &,
-                                                     const css::computed::OffsetRotate &,
+    KRYS_NODISCARD computed::OffsetRotate operator()(const computed::OffsetRotate &,
+                                                     const computed::OffsetRotate &,
                                                      const BlendingContext &) noexcept;
   };
 }

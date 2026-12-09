@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Rendering/Style/StyleGradientImage.hpp"
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Graphics/Images/GradientImage.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 
@@ -34,7 +34,7 @@ namespace krys::web
 {
   StyleGradientImage::StyleGradientImage(css::computed::Gradient &&gradient) noexcept
       : StyleGeneratedImage {Type::GradientImage, StyleGradientImage::IsFixedSize},
-        _gradient {krys::move(gradient)}, _knownCacheableBarringFilter {style::StopsAreCacheable(_gradient)}
+        _gradient {krys::move(gradient)}, _knownCacheableBarringFilter {css::StopsAreCacheable(_gradient)}
   {
   }
 
@@ -53,7 +53,7 @@ namespace krys::web
 
   css::specified::Image StyleGradientImage::ToSpecified(const RenderStyle &style) const noexcept
   {
-    return css::specified::Image {style::ConvertToCSS(_gradient, style)};
+    return css::specified::Image {css::ToSpecified<css::specified::Gradient>(_gradient, style)};
   }
 
   bool StyleGradientImage::IsPending() const noexcept
@@ -84,7 +84,7 @@ namespace krys::web
     }
 
     const auto &style = isForFirstLine ? renderer->FirstLineStyle() : renderer->Style();
-    auto gradient = style::CreatePlatformGradient(_gradient, size, style);
+    auto gradient = css::CreatePlatformGradient(_gradient, size, style);
     auto newImage = GradientImage::Create(*gradient, size);
     if (_knownCacheableBarringFilter)
     {
@@ -95,7 +95,7 @@ namespace krys::web
 
   bool StyleGradientImage::KnownToBeOpaque(const RenderElement &renderer) const noexcept
   {
-    return style::IsOpaque(_gradient, renderer.Style());
+    return css::IsOpaque(_gradient, renderer.Style());
   }
 
   SizeF StyleGradientImage::FixedSize(const RenderElement &) const noexcept

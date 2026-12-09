@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Core/Assert.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Grid/GridLayout.hpp"
 
 namespace krys::web::layout
@@ -57,7 +57,7 @@ namespace krys::web::layout
             const auto &trackBreadthLength = minTrackSizingFunction.Length();
             if (auto fixedValue = trackBreadthLength.TryFixed())
             {
-              return style::Evaluate<LayoutUnit>(*fixedValue, style::ZoomNeeded {});
+              return css::Evaluate<LayoutUnit>(*fixedValue, css::ZoomNeeded {});
             }
 
             if (trackBreadthLength.TryPercentage())
@@ -90,7 +90,7 @@ namespace krys::web::layout
           {
             if (auto fixedValue = maxTrackSizingFunction.Length().TryFixed())
             {
-              return style::Evaluate<LayoutUnit>(*fixedValue, style::ZoomNeeded {});
+              return css::Evaluate<LayoutUnit>(*fixedValue, css::ZoomNeeded {});
             }
           }
 

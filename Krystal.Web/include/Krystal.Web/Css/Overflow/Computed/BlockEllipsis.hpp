@@ -26,9 +26,12 @@
 
 #pragma once
 
+#include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Overflow/Specified/BlockEllipsis.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::computed
 {
@@ -92,15 +95,12 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::BlockEllipsis>
+  struct ToComputed<computed::BlockEllipsis>
   {
-    KRYS_NODISCARD css::computed::BlockEllipsis operator()(BuilderState &,
-                                                           const css::specified::BlockEllipsis &) noexcept;
+    KRYS_NODISCARD computed::BlockEllipsis operator()(const specified::BlockEllipsis &) noexcept;
   };
 }
 

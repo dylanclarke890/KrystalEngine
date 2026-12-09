@@ -26,21 +26,16 @@
 #include "Krystal.Core/Memory/PointerComparison.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
-#include "Krystal.Web/Css/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
-#include "Krystal.Web/Css/Transforms/Specified/Transform.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
 #include "Krystal.Web/Css/Variables/VariableReference.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   bool CustomProperty::operator==(const CustomProperty &other) const noexcept
   {
@@ -52,8 +47,9 @@ namespace krys::web::style
     return krys::SwitchOn(
       _value, [&](const GuaranteedInvalid &) { return true; }, [&](const Ref<css::VariableData> &value)
       { return ArePointingToEqualData(value, std::get<Ref<css::VariableData>>(other._value)); },
-      [&](const Value &value) { return value == std::get<Value>(other._value); },
-      [&](const ValueList &value) { return value == std::get<ValueList>(other._value); });
+      [&](const CustomPropertyValue &value) { return value == std::get<CustomPropertyValue>(other._value); },
+      [&](const CustomPropertyValueList &value)
+      { return value == std::get<CustomPropertyValueList>(other._value); });
   }
 
   CSSOMString CustomProperty::PropertyValueSerialisation(const RenderStyle &style) const noexcept
@@ -66,9 +62,9 @@ namespace krys::web::style
   void CustomProperty::PropertyValueSerialisation(StringBuilder &builder,
                                                   const RenderStyle &style) const noexcept
   {
-    auto serialiseValue = [&](const Value &value)
+    auto serialiseValue = [&](const CustomPropertyValue &value)
     {
-      krys::SwitchOn(value, [&](const auto &alternative) { style::Serialise(builder, style, alternative); });
+      value.SwitchOn([&](const auto &alternative) { css::Serialise(builder, alternative, style); });
     };
 
     krys::SwitchOn(
@@ -79,8 +75,8 @@ namespace krys::web::style
         // https://drafts.csswg.org/css-variables-2/#guaranteed-invalid
       },
       [&](const Ref<css::VariableData> &value) { builder.Append(value->Serialise()); },
-      [&](const Value &value) { serialiseValue(value); },
-      [&](const ValueList &valueList)
+      [&](const CustomPropertyValue &value) { serialiseValue(value); },
+      [&](const CustomPropertyValueList &valueList)
       {
         auto separator = css::ToCssText(valueList.Separator);
         for (size_t i = 0; i < valueList.Values.size(); ++i)
@@ -113,12 +109,11 @@ namespace krys::web::style
     //   `PropertyValueSerialisationForTokenization`: serializes the computed value of `color` values (needed
     //   for style building)
 
-    auto serialiseValue = [&](const Value &value)
+    auto serialiseValue = [&](const CustomPropertyValue &value)
     {
-      krys::SwitchOn(
-        value, [&](const css::computed::Color &color)
-        { css::computed::SerialisationForCSSTokenization(builder, color); },
-        [&](const auto &alternative) { style::Serialise(builder, style, alternative); });
+      value.SwitchOn([&](const css::computed::Color &color)
+                     { css::computed::SerialisationForCSSTokenization(builder, color); },
+                     [&](const auto &alternative) { css::Serialise(builder, alternative, style); });
     };
 
     krys::SwitchOn(
@@ -129,8 +124,8 @@ namespace krys::web::style
         // https://drafts.csswg.org/css-variables-2/#guaranteed-invalid
       },
       [&](const Ref<css::VariableData> &value) { builder.Append(value->Serialise()); },
-      [&](const Value &value) { serialiseValue(value); },
-      [&](const ValueList &valueList)
+      [&](const CustomPropertyValue &value) { serialiseValue(value); },
+      [&](const CustomPropertyValueList &valueList)
       {
         auto separator = css::ToCssText(valueList.Separator);
         for (size_t i = 0; i < valueList.Values.size(); ++i)

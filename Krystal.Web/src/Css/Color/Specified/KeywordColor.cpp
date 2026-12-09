@@ -101,7 +101,7 @@ namespace krys::web::css::specified
     return {};
   }
 
-  Colour ColorFromKeyword(ValueId keyword, style::ColorOptions options) noexcept
+  Colour ColorFromKeyword(ValueId keyword, css::ColorOptions options) noexcept
   {
     if (IsAbsoluteColorKeyword(keyword))
     {
@@ -135,10 +135,10 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  void Serialiser<specified::KeywordColor>::operator()(StringBuilder &builder,
-                                                       const specified::KeywordColor &value) noexcept
+  void Serialise<specified::KeywordColor>::operator()(StringBuilder &builder,
+                                                      const specified::KeywordColor &value) noexcept
   {
     builder.Append(ToLower(value.Value));
   }

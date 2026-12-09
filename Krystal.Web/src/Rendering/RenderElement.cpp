@@ -26,11 +26,11 @@
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/Css/Contain/ContentVisibilityDocumentState.hpp"
 #include "Krystal.Web/Css/Images/Computed/ImageOrientation.hpp"
-#include "Krystal.Web/Css/Internals/PendingResources.hpp"
-#include "Krystal.Web/Css/Internals/ResolvedStyle.hpp"
-#include "Krystal.Web/Css/Internals/Resolver.hpp"
-#include "Krystal.Web/Css/Internals/Styleable.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementRequest.hpp"
+#include "Krystal.Web/Css/Resolution/PendingResources.hpp"
+#include "Krystal.Web/Css/Resolution/ResolvedStyle.hpp"
+#include "Krystal.Web/Css/Resolution/Styleable.hpp"
+#include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/Css/ScrollSnap/Computed/ScrollMargin.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -153,7 +153,7 @@ namespace krys::web
       if (RefPtr styleImage = MinimallySupportedContentDataImage(style.Content());
           styleImage && !Is<PseudoElement>(element))
       {
-        style::LoadPendingResources(style, element.NodeDocument());
+        css::LoadPendingResources(style, element.NodeDocument());
         auto image = CreateRenderer<RenderImage>(Type::Image, element, krys::move(style), styleImage.get());
         image->SetIsGeneratedContent();
         image->UpdateAltText();
@@ -230,85 +230,86 @@ namespace krys::web
     return nullptr;
   }
 
-  style::Difference RenderElement::AdjustStyleDifference(style::Difference diff) const noexcept
+  css::StyleDifference RenderElement::AdjustStyleDifference(css::StyleDifference diff) const noexcept
   {
     auto *layer = HasLayer() ? Downcast<RenderLayerModelObject>(*this).Layer() : nullptr;
     bool isComposited = layer && layer->IsComposited();
 
     // If transform changed, and we are not composited, need to do a layout.
-    if (diff.ContextSensitiveProperties.contains(style::DifferenceContextSensitiveProperty::Transform))
+    if (diff.ContextSensitiveProperties.contains(css::StyleDifferenceContextSensitiveProperty::Transform))
     {
       // FIXME: when transforms are taken into account for overflow, we will need to do a layout.
       if (!isComposited)
       {
-        diff.Result = std::max(diff.Result, style::DifferenceResult::Layout);
+        diff.Result = std::max(diff.Result, css::StyleDifferenceResult::Layout);
       }
       else
       {
-        diff.Result = std::max(diff.Result, style::DifferenceResult::RecompositeLayer);
+        diff.Result = std::max(diff.Result, css::StyleDifferenceResult::RecompositeLayer);
       }
     }
 
-    if (diff.ContextSensitiveProperties.contains(style::DifferenceContextSensitiveProperty::Opacity))
+    if (diff.ContextSensitiveProperties.contains(css::StyleDifferenceContextSensitiveProperty::Opacity))
     {
       if (!isComposited)
       {
-        diff.Result = std::max(diff.Result, style::DifferenceResult::RepaintLayer);
+        diff.Result = std::max(diff.Result, css::StyleDifferenceResult::RepaintLayer);
       }
       else
       {
-        diff.Result = std::max(diff.Result, style::DifferenceResult::RecompositeLayer);
+        diff.Result = std::max(diff.Result, css::StyleDifferenceResult::RecompositeLayer);
       }
     }
 
-    if (diff.ContextSensitiveProperties.contains(style::DifferenceContextSensitiveProperty::ClipPath))
+    if (diff.ContextSensitiveProperties.contains(css::StyleDifferenceContextSensitiveProperty::ClipPath))
     {
-      diff.Result = std::max(diff.Result, style::DifferenceResult::Repaint);
+      diff.Result = std::max(diff.Result, css::StyleDifferenceResult::Repaint);
     }
 
-    if (diff.ContextSensitiveProperties.contains(style::DifferenceContextSensitiveProperty::WillChange))
+    if (diff.ContextSensitiveProperties.contains(css::StyleDifferenceContextSensitiveProperty::WillChange))
     {
       if (Style().WillChange().CanTriggerCompositing())
       {
-        diff.Result = std::max(diff.Result, style::DifferenceResult::RecompositeLayer);
+        diff.Result = std::max(diff.Result, css::StyleDifferenceResult::RecompositeLayer);
       }
     }
 
-    if (diff.ContextSensitiveProperties.contains(style::DifferenceContextSensitiveProperty::Filter) && layer)
+    if (diff.ContextSensitiveProperties.contains(css::StyleDifferenceContextSensitiveProperty::Filter)
+        && layer)
     {
       if (!isComposited || layer->ShouldPaintWithFilters())
       {
-        diff.Result = std::max(diff.Result, style::DifferenceResult::RepaintLayer);
+        diff.Result = std::max(diff.Result, css::StyleDifferenceResult::RepaintLayer);
       }
       else
       {
-        diff.Result = std::max(diff.Result, style::DifferenceResult::RecompositeLayer);
+        diff.Result = std::max(diff.Result, css::StyleDifferenceResult::RecompositeLayer);
       }
     }
 
     if (IsHTMLMarquee())
     {
-      diff.Result = std::max(diff.Result, style::DifferenceResult::Layout);
+      diff.Result = std::max(diff.Result, css::StyleDifferenceResult::Layout);
     }
 
     // The answer to requiresLayer() for plugins, iframes, and canvas can change without the actual
     // style changing, since it depends on whether we decide to composite these elements. When the
     // layer status of one of these elements changes, we need to force a layout.
-    if (diff < style::DifferenceResult::Layout)
+    if (diff < css::StyleDifferenceResult::Layout)
     {
       if (auto *modelObject = DynamicDowncast<RenderLayerModelObject>(*this))
       {
         if (HasLayer() != modelObject->RequiresLayer())
         {
-          diff.Result = style::DifferenceResult::Layout;
+          diff.Result = css::StyleDifferenceResult::Layout;
         }
       }
     }
 
     // If we have no layer(), just treat a RepaintLayer hint as a normal Repaint.
-    if (diff == style::DifferenceResult::RepaintLayer && !HasLayer())
+    if (diff == css::StyleDifferenceResult::RepaintLayer && !HasLayer())
     {
-      diff.Result = style::DifferenceResult::Repaint;
+      diff.Result = css::StyleDifferenceResult::Repaint;
     }
 
     return diff;
@@ -318,7 +319,7 @@ namespace krys::web
   {
     UniquePtr<RenderStyle> result;
 
-    if (auto styleable = style::Styleable::FromRenderer(*this))
+    if (auto styleable = css::Styleable::FromRenderer(*this))
     {
       result = styleable->ComputeAnimatedStyle();
     }
@@ -344,38 +345,39 @@ namespace krys::web
 
   img::ImageOrientation RenderElement::GetImageOrientation() const noexcept
   {
-    return style::ToPlatform<css::computed::ImageOrientation> {}(Style().ImageOrientation());
+    return css::ToPlatform<css::computed::ImageOrientation> {}(Style().ImageOrientation());
   }
 
   void RenderElement::InitializeStyle() noexcept
   {
-    style::LoadPendingResources(_style, GetDocument());
+    css::LoadPendingResources(_style, GetDocument());
 
-    StyleWillChange(style::DifferenceResult::NewStyle, Style());
+    StyleWillChange(css::StyleDifferenceResult::NewStyle, Style());
     _hasInitializedStyle = true;
-    StyleDidChange(style::DifferenceResult::NewStyle, nullptr);
+    StyleDidChange(css::StyleDifferenceResult::NewStyle, nullptr);
 
     // FIXME: We shouldn't have any text children that would need styleDidChange at this point, once there are
     // text renderers.
   }
 
-  void RenderElement::SetStyle(RenderStyle &&style, style::DifferenceResult minimalStyleDifference) noexcept
+  void RenderElement::SetStyle(RenderStyle &&style,
+                               css::StyleDifferenceResult minimalStyleDifference) noexcept
   {
     // FIXME: Should change RenderView so it can use initializeStyle too.
     // If we do that, we can assert m_hasInitializedStyle unconditionally,
     // and remove the check of m_hasInitializedStyle below too.
     krys_debug_assert(_hasInitializedStyle || IsRenderView());
 
-    auto diff = style::Difference {};
+    auto diff = css::StyleDifference {};
     if (_hasInitializedStyle)
     {
-      diff = style::GetDifference(_style, style);
+      diff = css::GetDifference(_style, style);
     }
 
     diff.Result = std::max(diff.Result, minimalStyleDifference);
     diff = AdjustStyleDifference(diff);
 
-    style::LoadPendingResources(style, GetDocument());
+    css::LoadPendingResources(style, GetDocument());
 
     auto didRepaint = RepaintBeforeStyleChange(diff, _style, style);
     StyleWillChange(diff, style);
@@ -406,13 +408,13 @@ namespace krys::web
     // check whether we should layout now, and decide if we need to repaint.
     auto updatedDiff = AdjustStyleDifference(diff);
 
-    if (diff <= style::DifferenceResult::LayoutOutOfFlowMovementOnly)
+    if (diff <= css::StyleDifferenceResult::LayoutOutOfFlowMovementOnly)
     {
       SetNeedsLayoutForStyleDifference(updatedDiff, &oldStyle);
     }
 
     if (!didRepaint
-        && (updatedDiff == style::DifferenceResult::RepaintLayer
+        && (updatedDiff == css::StyleDifferenceResult::RepaintLayer
             || ShouldRepaintForStyleDifference(updatedDiff)))
     {
       // Do a repaint with the new style now, e.g., for example if we go from
@@ -481,13 +483,13 @@ namespace krys::web
         [](const css::keywords::Cover &) { return true; },
         [&](const css::computed::BackgroundSize::LengthSize &size)
         {
-          if (size.Width().IsPercentOrCalculated() || size.Height().IsPercentOrCalculated())
+          if (size->Width().IsPercentOrCalculated() || size->Height().IsPercentOrCalculated())
           {
             return true;
           }
           // If the image has neither an intrinsic width nor an intrinsic height, its size is determined as
           // for 'contain'.
-          if ((size.Width().IsAuto() || size.Height().IsAuto()) && image->IsGeneratedImage())
+          if ((size->Width().IsAuto() || size->Height().IsAuto()) && image->IsGeneratedImage())
           {
             return true;
           }
@@ -496,14 +498,14 @@ namespace krys::web
     }
   }
 
-  bool RenderElement::ShouldRepaintForStyleDifference(style::Difference diff) const noexcept
+  bool RenderElement::ShouldRepaintForStyleDifference(css::StyleDifference diff) const noexcept
   {
-    if (diff == style::DifferenceResult::Repaint)
+    if (diff == css::StyleDifferenceResult::Repaint)
     {
       return true;
     }
 
-    if (diff == style::DifferenceResult::RepaintIfText)
+    if (diff == css::StyleDifferenceResult::RepaintIfText)
     {
       if (HasNonWhitespaceTextContent(*this))
       {
@@ -521,7 +523,7 @@ namespace krys::web
     return false;
   }
 
-  bool RenderElement::RepaintBeforeStyleChange(style::Difference diff, const RenderStyle &oldStyle,
+  bool RenderElement::RepaintBeforeStyleChange(css::StyleDifference diff, const RenderStyle &oldStyle,
                                                const RenderStyle &newStyle) noexcept
   {
     enum class RequiredRepaint
@@ -540,12 +542,12 @@ namespace krys::web
 
       if (Is<RenderLayerModelObject>(*this) && HasLayer())
       {
-        if (diff == style::DifferenceResult::RepaintLayer)
+        if (diff == css::StyleDifferenceResult::RepaintLayer)
         {
           return RequiredRepaint::RendererAndDescendantsRenderersWithLayers;
         }
 
-        if (diff == style::DifferenceResult::Layout || diff == style::DifferenceResult::Overflow)
+        if (diff == css::StyleDifferenceResult::Layout || diff == css::StyleDifferenceResult::Overflow)
         {
           // Certain style changes require layer repaint, since the layer could end up being destroyed.
           auto layerMayGetDestroyed =
@@ -590,7 +592,7 @@ namespace krys::web
         if (oldStyle.Position() != newStyle.Position()
             && oldStyle.Position() == css::computed::PositionType::Static)
         {
-          krys_debug_assert(diff == style::DifferenceResult::Layout);
+          krys_debug_assert(diff == css::StyleDifferenceResult::Layout);
           return RequiredRepaint::RendererOnly;
         }
 
@@ -600,12 +602,12 @@ namespace krys::web
           && oldStyle.UsedVisibility() == css::computed::Visibility::Visible;
         if (willBecomeHiddenSkippedContent)
         {
-          krys_debug_assert(diff == style::DifferenceResult::Layout);
+          krys_debug_assert(diff == css::StyleDifferenceResult::Layout);
           return RequiredRepaint::RendererOnly;
         }
       }
 
-      if (diff > style::DifferenceResult::RepaintLayer
+      if (diff > css::StyleDifferenceResult::RepaintLayer
           && oldStyle.UsedVisibility() != newStyle.UsedVisibility())
       {
         if (auto *enclosingLayer = EnclosingLayer())
@@ -621,7 +623,7 @@ namespace krys::web
         }
       }
 
-      if (diff == style::DifferenceResult::Layout && Parent()->GetWritingMode().IsBlockFlipped())
+      if (diff == css::StyleDifferenceResult::Layout && Parent()->GetWritingMode().IsBlockFlipped())
       {
         // FIXME: Repaint during (after) layout is currently broken for flipped writing modes in block
         // direction (mostly affecting vertical-rl) (see webkit.org/b/70762) This repaint call here ensures we
@@ -858,14 +860,14 @@ namespace krys::web
     const RenderStyle &outlineStyle = OutlineStyleForRepaint();
     const auto &style = Style();
     auto outlineWidth = LayoutUnit {outlineStyle.OutlineSize()};
-    auto insetShadowExtent = style::ShadowInsetExtent(style.BoxShadow(), style.UsedZoomForLength());
+    auto insetShadowExtent = css::computed::ShadowInsetExtent(style.BoxShadow(), style.UsedZoomForLength());
     auto sizeDelta =
       LayoutSize {AbsoluteValue(newOutlineBoundsRect.Width() - oldOutlineBoundsRect.Width()),
                   AbsoluteValue(newOutlineBoundsRect.Height() - oldOutlineBoundsRect.Height())};
     if (sizeDelta.Width())
     {
       auto [shadowLeft, shadowRight] =
-        style::ShadowHorizontalExtent(style.BoxShadow(), style.UsedZoomForLength());
+        css::computed::ShadowHorizontalExtent(style.BoxShadow(), style.UsedZoomForLength());
 
       auto insetExtent = [&]
       {
@@ -880,15 +882,15 @@ namespace krys::web
           auto borderBoxWidth = renderBox->Width();
           return std::max({
             renderBox->BorderRight(),
-            style::Evaluate<LayoutUnit>(style.BorderRadii().TopRight().Width(), borderBoxWidth,
-                                        style::ZoomNeeded {}),
-            style::Evaluate<LayoutUnit>(style.BorderRadii().BottomRight().Width(), borderBoxWidth,
-                                        style::ZoomNeeded {}),
+            css::Evaluate<LayoutUnit>(style.BorderRadii().TopRight()->Width(), borderBoxWidth,
+                                      css::ZoomNeeded {}),
+            css::Evaluate<LayoutUnit>(style.BorderRadii().BottomRight()->Width(), borderBoxWidth,
+                                      css::ZoomNeeded {}),
           });
         };
         auto outlineRightInsetExtent = [&]() -> LayoutUnit
         {
-          auto offset = style::Evaluate<LayoutUnit>(outlineStyle.OutlineOffset(), style::ZoomNeeded {});
+          auto offset = css::Evaluate<LayoutUnit>(outlineStyle.OutlineOffset(), css::ZoomNeeded {});
           return offset < 0 ? -offset : 0_lu;
         };
         auto boxShadowRightInsetExtent = [&]() -> LayoutUnit
@@ -928,7 +930,7 @@ namespace krys::web
     if (sizeDelta.Height())
     {
       auto [shadowTop, shadowBottom] =
-        style::ShadowVerticalExtent(style.BoxShadow(), style.UsedZoomForLength());
+        css::computed::ShadowVerticalExtent(style.BoxShadow(), style.UsedZoomForLength());
 
       auto insetExtent = [&]
       {
@@ -943,15 +945,15 @@ namespace krys::web
           auto borderBoxHeight = renderBox->Height();
           return std::max({
             renderBox->BorderBottom(),
-            style::Evaluate<LayoutUnit>(style.BorderRadii().BottomLeft().Height(), borderBoxHeight,
-                                        style::ZoomNeeded {}),
-            style::Evaluate<LayoutUnit>(style.BorderRadii().BottomRight().Height(), borderBoxHeight,
-                                        style::ZoomNeeded {}),
+            css::Evaluate<LayoutUnit>(style.BorderRadii().BottomLeft()->Height(), borderBoxHeight,
+                                      css::ZoomNeeded {}),
+            css::Evaluate<LayoutUnit>(style.BorderRadii().BottomRight()->Height(), borderBoxHeight,
+                                      css::ZoomNeeded {}),
           });
         };
         auto outlineBottomInsetExtent = [&]() -> LayoutUnit
         {
-          auto offset = style::Evaluate<LayoutUnit>(outlineStyle.OutlineOffset(), style::ZoomNeeded {});
+          auto offset = css::Evaluate<LayoutUnit>(outlineStyle.OutlineOffset(), css::ZoomNeeded {});
           return offset < 0 ? -offset : 0_lu;
         };
         auto boxShadowBottomInsetExtent = [&]() -> LayoutUnit
@@ -1045,7 +1047,7 @@ namespace krys::web
     }
   }
 
-  void RenderElement::StyleWillChange(style::Difference diff, const RenderStyle &newStyle) noexcept
+  void RenderElement::StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept
   {
     auto *oldStyle = HasInitializedStyle() ? &Style() : nullptr;
 
@@ -1080,7 +1082,7 @@ namespace krys::web
     };
     if (oldStyle)
     {
-      if (diff >= style::DifferenceResult::Repaint && LayoutBox())
+      if (diff >= css::StyleDifferenceResult::Repaint && LayoutBox())
       {
         // FIXME: It is highly unlikely that a style mutation has effect on both the formatting context the
         // box lives in and the one it establishes but calling only one would require to come up with a list
@@ -1131,8 +1133,8 @@ namespace krys::web
       }
 
       // reset style flags
-      if (diff == style::DifferenceResult::Layout
-          || diff == style::DifferenceResult::LayoutOutOfFlowMovementOnly)
+      if (diff == css::StyleDifferenceResult::Layout
+          || diff == css::StyleDifferenceResult::LayoutOutOfFlowMovementOnly)
       {
         SetFloating(false);
         ClearPositionedState();
@@ -1148,8 +1150,8 @@ namespace krys::web
     // FIXME: Outline counting, once there's any.
 
     // FIXME: A fixed root background composited on its own isn't slow.
-    bool newStyleSlowScroll = style::HasImageWithAttachment(newStyle.BackgroundLayers(),
-                                                            css::computed::FillAttachment::FixedBackground);
+    bool newStyleSlowScroll = css::HasImageWithAttachment(newStyle.BackgroundLayers(),
+                                                          css::computed::FillAttachment::FixedBackground);
 
     auto &frameView = View().FrameView();
     if (frameView.HasSlowRepaintObject(*this))
@@ -1166,7 +1168,7 @@ namespace krys::web
   }
 
   const RenderStyle *
-    RenderElement::GetCachedPseudoStyle(const style::PseudoElementIdentifier &pseudoElementIdentifier,
+    RenderElement::GetCachedPseudoStyle(const css::PseudoElementIdentifier &pseudoElementIdentifier,
                                         const RenderStyle *parentStyle) const noexcept
   {
     if (AllPublicPseudoElementTypes.contains(pseudoElementIdentifier.Type)
@@ -1181,7 +1183,7 @@ namespace krys::web
       return cachedStyle;
     }
 
-    auto result = GetUncachedPseudoStyle(style::PseudoElementRequest(pseudoElementIdentifier), parentStyle);
+    auto result = GetUncachedPseudoStyle(css::PseudoElementRequest(pseudoElementIdentifier), parentStyle);
     if (result)
     {
       return const_cast<RenderStyle &>(_style).AddCachedPseudoStyle(krys::move(result));
@@ -1190,7 +1192,7 @@ namespace krys::web
   }
 
   UniquePtr<RenderStyle>
-    RenderElement::GetUncachedPseudoStyle(const style::PseudoElementRequest &pseudoElementRequest,
+    RenderElement::GetUncachedPseudoStyle(const css::PseudoElementRequest &pseudoElementRequest,
                                           const RenderStyle *parentStyle,
                                           const RenderStyle *ownStyle) const noexcept
   {
@@ -1220,7 +1222,7 @@ namespace krys::web
       return nullptr;
     }
 
-    style::LoadPendingResources(*resolvedStyle->Style, GetDocument());
+    css::LoadPendingResources(*resolvedStyle->Style, GetDocument());
 
     return krys::move(resolvedStyle->Style);
   }
@@ -1333,7 +1335,7 @@ namespace krys::web
     }
   }
 
-  void RenderElement::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
+  void RenderElement::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
   {
     auto registerImages = [this](const RenderStyle *style, const RenderStyle *oldStyle)
     {
@@ -1341,14 +1343,14 @@ namespace krys::web
       {
         return;
       }
-      if ((style && style::HasImageInAnyLayer(style->BackgroundLayers()))
-          || (oldStyle && style::HasImageInAnyLayer(oldStyle->BackgroundLayers())))
+      if ((style && css::HasImageInAnyLayer(style->BackgroundLayers()))
+          || (oldStyle && css::HasImageInAnyLayer(oldStyle->BackgroundLayers())))
       {
         UpdateFillImages(oldStyle ? &oldStyle->BackgroundLayers() : nullptr,
                          style ? &style->BackgroundLayers() : nullptr);
       }
-      if ((style && style::HasImageInAnyLayer(style->MaskLayers()))
-          || (oldStyle && style::HasImageInAnyLayer(oldStyle->MaskLayers())))
+      if ((style && css::HasImageInAnyLayer(style->MaskLayers()))
+          || (oldStyle && css::HasImageInAnyLayer(oldStyle->MaskLayers())))
       {
         UpdateFillImages(oldStyle ? &oldStyle->MaskLayers() : nullptr,
                          style ? &style->MaskLayers() : nullptr);
@@ -1369,7 +1371,7 @@ namespace krys::web
 
     SVGRenderSupport::StyleChanged(*this, oldStyle);
 
-    if (diff >= style::DifferenceResult::Repaint)
+    if (diff >= css::StyleDifferenceResult::Repaint)
     {
       UpdateReferencedSVGResources();
       // FIXME: Repainting the clients of the enclosing resource container
@@ -1381,7 +1383,7 @@ namespace krys::web
       return;
     }
 
-    if (diff == style::DifferenceResult::Layout || diff == style::DifferenceResult::Overflow)
+    if (diff == css::StyleDifferenceResult::Layout || diff == css::StyleDifferenceResult::Overflow)
     {
       RenderCounter::RendererStyleChanged(*this, oldStyle, _style);
 
@@ -1441,9 +1443,9 @@ namespace krys::web
     }
 
     // FIXME: First line change on the block comes in as equal on inline boxes.
-    auto needsLayoutBoxStyleUpdate =
-      (diff >= style::DifferenceResult::Repaint || (Is<RenderInline>(*this) && &Style() != &FirstLineStyle()))
-      && LayoutBox();
+    auto needsLayoutBoxStyleUpdate = (diff >= css::StyleDifferenceResult::Repaint
+                                      || (Is<RenderInline>(*this) && &Style() != &FirstLineStyle()))
+                                     && LayoutBox();
     if (needsLayoutBoxStyleUpdate)
     {
       layout_integration::LineLayout::UpdateStyle(*this);
@@ -1822,8 +1824,7 @@ namespace krys::web
       return nullptr;
     }
 
-    if (auto selectionStyle =
-          GetUncachedPseudoStyle(style::PseudoElementRequest(PseudoElementType::Selection)))
+    if (auto selectionStyle = GetUncachedPseudoStyle(css::PseudoElementRequest(PseudoElementType::Selection)))
     {
       // We intentionally return the pseudo selection style here if it exists before ascending to
       // the shadow host element. This allows us to apply selection pseudo styles in user agent
@@ -1833,7 +1834,7 @@ namespace krys::web
 
     if (auto *renderer = RendererForPseudoStyleAcrossShadowBoundary())
     {
-      return renderer->GetUncachedPseudoStyle(style::PseudoElementRequest(PseudoElementType::Selection));
+      return renderer->GetUncachedPseudoStyle(css::PseudoElementRequest(PseudoElementType::Selection));
     }
 
     return nullptr;
@@ -2096,7 +2097,7 @@ namespace krys::web
   {
     if (auto *textRenderer = DynamicDowncast<RenderText>(child))
     {
-      textRenderer->StyleDidChange(style::DifferenceResult::Equal, nullptr);
+      textRenderer->StyleDidChange(css::StyleDifferenceResult::Equal, nullptr);
     }
   }
 
@@ -2612,10 +2613,10 @@ namespace krys::web
       || oldStyle.HasTransformRelatedProperty() != newStyle.HasTransformRelatedProperty()
       || oldStyle.WillChange() != newStyle.WillChange()
       || oldStyle.HasBackdropFilter() != newStyle.HasBackdropFilter()
-      || oldStyle.UsedContain().Contains(css::computed::ContainValue::Layout)
-           != newStyle.UsedContain().Contains(css::computed::ContainValue::Layout)
-      || oldStyle.UsedContain().Contains(css::computed::ContainValue::Size)
-           != newStyle.UsedContain().Contains(css::computed::ContainValue::Size);
+      || oldStyle.UsedContain().contains(css::computed::ContainValue::Layout)
+           != newStyle.UsedContain().contains(css::computed::ContainValue::Layout)
+      || oldStyle.UsedContain().contains(css::computed::ContainValue::Size)
+           != newStyle.UsedContain().contains(css::computed::ContainValue::Size);
     if (!mayNotBeContainingBlockForDescendantsAnymore)
     {
       return;
@@ -2913,9 +2914,9 @@ namespace krys::web
       return;
     }
     Layout();
-    if (style::AnchorPositionEvaluator::IsAnchorPositioned(Style()))
+    if (css::AnchorPositionEvaluator::IsAnchorPositioned(Style()))
     {
-      style::AnchorPositionEvaluator::CaptureScrollSnapshots(Downcast<RenderBox>(*this));
+      css::AnchorPositionEvaluator::CaptureScrollSnapshots(Downcast<RenderBox>(*this));
     }
   }
 
@@ -2944,7 +2945,7 @@ namespace krys::web
     ScheduleLayout(MarkContainingBlocksForLayout());
     if (HasLayer())
     {
-      if (oldStyle && style::DifferenceRequiresLayerRepaint(Style(), *oldStyle, false))
+      if (oldStyle && css::DifferenceRequiresLayerRepaint(Style(), *oldStyle, false))
       {
         SetLayerNeedsFullRepaint();
       }
@@ -2964,23 +2965,23 @@ namespace krys::web
     SetOutOfFlowChildNeedsStaticPositionLayoutBit(false);
   }
 
-  void RenderElement::SetNeedsLayoutForStyleDifference(style::Difference diff,
+  void RenderElement::SetNeedsLayoutForStyleDifference(css::StyleDifference diff,
                                                        const RenderStyle *oldStyle) noexcept
   {
-    if (diff == style::DifferenceResult::Layout)
+    if (diff == css::StyleDifferenceResult::Layout)
     {
       SetNeedsLayoutAndPreferredWidthsUpdate();
     }
-    else if (diff == style::DifferenceResult::LayoutOutOfFlowMovementOnly)
+    else if (diff == css::StyleDifferenceResult::LayoutOutOfFlowMovementOnly)
     {
       SetNeedsOutOfFlowMovementLayout(oldStyle);
     }
-    else if (diff == style::DifferenceResult::OverflowAndOutOfFlowMovement)
+    else if (diff == css::StyleDifferenceResult::OverflowAndOutOfFlowMovement)
     {
       SetNeedsOutOfFlowMovementLayout(oldStyle);
       SetNeedsLayoutForOverflowChange();
     }
-    else if (diff == style::DifferenceResult::Overflow)
+    else if (diff == css::StyleDifferenceResult::Overflow)
     {
       SetNeedsLayoutForOverflowChange();
     }
@@ -3223,7 +3224,7 @@ namespace krys::web
     // box of the transformed border box of the target element.
     // See https://www.w3.org/TR/css-scroll-snap-1/#scroll-margin.
     auto marginRect = anchorRect;
-    Expand(marginRect, style::ExtentForRect(scrollMarginBox, anchorRect));
+    Expand(marginRect, css::ExtentForRect(scrollMarginBox, anchorRect));
     return {marginRect, anchorRect};
   }
 
@@ -3232,6 +3233,6 @@ namespace krys::web
     auto visibility = !request || request->UserTriggered() ? Style().UsedVisibility() : Style().Visibility();
     return visibility == css::computed::Visibility::Visible && !IsSkippedContent()
            && ((request && request->IgnoreCSSPointerEventsProperty())
-               || Style().UsedPointerEvents() != PointerEvents::None);
+               || Style().UsedPointerEvents() != css::computed::PointerEvents::None);
   }
 }

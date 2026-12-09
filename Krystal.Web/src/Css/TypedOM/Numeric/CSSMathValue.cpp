@@ -38,13 +38,13 @@ namespace krys::web
     }
 
     auto type = css::specified::calc::GetType(*node);
-    auto category = type.CalculationCategory();
-    if (!category)
+    auto kind = type.CalculationKind();
+    if (!kind)
     {
       return nullptr;
     }
 
-    return css::specified::calc::Value::Create(*category, css::All,
+    return css::specified::calc::Value::Create(*kind, css::All,
                                                css::specified::calc::Tree {
                                                  .Root = krys::move(*node),
                                                  .Type = type,

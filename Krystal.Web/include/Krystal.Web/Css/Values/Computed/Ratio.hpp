@@ -24,9 +24,11 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Ratio.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::computed
 {
@@ -55,14 +57,12 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::Ratio, css::computed::Ratio)
+  template <>
+  struct Serialise<computed::Ratio> : SerialiseSeparated<ValueSeparator::Slash>
+  {
+  };
 }
 
-namespace krys::web::style
-{
-  // MARK: Conversion
-}
-
-KRYS_DEFINE_SLASH_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::Ratio, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::Ratio, 2)

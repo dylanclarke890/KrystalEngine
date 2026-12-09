@@ -37,18 +37,18 @@
 
 namespace krys::web::css::specified::calc
 {
-  RefPtr<Value> Value::Parse(TokenRange &tokens, PropertyParserState &state, css::Category category,
-                             css::Range range, AllowedSymbols symbolsAllowed,
-                             PropertyParserOptions propertyOptions) noexcept
+  RefPtr<Value> Value::Parse(TokenRange &tokens, PropertyParserState &state, css::NumericKind kind,
+                             css::NumericRange range, AllowedSymbols symbolsAllowed,
+                             NumberParsingOptions numberOptions) noexcept
   {
     auto parserOptions = ParserOptions {
-      .Category = category,
+      .Kind = kind,
       .Range = range,
       .AllowedSymbols = krys::move(symbolsAllowed),
-      .PropertyOptions = propertyOptions,
+      .NumberOptions = numberOptions,
     };
     auto simplificationOptions = SimplificationOptions {
-      .Category = category,
+      .Kind = kind,
       .Range = range,
       .ConversionData = null,
       .SymbolTable = {},
@@ -61,6 +61,6 @@ namespace krys::web::css::specified::calc
       return nullptr;
     }
 
-    return AdoptRefPtr(new Value(category, range, krys::move(*tree)));
+    return AdoptRefPtr(new Value(kind, range, krys::move(*tree)));
   }
 }

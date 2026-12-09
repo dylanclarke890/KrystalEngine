@@ -30,7 +30,7 @@
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   /// @brief Identifies a pseudo-element that has its own style.
   struct PseudoElementIdentifier
@@ -48,9 +48,9 @@ namespace krys::web::style
 namespace krys
 {
   template <>
-  struct FastHash<web::style::PseudoElementIdentifier>
+  struct FastHash<web::css::PseudoElementIdentifier>
   {
-    KRYS_NODISCARD size_t operator()(const web::style::PseudoElementIdentifier &identifier) const noexcept
+    KRYS_NODISCARD size_t operator()(const web::css::PseudoElementIdentifier &identifier) const noexcept
     {
       return krys::CombineFastHashes(identifier.Type, identifier.NameArgument.ExistingHash());
     }

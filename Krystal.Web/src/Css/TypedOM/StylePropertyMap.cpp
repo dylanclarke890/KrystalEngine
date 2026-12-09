@@ -28,10 +28,10 @@
 #include "Krystal.Web/Css/Content/Specified/Content.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridTrackSizes.hpp"
-#include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSUnparsedValue.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Variables/VariableReference.hpp"
 
 namespace krys::web
@@ -56,7 +56,7 @@ namespace krys::web
           return false;
         }
         auto joined = *tracks;
-        joined.Value.insert(joined.Value.end(), addedTracks->Value.begin(), addedTracks->Value.end());
+        joined->insert(joined->end(), (*addedTracks)->begin(), (*addedTracks)->end());
         declaration = css::Property(declaration.Id(), krys::move(joined));
         return true;
       }
@@ -73,8 +73,7 @@ namespace krys::web
           return false;
         }
         auto joined = *list;
-        joined.Items.Value.insert(joined.Items.Value.end(), addedList->Items.Value.begin(),
-                                  addedList->Items.Value.end());
+        joined.Items->insert(joined.Items->end(), addedList->Items->begin(), addedList->Items->end());
         joined.AltText = addedList->AltText;
         declaration = css::Property(declaration.Id(), css::specified::Content {krys::move(joined)});
         return true;

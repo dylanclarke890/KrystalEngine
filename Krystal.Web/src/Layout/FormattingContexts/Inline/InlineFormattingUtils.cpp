@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingUtils.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingContext.hpp"
@@ -300,8 +300,8 @@ namespace krys::web::layout
       // https://drafts.csswg.org/css-text/#text-indent-property
       return {};
     }
-    return style::Evaluate<InlineLayoutUnit>(textIndentLength, availableWidth,
-                                             root.Style().UsedZoomForLength());
+    return css::Evaluate<InlineLayoutUnit>(textIndentLength, availableWidth,
+                                           root.Style().UsedZoomForLength());
   }
 
   InlineLayoutUnit InlineFormattingUtils::InitialLineHeight(bool isFirstLine) const noexcept
@@ -779,8 +779,8 @@ namespace krys::web::layout
         rubyBase && RubyFormattingContext::HasInterlinearAnnotation(*rubyBase))
     {
       auto annotationPosition = rubyBase->Style().RubyPosition();
-      if ((hasAboveTextEmphasis && annotationPosition == RubyPosition::Over)
-          || (hasUnderTextEmphasis && annotationPosition == RubyPosition::Under))
+      if ((hasAboveTextEmphasis && annotationPosition == css::computed::RubyPosition::Over)
+          || (hasUnderTextEmphasis && annotationPosition == css::computed::RubyPosition::Under))
       {
         // FIXME: Check if annotation box has content.
         return {};

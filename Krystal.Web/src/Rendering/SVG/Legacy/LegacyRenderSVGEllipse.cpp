@@ -90,11 +90,11 @@ namespace krys::web
   {
     auto &graphicsElement = GraphicsElement();
     SVGLengthContext lengthContext(&graphicsElement);
-    _center = PointF(lengthContext.ValueForLength(Style().Cx(), style::ZoomNeeded {}, SVGLengthMode::Width),
-                     lengthContext.ValueForLength(Style().Cy(), style::ZoomNeeded {}, SVGLengthMode::Height));
+    _center = PointF(lengthContext.ValueForLength(Style().Cx(), css::ZoomNeeded {}, SVGLengthMode::Width),
+                     lengthContext.ValueForLength(Style().Cy(), css::ZoomNeeded {}, SVGLengthMode::Height));
     if (Is<SVGCircleElement>(graphicsElement))
     {
-      float radius = lengthContext.ValueForLength(Style().R(), style::ZoomNeeded {});
+      float radius = lengthContext.ValueForLength(Style().R(), css::ZoomNeeded {});
       _radii = SizeF(radius, radius);
       return;
     }
@@ -104,8 +104,8 @@ namespace krys::web
     const auto &rx = Style().Rx();
     const auto &ry = Style().Ry();
     _radii =
-      SizeF(lengthContext.ValueForLength(rx.IsAuto() ? ry : rx, style::ZoomNeeded {}, SVGLengthMode::Width),
-            lengthContext.ValueForLength(ry.IsAuto() ? rx : ry, style::ZoomNeeded {}, SVGLengthMode::Height));
+      SizeF(lengthContext.ValueForLength(rx.IsAuto() ? ry : rx, css::ZoomNeeded {}, SVGLengthMode::Width),
+            lengthContext.ValueForLength(ry.IsAuto() ? rx : ry, css::ZoomNeeded {}, SVGLengthMode::Height));
     if (rx.IsAuto())
     {
       _radii.SetWidth(_radii.Height());

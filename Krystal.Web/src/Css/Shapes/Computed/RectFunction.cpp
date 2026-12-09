@@ -24,17 +24,14 @@
 
 #include "Krystal.Web/Css/Shapes/Computed/RectFunction.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  using namespace css::literals;
-
-  // MARK: - Conversion
-  css::computed::Inset ToStyle<css::specified::RectShape>::operator()(const css::specified::RectShape &value,
-                                                                      const BuilderState &state) noexcept
+  computed::Inset ToComputedInset(const specified::RectShape &value,
+                                  const css::StyleBuilderState &state) noexcept
   {
     // "An auto value makes the edge of the box coincide with the corresponding edge of the
     //  reference box: it’s equivalent to 0% as the first (top) or fourth (left) value, and
@@ -45,39 +42,30 @@ namespace krys::web::style
     // form to inset() form. This means that all the `auto` values are converted to 0%.
 
     auto convertLeadingEdge =
-      [&](const Variant<css::specified::LengthPercentage<>, css::keywords::Auto> &edge)
-      -> css::computed::LengthPercentage<>
+      [&](const Variant<specified::LengthPercentage<>, keywords::Auto> &edge) -> computed::LengthPercentage<>
     {
       return krys::SwitchOn(
-        edge, [&](const css::specified::LengthPercentage<> &value) -> css::computed::LengthPercentage<>
-        { return ConvertToStyle(value, state); },
-        [&](const css::keywords::Auto &) -> css::computed::LengthPercentage<> { return 0_css_percentage; });
+        edge, [&](const specified::LengthPercentage<> &value) -> computed::LengthPercentage<>
+        { return ToComputed(value, state); },
+        [&](const keywords::Auto &) -> computed::LengthPercentage<> { return 0_css_percentage; });
     };
 
     auto convertTrailingEdge =
-      [&](const Variant<css::specified::LengthPercentage<>, css::keywords::Auto> &edge)
-      -> css::computed::LengthPercentage<>
+      [&](const Variant<specified::LengthPercentage<>, keywords::Auto> &edge) -> computed::LengthPercentage<>
     {
       return krys::SwitchOn(
-        edge, [&](const css::specified::LengthPercentage<> &value) -> css::computed::LengthPercentage<>
-        { return Reflect(ConvertToStyle(value, state)); },
-        [&](const css::keywords::Auto &) -> css::computed::LengthPercentage<> { return 0_css_percentage; });
+        edge, [&](const specified::LengthPercentage<> &value) -> computed::LengthPercentage<>
+        { return css::Reflect(ToComputed(value, state)); },
+        [&](const keywords::Auto &) -> computed::LengthPercentage<> { return 0_css_percentage; });
     };
 
     return {.Insets =
               {
-                convertLeadingEdge(value.Edges.Top()),
-                convertTrailingEdge(value.Edges.Right()),
-                convertTrailingEdge(value.Edges.Bottom()),
-                convertLeadingEdge(value.Edges.Left()),
+                convertLeadingEdge(value.Edges->Top()),
+                convertTrailingEdge(value.Edges->Right()),
+                convertTrailingEdge(value.Edges->Bottom()),
+                convertLeadingEdge(value.Edges->Left()),
               },
-            .Radii = ConvertToStyle(value.Radii, state)};
-  }
-
-  css::computed::InsetFunction
-    ToStyle<css::specified::RectFunction>::operator()(const css::specified::RectFunction &value,
-                                                      const BuilderState &state) noexcept
-  {
-    return {ConvertToStyle(value.Parameters, state)};
+            .Radii = ToComputed<computed::BorderRadius>(value.Radii, state)};
   }
 }

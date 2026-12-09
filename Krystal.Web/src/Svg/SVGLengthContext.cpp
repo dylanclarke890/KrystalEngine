@@ -23,17 +23,20 @@
 
 #include "Krystal.Web/Svg/SVGLengthContext.hpp"
 #include "Krystal.Maths/Extras.hpp"
+#include "Krystal.Web/Css/FillStroke/Computed/StrokeDasharray.hpp"
+#include "Krystal.Web/Css/FillStroke/Computed/StrokeDashoffset.hpp"
 #include "Krystal.Web/Css/FillStroke/Computed/StrokeWidth.hpp"
-#include "Krystal.Web/Css/FillStroke/Computed/SVGStrokeDasharray.hpp"
-#include "Krystal.Web/Css/FillStroke/Computed/SVGStrokeDashoffset.hpp"
 #include "Krystal.Web/Css/Sizing/Computed/PreferredSize.hpp"
 #include "Krystal.Web/Css/SVG/Computed/SVGCenterCoordinateComponent.hpp"
 #include "Krystal.Web/Css/SVG/Computed/SVGCoordinateComponent.hpp"
 #include "Krystal.Web/Css/SVG/Computed/SVGRadius.hpp"
 #include "Krystal.Web/Css/SVG/Computed/SVGRadiusComponent.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
-#include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitConversion.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitInfo.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitRatios.hpp"
 #include "Krystal.Web/Css/Viewport/ZoomPrimitives.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
@@ -134,13 +137,13 @@ namespace krys::web
   }
 
   template <typename TSize>
-  float SVGLengthContext::ValueForSizeType(const TSize &size, style::ZoomFactor usedZoom,
+  float SVGLengthContext::ValueForSizeType(const TSize &size, css::ZoomFactor usedZoom,
                                            SVGLengthMode lengthMode) noexcept
-  requires(TSize::Fixed::Range.ZoomOptions == css::RangeZoomOptions::Unzoomed
-           || TSize::Calc::Range.ZoomOptions == css::RangeZoomOptions::Unzoomed)
+  requires(TSize::Fixed::Range.ZoomOptions == css::NumericRangeZoomOptions::Unzoomed
+           || TSize::Calc::Range.ZoomOptions == css::NumericRangeZoomOptions::Unzoomed)
   {
     return size.SwitchOn(
-      [&](const typename TSize::Fixed &fixed) -> float { return style::Evaluate<float>(fixed, usedZoom); },
+      [&](const typename TSize::Fixed &fixed) -> float { return css::Evaluate<float>(fixed, usedZoom); },
       [&](const typename TSize::Percentage &percentage) -> float
       {
         auto result = ConvertValueFromPercentageToUserUnits(percentage.Value / 100, lengthMode);
@@ -153,17 +156,17 @@ namespace krys::web
       [&](const typename TSize::Calc &calc) -> float
       {
         auto viewportSize = this->ViewportSize().value_or(SizeF {});
-        return style::Evaluate<float>(calc, DimensionForLengthMode(lengthMode, viewportSize), usedZoom);
+        return css::Evaluate<float>(calc, DimensionForLengthMode(lengthMode, viewportSize), usedZoom);
       },
       [&](const auto &) -> float { return 0; });
   }
 
   template <typename TSize>
-  float SVGLengthContext::ValueForSizeType(const TSize &size, style::ZoomNeeded zoomNeeded,
+  float SVGLengthContext::ValueForSizeType(const TSize &size, css::ZoomNeeded zoomNeeded,
                                            SVGLengthMode lengthMode) noexcept
   {
     return size.SwitchOn(
-      [&](const typename TSize::Fixed &fixed) -> float { return style::Evaluate<float>(fixed, zoomNeeded); },
+      [&](const typename TSize::Fixed &fixed) -> float { return css::Evaluate<float>(fixed, zoomNeeded); },
       [&](const typename TSize::Percentage &percentage) -> float
       {
         auto result = ConvertValueFromPercentageToUserUnits(percentage.Value / 100, lengthMode);
@@ -176,54 +179,48 @@ namespace krys::web
       [&](const typename TSize::Calc &calc) -> float
       {
         auto viewportSize = this->ViewportSize().value_or(SizeF {});
-        return style::Evaluate<float>(calc, DimensionForLengthMode(lengthMode, viewportSize), zoomNeeded);
+        return css::Evaluate<float>(calc, DimensionForLengthMode(lengthMode, viewportSize), zoomNeeded);
       },
       [&](const auto &) -> float { return 0; });
   }
 
-  float SVGLengthContext::ValueForLength(const css::computed::PreferredSize &size, style::ZoomFactor usedZoom,
+  float SVGLengthContext::ValueForLength(const css::computed::PreferredSize &size, css::ZoomFactor usedZoom,
                                          SVGLengthMode lengthMode) noexcept
   {
     return ValueForSizeType(size, usedZoom, lengthMode);
   }
 
-  float SVGLengthContext::ValueForLength(const css::computed::SVGCenterCoordinateComponent &size,
-                                         style::ZoomNeeded zoomNeeded, SVGLengthMode lengthMode) noexcept
+  float SVGLengthContext::ValueForLength(const css::computed::LengthPercentage<> &size,
+                                         css::ZoomNeeded zoomNeeded, SVGLengthMode lengthMode) noexcept
   {
     return ValueForSizeType(size, zoomNeeded, lengthMode);
   }
 
-  float SVGLengthContext::ValueForLength(const css::computed::SVGCoordinateComponent &size,
-                                         style::ZoomNeeded zoomNeeded, SVGLengthMode lengthMode) noexcept
-  {
-    return ValueForSizeType(size, zoomNeeded, lengthMode);
-  }
-
-  float SVGLengthContext::ValueForLength(const css::computed::SVGRadius &size, style::ZoomNeeded zoomNeeded,
-                                         SVGLengthMode lengthMode) noexcept
+  float SVGLengthContext::ValueForLength(const css::computed::LengthPercentage<css::NonNegative> &size,
+                                         css::ZoomNeeded zoomNeeded, SVGLengthMode lengthMode) noexcept
   {
     return ValueForSizeType(size, zoomNeeded, lengthMode);
   }
 
   float SVGLengthContext::ValueForLength(const css::computed::SVGRadiusComponent &size,
-                                         style::ZoomNeeded zoomNeeded, SVGLengthMode lengthMode) noexcept
+                                         css::ZoomNeeded zoomNeeded, SVGLengthMode lengthMode) noexcept
   {
     return ValueForSizeType(size, zoomNeeded, lengthMode);
   }
 
-  float SVGLengthContext::ValueForLength(const css::computed::SVGStrokeDasharrayValue &size,
-                                         style::ZoomNeeded zoomNeeded, SVGLengthMode lengthMode) noexcept
+  float SVGLengthContext::ValueForLength(const css::computed::StrokeDasharrayValue &size,
+                                         css::ZoomNeeded zoomNeeded, SVGLengthMode lengthMode) noexcept
   {
     return ValueForSizeType(size, zoomNeeded, lengthMode);
   }
 
-  float SVGLengthContext::ValueForLength(const css::computed::SVGStrokeDashoffset &size,
-                                         style::ZoomNeeded zoomNeeded, SVGLengthMode lengthMode) noexcept
+  float SVGLengthContext::ValueForLength(const css::computed::StrokeDashoffset &size,
+                                         css::ZoomNeeded zoomNeeded, SVGLengthMode lengthMode) noexcept
   {
     return ValueForSizeType(size, zoomNeeded, lengthMode);
   }
 
-  float SVGLengthContext::ValueForLength(const css::computed::StrokeWidth &size, style::ZoomNeeded zoomNeeded,
+  float SVGLengthContext::ValueForLength(const css::computed::StrokeWidth &size, css::ZoomNeeded zoomNeeded,
                                          SVGLengthMode lengthMode) noexcept
   {
     return ValueForSizeType(size, zoomNeeded, lengthMode);
@@ -233,7 +230,7 @@ namespace krys::web
   {
     if (!css::ConversionToCanonicalUnitRequiresConversionData(unit))
     {
-      return ClampTo<float>(style::ComputeNonCalcLengthDouble(inputValue, unit, {}));
+      return ClampTo<float>(css::ComputeNonCalcLengthDouble(inputValue, unit, {}));
     }
 
     auto conversionData = CssConversionData();
@@ -242,7 +239,7 @@ namespace krys::web
       return 0.0f;
     }
 
-    auto resolvedValue = ClampTo<float>(style::ComputeNonCalcLengthDouble(inputValue, unit, *conversionData));
+    auto resolvedValue = ClampTo<float>(css::ComputeNonCalcLengthDouble(inputValue, unit, *conversionData));
 
     // "Font dependent" or "Root font dependent" resolve against computed font sizes, which may include
     // CSS zoom scaling. However, lengths within the SVG subtree shall be resolved

@@ -37,9 +37,9 @@ namespace krys::web::css::computed
   {
   }
 
-  UnevaluatedCalcBase::UnevaluatedCalcBase(css::computed::calc::Child &&root, css::Category category,
-                                           css::Range range) noexcept
-      : _calc {css::computed::calc::Value::Create(category, css::Range {range.Min, range.Max},
+  UnevaluatedCalcBase::UnevaluatedCalcBase(css::computed::calc::Child &&root, css::NumericKind kind,
+                                           css::NumericRange range) noexcept
+      : _calc {css::computed::calc::Value::Create(kind, css::NumericRange {range.Min, range.Max},
                                                   css::computed::calc::Tree {krys::move(root)})}
   {
   }
@@ -57,6 +57,18 @@ namespace krys::web::css::computed
   css::computed::calc::Value &UnevaluatedCalcBase::Calculation() const noexcept
   {
     return *_calc;
+  }
+
+  double UnevaluatedCalcBase::Evaluate(double percentResolutionLength,
+                                       const css::ZoomFactor &zoom) const noexcept
+  {
+    return _calc->Evaluate(percentResolutionLength, zoom);
+  }
+
+  double UnevaluatedCalcBase::Evaluate(double percentResolutionLength,
+                                       const css::ZoomNeeded &token) const noexcept
+  {
+    return _calc->Evaluate(percentResolutionLength, token);
   }
 
   bool UnevaluatedCalcBase::Equal(const UnevaluatedCalcBase &other) const noexcept

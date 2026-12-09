@@ -27,7 +27,7 @@
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 
 namespace krys::web::css::specified
 {
@@ -85,16 +85,14 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  void Serialiser<specified::CustomProperty>::operator()(StringBuilder &builder,
-                                                         const specified::CustomProperty &value) noexcept
+  void Serialise<specified::CustomProperty>::operator()(StringBuilder &builder,
+                                                        const specified::CustomProperty &value) noexcept
   {
     krys::SwitchOn(
       value.Value, [&](const Ref<VariableReference> &reference) { builder.Append(reference->CssText()); },
       [&](const Ref<VariableData> &data) { builder.Append(data->Serialise()); },
       [&](GlobalKeyword keyword) { builder.Append(ToLower(ToValueId(keyword))); });
   }
-
-  template struct SpecifiedType<specified::CustomProperty>;
 }

@@ -86,12 +86,12 @@ namespace krys::web::tests
 
   /// @brief A document at `https://example.com/dir/page.html`, in a page whose host records the navigations
   /// it asks for.
-  struct NavigationFixture : style::tests::ResolverFixture
+  struct NavigationFixture : css::tests::ResolverFixture
   {
     RecordingFrameLoaderClient *Client {nullptr};
 
     explicit NavigationFixture(utf8_stringview markup) noexcept
-        : ResolverFixture(u8"<!DOCTYPE html>" + utf8_string(markup), style::tests::WithView::No)
+        : ResolverFixture(u8"<!DOCTYPE html>" + utf8_string(markup), css::tests::WithView::No)
     {
       auto client = CreateUnique<RecordingFrameLoaderClient>();
       Client = client.get();

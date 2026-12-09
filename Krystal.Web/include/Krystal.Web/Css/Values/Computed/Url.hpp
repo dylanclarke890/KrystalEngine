@@ -27,7 +27,19 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+
+namespace krys::web
+{
+  class RenderStyle;
+}
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
 
 namespace krys::web
 {
@@ -57,43 +69,32 @@ namespace krys::web::css::computed
       return value.Modifiers;
     }
   }
-
-  // MARK: Conversion
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   /// @brief Special conversion function for use by filters and font-face code.
-  KRYS_NODISCARD css::computed::Url ToStyleWithScriptExecutionContext(const css::specified::Url &,
-                                                                      const Document &) noexcept;
-
-  template <>
-  struct ToCSS<css::computed::Url>
-  {
-    KRYS_NODISCARD css::specified::Url operator()(const css::computed::Url &, const RenderStyle &) noexcept;
-  };
-
-  template <>
-  struct ToStyle<css::specified::Url>
-  {
-    KRYS_NODISCARD css::computed::Url operator()(const css::specified::Url &, const BuilderState &) noexcept;
-  };
-
-  template <>
-  struct SpecifiedConversion<css::computed::Url>
-  {
-    KRYS_NODISCARD css::computed::Url operator()(BuilderState &, const css::specified::Url &) noexcept;
-  };
+  KRYS_NODISCARD css::computed::Url ToComputedUrl(const css::specified::Url &, const Document &) noexcept;
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: Serialisation
+  template <>
+  struct ToSpecified<specified::Url>
+  {
+    KRYS_NODISCARD specified::Url operator()(const computed::Url &) noexcept;
+  };
 
   template <>
-  struct Serialiser<css::computed::Url>
+  struct ToComputed<computed::Url>
   {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::Url &) noexcept;
+    KRYS_NODISCARD computed::Url operator()(const specified::Url &, const css::StyleBuilderState &) noexcept;
+  };
+
+  template <>
+  struct Serialise<computed::Url>
+  {
+    void operator()(StringBuilder &, const computed::Url &, const RenderStyle &) noexcept;
   };
 }
 

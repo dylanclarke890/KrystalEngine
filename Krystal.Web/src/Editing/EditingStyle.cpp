@@ -30,24 +30,23 @@
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Color/Specified/ColorOrAuto.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleProperties.hpp"
-#include "Krystal.Web/Css/CSSOM/Extractor/Extractor.hpp"
+#include "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/Css/CSSOM/StylePropertiesInlines.hpp"
 #include "Krystal.Web/Css/Fonts/FontSizeFunctions.hpp"
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Css/Fonts/ResolveForFont.hpp"
-#include "Krystal.Web/Css/Fonts/Specified/FontFamilies.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/FontFamily.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontSize.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontStyle.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontWeight.hpp"
-#include "Krystal.Web/Css/Internals/Resolver.hpp"
+#include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/TextDecoration/Specified/TextDecorationLine.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/GlobalKeyword.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
-#include "Krystal.Web/Css/Values/PropertyParser.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParser.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/StyledElement.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
@@ -139,7 +138,7 @@ namespace krys::web
     }
 
     KRYS_NODISCARD Ref<css::MutableStyleProperties>
-      CopyPropertiesFromComputedStyle(style::Extractor &computedStyle,
+      CopyPropertiesFromComputedStyle(css::ComputedStyleExtractor &computedStyle,
                                       EditingStyle::PropertiesToInclude propertiesToInclude) noexcept
     {
       switch (propertiesToInclude)
@@ -160,7 +159,7 @@ namespace krys::web
       CopyPropertiesFromComputedStyle(Node *node,
                                       EditingStyle::PropertiesToInclude propertiesToInclude) noexcept
     {
-      style::Extractor computedStyle(node);
+      css::ComputedStyleExtractor computedStyle(node);
       return CopyPropertiesFromComputedStyle(computedStyle, propertiesToInclude);
     }
 
@@ -170,7 +169,7 @@ namespace krys::web
       return style.GetProperty(propertyID);
     }
 
-    KRYS_NODISCARD Maybe<css::Property> ExtractProperty(style::Extractor &computedStyle,
+    KRYS_NODISCARD Maybe<css::Property> ExtractProperty(css::ComputedStyleExtractor &computedStyle,
                                                         PropertyId propertyID) noexcept
     {
       return computedStyle.GetProperty(propertyID);
@@ -182,7 +181,7 @@ namespace krys::web
     {
       const auto *fontStyle = value.TryGet<css::specified::FontStyle>();
       const auto *oblique =
-        fontStyle ? std::get_if<css::specified::FontObliqueWithAngle>(fontStyle) : nullptr;
+        fontStyle ? std::get_if<css::specified::FontObliqueWithAngle>(&fontStyle->Value) : nullptr;
       if (!oblique)
       {
         return null;
@@ -193,7 +192,7 @@ namespace krys::web
         return NormalItalicValue();
       }
       return FontSelectionValue {
-        static_cast<float>(style::ConvertToStyleNoConversionDataRequired(angle).Value)};
+        static_cast<float>(css::ToComputed(angle, css::NoConversionDataRequiredTag {}).Value)};
     }
 
     /// @brief The number @p value, a `font-weight`, is, or null if it isn't one.
@@ -206,7 +205,7 @@ namespace krys::web
         return null;
       }
       return FontSelectionValue {
-        static_cast<float>(style::ConvertToStyleNoConversionDataRequired(*number).Value)};
+        static_cast<float>(css::ToComputed(*number, css::NoConversionDataRequiredTag {}).Value)};
     }
 
     // This synthesizes ValueId::Bold and ValueId::Italic when appropriate, and never returns
@@ -665,7 +664,7 @@ namespace krys::web
       node = ShareRefPtr<Node>(node->ParentNode());
     }
 
-    style::Extractor computedStyleAtPosition(node.get());
+    css::ComputedStyleExtractor computedStyleAtPosition(node.get());
     // FIXME: It's strange to not set background-color and text-decoration when propertiesToInclude is
     // EditingPropertiesInEffect. However the selection boundaries test fails without this ternary.
     _mutableStyle = CopyPropertiesFromComputedStyle(
@@ -1050,7 +1049,7 @@ namespace krys::web
     {
       if (node->Renderer() && node->HasEditableStyle())
       {
-        style::Extractor computedStyle(node);
+        css::ComputedStyleExtractor computedStyle(node);
         TriState nodeState =
           TriStateOfStyle(computedStyle, Is<Text>(*node) ? ShouldIgnoreTextOnlyProperties::No
                                                          : ShouldIgnoreTextOnlyProperties::Yes);
@@ -1346,7 +1345,7 @@ namespace krys::web
     {
       return true;
     }
-    style::Extractor computedStyle(&node);
+    css::ComputedStyleExtractor computedStyle(&node);
 
     bool shouldAddUnderline = UnderlineChange() == TextDecorationChange::Add;
     bool shouldAddLineThrough = StrikeThroughChange() == TextDecorationChange::Add;
@@ -1707,7 +1706,7 @@ namespace krys::web
 
   void EditingStyle::MergeStyleFromRules(StyledElement &element) noexcept
   {
-    auto styleFromMatchedRules = StyleFromMatchedRulesForElement(element, style::Resolver::AuthorCSSRules);
+    auto styleFromMatchedRules = StyleFromMatchedRulesForElement(element, css::StyleResolver::AuthorCSSRules);
     // Styles from the inline style declaration, held in the variable "style", take precedence
     // over those from matched rules.
     if (_mutableStyle)
@@ -1723,7 +1722,7 @@ namespace krys::web
   {
     KRYS_NODISCARD DOMString LoneFontFamilyName(const css::Property &value) noexcept
     {
-      const auto *families = value.TryGet<css::specified::FontFamilies>();
+      const auto *families = value.TryGet<css::specified::FontFamily>();
       if (!families || families->size() != 1)
       {
         return {};
@@ -1744,7 +1743,7 @@ namespace krys::web
     // For example: style="height: 1%; overflow: visible;" in quirksmode
     // FIXME: There are others like this.
     auto fromComputedStyle = css::MutableStyleProperties::Create();
-    style::Extractor computedStyle(&element);
+    css::ComputedStyleExtractor computedStyle(&element);
     auto &mutableStyle = *_mutableStyle;
     bool shouldRemoveFontFamily = false;
     {
@@ -1796,7 +1795,7 @@ namespace krys::web
     EditingStyle::RemoveInlineStyleRedundantDueToMatchedRules(StyledElement &element) noexcept
   {
     auto styleFromMatchedRules =
-      StyleFromMatchedRulesForElement(element, style::Resolver::AllButEmptyCSSRules);
+      StyleFromMatchedRulesForElement(element, css::StyleResolver::AllButEmptyCSSRules);
     if (!styleFromMatchedRules->empty())
     {
       _mutableStyle = GetPropertiesNotIn(*_mutableStyle, *styleFromMatchedRules);
@@ -1928,7 +1927,7 @@ namespace krys::web
       return;
     }
 
-    auto defaultStyle = StyleFromMatchedRulesForElement(element, style::Resolver::UAAndUserCSSRules);
+    auto defaultStyle = StyleFromMatchedRulesForElement(element, css::StyleResolver::UAAndUserCSSRules);
 
     RemovePropertiesInStyle(*_mutableStyle, *defaultStyle);
   }
@@ -2183,7 +2182,7 @@ namespace krys::web
         {
           continue;
         }
-        auto value = style::Extractor(&intersectingNode).GetProperty(PropertyId::UnicodeBidi);
+        auto value = css::ComputedStyleExtractor(&intersectingNode).GetProperty(PropertyId::UnicodeBidi);
         auto valueID = value ? value->SerialisedValueId() : ValueId::Invalid;
         if (valueID == ValueId::Embed || valueID == ValueId::BidiOverride)
         {
@@ -2217,7 +2216,7 @@ namespace krys::web
         continue;
       }
 
-      style::Extractor computedStyle(node.get());
+      css::ComputedStyleExtractor computedStyle(node.get());
       auto unicodeBidi = computedStyle.GetProperty(PropertyId::UnicodeBidi);
       if (!unicodeBidi)
       {
@@ -2307,7 +2306,7 @@ namespace krys::web
       return;
     }
 
-    style::Extractor computedStyle(node);
+    css::ComputedStyleExtractor computedStyle(node);
 
     // FIXME: take care of background-color in effect
     auto mutableStyle = style->Style() ? GetPropertiesNotIn(*style->Style(), computedStyle)
@@ -2578,15 +2577,15 @@ namespace krys::web
       if (length)
       {
         // Only a length that doesn't depend on fonts has a size here.
-        auto dependencies = css::CollectComputedStyleDependencies(*length);
+        auto dependencies = css::CollectDependencies(*length);
         if (!dependencies.Properties.empty() || !dependencies.RootProperties.empty())
         {
           return 0;
         }
         auto pixels = krys::SwitchOn(
-          style::ConvertToStyle(*length, css::ToLengthConversionData::WithoutElement()),
+          css::ToComputed(*length, css::ToLengthConversionData::WithoutElement()),
           [](const css::computed::LengthPercentage<css::NonNegative>::Dimension &dimension) -> Maybe<int32>
-          { return style::RoundForImpreciseConversion<int32>(dimension.UnresolvedValue()); },
+          { return css::RoundForImpreciseConversion<int32>(dimension.UnresolvedValue()); },
           [](const auto &) -> Maybe<int32> { return null; });
         if (!pixels)
         {
@@ -2594,13 +2593,13 @@ namespace krys::web
         }
         int32 pixelFontSize = *pixels;
         int32 legacyFontSize =
-          style::LegacyFontSizeForPixelSize(pixelFontSize, shouldUseFixedFontDefaultSize, document);
+          css::LegacyFontSizeForPixelSize(pixelFontSize, shouldUseFixedFontDefaultSize, document);
         // Use legacy font size only if pixel value matches exactly to that of legacy font size.
         auto cssPrimitiveEquivalent =
           static_cast<ValueId>(legacyFontSize - 1 + static_cast<int32>(ValueId::XSmall));
         if (mode == LegacyFontSizeMode::AlwaysUseLegacyFontSize
-            || style::FontSizeForKeyword(static_cast<uint32>(cssPrimitiveEquivalent),
-                                         shouldUseFixedFontDefaultSize, document)
+            || css::FontSizeForKeyword(static_cast<uint32>(cssPrimitiveEquivalent),
+                                       shouldUseFixedFontDefaultSize, document)
                  == static_cast<float>(pixelFontSize))
         {
           return legacyFontSize;
@@ -2640,7 +2639,7 @@ namespace krys::web
     {
       for (auto *ancestor = node; ancestor; ancestor = ancestor->ParentNode())
       {
-        auto value = style::Extractor(ancestor).GetProperty(PropertyId::BackgroundColor);
+        auto value = css::ComputedStyleExtractor(ancestor).GetProperty(PropertyId::BackgroundColor);
         if (!IsTransparentColorValue(value))
         {
           return value;

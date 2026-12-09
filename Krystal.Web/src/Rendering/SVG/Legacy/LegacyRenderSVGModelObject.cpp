@@ -31,7 +31,7 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGModelObject.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
-#include "Krystal.Web/Css/Borders/Shadow.hpp"
+#include "Krystal.Web/Css/Borders/Computed/Shadow.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -97,12 +97,12 @@ namespace krys::web
   namespace
   {
     void AdjustRectForOutlineAndShadow(const LegacyRenderSVGModelObject &renderer, LayoutRect &rect,
-                                       const style::ZoomFactor &zoomFactor) noexcept
+                                       const css::ZoomFactor &zoomFactor) noexcept
     {
       auto shadowRect = rect;
       if (renderer.Style().HasBoxShadow())
       {
-        style::AdjustRectForShadow(shadowRect, renderer.Style().BoxShadow(), zoomFactor);
+        css::computed::AdjustRectForShadow(shadowRect, renderer.Style().BoxShadow(), zoomFactor);
       }
 
       auto outlineRect = rect;
@@ -150,10 +150,10 @@ namespace krys::web
     RenderElement::WillBeDestroyed();
   }
 
-  void LegacyRenderSVGModelObject::StyleDidChange(style::Difference diff,
+  void LegacyRenderSVGModelObject::StyleDidChange(css::StyleDifference diff,
                                                   const RenderStyle *oldStyle) noexcept
   {
-    if (diff == style::DifferenceResult::Layout)
+    if (diff == css::StyleDifferenceResult::Layout)
     {
       InvalidateCachedBoundaries();
       if (Style().AffectsTransform() || (oldStyle && oldStyle->AffectsTransform()))
@@ -231,7 +231,7 @@ namespace krys::web
 
   bool LegacyRenderSVGModelObject::CheckIntersection(RenderElement *renderer, const RectF &rect) noexcept
   {
-    if (!renderer || renderer->Style().UsedPointerEvents() == PointerEvents::None)
+    if (!renderer || renderer->Style().UsedPointerEvents() == css::computed::PointerEvents::None)
     {
       return false;
     }
@@ -251,7 +251,7 @@ namespace krys::web
 
   bool LegacyRenderSVGModelObject::CheckEnclosure(RenderElement *renderer, const RectF &rect) noexcept
   {
-    if (!renderer || renderer->Style().UsedPointerEvents() == PointerEvents::None)
+    if (!renderer || renderer->Style().UsedPointerEvents() == css::computed::PointerEvents::None)
     {
       return false;
     }

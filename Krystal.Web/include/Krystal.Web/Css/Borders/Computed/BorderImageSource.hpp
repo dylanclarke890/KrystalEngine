@@ -26,6 +26,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Images/Computed/ImageWrapper.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -89,28 +90,24 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::BorderImageSource>
+  struct ToComputed<computed::BorderImageSource>
   {
-    KRYS_NODISCARD css::computed::BorderImageSource operator()(BuilderState &,
-                                                               const css::specified::ImageOrNone &) noexcept;
+    KRYS_NODISCARD computed::BorderImageSource operator()(const specified::ImageOrNone &,
+                                                          const css::StyleBuilderState &) noexcept;
   };
 
-  // MARK: - Blending
-
   template <>
-  struct Blending<css::computed::BorderImageSource>
+  struct Blend<computed::BorderImageSource>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::BorderImageSource &,
-                                        const css::computed::BorderImageSource &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::BorderImageSource &,
+                                        const computed::BorderImageSource &) noexcept;
 
-    KRYS_NODISCARD css::computed::BorderImageSource Blend(const css::computed::BorderImageSource &,
-                                                          const css::computed::BorderImageSource &,
-                                                          const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::BorderImageSource operator()(const computed::BorderImageSource &,
+                                                          const computed::BorderImageSource &,
+                                                          const css::lerp::Context &) noexcept;
   };
 }
 

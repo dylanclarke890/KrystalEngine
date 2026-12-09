@@ -24,25 +24,74 @@
  */
 
 #include "Krystal.Web/Css/Fonts/Computed/FontVariantAlternates.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontVariantAlternates.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  // MARK: - Conversion
-  css::computed::FontVariantAlternates SpecifiedConversion<css::computed::FontVariantAlternates>::operator()(
-    BuilderState &, const css::specified::FontVariantAlternates &value) noexcept
+  namespace
   {
-    const auto *features = std::get_if<css::specified::FontVariantAlternatesFeatures>(&value);
+    KRYS_NODISCARD css::specified::FontVariantAlternates
+      SpecifiedFontVariantAlternates(const css::computed::FontVariantAlternates &alternates) noexcept
+    {
+      if (alternates.IsNormal())
+      {
+        return css::keywords::Normal {};
+      }
+
+      const auto &values = alternates.GetPlatform().GetValues();
+      css::specified::FontVariantAlternatesFeatures features;
+      auto setName = []<typename TFunction>(Maybe<TFunction> &function, const Maybe<CSSOMString> &name)
+      {
+        if (name)
+        {
+          function = TFunction {.Parameters = css::CustomIdentifier {CSSOMStringAtom {*name}}};
+        }
+      };
+      auto setNames = []<typename TFunction>(Maybe<TFunction> &function, const List<CSSOMString> &names)
+      {
+        if (!names.empty())
+        {
+          function =
+            TFunction {.Parameters = css::CommaSeparated<SmallList<css::CustomIdentifier, 0>>(
+                         std::from_range, names
+                                            | std::views::transform(
+                                              [](const CSSOMString &name)
+                                              { return css::CustomIdentifier {CSSOMStringAtom {name}}; }))};
+        }
+      };
+      setName(features.Stylistic, values.Stylistic);
+      if (values.HistoricalForms)
+      {
+        features.HistoricalForms.emplace();
+      }
+      setNames(features.Styleset, values.Styleset);
+      setNames(features.CharacterVariant, values.CharacterVariant);
+      setName(features.Swash, values.Swash);
+      setName(features.Ornaments, values.Ornaments);
+      setName(features.Annotation, values.Annotation);
+      return features;
+    }
+  }
+}
+
+namespace krys::web::css::traits
+{
+  computed::FontVariantAlternates ToComputed<computed::FontVariantAlternates>::operator()(
+    const specified::FontVariantAlternates &value) noexcept
+  {
+    const auto *features = std::get_if<specified::FontVariantAlternatesFeatures>(&value);
     if (!features)
     {
-      return css::keywords::Normal {};
+      return keywords::Normal {};
     }
 
-    auto result = css::computed::FontVariantAlternates::Platform::Normal();
+    auto result = computed::FontVariantAlternates::Platform::Normal();
     auto &values = result.ValuesRef();
     auto setName = [](Maybe<CSSOMString> &name, const auto &function)
     {
@@ -71,55 +120,9 @@ namespace krys::web::style
     return result;
   }
 
-  namespace
+  void Serialise<computed::FontVariantAlternates>::operator()(
+    StringBuilder &builder, const computed::FontVariantAlternates &alternates) noexcept
   {
-    KRYS_NODISCARD css::specified::FontVariantAlternates
-      SpecifiedFontVariantAlternates(const css::computed::FontVariantAlternates &alternates) noexcept
-    {
-      if (alternates.IsNormal())
-      {
-        return css::keywords::Normal {};
-      }
-
-      const auto &values = alternates.GetPlatform().GetValues();
-      css::specified::FontVariantAlternatesFeatures features;
-      auto setName = []<typename TFunction>(Maybe<TFunction> &function, const Maybe<CSSOMString> &name)
-      {
-        if (name)
-        {
-          function = TFunction {.Parameters = css::CustomIdentifier {CSSOMStringAtom {*name}}};
-        }
-      };
-      auto setNames = []<typename TFunction>(Maybe<TFunction> &function, const List<CSSOMString> &names)
-      {
-        if (!names.empty())
-        {
-          function =
-            TFunction {.Parameters = css::CommaSeparatedList<css::CustomIdentifier>(
-                         std::from_range, names
-                                            | std::views::transform(
-                                              [](const CSSOMString &name)
-                                              { return css::CustomIdentifier {CSSOMStringAtom {name}}; }))};
-        }
-      };
-      setName(features.Stylistic, values.Stylistic);
-      if (values.HistoricalForms)
-      {
-        features.HistoricalForms.emplace();
-      }
-      setNames(features.Styleset, values.Styleset);
-      setNames(features.CharacterVariant, values.CharacterVariant);
-      setName(features.Swash, values.Swash);
-      setName(features.Ornaments, values.Ornaments);
-      setName(features.Annotation, values.Annotation);
-      return features;
-    }
-  }
-
-  void Serialiser<css::computed::FontVariantAlternates>::operator()(
-    StringBuilder &builder, const RenderStyle &,
-    const css::computed::FontVariantAlternates &alternates) noexcept
-  {
-    css::Serialise(builder, SpecifiedFontVariantAlternates(alternates));
+    css::Serialise(builder, css::SpecifiedFontVariantAlternates(alternates));
   }
 }

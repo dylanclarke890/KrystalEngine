@@ -394,7 +394,7 @@ namespace krys::web
     return !HasPath() || GetPath().IsEmpty();
   }
 
-  void LegacyRenderSVGPath::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
+  void LegacyRenderSVGPath::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
   {
     if (auto *pathElement = DynamicDowncast<SVGPathElement>(GraphicsElement()))
     {

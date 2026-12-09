@@ -1,59 +1,64 @@
 ﻿#include "Krystal.Web/Css/AnchorPosition/Computed/NameScope.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Core/Containers/ListHashSet.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   namespace
   {
-    css::CommaSeparatedListHashSet<css::CustomIdentifier> Names(std::initializer_list<const char8_t *> names)
+    css::CommaSeparated<ListHashSet<css::CustomIdentifier>>
+      Names(std::initializer_list<const char8_t *> names)
     {
-      css::CommaSeparatedListHashSet<css::CustomIdentifier> result;
+      css::CommaSeparated<ListHashSet<css::CustomIdentifier>> result;
       for (const auto *name : names)
       {
-        result.Value.insert({CSSOMStringAtom {name}});
+        result->insert({CSSOMStringAtom {name}});
       }
       return result;
     }
 
     // Which alternative `SwitchOn` visits: 0 for `none`, 1 for `all`, 2 for names.
-    int Alternative(const NameScope &scope)
+    int Alternative(const css::computed::NameScope &scope)
     {
       return scope.SwitchOn([](css::keywords::None) { return 0; }, [](css::keywords::All) { return 1; },
-                            [](const css::CommaSeparatedListHashSet<css::CustomIdentifier> &) { return 2; });
+                            [](const css::CommaSeparated<ListHashSet<css::CustomIdentifier>> &)
+                            { return 2; });
     }
   }
 
   TEST_CASE("NameScope", "[Style][NameScope]")
   {
-    auto none = NameScope {css::keywords::None {}};
-    auto all = NameScope {css::keywords::All {}, ScopeOrdinal::Element};
-    auto names = NameScope {Names({u8"--a", u8"--b"}), ScopeOrdinal::Element};
+    auto none = css::computed::NameScope {css::keywords::None {}};
+    auto all = css::computed::NameScope {css::keywords::All {}, ScopeOrdinal::Element};
+    auto names = css::computed::NameScope {Names({u8"--a", u8"--b"}), ScopeOrdinal::Element};
 
     CHECK(Alternative(none) == 0);
     CHECK(Alternative(all) == 1);
     CHECK(Alternative(names) == 2);
     // An empty name list behaves as `none`.
-    CHECK(Alternative(NameScope {Names({}), ScopeOrdinal::Element}) == 0);
+    CHECK(Alternative(css::computed::NameScope {Names({}), ScopeOrdinal::Element}) == 0);
 
-    CHECK(names == NameScope {Names({u8"--a", u8"--b"}), ScopeOrdinal::Element});
+    CHECK(names == css::computed::NameScope {Names({u8"--a", u8"--b"}), ScopeOrdinal::Element});
     // Order matters.
-    CHECK_FALSE(names == NameScope {Names({u8"--b", u8"--a"}), ScopeOrdinal::Element});
-    CHECK_FALSE(names == NameScope {Names({u8"--a", u8"--b"}), ScopeOrdinal::Shadow});
+    CHECK_FALSE(names == css::computed::NameScope {Names({u8"--b", u8"--a"}), ScopeOrdinal::Element});
+    CHECK_FALSE(names == css::computed::NameScope {Names({u8"--a", u8"--b"}), ScopeOrdinal::Shadow});
     CHECK_FALSE(none == all);
   }
 
   TEST_CASE_METHOD(BuilderFixture, "NameScope: conversion", "[Style][NameScope]")
   {
     Build(css::PropertyId::AnchorScope, u8"none");
-    CHECK(Style.AnchorScope().Type == NameScope::Type::None);
+    CHECK(Style.AnchorScope().Type == css::computed::NameScope::Type::None);
 
     // Names are scoped to the declaration's style scope.
     Build(css::PropertyId::AnchorScope, u8"all");
-    CHECK(Style.AnchorScope() == NameScope {css::keywords::All {}, ScopeOrdinal::Element});
+    CHECK(Style.AnchorScope() == css::computed::NameScope {css::keywords::All {}, ScopeOrdinal::Element});
     Build(css::PropertyId::AnchorScope, u8"--a", ScopeOrdinal::Shadow);
-    CHECK(Style.AnchorScope() == NameScope {Names({u8"--a"}), ScopeOrdinal::Shadow});
+    CHECK(Style.AnchorScope() == css::computed::NameScope {Names({u8"--a"}), ScopeOrdinal::Shadow});
     Build(css::PropertyId::TimelineScope, u8"--a, --b");
-    CHECK(Style.TimelineScope() == NameScope {Names({u8"--a", u8"--b"}), ScopeOrdinal::Element});
+    CHECK(Style.TimelineScope()
+          == css::computed::NameScope {Names({u8"--a", u8"--b"}), ScopeOrdinal::Element});
   }
 }

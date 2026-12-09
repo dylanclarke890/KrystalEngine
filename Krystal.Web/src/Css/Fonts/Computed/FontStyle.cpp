@@ -25,48 +25,41 @@
 
 #include "Krystal.Web/Css/Fonts/Computed/FontStyle.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontStyle.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-  css::computed::FontStyle
-    SpecifiedConversion<css::computed::FontStyle>::operator()(BuilderState &state,
-                                                              const css::specified::FontStyle &value) noexcept
+  computed::FontStyle
+    ToComputed<computed::FontStyle>::operator()(const specified::FontStyle &value,
+                                                const css::StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value, [&](const css::specified::FontObliqueWithAngle &oblique) -> css::computed::FontStyle
-      { return ConvertToStyle(get<1>(oblique), state); },
-      [](css::specified::PrimitiveKeyword auto keyword) -> css::computed::FontStyle { return keyword; });
+      value, [&](const specified::FontObliqueWithAngle &oblique) -> computed::FontStyle
+      { return css::ToComputed(get<1>(oblique), state); },
+      [](specified::PrimitiveKeyword auto keyword) -> computed::FontStyle { return keyword; });
   }
 
-  // MARK: - Blending
-  bool Blending<css::computed::FontStyle>::CanBlend(const css::computed::FontStyle &a,
-                                                    const css::computed::FontStyle &b) noexcept
+  bool Blend<computed::FontStyle>::CanBlend(const computed::FontStyle &a,
+                                            const computed::FontStyle &b) noexcept
   {
     return a.PlatformAxis() == FontStyleAxis::slnt && b.PlatformAxis() == FontStyleAxis::slnt;
   }
 
-  css::computed::FontStyle Blending<css::computed::FontStyle>::Blend(const css::computed::FontStyle &a,
-                                                                     const css::computed::FontStyle &b,
-                                                                     const BlendingContext &context) noexcept
+  computed::FontStyle Blend<computed::FontStyle>::operator()(const computed::FontStyle &a,
+                                                             const computed::FontStyle &b,
+                                                             const BlendingContext &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      return context.Progress < 0.5 ? a : b;
-    }
-
     if (!a.PlatformSlope() && !b.PlatformSlope())
     {
-      return css::keywords::Normal {};
+      return keywords::Normal {};
     }
 
-    return style::Blend(a.GetAngle().value_or(css::computed::FontStyle::Angle {0}),
-                        b.GetAngle().value_or(css::computed::FontStyle::Angle {0}), context);
+    return css::Blend(a.GetAngle().value_or(computed::FontStyle::Angle {0}),
+                      b.GetAngle().value_or(computed::FontStyle::Angle {0}), context);
   }
 }

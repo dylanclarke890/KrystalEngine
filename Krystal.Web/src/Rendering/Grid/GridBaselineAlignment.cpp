@@ -36,7 +36,7 @@
 
 namespace krys::web
 {
-  using style::GridTrackSizingDirection;
+  using css::GridTrackSizingDirection;
 
   LayoutUnit GridBaselineAlignment::LogicalAscentForGridItem(const RenderBox &gridItem,
                                                              GridTrackSizingDirection alignmentContextType,

@@ -29,7 +29,7 @@
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleBase+ConstructionInlines.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   inline ComputedStyle::ComputedStyle(ComputedStyle &&) noexcept = default;
 

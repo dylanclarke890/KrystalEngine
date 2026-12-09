@@ -34,12 +34,12 @@
 #include "Krystal.Web/Animation/Timelines/ScrollTimeline.hpp"
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
-#include "Krystal.Web/Css/CSSOM/Extractor/Extractor.hpp"
+#include "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
-#include "Krystal.Web/Css/Internals/Resolver.hpp"
-#include "Krystal.Web/Css/Internals/Styleable.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
+#include "Krystal.Web/Css/Resolution/Styleable.hpp"
+#include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
@@ -231,10 +231,10 @@ namespace krys::web
     RefPtr oldEffect = std::exchange(_effect, krys::move(newEffect));
 
     auto *oldKeyframeEffect = DynamicDowncast<KeyframeEffect>(oldEffect.get());
-    Maybe<style::Styleable> previousTarget = oldKeyframeEffect ? oldKeyframeEffect->TargetStyleable() : null;
+    Maybe<css::Styleable> previousTarget = oldKeyframeEffect ? oldKeyframeEffect->TargetStyleable() : null;
 
     auto *keyframeEffect = DynamicDowncast<KeyframeEffect>(_effect.get());
-    Maybe<style::Styleable> newTarget = keyframeEffect ? keyframeEffect->TargetStyleable() : null;
+    Maybe<css::Styleable> newTarget = keyframeEffect ? keyframeEffect->TargetStyleable() : null;
 
     // Update the effect-to-animation relationships and the timeline's animation map.
     if (oldEffect)
@@ -412,8 +412,8 @@ namespace krys::web
     _pendingStartTime = null;
   }
 
-  void WebAnimation::EffectTargetDidChange(const Maybe<style::Styleable> &previousTarget,
-                                           const Maybe<style::Styleable> &newTarget) noexcept
+  void WebAnimation::EffectTargetDidChange(const Maybe<css::Styleable> &previousTarget,
+                                           const Maybe<css::Styleable> &newTarget) noexcept
   {
     if (_timeline)
     {
@@ -1861,7 +1861,7 @@ namespace krys::web
   }
 
   EnumSet<AnimationImpact>
-    WebAnimation::Resolve(RenderStyle &targetStyle, const style::ResolutionContext &resolutionContext,
+    WebAnimation::Resolve(RenderStyle &targetStyle, const css::StyleResolutionContext &resolutionContext,
                           EndpointInclusiveActiveInterval endpointInclusiveActiveInterval) noexcept
   {
     if (!_shouldSkipUpdatingFinishedStateWhenResolving)
@@ -2079,7 +2079,7 @@ namespace krys::web
 
     auto unanimatedStyle = [&]()
     {
-      if (auto styleable = style::Styleable::FromRenderer(*renderer))
+      if (auto styleable = css::Styleable::FromRenderer(*renderer))
       {
         if (const auto *lastStyleChangeEventStyle = styleable->LastStyleChangeEventStyle())
         {
@@ -2091,7 +2091,7 @@ namespace krys::web
       return RenderStyle::Clone(renderer->Style());
     }();
 
-    style::Extractor computedStyleExtractor {styledElement.get(), null};
+    css::ComputedStyleExtractor computedStyleExtractor {styledElement.get(), null};
 
     css::ParserContext parserContext(styledElement->NodeDocument());
     auto inlineStyle = [&]()
@@ -2177,7 +2177,8 @@ namespace krys::web
         [&](css::PropertyId propertyId)
         {
           auto string = computedStyleExtractor.PropertyValueSerialisationInStyle(
-            *animatedStyle, propertyId, nullptr, style::ExtractorState::PropertyValueType::Computed);
+            *animatedStyle, propertyId, nullptr,
+            css::ComputedStyleExtractorState::PropertyValueType::Computed);
           if (string.empty())
           {
             return false;
@@ -2408,14 +2409,13 @@ namespace krys::web
       if (_specifiedRangeStart)
       {
         _timelineRange.Start =
-          style::ConvertRangeEdgeWithoutElement<css::computed::SingleAnimationRangeStart>(
-            *_specifiedRangeStart)
+          css::ConvertRangeEdgeWithoutElement<css::computed::SingleAnimationRangeStart>(*_specifiedRangeStart)
             .value_or(css::computed::SingleAnimationRangeStart {css::keywords::Normal {}});
       }
       if (_specifiedRangeEnd)
       {
         _timelineRange.End =
-          style::ConvertRangeEdgeWithoutElement<css::computed::SingleAnimationRangeEnd>(*_specifiedRangeEnd)
+          css::ConvertRangeEdgeWithoutElement<css::computed::SingleAnimationRangeEnd>(*_specifiedRangeEnd)
             .value_or(css::computed::SingleAnimationRangeEnd {css::keywords::Normal {}});
       }
     }

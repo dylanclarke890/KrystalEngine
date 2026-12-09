@@ -26,8 +26,12 @@
 
 #include "Krystal.Web/Css/Borders/Computed/BorderRadius.hpp"
 #include "Krystal.Web/Css/Shapes/PathComputation.hpp"
+#include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/InsetFunction.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
 namespace krys::web
 {
@@ -38,7 +42,7 @@ namespace krys::web::css::computed
 {
   struct Inset
   {
-    using InsetsType = css::MinimallySerialisingSpaceSeparatedRectEdges<css::computed::LengthPercentage<>>;
+    using InsetsType = css::SpaceSeparated<css::Coalescing<RectEdges<css::computed::LengthPercentage<>>>>;
 
     InsetsType Insets;
     css::computed::BorderRadius Radii;
@@ -62,10 +66,8 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::Inset, css::computed::Inset)
-
   template <>
   struct PathComputation<css::computed::Inset>
   {

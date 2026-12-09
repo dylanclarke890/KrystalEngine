@@ -27,9 +27,21 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontVariationSettings.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontTaggedSettings.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+
+namespace krys::web
+{
+  struct BlendingContext;
+}
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
 
 namespace krys::web::css::computed
 {
@@ -68,36 +80,29 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::FontVariationSettings>
+  struct ToComputed<computed::FontVariationSettings>
   {
-    KRYS_NODISCARD css::computed::FontVariationSettings
-      operator()(BuilderState &, const css::specified::FontVariationSettings &) noexcept;
+    KRYS_NODISCARD computed::FontVariationSettings operator()(const specified::FontVariationSettings &,
+                                                              const css::StyleBuilderState &) noexcept;
   };
 
-  // MARK: - Serialization
-
   template <>
-  struct Serialiser<css::computed::FontVariationSettings>
+  struct Serialise<computed::FontVariationSettings>
   {
-    void operator()(StringBuilder &, const RenderStyle &,
-                    const css::computed::FontVariationSettings &) noexcept;
+    void operator()(StringBuilder &, const computed::FontVariationSettings &) noexcept;
   };
 
-  // MARK: - Blending
-
   template <>
-  struct Blending<css::computed::FontVariationSettings>
+  struct Blend<computed::FontVariationSettings>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::FontVariationSettings &,
-                                        const css::computed::FontVariationSettings &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::FontVariationSettings &,
+                                        const computed::FontVariationSettings &) noexcept;
 
-    KRYS_NODISCARD css::computed::FontVariationSettings Blend(const css::computed::FontVariationSettings &,
-                                                              const css::computed::FontVariationSettings &,
+    KRYS_NODISCARD computed::FontVariationSettings operator()(const computed::FontVariationSettings &,
+                                                              const computed::FontVariationSettings &,
                                                               const BlendingContext &) noexcept;
   };
 }

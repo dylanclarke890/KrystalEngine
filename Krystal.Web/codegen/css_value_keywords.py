@@ -53,7 +53,7 @@ def generate(args: argparse.Namespace):
     run_gperf(
         gperf_executable=args.gperf_executable,
         filename="ValueId",
-        output_cpp_dir=os.path.join(output_cpp_dir, "Css/Values/Internals"),
+        output_cpp_dir=os.path.join(output_cpp_dir, "Css/Values/Keywords"),
         remove_gperf_file=True,
     )
 
@@ -181,7 +181,7 @@ class GenerationContext:
     number_of_predefined_values = 1
 
     def generate_css_value_id_hpp(self):
-        output_path = os.path.join(self.output_hpp_dir, "Krystal.Web/Css/Values/Internals/ValueId.hpp")
+        output_path = os.path.join(self.output_hpp_dir, "Krystal.Web/Css/Values/Keywords/ValueId.hpp")
         os.makedirs(os.path.dirname(output_path), exist_ok=True)
         with open(output_path, "w") as output_file:
             writer = Writer(output_file)
@@ -190,6 +190,7 @@ class GenerationContext:
                 headers=[
                     "Krystal.Web/Css/Syntax/ParserContext.hpp",
                     "Krystal.Web/Css/CSSOM/CSSOMString.hpp",
+                    "Krystal.Web/Css/Values/Keywords/KeywordValueConstant.hpp",
                 ],
             )
 
@@ -197,15 +198,6 @@ class GenerationContext:
                 self._generate_hpp_property_constants(to=writer)
                 self._generate_hpp_forward_declarations(to=writer)
                 self._generate_hpp_constant_aliases(to=writer)
-            writer.newline()
-
-            with writer.namespace(namespace="std"):
-                writer.write_block("""\
-                    template<>
-                    struct iterator_traits<::krys::web::css::AllValueKeywordsRange::Iterator>
-                    {
-                      using value_type = ::krys::web::css::ValueId;
-                    };""")
 
     def _generate_hpp_property_constants(self, *, to: Writer):
         with to.enum_class_block(name="ValueId", underlying_type="uint16"):
@@ -217,11 +209,8 @@ class GenerationContext:
                 count += 1
                 max_length = max(len(value.name), max_length)
 
-        last = count - 1
-
         to.newline()
         to.write(f"constexpr uint16 TotalValueKeywords = {count};")
-        to.write(f"constexpr uint16 LastValueKeyword = {last};")
         to.write(f"constexpr size_t MaxValueKeywordLength = {max_length};")
         to.newline()
 
@@ -234,58 +223,9 @@ class GenerationContext:
             /// @brief When serializing a CSS keyword, it should be converted to ASCII lowercase.
             /// @see https://drafts.csswg.org/cssom/#serialize-a-css-component-value
             KRYS_NODISCARD CSSOMStringView ToLower(ValueId id) noexcept;
-
-            struct AllValueKeywordsRange
-            {
-                struct Iterator
-                {
-                    uint16 Index {0u};
-                    constexpr ValueId operator*() const noexcept
-                    {
-                      return static_cast<ValueId>(Index);
-                    }
-
-                    constexpr Iterator &operator++() noexcept
-                    {
-                      ++Index;
-                      return *this;
-                    }
-
-                    KRYS_NODISCARD constexpr bool operator==(std::nullptr_t) const noexcept
-                    {
-                      return Index >= TotalValueKeywords;
-                    }
-                };
-
-                KRYS_NODISCARD constexpr static Iterator begin() noexcept
-                {
-                  return {};
-                }
-                
-                KRYS_NODISCARD constexpr static std::nullptr_t end() noexcept
-                {
-                  return nullptr;
-                }
-
-                KRYS_NODISCARD constexpr static uint16 size() noexcept
-                {
-                  return TotalValueKeywords;
-                }
-            };
-
-            KRYS_NODISCARD constexpr AllValueKeywordsRange AllValueKeywords() noexcept
-            {
-              return {};
-            }
             """)
 
     def _generate_hpp_constant_aliases(self, *, to: Writer):
-        with to.template_struct_block(template_signature="ValueId C", name="KeywordValueConstant"):
-            to.write(f"constexpr static auto Value = C;")
-            to.write(f"constexpr bool operator==(const KeywordValueConstant &) const noexcept = default;")
-            to.write(f"constexpr bool operator==(ValueId other) const noexcept {{ return Value == other; }}")
-        to.newline()
-
         with to.namespace(namespace="keywords"):
             for value in self.values:
                 to.write(f"using {value.id_without_prefix} = KeywordValueConstant<{value.id}>;")
@@ -304,7 +244,7 @@ class GenerationContext:
     def _generate_gperf_prelude(self, *, to: Writer):
         with to.block(block_start="%{", block_end="%}", indent=False):
             to.cpp_prelude(
-                for_header="Krystal.Web/Css/Values/Internals/ValueId.hpp",
+                for_header="Krystal.Web/Css/Values/Keywords/ValueId.hpp",
                 generator_name=GENERATOR_NAME,
                 headers=[
                     "Krystal.Core/Containers/SmallList.hpp",

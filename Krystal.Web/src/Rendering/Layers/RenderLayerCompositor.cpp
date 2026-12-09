@@ -30,8 +30,8 @@
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/Css/Backgrounds/FillLayers.hpp"
-#include "Krystal.Web/Css/Internals/Difference.hpp"
-#include "Krystal.Web/Css/Internals/Styleable.hpp"
+#include "Krystal.Web/Css/Resolution/Styleable.hpp"
+#include "Krystal.Web/Css/Resolution/StyleDifference.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Page/Clients/WebClient.hpp"
@@ -1882,10 +1882,10 @@ namespace krys::web
     backing->UpdateConfigurationAfterStyleChange();
   }
 
-  void RenderLayerCompositor::LayerStyleChanged(style::Difference diff, RenderLayer &layer,
+  void RenderLayerCompositor::LayerStyleChanged(css::StyleDifference diff, RenderLayer &layer,
                                                 const RenderStyle *oldStyle) noexcept
   {
-    if (diff == style::DifferenceResult::Equal)
+    if (diff == css::StyleDifferenceResult::Equal)
     {
       return;
     }
@@ -1908,13 +1908,13 @@ namespace krys::web
 
     if (HasContentCompositingLayers())
     {
-      if (diff >= style::DifferenceResult::LayoutOutOfFlowMovementOnly)
+      if (diff >= css::StyleDifferenceResult::LayoutOutOfFlowMovementOnly)
       {
         layer.SetNeedsPostLayoutCompositingUpdate();
         layer.SetNeedsCompositingGeometryUpdate();
       }
 
-      if (diff >= style::DifferenceResult::Layout)
+      if (diff >= css::StyleDifferenceResult::Layout)
       {
         // FIXME: only set flags here if we know we have a composited descendant, but we might not know at
         // this point.
@@ -1967,7 +1967,7 @@ namespace krys::web
       }
     }
 
-    if (diff >= style::DifferenceResult::Repaint && oldStyle)
+    if (diff >= css::StyleDifferenceResult::Repaint && oldStyle)
     {
       // This ensures that we update border-radius clips on layers that are descendants in containing-block
       // order but not paint order. This is necessary even when the current layer is not composited.
@@ -1991,7 +1991,7 @@ namespace krys::web
 
     backing->UpdateConfigurationAfterStyleChange();
 
-    if (diff >= style::DifferenceResult::Repaint)
+    if (diff >= css::StyleDifferenceResult::Repaint)
     {
       // Visibility change may affect geometry of the enclosing composited layer.
       if (oldStyle && oldStyle->UsedVisibility() != newStyle.UsedVisibility())
@@ -2016,7 +2016,7 @@ namespace krys::web
       }
     }
 
-    if (diff >= style::DifferenceResult::RecompositeLayer)
+    if (diff >= css::StyleDifferenceResult::RecompositeLayer)
     {
       if (layer.IsComposited())
       {
@@ -3328,7 +3328,7 @@ namespace krys::web
   bool RenderLayerCompositor::RequiresCompositingForAnimation(const RenderLayerModelObject &renderer) noexcept
   {
     // All compositing triggers are allowed, including animations and animated opacity.
-    if (auto styleable = style::Styleable::FromRenderer(renderer))
+    if (auto styleable = css::Styleable::FromRenderer(renderer))
     {
       if (styleable->HasRunningAcceleratedAnimations())
       {
@@ -3775,7 +3775,7 @@ namespace krys::web
 
   bool RenderLayerCompositor::IsRunningTransformAnimation(const RenderLayerModelObject &renderer) noexcept
   {
-    if (auto styleable = style::Styleable::FromRenderer(renderer))
+    if (auto styleable = css::Styleable::FromRenderer(renderer))
     {
       if (auto *effectsStack = styleable->GetKeyframeEffectStack())
       {
@@ -4051,8 +4051,8 @@ namespace krys::web
       RootBackgroundColorOrTransparencyChanged();
     }
 
-    bool hadFixedBackground = oldStyle && style::HasEntirelyFixedBackground(oldStyle->BackgroundLayers());
-    if (hadFixedBackground != style::HasEntirelyFixedBackground(renderer.Style().BackgroundLayers()))
+    bool hadFixedBackground = oldStyle && css::HasEntirelyFixedBackground(oldStyle->BackgroundLayers());
+    if (hadFixedBackground != css::HasEntirelyFixedBackground(renderer.Style().BackgroundLayers()))
     {
       RootLayerConfigurationChanged();
     }

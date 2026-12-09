@@ -24,7 +24,10 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToPlatform.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Text/TextSpacing.hpp"
 
 namespace krys::web::css::specified
@@ -117,7 +120,7 @@ namespace krys::web::css::computed
         if (HasIdeographNumeric())
         {
           return visitor(
-            css::SpaceSeparatedTuple {css::keywords::IdeographAlpha {}, css::keywords::IdeographNumeric {}});
+            css::CreateSpaceSeparated(css::keywords::IdeographAlpha {}, css::keywords::IdeographNumeric {}));
         }
         return visitor(css::keywords::IdeographAlpha {});
       }
@@ -143,25 +146,23 @@ namespace krys::web::css::computed
     KRYS_NODISCARD constexpr bool operator==(const TextAutospace &) const noexcept = default;
 
   private:
-    friend struct style::ToPlatform<TextAutospace>;
+    friend struct css::ToPlatform<TextAutospace>;
 
     web::TextAutospace _value;
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::TextAutospace>
+  struct ToComputed<computed::TextAutospace>
   {
-    KRYS_NODISCARD css::computed::TextAutospace operator()(BuilderState &,
-                                                           const css::specified::TextAutospace &) noexcept;
+    KRYS_NODISCARD computed::TextAutospace operator()(const specified::TextAutospace &) noexcept;
   };
+}
 
-  // MARK: - Platform
-
+namespace krys::web::css
+{
   template <>
   struct ToPlatform<css::computed::TextAutospace>
   {

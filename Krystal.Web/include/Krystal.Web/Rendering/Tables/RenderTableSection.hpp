@@ -334,7 +334,7 @@ namespace krys::web
     void ImageChanged(WrappedImagePtr, const RectI * = nullptr) noexcept override;
 
   private:
-    void StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
 
     void WillBeRemovedFromTree() noexcept override;
 

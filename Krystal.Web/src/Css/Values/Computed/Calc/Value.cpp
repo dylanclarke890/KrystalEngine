@@ -39,19 +39,19 @@
 
 namespace krys::web::css::computed::calc
 {
-  Ref<Value> Value::Create(css::Category category, css::Range range, calc::Tree &&tree) noexcept
+  Ref<Value> Value::Create(css::NumericKind kind, css::NumericRange range, calc::Tree &&tree) noexcept
   {
-    return AdoptRef(*new Value(category, range, krys::move(tree)));
+    return AdoptRef(*new Value(kind, range, krys::move(tree)));
   }
 
-  Value::Value(css::Category category, css::Range range, calc::Tree &&tree) noexcept
-      : _category(category), _range(range), _tree(krys::move(tree))
+  Value::Value(css::NumericKind kind, css::NumericRange range, calc::Tree &&tree) noexcept
+      : _kind(kind), _range(range), _tree(krys::move(tree))
   {
   }
 
   Value::~Value() noexcept = default;
 
-  double Value::Evaluate(double percentResolutionLength, const style::ZoomFactor &usedZoom) const noexcept
+  double Value::Evaluate(double percentResolutionLength, const css::ZoomFactor &usedZoom) const noexcept
   {
     auto result = calc::Evaluate(_tree, percentResolutionLength, usedZoom);
     if (std::isnan(result))
@@ -61,7 +61,7 @@ namespace krys::web::css::computed::calc
     return std::clamp(result, _range.Min, _range.Max);
   }
 
-  double Value::Evaluate(double percentResolutionLength, const style::ZoomNeeded &zoomNeeded) const noexcept
+  double Value::Evaluate(double percentResolutionLength, const css::ZoomNeeded &zoomNeeded) const noexcept
   {
     auto result = calc::Evaluate(_tree, percentResolutionLength, zoomNeeded);
     if (std::isnan(result))

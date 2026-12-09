@@ -27,25 +27,26 @@
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/PrimitiveLength.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserResult.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveLength.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp"
+#include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
 namespace krys::web::css::parse_property
 {
   bool ConsumeBlockStepShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
-                                 PropertyParserResult &result) noexcept
+                                 ShorthandResult &result) noexcept
   {
     // https://drafts.csswg.org/css-rhythm/#block-step
-    Maybe<css::specified::PrimitiveLengthOrKeyword<NonNegative, keywords::None>> size;
+    Maybe<css::specified::LengthOrNone> size;
     Maybe<Property> insert;
     Maybe<Property> align;
     Maybe<Property> round;
 
     for (size_t propertiesParsed = 0uz; propertiesParsed < 4uz && !tokens.IsAtEnd(); ++propertiesParsed)
     {
-      if (!size && (size = ConsumePrimitiveLengthOrKeyword<keywords::None>(tokens, state)))
+      if (!size && (size = Parse<css::specified::LengthOrNone>(tokens, state)))
       {
         continue;
       }
@@ -66,11 +67,6 @@ namespace krys::web::css::parse_property
       }
 
       // There has to be at least one valid longhand.
-      return false;
-    }
-
-    if (!tokens.IsAtEnd())
-    {
       return false;
     }
 
@@ -95,10 +91,10 @@ namespace krys::web::css::parse_property
       round = PropertyParsing::CreateKeywordProperty(PropertyId::BlockStepRound, ValueId::Up);
     }
 
-    result.AddPropertyForCurrentShorthand(state, PropertyId::BlockStepSize, krys::move(size));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::BlockStepInsert, krys::move(insert));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::BlockStepAlign, krys::move(align));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::BlockStepRound, krys::move(round));
+    result.Add(PropertyId::BlockStepSize, krys::move(size));
+    result.Add(PropertyId::BlockStepInsert, krys::move(insert));
+    result.Add(PropertyId::BlockStepAlign, krys::move(align));
+    result.Add(PropertyId::BlockStepRound, krys::move(round));
 
     return true;
   }

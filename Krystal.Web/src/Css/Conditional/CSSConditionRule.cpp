@@ -28,7 +28,7 @@
  */
 
 #include "Krystal.Web/Css/Conditional/CSSConditionRule.hpp"
-#include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
+#include "Krystal.Web/Css/CSSOM/Rule.hpp"
 
 namespace krys::web
 {

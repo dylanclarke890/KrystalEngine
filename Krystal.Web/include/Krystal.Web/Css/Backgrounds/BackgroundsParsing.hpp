@@ -25,74 +25,27 @@
 
 #pragma once
 
-#include "Krystal.Core/Assert.hpp"
-#include "Krystal.Core/Containers/Array.hpp"
-#include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Backgrounds/Specified/FillBox.hpp"
-
-namespace krys::web::css::specified
-{
-  struct BackgroundSize;
-  struct RepeatStyle;
-}
+#include "Krystal.Core/Attributes.hpp"
 
 namespace krys::web::css
 {
   class PropertyShorthand;
-  struct PropertyParserResult;
   struct PropertyParserState;
+  struct ShorthandResult;
   class TokenRange;
 
   namespace parse_property
   {
-    // MARK: - Background Size
-
-    // <bg-size> = [ <length-percentage [0,∞]> | auto ]{1,2} | cover | contain
-    // https://drafts.csswg.org/css-backgrounds/#background-size
-    KRYS_NODISCARD Maybe<css::specified::BackgroundSize>
-      ConsumeSingleBackgroundSize(TokenRange &tokens, PropertyParserState &state) noexcept;
-
-    // <single-mask-size> = <bg-size>
-    // https://drafts.csswg.org/css-masking-1/#the-mask-size
-    KRYS_NODISCARD Maybe<css::specified::BackgroundSize>
-      ConsumeSingleMaskSize(TokenRange &tokens, PropertyParserState &state) noexcept;
-
-    // MARK: - Background Repeat
-
-    // <repeat-style> = repeat-x | repeat-y | [repeat | space | round | no-repeat]{1,2}
-    // https://drafts.csswg.org/css-backgrounds/#typedef-repeat-style
-    KRYS_NODISCARD Maybe<css::specified::RepeatStyle> ConsumeRepeatStyle(TokenRange &tokens,
-                                                                         PropertyParserState &state) noexcept;
-
     /// @brief Parses the `background` shorthand into its longhands.
     // https://drafts.csswg.org/css-backgrounds-4/#propdef-background
     KRYS_NODISCARD bool ConsumeBackgroundShorthand(TokenRange &tokens, PropertyParserState &state,
                                                    const PropertyShorthand &shorthand,
-                                                   PropertyParserResult &result) noexcept;
+                                                   ShorthandResult &result) noexcept;
 
     /// @brief Parses the `background-position` shorthand into its longhands.
     // https://drafts.csswg.org/css-backgrounds-4/#propdef-background-position
     KRYS_NODISCARD bool ConsumeBackgroundPositionShorthand(TokenRange &tokens, PropertyParserState &state,
                                                            const PropertyShorthand &shorthand,
-                                                           PropertyParserResult &result) noexcept;
+                                                           ShorthandResult &result) noexcept;
   }
-}
-
-namespace krys::web::css::parse_property
-{
-  // <single-background-origin>, <single-mask-origin> = <visual-box>
-  // https://drafts.csswg.org/css-backgrounds-3/#background-origin
-  KRYS_NODISCARD Maybe<css::specified::FillBox> ConsumeFillBoxOrigin(TokenRange &tokens,
-                                                                     PropertyParserState &state) noexcept;
-
-  // <single-background-clip> = <visual-box> | border-area | text
-  // https://drafts.csswg.org/css-backgrounds-4/#background-clip
-  KRYS_NODISCARD Maybe<css::specified::FillBox>
-    ConsumeSingleBackgroundClip(TokenRange &tokens, PropertyParserState &state) noexcept;
-
-  // <single-mask-clip> = <visual-box> | no-clip
-  // https://drafts.csswg.org/css-masking-1/#propdef-mask-clip
-  KRYS_NODISCARD Maybe<css::specified::FillBox> ConsumeSingleMaskClip(TokenRange &tokens,
-                                                                      PropertyParserState &state) noexcept;
 }

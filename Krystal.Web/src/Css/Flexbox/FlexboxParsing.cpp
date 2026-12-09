@@ -28,33 +28,17 @@
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/KeywordDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/LengthPercentageDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserOptions.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserResult.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumbers.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
 namespace krys::web::css::parse_property
 {
-  Maybe<css::specified::FlexBasis> ConsumeFlexBasis(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    using css::specified::FlexBasis;
-    auto size = MetaConsumer<keywords::Content, keywords::Auto, keywords::MinContent, keywords::MaxContent,
-                             keywords::FitContent, keywords::Stretch,
-                             css::specified::LengthPercentage<NonNegativeUnzoomed>>::
-      Consume(tokens, state, {},
-              {.AnchorSizePolicy = AllowAnchorSize(false), .UnitlessZeroLength = AllowUnitlessZero(true)},
-              [](auto value) -> FlexBasis { return FlexBasis {krys::move(value)}; });
-    return size;
-  }
-
   bool ConsumeFlexShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
-                            PropertyParserResult &result) noexcept
+                            ShorthandResult &result) noexcept
   {
     // <'flex'>        = none | [ <'flex-grow'> <'flex-shrink'>? || <'flex-basis'> ]
     // <'flex-grow'>   = <number [0,∞]>
@@ -68,7 +52,7 @@ namespace krys::web::css::parse_property
     using css::specified::FlexBasis;
     using BasisLength = css::specified::LengthPercentage<NonNegativeUnzoomed>;
 
-    using Factor = css::specified::NonNegativeNumber;
+    using Factor = css::specified::Number<NonNegative>;
 
     Maybe<Factor> flexGrow;
     Maybe<Factor> flexShrink;
@@ -80,15 +64,14 @@ namespace krys::web::css::parse_property
       flexShrink = Factor {0.0};
       flexBasis = FlexBasis {keywords::Auto {}};
 
-      tokens.Discard();
-      tokens.DiscardWhitespace();
+      tokens.DiscardIncludingWhitespace();
     }
     else
     {
       size_t index = 0uz;
       while (!tokens.IsAtEnd() && index++ < 3uz)
       {
-        if (auto number = MetaConsumer<Factor>::Consume(tokens, state))
+        if (auto number = Parse<Factor>(tokens, state))
         {
           if (!flexGrow)
           {
@@ -110,7 +93,7 @@ namespace krys::web::css::parse_property
         }
         else if (!flexBasis)
         {
-          flexBasis = ConsumeFlexBasis(tokens, state);
+          flexBasis = Parse<FlexBasis>(tokens, state);
 
           if (index == 2uz && !tokens.IsAtEnd())
           {
@@ -143,14 +126,9 @@ namespace krys::web::css::parse_property
       }
     }
 
-    if (!tokens.IsAtEnd())
-    {
-      return false;
-    }
-
-    result.AddPropertyForCurrentShorthand(state, PropertyId::FlexGrow, krys::move(flexGrow));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::FlexShrink, krys::move(flexShrink));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::FlexBasis, krys::move(flexBasis));
+    result.Add(PropertyId::FlexGrow, krys::move(flexGrow));
+    result.Add(PropertyId::FlexShrink, krys::move(flexShrink));
+    result.Add(PropertyId::FlexBasis, krys::move(flexBasis));
 
     return true;
   }

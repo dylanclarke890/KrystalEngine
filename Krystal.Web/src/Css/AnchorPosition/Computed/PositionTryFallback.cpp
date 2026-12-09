@@ -25,14 +25,14 @@
  */
 
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionTryFallback.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionArea.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionTryFallback.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Syntax/ParserMode.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 namespace krys::web::css::computed
 {
@@ -75,54 +75,52 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-  css::computed::PositionTryFallback SpecifiedConversion<css::computed::PositionTryFallback>::operator()(
-    BuilderState &state, const css::specified::PositionTryFallback &value) noexcept
+  computed::PositionTryFallback
+    ToComputed<computed::PositionTryFallback>::operator()(const specified::PositionTryFallback &value,
+                                                          const css::StyleBuilderState &state) noexcept
   {
-    using Tactic = css::computed::PositionTryFallbackTactic;
+    using Tactic = computed::PositionTryFallbackTactic;
     return krys::SwitchOn(
-      value.Value, [](css::keywords::None) { return css::computed::PositionTryFallback {}; },
-      [&](const css::specified::TryRuleAndTactics &fallback)
+      value.Value, [](keywords::None) { return computed::PositionTryFallback {}; },
+      [&](const specified::TryRuleAndTactics &fallback)
       {
-        css::computed::PositionTryFallback result;
+        computed::PositionTryFallback result;
         if (fallback.Rule)
         {
-          result.RuleAndTacticsFallback.Rule = ScopedName {fallback.Rule->Value, state.StyleScopeOrdinal()};
+          result.RuleAndTacticsFallback.Rule =
+            css::computed::ScopedName {fallback.Rule->Value, state.StyleScopeOrdinal()};
         }
-        if (fallback.Tactics.IsList())
+        if (fallback.Tactics)
         {
-          auto tactics = css::SpaceSeparatedList<Tactic> {};
+          auto tactics = SpaceSeparated<SmallList<Tactic, 0>> {};
           for (const auto &tactic : *fallback.Tactics)
           {
-            tactics.Value.push_back(krys::SwitchOn(
-              tactic, [](css::keywords::FlipBlock) { return Tactic::FlipBlock; },
-              [](css::keywords::FlipInline) { return Tactic::FlipInline; }, [](css::keywords::FlipStart)
-              { return Tactic::FlipStart; }, [](css::keywords::FlipX) { return Tactic::FlipX; },
-              [](css::keywords::FlipY) { return Tactic::FlipY; }));
+            tactics->push_back(krys::SwitchOn(
+              tactic, [](keywords::FlipBlock) { return Tactic::FlipBlock; }, [](keywords::FlipInline)
+              { return Tactic::FlipInline; }, [](keywords::FlipStart) { return Tactic::FlipStart; },
+              [](keywords::FlipX) { return Tactic::FlipX; }, [](keywords::FlipY) { return Tactic::FlipY; }));
           }
           result.RuleAndTacticsFallback.Tactics = krys::move(tactics);
         }
         return result;
       },
-      [](const css::specified::PositionAreaKeywords &keywords)
+      [](const specified::PositionAreaKeywords &keywords)
       {
         // Turn the inlined position-area fallback into properties object that can be applied similarly to
         // @position-try declarations.
-        css::Property property {css::PropertyId::PositionArea, css::specified::PositionArea {keywords}};
-        css::computed::PositionTryFallback result;
-        result.PositionAreaFallback.Properties = css::ImmutableStyleProperties::CreateDeduplicating(
-          Span<const css::Property> {&property, 1}, css::ParserMode::HTMLStandard);
+        Property property {PropertyId::PositionArea, specified::PositionArea {keywords}};
+        computed::PositionTryFallback result;
+        result.PositionAreaFallback.Properties = ImmutableStyleProperties::CreateDeduplicating(
+          Span<const Property> {&property, 1}, ParserMode::HTMLStandard);
         return result;
       });
   }
 
-  // MARK: - Serialization
-  void Serialiser<css::computed::PositionTryFallback::PositionArea>::operator()(
-    StringBuilder &builder, const RenderStyle &,
-    const css::computed::PositionTryFallback::PositionArea &value) noexcept
+  void Serialise<computed::PositionTryFallback::PositionArea>::operator()(
+    StringBuilder &builder, const computed::PositionTryFallback::PositionArea &value) noexcept
   {
-    builder.Append(value.Properties->GetProperty(css::PropertyId::PositionArea)->CssText());
+    builder.Append(value.Properties->GetProperty(PropertyId::PositionArea)->CssText());
   }
 }

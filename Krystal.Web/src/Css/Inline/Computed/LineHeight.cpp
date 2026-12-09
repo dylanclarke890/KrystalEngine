@@ -29,27 +29,27 @@
 
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Inline/Specified/LineHeight.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  css::computed::LineHeight SpecifiedConversion<css::computed::LineHeight>::operator()(
-    BuilderState &state, const css::specified::LineHeight &value, float multiplier) noexcept
+  computed::LineHeight
+    ToComputed<computed::LineHeight>::operator()(const specified::LineHeight &value,
+                                                 const css::StyleBuilderState &state) noexcept
   {
     auto conversionData = state.CssToLengthConversionData().CopyForLineHeight(state.ZoomWithTextZoomFactor());
     auto fontSize =
       state.Style().GetFontDescription().ComputedSizeForRangeZoomOption(conversionData.RangeZoomOption());
-    auto fixed = [](double length) -> css::computed::LineHeight
+    auto fixed = [](double length) -> computed::LineHeight
     {
-      return css::computed::LineHeight::Fixed {
-        css::ClampToRange<css::computed::LineHeight::Fixed::Range, float>(length, style::MinValueForCssLength,
-                                                                          style::MaxValueForCssLength)};
+      return computed::LineHeight::Fixed {ClampToRange<computed::LineHeight::Fixed::Range, float>(
+        length, css::MinValueForCssLength, css::MaxValueForCssLength)};
     };
 
     // Line-height percentages need to inherit as if they were Fixed pixel values. In the example:
@@ -59,88 +59,51 @@ namespace krys::web::style
     // the inner element should have a line-height of 150px. Therefore, we map percentages to Fixed
     // values and raw numbers to percentages.
     return krys::SwitchOn(
-      value, [](css::keywords::Normal keyword) -> css::computed::LineHeight { return keyword; },
-      [&](const css::specified::Number<css::NonNegative> &number) -> css::computed::LineHeight
+      value, [](keywords::Normal keyword) -> computed::LineHeight { return keyword; },
+      [&](const specified::Number<NonNegative> &number) -> computed::LineHeight
       {
-        return css::computed::LineHeight::Percentage {
-          css::ClampToRange<css::computed::LineHeight::Percentage::Range, float>(
-            ConvertToStyle(number, conversionData).Value * 100.0)};
+        return computed::LineHeight::Percentage {ClampToRange<computed::LineHeight::Percentage::Range, float>(
+          css::ToComputed(number, conversionData).Value * 100.0)};
       },
-      [&](
-        const css::specified::LengthPercentage<css::NonNegativeUnzoomed> &length) -> css::computed::LineHeight
+      [&](const specified::LengthPercentage<NonNegativeUnzoomed> &length) -> computed::LineHeight
       {
-        auto computed = css::computed::LineHeight {ConvertToStyle(length, conversionData)};
+        auto computed = computed::LineHeight {css::ToComputed(length, conversionData)};
         return computed.SwitchOn(
-          [](css::keywords::Normal keyword) -> css::computed::LineHeight { return keyword; },
-          [&](const css::computed::LineHeight::Fixed &value) -> css::computed::LineHeight
-          { return fixed(value.UnresolvedValue() * multiplier); },
-          [&](const css::computed::LineHeight::Percentage &percentage) -> css::computed::LineHeight
+          [](keywords::Normal keyword) -> computed::LineHeight { return keyword; },
+          [&](const computed::LineHeight::Fixed &value) -> computed::LineHeight
+          { return fixed(value.UnresolvedValue()); },
+          [&](const computed::LineHeight::Percentage &percentage) -> computed::LineHeight
           {
             // FIXME: percentage should not be restricted to an integer here.
-            auto textZoom = EvaluationTimeZoomEnabled(state) ? conversionData.Zoom() : 1.0f;
+            auto textZoom = css::EvaluationTimeZoomEnabled(state) ? conversionData.Zoom() : 1.0f;
             return fixed((fontSize * static_cast<int>(percentage.Value) * textZoom) / 100.0);
           },
-          [&](const css::computed::LineHeight::Calc &calc) -> css::computed::LineHeight
+          [&](const computed::LineHeight::Calc &calc) -> computed::LineHeight
           {
             // Without evaluation-time zoom the calc()'s lengths are already zoomed.
             auto zoom = state.Style().EvaluationTimeZoomEnabled() ? conversionData.Zoom() : 1.0f;
             return fixed(calc.Calculation().Evaluate(
-                           fontSize, style::ZoomFactor {zoom, state.Style().DeviceScaleFactor()})
-                         * multiplier);
+              fontSize, css::ZoomFactor {zoom, state.Style().DeviceScaleFactor()}));
           });
       });
   }
 
-  // MARK: - Blending
-  bool Blending<css::computed::LineHeight>::CanBlend(const css::computed::LineHeight &a,
-                                                     const css::computed::LineHeight &b) noexcept
+  bool Blend<computed::LineHeight>::CanBlend(const computed::LineHeight &a,
+                                             const computed::LineHeight &b) noexcept
   {
     return a.HasSameType(b) || (a.IsCalculated() && b.IsSpecified()) || (b.IsCalculated() && a.IsSpecified());
   }
 
-  bool Blending<css::computed::LineHeight>::RequiresInterpolationForAccumulativeIteration(
-    const css::computed::LineHeight &a, const css::computed::LineHeight &b) noexcept
+  bool Blend<computed::LineHeight>::RequiresInterpolationForAccumulativeIteration(
+    const computed::LineHeight &a, const computed::LineHeight &b) noexcept
   {
     return !a.HasSameType(b) || a.IsCalculated() || b.IsCalculated();
   }
 
-  css::computed::LineHeight
-    Blending<css::computed::LineHeight>::Blend(const css::computed::LineHeight &a,
-                                               const css::computed::LineHeight &b,
-                                               const BlendingContext &context) noexcept
+  computed::LineHeight Blend<computed::LineHeight>::operator()(const computed::LineHeight &a,
+                                                               const computed::LineHeight &b,
+                                                               const BlendingContext &context) noexcept
   {
-    if (!a.IsSpecified() || !b.IsSpecified())
-    {
-      return context.Progress < 0.5 ? a : b;
-    }
-
-    if (a.IsCalculated() || b.IsCalculated() || !a.HasSameType(b))
-    {
-      return LengthWrapperBlendingSupport<css::computed::LineHeight>::BlendMixedSpecifiedTypes(a, b, context);
-    }
-
-    if (!context.Progress && context.IsReplace())
-    {
-      return a;
-    }
-
-    if (context.Progress == 1 && context.IsReplace())
-    {
-      return b;
-    }
-
-    auto resultType = b._value.Type();
-
-    krys_debug_assert(resultType == css::computed::LineHeight::IndexForPercentage
-                      || resultType == css::computed::LineHeight::IndexForFixed);
-
-    if (resultType == css::computed::LineHeight::IndexForPercentage)
-    {
-      return style::Blend(css::computed::LineHeight::Percentage {a._value.Value()},
-                          css::computed::LineHeight::Percentage {b._value.Value()}, context);
-    }
-
-    return style::Blend(css::computed::LineHeight::Fixed {a._value.Value()},
-                        css::computed::LineHeight::Fixed {b._value.Value()}, context);
+    return BlendLengthPercentageOrKeyword(a, b, context);
   }
 }

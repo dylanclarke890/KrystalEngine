@@ -31,6 +31,7 @@
 #include "Krystal.Web/Rendering/FormControls/RenderListBox.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/Css/Fonts/CSSFontSelector.hpp"
+#include "Krystal.Web/Css/WritingModes/Computed/UnicodeBidi.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -51,7 +52,6 @@
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Text/UnicodeBidi.hpp"
 #include <cmath>
 #include <numbers>
 
@@ -258,7 +258,7 @@ namespace krys::web
     }
   }
 
-  void RenderListBox::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
+  void RenderListBox::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
   {
     RenderBlockFlow::StyleDidChange(diff, oldStyle);
 
@@ -312,7 +312,7 @@ namespace krys::web
     if (logicalWidth.IsCalculated())
     {
       minLogicalWidth =
-        std::max(0_lu, style::Evaluate<LayoutUnit>(logicalWidth, 0_lu, Style().UsedZoomForLength()));
+        std::max(0_lu, css::Evaluate<LayoutUnit>(logicalWidth, 0_lu, Style().UsedZoomForLength()));
     }
     else if (!logicalWidth.IsPercent())
     {

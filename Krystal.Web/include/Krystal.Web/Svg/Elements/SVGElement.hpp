@@ -38,9 +38,14 @@ namespace krys
   class AffineTransform;
 }
 
-namespace krys::web::css::computed
+namespace krys::web::css
 {
   enum class ColorInterpolation : uint8;
+
+  namespace computed
+  {
+    using ColorInterpolation = css::ColorInterpolation;
+  }
 }
 
 namespace krys::web
@@ -377,8 +382,8 @@ namespace krys::web
     {
     }
 
-    KRYS_NODISCARD Maybe<style::UnadjustedStyle>
-      ResolveCustomStyle(const style::ResolutionContext &resolutionContext,
+    KRYS_NODISCARD Maybe<css::UnadjustedStyle>
+      ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
                          const RenderStyle *shadowHostStyle) noexcept override;
 
     /// @brief The animatable attribute named @p localName, or the null name if there's none.
@@ -440,7 +445,7 @@ namespace krys::web
     using Node::ComputedStyle;
 
     KRYS_NODISCARD const RenderStyle *
-      ComputedStyle(const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept final;
+      ComputedStyle(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept final;
 
     KRYS_NODISCARD const SVGElement *AttributeContextElement() const noexcept override
     {
@@ -859,7 +864,7 @@ namespace krys::web
 #pragma endregion
 
   private:
-    void WillRecalcStyle(EnumSet<style::Change>) noexcept override;
+    void WillRecalcStyle(EnumSet<css::StyleChange>) noexcept override;
 
     void OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
                             Maybe<DOMStringView> value, const DOMStringAtom &namespaceURI) noexcept final;

@@ -45,18 +45,14 @@ namespace krys::web
     krys::CompositeOperation CompositeOperation {krys::CompositeOperation::Replace};
     web::IterationCompositeOperation IterationCompositeOperation {web::IterationCompositeOperation::Replace};
     double CurrentIteration {0};
-    Colour FromCurrentColor {};
-    Colour ToCurrentColor {};
 
     BlendingContext(double progress = 0, bool isDiscrete = false,
                     krys::CompositeOperation compositeOperation = krys::CompositeOperation::Replace,
                     web::IterationCompositeOperation iterationCompositeOperation =
                       web::IterationCompositeOperation::Replace,
-                    double currentIteration = 0, Colour fromCurrentColor = {},
-                    Colour toCurrentColor = {}) noexcept
+                    double currentIteration = 0) noexcept
         : Progress(progress), IsDiscrete(isDiscrete), CompositeOperation(compositeOperation),
-          IterationCompositeOperation(iterationCompositeOperation), CurrentIteration(currentIteration),
-          FromCurrentColor(krys::move(fromCurrentColor)), ToCurrentColor(krys::move(toCurrentColor))
+          IterationCompositeOperation(iterationCompositeOperation), CurrentIteration(currentIteration)
     {
     }
 

@@ -25,31 +25,74 @@
 #include "Krystal.Web/Css/Shapes/Specified/PathFunction.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#include "Krystal.Web/Svg/Internals/SVGPathByteStream.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathUtilities.hpp"
 
 namespace krys::web::css
 {
-  void Serialiser<specified::Path>::operator()(StringBuilder &builder, const specified::Path &value) noexcept
+  void SerialisePath(StringBuilder &builder, bool isEvenOdd, const SVGPathByteStream &data) noexcept
   {
     // <path()> = path( <'fill-rule'>? , <string> )
 
-    if (value.FillRule && !std::holds_alternative<keywords::Nonzero>(*value.FillRule))
+    if (isEvenOdd)
     {
-      Serialise(builder, *value.FillRule);
+      Serialise(builder, keywords::Evenodd {});
       builder.Append(u8", ");
     }
 
     // FIXME: Add version of `buildStringFromByteStream` that takes a `StringBuilder`.
     CSSOMString pathString;
-    (void)svg::BuildStringFromByteStream(value.Data.ByteStream, pathString,
-                                         svg::PathParsingMode::UnalteredParsing);
+    (void)svg::BuildStringFromByteStream(data, pathString, svg::PathParsingMode::UnalteredParsing);
     SerialiseString(pathString, builder);
   }
+}
 
-  void ComputedStyleDependenciesCollector<specified::Path::PathData>::operator()(
-    ComputedStyleDependencies &, const specified::Path::PathData &) noexcept
+namespace krys::web::css::traits
+{
+  void Serialise<specified::Path>::operator()(StringBuilder &builder, const specified::Path &value) noexcept
   {
+    SerialisePath(builder, value.FillRule && std::holds_alternative<keywords::Evenodd>(*value.FillRule),
+                  value.Data.ByteStream);
+  }
+
+  void CollectDependencies<specified::Path::PathData>::operator()(ComputedStyleDependencies &,
+                                                                  const specified::Path::PathData &) noexcept
+  {
+  }
+}
+
+namespace krys::web::css::traits
+{
+  Maybe<specified::Path> Parse<specified::Path>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                            const NumberParsingOptions &options) noexcept
+  {
+    auto copy = tokens;
+    auto fillRule = css::Parse<specified::FillRule>(copy, state, options);
+    if (fillRule && !parse_property::ConsumeComma(copy))
+    {
+      return null;
+    }
+
+    if (copy.Peek().Type() != TokenType::String)
+    {
+      return null;
+    }
+    SVGPathByteStream byteStream;
+    if (!svg::BuildSVGPathByteStreamFromString(copy.ConsumeIncludingWhitespace().IdentCodePoints(),
+                                               byteStream, svg::PathParsingMode::UnalteredParsing)
+        || byteStream.IsEmpty())
+    {
+      return null;
+    }
+
+    tokens = copy;
+    return specified::Path {.FillRule = krys::move(fillRule), .Data = {.ByteStream = krys::move(byteStream)}};
   }
 }

@@ -5,7 +5,7 @@
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
-#include "Krystal.Web/Css/Internals/Styleable.hpp"
+#include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSelectElement.hpp"
@@ -56,7 +56,7 @@ namespace krys::web::tests
     CSSAnimationFixture fixture {FadingBox(u8"fade 1s linear")};
     auto &animation = fixture.OnlyAnimation(u8"box");
     CHECK(animation.AnimationName() == u8"fade");
-    CHECK(animation.OwningElement() == style::Styleable::FromElement(fixture.ById(u8"box")));
+    CHECK(animation.OwningElement() == css::Styleable::FromElement(fixture.ById(u8"box")));
     REQUIRE(animation.GetKeyframeEffect());
     CHECK(animation.GetKeyframeEffect()->AnimationType() == WebAnimationType::CSSAnimation);
     CHECK(animation.GetKeyframeEffect()->GetBlendingKeyframes().Size() == 2);

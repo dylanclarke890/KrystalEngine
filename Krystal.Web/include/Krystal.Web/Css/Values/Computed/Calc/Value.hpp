@@ -35,46 +35,42 @@
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Css/Values/Computed/Calc/Tree.hpp"
-#include "Krystal.Web/Css/Values/Range.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 
 namespace krys::web::css
 {
-  enum class Category : uint8;
-}
-
-namespace krys::web::style
-{
+  enum class NumericKind : uint8;
   struct ZoomFactor;
   struct ZoomNeeded;
 }
 
 namespace krys::web::css::computed::calc
 {
-  /// @brief Boxes a `css::computed::calc::Tree` along with the `css::Category` and `css::Range` used to
-  /// construct it.
+  /// @brief Boxes a `css::computed::calc::Tree` along with the `css::NumericKind` and `css::NumericRange`
+  /// used to construct it.
   class Value final : public RefCounted<Value>
   {
   private:
-    css::Category _category;
-    css::Range _range;
+    css::NumericKind _kind;
+    css::NumericRange _range;
     calc::Tree _tree;
 
   public:
-    KRYS_NODISCARD static Ref<Value> Create(css::Category, css::Range, calc::Tree &&) noexcept;
+    KRYS_NODISCARD static Ref<Value> Create(css::NumericKind, css::NumericRange, calc::Tree &&) noexcept;
 
     ~Value() noexcept;
 
     KRYS_NODISCARD double Evaluate(double percentResolutionLength,
-                                   const style::ZoomFactor &usedZoom) const noexcept;
+                                   const css::ZoomFactor &usedZoom) const noexcept;
 
-    KRYS_NODISCARD double Evaluate(double percentResolutionLength, const style::ZoomNeeded &) const noexcept;
+    KRYS_NODISCARD double Evaluate(double percentResolutionLength, const css::ZoomNeeded &) const noexcept;
 
-    KRYS_NODISCARD css::Category GetCategory() const noexcept
+    KRYS_NODISCARD css::NumericKind GetKind() const noexcept
     {
-      return _category;
+      return _kind;
     }
 
-    KRYS_NODISCARD css::Range GetRange() const noexcept
+    KRYS_NODISCARD css::NumericRange GetRange() const noexcept
     {
       return _range;
     }
@@ -91,6 +87,6 @@ namespace krys::web::css::computed::calc
     KRYS_NODISCARD bool operator==(const Value &) const noexcept;
 
   private:
-    explicit Value(css::Category, css::Range, calc::Tree &&) noexcept;
+    explicit Value(css::NumericKind, css::NumericRange, calc::Tree &&) noexcept;
   };
 }

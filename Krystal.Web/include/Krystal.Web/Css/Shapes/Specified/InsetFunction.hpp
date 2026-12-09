@@ -24,9 +24,17 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderRadius.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
 namespace krys::web::css::specified
 {
@@ -34,7 +42,7 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-shapes-1/#funcdef-basic-shape-inset
   struct Inset
   {
-    using InsetsType = MinimallySerialisingSpaceSeparatedRectEdges<LengthPercentage<>>;
+    using InsetsType = SpaceSeparated<Coalescing<RectEdges<LengthPercentage<>>>>;
 
     InsetsType Insets;
     css::specified::BorderRadius Radii;
@@ -58,12 +66,13 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct Serialiser<specified::Inset>
+  struct Parse<specified::Inset>
   {
-    void operator()(StringBuilder &builder, const specified::Inset &value) noexcept;
+    KRYS_NODISCARD Maybe<specified::Inset> operator()(TokenRange &, PropertyParserState &,
+                                                      const NumberParsingOptions &) noexcept;
   };
 }
 

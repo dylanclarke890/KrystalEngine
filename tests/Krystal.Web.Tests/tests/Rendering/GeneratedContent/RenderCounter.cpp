@@ -9,8 +9,8 @@
 
 namespace krys::web::tests
 {
+  using css::tests::ResolverFixture;
   using css::tests::ToNarrow;
-  using style::tests::ResolverFixture;
 
   namespace
   {

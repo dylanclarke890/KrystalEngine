@@ -611,7 +611,7 @@ namespace krys::web::layout
       if (TextUtil::HasHangableStopOrCommaEnd(inlineTextItem, style))
       {
         auto isConditionalHanging =
-          style.HangingPunctuation().Contains(css::computed::HangingPunctuationValue::AllowEnd);
+          style.HangingPunctuation().contains(css::computed::HangingPunctuationValue::AllowEnd);
         _hangingContent.SetTrailingStopOrComma(TextUtil::HangableStopOrCommaEndWidth(inlineTextItem, style),
                                                isConditionalHanging);
         return;

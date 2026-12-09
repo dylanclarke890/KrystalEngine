@@ -95,7 +95,7 @@ namespace krys::web::tests
 
     /// @brief Two 100x50 boxes, `a` above `b`, in a page whose host can lock the pointer, recording the
     /// events at its document.
-    struct LockFixture : style::tests::ResolverFixture
+    struct LockFixture : css::tests::ResolverFixture
     {
       LockWebClient *Client {nullptr};
       List<std::string> Records;
@@ -103,7 +103,7 @@ namespace krys::web::tests
       LockFixture() noexcept
           : ResolverFixture(u8"<!DOCTYPE html><style>body{margin:0}div{width:100px;height:50px}</style>"
                             u8"<div id=a></div><div id=b></div><div id=host></div>",
-                            style::tests::WithView::No)
+                            css::tests::WithView::No)
       {
         auto client = CreateUnique<LockWebClient>();
         Client = client.get();

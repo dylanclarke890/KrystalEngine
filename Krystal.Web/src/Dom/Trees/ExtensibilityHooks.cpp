@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Dom/Trees/ExtensibilityHooks.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
-#include "Krystal.Web/Css/Internals/Styleable.hpp"
+#include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Dom/Internals/IdTargetObserverRegistry.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp"
 #include "Krystal.Web/Dom/Nodes/Attr.hpp"
@@ -211,16 +211,16 @@ namespace krys::web::dom
   {
     if (Is<ShadowRoot>(insertedNode))
     {
-      insertedNode.InvalidateStyle(style::Validity::SubtreeInvalid,
-                                   style::InvalidationMode::InsertedIntoAncestor);
+      insertedNode.InvalidateStyle(css::StyleValidity::SubtreeInvalid,
+                                   css::InvalidationMode::InsertedIntoAncestor);
       insertedNode.OnInsert();
       return;
     }
 
     auto *parent = insertedNode.ParentNode();
 
-    insertedNode.InvalidateStyle(style::Validity::SubtreeInvalid,
-                                 style::InvalidationMode::InsertedIntoAncestor);
+    insertedNode.InvalidateStyle(css::StyleValidity::SubtreeInvalid,
+                                 css::InvalidationMode::InsertedIntoAncestor);
     if (parent->IsConnected() || parent->IsInShadowTree())
     {
       NotifyIdTargetObservers(insertedNode, insertedNode.TreeScope());
@@ -285,7 +285,8 @@ namespace krys::web::dom
     }
     movedNode._containingShadowRoot = parent->_containingShadowRoot;
 
-    movedNode.InvalidateStyle(style::Validity::SubtreeInvalid, style::InvalidationMode::InsertedIntoAncestor);
+    movedNode.InvalidateStyle(css::StyleValidity::SubtreeInvalid,
+                              css::InvalidationMode::InsertedIntoAncestor);
     if (auto &newScope = movedNode.TreeScope(); &newScope != &oldScope)
     {
       NotifyIdTargetObservers(movedNode, oldScope);
@@ -327,7 +328,7 @@ namespace krys::web::dom
         frame->GetPointerCaptureController().ElementWasRemoved(*element);
         frame->GetScrollLatchingController().RemoveLatchingStateForTarget(*element);
       }
-      style::Styleable::FromElement(*element).ElementWasRemoved();
+      css::Styleable::FromElement(*element).ElementWasRemoved();
       element->NodeDocument().UserActionElements().ClearAllForElement(*element);
       element->SetSavedLayerScrollPosition({});
       element->ClearBeforePseudoElement();

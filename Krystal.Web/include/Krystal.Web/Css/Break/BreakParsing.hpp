@@ -26,13 +26,11 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumbers.hpp"
 
 namespace krys::web::css
 {
-  struct PropertyParserResult;
   struct PropertyParserState;
+  struct ShorthandResult;
   class PropertyShorthand;
   class TokenRange;
 
@@ -42,26 +40,18 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-break-3/#page-break-properties
     KRYS_NODISCARD bool ConsumePageBreakAfterShorthand(TokenRange &tokens, PropertyParserState &state,
                                                        const PropertyShorthand &shorthand,
-                                                       PropertyParserResult &result) noexcept;
+                                                       ShorthandResult &result) noexcept;
 
     /// @brief Parses the legacy `page-break-before` shorthand into `break-before`.
     // https://drafts.csswg.org/css-break-3/#page-break-properties
     KRYS_NODISCARD bool ConsumePageBreakBeforeShorthand(TokenRange &tokens, PropertyParserState &state,
                                                         const PropertyShorthand &shorthand,
-                                                        PropertyParserResult &result) noexcept;
+                                                        ShorthandResult &result) noexcept;
 
     /// @brief Parses the legacy `page-break-inside` shorthand into `break-inside`.
     // https://drafts.csswg.org/css-break-3/#page-break-properties
     KRYS_NODISCARD bool ConsumePageBreakInsideShorthand(TokenRange &tokens, PropertyParserState &state,
                                                         const PropertyShorthand &shorthand,
-                                                        PropertyParserResult &result) noexcept;
+                                                        ShorthandResult &result) noexcept;
   }
-}
-
-namespace krys::web::css::parse_property
-{
-  // <'orphans'>, <'widows'> = <integer [1,∞]>
-  // https://drafts.csswg.org/css-break-4/#widows-orphans
-  KRYS_NODISCARD Maybe<css::specified::CountOrAuto> ConsumeCount(TokenRange &tokens,
-                                                                 PropertyParserState &state) noexcept;
 }

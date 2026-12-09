@@ -24,25 +24,28 @@
  */
 
 #include "Krystal.Web/Css/AnchorPosition/Computed/NameScope.hpp"
+#include "Krystal.Core/Containers/ListHashSet.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/NameScope.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
-  NameScope SpecifiedConversion<NameScope>::operator()(BuilderState &state,
-                                                       const css::specified::NameScope &value) noexcept
+  css::computed::NameScope
+    ToComputed<css::computed::NameScope>::operator()(const specified::NameScope &value,
+                                                     const css::StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value.Value, [](css::keywords::None) -> NameScope { return css::keywords::None {}; },
-      [&](css::keywords::All) -> NameScope { return {css::keywords::All {}, state.StyleScopeOrdinal()}; },
-      [&](const css::CommaSeparatedList<css::CustomIdentifier> &names) -> NameScope
+      value.Value, [](keywords::None) -> css::computed::NameScope { return keywords::None {}; },
+      [&](keywords::All) -> css::computed::NameScope
+      { return {keywords::All {}, state.StyleScopeOrdinal()}; },
+      [&](const CommaSeparated<SmallList<DashedIdentifier, 0>> &names) -> css::computed::NameScope
       {
-        css::CommaSeparatedListHashSet<css::CustomIdentifier> set;
+        CommaSeparated<ListHashSet<CustomIdentifier>> set;
         for (const auto &name : names)
         {
-          set.Value.insert(name);
+          set->insert(name);
         }
         return {krys::move(set), state.StyleScopeOrdinal()};
       });

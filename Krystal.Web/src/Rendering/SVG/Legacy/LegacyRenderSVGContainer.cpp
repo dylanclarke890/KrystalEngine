@@ -195,7 +195,7 @@ namespace krys::web
     // We should instead disable our clip during PaintPhase::Outline
     // SVG outlines are painted in the foreground phase (LegacyRenderSVGRoot skips the outline phases).
     if (paintInfo.Phase == PaintPhase::Foreground
-        && style::Evaluate<float>(Style().OutlineWidth(), style::ZoomNeeded {})
+        && css::Evaluate<float>(Style().OutlineWidth(), css::ZoomNeeded {})
         && Style().UsedVisibility() == css::computed::Visibility::Visible)
     {
       RectI paintRectInParent = EnclosingRectI(LocalToParentTransform().MapRect(repaintRect));
@@ -325,7 +325,7 @@ namespace krys::web
     }
 
     // pointer-events=bounding-box makes it possible for containers to be direct targets.
-    if (Style().PointerEvents() == PointerEvents::BoundingBox)
+    if (Style().PointerEvents() == css::computed::PointerEvents::BoundingBox)
     {
       if (!IsObjectBoundingBoxValid())
       {

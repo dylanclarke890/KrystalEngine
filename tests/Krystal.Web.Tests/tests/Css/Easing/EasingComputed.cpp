@@ -1,13 +1,11 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Easing/Computed/EasingFunction.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
-#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using css::PropertyId;
   using namespace css::literals;
@@ -26,7 +24,7 @@ namespace krys::web::style::tests
 
     SECTION("A keyword's curve serialises as the keyword")
     {
-      CHECK(CssText(TimingFunction {CubicBezierTimingFunction::EaseOut()}) == u8"ease-out");
+      CHECK(css::CssText(TimingFunction {CubicBezierTimingFunction::EaseOut()}) == u8"ease-out");
     }
   }
 
@@ -91,7 +89,7 @@ namespace krys::web::style::tests
   {
     auto text = [](const TimingFunction &function)
     {
-      auto cssText = CssText(function);
+      auto cssText = css::CssText(function);
       return std::string {cssText.begin(), cssText.end()};
     };
     CHECK(text({}) == "linear");

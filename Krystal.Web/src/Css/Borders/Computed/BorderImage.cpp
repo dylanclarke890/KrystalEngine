@@ -25,20 +25,17 @@
 
 #include "Krystal.Web/Css/Borders/Computed/BorderImage.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Borders/Specified/BorderImage.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
-#include "Krystal.Web/Css/Images/Specified/Image.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 
 namespace krys::web::css::computed
 {
   BorderImage::BorderImage() noexcept
-      : Source {style::ComputedStyle::InitialBorderImageSource()},
-        Slice {style::ComputedStyle::InitialBorderImageSlice()},
-        Width {style::ComputedStyle::InitialBorderImageWidth()},
-        Outset {style::ComputedStyle::InitialBorderImageOutset()},
-        Repeat {style::ComputedStyle::InitialBorderImageRepeat()}
+      : Source {css::ComputedStyle::InitialBorderImageSource()},
+        Slice {css::ComputedStyle::InitialBorderImageSlice()},
+        Width {css::ComputedStyle::InitialBorderImageWidth()},
+        Outset {css::ComputedStyle::InitialBorderImageOutset()},
+        Repeat {css::ComputedStyle::InitialBorderImageRepeat()}
   {
   }
 
@@ -50,27 +47,27 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Serialization
-  void Serialiser<css::computed::BorderImage>::operator()(StringBuilder &builder, const RenderStyle &style,
-                                                          const css::computed::BorderImage &value) noexcept
+  void Serialise<computed::BorderImage>::operator()(StringBuilder &builder,
+                                                    const computed::BorderImage &value,
+                                                    const RenderStyle &style) noexcept
   {
     if (value.Source.IsNone())
     {
-      Serialise(builder, style, value.Source);
+      css::Serialise(builder, value.Source, style);
       return;
     }
 
     // FIXME: Omit values that have their initial value.
-    Serialise(builder, style, value.Source);
+    css::Serialise(builder, value.Source, style);
     builder.Append(u8' ');
-    Serialise(builder, style, value.Slice);
+    css::Serialise(builder, value.Slice, style);
     builder.Append(u8" / ");
-    Serialise(builder, style, value.Width);
+    css::Serialise(builder, value.Width, style);
     builder.Append(u8" / ");
-    Serialise(builder, style, value.Outset);
+    css::Serialise(builder, value.Outset, style);
     builder.Append(u8' ');
-    Serialise(builder, style, value.Repeat);
+    css::Serialise(builder, value.Repeat, style);
   }
 }

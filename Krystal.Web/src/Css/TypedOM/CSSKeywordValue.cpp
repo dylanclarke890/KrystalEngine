@@ -30,10 +30,10 @@
 #include "Krystal.Web/Css/TypedOM/CSSKeywordValue.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
-#include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/TokenBuilder.hpp"
-#include "Krystal.Web/Css/Values/PropertyParser.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParser.hpp"
 
 namespace krys::web
 {

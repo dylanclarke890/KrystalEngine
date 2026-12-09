@@ -24,31 +24,12 @@
 
 #include "Krystal.Web/Css/Easing/Computed/StepsEasingFunction.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::specified::StepsEasingFunction ToCSSStepsEasingFunction(const StepsTimingFunction &function,
-                                                               const RenderStyle &) noexcept
-  {
-    switch (function.Position)
-    {
-      case StepPosition::JumpStart:
-        return {{css::specified::StepsEasingParameters::JumpStart {{function.Steps}}}};
-      case StepPosition::JumpEnd:
-        return {{css::specified::StepsEasingParameters::JumpEnd {{function.Steps}}}};
-      case StepPosition::JumpNone:
-        return {{css::specified::StepsEasingParameters::JumpNone {{function.Steps}}}};
-      case StepPosition::JumpBoth:
-        return {{css::specified::StepsEasingParameters::JumpBoth {{function.Steps}}}};
-      case StepPosition::Start: return {{css::specified::StepsEasingParameters::Start {{function.Steps}}}};
-      case StepPosition::End:   return {{css::specified::StepsEasingParameters::End {{function.Steps}}}};
-    }
-    krys_unreachable();
-  }
-
   KRYS_NODISCARD static StepPosition ToStepPosition(css::keywords::JumpStart) noexcept
   {
     return StepPosition::JumpStart;
@@ -79,20 +60,20 @@ namespace krys::web::style
     return StepPosition::JumpNone;
   }
 
-  TimingFunction CreateTimingFunction(const BuilderState &state,
+  TimingFunction CreateTimingFunction(const StyleBuilderState &state,
                                       const css::specified::StepsEasingFunction &function) noexcept
   {
     return krys::SwitchOn(function->Value,
                           [&](const auto &value) -> TimingFunction
                           {
-                            return StepsTimingFunction {ConvertToStyle(value.Steps, state).Value,
+                            return StepsTimingFunction {css::ToComputed(value.Steps, state).Value,
                                                         ToStepPosition(value.Keyword)};
                           });
   }
 
   TimingFunction CreateTimingFunctionDeprecated(const css::specified::StepsEasingFunction &function) noexcept
   {
-    if (!css::CollectComputedStyleDependencies(function).CanResolveDependenciesWithConversionData({}))
+    if (!css::CollectDependencies(function).CanResolveDependenciesWithConversionData({}))
     {
       return StepsTimingFunction {};
     }
@@ -101,7 +82,7 @@ namespace krys::web::style
                           [&](const auto &value) -> TimingFunction
                           {
                             return StepsTimingFunction {
-                              ConvertToStyleNoConversionDataRequired(value.Steps).Value,
+                              css::ToComputed(value.Steps, css::NoConversionDataRequiredTag {}).Value,
                               ToStepPosition(value.Keyword)};
                           });
   }

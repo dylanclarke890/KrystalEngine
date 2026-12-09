@@ -27,13 +27,13 @@
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserResult.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp"
 
 namespace krys::web::css::parse_property
 {
   bool ConsumeColumnsShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
-                               PropertyParserResult &result) noexcept
+                               ShorthandResult &result) noexcept
   {
     Maybe<Property> columnWidth;
     Maybe<Property> columnCount;
@@ -67,13 +67,8 @@ namespace krys::web::css::parse_property
       }
     }
 
-    if (!tokens.IsAtEnd())
-    {
-      return false;
-    }
-
-    result.AddPropertyForCurrentShorthand(state, PropertyId::ColumnWidth, krys::move(columnWidth));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::ColumnCount, krys::move(columnCount));
+    result.Add(PropertyId::ColumnWidth, krys::move(columnWidth));
+    result.Add(PropertyId::ColumnCount, krys::move(columnCount));
 
     return true;
   }

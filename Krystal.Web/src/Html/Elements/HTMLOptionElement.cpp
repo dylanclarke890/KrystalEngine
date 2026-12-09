@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLOptionElement.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
-#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -309,7 +309,7 @@ namespace krys::web
       return;
     }
 
-    Maybe<style::PseudoClassChangeInvalidation> checkedInvalidation;
+    Maybe<css::PseudoClassChangeInvalidation> checkedInvalidation;
     if (allowStyleInvalidation == html::AllowStyleInvalidation::Yes)
     {
       checkedInvalidation.emplace(*this, css::SelectorPseudoClass::Checked, selected);
@@ -517,7 +517,7 @@ namespace krys::web
       bool newDisabled = value.has_value();
       if (_disabled != newDisabled)
       {
-        style::PseudoClassChangeInvalidation disabledInvalidation(
+        css::PseudoClassChangeInvalidation disabledInvalidation(
           *this, {{css::SelectorPseudoClass::Disabled, newDisabled},
                   {css::SelectorPseudoClass::Enabled, !newDisabled}});
         _disabled = newDisabled;
@@ -538,8 +538,8 @@ namespace krys::web
     }
     else if (localName == u8"selected")
     {
-      style::PseudoClassChangeInvalidation defaultInvalidation(*this, css::SelectorPseudoClass::Default,
-                                                               value.has_value());
+      css::PseudoClassChangeInvalidation defaultInvalidation(*this, css::SelectorPseudoClass::Default,
+                                                             value.has_value());
       _isDefault = value.has_value();
 
       // https://html.spec.whatwg.org/multipage/form-elements.html#concept-option-selectedness

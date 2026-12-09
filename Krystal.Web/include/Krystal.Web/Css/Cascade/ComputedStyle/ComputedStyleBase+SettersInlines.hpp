@@ -58,8 +58,6 @@
       writable.variable2 = value2;                                                                           \
     }                                                                                                        \
   } while (0)
-#define KRYS_SET_PAIR(group, variable1, value1, variable2, value2)                                           \
-  KRYS_SET_STYLE_PROPERTY_PAIR(group, group.Access(), variable1, value1, variable2, value2)
 #define KRYS_SET_NESTED_PAIR(group, parent, variable1, value1, variable2, value2)                            \
   KRYS_SET_STYLE_PROPERTY_PAIR(group->parent, group.Access().parent.Access(), variable1, value1, variable2,  \
                                value2)
@@ -68,7 +66,7 @@
                                group.Access().grandparent.Access().parent.Access(), variable1, value1,       \
                                variable2, value2)
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <typename T, typename U>
   KRYS_NODISCARD inline bool CompareEqual(const T &a, const U &b) noexcept
@@ -296,22 +294,22 @@ namespace krys::web::style
 
   // MARK: - Aggregates
 
-  inline css::computed::Animations &ComputedStyleBase::EnsureAnimations()
+  inline css::computed::Animations &ComputedStyleBase::EnsureAnimations() noexcept
   {
     return _nonInheritedData.Access().MiscData.Access().Animations.Access();
   }
 
-  inline css::computed::Transitions &ComputedStyleBase::EnsureTransitions()
+  inline css::computed::Transitions &ComputedStyleBase::EnsureTransitions() noexcept
   {
     return _nonInheritedData.Access().MiscData.Access().Transitions.Access();
   }
 
-  inline css::computed::BackgroundLayers &ComputedStyleBase::EnsureBackgroundLayers()
+  inline css::computed::BackgroundLayers &ComputedStyleBase::EnsureBackgroundLayers() noexcept
   {
     return _nonInheritedData.Access().BackgroundData.Access().Background.Access();
   }
 
-  inline css::computed::MaskLayers &ComputedStyleBase::EnsureMaskLayers()
+  inline css::computed::MaskLayers &ComputedStyleBase::EnsureMaskLayers() noexcept
   {
     return _nonInheritedData.Access().MiscData.Access().Mask.Access();
   }
@@ -390,22 +388,17 @@ namespace krys::web::style
     KRYS_SET_NESTED(_nonInheritedData, SurroundData, Border.Edges.Left(), krys::move(value));
   }
 
+  template <typename TUpdate>
+  void ComputedStyleBase::UpdateFontDescription(TUpdate update) noexcept
+  {
+    auto description = GetFontDescription();
+    update(description);
+    SetFontDescription(krys::move(description));
+  }
+
   // MARK: - Properties/descriptors that are not yet generated
 
   // FIXME: Support descriptors
-
-  // FIXME: Add a type that encapsulates both caretColor() and hasAutoCaretColor().
-
-  inline void ComputedStyleBase::SetCaretColor(css::computed::Color &&color) noexcept
-  {
-    KRYS_SET_PAIR(_rareInheritedData, CaretColor, krys::move(color), HasAutoCaretColor, false);
-  }
-
-  inline void ComputedStyleBase::SetHasAutoCaretColor() noexcept
-  {
-    KRYS_SET_PAIR(_rareInheritedData, HasAutoCaretColor, true, CaretColor,
-                  css::computed::Color::GetCurrentColor());
-  }
 }
 
 #undef KRYS_SET
@@ -414,7 +407,6 @@ namespace krys::web::style
 #undef KRYS_SET_NESTED
 #undef KRYS_SET_NESTED_PAIR
 #undef KRYS_SET_NESTED_STRUCT
-#undef KRYS_SET_PAIR
 #undef KRYS_SET_STYLE_PROPERTY
 #undef KRYS_SET_STYLE_PROPERTY_BASE
 #undef KRYS_SET_STYLE_PROPERTY_PAIR

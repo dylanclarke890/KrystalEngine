@@ -1,28 +1,22 @@
-﻿#include "catch2/catch_test_macros.hpp"
+﻿#include "Krystal.Web/Css/Variables/Computed/CustomProperty.hpp"
+#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/VariableTestUtils.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
-#include "Krystal.Web/Css/Syntax/InputStream.hpp"
-#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCustomPropertyData.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 #include <string>
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   namespace
   {
-    KRYS_NODISCARD Ref<css::VariableData> VariableData(CSSOMStringView text) noexcept
-    {
-      css::InputStream input {CSSOMString {text}};
-      css::Tokenizer tokenizer {input};
-      std::ignore = tokenizer.PumpTokenizer();
-      return css::VariableData::Create(tokenizer.Tokens());
-    }
-
-    KRYS_NODISCARD std::string Serialised(const CustomProperty &property) noexcept
+    KRYS_NODISCARD std::string Serialised(const css::computed::CustomProperty &property) noexcept
     {
       auto text = property.PropertyValueSerialisation(RenderStyle::DefaultStyleSingleton());
       return {text.begin(), text.end()};
@@ -33,22 +27,26 @@ namespace krys::web::style::tests
   {
     const CSSOMStringAtom name {u8"--x"};
 
-    auto invalid = CustomProperty::CreateForGuaranteedInvalid(name);
+    auto invalid = css::computed::CustomProperty::CreateForGuaranteedInvalid(name);
     CHECK(invalid->IsGuaranteedInvalid());
     CHECK_FALSE(invalid->IsAnimatable());
     CHECK(Serialised(*invalid).empty());
     CHECK(invalid->Tokens().empty());
 
-    auto tokens = CustomProperty::CreateForVariableData(name, VariableData(u8"1px  solid"));
+    auto tokens =
+      css::computed::CustomProperty::CreateForVariableData(name, MakeVariableData(u8"1px  solid"));
     CHECK(tokens->IsVariableData());
     CHECK(tokens->GetName() == name);
     CHECK_FALSE(tokens->IsAnimatable());
     CHECK(Serialised(*tokens) == "1px  solid");
     CHECK(tokens->Tokens().size() == 3);
-    CHECK(*tokens == *CustomProperty::CreateForVariableData(name, VariableData(u8"1px  solid")));
-    CHECK_FALSE(*tokens == *CustomProperty::CreateForVariableData(name, VariableData(u8"2px")));
+    CHECK(*tokens
+          == *css::computed::CustomProperty::CreateForVariableData(name, MakeVariableData(u8"1px  solid")));
+    CHECK_FALSE(*tokens
+                == *css::computed::CustomProperty::CreateForVariableData(name, MakeVariableData(u8"2px")));
 
-    auto length = CustomProperty::CreateForValue(name, CustomProperty::Value {css::computed::Length<> {10}});
+    auto length = css::computed::CustomProperty::CreateForValue(
+      name, css::computed::CustomPropertyValue {css::computed::Length<> {10}});
     CHECK(length->IsValue());
     CHECK(length->IsAnimatable());
     CHECK(Serialised(*length) == "10px");
@@ -56,28 +54,30 @@ namespace krys::web::style::tests
     REQUIRE(length->Tokens().size() == 1);
     CHECK(length->Tokens()[0].Type() == css::TokenType::Dimension);
 
-    auto list = CustomProperty::CreateForValueList(
-      name, CustomProperty::ValueList {.Values = {css::computed::Length<> {1}, css::computed::Length<> {2}},
-                                       .Separator = css::ValueSeparator::Comma});
+    auto list = css::computed::CustomProperty::CreateForValueList(
+      name, css::computed::CustomPropertyValueList {
+              .Values = {css::computed::Length<> {1}, css::computed::Length<> {2}},
+              .Separator = css::ValueSeparator::Comma});
     CHECK(list->IsValueList());
     CHECK(Serialised(*list) == "1px, 2px");
 
     CHECK_FALSE(*length == *list);
-    CHECK_FALSE(
-      *length
-      == *CustomProperty::CreateForValue(u8"--y", CustomProperty::Value {css::computed::Length<> {10}}));
+    CHECK_FALSE(*length
+                == *css::computed::CustomProperty::CreateForValue(
+                  u8"--y", css::computed::CustomPropertyValue {css::computed::Length<> {10}}));
   }
 
   TEST_CASE("Custom property data", "[Style][CustomProperty]")
   {
     auto value = [](float px)
     {
-      return CustomProperty::CreateForValue(u8"--a", CustomProperty::Value {css::computed::Length<> {px}});
+      return css::computed::CustomProperty::CreateForValue(
+        u8"--a", css::computed::CustomPropertyValue {css::computed::Length<> {px}});
     };
     auto named = [](const char8_t *name, float px)
     {
-      return CustomProperty::CreateForValue(CSSOMStringAtom {name},
-                                            CustomProperty::Value {css::computed::Length<> {px}});
+      return css::computed::CustomProperty::CreateForValue(
+        CSSOMStringAtom {name}, css::computed::CustomPropertyValue {css::computed::Length<> {px}});
     };
 
     auto root = CustomPropertyData::Create();
@@ -124,5 +124,38 @@ namespace krys::web::style::tests
     other->Set(u8"--b", named(u8"--b", 2));
     other->Set(u8"--c", named(u8"--c", 3));
     CHECK(*other == *child);
+  }
+
+  TEST_CASE("Custom property values: blending", "[Style][CustomProperty]")
+  {
+    using css::computed::CustomPropertyValue;
+    using css::computed::CustomPropertyValueList;
+    const auto &style = RenderStyle::DefaultStyleSingleton();
+    const css::lerp::Context context {style, style, BlendingContext {0.5}};
+
+    CustomPropertyValue a {css::computed::Length<> {10}};
+    CustomPropertyValue b {css::computed::Length<> {20}};
+    CHECK(css::CanBlend(a, b));
+    CHECK(css::Blend(a, b, context) == CustomPropertyValue {css::computed::Length<> {15}});
+
+    // Values of different types, and of types that don't blend, are discrete.
+    CHECK_FALSE(css::CanBlend(a, CustomPropertyValue {css::computed::Number<> {1}}));
+    CHECK_FALSE(
+      css::CanBlend(CustomPropertyValue {CSSOMString {u8"a"}}, CustomPropertyValue {CSSOMString {u8"b"}}));
+
+    // Lists blend item by item, so they need the same length.
+    CustomPropertyValueList one {.Values = {a}, .Separator = css::ValueSeparator::Space};
+    CustomPropertyValueList ab {.Values = {a, b}, .Separator = css::ValueSeparator::Space};
+    CustomPropertyValueList ba {.Values = {b, a}, .Separator = css::ValueSeparator::Space};
+    CHECK_FALSE(css::CanBlend(one, ab));
+    CHECK_FALSE(css::CanBlend(CustomPropertyValueList {}, CustomPropertyValueList {}));
+    REQUIRE(css::CanBlend(ab, ba));
+    auto blended = css::Blend(ab, ba, context);
+    REQUIRE(blended.Values.size() == 2uz);
+    CHECK(blended.Values[0] == CustomPropertyValue {css::computed::Length<> {15}});
+    CHECK(blended.Values[1] == CustomPropertyValue {css::computed::Length<> {15}});
+
+    // Lists of lengths accumulate without interpolating first, unlike single lengths.
+    CHECK_FALSE(css::RequiresInterpolationForAccumulativeIteration(ab, ba));
   }
 }

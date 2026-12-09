@@ -2,18 +2,18 @@
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/CalcTestUtils.hpp"
-#include "Krystal.Web/Css/Values/NumericCategory.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
-#include "Krystal.Web/Css/Values/UnitType.hpp"
+#include "Krystal.Web/Css/Values/Units/NumericKind.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 
 namespace krys::web::css::specified::calc::tests
 {
   namespace
   {
     // `Child` is move-only, so it can't come from an initializer list.
-    SimplificationOptions Options(css::Category category = css::Category::Length, bool removeZeros = false)
+    SimplificationOptions Options(css::NumericKind kind = css::NumericKind::Length, bool removeZeros = false)
     {
-      return SimplificationOptions {.Category = category,
+      return SimplificationOptions {.Kind = kind,
                                     .Range = All,
                                     .ConversionData = null,
                                     .SymbolTable = {},
@@ -84,7 +84,7 @@ namespace krys::web::css::specified::calc::tests
     CHECK(IsNonCanonical(Simplified(Num(2.0, UnitType::em)), 2.0, UnitType::em));
     CHECK(IsNumber(Simplified(Num(3.0)), 3.0));
 
-    auto symbols = Options(css::Category::Number);
+    auto symbols = Options(css::NumericKind::Number);
     symbols.SymbolTable = SymbolTable {{ValueId::R, UnitType::Number, 0.5}};
     CHECK(
       IsNumber(Simplified(CreateChild(Symbol {.Id = ValueId::R, .Unit = UnitType::Number}), symbols), 0.5));
@@ -121,10 +121,10 @@ namespace krys::web::css::specified::calc::tests
     CHECK(Holds<IndirectNode<Sum>>(
       Simplified(OperationNode(Add(Num(0.0, UnitType::px), Num(1.0, UnitType::em))))));
     CHECK(IsNonCanonical(Simplified(OperationNode(Add(Num(0.0, UnitType::px), Num(1.0, UnitType::em))),
-                                    Options(css::Category::Length, true)),
+                                    Options(css::NumericKind::Length, true)),
                          1.0, UnitType::em));
     CHECK(IsCanonical(Simplified(OperationNode(Add(Num(0.0, UnitType::px), Num(0.0, UnitType::em))),
-                                 Options(css::Category::Length, true)),
+                                 Options(css::NumericKind::Length, true)),
                       0.0, Dimension::Length));
   }
 
@@ -200,11 +200,11 @@ namespace krys::web::css::specified::calc::tests
     // Percentages that resolve against a length can't be compared yet.
     auto percentages = Simplified(OperationNode(Max {.Children = ChildList(Num(10.0, UnitType::Percentage),
                                                                            Num(20.0, UnitType::Percentage))}),
-                                  Options(css::Category::LengthPercentage));
+                                  Options(css::NumericKind::LengthPercentage));
     CHECK(get_if<IndirectNode<Max>>(&percentages));
     CHECK(IsPercentage(Simplified(OperationNode(Max {.Children = ChildList(Num(10.0, UnitType::Percentage),
                                                                            Num(20.0, UnitType::Percentage))}),
-                                  Options(css::Category::Percentage)),
+                                  Options(css::NumericKind::Percentage)),
                        20.0));
 
     CHECK(IsCanonical(

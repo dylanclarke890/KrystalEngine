@@ -24,40 +24,37 @@
 
 #include "Krystal.Web/Css/ScrollAnimations/Computed/ViewFunction.hpp"
 
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueIdMappings.hpp"
-
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Internals/KeywordVariant.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  // MARK: - Conversion
   css::computed::ViewFunction ToComputedViewFunction(const css::specified::ViewFunction &value,
-                                                     const BuilderState &state) noexcept
+                                                     const StyleBuilderState &state) noexcept
   {
     const auto &axis = get<0>(value.Parameters);
     const auto &insets = get<1>(value.Parameters);
     return css::computed::ViewFunction {css::computed::ViewFunctionParameters {
-      .Axis = axis ? FromValueId<ScrollAxis>(css::SpecifiedKeyword(*axis)) : ScrollAxis::Block,
+      .Axis = axis ? css::ToComputed<ScrollAxis>(*axis) : ScrollAxis::Block,
       .Insets = insets ? ToComputedInsetItem(*insets, state)
-                       : css::computed::ViewTimelineInsetItem {css::keywords::Auto {}},
+                       : css::computed::SingleViewTimelineInset {css::keywords::Auto {}},
     }};
   }
+}
 
-  // MARK: - Serialization
-  void Serialiser<css::computed::ViewFunctionParameters>::operator()(
-    StringBuilder &builder, const RenderStyle &style,
-    const css::computed::ViewFunctionParameters &value) noexcept
+namespace krys::web::css::traits
+{
+  void Serialise<computed::ViewFunctionParameters>::operator()(StringBuilder &builder,
+                                                               const computed::ViewFunctionParameters &value,
+                                                               const RenderStyle &style) noexcept
   {
     bool needsSpace = false;
     if (value.Axis != ScrollAxis::Block)
     {
-      Serialise(builder, style, value.Axis);
+      css::Serialise(builder, value.Axis, style);
       needsSpace = true;
     }
 
@@ -72,7 +69,7 @@ namespace krys::web::style
       {
         builder.Append(u8' ');
       }
-      Serialise(builder, style, value.Insets.Start());
+      css::Serialise(builder, value.Insets.Start(), style);
     }
     else
     {
@@ -81,9 +78,9 @@ namespace krys::web::style
         builder.Append(u8' ');
       }
 
-      Serialise(builder, style, value.Insets.Start());
+      css::Serialise(builder, value.Insets.Start(), style);
       builder.Append(u8' ');
-      Serialise(builder, style, value.Insets.End());
+      css::Serialise(builder, value.Insets.End(), style);
     }
   }
 }

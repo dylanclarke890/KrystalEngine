@@ -42,7 +42,7 @@ namespace krys::web
   class ShapePathOperation;
   struct TransformOperationData;
 
-  namespace style
+  namespace css
   {
     struct OffsetPath;
   }

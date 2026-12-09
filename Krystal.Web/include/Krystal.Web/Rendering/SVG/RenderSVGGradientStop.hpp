@@ -41,7 +41,7 @@ namespace krys::web
     KRYS_NODISCARD SVGStopElement &GetElement() const noexcept;
 
   private:
-    void StyleDidChange(style::Difference, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference, const RenderStyle *oldStyle) noexcept override;
 
     void Layout() noexcept override;
 

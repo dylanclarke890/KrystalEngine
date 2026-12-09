@@ -171,7 +171,7 @@ namespace krys::web
     return ImageSizeChangeType::ForAltText;
   }
 
-  void RenderImage::StyleWillChange(style::Difference diff, const RenderStyle &newStyle) noexcept
+  void RenderImage::StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept
   {
     if (!HasInitializedStyle())
     {
@@ -180,7 +180,7 @@ namespace krys::web
     RenderReplaced::StyleWillChange(diff, newStyle);
   }
 
-  void RenderImage::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
+  void RenderImage::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
   {
     RenderReplaced::StyleDidChange(diff, oldStyle);
     if (_needsToSetSizeForAltText)
@@ -192,7 +192,7 @@ namespace krys::web
       _needsToSetSizeForAltText = false;
     }
 
-    if (oldStyle && diff == style::DifferenceResult::Layout)
+    if (oldStyle && diff == css::StyleDifferenceResult::Layout)
     {
       if (oldStyle->ImageOrientation() != Style().ImageOrientation())
       {
@@ -507,7 +507,7 @@ namespace krys::web
       return;
     }
 
-    auto outlineWidth = style::Evaluate<float>(areaElementStyle->OutlineWidth(), style::ZoomNeeded {});
+    auto outlineWidth = css::Evaluate<float>(areaElementStyle->OutlineWidth(), css::ZoomNeeded {});
     if (!outlineWidth)
     {
       return;

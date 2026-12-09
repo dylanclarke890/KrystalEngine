@@ -26,7 +26,8 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 
 namespace krys::web::css::computed
 {
@@ -42,15 +43,11 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
-  // MARK: - Serialization
-
   template <>
-  struct Serialiser<css::computed::FontFamilyName>
+  struct Serialise<computed::FontFamilyName>
   {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::FontFamilyName &) noexcept;
+    void operator()(StringBuilder &, const computed::FontFamilyName &) noexcept;
   };
 }

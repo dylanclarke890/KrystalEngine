@@ -25,10 +25,10 @@
 #include "Krystal.Web/Css/Grid/Computed/GridTemplateAreas.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include <algorithm>
 
-namespace krys::web::style
+namespace krys::web::css
 {
   KRYS_NODISCARD static css::computed::GridNamedLinesMap
     InitialiseImplicitNamedGridLines(const css::computed::GridNamedAreaMap &namedGridAreas,
@@ -56,43 +56,44 @@ namespace krys::web::style
 
     return namedGridLines;
   }
-
-  // MARK: - Conversion
-  css::computed::GridTemplateAreas SpecifiedConversion<css::computed::GridTemplateAreas>::operator()(
-    BuilderState &, const css::specified::GridTemplateAreas &areas) noexcept
-  {
-    if (areas.IsNone())
-    {
-      return css::keywords::None {};
-    }
-    return css::computed::GridTemplateAreas {areas.Map};
-  }
-
-  // MARK: - Serialization
-  void Serialiser<css::computed::GridTemplateAreas>::operator()(
-    StringBuilder &builder, const RenderStyle &style, const css::computed::GridTemplateAreas &value) noexcept
-  {
-    krys::SwitchOn(
-      value, [&](const css::keywords::None &keyword) { Serialise(builder, style, keyword); },
-      [&](const css::computed::GridNamedAreaMap &map) { Serialise(builder, style, map); });
-  }
 }
 
 namespace krys::web::css::computed
 {
   GridTemplateAreas::GridTemplateAreas(GridNamedAreaMap &&map) noexcept
-      : Map {krys::move(map)}, ImplicitNamedGridColumnLines {style::InitialiseImplicitNamedGridLines(
-                                 Map, style::GridTrackSizingDirection::Columns)},
+      : Map {krys::move(map)}, ImplicitNamedGridColumnLines {css::InitialiseImplicitNamedGridLines(
+                                 Map, css::GridTrackSizingDirection::Columns)},
         ImplicitNamedGridRowLines {
-          style::InitialiseImplicitNamedGridLines(Map, style::GridTrackSizingDirection::Rows)}
+          css::InitialiseImplicitNamedGridLines(Map, css::GridTrackSizingDirection::Rows)}
   {
   }
 
   GridTemplateAreas::GridTemplateAreas(const GridNamedAreaMap &map) noexcept
-      : Map {map}, ImplicitNamedGridColumnLines {style::InitialiseImplicitNamedGridLines(
-                     Map, style::GridTrackSizingDirection::Columns)},
+      : Map {map}, ImplicitNamedGridColumnLines {css::InitialiseImplicitNamedGridLines(
+                     Map, css::GridTrackSizingDirection::Columns)},
         ImplicitNamedGridRowLines {
-          style::InitialiseImplicitNamedGridLines(Map, style::GridTrackSizingDirection::Rows)}
+          css::InitialiseImplicitNamedGridLines(Map, css::GridTrackSizingDirection::Rows)}
   {
+  }
+}
+
+namespace krys::web::css::traits
+{
+  computed::GridTemplateAreas
+    ToComputed<computed::GridTemplateAreas>::operator()(const specified::GridTemplateAreas &areas) noexcept
+  {
+    if (areas.IsNone())
+    {
+      return keywords::None {};
+    }
+    return computed::GridTemplateAreas {areas.Map};
+  }
+
+  void Serialise<computed::GridTemplateAreas>::operator()(StringBuilder &builder,
+                                                          const computed::GridTemplateAreas &value) noexcept
+  {
+    krys::SwitchOn(
+      value, [&](const keywords::None &keyword) { css::Serialise(builder, keyword); },
+      [&](const computed::GridNamedAreaMap &map) { css::Serialise(builder, map); });
   }
 }

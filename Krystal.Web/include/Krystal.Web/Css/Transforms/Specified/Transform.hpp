@@ -1,32 +1,37 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/Array.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Transforms/Specified/ScaleFactor.hpp"
+#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#include <tuple>
 
 namespace krys::web::css::specified
 {
-  /// @brief A scale along an axis, a percentage being its hundredth.
-  using ScaleFactor = NumberOrPercentageResolvedToNumber<>;
-
   // matrix( <number>#{6} )
-  using MatrixFunction = FunctionNotation<ValueId::Matrix, CommaSeparatedArray<Number<>, 6>>;
+  using MatrixFunction = FunctionNotation<ValueId::Matrix, CommaSeparated<Array<Number<>, 6>>>;
 
   // matrix3d( <number>#{16} )
-  using Matrix3DFunction = FunctionNotation<ValueId::Matrix3d, CommaSeparatedArray<Number<>, 16>>;
+  using Matrix3DFunction = FunctionNotation<ValueId::Matrix3d, CommaSeparated<Array<Number<>, 16>>>;
 
   // translate( <length-percentage> , <length-percentage>? ), the second left out when it's known to be zero
   using TranslateFunction =
-    FunctionNotation<ValueId::Translate, CommaSeparatedTuple<LengthPercentage<>, Maybe<LengthPercentage<>>>>;
+    FunctionNotation<ValueId::Translate,
+                     CommaSeparated<std::tuple<LengthPercentage<>, Maybe<LengthPercentage<>>>>>;
 
   // translate3d( <length-percentage> , <length-percentage> , <length> )
   using Translate3DFunction =
     FunctionNotation<ValueId::Translate3d,
-                     CommaSeparatedTuple<LengthPercentage<>, LengthPercentage<>, Length<>>>;
+                     CommaSeparated<std::tuple<LengthPercentage<>, LengthPercentage<>, Length<>>>>;
 
   // translateX( <length-percentage> )
   using TranslateXFunction = FunctionNotation<ValueId::TranslateX, LengthPercentage<>>;
@@ -39,10 +44,10 @@ namespace krys::web::css::specified
 
   // scale( [ <number> | <percentage> ]#{1,2} )
   using ScaleFunction =
-    FunctionNotation<ValueId::Scale, CommaSeparatedTuple<ScaleFactor, Maybe<ScaleFactor>>>;
+    FunctionNotation<ValueId::Scale, CommaSeparated<std::tuple<ScaleFactor, Maybe<ScaleFactor>>>>;
 
   // scale3d( [ <number> | <percentage> ]#{3} )
-  using Scale3DFunction = FunctionNotation<ValueId::Scale3d, CommaSeparatedArray<ScaleFactor, 3>>;
+  using Scale3DFunction = FunctionNotation<ValueId::Scale3d, CommaSeparated<Array<ScaleFactor, 3>>>;
 
   // scaleX( [ <number> | <percentage> ] )
   using ScaleXFunction = FunctionNotation<ValueId::ScaleX, ScaleFactor>;
@@ -58,7 +63,7 @@ namespace krys::web::css::specified
 
   // rotate3d( <number> , <number> , <number> , [ <angle> | <zero> ] )
   using Rotate3DFunction =
-    FunctionNotation<ValueId::Rotate3d, CommaSeparatedTuple<Number<>, Number<>, Number<>, Angle<>>>;
+    FunctionNotation<ValueId::Rotate3d, CommaSeparated<std::tuple<Number<>, Number<>, Number<>, Angle<>>>>;
 
   // rotateX( [ <angle> | <zero> ] )
   using RotateXFunction = FunctionNotation<ValueId::RotateX, Angle<>>;
@@ -70,7 +75,7 @@ namespace krys::web::css::specified
   using RotateZFunction = FunctionNotation<ValueId::RotateZ, Angle<>>;
 
   // skew( [ <angle> | <zero> ] , [ <angle> | <zero> ]? )
-  using SkewFunction = FunctionNotation<ValueId::Skew, CommaSeparatedTuple<Angle<>, Maybe<Angle<>>>>;
+  using SkewFunction = FunctionNotation<ValueId::Skew, CommaSeparated<std::tuple<Angle<>, Maybe<Angle<>>>>>;
 
   // skewX( [ <angle> | <zero> ] )
   using SkewXFunction = FunctionNotation<ValueId::SkewX, Angle<>>;
@@ -92,11 +97,18 @@ namespace krys::web::css::specified
 
   // <transform-list> = <transform-function>+
   // https://drafts.csswg.org/css-transforms-1/#typedef-transform-list
-  using TransformList = SpaceSeparatedList<TransformFunction>;
+  using TransformList = SpaceSeparated<SmallList<TransformFunction, 0>>;
 
   // <'transform'> = none | <transform-list>
   // https://drafts.csswg.org/css-transforms-1/#propdef-transform
-  using Transform = Variant<keywords::None, TransformList>;
+  struct Transform
+  {
+    Variant<keywords::None, TransformList> Value;
+
+    KRYS_FORWARD_VARIANT_FUNCTIONS(Transform, Value)
+
+    KRYS_NODISCARD bool operator==(const Transform &) const noexcept = default;
+  };
 
   KRYS_NODISCARD inline ValueId TransformFunctionName(const TransformFunction &function) noexcept
   {
@@ -104,8 +116,21 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  // Instantiated in Transform.cpp.
-  extern template struct SpecifiedType<specified::Transform>;
+  template <>
+  struct Parse<specified::TranslateFunction>
+  {
+    KRYS_NODISCARD Maybe<specified::TranslateFunction> operator()(TokenRange &, PropertyParserState &,
+                                                                  const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Parse<specified::Transform>
+  {
+    KRYS_NODISCARD Maybe<specified::Transform> operator()(TokenRange &, PropertyParserState &,
+                                                          const NumberParsingOptions &) noexcept;
+  };
 }
+
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::Transform)

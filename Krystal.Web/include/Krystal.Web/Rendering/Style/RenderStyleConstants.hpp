@@ -30,19 +30,27 @@
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys
 {
   class TextStream;
 }
 
-namespace krys::web::css::computed
+namespace krys::web::css
 {
   enum class BreakBetween : uint8;
   enum class ImageRendering : uint8;
   enum class TransformBox : uint8;
 
   TextStream &operator<<(TextStream &ts, ImageRendering imageRendering) noexcept;
+
+  namespace computed
+  {
+    using BreakBetween = css::BreakBetween;
+    using ImageRendering = css::ImageRendering;
+    using TransformBox = css::TransformBox;
+  }
 }
 
 namespace krys::web
@@ -103,32 +111,11 @@ namespace krys::web
     Cell,
   };
 
-  enum class Float : uint8
-  {
-    None,
-    Left,
-    Right,
-    InlineStart,
-    InlineEnd,
-  };
-
   enum class UsedFloat : uint8
   {
     None = 1 << 0,
     Left = 1 << 1,
     Right = 1 << 2,
-  };
-
-  // Box attributes. Not inherited.
-  // Random visual rendering model attributes. Not inherited.
-  enum class Clear : uint8
-  {
-    None,
-    Left,
-    Right,
-    InlineStart,
-    InlineEnd,
-    Both,
   };
 
   enum class UsedClear : uint8
@@ -137,12 +124,6 @@ namespace krys::web
     Left,
     Right,
     Both,
-  };
-
-  enum class TextCombine : bool
-  {
-    None,
-    All,
   };
 
   constexpr uint32 FillBoxBitWidth = 3;
@@ -154,6 +135,16 @@ namespace krys::web
     Round,
     Space,
   };
+
+  consteval auto EnumKeywords(FillRepeat) noexcept
+  {
+    return css::KeywordTable<FillRepeat>({
+      {FillRepeat::Repeat, css::ValueId::Repeat},
+      {FillRepeat::NoRepeat, css::ValueId::NoRepeat},
+      {FillRepeat::Round, css::ValueId::Round},
+      {FillRepeat::Space, css::ValueId::Space},
+    });
+  }
 
   // CSS3 Background Values
   enum class FillSizeType : uint8
@@ -172,6 +163,16 @@ namespace krys::web
     Bottom,
     Left,
   };
+
+  consteval auto EnumKeywords(Edge) noexcept
+  {
+    return css::KeywordTable<Edge>({
+      {Edge::Top, css::ValueId::Top},
+      {Edge::Right, css::ValueId::Right},
+      {Edge::Bottom, css::ValueId::Bottom},
+      {Edge::Left, css::ValueId::Left},
+    });
+  }
 
   enum class ItemPosition : uint8
   {
@@ -193,12 +194,43 @@ namespace krys::web
     AnchorCenter,
   };
 
+  consteval auto EnumKeywords(ItemPosition) noexcept
+  {
+    return css::KeywordTable<ItemPosition>({
+      {ItemPosition::Legacy, css::ValueId::Legacy},
+      {ItemPosition::Auto, css::ValueId::Auto},
+      {ItemPosition::Normal, css::ValueId::Normal},
+      {ItemPosition::Stretch, css::ValueId::Stretch},
+      {ItemPosition::Baseline, css::ValueId::Baseline},
+      {ItemPosition::LastBaseline, css::ValueId::LastBaseline},
+      {ItemPosition::Center, css::ValueId::Center},
+      {ItemPosition::Start, css::ValueId::Start},
+      {ItemPosition::End, css::ValueId::End},
+      {ItemPosition::SelfStart, css::ValueId::SelfStart},
+      {ItemPosition::SelfEnd, css::ValueId::SelfEnd},
+      {ItemPosition::FlexStart, css::ValueId::FlexStart},
+      {ItemPosition::FlexEnd, css::ValueId::FlexEnd},
+      {ItemPosition::Left, css::ValueId::Left},
+      {ItemPosition::Right, css::ValueId::Right},
+      {ItemPosition::AnchorCenter, css::ValueId::AnchorCenter},
+    });
+  }
+
   enum class OverflowAlignment : uint8
   {
     Default,
     Unsafe,
     Safe,
   };
+
+  consteval auto EnumKeywords(OverflowAlignment) noexcept
+  {
+    return css::KeywordTable<OverflowAlignment>({
+      {OverflowAlignment::Default, css::ValueId::Default},
+      {OverflowAlignment::Unsafe, css::ValueId::Unsafe},
+      {OverflowAlignment::Safe, css::ValueId::Safe},
+    });
+  }
 
   enum class ItemPositionType : bool
   {
@@ -220,6 +252,22 @@ namespace krys::web
     Right,
   };
 
+  consteval auto EnumKeywords(ContentPosition) noexcept
+  {
+    return css::KeywordTable<ContentPosition>({
+      {ContentPosition::Normal, css::ValueId::Normal},
+      {ContentPosition::Baseline, css::ValueId::Baseline},
+      {ContentPosition::LastBaseline, css::ValueId::LastBaseline},
+      {ContentPosition::Center, css::ValueId::Center},
+      {ContentPosition::Start, css::ValueId::Start},
+      {ContentPosition::End, css::ValueId::End},
+      {ContentPosition::FlexStart, css::ValueId::FlexStart},
+      {ContentPosition::FlexEnd, css::ValueId::FlexEnd},
+      {ContentPosition::Left, css::ValueId::Left},
+      {ContentPosition::Right, css::ValueId::Right},
+    });
+  }
+
   enum class ContentDistribution : uint8
   {
     Default,
@@ -229,27 +277,16 @@ namespace krys::web
     Stretch,
   };
 
-  enum class TextSecurity : bool
+  consteval auto EnumKeywords(ContentDistribution) noexcept
   {
-    None,
-    Disc,
-  };
-
-  // CSS3 User Modify Properties
-  enum class UserModify : uint8
-  {
-    ReadOnly,
-    ReadWrite,
-    ReadWritePlaintextOnly,
-  };
-
-  // CSS3 User Drag Values
-  enum class UserDrag : uint8
-  {
-    Auto,
-    None,
-    Element,
-  };
+    return css::KeywordTable<ContentDistribution>({
+      {ContentDistribution::Default, css::ValueId::Default},
+      {ContentDistribution::SpaceBetween, css::ValueId::SpaceBetween},
+      {ContentDistribution::SpaceAround, css::ValueId::SpaceAround},
+      {ContentDistribution::SpaceEvenly, css::ValueId::SpaceEvenly},
+      {ContentDistribution::Stretch, css::ValueId::Stretch},
+    });
+  }
 
   enum class QuoteType : uint8
   {
@@ -258,6 +295,16 @@ namespace krys::web
     NoOpenQuote,
     NoCloseQuote,
   };
+
+  consteval auto EnumKeywords(QuoteType) noexcept
+  {
+    return css::KeywordTable<QuoteType>({
+      {QuoteType::OpenQuote, css::ValueId::OpenQuote},
+      {QuoteType::CloseQuote, css::ValueId::CloseQuote},
+      {QuoteType::NoOpenQuote, css::ValueId::NoOpenQuote},
+      {QuoteType::NoCloseQuote, css::ValueId::NoCloseQuote},
+    });
+  }
 
   enum class WhiteSpace : uint8
   {
@@ -278,6 +325,17 @@ namespace krys::web
     Ex,
   };
 
+  consteval auto EnumKeywords(TextEdgeOver) noexcept
+  {
+    return css::KeywordTable<TextEdgeOver>({
+      {TextEdgeOver::Text, css::ValueId::Text},
+      {TextEdgeOver::Ideographic, css::ValueId::Ideographic},
+      {TextEdgeOver::IdeographicInk, css::ValueId::IdeographicInk},
+      {TextEdgeOver::Cap, css::ValueId::Cap},
+      {TextEdgeOver::Ex, css::ValueId::Ex},
+    });
+  }
+
   enum class TextEdgeUnder : uint8
   {
     Text,
@@ -286,28 +344,31 @@ namespace krys::web
     Alphabetic,
   };
 
-  KRYS_NODISCARD bool AlwaysPageBreak(css::computed::BreakBetween) noexcept;
-
-  enum class PointerEvents : uint8
+  consteval auto EnumKeywords(TextEdgeUnder) noexcept
   {
-    None,
-    Auto,
-    Stroke,
-    Fill,
-    Painted,
-    Visible,
-    VisibleStroke,
-    VisibleFill,
-    VisiblePainted,
-    BoundingBox,
-    All,
-  };
+    return css::KeywordTable<TextEdgeUnder>({
+      {TextEdgeUnder::Text, css::ValueId::Text},
+      {TextEdgeUnder::Ideographic, css::ValueId::Ideographic},
+      {TextEdgeUnder::IdeographicInk, css::ValueId::IdeographicInk},
+      {TextEdgeUnder::Alphabetic, css::ValueId::Alphabetic},
+    });
+  }
+
+  KRYS_NODISCARD bool AlwaysPageBreak(css::computed::BreakBetween) noexcept;
 
   enum class TextEmphasisFill : bool
   {
     Filled,
     Open,
   };
+
+  consteval auto EnumKeywords(TextEmphasisFill) noexcept
+  {
+    return css::KeywordTable<TextEmphasisFill>({
+      {TextEmphasisFill::Filled, css::ValueId::Filled},
+      {TextEmphasisFill::Open, css::ValueId::Open},
+    });
+  }
 
   enum class TextEmphasisMark : uint8
   {
@@ -318,26 +379,16 @@ namespace krys::web
     Sesame,
   };
 
-  enum class RubyPosition : uint8
+  consteval auto EnumKeywords(TextEmphasisMark) noexcept
   {
-    Over,
-    Under,
-    InterCharacter,
-  };
-
-  enum class RubyAlign : uint8
-  {
-    Start,
-    Center,
-    SpaceBetween,
-    SpaceAround,
-  };
-
-  enum class RubyOverhang : bool
-  {
-    Auto,
-    None,
-  };
+    return css::KeywordTable<TextEmphasisMark>({
+      {TextEmphasisMark::Dot, css::ValueId::Dot},
+      {TextEmphasisMark::Circle, css::ValueId::Circle},
+      {TextEmphasisMark::DoubleCircle, css::ValueId::DoubleCircle},
+      {TextEmphasisMark::Triangle, css::ValueId::Triangle},
+      {TextEmphasisMark::Sesame, css::ValueId::Sesame},
+    });
+  }
 
   enum class ColorScheme : uint8
   {
@@ -357,19 +408,6 @@ namespace krys::web
   // Reasonable maximum to prevent insane font sizes from causing crashes on some platforms (such as Windows).
   constexpr float MaximumAllowedFontSize = 1000000.0f;
 
-  enum class Isolation : bool
-  {
-    Auto,
-    Isolate,
-  };
-
-  /// @see https://drafts.csswg.org/css-position-4/#overlay
-  enum class Overlay : bool
-  {
-    None,
-    Auto,
-  };
-
   // Fill, Stroke, ViewBox are just used for SVG.
   enum class CSSBoxType : uint8
   {
@@ -383,6 +421,19 @@ namespace krys::web
     ViewBox,
   };
 
+  consteval auto EnumKeywords(CSSBoxType) noexcept
+  {
+    return css::KeywordTable<CSSBoxType>({
+      {CSSBoxType::MarginBox, css::ValueId::MarginBox},
+      {CSSBoxType::BorderBox, css::ValueId::BorderBox},
+      {CSSBoxType::PaddingBox, css::ValueId::PaddingBox},
+      {CSSBoxType::ContentBox, css::ValueId::ContentBox},
+      {CSSBoxType::FillBox, css::ValueId::FillBox},
+      {CSSBoxType::StrokeBox, css::ValueId::StrokeBox},
+      {CSSBoxType::ViewBox, css::ValueId::ViewBox},
+    });
+  }
+
   enum class FontLoadingBehavior : uint8
   {
     Auto,
@@ -391,6 +442,17 @@ namespace krys::web
     Fallback,
     Optional,
   };
+
+  consteval auto EnumKeywords(FontLoadingBehavior) noexcept
+  {
+    return css::KeywordTable<FontLoadingBehavior>({
+      {FontLoadingBehavior::Auto, css::ValueId::Auto},
+      {FontLoadingBehavior::Block, css::ValueId::Block},
+      {FontLoadingBehavior::Swap, css::ValueId::Swap},
+      {FontLoadingBehavior::Fallback, css::ValueId::Fallback},
+      {FontLoadingBehavior::Optional, css::ValueId::Optional},
+    });
+  }
 
   enum class EventListenerRegionType : uint64
   {
@@ -442,12 +504,31 @@ namespace krys::web
     Repeat,
   };
 
+  consteval auto EnumKeywords(NinePieceImageRule) noexcept
+  {
+    return css::KeywordTable<NinePieceImageRule>({
+      {NinePieceImageRule::Stretch, css::ValueId::Stretch},
+      {NinePieceImageRule::Round, css::ValueId::Round},
+      {NinePieceImageRule::Space, css::ValueId::Space},
+      {NinePieceImageRule::Repeat, css::ValueId::Repeat},
+    });
+  }
+
   enum class Scroller : uint8
   {
     Nearest,
     Root,
     Self,
   };
+
+  consteval auto EnumKeywords(Scroller) noexcept
+  {
+    return css::KeywordTable<Scroller>({
+      {Scroller::Nearest, css::ValueId::Nearest},
+      {Scroller::Root, css::ValueId::Root},
+      {Scroller::Self, css::ValueId::Self},
+    });
+  }
 
   KRYS_NODISCARD CSSBoxType TransformBoxToCSSBoxType(css::computed::TransformBox) noexcept;
 

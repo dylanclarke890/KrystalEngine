@@ -26,13 +26,16 @@
 #pragma once
 
 #include "Krystal.Colour/Colour.hpp"
+#include "Krystal.Core/Assert.hpp"
+#include "Krystal.Core/Types/TypeList.hpp"
+#include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Color/ColorDescriptors.hpp"
 #include "Krystal.Web/Css/Color/Convert/ToColor.hpp"
 #include "Krystal.Web/Css/Color/Convert/ToTypedColor.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Color/Specified/ChannelKeyword.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSymbolReplacement.hpp"
-#include "Krystal.Web/Css/Values/UnitType.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 
 namespace krys::web::css::specified
 {
@@ -62,15 +65,42 @@ namespace krys::web::css::specified
                            originComponents[3] * std::get<3>(Descriptor::Components).SymbolMultiplier}};
     }
 
+    /// @brief @p component, with the origin color's channel in place of a keyword for it.
+    template <typename... Ts>
+    KRYS_NODISCARD auto ResolveChannelKeyword(const Variant<Ts...> &component,
+                                              const SymbolTable &symbolTable) noexcept
+    {
+      using Result = ApplyTypeList<MinusChannelKeyword<TypeList<Ts...>>, VariantOrSingle>;
+      return krys::SwitchOn(
+        component,
+        [&](const ChannelKeyword &keyword) -> Result
+        {
+          // The parser only allows the keywords that are in the table.
+          const auto channel = symbolTable.Get(keyword.Value);
+          krys_assert(channel);
+          return Number<> {channel->Value};
+        },
+        [](const auto &value) -> Result { return value; });
+    }
+
+    template <typename T>
+    KRYS_NODISCARD auto ResolveChannelKeyword(const Maybe<T> &component,
+                                              const SymbolTable &symbolTable) noexcept
+    {
+      using Result = Maybe<decltype(ResolveChannelKeyword(*component, symbolTable))>;
+      return component ? Result {ResolveChannelKeyword(*component, symbolTable)} : Result {};
+    }
+
     template <typename Descriptor>
     KRYS_NODISCARD CSSColorParseTypeWithCalc<Descriptor>
-      ReplaceSymbols(const CSSColorParseTypeWithCalcAndSymbols<Descriptor> &components,
-                     const SymbolTable &symbolTable) noexcept
+      ResolveChannelKeywords(const CSSColorParseTypeWithCalcAndSymbols<Descriptor> &components,
+                             const SymbolTable &symbolTable) noexcept
     {
-      return CSSColorParseTypeWithCalc<Descriptor> {ReplaceSymbol(std::get<0>(components), symbolTable),
-                                                    ReplaceSymbol(std::get<1>(components), symbolTable),
-                                                    ReplaceSymbol(std::get<2>(components), symbolTable),
-                                                    ReplaceSymbol(std::get<3>(components), symbolTable)};
+      return CSSColorParseTypeWithCalc<Descriptor> {
+        ResolveChannelKeyword(std::get<0>(components), symbolTable),
+        ResolveChannelKeyword(std::get<1>(components), symbolTable),
+        ResolveChannelKeyword(std::get<2>(components), symbolTable),
+        ResolveChannelKeyword(std::get<3>(components), symbolTable)};
     }
   }
 
@@ -82,16 +112,13 @@ namespace krys::web::css::specified
     auto originColorAsColorType = originColor.template ToColourTypeLossy<GetColorType<Descriptor>>();
     const auto symbolTable = detail_relative_color::CreateSymbolTable<Descriptor>(originColorAsColorType);
 
-    // Replace any symbol value (e.g. ValueId::R) to their corresponding channel value.
+    // Replace the channel keywords, such as `r`, with the origin color's channels.
     auto componentsWithUnevaluatedCalc =
-      detail_relative_color::ReplaceSymbols<Descriptor>(relative.Components, symbolTable);
+      detail_relative_color::ResolveChannelKeywords<Descriptor>(relative.Components, symbolTable);
 
     // Evaluated any calc values to their corresponding channel value.
-    auto components = StyleColorParseType<Descriptor> {
-      style::ConvertToStyle(std::get<0>(componentsWithUnevaluatedCalc), conversionData, symbolTable),
-      style::ConvertToStyle(std::get<1>(componentsWithUnevaluatedCalc), conversionData, symbolTable),
-      style::ConvertToStyle(std::get<2>(componentsWithUnevaluatedCalc), conversionData, symbolTable),
-      style::ConvertToStyle(std::get<3>(componentsWithUnevaluatedCalc), conversionData, symbolTable)};
+    auto components =
+      ToComputed<StyleColorParseType<Descriptor>>(componentsWithUnevaluatedCalc, conversionData, symbolTable);
 
     // Normalize values into their numeric form, forming a validated typed color.
     auto typedColor = ConvertToTypedColor<Descriptor>(components, originColorAsColorType.Unresolved().Alpha);
@@ -112,16 +139,13 @@ namespace krys::web::css::specified
     auto originColorAsColorType = originColor.template ToColourTypeLossy<GetColorType<Descriptor>>();
     const auto symbolTable = detail_relative_color::CreateSymbolTable<Descriptor>(originColorAsColorType);
 
-    // Replace any symbol value (e.g. ValueId::R) to their corresponding channel value.
+    // Replace the channel keywords, such as `r`, with the origin color's channels.
     auto componentsWithUnevaluatedCalc =
-      detail_relative_color::ReplaceSymbols<Descriptor>(relative.Components, symbolTable);
+      detail_relative_color::ResolveChannelKeywords<Descriptor>(relative.Components, symbolTable);
 
     // Evaluated any calc values to their corresponding channel value.
-    auto components = StyleColorParseType<Descriptor> {
-      style::ConvertToStyleNoConversionDataRequired(std::get<0>(componentsWithUnevaluatedCalc), symbolTable),
-      style::ConvertToStyleNoConversionDataRequired(std::get<1>(componentsWithUnevaluatedCalc), symbolTable),
-      style::ConvertToStyleNoConversionDataRequired(std::get<2>(componentsWithUnevaluatedCalc), symbolTable),
-      style::ConvertToStyleNoConversionDataRequired(std::get<3>(componentsWithUnevaluatedCalc), symbolTable)};
+    auto components = ToComputed<StyleColorParseType<Descriptor>>(
+      componentsWithUnevaluatedCalc, NoConversionDataRequiredTag {}, symbolTable);
 
     // Normalize values into their numeric form, forming a validated typed color.
     auto typedColor = ConvertToTypedColor<Descriptor>(components, originColorAsColorType.Unresolved().Alpha);

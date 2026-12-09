@@ -158,8 +158,8 @@ namespace krys::web::html
     }
 
   private:
-    KRYS_NODISCARD Maybe<style::UnadjustedStyle>
-      ResolveCustomStyle(const style::ResolutionContext &resolutionContext,
+    KRYS_NODISCARD Maybe<css::UnadjustedStyle>
+      ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
                          const RenderStyle *shadowHostStyle) noexcept final;
 
     void DefaultKeyboardEventHandler(KeyboardEvent &event) noexcept;

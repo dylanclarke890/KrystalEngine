@@ -27,7 +27,7 @@
 namespace krys::web
 {
   StyleBackgroundData::StyleBackgroundData() noexcept
-      : Background(css::keywords::None {}), BackgroundColor(style::ComputedStyle::InitialBackgroundColor())
+      : Background(css::keywords::None {}), BackgroundColor(css::ComputedStyle::InitialBackgroundColor())
   {
   }
 

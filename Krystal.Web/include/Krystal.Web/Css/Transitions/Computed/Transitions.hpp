@@ -29,5 +29,5 @@
 
 namespace krys::web::css::computed
 {
-  using Transitions = style::CoordinatedValueList<Transition>;
+  using Transitions = css::computed::CoordinatedValueList<Transition>;
 }

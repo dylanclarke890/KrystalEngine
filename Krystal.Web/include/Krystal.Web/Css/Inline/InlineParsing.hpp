@@ -25,58 +25,21 @@
 
 #pragma once
 
-#include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/CSSOM/Property.hpp"
-#include "Krystal.Web/Css/Inline/Specified/VerticalAlign.hpp"
-
-namespace krys::web::css::specified
-{
-  struct InitialLetter;
-  struct LineFitEdge;
-  struct TextBoxEdge;
-}
+#include "Krystal.Core/Attributes.hpp"
 
 namespace krys::web::css
 {
   class PropertyShorthand;
-  struct PropertyParserResult;
   struct PropertyParserState;
+  struct ShorthandResult;
   class TokenRange;
 
   namespace parse_property
   {
-    // MARK: <'line-fit-edge'> consuming
-    // https://drafts.csswg.org/css-inline-3/#propdef-line-fit-edge
-    KRYS_NODISCARD Maybe<css::specified::LineFitEdge> ConsumeLineFitEdge(TokenRange &tokens,
-                                                                         PropertyParserState &state) noexcept;
-
-    // MARK: <'text-box-edge'> consuming
-    // https://drafts.csswg.org/css-inline-3/#propdef-text-box-edge
-    KRYS_NODISCARD Maybe<css::specified::TextBoxEdge> ConsumeTextBoxEdge(TokenRange &tokens,
-                                                                         PropertyParserState &state) noexcept;
-
     /// @brief Parses the `text-box` shorthand into its longhands.
     // https://drafts.csswg.org/css-inline-3/#propdef-text-box
     KRYS_NODISCARD bool ConsumeTextBoxShorthand(TokenRange &tokens, PropertyParserState &state,
                                                 const PropertyShorthand &shorthand,
-                                                PropertyParserResult &result) noexcept;
-
-    // <'initial-letter'> = normal | <number [0,∞]>{1,2}
-    // https://drafts.csswg.org/css-inline-3/#propdef-initial-letter
-    KRYS_NODISCARD Maybe<css::specified::InitialLetter>
-      ConsumeInitialLetter(TokenRange &tokens, PropertyParserState &state) noexcept;
+                                                ShorthandResult &result) noexcept;
   }
-}
-
-namespace krys::web::css::parse_property
-{
-  // <'vertical-align'>
-  // https://drafts.csswg.org/css2/#propdef-vertical-align
-  KRYS_NODISCARD Maybe<css::specified::VerticalAlign>
-    ConsumeVerticalAlign(TokenRange &tokens, PropertyParserState &state) noexcept;
-}
-
-namespace krys::web::css::parse_property
-{
 }

@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Rendering/Grid/GridMasonryLayout.hpp"
 #include "Krystal.Web/Css/Grid/GridPositionsResolver.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Rendering/Grid/GridLayoutFunctions.hpp"
 #include "Krystal.Web/Rendering/Grid/GridTrackSizingAlgorithm.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
@@ -33,7 +33,7 @@
 
 namespace krys::web
 {
-  using style::GridTrackSizingDirection;
+  using css::GridTrackSizingDirection;
 
   void GridMasonryLayout::InitializeMasonry(uint32 gridAxisTracks,
                                             GridTrackSizingDirection masonryAxisDirection) noexcept
@@ -263,9 +263,8 @@ namespace krys::web
   GridArea GridMasonryLayout::GridAreaForIndefiniteGridAxisItem(const RenderBox &item) noexcept
   {
     // An item can't span more tracks than the grid axis has.
-    auto itemSpanLength =
-      std::min(style::GridPositionsResolver::SpanSizeForAutoPlacedItem(item, GridAxisDirection()),
-               _gridAxisTracksCount);
+    auto itemSpanLength = std::min(
+      css::GridPositionsResolver::SpanSizeForAutoPlacedItem(item, GridAxisDirection()), _gridAxisTracksCount);
     auto gridAxisLines = _gridAxisTracksCount + 1;
 
     // Get item-tolerance from the masonry container's style
@@ -303,9 +302,9 @@ namespace krys::web
       [&](const css::computed::ItemTolerance::Fixed &fixed) -> LayoutUnit
       { return LayoutUnit {fixed.ResolveZoom(_renderGrid.Style().UsedZoomForLength())}; },
       [&](const css::computed::ItemTolerance::Percentage &percentage) -> LayoutUnit
-      { return style::Evaluate<LayoutUnit>(percentage, contentBoxSize); },
+      { return css::Evaluate<LayoutUnit>(percentage, contentBoxSize); },
       [&](const css::computed::ItemTolerance::Calc &calc) -> LayoutUnit
-      { return style::Evaluate<LayoutUnit>(calc, contentBoxSize, _renderGrid.Style().UsedZoomForLength()); },
+      { return css::Evaluate<LayoutUnit>(calc, contentBoxSize, _renderGrid.Style().UsedZoomForLength()); },
       [](const css::keywords::Infinite &) -> LayoutUnit
       {
         // This case shouldn't be reached due to the outer if check
@@ -357,15 +356,15 @@ namespace krys::web
   {
     // The masonry axis and grid axis can never be the same.
     // They are always perpendicular to each other.
-    return style::OrthogonalDirection(_masonryAxisDirection);
+    return css::OrthogonalDirection(_masonryAxisDirection);
   }
 
   bool
     GridMasonryLayout::HasDefiniteGridAxisPosition(const RenderBox &gridItem,
                                                    GridTrackSizingDirection gridAxisDirection) const noexcept
   {
-    return !style::GridPositionsResolver::ResolveGridPositionsFromStyle(_renderGrid, gridItem,
-                                                                        gridAxisDirection)
+    return !css::GridPositionsResolver::ResolveGridPositionsFromStyle(_renderGrid, gridItem,
+                                                                      gridAxisDirection)
               .IsIndefinite();
   }
 

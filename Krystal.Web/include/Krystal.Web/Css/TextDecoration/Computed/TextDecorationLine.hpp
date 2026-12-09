@@ -26,9 +26,13 @@
 #pragma once
 
 #include "Krystal.Core/Containers/EnumSet.hpp"
+#include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::specified
 {
@@ -337,26 +341,30 @@ namespace krys::web::css::computed
 
     uint8 _packed {0};
   };
+
+  consteval auto EnumKeywords(TextDecorationLine::Flag) noexcept
+  {
+    return KeywordTable<TextDecorationLine::Flag>({
+      {TextDecorationLine::Flag::Underline, ValueId::Underline},
+      {TextDecorationLine::Flag::Overline, ValueId::Overline},
+      {TextDecorationLine::Flag::LineThrough, ValueId::LineThrough},
+      {TextDecorationLine::Flag::Blink, ValueId::Blink},
+    });
+  }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::TextDecorationLine>
+  struct ToComputed<computed::TextDecorationLine>
   {
-    KRYS_NODISCARD css::computed::TextDecorationLine
-      operator()(BuilderState &, const css::specified::TextDecorationLine &) noexcept;
+    KRYS_NODISCARD computed::TextDecorationLine operator()(const specified::TextDecorationLine &) noexcept;
   };
 
-  // MARK: Serialization
-
   template <>
-  struct Serialiser<EnumSet<css::computed::TextDecorationLine::Flag>>
+  struct Serialise<EnumSet<computed::TextDecorationLine::Flag>>
   {
-    void operator()(StringBuilder &, const RenderStyle &,
-                    const EnumSet<css::computed::TextDecorationLine::Flag> &) noexcept;
+    void operator()(StringBuilder &, const EnumSet<computed::TextDecorationLine::Flag> &) noexcept;
   };
 }
 

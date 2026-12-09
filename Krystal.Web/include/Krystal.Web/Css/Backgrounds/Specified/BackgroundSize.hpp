@@ -1,11 +1,18 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/ListItem.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -36,7 +43,7 @@ namespace krys::web::css::specified
 
   // <bg-size> = [ <length-percentage [0,∞]> | auto ]{1,2} | cover | contain
   // https://drafts.csswg.org/css-backgrounds/#typedef-bg-size
-  /// @brief An item of `background-size` or `mask-size`.
+  /// @brief An item of `background-size`.
   struct BackgroundSize
   {
     Variant<keywords::Cover, keywords::Contain, BackgroundSizeLengths> Value;
@@ -47,14 +54,33 @@ namespace krys::web::css::specified
   KRYS_DEFINE_TYPE_WRAPPER_GET(BackgroundSize, Value);
 }
 
+namespace krys::web::css::traits
+{
+  template <>
+  struct Parse<specified::BackgroundSizeLengths>
+  {
+    KRYS_NODISCARD Maybe<specified::BackgroundSizeLengths> operator()(TokenRange &, PropertyParserState &,
+                                                                      const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Parse<specified::BackgroundSize>
+  {
+    KRYS_NODISCARD Maybe<specified::BackgroundSize> operator()(TokenRange &, PropertyParserState &,
+                                                               const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Serialise<specified::BackgroundSizeLengths> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+}
+
 namespace krys::web::css
 {
   template <>
   constexpr inline bool IsListItem<specified::BackgroundSize> = true;
-
-  // Instantiated in BackgroundSize.cpp, with the serialisation and visitation of the types it holds.
-  extern template struct SpecifiedType<CommaSeparatedList<specified::BackgroundSize>>;
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::BackgroundSizeLengths, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::BackgroundSizeLengths, 2)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::BackgroundSize);

@@ -25,59 +25,14 @@
 
 #include "Krystal.Web/Css/Align/Computed/AlignItems.hpp"
 
-#include "Krystal.Web/Css/Align/Computed/AlignmentConversion.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Align/Computed/Internals/AlignmentConversion.hpp"
+#include "Krystal.Web/Css/Align/Specified/AlignItems.hpp"
 
-namespace krys::web::css::computed
+namespace krys::web::css::traits
 {
-  StyleSelfAlignmentData AlignItems::Resolve(Maybe<StyleSelfAlignmentData> valueForNormal) const noexcept
+  computed::AlignItems
+    ToComputed<computed::AlignItems>::operator()(const specified::AlignItems &value) noexcept
   {
-    auto resolveOverflowPosition = [&](auto itemPosition) -> StyleSelfAlignmentData
-    {
-      switch (GetOverflowPosition())
-      {
-        case OverflowPositionKind::None:   return {itemPosition};
-        case OverflowPositionKind::Unsafe: return {itemPosition, OverflowAlignment::Unsafe};
-        case OverflowPositionKind::Safe:
-          return {
-            itemPosition,
-            OverflowAlignment::Safe,
-          };
-      }
-      krys_unreachable();
-    };
-
-    switch (Primary())
-    {
-      case PrimaryKind::Normal:  return valueForNormal.value_or(ItemPosition::Normal);
-      case PrimaryKind::Stretch: return {ItemPosition::Stretch};
-      case PrimaryKind::Baseline:
-        if (GetBaselineAlignmentPreference() == BaselineAlignmentPreferenceKind::Last)
-        {
-          return {ItemPosition::LastBaseline};
-        }
-        return {ItemPosition::Baseline};
-      case PrimaryKind::Center:       return resolveOverflowPosition(ItemPosition::Center);
-      case PrimaryKind::Start:        return resolveOverflowPosition(ItemPosition::Start);
-      case PrimaryKind::End:          return resolveOverflowPosition(ItemPosition::End);
-      case PrimaryKind::SelfStart:    return resolveOverflowPosition(ItemPosition::SelfStart);
-      case PrimaryKind::SelfEnd:      return resolveOverflowPosition(ItemPosition::SelfEnd);
-      case PrimaryKind::FlexStart:    return resolveOverflowPosition(ItemPosition::FlexStart);
-      case PrimaryKind::FlexEnd:      return resolveOverflowPosition(ItemPosition::FlexEnd);
-      case PrimaryKind::AnchorCenter: return resolveOverflowPosition(ItemPosition::AnchorCenter);
-    }
-    krys_unreachable();
-  }
-}
-
-namespace krys::web::style
-{
-  // MARK: - Conversion
-
-  css::computed::AlignItems SpecifiedConversion<css::computed::AlignItems>::operator()(
-    BuilderState &, const css::specified::AlignItems &value) noexcept
-  {
-    return ComputedAlignment<css::computed::AlignItems>(value);
+    return computed::ComputedAlignment<computed::AlignItems>(value);
   }
 }

@@ -29,7 +29,7 @@
 #include "Krystal.Web/Css/Color/ColorDescriptors.hpp"
 #include "Krystal.Web/Css/Color/Convert/ToColor.hpp"
 #include "Krystal.Web/Css/Color/Convert/ToTypedColor.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
 
 namespace krys::web::css::specified
@@ -48,11 +48,7 @@ namespace krys::web::css::specified
                                 const ToLengthConversionData &conversionData) noexcept
   {
     // Evaluated any calc values to their corresponding channel value.
-    auto components =
-      StyleColorParseType<D> {style::ConvertToStyle(std::get<0>(absolute.Components), conversionData),
-                              style::ConvertToStyle(std::get<1>(absolute.Components), conversionData),
-                              style::ConvertToStyle(std::get<2>(absolute.Components), conversionData),
-                              style::ConvertToStyle(std::get<3>(absolute.Components), conversionData)};
+    auto components = ToComputed<StyleColorParseType<D>>(absolute.Components, conversionData);
 
     // Normalize values into their numeric form, forming a validated typed color.
     auto typedColor = ConvertToTypedColor<D>(components, 1.0);
@@ -69,11 +65,7 @@ namespace krys::web::css::specified
     krys_debug_assert(!ComponentsRequireConversionData<D>(absolute.Components));
 
     // Evaluated any calc values to their corresponding channel value.
-    auto components = StyleColorParseType<D> {
-      style::ConvertToStyleNoConversionDataRequired(std::get<0>(absolute.Components)),
-      style::ConvertToStyleNoConversionDataRequired(std::get<1>(absolute.Components)),
-      style::ConvertToStyleNoConversionDataRequired(std::get<2>(absolute.Components)),
-      style::ConvertToStyleNoConversionDataRequired(std::get<3>(absolute.Components))};
+    auto components = ToComputed<StyleColorParseType<D>>(absolute.Components, NoConversionDataRequiredTag {});
 
     // Normalize values into their numeric form, forming a validated typed color.
     auto typedColor = ConvertToTypedColor<D>(components, 1.0);

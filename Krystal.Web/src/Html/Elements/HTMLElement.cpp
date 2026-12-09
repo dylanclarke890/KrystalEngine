@@ -1,14 +1,15 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLElement.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/Images/Specified/ImageOrNone.hpp"
-#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
-#include "Krystal.Web/Css/Internals/ParserFastPaths.hpp"
+#include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorEnums.hpp"
 #include "Krystal.Web/Css/Sizing/Specified/AspectRatio.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ParserFastPaths.hpp"
 #include "Krystal.Web/Css/Values/Specified/Ratio.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
@@ -965,8 +966,8 @@ namespace krys::web
 
     // 20. Set element's popover visibility state to showing.
     {
-      style::PseudoClassChangeInvalidation styleInvalidation(*this, css::SelectorPseudoClass::PopoverOpen,
-                                                             true);
+      css::PseudoClassChangeInvalidation styleInvalidation(*this, css::SelectorPseudoClass::PopoverOpen,
+                                                           true);
       GetPopoverData()->SetVisibilityState(html::PopoverVisibilityState::Showing);
     }
 
@@ -1539,8 +1540,8 @@ namespace krys::web
     {
       return;
     }
-    css::CommaSeparatedList<css::specified::ImageOrNone> images;
-    images.Value.push_back(css::specified::ImageOrNone {
+    css::CommaSeparated<SmallList<css::specified::ImageOrNone, 0>> images;
+    images->push_back(css::specified::ImageOrNone {
       css::specified::ImageAtUrl(NodeDocument().CompleteUrl(url), krys::move(initiatorType))});
     style.SetSpecifiedProperty(css::PropertyId::BackgroundImage, images);
   }
@@ -1673,7 +1674,7 @@ namespace krys::web
     GetPopoverData()->SetOpenedInPopoverMode(html::PopoverState::None);
     // 16. Set element's popover visibility state to hidden.
     {
-      Maybe<style::PseudoClassChangeInvalidation> styleInvalidation;
+      Maybe<css::PseudoClassChangeInvalidation> styleInvalidation;
       if (ParentNode())
       {
         styleInvalidation.emplace(*this, css::SelectorPseudoClass::PopoverOpen, false);
@@ -1926,8 +1927,7 @@ namespace krys::web
       return;
     }
 
-    style::PseudoClassChangeInvalidation styleInvalidation(*this, css::SelectorPseudoClass::PopoverOpen,
-                                                           false);
+    css::PseudoClassChangeInvalidation styleInvalidation(*this, css::SelectorPseudoClass::PopoverOpen, false);
 
     // A showing popover whose state changes hides; its beforetoggle listeners could change the attribute
     // again.

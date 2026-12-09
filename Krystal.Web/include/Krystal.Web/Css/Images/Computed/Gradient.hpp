@@ -27,10 +27,16 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/Array.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
+#include "Krystal.Web/Css/Images/Generic/Gradient.hpp"
+#include "Krystal.Web/Css/Images/Generic/RadialExtent.hpp"
 #include "Krystal.Web/Css/Images/Specified/Gradient.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Computed/Position.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include <tuple>
 
 namespace krys::web
 {
@@ -41,19 +47,17 @@ namespace krys::web::css::computed
 {
   // MARK: - Common Types
 
-  using Horizontal = css::specified::Horizontal;
-  using Vertical = css::specified::Vertical;
-
-  using RadialGradientExtent = css::specified::RadialGradientExtent;
+  using HorizontalSide = css::HorizontalSide;
+  using VerticalSide = css::VerticalSide;
 
   // MARK: - Gradient Color Interpolation Definitions.
 
-  using GradientColorInterpolationMethod = css::specified::GradientColorInterpolationMethod;
+  using GradientColorInterpolationMethod = css::GradientColorInterpolationMethod;
 
   // MARK: - Gradient Color Stop Definitions.
 
   template <typename Stop>
-  using GradientColorStopList = css::CommaSeparatedList<Stop, 2>;
+  using GradientColorStopList = css::CommaSeparated<SmallList<Stop, 2>>;
 
   template <typename C, typename P>
   struct GradientColorStop
@@ -100,8 +104,8 @@ namespace krys::web::css::computed
 
   struct LinearGradient
   {
-    using GradientLineType =
-      Variant<css::computed::Angle<>, Horizontal, Vertical, css::SpaceSeparatedTuple<Horizontal, Vertical>>;
+    using GradientLineType = Variant<css::computed::Angle<>, HorizontalSide, VerticalSide,
+                                     css::SpaceSeparated<std::tuple<HorizontalSide, VerticalSide>>>;
 
     GradientColorInterpolationMethod ColourInterpolationMethod;
     GradientLineType GradientLine;
@@ -131,11 +135,11 @@ namespace krys::web::css::computed
 
   struct RadialGradient
   {
-    using Extent = css::specified::RadialGradient::Extent;
+    using Extent = RadialExtent;
 
     struct Ellipse
     {
-      using SizeType = css::SpaceSeparatedArray<css::computed::LengthPercentage<css::NonNegative>, 2>;
+      using SizeType = css::SpaceSeparated<Array<css::computed::LengthPercentage<css::NonNegative>, 2>>;
       Variant<SizeType, Extent> Size;
       Maybe<css::computed::Position> Position;
 
@@ -268,11 +272,8 @@ namespace krys::web::css::computed
     css::FunctionNotation<css::ValueId::RepeatingConicGradient, ConicGradient>>;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  template <>
-  constexpr inline bool TreatAsNonConverting<css::computed::GradientColorInterpolationMethod> = true;
-
   // Creates a platform gradient from the style representation.
   KRYS_NODISCARD Ref<web::Gradient> CreatePlatformGradient(const css::computed::Gradient &, const SizeF &,
                                                            const RenderStyle &) noexcept;
@@ -282,42 +283,6 @@ namespace krys::web::style
 
   // Returns whether the gradient is opaque.
   KRYS_NODISCARD bool IsOpaque(const css::computed::Gradient &, const RenderStyle &) noexcept;
-
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::LinearGradient, css::computed::LinearGradient)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::RadialGradient::Ellipse, css::computed::RadialGradient::Ellipse)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::RadialGradient::Circle, css::computed::RadialGradient::Circle)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::RadialGradient, css::computed::RadialGradient)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::ConicGradient::GradientBoxType,
-                           css::computed::ConicGradient::GradientBoxType)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::ConicGradient, css::computed::ConicGradient)
-
-  template <>
-  struct ToCSS<css::computed::GradientAngularColorStop>
-  {
-    KRYS_NODISCARD css::specified::GradientAngularColorStop
-      operator()(const css::computed::GradientAngularColorStop &, const RenderStyle &) noexcept;
-  };
-
-  template <>
-  struct ToCSS<css::computed::GradientLinearColorStop>
-  {
-    KRYS_NODISCARD css::specified::GradientLinearColorStop
-      operator()(const css::computed::GradientLinearColorStop &, const RenderStyle &) noexcept;
-  };
-
-  template <>
-  struct ToStyle<css::specified::GradientAngularColorStop>
-  {
-    KRYS_NODISCARD css::computed::GradientAngularColorStop
-      operator()(const css::specified::GradientAngularColorStop &, const BuilderState &) noexcept;
-  };
-
-  template <>
-  struct ToStyle<css::specified::GradientLinearColorStop>
-  {
-    KRYS_NODISCARD css::computed::GradientLinearColorStop
-      operator()(const css::specified::GradientLinearColorStop &, const BuilderState &) noexcept;
-  };
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::LinearGradient, 3)

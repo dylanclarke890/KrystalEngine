@@ -26,9 +26,17 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -36,7 +44,7 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-color-adjust/#propdef-color-scheme
   struct ColorScheme
   {
-    SpaceSeparatedList<CustomIdentifier> Schemes;
+    SpaceSeparated<SmallList<CustomIdentifier, 0>> Schemes;
     Maybe<keywords::Only> Only;
 
     // As an optimization, if `schemes` is empty, that indicates the
@@ -63,16 +71,20 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct Serialiser<specified::ColorScheme>
+  struct Parse<specified::ColorScheme>
+  {
+    KRYS_NODISCARD Maybe<specified::ColorScheme> operator()(TokenRange &, PropertyParserState &,
+                                                            const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Serialise<specified::ColorScheme>
   {
     void operator()(StringBuilder &builder, const specified::ColorScheme &value) noexcept;
   };
-
-  // Instantiated in ColorScheme.cpp.
-  extern template struct SpecifiedType<specified::ColorScheme>;
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ColorScheme, 2uz)

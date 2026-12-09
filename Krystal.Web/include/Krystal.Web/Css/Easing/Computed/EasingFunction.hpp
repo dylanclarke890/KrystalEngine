@@ -24,10 +24,17 @@
 
 #pragma once
 
+#include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/TimingFunction.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
 
 namespace krys::web::css::specified
 {
@@ -61,42 +68,33 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web
+namespace krys::web::css::traits
 {
-  namespace css::specified
+  template <>
+  struct ToComputed<computed::EasingFunction>
   {
-    struct EasingFunction;
-  }
+    KRYS_NODISCARD computed::EasingFunction operator()(const specified::EasingFunction &,
+                                                       const css::StyleBuilderState &) noexcept;
+  };
 
-  namespace style
+  template <>
+  struct Serialise<computed::EasingFunction>
   {
-    // MARK: - Deprecated Conversions
+    void operator()(StringBuilder &, const computed::EasingFunction &) noexcept;
+  };
+}
 
-    KRYS_NODISCARD TimingFunction
-      CreateTimingFunctionDeprecated(const css::specified::EasingFunction &) noexcept;
+namespace krys::web::css
+{
+  // MARK: - Deprecated Conversions
 
-    /// @brief The timing function @p value gives; empty if it isn't an easing function.
-    KRYS_NODISCARD Maybe<TimingFunction> CreateTimingFunctionDeprecated(const css::Property &) noexcept;
+  KRYS_NODISCARD TimingFunction
+    CreateTimingFunctionDeprecated(const css::specified::EasingFunction &) noexcept;
 
-    /// @brief @p function as an `<easing-function>`, for the Web Animations API: a cubic Bézier curve with a
-    /// keyword's control points as the keyword, and `steps()` jumping at the end without its position.
-    KRYS_NODISCARD utf8_string CssText(const TimingFunction &function) noexcept;
+  /// @brief The timing function @p value gives; empty if it isn't an easing function.
+  KRYS_NODISCARD Maybe<TimingFunction> CreateTimingFunctionDeprecated(const css::Property &) noexcept;
 
-    // MARK: - Conversion
-
-    template <>
-    struct SpecifiedConversion<css::computed::EasingFunction>
-    {
-      KRYS_NODISCARD css::computed::EasingFunction
-        operator()(BuilderState &, const css::specified::EasingFunction &) noexcept;
-    };
-
-    // MARK: - Serialization
-
-    template <>
-    struct Serialiser<css::computed::EasingFunction>
-    {
-      void operator()(StringBuilder &, const RenderStyle &, const css::computed::EasingFunction &) noexcept;
-    };
-  }
+  /// @brief @p function as an `<easing-function>`, for the Web Animations API: a cubic Bézier curve with a
+  /// keyword's control points as the keyword, and `steps()` jumping at the end without its position.
+  KRYS_NODISCARD utf8_string CssText(const TimingFunction &function) noexcept;
 }

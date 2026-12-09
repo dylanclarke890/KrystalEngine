@@ -407,8 +407,8 @@ namespace krys::web::layout
     return ApplyExpansionOnRange(runs, fullRange, expansion, spaceToDistribute);
   }
 
-  InlineLayoutUnit InlineContentAligner::ApplyRubyAlign(RubyAlign rubyAlign, Line::RunList &runs,
-                                                        IndexRange range,
+  InlineLayoutUnit InlineContentAligner::ApplyRubyAlign(css::computed::RubyAlign rubyAlign,
+                                                        Line::RunList &runs, IndexRange range,
                                                         InlineLayoutUnit spaceToDistribute) noexcept
   {
     if (runs.empty())
@@ -445,9 +445,9 @@ namespace krys::web::layout
 
     switch (rubyAlign)
     {
-      case RubyAlign::Start:  return {};
-      case RubyAlign::Center: return spaceToDistribute / 2;
-      case RubyAlign::SpaceBetween:
+      case css::computed::RubyAlign::Start:  return {};
+      case css::computed::RubyAlign::Center: return spaceToDistribute / 2;
+      case css::computed::RubyAlign::SpaceBetween:
       {
         // The ruby content expands as defined for normal text justification (as defined by text-justify),
         // except that if there are no justification opportunities the content is centered.
@@ -461,7 +461,7 @@ namespace krys::web::layout
         (void)ApplyExpansionOnRange(runs, range, expansion, spaceToDistribute);
         return {};
       }
-      case RubyAlign::SpaceAround:
+      case css::computed::RubyAlign::SpaceAround:
       {
         auto expansion = ExpansionInfo {};
         ComputedExpansions(runs, range, {}, expansion, IgnoreRubyRange::No);

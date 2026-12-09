@@ -8,15 +8,15 @@
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
-#include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/PlatformDynamicRangeLimit.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include <string>
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   namespace
   {
@@ -33,17 +33,17 @@ namespace krys::web::style::tests
 
       css::ParserContext context {css::ParserMode::HTMLStandard};
       css::PropertyParserState state {.Context = context};
-      auto result = css::parse_property::ConsumeUnresolvedDynamicRangeLimit(tokens, state);
+      auto result = css::Parse<css::specified::DynamicRangeLimit>(tokens, state);
       REQUIRE(result);
       REQUIRE(tokens.IsAtEnd());
-      return ConvertToStyle(*result, css::ToLengthConversionData {});
+      return css::ToComputed<css::computed::DynamicRangeLimit>(*result, css::ToLengthConversionData {});
     }
 
     /// @brief The computed value, serialised as a std::string, which Catch2 can print.
     std::string Serialised(const css::computed::DynamicRangeLimit &limit)
     {
       RenderStyle style {RenderStyle::Create()};
-      auto serialised = Serialise(style, limit);
+      auto serialised = css::Serialise(limit, style);
       return std::string(serialised.begin(), serialised.end());
     }
 
@@ -128,7 +128,7 @@ namespace krys::web::style::tests
     auto blend = [](const css::computed::DynamicRangeLimit &from, const css::computed::DynamicRangeLimit &to,
                     double progress)
     {
-      return Blending<css::computed::DynamicRangeLimit> {}.Blend(from, to, BlendingContext {progress});
+      return css::Blend(from, to, BlendingContext {progress});
     };
 
     CHECK(blend(Standard, NoLimit, 0) == Standard);

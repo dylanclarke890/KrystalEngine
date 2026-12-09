@@ -31,7 +31,7 @@
 
 #include "Krystal.Web/Html/Forms/ShadowControlParts/SliderThumbElement.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
-#include "Krystal.Web/Css/Internals/ResolvedStyle.hpp"
+#include "Krystal.Web/Css/Resolution/ResolvedStyle.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -413,8 +413,8 @@ namespace krys::web::html
     return DynamicDowncast<HTMLInputElement>(dom::TreeTraversal::ShadowHost(*this));
   }
 
-  Maybe<style::UnadjustedStyle>
-    SliderThumbElement::ResolveCustomStyle(const style::ResolutionContext &resolutionContext,
+  Maybe<css::UnadjustedStyle>
+    SliderThumbElement::ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
                                            const RenderStyle *hostStyle) noexcept
   {
     if (!hostStyle)

@@ -24,12 +24,22 @@
  */
 
 #include "Krystal.Web/Css/CounterStyles/CounterStyleDescriptors.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleDescriptors.hpp"
+#include "Krystal.Web/Css/CounterStyles/Specified/AdditiveSymbols.hpp"
+#include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleFallback.hpp"
+#include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleNegative.hpp"
+#include "Krystal.Web/Css/CounterStyles/Specified/CounterStylePad.hpp"
+#include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleRangeDescriptor.hpp"
+#include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleSpeakAs.hpp"
+#include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleSymbol.hpp"
+#include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleSymbols.hpp"
+#include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleSystemDescriptor.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/Properties/Descriptors.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 #include <algorithm>
 #include <limits>
 #include <string>
@@ -44,7 +54,7 @@ namespace krys::web::css
     template <auto R>
     KRYS_NODISCARD int64 CounterStyleDescriptorInteger(const specified::Integer<R> &integer) noexcept
     {
-      return style::ConvertToStyle(integer, ToLengthConversionData::WithoutElement()).Value;
+      return ToComputed(integer, ToLengthConversionData::WithoutElement()).Value;
     }
 
     KRYS_NODISCARD CSSOMString NameText(const CounterStyleName &name) noexcept
@@ -127,7 +137,8 @@ namespace krys::web::css
 
   CounterStyleRanges ToCounterStyleRanges(const specified::CounterStyleRangeDescriptor &range) noexcept
   {
-    const auto *ranges = std::get_if<CommaSeparatedList<specified::CounterStyleRange>>(&range.Value);
+    const auto *ranges =
+      std::get_if<CommaSeparated<SmallList<specified::CounterStyleRange, 0>>>(&range.Value);
     if (!ranges)
     {
       return {};
@@ -192,7 +203,7 @@ namespace krys::web::css
     for (const auto &symbol : symbols)
     {
       // FIXME: Support <image> symbols, which are skipped.
-      if (!std::holds_alternative<specified::Image>(symbol))
+      if (!std::holds_alternative<specified::Image>(symbol.Value))
       {
         result.push_back(ToCounterStyleSymbol(symbol));
       }
@@ -206,7 +217,7 @@ namespace krys::web::css
     CounterStyleSystemData result {CounterStyleName(u8"decimal"sv), 1};
     if (const auto *extends = std::get_if<specified::ExtendsCounterStyleSystem>(&system.Value))
     {
-      result.first = CounterStyleName(extends->Name.Value);
+      result.first = CounterStyleName(extends->Name.Identifier.Value);
     }
     else if (const auto *fixed = std::get_if<specified::FixedCounterStyleSystem>(&system.Value);
              fixed && fixed->FirstSymbolValue)
@@ -259,7 +270,7 @@ namespace krys::web::css
     }
     if (specified.Fallback)
     {
-      descriptors.FallbackName = CounterStyleName(specified.Fallback->Value);
+      descriptors.FallbackName = CounterStyleName(specified.Fallback->Identifier.Value);
     }
     if (specified.Symbols)
     {

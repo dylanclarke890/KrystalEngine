@@ -8,10 +8,10 @@
 
 namespace krys::web::html::tests
 {
-  using style::tests::ResolverFixture;
+  using css::tests::ResolverFixture;
   using Type = HitTestRequest::Type;
-  using style::tests::Blue;
-  using style::tests::IsBlue;
+  using css::tests::Blue;
+  using css::tests::IsBlue;
 
   namespace
   {
@@ -77,7 +77,7 @@ namespace krys::web::html::tests
       CHECK(d.Hovered());
       CHECK(document.Body()->Hovered());
       CHECK_FALSE(s.Hovered());
-      CHECK(s.StyleValidity() == style::Validity::Valid);
+      CHECK(s.StyleValidity() == css::StyleValidity::Valid);
       document.UpdateStyleIfNeeded();
       CHECK(Width(i) == "5px");
       CHECK(IsBlue(b));
@@ -240,7 +240,7 @@ namespace krys::web::html::tests
       REQUIRE(IsBlue(b));
 
       document.SetFocusedAndActive(false);
-      CHECK(b.StyleValidity() != style::Validity::Valid);
+      CHECK(b.StyleValidity() != css::StyleValidity::Valid);
       document.UpdateStyleIfNeeded();
       CHECK_FALSE(IsBlue(b));
       CHECK(width(d) == "auto");

@@ -381,7 +381,7 @@ namespace krys::web
     LayoutUnit gapExtra = (columnCount - 1) * ColumnGap();
     if (auto columnWidthLength = style.ColumnWidth().TryLength())
     {
-      columnWidth = style::Evaluate<LayoutUnit>(*columnWidthLength, style::ZoomNeeded {});
+      columnWidth = css::Evaluate<LayoutUnit>(*columnWidthLength, css::ZoomNeeded {});
       minLogicalWidth = std::min(minLogicalWidth, columnWidth);
     }
     else
@@ -460,7 +460,7 @@ namespace krys::web
       // "1em" is recommended as the normal gap setting. Matches <p> margins.
       return LayoutUnit(Style().GetFontDescription().ComputedSize);
     }
-    return style::Evaluate<LayoutUnit>(gap, ContentBoxLogicalWidth(), style::ZoomNeeded {});
+    return css::Evaluate<LayoutUnit>(gap, ContentBoxLogicalWidth(), css::ZoomNeeded {});
   }
 
   void RenderBlockFlow::ComputeColumnCountAndWidth() noexcept
@@ -483,7 +483,7 @@ namespace krys::web
     LayoutUnit gap = ColumnGap();
     auto columnWidthLength = columnWidth.TryLength();
     LayoutUnit width = std::max(
-      1_lu, columnWidthLength ? style::Evaluate<LayoutUnit>(*columnWidthLength, style::ZoomNeeded {}) : 0_lu);
+      1_lu, columnWidthLength ? css::Evaluate<LayoutUnit>(*columnWidthLength, css::ZoomNeeded {}) : 0_lu);
     auto columnCountValue = columnCount.TryValue();
     uint32 count = std::max<uint32>(1, columnCountValue ? static_cast<uint32>(columnCountValue->Value) : 1);
 
@@ -1176,7 +1176,7 @@ namespace krys::web
     bool marginTrimBlockStartFromContainingBlock = layoutState->MarginTrimBlockStart();
     bool newMarginTrimBlockStartForSubtree = [&]
     {
-      if (Style().MarginTrim().Contains(css::computed::MarginTrimSide::BlockStart))
+      if (Style().MarginTrim().contains(css::computed::MarginTrimSide::BlockStart))
       {
         return true;
       }
@@ -1267,7 +1267,7 @@ namespace krys::web
       LayoutBlockChild(child, marginInfo, previousFloatLogicalBottom, maxFloatLogicalBottom);
     }
 
-    if (Style().MarginTrim().Contains(css::computed::MarginTrimSide::BlockEnd))
+    if (Style().MarginTrim().contains(css::computed::MarginTrimSide::BlockEnd))
     {
       TrimBlockEndChildrenMargins();
     }
@@ -1294,7 +1294,7 @@ namespace krys::web
       }
     };
 
-    krys_debug_assert(Style().MarginTrim().Contains(css::computed::MarginTrimSide::BlockEnd));
+    krys_debug_assert(Style().MarginTrim().contains(css::computed::MarginTrimSide::BlockEnd));
     // If we are trimming the block end margin, we need to make sure we trim the margin of the children
     // at the end of the block by walking back up the container. Any self collapsing children will also need
     // to have their position adjusted to below the last non self-collapsing child in its containing block
@@ -1325,7 +1325,7 @@ namespace krys::web
       }
       else if (auto *nestedBlock = DynamicDowncast<RenderBlockFlow>(child);
                nestedBlock && nestedBlock->IsBlockContainer() && !nestedBlock->ChildrenInline()
-               && !nestedBlock->Style().MarginTrim().Contains(css::computed::MarginTrimSide::BlockEnd))
+               && !nestedBlock->Style().MarginTrim().contains(css::computed::MarginTrimSide::BlockEnd))
       {
         // The margins *inside* this nested block are protected so we should not introspect and try to trim
         // any of them.
@@ -1499,7 +1499,7 @@ namespace krys::web
     if (auto blockStepSizeForChild = childStyle.BlockStepSize().TryLength();
         blockStepSizeForChild && block_step_sizing::ChildHasSupportedStyle(childStyle))
     {
-      PerformBlockStepSizing(child, LayoutUnit(blockStepSizeForChild->ResolveZoom(style::ZoomNeeded {})));
+      PerformBlockStepSizing(child, LayoutUnit(blockStepSizeForChild->ResolveZoom(css::ZoomNeeded {})));
     }
 
     // Cache if we are at the top of the block right now.
@@ -2094,7 +2094,7 @@ namespace krys::web
   bool RenderBlockFlow::IsChildEligibleForMarginTrim(css::computed::MarginTrimSide marginTrimSide,
                                                      const RenderBox &child) const noexcept
   {
-    krys_debug_assert(Style().MarginTrim().Contains(marginTrimSide));
+    krys_debug_assert(Style().MarginTrim().contains(marginTrimSide));
     if (!child.Style().IsDisplayBlockLevel())
     {
       return false;
@@ -2330,7 +2330,7 @@ namespace krys::web
     {
       // Update our max pos/neg bottom margins, since we collapsed our bottom margins
       // with our children.
-      auto shouldTrimBlockEndMargin = Style().MarginTrim().Contains(css::computed::MarginTrimSide::BlockEnd);
+      auto shouldTrimBlockEndMargin = Style().MarginTrim().contains(css::computed::MarginTrimSide::BlockEnd);
       auto propagatedPositiveMargin = shouldTrimBlockEndMargin ? 0_lu : marginInfo.PositiveMargin();
       auto propagatedNegativeMargin = shouldTrimBlockEndMargin ? 0_lu : marginInfo.NegativeMargin();
       SetMaxMarginAfterValues(std::max(MaxPositiveMarginAfter(), propagatedPositiveMargin),
@@ -2419,7 +2419,7 @@ namespace krys::web
     RareBlockFlowData()->Margins.SetNegativeMarginAfter(neg);
   }
 
-  void RenderBlockFlow::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
+  void RenderBlockFlow::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
   {
     RenderBlock::StyleDidChange(diff, oldStyle);
 
@@ -2428,7 +2428,7 @@ namespace krys::web
     // then mark its descendants with floats for layout and clear all floats from its next
     // sibling blocks that exist in our floating objects list. See bug 56299 and 62875.
     bool canPropagateFloatIntoSibling = !IsFloatingOrOutOfFlowPositioned() && !AvoidsFloats();
-    if (diff == style::DifferenceResult::Layout && s_canPropagateFloatIntoSibling
+    if (diff == css::StyleDifferenceResult::Layout && s_canPropagateFloatIntoSibling
         && !canPropagateFloatIntoSibling && HasOverhangingFloats())
     {
       RenderBlockFlow *parentBlock = this;
@@ -2459,7 +2459,7 @@ namespace krys::web
       parentBlock->MarkSiblingsWithFloatsForLayout();
     }
 
-    if (diff == style::DifferenceResult::Layout && SelfNeedsLayout() && ChildrenInline())
+    if (diff == css::StyleDifferenceResult::Layout && SelfNeedsLayout() && ChildrenInline())
     {
       for (auto walker = InlineWalker(*this); !walker.AtEnd(); walker.Advance())
       {
@@ -2490,7 +2490,7 @@ namespace krys::web
     }
   }
 
-  void RenderBlockFlow::StyleWillChange(style::Difference diff, const RenderStyle &newStyle) noexcept
+  void RenderBlockFlow::StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept
   {
     const RenderStyle *oldStyle = HasInitializedStyle() ? &Style() : nullptr;
     s_canPropagateFloatIntoSibling = oldStyle ? !IsFloatingOrOutOfFlowPositioned() && !AvoidsFloats() : false;
@@ -2500,7 +2500,7 @@ namespace krys::web
       auto oldPosition = oldStyle->Position();
       auto newPosition = newStyle.Position();
 
-      if (Parent() && diff == style::DifferenceResult::Layout && oldPosition != newPosition)
+      if (Parent() && diff == css::StyleDifferenceResult::Layout && oldPosition != newPosition)
       {
         if (ContainsFloats() && !IsFloating() && !IsOutOfFlowPositioned() && newStyle.HasOutOfFlowPosition())
         {
@@ -4319,7 +4319,7 @@ namespace krys::web
 
     template <typename TSize>
     KRYS_NODISCARD LayoutUnit BorderMarginOrPaddingWidth(LayoutUnit childValue, const TSize &marginOrPadding,
-                                                         const style::ZoomFactor &zoomFactor) noexcept
+                                                         const css::ZoomFactor &zoomFactor) noexcept
     {
       if (auto fixed = marginOrPadding.TryFixed())
       {
@@ -4480,14 +4480,14 @@ namespace krys::web
       {
         if (auto containingBlockFixedLogicalWidth = containingBlock->Style().LogicalWidth().TryFixed())
         {
-          auto containingBlockFixedLogicalWidthValue = style::Evaluate<LayoutUnit>(
+          auto containingBlockFixedLogicalWidthValue = css::Evaluate<LayoutUnit>(
             *containingBlockFixedLogicalWidth, containingBlock->Style().UsedZoomForLength());
           // At this point of the shrink-to-fit computation, we don't have a used value for the containing
           // block width (that's exactly to what we try to contribute here) unless the computed value is
           // fixed.
           indentValue =
-            style::Evaluate<LayoutUnit>(style.TextIndent().Length, containingBlockFixedLogicalWidthValue,
-                                        containingBlock->Style().UsedZoomForLength());
+            css::Evaluate<LayoutUnit>(style.TextIndent().Length, containingBlockFixedLogicalWidthValue,
+                                      containingBlock->Style().UsedZoomForLength());
         }
       }
       return indentValue ? Maybe<LayoutUnit> {indentValue} : null;
@@ -4532,9 +4532,9 @@ namespace krys::web
     bool isPrevChildInlineFlow = false;
     bool shouldBreakLineAfterText = false;
     bool canHangPunctuationAtStart =
-      styleToUse.HangingPunctuation().Contains(css::computed::HangingPunctuationValue::First);
+      styleToUse.HangingPunctuation().contains(css::computed::HangingPunctuationValue::First);
     bool canHangPunctuationAtEnd =
-      styleToUse.HangingPunctuation().Contains(css::computed::HangingPunctuationValue::Last);
+      styleToUse.HangingPunctuation().contains(css::computed::HangingPunctuationValue::Last);
     RenderText *lastText = nullptr;
 
     struct RubyBaseContent

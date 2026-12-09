@@ -46,13 +46,14 @@
 #include "Krystal.Web/Css/TypedOM/Numeric/CSSMathProduct.hpp"
 #include "Krystal.Web/Css/TypedOM/Numeric/CSSMathSum.hpp"
 #include "Krystal.Web/Css/TypedOM/Numeric/CSSNumericArray.hpp"
-#include "Krystal.Web/Css/Values/PropertyParser.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParser.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeParser.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeSimplification.hpp"
-#include "Krystal.Web/Css/Values/UnitType.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitInfo.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 #include <algorithm>
 #include <functional>
 
@@ -613,7 +614,7 @@ namespace krys::web
             || functionId == css::ValueId::Max || functionId == css::ValueId::Clamp)
         {
           // FIXME: The spec is unclear on what context to use when parsing in CSSNumericValue so for the
-          // time-being, we use `Category::LengthPercentage`, as it is the most permissive.
+          // time-being, we use `NumericKind::LengthPercentage`, as it is the most permissive.
           // See https://github.com/w3c/csswg-drafts/issues/10753
 
           auto parserContext = css::ParserContext {document};
@@ -621,13 +622,13 @@ namespace krys::web
             .Context = parserContext,
           };
           auto parserOptions = css::specified::calc::ParserOptions {
-            .Category = css::Category::LengthPercentage,
+            .Kind = css::NumericKind::LengthPercentage,
             .Range = css::All,
             .AllowedSymbols = {},
-            .PropertyOptions = {},
+            .NumberOptions = {},
           };
           auto simplificationOptions = css::specified::calc::SimplificationOptions {
-            .Category = css::Category::LengthPercentage,
+            .Kind = css::NumericKind::LengthPercentage,
             .Range = css::All,
             .ConversionData = null,
             .SymbolTable = {},

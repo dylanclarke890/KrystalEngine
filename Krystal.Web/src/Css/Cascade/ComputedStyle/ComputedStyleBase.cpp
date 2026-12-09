@@ -37,16 +37,16 @@
 #include "Krystal.Web/Rendering/Style/SVGRenderStyle.hpp"
 
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Css/Internals/Resolver.hpp"
+#include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/Css/Text/Computed/ContentLanguage.hpp"
 #include "Krystal.Web/Css/Text/Computed/TextTransform.hpp"
 #include "Krystal.Web/Css/TextDecoration/Computed/TextDecorationLine.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Rendering/Style/StyleSelfAlignmentData.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
 #include <algorithm>
 
-namespace krys::web::style
+namespace krys::web::css
 {
   static_assert(PublicPseudoIDBits == AllPublicPseudoElementTypes.size());
   static_assert(!(static_cast<unsigned>(css::computed::maxTextTransformValue) >> TextTransformBits));
@@ -108,7 +108,8 @@ namespace krys::web::style
 
   // MARK: - Custom properties
 
-  const CustomProperty *ComputedStyleBase::CustomPropertyValue(const CSSOMStringAtom &name) const noexcept
+  const css::computed::CustomProperty *
+    ComputedStyleBase::CustomPropertyValue(const CSSOMStringAtom &name) const noexcept
   {
     for (auto *map : {&NonInheritedCustomProperties(), &InheritedCustomProperties()})
     {
@@ -120,7 +121,8 @@ namespace krys::web::style
     return nullptr;
   }
 
-  void ComputedStyleBase::SetCustomPropertyValue(Ref<const CustomProperty> &&value, bool isInherited) noexcept
+  void ComputedStyleBase::SetCustomPropertyValue(Ref<const css::computed::CustomProperty> &&value,
+                                                 bool isInherited) noexcept
   {
     auto &name = value->GetName();
     if (isInherited)
@@ -380,12 +382,12 @@ namespace krys::web::style
 
   // MARK: - Properties/descriptors that are not yet generated
 
-  const CounterDirectiveMap &ComputedStyleBase::GetCounterDirectives() const noexcept
+  const CounterDirectiveLists &ComputedStyleBase::GetCounterDirectives() const noexcept
   {
     return _nonInheritedData->RareData->CounterDirectives;
   }
 
-  CounterDirectiveMap &ComputedStyleBase::AccessCounterDirectives() noexcept
+  CounterDirectiveLists &ComputedStyleBase::AccessCounterDirectives() noexcept
   {
     return _nonInheritedData.Access().RareData.Access().CounterDirectives;
   }

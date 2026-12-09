@@ -1,10 +1,14 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -41,37 +45,21 @@ namespace krys::web::css::specified
       return value.Under;
     }
   }
-
-  // <'text-box-edge'> = auto | <text-edge>
-  // https://drafts.csswg.org/css-inline-3/#propdef-text-box-edge
-  struct TextBoxEdge
-  {
-    Variant<keywords::Auto, TextEdge> Value;
-
-    KRYS_NODISCARD bool operator==(const TextBoxEdge &) const noexcept = default;
-  };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(TextBoxEdge, Value);
-
-  // <'line-fit-edge'> = leading | <text-edge>
-  // https://drafts.csswg.org/css-inline-3/#propdef-line-fit-edge
-  struct LineFitEdge
-  {
-    Variant<keywords::Leading, TextEdge> Value;
-
-    KRYS_NODISCARD bool operator==(const LineFitEdge &) const noexcept = default;
-  };
-
-  KRYS_DEFINE_TYPE_WRAPPER_GET(LineFitEdge, Value);
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  // Instantiated in TextEdge.cpp, with the serialisation and visitation of the types they hold.
-  extern template struct SpecifiedType<specified::TextBoxEdge>;
-  extern template struct SpecifiedType<specified::LineFitEdge>;
+  template <>
+  struct Parse<specified::TextEdge>
+  {
+    KRYS_NODISCARD Maybe<specified::TextEdge> operator()(TokenRange &, PropertyParserState &,
+                                                         const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Serialise<specified::TextEdge> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::TextEdge, 2)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::TextBoxEdge);
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::LineFitEdge);
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::TextEdge, 2)

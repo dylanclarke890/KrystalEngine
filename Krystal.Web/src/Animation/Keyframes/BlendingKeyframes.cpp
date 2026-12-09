@@ -3,13 +3,13 @@
 #include "Krystal.Web/Animation/CSSAnimation.hpp"
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
+#include "Krystal.Web/Css/Animations/KeyframeRule.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleProperties.hpp"
 #include "Krystal.Web/Css/CSSOM/StylePropertiesInlines.hpp"
-#include "Krystal.Web/Css/Internals/Resolver.hpp"
-#include "Krystal.Web/Css/Internals/Rules/KeyframeRule.hpp"
-#include "Krystal.Web/Css/Values/Internals/ComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/Interpolation.hpp"
+#include "Krystal.Web/Css/Values/Traits/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -212,7 +212,7 @@ namespace krys::web
   bool BlendingKeyframes::ContainsAnimatableCSSProperty() const noexcept
   {
     return std::ranges::any_of(_properties, [](const AnimatableCSSProperty &property)
-                               { return style::interpolation::CanInterpolate(property); });
+                               { return css::lerp::CanInterpolate(property); });
   }
 
   bool BlendingKeyframes::ContainsDirectionAwareProperty() const noexcept
@@ -300,8 +300,8 @@ namespace krys::web
         auto keyframeStyle = RenderStyle::ClonePtr(*existingKeyframe->Style());
         for (const auto &property : implicitProperties)
         {
-          style::interpolation::Interpolate(property, *keyframeStyle, underlyingStyle, underlyingStyle, 1,
-                                            krys::CompositeOperation::Replace, effect);
+          css::lerp::Interpolate(property, *keyframeStyle, underlyingStyle, underlyingStyle, 1,
+                                 krys::CompositeOperation::Replace, effect);
           existingKeyframe->AddProperty(property);
         }
         existingKeyframe->SetStyle(krys::move(keyframeStyle));
@@ -437,11 +437,11 @@ namespace krys::web
           _usesRelativeFontWeight = true;
         }
 
-        if (style::AnchorPositionEvaluator::PropertyAllowsAnchorFunction(propertyId)
-            || style::AnchorPositionEvaluator::PropertyAllowsAnchorSizeFunction(propertyId))
+        if (css::AnchorPositionEvaluator::PropertyAllowsAnchorFunction(propertyId)
+            || css::AnchorPositionEvaluator::PropertyAllowsAnchorSizeFunction(propertyId))
         {
           css::ComputedStyleDependencies dependencies;
-          property.CollectComputedStyleDependencies(dependencies);
+          property.CollectDependencies(dependencies);
           if (dependencies.Anchors)
           {
             _usesAnchorFunctions = true;

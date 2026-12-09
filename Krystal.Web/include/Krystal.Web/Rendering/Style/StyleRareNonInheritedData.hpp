@@ -39,7 +39,7 @@
 #include "Krystal.Web/Css/Contain/Computed/Contain.hpp"
 #include "Krystal.Web/Css/Contain/Computed/ContainerName.hpp"
 #include "Krystal.Web/Css/Grid/Computed/ItemTolerance.hpp"
-#include "Krystal.Web/Css/Inline/Computed/WebKitInitialLetter.hpp"
+#include "Krystal.Web/Css/Inline/Computed/InitialLetter.hpp"
 #include "Krystal.Web/Css/Masking/Computed/Clip.hpp"
 #include "Krystal.Web/Css/Masking/Computed/ClipPath.hpp"
 #include "Krystal.Web/Css/Masking/Computed/MaskBorder.hpp"
@@ -48,17 +48,17 @@
 #include "Krystal.Web/Css/Motion/Computed/OffsetPath.hpp"
 #include "Krystal.Web/Css/Motion/Computed/OffsetPosition.hpp"
 #include "Krystal.Web/Css/Motion/Computed/OffsetRotate.hpp"
-#include "Krystal.Web/Css/Overflow/Computed/MaximumLines.hpp"
+#include "Krystal.Web/Css/Overflow/Computed/MaxLines.hpp"
 #include "Krystal.Web/Css/Overflow/Computed/ScrollbarGutter.hpp"
 #include "Krystal.Web/Css/Overflow/Computed/ScrollBehavior.hpp"
 #include "Krystal.Web/Css/PointerEvents/Computed/TouchAction.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Rhythm/Computed/BlockStepSize.hpp"
-#include "Krystal.Web/Css/Scoping/ScopedName.hpp"
+#include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/ProgressTimelineAxes.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/ProgressTimelineName.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/ScrollTimelines.hpp"
-#include "Krystal.Web/Css/ScrollAnimations/Computed/ViewTimelineInsets.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Computed/ViewTimelineInset.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/ViewTimelines.hpp"
 #include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarWidth.hpp"
 #include "Krystal.Web/Css/ScrollSnap/Computed/ScrollMargin.hpp"
@@ -75,7 +75,7 @@
 #include "Krystal.Web/Css/Transforms/Computed/Rotate.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/Scale.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/Translate.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Viewport/Computed/Zoom.hpp"
 #include "Krystal.Web/Css/WillChange/Computed/WillChange.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
@@ -94,10 +94,9 @@ namespace krys::web
   class StyleGridItemData;
   class StyleMaskBorderData;
   class StyleMultiColData;
-  class StyleResolver;
   class StyleTransformData;
 
-  namespace style
+  namespace css
   {
     class CustomPropertyData;
   }
@@ -126,11 +125,11 @@ namespace krys::web
 
     css::computed::Zoom Zoom;
 
-    css::computed::MaximumLines MaxLines;
+    css::computed::MaxLines MaxLines;
 
     css::computed::TouchAction TouchAction;
 
-    css::computed::WebkitInitialLetter InitialLetter;
+    css::computed::InitialLetter InitialLetter;
 
     DataRef<StyleBackdropFilterData> BackdropFilter;
     DataRef<StyleGridData> Grid;
@@ -142,7 +141,7 @@ namespace krys::web
     css::computed::ScrollMarginBox ScrollMargin {0_css_px};
     css::computed::ScrollPaddingBox ScrollPadding {css::keywords::Auto {}};
 
-    CounterDirectiveMap CounterDirectives;
+    CounterDirectiveLists CounterDirectives;
 
     css::computed::WillChange WillChange;
 
@@ -155,14 +154,14 @@ namespace krys::web
 
     css::computed::ClipPath ClipPath;
 
-    DataRef<style::CustomPropertyData> CustomProperties;
+    DataRef<css::CustomPropertyData> CustomProperties;
     HashSet<CSSOMStringAtom> CustomPaintWatchedProperties;
 
     css::computed::Rotate Rotate;
     css::computed::Scale Scale;
     css::computed::Translate Translate;
 
-    css::computed::ContainerNames ContainerNames;
+    css::computed::ContainerName ContainerNames;
 
     css::computed::GapGutter ColumnGap;
     css::computed::GapGutter RowGap;
@@ -183,11 +182,11 @@ namespace krys::web
     css::computed::ProgressTimelineNames ScrollTimelineNames;
 
     css::computed::ViewTimelines ViewTimelines;
-    css::computed::ViewTimelineInsets ViewTimelineInsets;
+    css::computed::ViewTimelineInset ViewTimelineInsets;
     css::computed::ProgressTimelineAxes ViewTimelineAxes;
     css::computed::ProgressTimelineNames ViewTimelineNames;
 
-    style::NameScope TimelineScope;
+    css::computed::NameScope TimelineScope;
 
     css::computed::ScrollbarGutter ScrollbarGutter;
 
@@ -196,8 +195,8 @@ namespace krys::web
 
     CSSOMStringAtom PseudoElementNameArgument;
 
-    css::computed::AnchorNames AnchorNames;
-    style::NameScope AnchorScope;
+    css::computed::AnchorName AnchorNames;
+    css::computed::NameScope AnchorScope;
     css::computed::PositionAnchor PositionAnchor;
     css::computed::PositionArea PositionArea;
     css::computed::PositionTryFallbacks PositionTryFallbacks;

@@ -5,20 +5,19 @@
 
 namespace krys::web::css::tests
 {
-  TEST_CASE("CssTextFromFontTech", "[CSS][Fonts][FontFaceSources]")
+  TEST_CASE("FontTechnology", "[CSS][Fonts][FontFaceSources]")
   {
-    STATIC_REQUIRE(CssTextFromFontTech(FontTechnology::ColorColrv0) == u8"color-colrv0");
-    STATIC_REQUIRE(CssTextFromFontTech(FontTechnology::ColorColrv1) == u8"color-colrv1");
-    STATIC_REQUIRE(CssTextFromFontTech(FontTechnology::ColorCbdt) == u8"color-cbdt");
-    STATIC_REQUIRE(CssTextFromFontTech(FontTechnology::ColorSbix) == u8"color-sbix");
-    STATIC_REQUIRE(CssTextFromFontTech(FontTechnology::ColorSvg) == u8"color-svg");
-    STATIC_REQUIRE(CssTextFromFontTech(FontTechnology::FeaturesAat) == u8"features-aat");
-    STATIC_REQUIRE(CssTextFromFontTech(FontTechnology::FeaturesGraphite) == u8"features-graphite");
-    STATIC_REQUIRE(CssTextFromFontTech(FontTechnology::FeaturesOpentype) == u8"features-opentype");
-    STATIC_REQUIRE(CssTextFromFontTech(FontTechnology::Incremental) == u8"incremental");
-    STATIC_REQUIRE(CssTextFromFontTech(FontTechnology::Palettes) == u8"palettes");
-    STATIC_REQUIRE(CssTextFromFontTech(FontTechnology::Variations) == u8"variations");
-    STATIC_REQUIRE(CssTextFromFontTech(FontTechnology::Invalid).empty());
+    CHECK(ToLower(ToValueId(FontTechnology::ColorColrv0)) == u8"color-colrv0");
+    CHECK(ToLower(ToValueId(FontTechnology::ColorColrv1)) == u8"color-colrv1");
+    CHECK(ToLower(ToValueId(FontTechnology::ColorCbdt)) == u8"color-cbdt");
+    CHECK(ToLower(ToValueId(FontTechnology::ColorSbix)) == u8"color-sbix");
+    CHECK(ToLower(ToValueId(FontTechnology::ColorSvg)) == u8"color-svg");
+    CHECK(ToLower(ToValueId(FontTechnology::FeaturesAat)) == u8"features-aat");
+    CHECK(ToLower(ToValueId(FontTechnology::FeaturesGraphite)) == u8"features-graphite");
+    CHECK(ToLower(ToValueId(FontTechnology::FeaturesOpentype)) == u8"features-opentype");
+    CHECK(ToLower(ToValueId(FontTechnology::Incremental)) == u8"incremental");
+    CHECK(ToLower(ToValueId(FontTechnology::Palettes)) == u8"palettes");
+    CHECK(ToLower(ToValueId(FontTechnology::Variations)) == u8"variations");
   }
 
   namespace
@@ -36,7 +35,7 @@ namespace krys::web::css::tests
     FontFaceSources Sources(auto... sources)
     {
       FontFaceSources list;
-      (list.Value.push_back(krys::move(sources)), ...);
+      (list.Value->push_back(krys::move(sources)), ...);
       return list;
     }
 

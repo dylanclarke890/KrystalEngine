@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Rendering/Painting/BorderEdge.hpp"
 #include "Krystal.Core/Move.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <cmath>
 
@@ -52,7 +52,7 @@ namespace krys::web
     {
       auto color =
         setColorsToBlack ? Colour(Colour::black) : style.ColorResolvingCurrentColor(borderColorProperty);
-      auto evaluatedWidth = style::Evaluate<float>(width, style::ZoomNeeded {});
+      auto evaluatedWidth = css::Evaluate<float>(width, css::ZoomNeeded {});
       auto inflatedWidth = evaluatedWidth ? evaluatedWidth + inflation : evaluatedWidth;
       return BorderEdge(inflatedWidth, color, borderStyle, !setColorsToBlack && isTransparent, isPresent,
                         deviceScaleFactor);
@@ -77,7 +77,7 @@ namespace krys::web
   {
     auto color = style.ColorResolvingCurrentColor(css::PropertyId::OutlineColor);
     auto isTransparent = color.IsValid() && !color.IsVisible();
-    auto size = style::Evaluate<float>(style.OutlineWidth(), style::ZoomNeeded {});
+    auto size = css::Evaluate<float>(style.OutlineWidth(), css::ZoomNeeded {});
     return {BorderEdge {size, color, borderStyle, isTransparent, true, deviceScaleFactor},
             BorderEdge {size, color, borderStyle, isTransparent, true, deviceScaleFactor},
             BorderEdge {size, color, borderStyle, isTransparent, true, deviceScaleFactor},

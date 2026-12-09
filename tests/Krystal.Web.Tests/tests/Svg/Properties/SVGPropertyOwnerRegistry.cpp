@@ -7,7 +7,7 @@
 
 namespace krys::web::svg::tests
 {
-  using style::tests::ResolverFixture;
+  using css::tests::ResolverFixture;
 
   TEST_CASE("SVGPropertyOwnerRegistry: lookups", "[SVG][SVGPropertyOwnerRegistry]")
   {

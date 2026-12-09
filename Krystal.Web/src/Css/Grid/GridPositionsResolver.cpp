@@ -42,7 +42,7 @@
 #include <algorithm>
 #include <cstdlib>
 
-namespace krys::web::style
+namespace krys::web::css
 {
   namespace
   {

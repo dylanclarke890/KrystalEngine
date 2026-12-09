@@ -25,43 +25,42 @@
 
 #include "Krystal.Web/Css/Fonts/Computed/FontVariationSettings.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontOpentypeTag.hpp"
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontVariationSettings.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-  css::computed::FontVariationSettings SpecifiedConversion<css::computed::FontVariationSettings>::operator()(
-    BuilderState &state, const css::specified::FontVariationSettings &value) noexcept
+  computed::FontVariationSettings
+    ToComputed<computed::FontVariationSettings>::operator()(const specified::FontVariationSettings &value,
+                                                            const css::StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value, [](css::keywords::Normal keyword) -> css::computed::FontVariationSettings { return keyword; },
-      [&](const auto &variations) -> css::computed::FontVariationSettings
+      value, [](keywords::Normal keyword) -> computed::FontVariationSettings { return keyword; },
+      [&](const auto &variations) -> computed::FontVariationSettings
       {
         web::FontVariationSettings platformSettings;
         for (const auto &variation : variations)
         {
-          platformSettings.insert({variation.Tag.Value, ConvertToStyle(variation.Value, state).Value});
+          platformSettings.insert(
+            {variation.Tag.Value,
+             css::ToComputed<computed::Number<All, float>>(variation.Value, state).Value});
         }
         return {krys::move(platformSettings)};
       });
   }
 
-  // MARK: - Serialization
-  void Serialiser<css::computed::FontVariationSettings>::operator()(
-    StringBuilder &builder, const RenderStyle &style,
-    const css::computed::FontVariationSettings &value) noexcept
+  void Serialise<computed::FontVariationSettings>::operator()(
+    StringBuilder &builder, const computed::FontVariationSettings &value) noexcept
   {
     if (value.Platform().empty())
     {
-      Serialise(builder, style, css::keywords::Normal {});
+      css::Serialise(builder, keywords::Normal {});
       return;
     }
 
@@ -73,15 +72,14 @@ namespace krys::web::style
         builder.Append(u8", ");
       }
       first = false;
-      Serialise(builder, style, css::computed::FontOpentypeTag {setting.Tag()});
+      css::Serialise(builder, computed::FontOpentypeTag {setting.Tag()});
       builder.Append(u8' ');
-      Serialise(builder, style, css::computed::FontVariationSettings::Value {setting.Value()});
+      css::Serialise(builder, computed::FontVariationSettings::Value {setting.Value()});
     }
   }
 
-  // MARK: - Blending
-  bool Blending<css::computed::FontVariationSettings>::CanBlend(
-    const css::computed::FontVariationSettings &a, const css::computed::FontVariationSettings &b) noexcept
+  bool Blend<computed::FontVariationSettings>::CanBlend(const computed::FontVariationSettings &a,
+                                                        const computed::FontVariationSettings &b) noexcept
   {
     if (a.Platform().size() != b.Platform().size())
     {
@@ -99,17 +97,11 @@ namespace krys::web::style
     return true;
   }
 
-  css::computed::FontVariationSettings
-    Blending<css::computed::FontVariationSettings>::Blend(const css::computed::FontVariationSettings &a,
-                                                          const css::computed::FontVariationSettings &b,
-                                                          const BlendingContext &context) noexcept
+  computed::FontVariationSettings
+    Blend<computed::FontVariationSettings>::operator()(const computed::FontVariationSettings &a,
+                                                       const computed::FontVariationSettings &b,
+                                                       const BlendingContext &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1.0);
-      return context.Progress ? b : a;
-    }
-
     krys_debug_assert(CanBlend(a, b));
 
     web::FontVariationSettings platformSettingsResult;
@@ -121,8 +113,8 @@ namespace krys::web::style
       krys_debug_assert(aSetting.Tag() == bSetting.Tag());
 
       platformSettingsResult.insert(
-        {aSetting.Tag(), style::Blend(css::computed::FontVariationSettings::Value {aSetting.Value()},
-                                      css::computed::FontVariationSettings::Value {bSetting.Value()}, context)
+        {aSetting.Tag(), css::Blend(computed::FontVariationSettings::Value {aSetting.Value()},
+                                    computed::FontVariationSettings::Value {bSetting.Value()}, context)
                            .Value});
     }
 

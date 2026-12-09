@@ -3,20 +3,21 @@
 #include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Colour/ColourInterpolationMethod.hpp"
 #include "Krystal.Colour/ColourSerialisation.hpp"
+#include "Krystal.Web.Tests/Css/ColorTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Color/ColorInterpolationMethodParsing.hpp"
 #include "Krystal.Web/Css/Color/ColorParsingInlines.hpp"
 #include "Krystal.Web/Css/Color/PlatformColorResolutionState.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
-#include "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimit.hpp"
-#include "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimitMix.hpp"
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/PropertyParser.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParser.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
 #include <string>
 
 namespace krys::web::css::tests
@@ -25,9 +26,6 @@ namespace krys::web::css::tests
   using parse_property::ConsumeColor;
   using parse_property::ConsumeColorInterpolationMethod;
   using parse_property::ConsumeColorRaw;
-  using parse_property::ConsumeDynamicRangeLimit;
-  using parse_property::ConsumeUnresolvedColor;
-  using parse_property::ConsumeUnresolvedDynamicRangeLimit;
   using parse_property::DeprecatedParseColorRawWithoutContext;
   using parse_property::IsColorKeywordAllowed;
   using parse_property::ParseColorRaw;
@@ -52,7 +50,7 @@ namespace krys::web::css::tests
       auto tokens = tokenizer.Tokens();
 
       PropertyParserState state {.Context = options.Context, .CurrentProperty = options.Property};
-      auto result = ConsumeUnresolvedColor(tokens, state, options.ColorOptions);
+      auto result = ConsumeColor(tokens, state, options.ColorOptions);
       if (!tokens.IsAtEnd())
       {
         return null;
@@ -80,39 +78,16 @@ namespace krys::web::css::tests
       return CreateColor(color, state);
     }
 
-    /// @brief The colour as 8-bit sRGB, converting out-of-line colours.
-    SRGBA<uint8> Bytes(const Colour &color)
-    {
-      return color.ToColourTypeLossy<SRGBA<uint8>>();
-    }
-
     SRGBA<uint8> Bytes(utf8_stringview css, const ParseOptions &options = {})
     {
       auto color = Parse(css, options);
       REQUIRE(color);
-      return Bytes(Resolve(*color));
+      return tests::Bytes(Resolve(*color));
     }
 
     ParseOptions Quirks(PropertyId property)
     {
       return ParseOptions {.Context = ParserContext {ParserMode::HTMLQuirks}, .Property = property};
-    }
-
-    Maybe<css::specified::DynamicRangeLimit> ParseDynamicRangeLimit(utf8_stringview css,
-                                                                    const ParserContext &context)
-    {
-      InputStream input {css};
-      Tokenizer tokenizer {input};
-      tokenizer.PumpTokenizer();
-      auto tokens = tokenizer.Tokens();
-
-      PropertyParserState state {.Context = context};
-      auto result = ConsumeUnresolvedDynamicRangeLimit(tokens, state);
-      if (!tokens.IsAtEnd())
-      {
-        return null;
-      }
-      return result;
     }
   }
 
@@ -154,13 +129,13 @@ namespace krys::web::css::tests
   {
     auto hex = Parse(u8"#ff8000");
     REQUIRE(hex);
-    REQUIRE(hex->Hex());
-    CHECK(hex->Hex()->Value == SRGBA<uint8> {255, 128, 0});
+    REQUIRE(hex->Resolved());
+    CHECK(hex->Resolved()->Value == Colour {SRGBA<uint8> {255, 128, 0}});
 
-    CHECK(Parse(u8"#f80").value().Hex()->Value == SRGBA<uint8> {255, 136, 0});
-    CHECK(Parse(u8"#f808").value().Hex()->Value == SRGBA<uint8> {255, 136, 0, 136});
-    CHECK(Parse(u8"#ff800080").value().Hex()->Value == SRGBA<uint8> {255, 128, 0, 128});
-    CHECK(Parse(u8"#ff80").value().Hex()->Value == SRGBA<uint8> {255, 255, 136, 0});
+    CHECK(Parse(u8"#f80").value().Resolved()->Value == Colour {SRGBA<uint8> {255, 136, 0}});
+    CHECK(Parse(u8"#f808").value().Resolved()->Value == Colour {SRGBA<uint8> {255, 136, 0, 136}});
+    CHECK(Parse(u8"#ff800080").value().Resolved()->Value == Colour {SRGBA<uint8> {255, 128, 0, 128}});
+    CHECK(Parse(u8"#ff80").value().Resolved()->Value == Colour {SRGBA<uint8> {255, 255, 136, 0}});
     CHECK_FALSE(Parse(u8"#ff800"));
     CHECK_FALSE(Parse(u8"#ggg"));
 
@@ -171,19 +146,19 @@ namespace krys::web::css::tests
       CHECK_FALSE(Parse(u8"ff0000", Quirks(PropertyId::Width)));
 
       auto quirks = Quirks(PropertyId::Color);
-      CHECK(Parse(u8"ff0000", quirks).value().Hex()->Value == SRGBA<uint8> {255, 0, 0});
-      CHECK(Parse(u8"f00", quirks).value().Hex()->Value == SRGBA<uint8> {255, 0, 0});
+      CHECK(Parse(u8"ff0000", quirks).value().Resolved()->Value == Colour {SRGBA<uint8> {255, 0, 0}});
+      CHECK(Parse(u8"f00", quirks).value().Resolved()->Value == Colour {SRGBA<uint8> {255, 0, 0}});
       CHECK_FALSE(Parse(u8"ff00", quirks));
 
       // Numbers are zero padded to six digits.
-      CHECK(Parse(u8"123456", quirks).value().Hex()->Value == SRGBA<uint8> {0x12, 0x34, 0x56});
-      CHECK(Parse(u8"1", quirks).value().Hex()->Value == SRGBA<uint8> {0, 0, 1});
+      CHECK(Parse(u8"123456", quirks).value().Resolved()->Value == Colour {SRGBA<uint8> {0x12, 0x34, 0x56}});
+      CHECK(Parse(u8"1", quirks).value().Resolved()->Value == Colour {SRGBA<uint8> {0, 0, 1}});
       CHECK_FALSE(Parse(u8"1234567", quirks));
       CHECK_FALSE(Parse(u8"1.5", quirks));
       CHECK_FALSE(Parse(u8"-1", quirks));
 
       // Dimensions keep their unit: `0001ff` is the number 1 with the unit `ff`.
-      CHECK(Parse(u8"0001ff", quirks).value().Hex()->Value == SRGBA<uint8> {0, 0x01, 0xFF});
+      CHECK(Parse(u8"0001ff", quirks).value().Resolved()->Value == Colour {SRGBA<uint8> {0, 0x01, 0xFF}});
       CHECK(Parse(u8"ff0000", Quirks(PropertyId::BackgroundColor)));
 
       // Never inside another colour.
@@ -368,7 +343,7 @@ namespace krys::web::css::tests
       auto tokens = tokenizer.Tokens();
       ParserContext context {ParserMode::HTMLStandard};
       PropertyParserState state {.Context = context};
-      CHECK_FALSE(ConsumeUnresolvedColor(tokens, state));
+      CHECK_FALSE(ConsumeColor(tokens, state));
       CHECK(tokens.Peek().Type() == TokenType::Function);
     }
   }
@@ -458,33 +433,6 @@ namespace krys::web::css::tests
     CHECK_FALSE(parse(u8"in hsl shorter"));
     CHECK_FALSE(parse(u8"in hsl hue"));
     CHECK_FALSE(parse(u8"in foo"));
-  }
-
-  TEST_CASE("Colour parsing(<'dynamic-range-limit'>)", "[CSS][Properties][Consumers][Color]")
-  {
-    ParserContext context {ParserMode::HTMLStandard};
-    CHECK(ParseDynamicRangeLimit(u8"standard", context)
-          == css::specified::DynamicRangeLimit {keywords::Standard {}});
-    CHECK(ParseDynamicRangeLimit(u8"no-limit", context)
-          == css::specified::DynamicRangeLimit {keywords::NoLimit {}});
-    CHECK_FALSE(ParseDynamicRangeLimit(u8"high", context));
-
-    ParserContext enabled {ParserMode::HTMLStandard};
-    CHECK(ParseDynamicRangeLimit(u8"constrained", enabled)
-          == css::specified::DynamicRangeLimit {keywords::Constrained {}});
-
-    auto mix = ParseDynamicRangeLimit(u8"dynamic-range-limit-mix(standard 25%, 75% no-limit)", enabled);
-    REQUIRE(mix);
-    CHECK(SerialiseToNarrow(*mix) == "dynamic-range-limit-mix(standard 25%, no-limit 75%)");
-
-    CHECK(ParseDynamicRangeLimit(
-      u8"dynamic-range-limit-mix(dynamic-range-limit-mix(standard 50%, constrained 50%) 10%, no-limit 90%)",
-      enabled));
-
-    // At least two components, each with a percentage.
-    CHECK_FALSE(ParseDynamicRangeLimit(u8"dynamic-range-limit-mix(standard 50%)", enabled));
-    CHECK_FALSE(ParseDynamicRangeLimit(u8"dynamic-range-limit-mix(standard, no-limit 50%)", enabled));
-    CHECK_FALSE(ParseDynamicRangeLimit(u8"dynamic-range-limit-mix(standard 101%, no-limit 50%)", enabled));
   }
 
   TEST_CASE("Colour parsing(Declarations)", "[CSS][Properties][Consumers][Color]")

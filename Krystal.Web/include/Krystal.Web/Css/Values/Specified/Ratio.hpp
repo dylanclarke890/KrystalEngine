@@ -24,10 +24,12 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -56,4 +58,19 @@ namespace krys::web::css::specified
   }
 }
 
-KRYS_DEFINE_SLASH_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::Ratio, 2)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Parse<specified::Ratio>
+  {
+    KRYS_NODISCARD Maybe<specified::Ratio> operator()(TokenRange &, PropertyParserState &,
+                                                      const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Serialise<specified::Ratio> : SerialiseSeparated<ValueSeparator::Slash>
+  {
+  };
+}
+
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::Ratio, 2)

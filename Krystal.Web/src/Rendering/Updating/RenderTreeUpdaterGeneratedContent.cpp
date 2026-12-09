@@ -25,9 +25,9 @@
 
 #include "Krystal.Web/Rendering/Updating/RenderTreeUpdaterGeneratedContent.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
-#include "Krystal.Web/Css/Internals/Change.hpp"
-#include "Krystal.Web/Css/Internals/Styleable.hpp"
-#include "Krystal.Web/Css/Internals/Update.hpp"
+#include "Krystal.Web/Css/Resolution/Styleable.hpp"
+#include "Krystal.Web/Css/Resolution/StyleChange.hpp"
+#include "Krystal.Web/Css/Resolution/StyleUpdate.hpp"
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderCounter.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderQuote.hpp"
@@ -148,7 +148,7 @@ namespace krys::web
       return nullptr;
     }
 
-    return element.GetKeyframeEffectStack(style::PseudoElementIdentifier {pseudoElementType});
+    return element.GetKeyframeEffectStack(css::PseudoElementIdentifier {pseudoElementType});
   }
 
   static bool NeedsPseudoElementForAnimation(const Element &element,
@@ -202,7 +202,8 @@ namespace krys::web
   }
 
   void RenderTreeUpdater::GeneratedContent::UpdateBeforeOrAfterPseudoElement(
-    Element &current, const style::ElementUpdate &elementUpdate, PseudoElementType pseudoElementType) noexcept
+    Element &current, const css::ElementStyleUpdate &elementUpdate,
+    PseudoElementType pseudoElementType) noexcept
   {
     krys_debug_assert(pseudoElementType == PseudoElementType::Before
                       || pseudoElementType == PseudoElementType::After);
@@ -223,7 +224,7 @@ namespace krys::web
     // rely on NeedsPseudoElement because we may need to animate a box with display: none.
     if (!updateStyle)
     {
-      style::Styleable {current, style::PseudoElementIdentifier {pseudoElementType}}
+      css::Styleable {current, css::PseudoElementIdentifier {pseudoElementType}}
         .CancelStyleOriginatedAnimations();
     }
 
@@ -251,8 +252,8 @@ namespace krys::web
 
     auto *existingStyle = pseudoElement ? pseudoElement->RenderOrDisplayContentsStyle() : nullptr;
 
-    auto styleChanges = existingStyle ? style::DetermineChanges(*updateStyle, *existingStyle)
-                                      : EnumSet<style::Change> {style::Change::Renderer};
+    auto styleChanges = existingStyle ? css::DetermineChanges(*updateStyle, *existingStyle)
+                                      : EnumSet<css::StyleChange> {css::StyleChange::Renderer};
     if (styleChanges.empty())
     {
       return;
@@ -265,13 +266,13 @@ namespace krys::web
       // For display:contents we create an inline wrapper that inherits its
       // style from the display:contents style.
       auto contentsStyle = RenderStyle::CreatePtr();
-      contentsStyle->SetPseudoElementIdentifier(style::PseudoElementIdentifier {pseudoElementType});
+      contentsStyle->SetPseudoElementIdentifier(css::PseudoElementIdentifier {pseudoElementType});
       contentsStyle->InheritFrom(*updateStyle);
       contentsStyle->CopyContentFrom(*updateStyle);
       contentsStyle->CopyPseudoElementsFrom(*updateStyle);
 
-      style::ElementUpdate contentsUpdate {krys::move(contentsStyle), styleChanges,
-                                           elementUpdate.RecompositeLayer};
+      css::ElementStyleUpdate contentsUpdate {krys::move(contentsStyle), styleChanges,
+                                              elementUpdate.RecompositeLayer};
       _updater.UpdateElementRenderer(*pseudoElement, contentsUpdate);
       auto pseudoElementUpdateStyle = RenderStyle::CloneIncludingPseudoElements(*updateStyle);
       pseudoElement->StoreDisplayContentsOrNoneStyle(
@@ -280,7 +281,7 @@ namespace krys::web
     else
     {
       auto pseudoElementUpdateStyle = RenderStyle::CloneIncludingPseudoElements(*updateStyle);
-      style::ElementUpdate pseudoElementUpdate {
+      css::ElementStyleUpdate pseudoElementUpdate {
         CreateUnique<RenderStyle>(krys::move(pseudoElementUpdateStyle)), styleChanges,
         elementUpdate.RecompositeLayer};
       _updater.UpdateElementRenderer(*pseudoElement, pseudoElementUpdate);
@@ -302,7 +303,7 @@ namespace krys::web
       return;
     }
 
-    if (styleChanges.contains(style::Change::Renderer))
+    if (styleChanges.contains(css::StyleChange::Renderer))
     {
       CreateContentRenderers(*_updater._builder, *pseudoElementRenderer, *updateStyle);
     }
@@ -322,7 +323,7 @@ namespace krys::web
   }
 
   void RenderTreeUpdater::GeneratedContent::UpdateBackdropRenderer(
-    RenderElement &renderer, style::DifferenceResult minimalStyleDifference) noexcept
+    RenderElement &renderer, css::StyleDifferenceResult minimalStyleDifference) noexcept
   {
     auto destroyBackdropIfNeeded = [&renderer, this]
     {

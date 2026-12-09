@@ -26,16 +26,15 @@
 #include "Krystal.Web/Css/UI/Computed/Cursor.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/UI/Specified/Cursor.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueIdMappings.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCursorImage.hpp"
 #include "Krystal.Web/Rendering/Style/StyleInvalidImage.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   /// @brief A computed cursor image as the specified one it came from: its image, and the hot spot it was
   /// given.
@@ -48,29 +47,30 @@ namespace krys::web::style
     }
     return css::specified::CursorImage {.Source = image.Image->ToSpecified(style), .HotSpot = {}};
   }
+}
 
-  // MARK: - Conversion
-  css::computed::Cursor
-    SpecifiedConversion<css::computed::Cursor>::operator()(BuilderState &state,
-                                                           const css::specified::Cursor &cursor) noexcept
+namespace krys::web::css::traits
+{
+  computed::Cursor ToComputed<computed::Cursor>::operator()(const specified::Cursor &cursor,
+                                                            css::StyleBuilderState &state) noexcept
   {
-    auto predefined = web::FromValueId<css::computed::CursorType>(cursor.Predefined.Value);
-    if (cursor.Images.Value.empty())
+    auto predefined = *FromValueId<computed::CursorType>(cursor.Predefined.Value);
+    if (cursor.Images.empty())
     {
-      return css::computed::Cursor {predefined};
+      return computed::Cursor {predefined};
     }
 
-    auto images = css::computed::CursorImageList(
+    auto images = computed::CursorImageList(
       std::from_range,
-      cursor.Images.Value
+      cursor.Images
         | std::views::transform(
-          [&](const css::specified::CursorImage &image)
+          [&](const specified::CursorImage &image)
           {
             auto styleImage = state.CreateStyleImage(image.Source);
             if (!styleImage)
             {
               state.SetCurrentPropertyInvalidAtComputedValueTime();
-              return css::computed::CursorImage {StyleInvalidImage::Create()};
+              return computed::CursorImage {StyleInvalidImage::Create()};
             }
 
             Maybe<PointI> hotSpot;
@@ -78,33 +78,33 @@ namespace krys::web::style
             {
               // FIXME: The spec doesn't say how to make a pixel of a fractional or out-of-range coordinate;
               // truncating may not match other engines.
-              auto resolve = [&](const css::specified::Number<> &coordinate)
+              auto resolve = [&](const specified::Number<> &coordinate)
               {
-                return static_cast<int>(ConvertToStyle(coordinate, state).Value);
+                return static_cast<int>(css::ToComputed(coordinate, state).Value);
               };
-              hotSpot = PointI {resolve(image.HotSpot->Value[0uz]), resolve(image.HotSpot->Value[1uz])};
+              hotSpot = PointI {resolve((**image.HotSpot)[0uz]), resolve((**image.HotSpot)[1uz])};
             }
 
-            const auto *imageUrl = std::get_if<css::specified::ImageUrl>(&image.Source.Value);
+            const auto *imageUrl = std::get_if<specified::ImageUrl>(&image.Source.Value);
             auto cursorImage = StyleCursorImage::Create(
               Ref<StyleImage> {krys::move(styleImage)}, hotSpot,
-              ConvertToStyle(imageUrl ? imageUrl->Location : css::specified::Url::None(), state));
+              css::ToComputed<computed::Url>(imageUrl ? imageUrl->Location : specified::Url::None(), state));
 
             // Point outside the image is how we tell the cursor machinery there is no hot spot, and it should
             // generate one (done in the Cursor class).
             // FIXME: Would it be better to extend the concept of "no hot spot" deeper, into CursorImage and
             // beyond, rather than using -1/-1 for it?
             auto computedHotSpot = cursorImage->HotSpot().value_or(PointI {-1, -1});
-            return css::computed::CursorImage {krys::move(cursorImage), computedHotSpot};
+            return computed::CursorImage {krys::move(cursorImage), computedHotSpot};
           }));
 
     return {krys::move(images), predefined};
   }
 
-  // MARK: - Serialization
-  void Serialiser<css::computed::CursorImage>::operator()(StringBuilder &builder, const RenderStyle &style,
-                                                          const css::computed::CursorImage &value) noexcept
+  void Serialise<computed::CursorImage>::operator()(StringBuilder &builder,
+                                                    const computed::CursorImage &value,
+                                                    const RenderStyle &style) noexcept
   {
-    css::Serialise(builder, SpecifiedCursorImage(value, style));
+    css::Serialise(builder, css::SpecifiedCursorImage(value, style));
   }
 }

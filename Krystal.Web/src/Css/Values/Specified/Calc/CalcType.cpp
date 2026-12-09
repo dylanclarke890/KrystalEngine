@@ -24,8 +24,8 @@
 
 #include "Krystal.Web/Css/Values/Specified/Calc/CalcType.hpp"
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Css/Values/NumericCategory.hpp"
-#include "Krystal.Web/Css/Values/UnitType.hpp"
+#include "Krystal.Web/Css/Values/Units/NumericKind.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 
 namespace krys::web::css::specified::calc
 {
@@ -353,27 +353,27 @@ namespace krys::web::css::specified::calc
     krys_unreachable();
   }
 
-  Type::PercentHintValue Type::DeterminePercentHint(css::Category category) noexcept
+  Type::PercentHintValue Type::DeterminePercentHint(css::NumericKind kind) noexcept
   {
-    switch (category)
+    switch (kind)
     {
-      case css::Category::Integer:
-      case css::Category::Number:
-      case css::Category::Percentage:
-      case css::Category::Length:
-      case css::Category::Angle:
-      case css::Category::Time:
-      case css::Category::Frequency:
-      case css::Category::Resolution:
-      case css::Category::Flex:
+      case css::NumericKind::Integer:
+      case css::NumericKind::Number:
+      case css::NumericKind::Percentage:
+      case css::NumericKind::Length:
+      case css::NumericKind::Angle:
+      case css::NumericKind::Time:
+      case css::NumericKind::Frequency:
+      case css::NumericKind::Resolution:
+      case css::NumericKind::Flex:
       {
         return {};
       }
-      case css::Category::LengthPercentage:
+      case css::NumericKind::LengthPercentage:
       {
         return calc::PercentHint::Length;
       }
-      case css::Category::AnglePercentage:
+      case css::NumericKind::AnglePercentage:
       {
         return calc::PercentHint::Angle;
       }
@@ -382,48 +382,48 @@ namespace krys::web::css::specified::calc
     krys_unreachable();
   }
 
-  bool Type::Matches(css::Category category) const noexcept
+  bool Type::Matches(css::NumericKind kind) const noexcept
   {
-    switch (category)
+    switch (kind)
     {
-      case css::Category::Integer:
-      case css::Category::Number:
+      case css::NumericKind::Integer:
+      case css::NumericKind::Number:
       {
         return MatchesAny<Match::Number>();
       }
-      case css::Category::Percentage:
+      case css::NumericKind::Percentage:
       {
         return MatchesAny<Match::Percent>();
       }
-      case css::Category::Length:
+      case css::NumericKind::Length:
       {
         return MatchesAny<Match::Length>();
       }
-      case css::Category::Angle:
+      case css::NumericKind::Angle:
       {
         return MatchesAny<Match::Angle>();
       }
-      case css::Category::Time:
+      case css::NumericKind::Time:
       {
         return MatchesAny<Match::Time>();
       }
-      case css::Category::Frequency:
+      case css::NumericKind::Frequency:
       {
         return MatchesAny<Match::Frequency>();
       }
-      case css::Category::Resolution:
+      case css::NumericKind::Resolution:
       {
         return MatchesAny<Match::Resolution>();
       }
-      case css::Category::Flex:
+      case css::NumericKind::Flex:
       {
         return MatchesAny<Match::Flex>();
       }
-      case css::Category::LengthPercentage:
+      case css::NumericKind::LengthPercentage:
       {
         return MatchesAny<Match::Length, Match::Percent>({.AllowsPercentHint = true});
       }
-      case css::Category::AnglePercentage:
+      case css::NumericKind::AnglePercentage:
       {
         return MatchesAny<Match::Angle, Match::Percent>({.AllowsPercentHint = true});
       }
@@ -432,7 +432,7 @@ namespace krys::web::css::specified::calc
     krys_unreachable();
   }
 
-  Maybe<css::Category> Type::CalculationCategory() const noexcept
+  Maybe<css::NumericKind> Type::CalculationKind() const noexcept
   {
     Maybe<BaseType> matchingUnit;
     for (auto unit : Type::AllBaseTypes())
@@ -454,13 +454,13 @@ namespace krys::web::css::specified::calc
       }
 
       // If `unit` is not 0 or 1, that means this type has a base type of a higher or negative power, which
-      // no calculation categories match.
+      // no calculation kinds match.
       return null;
     }
 
     if (!matchingUnit)
     {
-      return css::Category::Number;
+      return css::NumericKind::Number;
     }
 
     switch (*matchingUnit)
@@ -469,43 +469,43 @@ namespace krys::web::css::specified::calc
       {
         if (PercentHint)
         {
-          return css::Category::LengthPercentage;
+          return css::NumericKind::LengthPercentage;
         }
 
-        return css::Category::Length;
+        return css::NumericKind::Length;
       }
       case BaseType::Angle:
       {
         if (PercentHint)
         {
-          return css::Category::AnglePercentage;
+          return css::NumericKind::AnglePercentage;
         }
-        return css::Category::Angle;
+        return css::NumericKind::Angle;
       }
       case BaseType::Time:
       {
         krys_assert(!PercentHint);
-        return css::Category::Time;
+        return css::NumericKind::Time;
       }
       case BaseType::Frequency:
       {
         krys_assert(!PercentHint);
-        return css::Category::Frequency;
+        return css::NumericKind::Frequency;
       }
       case BaseType::Resolution:
       {
         krys_assert(!PercentHint);
-        return css::Category::Resolution;
+        return css::NumericKind::Resolution;
       }
       case BaseType::Flex:
       {
         krys_assert(!PercentHint);
-        return css::Category::Flex;
+        return css::NumericKind::Flex;
       }
       case BaseType::Percent:
       {
         krys_assert(!PercentHint);
-        return css::Category::Percentage;
+        return css::NumericKind::Percentage;
       }
     }
 

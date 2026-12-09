@@ -25,15 +25,25 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Fonts/FontTechnology.hpp"
-#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
+#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
+#include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/MayDependOnBaseUrlIn.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/TraverseSubresourcesIn.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceHandle.hpp"
 
 namespace krys::web
@@ -105,19 +115,33 @@ namespace krys::web::css::specified
 
   // <font-src-list> = <font-src>#
   // https://drafts.csswg.org/css-fonts-4/#descdef-font-face-src
-  using FontFaceSources = CommaSeparatedList<Variant<FontFaceSrcLocal, FontFaceSrcUrl>>;
+  struct FontFaceSources
+  {
+    CommaSeparated<SmallList<Variant<FontFaceSrcLocal, FontFaceSrcUrl>, 0>> Value;
+
+    KRYS_NODISCARD bool operator==(const FontFaceSources &) const noexcept = default;
+  };
+
+  KRYS_DEFINE_TYPE_WRAPPER_GET(FontFaceSources, Value);
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct Serialiser<specified::FontFaceSrcUrl>
+  struct Parse<specified::FontFaceSources>
+  {
+    KRYS_NODISCARD Maybe<specified::FontFaceSources> operator()(TokenRange &, PropertyParserState &,
+                                                                const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Serialise<specified::FontFaceSrcUrl>
   {
     void operator()(StringBuilder &builder, const specified::FontFaceSrcUrl &value) noexcept;
   };
 
   template <>
-  struct ComputedStyleDependenciesCollector<specified::FontFaceSrcUrl>
+  struct CollectDependencies<specified::FontFaceSrcUrl>
   {
     constexpr void operator()(ComputedStyleDependencies &, const specified::FontFaceSrcUrl &) noexcept
     {
@@ -125,7 +149,7 @@ namespace krys::web::css
   };
 
   template <>
-  struct BaseUrlDependency<specified::FontFaceSrcUrl>
+  struct MayDependOnBaseUrlIn<specified::FontFaceSrcUrl>
   {
     KRYS_NODISCARD bool operator()(const specified::FontFaceSrcUrl &value) const noexcept
     {
@@ -134,9 +158,11 @@ namespace krys::web::css
   };
 
   template <>
-  struct SubresourceTraversal<specified::FontFaceSrcUrl>
+  struct TraverseSubresourcesIn<specified::FontFaceSrcUrl>
   {
     KRYS_NODISCARD bool operator()(const Func<bool(const CachedResource &)> &handler,
                                    const specified::FontFaceSrcUrl &value) const noexcept;
   };
 }
+
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::FontFaceSources);

@@ -119,8 +119,7 @@ namespace krys::web
       {
         return MotionPathOffsetFromContainer(renderer, *container, referenceRect);
       }
-      return style::Evaluate<PointF>(*offsetPosition.TryPosition(), referenceRect.Size(),
-                                     style::ZoomNeeded {});
+      return css::Evaluate<PointF>(*offsetPosition.TryPosition(), referenceRect.Size(), css::ZoomNeeded {});
     };
 
     MotionPathData data;
@@ -137,9 +136,8 @@ namespace krys::web
     {
       const auto &startingPosition = ray->Ray()->Position;
       data.UsedStartingPosition =
-        startingPosition
-          ? style::Evaluate<PointF>(*startingPosition, referenceRect.Size(), style::ZoomNeeded {})
-          : startingPositionForOffsetPosition(offsetPosition, referenceRect);
+        startingPosition ? css::Evaluate<PointF>(*startingPosition, referenceRect.Size(), css::ZoomNeeded {})
+                         : startingPositionForOffsetPosition(offsetPosition, referenceRect);
     }
 
     return data;
@@ -319,12 +317,12 @@ namespace krys::web
         {
           if (!shape->Position)
           {
-            return style::PathForCenterCoordinate(*shape, containingBlockRect,
-                                                  motionPathData->UsedStartingPosition);
+            return css::PathForCenterCoordinate(*shape, containingBlockRect,
+                                                motionPathData->UsedStartingPosition);
           }
-          return style::ComputePath(shape, containingBlockRect);
+          return css::ComputePath(shape, containingBlockRect);
         },
-        [&](const auto &shape) -> Maybe<Path> { return style::ComputePath(shape, containingBlockRect); });
+        [&](const auto &shape) -> Maybe<Path> { return css::ComputePath(shape, containingBlockRect); });
     }
     return pathOperation.PathForReferenceRect(transformData.BoundingBox);
   }

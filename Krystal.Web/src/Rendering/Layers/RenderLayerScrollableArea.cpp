@@ -524,7 +524,7 @@ namespace krys::web
 
   void RenderLayerScrollableArea::UpdateAnchorPositionedAfterScroll() noexcept
   {
-    style::AnchorPositionEvaluator::UpdateScrollAdjustments(_layer.Renderer().View());
+    css::AnchorPositionEvaluator::UpdateScrollAdjustments(_layer.Renderer().View());
   }
 
   int32 RenderLayerScrollableArea::ScrollWidth() const noexcept
@@ -902,7 +902,7 @@ namespace krys::web
   {
     if (_layer.GetRenderBox())
     {
-      return style::ToPlatform<css::computed::ScrollbarWidth> {}(_layer.Renderer().Style().ScrollbarWidth());
+      return css::ToPlatform<css::computed::ScrollbarWidth> {}(_layer.Renderer().Style().ScrollbarWidth());
     }
     return ScrollbarWidth::Auto;
   }

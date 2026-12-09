@@ -25,15 +25,15 @@
 #pragma once
 
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   // All types that want to expose a generated web::Path must specialize PathComputation the following member
   // function:
   //
-  //    template<> struct krys::web::style::PathComputation<StyleType> {
+  //    template<> struct krys::web::css::PathComputation<StyleType> {
   //        web::Path operator()(const StyleType&, const RectF&);
   //    };
 
@@ -59,7 +59,7 @@ namespace krys::web::style
     KRYS_NODISCARD web::Path operator()(const css::FunctionNotation<Name, StyleType> &value,
                                         const Reference &reference) noexcept
     {
-      return krys::web::style::ComputePath(value.Parameters, reference);
+      return krys::web::css::ComputePath(value.Parameters, reference);
     }
   };
 }

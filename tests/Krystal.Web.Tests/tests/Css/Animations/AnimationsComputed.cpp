@@ -2,14 +2,12 @@
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Animations/Computed/Animations.hpp"
 #include "Krystal.Web/Css/Easing/Computed/EasingFunction.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
-#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using css::PropertyId;
   using namespace css::literals;
@@ -95,7 +93,7 @@ namespace krys::web::style::tests
     CHECK(animation.IsNameUnset());
 
     css::computed::Animation named {
-      css::computed::SingleAnimationName {ScopedName {CSSOMStringAtom {u8"spin"}}}};
+      css::computed::SingleAnimationName {css::computed::ScopedName {CSSOMStringAtom {u8"spin"}}}};
     CHECK_FALSE(named.IsInitial());
     CHECK(named.IsNameSet());
 

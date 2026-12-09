@@ -21,6 +21,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Web/Css/SVG/Computed/PointerEvents.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web
@@ -41,7 +42,8 @@ namespace krys::web
   public:
     using HitTestingTargetType = PointerEventsHitTestingTargetType;
 
-    PointerEventsHitRules(HitTestingTargetType, const HitTestRequest &, PointerEvents) noexcept;
+    PointerEventsHitRules(HitTestingTargetType, const HitTestRequest &,
+                          css::computed::PointerEvents) noexcept;
 
     bool RequireVisible {false};
     bool RequireFill {false};

@@ -1,14 +1,13 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/CSS2/Computed/ZIndex.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
-#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using css::PropertyId;
 
@@ -20,7 +19,7 @@ namespace krys::web::style::tests
     CHECK(Convert<ZIndex, PropertyId::ZIndex>(u8"-3").TryValue() == ZIndex::Value {-3});
     CHECK(Serialised(ZIndex {css::keywords::Auto {}}) == "auto");
     CHECK(Serialised(ZIndex {7}) == "7");
-    CHECK_FALSE(CanBlend(ZIndex {css::keywords::Auto {}}, ZIndex {1}));
-    CHECK(Blending<ZIndex> {}.Blend(ZIndex {0}, ZIndex {10}, BlendingContext {0.5}) == ZIndex {5});
+    CHECK_FALSE(css::CanBlend(ZIndex {css::keywords::Auto {}}, ZIndex {1}));
+    CHECK(css::Blend(ZIndex {0}, ZIndex {10}, BlendingContext {0.5}) == ZIndex {5});
   }
 }

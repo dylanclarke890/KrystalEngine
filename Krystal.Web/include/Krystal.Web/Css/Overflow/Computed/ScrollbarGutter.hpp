@@ -26,7 +26,10 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -77,7 +80,7 @@ namespace krys::web::css::computed
         case Type::Auto:   return visitor(css::keywords::Auto {});
         case Type::Stable: return visitor(css::keywords::Stable {});
         case Type::StableBothEdges:
-          return visitor(css::SpaceSeparatedTuple {css::keywords::Stable {}, css::keywords::BothEdges {}});
+          return visitor(css::CreateSpaceSeparated(css::keywords::Stable {}, css::keywords::BothEdges {}));
       }
       krys_unreachable();
     }
@@ -96,15 +99,12 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::ScrollbarGutter>
+  struct ToComputed<computed::ScrollbarGutter>
   {
-    KRYS_NODISCARD css::computed::ScrollbarGutter
-      operator()(BuilderState &, const css::specified::ScrollbarGutter &) noexcept;
+    KRYS_NODISCARD computed::ScrollbarGutter operator()(const specified::ScrollbarGutter &) noexcept;
   };
 }
 

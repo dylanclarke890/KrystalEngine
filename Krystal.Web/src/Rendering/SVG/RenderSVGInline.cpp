@@ -167,9 +167,9 @@ namespace krys::web
     RenderInline::WillBeDestroyed();
   }
 
-  void RenderSVGInline::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
+  void RenderSVGInline::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
   {
-    if (diff == style::DifferenceResult::Layout)
+    if (diff == css::StyleDifferenceResult::Layout)
     {
       InvalidateCachedBoundaries();
     }

@@ -1,13 +1,18 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontOpentypeTag.hpp"
-#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -37,13 +42,22 @@ namespace krys::web::css::specified
 
   // <'font-feature-settings'> = normal | <feature-tag-value>#
   // https://drafts.csswg.org/css-fonts-4/#propdef-font-feature-settings
-  using FontFeatureSettings = Variant<keywords::Normal, CommaSeparatedList<FontFeatureTagValue>>;
+  using FontFeatureSettings = Variant<keywords::Normal, CommaSeparated<SmallList<FontFeatureTagValue, 0>>>;
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::FontFeatureTagValue, 2)
-
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  // Instantiated in FontFeatureSettings.cpp.
-  extern template struct SpecifiedType<specified::FontFeatureSettings>;
+  template <>
+  struct Parse<specified::FontFeatureTagValue>
+  {
+    KRYS_NODISCARD Maybe<specified::FontFeatureTagValue> operator()(TokenRange &, PropertyParserState &,
+                                                                    const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Serialise<specified::FontFeatureTagValue> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
 }
+
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::FontFeatureTagValue, 2)

@@ -28,7 +28,7 @@
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleDeclaration.hpp"
-#include "Krystal.Web/Css/Internals/Rules/RuleType.hpp"
+#include "Krystal.Web/Css/CSSOM/RuleType.hpp"
 
 namespace krys::web::css
 {

@@ -25,276 +25,21 @@
 
 #include "Krystal.Web/Css/Motion/MotionParsing.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
-#include "Krystal.Web/Css/Contain/Specified/Contain.hpp"
-#include "Krystal.Web/Css/Masking/MaskingParsing.hpp"
 #include "Krystal.Web/Css/Motion/Specified/OffsetAnchor.hpp"
 #include "Krystal.Web/Css/Motion/Specified/OffsetPath.hpp"
 #include "Krystal.Web/Css/Motion/Specified/OffsetPosition.hpp"
 #include "Krystal.Web/Css/Motion/Specified/OffsetRotate.hpp"
-#include "Krystal.Web/Css/Motion/Specified/RayFunction.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
-#include "Krystal.Web/Css/Shapes/ShapesParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Parsing/AngleDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Position.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Url.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserResult.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
 
 namespace krys::web::css::parse_property
 {
-  KRYS_NODISCARD static Maybe<css::specified::RaySize> RaySizeFromValueId(ValueId id) noexcept
-  {
-    switch (id)
-    {
-      case ValueId::ClosestSide:
-      {
-        return css::specified::RaySize {keywords::ClosestSide {}};
-      }
-      case ValueId::ClosestCorner:
-      {
-        return css::specified::RaySize {keywords::ClosestCorner {}};
-      }
-      case ValueId::FarthestSide:
-      {
-        return css::specified::RaySize {keywords::FarthestSide {}};
-      }
-      case ValueId::FarthestCorner:
-      {
-        return css::specified::RaySize {keywords::FarthestCorner {}};
-      }
-      case ValueId::Sides:
-      {
-        return css::specified::RaySize {keywords::Sides {}};
-      }
-      default:
-      {
-        return null;
-      }
-    }
-  }
-
-  KRYS_NODISCARD static Maybe<css::specified::RayFunction>
-    ConsumeRayFunction(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    // ray( <angle> && <ray-size>? && contain? && [at <position>]? )
-    // <ray-size> = closest-side | closest-corner | farthest-side | farthest-corner | sides
-    // https://drafts.csswg.org/motion-1/#ray-function
-
-    if (tokens.Peek().Type() != TokenType::Function || tokens.Peek().FunctionId() != ValueId::Ray)
-    {
-      return {};
-    }
-
-    auto args = ConsumeFunction(tokens);
-
-    Maybe<css::specified::Angle<>> angle;
-    Maybe<css::specified::RaySize> size;
-    Maybe<keywords::Contain> contain;
-    Maybe<css::specified::Position> position;
-
-    auto ConsumeAngle = [&] -> bool
-    {
-      if (angle)
-      {
-        return false;
-      }
-
-      angle = MetaConsumer<css::specified::Angle<>>::Consume(args, state);
-      return angle.has_value();
-    };
-
-    auto ConsumeSize = [&] -> bool
-    {
-      if (size)
-      {
-        return false;
-      }
-
-      size = ConsumeIdentUsingMapping(args, RaySizeFromValueId);
-      return size.has_value();
-    };
-
-    auto ConsumeContain = [&] -> bool
-    {
-      if (contain || !ConsumeIdentRaw<ValueId::Contain>(args).has_value())
-      {
-        return false;
-      }
-
-      contain = keywords::Contain {};
-      return true;
-    };
-
-    auto ConsumeAtPosition = [&] -> bool
-    {
-      if (position || !ConsumeIdentRaw<ValueId::At>(args).has_value())
-      {
-        return false;
-      }
-
-      position = ConsumePositionUnresolved(args, state);
-      return position.has_value();
-    };
-
-    while (!args.IsAtEnd())
-    {
-      if (ConsumeAngle() || ConsumeSize() || ConsumeContain() || ConsumeAtPosition())
-      {
-        continue;
-      }
-
-      return {};
-    }
-
-    // The <angle> argument is the only one that is required.
-    if (!angle)
-    {
-      return {};
-    }
-
-    return css::specified::RayFunction {
-      .Parameters = css::specified::Ray {krys::move(*angle),
-                                         size.value_or(css::specified::RaySize {keywords::ClosestSide {}}),
-                                         krys::move(contain), krys::move(position)}};
-  }
-
-  Maybe<css::specified::OffsetAnchor> ConsumeOffsetAnchor(TokenRange &tokens,
-                                                          PropertyParserState &state) noexcept
-  {
-    using css::specified::OffsetAnchor;
-    if (ConsumeIdentRaw<ValueId::Auto>(tokens))
-    {
-      return OffsetAnchor {keywords::Auto {}};
-    }
-    if (auto position = ConsumePositionUnresolved(tokens, state))
-    {
-      return OffsetAnchor {krys::move(*position)};
-    }
-    return null;
-  }
-
-  Maybe<css::specified::OffsetPosition> ConsumeOffsetPosition(TokenRange &tokens,
-                                                              PropertyParserState &state) noexcept
-  {
-    using css::specified::OffsetPosition;
-    if (ConsumeIdentRaw<ValueId::Normal>(tokens))
-    {
-      return OffsetPosition {keywords::Normal {}};
-    }
-    if (ConsumeIdentRaw<ValueId::Auto>(tokens))
-    {
-      return OffsetPosition {keywords::Auto {}};
-    }
-    if (auto position = ConsumePositionUnresolved(tokens, state))
-    {
-      return OffsetPosition {krys::move(*position)};
-    }
-    return null;
-  }
-
-  Maybe<css::specified::OffsetRotate> ConsumeOffsetRotate(TokenRange &tokens,
-                                                          PropertyParserState &state) noexcept
-  {
-    css::specified::OffsetRotate rotate;
-    while (!tokens.IsAtEnd())
-    {
-      if (!rotate.Modifier)
-      {
-        if (auto keyword = ConsumeIdentRaw<ValueId::Auto, ValueId::Reverse>(tokens))
-        {
-          if (*keyword == ValueId::Auto)
-          {
-            rotate.Modifier = keywords::Auto {};
-          }
-          else
-          {
-            rotate.Modifier = keywords::Reverse {};
-          }
-          continue;
-        }
-      }
-      if (!rotate.Angle)
-      {
-        if ((rotate.Angle = MetaConsumer<css::specified::Angle<>>::Consume(tokens, state)))
-        {
-          continue;
-        }
-      }
-      break;
-    }
-    if (!rotate.Modifier && !rotate.Angle)
-    {
-      return null;
-    }
-    return krys::move(rotate);
-  }
-
-  Maybe<css::specified::OffsetPath> ConsumeOffsetPath(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    // <'offset-path'> = none | <offset-path> || <coord-box>
-    // <offset-path> = <ray()> | <url> | <basic-shape>
-    // https://drafts.csswg.org/motion-1/#propdef-offset-path
-    using PathAndBox = css::specified::OffsetPath::PathAndBox;
-
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
-    {
-      return css::specified::OffsetPath {keywords::None {}};
-    }
-
-    // FIXME: It should be possible to consume both a <url> and <coord-box>.
-    if (auto url = ConsumeUrl(tokens, state, {}))
-    {
-      return css::specified::OffsetPath {PathAndBox {.Path = PathAndBox::Kind {krys::move(*url)}}};
-    }
-
-    Maybe<PathAndBox::Kind> path;
-    Maybe<css::specified::GeometryBox> box;
-    while (!tokens.IsAtEnd())
-    {
-      if (!path)
-      {
-        if (auto ray = ConsumeRayFunction(tokens, state))
-        {
-          path = PathAndBox::Kind {krys::move(*ray)};
-          continue;
-        }
-        if (auto shape = ConsumeBasicShape(tokens, state, PathParsingOption::RejectPathFillRule))
-        {
-          path = PathAndBox::Kind {krys::move(*shape)};
-          continue;
-        }
-      }
-      // FIXME: The Motion Path spec calls for this to be a <coord-box>, not a <geometry-box>, the difference
-      // being that the former does not contain "margin-box" as a valid term. However, the spec also has a few
-      // examples using "margin-box", so there seems to be some abiguity to be resolved. See:
-      // https://github.com/w3c/fxtf-drafts/issues/481.
-      if (!box && (box = ConsumeGeometryBox(tokens)))
-      {
-        continue;
-      }
-      break;
-    }
-    if (!path && !box)
-    {
-      return null;
-    }
-
-    // border-box is the default beside a path.
-    if (path && box && HoldsAlternative<keywords::BorderBox>(*box))
-    {
-      box = null;
-    }
-    return css::specified::OffsetPath {PathAndBox {.Path = krys::move(path), .Box = krys::move(box)}};
-  }
-
   bool ConsumeOffsetShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
-                              PropertyParserResult &result) noexcept
+                              ShorthandResult &result) noexcept
   {
     // The offset shorthand is defined as:
     // [ <'offset-position'>?
@@ -349,12 +94,12 @@ namespace krys::web::css::parse_property
       }
     }
 
-    result.AddPropertyForCurrentShorthand(state, PropertyId::OffsetPath, krys::move(offsetPath));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::OffsetDistance, krys::move(offsetDistance));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::OffsetPosition, krys::move(offsetPosition));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::OffsetAnchor, krys::move(offsetAnchor));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::OffsetRotate, krys::move(offsetRotate));
+    result.Add(PropertyId::OffsetPath, krys::move(offsetPath));
+    result.Add(PropertyId::OffsetDistance, krys::move(offsetDistance));
+    result.Add(PropertyId::OffsetPosition, krys::move(offsetPosition));
+    result.Add(PropertyId::OffsetAnchor, krys::move(offsetAnchor));
+    result.Add(PropertyId::OffsetRotate, krys::move(offsetRotate));
 
-    return tokens.IsAtEnd();
+    return true;
   }
 }

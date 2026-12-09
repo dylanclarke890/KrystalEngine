@@ -3,9 +3,9 @@
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleSheetContents.hpp"
-#include "Krystal.Web/Css/Internals/Rules/StyleSheetContentsCache.hpp"
-#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/MediaQueries/MediaQueryParser.hpp"
+#include "Krystal.Web/Css/Resolution/Rules/StyleSheetContentsCache.hpp"
+#include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Dom/Nodes/Algorithms/TextAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -58,7 +58,7 @@ namespace krys::web::html
     return _loading || (_sheet && _sheet->IsLoading());
   }
 
-  style::Scope *InlineStyleSheetOwner::StyleScope() noexcept
+  css::StyleScope *InlineStyleSheetOwner::StyleScope() noexcept
   {
     return _styleScope.get();
   }
@@ -92,7 +92,7 @@ namespace krys::web::html
 
   void InlineStyleSheetOwner::InsertedIntoDocument(Element &element) noexcept
   {
-    auto &scope = style::Scope::ForNode(element);
+    auto &scope = css::StyleScope::ForNode(element);
     _styleScope = CreateWeakPtr(&scope);
     scope.AddStyleSheetCandidateNode(element, !element.IsFinishedParsingChildren());
     if (element.IsFinishedParsingChildren())
@@ -211,8 +211,8 @@ namespace krys::web::html
     }
 
     // Another style element with the same text and context may have parsed it already.
-    style::StyleSheetContentsCache::Key cacheKey {text, InlineSheetParserContext(element)};
-    if (auto cachedContents = style::StyleSheetContentsCache::Singleton().Get(cacheKey))
+    css::StyleSheetContentsCache::Key cacheKey {text, InlineSheetParserContext(element)};
+    if (auto cachedContents = css::StyleSheetContentsCache::Singleton().Get(cacheKey))
     {
       krys_debug_assert(cachedContents->IsCacheableWithNoBaseUrlDependency());
       auto sheet = CSSStyleSheet::CreateInline(cachedContents, element);
@@ -237,7 +237,7 @@ namespace krys::web::html
 
     if (contents->IsCacheableWithNoBaseUrlDependency())
     {
-      style::StyleSheetContentsCache::Singleton().Add(krys::move(cacheKey), contents);
+      css::StyleSheetContentsCache::Singleton().Add(krys::move(cacheKey), contents);
     }
   }
 

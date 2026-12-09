@@ -26,6 +26,7 @@
 
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 
 namespace krys::web::css::specified
 {
@@ -235,35 +236,38 @@ namespace krys::web::css::computed
   KRYS_NODISCARD bool ContainsCurrentColor(const css::computed::SVGPaint &) noexcept;
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::SVGPaint>
+  struct Serialise<computed::SVGPaint::UrlNone> : SerialiseSeparated<ValueSeparator::Space>
   {
-    KRYS_NODISCARD css::computed::SVGPaint operator()(BuilderState &,
-                                                      const css::specified::SVGPaint &) noexcept;
   };
 
-  // MARK: - Blending
+  template <>
+  struct Serialise<computed::SVGPaint::UrlColor> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
 
   template <>
-  struct Blending<css::computed::SVGPaint>
+  struct ToComputed<computed::SVGPaint>
   {
-    KRYS_NODISCARD static bool Equals(const css::computed::SVGPaint &, const css::computed::SVGPaint &,
-                                      const RenderStyle &, const RenderStyle &) noexcept;
+    KRYS_NODISCARD computed::SVGPaint operator()(const specified::SVGPaint &,
+                                                 css::StyleBuilderState &) noexcept;
+  };
 
-    KRYS_NODISCARD static bool CanBlend(const css::computed::SVGPaint &,
-                                        const css::computed::SVGPaint &) noexcept;
+  template <>
+  struct Blend<computed::SVGPaint>
+  {
+    KRYS_NODISCARD static bool Equals(const computed::SVGPaint &, const computed::SVGPaint &,
+                                      const css::lerp::Context &) noexcept;
 
-    KRYS_NODISCARD static css::computed::SVGPaint Blend(const css::computed::SVGPaint &,
-                                                        const css::computed::SVGPaint &, const RenderStyle &,
-                                                        const RenderStyle &,
-                                                        const BlendingContext &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::SVGPaint &, const computed::SVGPaint &) noexcept;
+
+    KRYS_NODISCARD computed::SVGPaint operator()(const computed::SVGPaint &, const computed::SVGPaint &,
+                                                 const css::lerp::Context &) noexcept;
   };
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::SVGPaint::UrlNone, 2)
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::SVGPaint::UrlColor, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::SVGPaint::UrlNone, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::SVGPaint::UrlColor, 2)
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SVGPaint)

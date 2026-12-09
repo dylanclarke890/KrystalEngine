@@ -26,34 +26,33 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Properties/KeywordValues.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedKeyword.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  css::computed::TextAlignLast SpecifiedConversion<css::computed::TextAlignLast>::operator()(
-    BuilderState &state, const css::specified::TextAlignLastKeyword &value) noexcept
+  computed::TextAlignLast
+    ToComputed<computed::TextAlignLast>::operator()(const specified::TextAlignLast &value,
+                                                    const css::StyleBuilderState &state) noexcept
   {
-    auto keyword = css::SpecifiedKeyword(value);
-    if (keyword == css::ValueId::MatchParent)
+    auto matchParent = [&]
     {
       auto &parentStyle = state.ParentStyle();
 
-      if (parentStyle.TextAlignLast() == css::computed::TextAlignLast::Start)
+      if (parentStyle.TextAlignLast() == computed::TextAlignLast::Start)
       {
-        return parentStyle.GetWritingMode().IsBidiLTR() ? css::computed::TextAlignLast::Left
-                                                        : css::computed::TextAlignLast::Right;
+        return parentStyle.GetWritingMode().IsBidiLTR() ? computed::TextAlignLast::Left
+                                                        : computed::TextAlignLast::Right;
       }
-      if (parentStyle.TextAlignLast() == css::computed::TextAlignLast::End)
+      if (parentStyle.TextAlignLast() == computed::TextAlignLast::End)
       {
-        return parentStyle.GetWritingMode().IsBidiLTR() ? css::computed::TextAlignLast::Right
-                                                        : css::computed::TextAlignLast::Left;
+        return parentStyle.GetWritingMode().IsBidiLTR() ? computed::TextAlignLast::Right
+                                                        : computed::TextAlignLast::Left;
       }
       return parentStyle.TextAlignLast();
-    }
+    };
 
-    return FromValueId<css::computed::TextAlignLast>(keyword);
+    return krys::SwitchOn(
+      value, [&](keywords::MatchParent) { return matchParent(); },
+      [](auto keyword) { return FromKeyword<computed::TextAlignLast>(keyword); });
   }
 }

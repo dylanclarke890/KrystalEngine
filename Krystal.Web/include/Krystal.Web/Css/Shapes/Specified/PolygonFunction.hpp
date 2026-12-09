@@ -24,9 +24,17 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/FillRule.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
 namespace krys::web::css::specified
 {
@@ -35,8 +43,8 @@ namespace krys::web::css::specified
   // FIXME: Add support the "round" clause.
   struct Polygon
   {
-    using Vertex = SpaceSeparatedPoint<LengthPercentage<>>;
-    using VerticesType = CommaSeparatedList<Vertex>;
+    using Vertex = SpaceSeparated<XAndY<LengthPercentage<>>>;
+    using VerticesType = CommaSeparated<SmallList<Vertex, 0>>;
 
     Maybe<web::css::specified::FillRule> FillRule;
     VerticesType Vertices;
@@ -60,12 +68,13 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct Serialiser<specified::Polygon>
+  struct Parse<specified::Polygon>
   {
-    void operator()(StringBuilder &builder, const specified::Polygon &value) noexcept;
+    KRYS_NODISCARD Maybe<specified::Polygon> operator()(TokenRange &, PropertyParserState &,
+                                                        const NumberParsingOptions &) noexcept;
   };
 }
 

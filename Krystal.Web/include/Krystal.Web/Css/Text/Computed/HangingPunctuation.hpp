@@ -24,7 +24,11 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Web/Css/Values/Generic/EnumSetOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -44,93 +48,33 @@ namespace krys::web::css::computed
     Last,
   };
 
-  using HangingPunctuationValueEnumSet = css::SpaceSeparatedEnumSet<HangingPunctuationValue>;
-
-  struct HangingPunctuation
+  consteval auto EnumKeywords(HangingPunctuationValue) noexcept
   {
-    using EnumSet = HangingPunctuationValueEnumSet;
-    using value_type = HangingPunctuationValueEnumSet::value_type;
+    return KeywordTable<HangingPunctuationValue>({
+      {HangingPunctuationValue::First, ValueId::First},
+      {HangingPunctuationValue::ForceEnd, ValueId::ForceEnd},
+      {HangingPunctuationValue::AllowEnd, ValueId::AllowEnd},
+      {HangingPunctuationValue::Last, ValueId::Last},
+    });
+  }
 
-    constexpr HangingPunctuation(css::keywords::None) noexcept
-    {
-    }
-
-    constexpr HangingPunctuation(EnumSet &&set) noexcept : _value {krys::move(set)}
-    {
-    }
-
-    constexpr HangingPunctuation(value_type value) noexcept : HangingPunctuation {EnumSet {value}}
-    {
-    }
-
-    constexpr HangingPunctuation(std::initializer_list<value_type> initializerList) noexcept
-        : HangingPunctuation {EnumSet {initializerList}}
-    {
-    }
-
-    KRYS_NODISCARD constexpr static HangingPunctuation FromRaw(EnumSet::StorageType rawValue) noexcept
-    {
-      return EnumSet::FromRaw(rawValue);
-    }
-
-    KRYS_NODISCARD constexpr EnumSet::StorageType ToRaw() const noexcept
-    {
-      return _value.ToRaw();
-    }
-
-    KRYS_NODISCARD constexpr bool Contains(HangingPunctuationValue e) const noexcept
-    {
-      return _value.contains(e);
-    }
-
-    KRYS_NODISCARD constexpr bool ContainsAny(EnumSet other) const noexcept
-    {
-      return _value.ContainsAny(other.Value);
-    }
-
-    KRYS_NODISCARD constexpr bool ContainsAll(EnumSet other) const noexcept
-    {
-      return _value.ContainsAll(other.Value);
-    }
-
-    KRYS_NODISCARD constexpr bool ContainsOnly(EnumSet other) const noexcept
-    {
-      return _value.ContainsOnly(other.Value);
-    }
+  struct HangingPunctuation : EnumSetOrKeyword<HangingPunctuation, HangingPunctuationValue, keywords::None>
+  {
+    using Base::Base;
 
     KRYS_NODISCARD constexpr bool IsNone() const noexcept
     {
-      return _value.empty();
+      return IsKeyword();
     }
-
-    template <typename... F>
-    constexpr decltype(auto) SwitchOn(F &&...f) const noexcept
-    {
-      auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
-
-      if (IsNone())
-      {
-        return visitor(css::keywords::None {});
-      }
-      return visitor(_value);
-    }
-
-    KRYS_NODISCARD constexpr bool operator==(const HangingPunctuation &) const noexcept = default;
-
-  private:
-    EnumSet _value;
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::HangingPunctuation>
+  struct ToComputed<computed::HangingPunctuation>
   {
-    KRYS_NODISCARD css::computed::HangingPunctuation
-      operator()(BuilderState &, const css::specified::HangingPunctuation &) noexcept;
+    KRYS_NODISCARD computed::HangingPunctuation operator()(const specified::HangingPunctuation &) noexcept;
   };
 }
 

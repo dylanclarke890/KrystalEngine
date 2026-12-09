@@ -25,7 +25,10 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
 namespace krys::web::css::specified
 {
@@ -44,8 +47,8 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr MaskBorderOutsetValue(css::ValueLiteral<css::LengthUnit::Px> literal) noexcept
-        : _value {Length {literal}}
+    constexpr MaskBorderOutsetValue(css::UnitConstant<css::LengthUnit::Px> constant) noexcept
+        : _value {Length {constant}}
     {
     }
 
@@ -53,8 +56,8 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr MaskBorderOutsetValue(css::ValueLiteral<css::NumberUnit::Number> literal) noexcept
-        : _value {Number {literal}}
+    constexpr MaskBorderOutsetValue(css::UnitConstant<css::NumberUnit::Number> constant) noexcept
+        : _value {Number {constant}}
     {
     }
 
@@ -87,7 +90,7 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct style::Blending<MaskBorderOutsetValue>;
+    friend struct css::traits::Blend<MaskBorderOutsetValue>;
 
     Variant<Length, Number> _value {Number {0}};
   };
@@ -97,7 +100,7 @@ namespace krys::web::css::computed
   struct MaskBorderOutset
   {
     using Value = MaskBorderOutsetValue;
-    using Edges = css::MinimallySerialisingSpaceSeparatedRectEdges<Value>;
+    using Edges = css::SpaceSeparated<css::Coalescing<RectEdges<Value>>>;
 
     Edges Values {Value {Value::Number {0}}};
 
@@ -118,8 +121,8 @@ namespace krys::web::css::computed
     {
     }
 
-    MaskBorderOutset(css::ValueLiteral<css::LengthUnit::Px> literal) noexcept
-        : Values {Value::Length {literal}}
+    MaskBorderOutset(css::UnitConstant<css::LengthUnit::Px> constant) noexcept
+        : Values {Value::Length {constant}}
     {
     }
 
@@ -127,14 +130,14 @@ namespace krys::web::css::computed
     {
     }
 
-    MaskBorderOutset(css::ValueLiteral<css::NumberUnit::Number> literal) noexcept
-        : Values {Value::Number {literal}}
+    MaskBorderOutset(css::UnitConstant<css::NumberUnit::Number> constant) noexcept
+        : Values {Value::Number {constant}}
     {
     }
 
     KRYS_NODISCARD bool IsZero() const noexcept
     {
-      return Values.AllOf([](auto &edge) { return edge.IsZero(); });
+      return Values->AllOf([](auto &edge) { return edge.IsZero(); });
     }
 
     KRYS_NODISCARD bool operator==(const MaskBorderOutset &) const noexcept = default;
@@ -143,47 +146,43 @@ namespace krys::web::css::computed
   KRYS_DEFINE_TYPE_WRAPPER_GET(MaskBorderOutset, Values);
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::MaskBorderOutset>
+  struct ToComputed<computed::MaskBorderOutset>
   {
-    KRYS_NODISCARD css::computed::MaskBorderOutset
-      operator()(BuilderState &, const css::specified::BorderImageOutset &) noexcept;
-  };
-
-  // MARK: - Blending
-
-  template <>
-  struct Blending<css::computed::MaskBorderOutsetValue>
-  {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::MaskBorderOutsetValue &,
-                                        const css::computed::MaskBorderOutsetValue &) noexcept;
-
-    KRYS_NODISCARD static bool
-      RequiresInterpolationForAccumulativeIteration(const css::computed::MaskBorderOutsetValue &,
-                                                    const css::computed::MaskBorderOutsetValue &) noexcept;
-
-    KRYS_NODISCARD static css::computed::MaskBorderOutsetValue
-      Blend(const css::computed::MaskBorderOutsetValue &, const css::computed::MaskBorderOutsetValue &,
-            const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::MaskBorderOutset operator()(const specified::BorderImageOutset &,
+                                                         const css::StyleBuilderState &) noexcept;
   };
 
   template <>
-  struct Blending<css::computed::MaskBorderOutset>
+  struct Blend<computed::MaskBorderOutsetValue>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::MaskBorderOutset &,
-                                        const css::computed::MaskBorderOutset &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::MaskBorderOutsetValue &,
+                                        const computed::MaskBorderOutsetValue &) noexcept;
 
     KRYS_NODISCARD static bool
-      RequiresInterpolationForAccumulativeIteration(const css::computed::MaskBorderOutset &,
-                                                    const css::computed::MaskBorderOutset &) noexcept;
+      RequiresInterpolationForAccumulativeIteration(const computed::MaskBorderOutsetValue &,
+                                                    const computed::MaskBorderOutsetValue &) noexcept;
 
-    KRYS_NODISCARD static css::computed::MaskBorderOutset Blend(const css::computed::MaskBorderOutset &,
-                                                                const css::computed::MaskBorderOutset &,
-                                                                const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::MaskBorderOutsetValue operator()(const computed::MaskBorderOutsetValue &,
+                                                              const computed::MaskBorderOutsetValue &,
+                                                              const BlendingContext &) noexcept;
+  };
+
+  template <>
+  struct Blend<computed::MaskBorderOutset>
+  {
+    KRYS_NODISCARD static bool CanBlend(const computed::MaskBorderOutset &,
+                                        const computed::MaskBorderOutset &) noexcept;
+
+    KRYS_NODISCARD static bool
+      RequiresInterpolationForAccumulativeIteration(const computed::MaskBorderOutset &,
+                                                    const computed::MaskBorderOutset &) noexcept;
+
+    KRYS_NODISCARD computed::MaskBorderOutset operator()(const computed::MaskBorderOutset &,
+                                                         const computed::MaskBorderOutset &,
+                                                         const BlendingContext &) noexcept;
   };
 }
 

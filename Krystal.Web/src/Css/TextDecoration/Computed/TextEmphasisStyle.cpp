@@ -23,32 +23,17 @@
  */
 
 #include "Krystal.Web/Css/TextDecoration/Computed/TextEmphasisStyle.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
+#include <tuple>
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/TextDecoration/Specified/TextEmphasisStyle.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueIdMappings.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  KRYS_NODISCARD static TextEmphasisMark DefaultTextEmphasisMark(WritingMode mode) noexcept
-  {
-    // "If only filled or open is specified, the shape keyword computes to circle in horizontal typographic
-    // modes and sesame in vertical typographic modes." -
-    // https://drafts.csswg.org/css-text-decor/#propdef-text-emphasis-style
-
-    return mode.IsVerticalTypographic() ? TextEmphasisMark::Sesame : TextEmphasisMark::Circle;
-  }
-
-  KRYS_NODISCARD static css::computed::TextEmphasisStyle::Shape
-    DefaultTextEmphasisShape(WritingMode writingMode, TextEmphasisFill fill) noexcept
-  {
-    return {.Fill = fill, .Mark = DefaultTextEmphasisMark(writingMode)};
-  }
-
   namespace
   {
     // The emphasis marks, filled and open.
@@ -109,32 +94,6 @@ namespace krys::web::style
       return CSSOMStringAtom::Empty();
     }
   }
-
-  // MARK: - Conversion
-  css::computed::TextEmphasisStyle SpecifiedConversion<css::computed::TextEmphasisStyle>::operator()(
-    BuilderState &state, const css::specified::TextEmphasisStyle &value) noexcept
-  {
-    using Computed = css::computed::TextEmphasisStyle;
-
-    auto computedFill = [](const css::specified::TextEmphasisFill &fill)
-    {
-      return FromValueId<TextEmphasisFill>(css::SpecifiedKeyword(fill));
-    };
-    auto computedMark = [](const css::specified::TextEmphasisMark &mark)
-    {
-      return FromValueId<TextEmphasisMark>(css::SpecifiedKeyword(mark));
-    };
-    return krys::SwitchOn(
-      value, [](css::keywords::None) -> Computed { return css::keywords::None {}; },
-      [&](const css::specified::TextEmphasisFill &fill) -> Computed
-      { return DefaultTextEmphasisShape(state.Style().GetWritingMode(), computedFill(fill)); },
-      [&](const css::specified::TextEmphasisMark &mark) -> Computed
-      { return Computed::Shape {.Mark = computedMark(mark)}; },
-      [&](const css::SpaceSeparatedTuple<css::specified::TextEmphasisFill, css::specified::TextEmphasisMark>
-            &shape) -> Computed
-      { return Computed::Shape {.Fill = computedFill(get<0>(shape)), .Mark = computedMark(get<1>(shape))}; },
-      [](const CSSOMStringAtom &string) -> Computed { return CSSOMStringAtom {string}; });
-  }
 }
 
 namespace krys::web::css::computed
@@ -143,7 +102,52 @@ namespace krys::web::css::computed
   {
     return krys::SwitchOn(
       Value, [&](const css::keywords::None &) -> CSSOMStringAtom { return null; },
-      [&](const Shape &shape) -> CSSOMStringAtom { return style::MarkStringFromShape(shape); },
+      [&](const Shape &shape) -> CSSOMStringAtom { return css::MarkStringFromShape(shape); },
       [&](const CSSOMStringAtom &customMark) -> CSSOMStringAtom { return customMark; });
+  }
+}
+
+namespace krys::web::css
+{
+  KRYS_NODISCARD static TextEmphasisMark DefaultTextEmphasisMark(WritingMode mode) noexcept
+  {
+    // "If only filled or open is specified, the shape keyword computes to circle in horizontal typographic
+    // modes and sesame in vertical typographic modes." -
+    // https://drafts.csswg.org/css-text-decor/#propdef-text-emphasis-style
+
+    return mode.IsVerticalTypographic() ? TextEmphasisMark::Sesame : TextEmphasisMark::Circle;
+  }
+
+  KRYS_NODISCARD static computed::TextEmphasisStyle::Shape
+    DefaultTextEmphasisShape(WritingMode writingMode, TextEmphasisFill fill) noexcept
+  {
+    return {.Fill = fill, .Mark = DefaultTextEmphasisMark(writingMode)};
+  }
+}
+
+namespace krys::web::css::traits
+{
+  computed::TextEmphasisStyle
+    ToComputed<computed::TextEmphasisStyle>::operator()(const specified::TextEmphasisStyle &value,
+                                                        const css::StyleBuilderState &state) noexcept
+  {
+    using Computed = computed::TextEmphasisStyle;
+
+    return krys::SwitchOn(
+      value.Value, [](keywords::None) -> Computed { return keywords::None {}; },
+      [&](const specified::TextEmphasisFill &fill) -> Computed
+      {
+        return DefaultTextEmphasisShape(state.Style().GetWritingMode(),
+                                        css::ToComputed<TextEmphasisFill>(fill));
+      },
+      [&](const specified::TextEmphasisMark &mark) -> Computed
+      { return Computed::Shape {.Mark = css::ToComputed<TextEmphasisMark>(mark)}; },
+      [&](const SpaceSeparated<std::tuple<specified::TextEmphasisFill, specified::TextEmphasisMark>> &shape)
+        -> Computed
+      {
+        return Computed::Shape {.Fill = css::ToComputed<TextEmphasisFill>(get<0>(shape)),
+                                .Mark = css::ToComputed<TextEmphasisMark>(get<1>(shape))};
+      },
+      [](const CSSOMStringAtom &string) -> Computed { return CSSOMStringAtom {string}; });
   }
 }

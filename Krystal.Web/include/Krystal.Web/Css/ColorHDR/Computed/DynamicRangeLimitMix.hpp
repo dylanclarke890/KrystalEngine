@@ -26,8 +26,9 @@
 #pragma once
 
 #include "Krystal.Core/Memory/UniquePtr.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -38,7 +39,7 @@ namespace krys::web::css::computed
 {
   struct DynamicRangeLimit;
 
-  using DynamicRangeLimitMixPercentage = css::computed::Percentage<css::Range {0, 100}>;
+  using DynamicRangeLimitMixPercentage = css::computed::Percentage<css::NumericRange {0, 100}>;
 
   /// @brief The computed `dynamic-range-limit-mix()` percentages of each keyword.
   struct DynamicRangeLimitMixParameters
@@ -85,28 +86,24 @@ namespace krys::web::css::computed
                           const DynamicRangeLimitMixPercentage &mixPercentage) noexcept;
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: Conversion
-
   template <>
-  struct ToCSS<css::computed::DynamicRangeLimitMixFunction>
+  struct ToComputed<computed::DynamicRangeLimitMixFunction>
   {
-    KRYS_NODISCARD css::specified::DynamicRangeLimitMixFunction
-      operator()(const css::computed::DynamicRangeLimitMixFunction &mix, const RenderStyle &style) noexcept;
+    KRYS_NODISCARD computed::DynamicRangeLimitMixFunction
+      operator()(const specified::DynamicRangeLimitMixFunction &, const css::StyleBuilderState &) noexcept;
+
+    KRYS_NODISCARD computed::DynamicRangeLimitMixFunction
+      operator()(const specified::DynamicRangeLimitMixFunction &, const ToLengthConversionData &) noexcept;
   };
 
+  /// @brief The keywords with a percentage, and their percentages.
   template <>
-  struct ToStyle<css::specified::DynamicRangeLimitMixFunction>
+  struct Serialise<computed::DynamicRangeLimitMixParameters>
   {
-    KRYS_NODISCARD css::computed::DynamicRangeLimitMixFunction
-      operator()(const css::specified::DynamicRangeLimitMixFunction &mix, const BuilderState &state) noexcept;
-
-    KRYS_NODISCARD css::computed::DynamicRangeLimitMixFunction
-      operator()(const css::specified::DynamicRangeLimitMixFunction &mix,
-                 const css::ToLengthConversionData &conversionData) noexcept;
+    void operator()(StringBuilder &, const computed::DynamicRangeLimitMixParameters &) noexcept;
   };
 }
 
-KRYS_DEFINE_COMMA_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::DynamicRangeLimitMixParameters,
-                                                   3)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::DynamicRangeLimitMixParameters, 3)

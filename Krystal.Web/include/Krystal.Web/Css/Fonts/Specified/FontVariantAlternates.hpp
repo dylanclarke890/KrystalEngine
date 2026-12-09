@@ -1,20 +1,27 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/ParseAnyOrder.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
   using StylisticFunction = FunctionNotation<ValueId::Stylistic, CustomIdentifier>;
 
-  using StylesetFunction = FunctionNotation<ValueId::Styleset, CommaSeparatedList<CustomIdentifier>>;
+  using StylesetFunction =
+    FunctionNotation<ValueId::Styleset, CommaSeparated<SmallList<CustomIdentifier, 0>>>;
 
   using CharacterVariantFunction =
-    FunctionNotation<ValueId::CharacterVariant, CommaSeparatedList<CustomIdentifier>>;
+    FunctionNotation<ValueId::CharacterVariant, CommaSeparated<SmallList<CustomIdentifier, 0>>>;
 
   using SwashFunction = FunctionNotation<ValueId::Swash, CustomIdentifier>;
 
@@ -77,11 +84,18 @@ namespace krys::web::css::specified
   using FontVariantAlternates = Variant<keywords::Normal, FontVariantAlternatesFeatures>;
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::FontVariantAlternatesFeatures,
-                                                   7)
-
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  // Instantiated in FontVariantAlternates.cpp.
-  extern template struct SpecifiedType<specified::FontVariantAlternates>;
+  template <>
+  struct Parse<specified::FontVariantAlternatesFeatures>
+      : ParseAnyOrder<specified::FontVariantAlternatesFeatures>
+  {
+  };
+
+  template <>
+  struct Serialise<specified::FontVariantAlternatesFeatures> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
 }
+
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::FontVariantAlternatesFeatures, 7)

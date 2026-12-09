@@ -26,7 +26,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   struct ZoomFactor;
   struct ZoomNeeded;
@@ -36,11 +36,9 @@ namespace krys::web::css::computed::calc
 {
   struct Tree;
 
-  // MARK: Evaluation.
+  KRYS_NODISCARD double Evaluate(const Tree &, double percentResolutionLength,
+                                 const css::ZoomFactor &) noexcept;
 
   KRYS_NODISCARD double Evaluate(const Tree &, double percentResolutionLength,
-                                 const style::ZoomFactor &) noexcept;
-
-  KRYS_NODISCARD double Evaluate(const Tree &, double percentResolutionLength,
-                                 const style::ZoomNeeded &) noexcept;
+                                 const css::ZoomNeeded &) noexcept;
 }

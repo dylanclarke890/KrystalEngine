@@ -25,20 +25,16 @@
 #include "Krystal.Web/Css/MediaQueries/GenericMediaQueryParser.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Css/CSSOM/IsImportant.hpp"
-#include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Syntax/Parser.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/IntegerDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/LengthDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Ratio.hpp"
-#include "Krystal.Web/Css/Values/Parsing/ResolutionDefinitions.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Ratio.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Css/Variables/VariableParser.hpp"
 
@@ -137,8 +133,7 @@ namespace krys::web::css::mq
       return {};
     }
 
-    tokens.Discard();
-    tokens.DiscardWhitespace();
+    tokens.DiscardIncludingWhitespace();
 
     Maybe<FeatureValue> value;
     if (!IsCustomPropertyName(featureName.View()))
@@ -278,8 +273,7 @@ namespace krys::web::css::mq
       case U'<':
         if (isEqualsDelimiter())
         {
-          tokens.Discard();
-          tokens.DiscardWhitespace();
+          tokens.DiscardIncludingWhitespace();
           return ComparisonOperator::LessThanOrEqual;
         }
         tokens.DiscardWhitespace();
@@ -287,8 +281,7 @@ namespace krys::web::css::mq
       case U'>':
         if (isEqualsDelimiter())
         {
-          tokens.Discard();
-          tokens.DiscardWhitespace();
+          tokens.DiscardIncludingWhitespace();
           return ComparisonOperator::GreaterThanOrEqual;
         }
         tokens.DiscardWhitespace();
@@ -306,32 +299,34 @@ namespace krys::web::css::mq
       return null;
     }
 
-    if (auto ident = ConsumeIdentRaw(tokens))
+    if (auto ident = ConsumeIdent(tokens))
     {
       return FeatureValue {*ident};
     }
 
     auto state = PropertyParserState {.Context = context};
 
-    if (auto value = ConsumeUnresolvedRatioWithBothNumeratorAndDenominator(tokens, state))
+    // A ratio without its second number is a number here.
+    using NumberPair = std::tuple<specified::Number<NonNegative>, specified::Number<NonNegative>>;
+    if (auto value = Parse<SlashSeparated<NumberPair>>(tokens, state))
+    {
+      return FeatureValue {specified::Ratio {get<0>(*value), get<1>(*value)}};
+    }
+    if (auto value = Parse<specified::Integer<>>(tokens, state))
     {
       return FeatureValue {krys::move(*value)};
     }
-    if (auto value = MetaConsumer<specified::Integer<>>::Consume(tokens, state))
-    {
-      return FeatureValue {krys::move(*value)};
-    }
-    if (auto value = MetaConsumer<specified::Number<>>::Consume(tokens, state))
+    if (auto value = Parse<specified::Number<>>(tokens, state))
     {
       return FeatureValue {krys::move(*value)};
     }
     // FIXME: Figure out and document why overrideParserMode is explicitly set to HTMLStandardMode here.
-    if (auto value = MetaConsumer<specified::Length<>>::Consume(
-          tokens, state, AllowedSymbols {}, {.OverrideParserMode = ParserMode::HTMLStandard}))
+    if (auto value =
+          Parse<specified::Length<>>(tokens, state, {.OverrideParserMode = ParserMode::HTMLStandard}))
     {
       return FeatureValue {krys::move(*value)};
     }
-    if (auto value = MetaConsumer<specified::Resolution<>>::Consume(tokens, state))
+    if (auto value = Parse<specified::Resolution<>>(tokens, state))
     {
       return FeatureValue {krys::move(*value)};
     }
@@ -347,7 +342,7 @@ namespace krys::web::css::mq
       const auto *number = std::get_if<specified::Number<>>(&value);
       auto resolve = [](const auto &numeric)
       {
-        return style::ConvertToStyle(numeric, ToLengthConversionData::WithoutElement()).Value;
+        return ToComputed(numeric, ToLengthConversionData::WithoutElement()).Value;
       };
 
       switch (schema.FeatureValueType)

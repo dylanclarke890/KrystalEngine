@@ -26,103 +26,74 @@
 #include "Krystal.Web/Css/Masking/Computed/MaskBorderSlice.hpp"
 
 #include "Krystal.Web/Css/Borders/Specified/BorderImageSlice.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  using namespace css::literals;
-
-  // MARK: - Conversion
-  css::computed::MaskBorderSlice SpecifiedConversion<css::computed::MaskBorderSlice>::operator()(
-    BuilderState &state, const css::specified::BorderImageSlice &slice) noexcept
+  computed::MaskBorderSlice
+    ToComputed<computed::MaskBorderSlice>::operator()(const specified::BorderImageSlice &slice,
+                                                      const css::StyleBuilderState &state) noexcept
   {
-    auto convert =
-      [&](const css::specified::BorderImageSliceValue &edge) -> css::computed::MaskBorderSliceValue
+    auto convert = [&](const specified::BorderImageSliceValue &edge) -> computed::MaskBorderSliceValue
     {
-      return krys::SwitchOn(edge, [&](const auto &numeric) -> css::computed::MaskBorderSliceValue
-                            { return ConvertToStyle(numeric, state); });
+      return krys::SwitchOn(
+        edge,
+        [&](const computed::MaskBorderSliceValue::Number::CSS &numeric) -> computed::MaskBorderSliceValue
+        { return css::ToComputed<computed::MaskBorderSliceValue::Number>(numeric, state); },
+        [&](const computed::MaskBorderSliceValue::Percentage::CSS &numeric) -> computed::MaskBorderSliceValue
+        { return css::ToComputed<computed::MaskBorderSliceValue::Percentage>(numeric, state); });
     };
-    return css::computed::MaskBorderSlice {convert(slice.Values.Top()), convert(slice.Values.Right()),
-                                           convert(slice.Values.Bottom()), convert(slice.Values.Left()),
-                                           slice.Fill};
+    return computed::MaskBorderSlice {convert(slice.Values->Top()), convert(slice.Values->Right()),
+                                      convert(slice.Values->Bottom()), convert(slice.Values->Left()),
+                                      slice.Fill};
   }
 
-  // MARK: - Blending
-  inline bool Blending<css::computed::MaskBorderSliceValue>::CanBlend(
-    const css::computed::MaskBorderSliceValue &a, const css::computed::MaskBorderSliceValue &b) noexcept
+  inline bool
+    Blend<computed::MaskBorderSliceValue>::CanBlend(const computed::MaskBorderSliceValue &a,
+                                                    const computed::MaskBorderSliceValue &b) noexcept
   {
     return a.HasSameType(b);
   }
 
-  inline bool Blending<css::computed::MaskBorderSliceValue>::RequiresInterpolationForAccumulativeIteration(
-    const css::computed::MaskBorderSliceValue &a, const css::computed::MaskBorderSliceValue &b) noexcept
+  inline bool Blend<computed::MaskBorderSliceValue>::RequiresInterpolationForAccumulativeIteration(
+    const computed::MaskBorderSliceValue &a, const computed::MaskBorderSliceValue &b) noexcept
   {
     return !a.HasSameType(b);
   }
 
-  inline css::computed::MaskBorderSliceValue
-    Blending<css::computed::MaskBorderSliceValue>::Blend(const css::computed::MaskBorderSliceValue &a,
-                                                         const css::computed::MaskBorderSliceValue &b,
-                                                         const BlendingContext &context) noexcept
+  inline computed::MaskBorderSliceValue
+    Blend<computed::MaskBorderSliceValue>::operator()(const computed::MaskBorderSliceValue &a,
+                                                      const computed::MaskBorderSliceValue &b,
+                                                      const BlendingContext &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
     return std::visit(
-      krys::CreateVisitor([&]<typename T>(const T &a, const T &b) -> css::computed::MaskBorderSliceValue
-                          { return style::Blend(a, b, context); },
-                          [&](const auto &, const auto &) -> css::computed::MaskBorderSliceValue
+      krys::CreateVisitor([&]<typename T>(const T &a, const T &b) -> computed::MaskBorderSliceValue
+                          { return css::Blend(a, b, context); },
+                          [&](const auto &, const auto &) -> computed::MaskBorderSliceValue
                           { krys_unreachable(); }),
       a._value, b._value);
   }
 
-  bool Blending<css::computed::MaskBorderSlice>::CanBlend(const css::computed::MaskBorderSlice &a,
-                                                          const css::computed::MaskBorderSlice &b) noexcept
+  bool Blend<computed::MaskBorderSlice>::CanBlend(const computed::MaskBorderSlice &a,
+                                                  const computed::MaskBorderSlice &b) noexcept
   {
-    if (a.Fill != b.Fill)
-    {
-      return false;
-    }
-
-    return style::CanBlend(a.Values.Top(), b.Values.Top())
-           && style::CanBlend(a.Values.Right(), b.Values.Right())
-           && style::CanBlend(a.Values.Bottom(), b.Values.Bottom())
-           && style::CanBlend(a.Values.Left(), b.Values.Left());
+    return a.Fill == b.Fill && css::CanBlend(a.Values, b.Values);
   }
 
-  bool Blending<css::computed::MaskBorderSlice>::RequiresInterpolationForAccumulativeIteration(
-    const css::computed::MaskBorderSlice &a, const css::computed::MaskBorderSlice &b) noexcept
+  bool Blend<computed::MaskBorderSlice>::RequiresInterpolationForAccumulativeIteration(
+    const computed::MaskBorderSlice &a, const computed::MaskBorderSlice &b) noexcept
   {
-    return style::RequiresInterpolationForAccumulativeIteration(a.Values.Top(), b.Values.Top())
-           && style::RequiresInterpolationForAccumulativeIteration(a.Values.Right(), b.Values.Right())
-           && style::RequiresInterpolationForAccumulativeIteration(a.Values.Bottom(), b.Values.Bottom())
-           && style::RequiresInterpolationForAccumulativeIteration(a.Values.Left(), b.Values.Left());
+    return css::RequiresInterpolationForAccumulativeIteration(a.Values, b.Values);
   }
 
-  css::computed::MaskBorderSlice
-    Blending<css::computed::MaskBorderSlice>::Blend(const css::computed::MaskBorderSlice &a,
-                                                    const css::computed::MaskBorderSlice &b,
-                                                    const BlendingContext &context) noexcept
+  computed::MaskBorderSlice
+    Blend<computed::MaskBorderSlice>::operator()(const computed::MaskBorderSlice &a,
+                                                 const computed::MaskBorderSlice &b,
+                                                 const BlendingContext &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
-    return css::computed::MaskBorderSlice {
-      style::Blend(a.Values.Top(), b.Values.Top(), context),
-      style::Blend(a.Values.Right(), b.Values.Right(), context),
-      style::Blend(a.Values.Bottom(), b.Values.Bottom(), context),
-      style::Blend(a.Values.Left(), b.Values.Left(), context),
-      (!context.Progress || !context.IsDiscrete ? a : b).Fill,
-    };
+    return computed::MaskBorderSlice {css::Blend(a.Values, b.Values, context), a.Fill};
   }
 }

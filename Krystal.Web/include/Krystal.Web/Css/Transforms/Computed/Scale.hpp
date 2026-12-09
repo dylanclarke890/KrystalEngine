@@ -26,6 +26,7 @@
 
 #include "Krystal.Web/Css/Transforms/Computed/TransformFunctions.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/Scale.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 namespace krys::web::css::computed
 {
@@ -95,8 +96,8 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct style::Blending<Scale>;
-    friend struct style::ToPlatform<Scale>;
+    friend struct css::traits::Blend<Scale>;
+    friend struct css::ToPlatform<Scale>;
 
     Maybe<TransformFunction> _value;
   };
@@ -111,11 +112,11 @@ namespace krys::web::css::computed
     const auto &protectedValue = Value.Get<ScaleFunction>();
     if (protectedValue.Z != 1)
     {
-      return visitor(css::SpaceSeparatedTuple {protectedValue.X, protectedValue.Y, protectedValue.Z});
+      return visitor(css::CreateSpaceSeparated(protectedValue.X, protectedValue.Y, protectedValue.Z));
     }
     if (protectedValue.X != protectedValue.Y)
     {
-      return visitor(css::SpaceSeparatedTuple {protectedValue.X, protectedValue.Y});
+      return visitor(css::CreateSpaceSeparated(protectedValue.X, protectedValue.Y));
     }
     return visitor(protectedValue.X);
   }
@@ -148,27 +149,25 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::Scale>
+  struct ToComputed<computed::Scale>
   {
-    KRYS_NODISCARD css::computed::Scale operator()(BuilderState &, const css::specified::Scale &) noexcept;
+    KRYS_NODISCARD computed::Scale operator()(const specified::Scale &,
+                                              const css::StyleBuilderState &) noexcept;
   };
 
-  // MARK: - Blending
-
   template <>
-  struct Blending<css::computed::Scale>
+  struct Blend<computed::Scale>
   {
-    KRYS_NODISCARD css::computed::Scale Blend(const css::computed::Scale &, const css::computed::Scale &,
+    KRYS_NODISCARD computed::Scale operator()(const computed::Scale &, const computed::Scale &,
                                               const BlendingContext &) noexcept;
   };
+}
 
-  // MARK: - Platform
-
+namespace krys::web::css
+{
   template <>
   struct ToPlatform<css::computed::Scale>
   {

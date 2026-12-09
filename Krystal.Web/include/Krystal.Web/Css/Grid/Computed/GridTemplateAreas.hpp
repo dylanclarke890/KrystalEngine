@@ -65,16 +65,16 @@ namespace krys::web::css::computed
       return visitor(Map);
     }
 
-    KRYS_NODISCARD size_t Count(style::GridTrackSizingDirection direction) const noexcept
+    KRYS_NODISCARD size_t Count(css::GridTrackSizingDirection direction) const noexcept
     {
-      return direction == style::GridTrackSizingDirection::Columns ? Map.ColumnCount : Map.RowCount;
+      return direction == css::GridTrackSizingDirection::Columns ? Map.ColumnCount : Map.RowCount;
     }
 
     KRYS_NODISCARD const GridNamedLinesMap &
-      ImplicitNamedGridLines(style::GridTrackSizingDirection direction) const noexcept
+      ImplicitNamedGridLines(css::GridTrackSizingDirection direction) const noexcept
     {
-      return direction == style::GridTrackSizingDirection::Columns ? ImplicitNamedGridColumnLines
-                                                                   : ImplicitNamedGridRowLines;
+      return direction == css::GridTrackSizingDirection::Columns ? ImplicitNamedGridColumnLines
+                                                                 : ImplicitNamedGridRowLines;
     }
 
     KRYS_NODISCARD bool operator==(const GridTemplateAreas &other) const noexcept
@@ -86,23 +86,18 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::GridTemplateAreas>
+  struct ToComputed<computed::GridTemplateAreas>
   {
-    KRYS_NODISCARD css::computed::GridTemplateAreas
-      operator()(BuilderState &, const css::specified::GridTemplateAreas &) noexcept;
+    KRYS_NODISCARD computed::GridTemplateAreas operator()(const specified::GridTemplateAreas &) noexcept;
   };
 
-  // MARK: - Serialization
-
   template <>
-  struct Serialiser<css::computed::GridTemplateAreas>
+  struct Serialise<computed::GridTemplateAreas>
   {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::GridTemplateAreas &) noexcept;
+    void operator()(StringBuilder &, const computed::GridTemplateAreas &) noexcept;
   };
 }
 

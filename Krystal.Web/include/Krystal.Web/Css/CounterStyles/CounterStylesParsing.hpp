@@ -25,21 +25,11 @@
 
 #pragma once
 
-#include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleDescriptors.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Syntax/ParserMode.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
-
-namespace krys::web::css::specified
-{
-  struct AdditiveSymbols;
-  struct CounterStyleNegative;
-  struct CounterStylePad;
-  struct CounterStyleRangeDescriptor;
-  struct CounterStyleSystemDescriptor;
-}
+#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 
 namespace krys::web::css
 {
@@ -50,39 +40,15 @@ namespace krys::web::css
   {
     // https://drafts.csswg.org/css-counter-styles-3/
 
-    // MARK: <counter-style> consumer
-    KRYS_NODISCARD Maybe<CustomIdentifier> ConsumeCounterStyle(TokenRange &tokens) noexcept;
+    // <counter-style-name>
+    // https://drafts.csswg.org/css-counter-styles-3/#typedef-counter-style-name
+    KRYS_NODISCARD Maybe<CustomIdentifier> ConsumeCounterStyleName(TokenRange &tokens,
+                                                                   PropertyParserState &state) noexcept;
 
-    // MARK: @counter-style consumer
+    KRYS_NODISCARD Maybe<CustomIdentifier> ConsumeCounterStyle(TokenRange &tokens,
+                                                               PropertyParserState &state) noexcept;
+
     KRYS_NODISCARD CSSOMStringAtom ConsumeCounterStyleNameInPrelude(
       TokenRange &prelude, ParserMode mode = ParserMode::HTMLStandard) noexcept;
-
-    // MARK: @counter-style descriptor consumers
-    KRYS_NODISCARD Maybe<css::specified::CounterStyleSymbol>
-      ConsumeCounterStyleSymbol(TokenRange &tokens, PropertyParserState &state) noexcept;
-
-    KRYS_NODISCARD Maybe<css::specified::CounterStyleSymbols>
-      ConsumeCounterStyleSymbols(TokenRange &tokens, PropertyParserState &state) noexcept;
-
-    KRYS_NODISCARD Maybe<css::specified::CounterStyleNegative>
-      ConsumeCounterStyleNegative(TokenRange &tokens, PropertyParserState &state) noexcept;
-
-    KRYS_NODISCARD Maybe<css::specified::CounterStylePad>
-      ConsumeCounterStylePad(TokenRange &tokens, PropertyParserState &state) noexcept;
-
-    KRYS_NODISCARD Maybe<css::specified::CounterStyleFallback>
-      ConsumeCounterStyleFallback(TokenRange &tokens, PropertyParserState &state) noexcept;
-
-    KRYS_NODISCARD Maybe<css::specified::CounterStyleSpeakAs>
-      ConsumeCounterStyleSpeakAs(TokenRange &tokens, PropertyParserState &state) noexcept;
-
-    KRYS_NODISCARD Maybe<css::specified::CounterStyleSystemDescriptor>
-      ConsumeCounterStyleSystem(TokenRange &tokens, PropertyParserState &state) noexcept;
-
-    KRYS_NODISCARD Maybe<css::specified::CounterStyleRangeDescriptor>
-      ConsumeCounterStyleRange(TokenRange &tokens, PropertyParserState &state) noexcept;
-
-    KRYS_NODISCARD Maybe<css::specified::AdditiveSymbols>
-      ConsumeCounterStyleAdditiveSymbols(TokenRange &tokens, PropertyParserState &state) noexcept;
   }
 }

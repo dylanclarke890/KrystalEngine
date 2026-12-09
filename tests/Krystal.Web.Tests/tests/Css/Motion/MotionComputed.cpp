@@ -9,19 +9,17 @@
 #include "Krystal.Web/Css/Motion/Computed/OffsetPosition.hpp"
 #include "Krystal.Web/Css/Motion/Computed/OffsetRotate.hpp"
 #include "Krystal.Web/Css/Motion/Specified/OffsetPath.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Rendering/MotionPath.hpp"
 #include "Krystal.Web/Rendering/PathOperation.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
-#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using Catch::Approx;
   using css::PropertyId;
@@ -52,7 +50,7 @@ namespace krys::web::style::tests
                                         u8"ray(90deg) padding-box", u8"circle(10px) content-box"})
       {
         auto computed = Convert<css::computed::OffsetPath, PropertyId::OffsetPath>(specified);
-        auto text = Serialise(Style, computed);
+        auto text = css::Serialise(computed, Style);
         CHECK(Convert<css::computed::OffsetPath, PropertyId::OffsetPath>(text) == computed);
       }
     }
@@ -110,11 +108,10 @@ namespace krys::web::style::tests
     {
       auto from = Convert<css::computed::OffsetPath, PropertyId::OffsetPath>(u8"ray(0deg)");
       auto to = Convert<css::computed::OffsetPath, PropertyId::OffsetPath>(u8"ray(90deg)");
-      CHECK(Blending<css::computed::OffsetPath> {}.CanBlend(from, to));
-      CHECK(Serialised(Blending<css::computed::OffsetPath> {}.Blend(from, to, BlendingContext {0.5}))
-            == "ray(45deg)");
-      CHECK_FALSE(Blending<css::computed::OffsetPath> {}.CanBlend(
-        from, Convert<css::computed::OffsetPath, PropertyId::OffsetPath>(u8"circle(10px)")));
+      CHECK(css::CanBlend(from, to));
+      CHECK(Serialised(css::Blend(from, to, BlendingContext {0.5})) == "ray(45deg)");
+      CHECK_FALSE(
+        css::CanBlend(from, Convert<css::computed::OffsetPath, PropertyId::OffsetPath>(u8"circle(10px)")));
     }
   }
 
@@ -199,11 +196,10 @@ namespace krys::web::style::tests
 
     auto from = Convert<css::computed::OffsetRotate, PropertyId::OffsetRotate>(u8"auto 0deg");
     auto to = Convert<css::computed::OffsetRotate, PropertyId::OffsetRotate>(u8"auto 90deg");
-    CHECK(Blending<css::computed::OffsetRotate> {}.CanBlend(from, to));
-    CHECK(Blending<css::computed::OffsetRotate> {}.Blend(from, to, BlendingContext {0.5}).GetAngle().Value
-          == Approx(45));
-    CHECK_FALSE(Blending<css::computed::OffsetRotate> {}.CanBlend(
-      from, Convert<css::computed::OffsetRotate, PropertyId::OffsetRotate>(u8"0deg")));
+    CHECK(css::CanBlend(from, to));
+    CHECK(css::Blend(from, to, BlendingContext {0.5}).GetAngle().Value == Approx(45));
+    CHECK_FALSE(
+      css::CanBlend(from, Convert<css::computed::OffsetRotate, PropertyId::OffsetRotate>(u8"0deg")));
 
     CHECK(Serialised(Convert<css::computed::OffsetDistance, PropertyId::OffsetDistance>(u8"50%")) == "50%");
   }

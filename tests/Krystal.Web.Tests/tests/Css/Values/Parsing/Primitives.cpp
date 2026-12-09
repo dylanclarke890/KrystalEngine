@@ -38,8 +38,7 @@ namespace krys::web::css::parse_property::tests
     CHECK(range.Peek().Type() == TokenType::Ident);
     CHECK_FALSE(ConsumeSlash(range));
 
-    range.Discard();
-    range.DiscardWhitespace();
+    range.DiscardIncludingWhitespace();
     CHECK_FALSE(ConsumeSlash(range));
     CHECK(range.Peek().Type() == TokenType::Delim);
   }

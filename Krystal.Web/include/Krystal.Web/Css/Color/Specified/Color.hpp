@@ -26,6 +26,7 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
@@ -33,10 +34,12 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Color/ColorDescriptors.hpp"
-#include "Krystal.Web/Css/Color/Specified/HexColor.hpp"
 #include "Krystal.Web/Css/Color/Specified/KeywordColor.hpp"
 #include "Krystal.Web/Css/Color/Specified/ResolvedColor.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
+#include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -65,7 +68,7 @@ namespace krys::web::css::specified
     // FIXME: Replace Variant with a generic CompactPointerVariant type.
     using ColorKind = Variant<
       // EmptyToken is a special value used by Markable to represent empty state.
-      EmptyToken, ResolvedColor, KeywordColor, HexColor, UniquePtr<ColorMix>, UniquePtr<ContrastColor>,
+      EmptyToken, ResolvedColor, KeywordColor, UniquePtr<ColorMix>, UniquePtr<ContrastColor>,
       UniquePtr<LightDarkColor>, UniquePtr<AbsoluteColor<RGBFunctionLegacy<Number<>>>>,
       UniquePtr<AbsoluteColor<RGBFunctionLegacy<Percentage<>>>>,
       UniquePtr<AbsoluteColor<RGBFunctionModernAbsolute>>, UniquePtr<AbsoluteColor<HSLFunctionLegacy>>,
@@ -107,8 +110,6 @@ namespace krys::web::css::specified
     explicit Color(ResolvedColor &&color) noexcept;
 
     explicit Color(KeywordColor &&color) noexcept;
-
-    explicit Color(HexColor &&color) noexcept;
 
     explicit Color(ColorMix &&color) noexcept;
 
@@ -206,10 +207,6 @@ namespace krys::web::css::specified
 
     KRYS_NODISCARD Maybe<KeywordColor> Keyword() const noexcept;
 
-    KRYS_NODISCARD bool IsHex() const noexcept;
-
-    KRYS_NODISCARD Maybe<HexColor> Hex() const noexcept;
-
     /// @brief Return an absolute color if possible, otherwise an invalid color.
     /// @see https://drafts.csswg.org/css-color-5/#absolute-color
     KRYS_NODISCARD Colour GetAbsoluteColor() const noexcept;
@@ -245,16 +242,23 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct Serialiser<specified::Color>
+  struct Parse<specified::Color>
+  {
+    KRYS_NODISCARD Maybe<specified::Color> operator()(TokenRange &, PropertyParserState &,
+                                                      const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Serialise<specified::Color>
   {
     void operator()(StringBuilder &builder, const specified::Color &value) noexcept;
   };
 
   template <>
-  struct ComputedStyleDependenciesCollector<specified::Color>
+  struct CollectDependencies<specified::Color>
   {
     void operator()(ComputedStyleDependencies &dependencies, const specified::Color &value) noexcept;
   };

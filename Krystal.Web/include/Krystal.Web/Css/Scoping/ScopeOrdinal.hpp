@@ -29,7 +29,7 @@
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Maths/Extras.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   // This is used to identify style scopes that can affect an element.
   // Scopes are in tree-of-trees order. Styles from earlier scopes win over later ones (modulo !important).

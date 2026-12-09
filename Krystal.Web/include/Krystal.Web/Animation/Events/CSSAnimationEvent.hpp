@@ -49,8 +49,7 @@ namespace krys::web
     using dictionary_type = CSSAnimationEventInit;
 
     CSSAnimationEvent(DOMStringAtom type, WebAnimation *animation, Maybe<Seconds> scheduledTime,
-                      double elapsedTime,
-                      const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier,
+                      double elapsedTime, const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier,
                       CSSOMString animationName) noexcept;
 
     /// @see https://drafts.csswg.org/css-animations-1/#dom-animationevent-animationevent

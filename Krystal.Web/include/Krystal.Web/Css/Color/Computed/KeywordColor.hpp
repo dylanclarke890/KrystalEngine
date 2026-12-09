@@ -32,7 +32,7 @@ namespace krys::web::css::specified
   struct KeywordColor;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   struct ColorResolutionState;
 }
@@ -42,10 +42,9 @@ namespace krys::web::css::computed
   struct Color;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  // NOTE: There is no style::KeywordColor type. Style conversion of css::specified::KeywordColor yields a
-  // css::computed::CurrentColor or a css::computed::ResolvedColor.
-  KRYS_NODISCARD css::computed::Color ToStyleColor(const css::specified::KeywordColor &unresolved,
-                                                   ColorResolutionState &state) noexcept;
+  // NOTE: There is no computed::KeywordColor. It computes to a computed::Color.
+  KRYS_NODISCARD css::computed::Color ToComputedColor(const css::specified::KeywordColor &unresolved,
+                                                      ColorResolutionState &state) noexcept;
 }

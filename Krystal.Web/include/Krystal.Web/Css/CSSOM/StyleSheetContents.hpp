@@ -119,7 +119,7 @@ namespace krys::web::css
     bool ParseAuthorStyleSheet(const CachedCSSStyleSheet *cachedStyleSheet) noexcept;
 
     /// @brief Appends a rule the parser produced. A style rule with more selector components than a
-    /// `style::RuleData` holds is split into several.
+    /// `css::RuleData` holds is split into several.
     void ParserAppendRule(Ref<Rule> rule) noexcept;
 
     /// @brief Declares @p prefix (or, if it's null, the default namespace) as @p uri.

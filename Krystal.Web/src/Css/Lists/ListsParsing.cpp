@@ -25,80 +25,17 @@
 
 #include "Krystal.Web/Css/Lists/ListsParsing.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
-#include "Krystal.Web/Css/CounterStyles/CounterStylesParsing.hpp"
-#include "Krystal.Web/Css/Lists/Specified/CounterDirectives.hpp"
 #include "Krystal.Web/Css/Lists/Specified/ListStyleType.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/IntegerDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/String.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserResult.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp"
 
 namespace krys::web::css::parse_property
 {
-  KRYS_NODISCARD static Maybe<css::specified::CounterDirectives>
-    ConsumeCounter(TokenRange &range, PropertyParserState &state, int defaultValue) noexcept
-  {
-    using css::specified::CounterDirectives;
-    if (ConsumeIdentRaw<ValueId::None>(range))
-    {
-      return CounterDirectives {keywords::None {}};
-    }
-
-    SpaceSeparatedList<css::specified::CounterDirective> directives;
-    do
-    {
-      auto name = ConsumeCustomIdentRaw(range);
-      if (!name)
-      {
-        return null;
-      }
-
-      auto value = MetaConsumer<css::specified::Integer<>>::Consume(range, state);
-      directives.Value.push_back(css::specified::CounterDirective {
-        .Name = CustomIdentifier {CSSOMStringAtom {*name}},
-        .Value = value ? krys::move(*value) : css::specified::Integer<> {css::IntegerRaw<> {defaultValue}},
-      });
-    } while (!range.IsAtEnd());
-
-    return CounterDirectives {krys::move(directives)};
-  }
-
-  Maybe<css::specified::CounterDirectives> ConsumeCounterReset(TokenRange &tokens,
-                                                               PropertyParserState &state) noexcept
-  {
-    // <'counter-reset'> = [ <counter-name> <integer>? | <reversed-counter-name> <integer>? ]+ | none
-    // https://drafts.csswg.org/css-lists/#propdef-counter-reset
-
-    // FIXME: Implement support for `reversed-counter-name`.
-
-    return ConsumeCounter(tokens, state, 0);
-  }
-
-  Maybe<css::specified::CounterDirectives> ConsumeCounterIncrement(TokenRange &tokens,
-                                                                   PropertyParserState &state) noexcept
-  {
-    // <'counter-increment'> = [ <counter-name> <integer>? ]+ | none
-    // https://drafts.csswg.org/css-lists/#propdef-counter-increment
-
-    return ConsumeCounter(tokens, state, 1);
-  }
-
-  Maybe<css::specified::CounterDirectives> ConsumeCounterSet(TokenRange &tokens,
-                                                             PropertyParserState &state) noexcept
-  {
-    // <'counter-set'> = [ <counter-name> <integer>? ]+ | none
-    // https://drafts.csswg.org/css-lists/#propdef-counter-set
-
-    return ConsumeCounter(tokens, state, 0);
-  }
-
   bool ConsumeListStyleShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
-                                 PropertyParserResult &result) noexcept
+                                 ShorthandResult &result) noexcept
   {
     Maybe<Property> position;
     Maybe<Property> image;
@@ -156,29 +93,10 @@ namespace krys::web::css::parse_property
       }
     }
 
-    result.AddPropertyForCurrentShorthand(state, PropertyId::ListStylePosition, krys::move(position));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::ListStyleImage, krys::move(image));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::ListStyleType, krys::move(type));
+    result.Add(PropertyId::ListStylePosition, krys::move(position));
+    result.Add(PropertyId::ListStyleImage, krys::move(image));
+    result.Add(PropertyId::ListStyleType, krys::move(type));
 
-    return tokens.IsAtEnd();
-  }
-
-  Maybe<css::specified::ListStyleType> ConsumeListStyleType(TokenRange &tokens,
-                                                            PropertyParserState &) noexcept
-  {
-    using css::specified::ListStyleType;
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
-    {
-      return ListStyleType {keywords::None {}};
-    }
-    if (tokens.Peek().Type() == TokenType::String)
-    {
-      return ListStyleType {CSSOMStringAtom {ConsumeStringRaw(tokens)}};
-    }
-    if (auto style = ConsumeCounterStyle(tokens))
-    {
-      return ListStyleType {krys::move(*style)};
-    }
-    return null;
+    return true;
   }
 }

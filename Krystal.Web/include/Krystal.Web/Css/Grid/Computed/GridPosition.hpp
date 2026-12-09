@@ -33,12 +33,21 @@
 #pragma once
 
 #include "Krystal.Core/Assert.hpp"
+#include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Grid/GridPositionSide.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridLine.hpp"
-#include "Krystal.Web/Css/Values/Computed/PrimitiveNumeric.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
 
 namespace krys::web::css::computed
 {
@@ -62,7 +71,7 @@ namespace krys::web::css::computed
         return visitor(Position);
       }
 
-      return visitor(css::SpaceSeparatedTuple {Position, Name});
+      return visitor(css::CreateSpaceSeparated(Position, Name));
     }
 
     KRYS_NODISCARD bool operator==(const GridPositionExplicit &) const noexcept = default;
@@ -71,7 +80,7 @@ namespace krys::web::css::computed
   // <grid-line-span> = [ span && [ <integer [1,∞]> || <custom-ident>  ] ]
   struct GridPositionSpan
   {
-    using PositionType = css::computed::Integer<css::Range {1, css::Range::Inf}>;
+    using PositionType = css::computed::Integer<css::Positive>;
 
     PositionType Position {1};
     css::CustomIdentifier Name {null};
@@ -83,15 +92,15 @@ namespace krys::web::css::computed
 
       if (Name.Value == null)
       {
-        return visitor(css::SpaceSeparatedTuple {css::keywords::Span {}, Position});
+        return visitor(css::CreateSpaceSeparated(css::keywords::Span {}, Position));
       }
 
       if (Position.Value == 1)
       {
-        return visitor(css::SpaceSeparatedTuple {css::keywords::Span {}, Name});
+        return visitor(css::CreateSpaceSeparated(css::keywords::Span {}, Name));
       }
 
-      return visitor(css::SpaceSeparatedTuple {css::keywords::Span {}, Position, Name});
+      return visitor(css::CreateSpaceSeparated(css::keywords::Span {}, Position, Name));
     }
 
     KRYS_NODISCARD bool operator==(const GridPositionSpan &) const noexcept = default;
@@ -188,15 +197,13 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::GridPosition>
+  struct ToComputed<computed::GridPosition>
   {
-    KRYS_NODISCARD css::computed::GridPosition operator()(BuilderState &,
-                                                          const css::specified::GridLine &) noexcept;
+    KRYS_NODISCARD computed::GridPosition operator()(const specified::GridLine &,
+                                                     const css::StyleBuilderState &) noexcept;
   };
 }
 

@@ -8,15 +8,14 @@
 #include "Krystal.Web/Css/TextDecoration/Computed/TextShadow.hpp"
 #include "Krystal.Web/Css/TextDecoration/Computed/TextUnderlineOffset.hpp"
 #include "Krystal.Web/Css/TextDecoration/Computed/TextUnderlinePosition.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
-#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using css::PropertyId;
   using namespace css::literals;
@@ -126,13 +125,12 @@ namespace krys::web::style::tests
     SECTION("text-shadow")
     {
       auto shadows =
-        Convert<css::computed::TextShadows, PropertyId::TextShadow>(u8"1px 2px 3px red, 0 0 blue");
+        Convert<css::computed::TextShadow, PropertyId::TextShadow>(u8"1px 2px 3px red, 0 0 blue");
       CHECK(Serialised(shadows) == "rgb(255, 0, 0) 1px 2px 3px, rgb(0, 0, 255) 0px 0px 0px");
 
-      auto from = Convert<css::computed::TextShadows, PropertyId::TextShadow>(u8"0 0 0 black");
-      auto to = Convert<css::computed::TextShadows, PropertyId::TextShadow>(u8"4px 8px 2px black");
-      CHECK(Serialised(
-              Blending<css::computed::TextShadows> {}.Blend(from, to, Style, Style, BlendingContext {0.5}))
+      auto from = Convert<css::computed::TextShadow, PropertyId::TextShadow>(u8"0 0 0 black");
+      auto to = Convert<css::computed::TextShadow, PropertyId::TextShadow>(u8"4px 8px 2px black");
+      CHECK(Serialised(css::Blend(from, to, css::lerp::Context {Style, Style, 0.5}))
             == "rgb(0, 0, 0) 2px 4px 1px");
     }
   }

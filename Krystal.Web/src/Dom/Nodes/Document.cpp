@@ -24,16 +24,16 @@
 #include "Krystal.Web/Css/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/Css/Fonts/DocumentFontLoader.hpp"
 #include "Krystal.Web/Css/HighlightApi/HighlightRegistry.hpp"
-#include "Krystal.Web/Css/Internals/Change.hpp"
-#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
-#include "Krystal.Web/Css/Internals/Relations.hpp"
-#include "Krystal.Web/Css/Internals/ResolvedStyle.hpp"
-#include "Krystal.Web/Css/Internals/ResolveForDocument.hpp"
-#include "Krystal.Web/Css/Internals/Resolver.hpp"
-#include "Krystal.Web/Css/Internals/Scope.hpp"
-#include "Krystal.Web/Css/Internals/TreeResolver.hpp"
-#include "Krystal.Web/Css/Internals/Update.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
+#include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Resolution/ResolvedStyle.hpp"
+#include "Krystal.Web/Css/Resolution/ResolveForDocument.hpp"
+#include "Krystal.Web/Css/Resolution/StyleChange.hpp"
+#include "Krystal.Web/Css/Resolution/StyleRelations.hpp"
+#include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
+#include "Krystal.Web/Css/Resolution/StyleScope.hpp"
+#include "Krystal.Web/Css/Resolution/StyleTreeResolver.hpp"
+#include "Krystal.Web/Css/Resolution/StyleUpdate.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/RandomCachingKeyMap.hpp"
 #include "Krystal.Web/Dom/Collections/HTMLCollection.hpp"
@@ -708,7 +708,7 @@ namespace krys::web
     // Set this's origin to the origin of current global object's associated Document. (Skipped: documents
     // have no origin.)
     _nodeFlags.Add(dom::NodeFlag::IsConnected);
-    _styleScope = CreateUnique<style::Scope>(*this);
+    _styleScope = CreateUnique<css::StyleScope>(*this);
     _selection = CreateUnique<FrameSelection>(this);
     _editor = CreateUnique<web::Editor>(*this);
   }
@@ -2010,17 +2010,17 @@ namespace krys::web
         return;
       }
 
-      style::PseudoClassChangeInvalidation styleInvalidation {*elements.back(), pseudoClass, value,
-                                                              style::InvalidationScope::Descendants};
+      css::PseudoClassChangeInvalidation styleInvalidation {*elements.back(), pseudoClass, value,
+                                                            css::InvalidationScope::Descendants};
 
       // Style is resolved per tree scope, so each shadow tree's descendants are invalidated separately.
-      List<UniquePtr<style::PseudoClassChangeInvalidation>> shadowDescendantStyleInvalidations;
+      List<UniquePtr<css::PseudoClassChangeInvalidation>> shadowDescendantStyleInvalidations;
       for (auto &element : elements)
       {
         if (HasShadowRootParent(*element))
         {
-          shadowDescendantStyleInvalidations.push_back(CreateUnique<style::PseudoClassChangeInvalidation>(
-            *element, pseudoClass, value, style::InvalidationScope::Descendants));
+          shadowDescendantStyleInvalidations.push_back(CreateUnique<css::PseudoClassChangeInvalidation>(
+            *element, pseudoClass, value, css::InvalidationScope::Descendants));
         }
       }
 
@@ -2031,13 +2031,13 @@ namespace krys::web
     };
 
     changeState(elementsToClearActive, css::SelectorPseudoClass::Active, false, [](Element &element)
-                { element.SetActive(false, style::InvalidationScope::SelfChildrenAndSiblings); });
+                { element.SetActive(false, css::InvalidationScope::SelfChildrenAndSiblings); });
     changeState(elementsToSetActive, css::SelectorPseudoClass::Active, true, [](Element &element)
-                { element.SetActive(true, style::InvalidationScope::SelfChildrenAndSiblings); });
+                { element.SetActive(true, css::InvalidationScope::SelfChildrenAndSiblings); });
     changeState(elementsToClearHover, css::SelectorPseudoClass::Hover, false, [&request](Element &element)
-                { element.SetHovered(false, style::InvalidationScope::SelfChildrenAndSiblings, request); });
+                { element.SetHovered(false, css::InvalidationScope::SelfChildrenAndSiblings, request); });
     changeState(elementsToSetHover, css::SelectorPseudoClass::Hover, true, [&request](Element &element)
-                { element.SetHovered(true, style::InvalidationScope::SelfChildrenAndSiblings, request); });
+                { element.SetHovered(true, css::InvalidationScope::SelfChildrenAndSiblings, request); });
   }
 
   MouseEventWithHitTestResults Document::PrepareMouseEvent(const HitTestRequest &request,
@@ -2277,7 +2277,7 @@ namespace krys::web
       // Recorded where the resize observations are gathered, as the specification says.
       // https://drafts.csswg.org/css-anchor-position-1/#last-successful-position-option
       auto lastSuccessfulPositionOptionMap =
-        style::AnchorPositionEvaluator::RecordLastSuccessfulPositionOptions(_renderView->PositionTryBoxes());
+        css::AnchorPositionEvaluator::RecordLastSuccessfulPositionOptions(_renderView->PositionTryBoxes());
       StyleScope().SetLastSuccessfulPositionOptionIndexMap(krys::move(lastSuccessfulPositionOptionMap));
     }
 
@@ -3928,13 +3928,13 @@ namespace krys::web
       return;
     }
 
-    Maybe<style::PseudoClassChangeInvalidation> oldInvalidation;
+    Maybe<css::PseudoClassChangeInvalidation> oldInvalidation;
     if (auto *oldTarget = _cssTarget.get())
     {
       oldInvalidation.emplace(*oldTarget, css::SelectorPseudoClass::Target, false);
     }
 
-    Maybe<style::PseudoClassChangeInvalidation> newInvalidation;
+    Maybe<css::PseudoClassChangeInvalidation> newInvalidation;
     if (newTarget)
     {
       newInvalidation.emplace(*newTarget, css::SelectorPseudoClass::Target, true);
@@ -4013,7 +4013,7 @@ namespace krys::web
       }
 
       auto *renderer = element->Renderer();
-      if (!renderer || renderer->Style().Overlay() == Overlay::None)
+      if (!renderer || renderer->Style().Overlay() == css::computed::Overlay::None)
       {
         element->RemoveFromTopLayer();
       }
@@ -4549,7 +4549,7 @@ namespace krys::web
   {
     if (!_initialContainingBlockStyle)
     {
-      _initialContainingBlockStyle = RenderStyle::ClonePtr(style::ResolveForDocument(*this));
+      _initialContainingBlockStyle = RenderStyle::ClonePtr(css::ResolveForDocument(*this));
     }
     return _initialContainingBlockStyle.get();
   }
@@ -4590,7 +4590,7 @@ namespace krys::web
     }
 
     {
-      style::PostResolutionCallbackDisabler disabler(*this);
+      css::PostResolutionCallbackDisabler disabler(*this);
 
       _inStyleRecalc = true;
 
@@ -4604,11 +4604,11 @@ namespace krys::web
         // Style resolution sets it again if it leaves elements unstyled.
         _hasNodesWithMissingStyle = false;
 
-        auto newStyle = style::ResolveForDocument(*this);
+        auto newStyle = css::ResolveForDocument(*this);
 
         auto documentChanges = _initialContainingBlockStyle
-                                 ? style::DetermineChanges(newStyle, *_initialContainingBlockStyle)
-                                 : EnumSet<style::Change> {style::Change::Renderer};
+                                 ? css::DetermineChanges(newStyle, *_initialContainingBlockStyle)
+                                 : EnumSet<css::StyleChange> {css::StyleChange::Renderer};
         if (!documentChanges.empty())
         {
           _initialContainingBlockStyle = RenderStyle::ClonePtr(newStyle);
@@ -4631,7 +4631,7 @@ namespace krys::web
       }
 
       {
-        style::TreeResolver resolver(*this, krys::move(_pendingRenderTreeUpdate));
+        css::StyleTreeResolver resolver(*this, krys::move(_pendingRenderTreeUpdate));
         auto styleUpdate = resolver.Resolve();
 
         while (resolver.NeedsInterleavedLayout())
@@ -4785,34 +4785,34 @@ namespace krys::web
 
   UniquePtr<RenderStyle> Document::StyleForElementIgnoringPendingStylesheets(
     Element &element, const RenderStyle *parentStyle,
-    const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
+    const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
   {
     krys_debug_assert(&element.NodeDocument() == this);
     krys_debug_assert(!pseudoElementIdentifier || parentStyle);
-    krys_debug_assert(style::PostResolutionCallbacksAreSuspended());
+    krys_debug_assert(css::PostResolutionCallbacksAreSuspended());
 
     Maybe<RenderStyle> updatedDocumentStyle;
     if (!parentStyle && _needsFullStyleRebuild)
     {
-      updatedDocumentStyle.emplace(style::ResolveForDocument(*this));
+      updatedDocumentStyle.emplace(css::ResolveForDocument(*this));
       parentStyle = &*updatedDocumentStyle;
     }
 
     SetForScope change(_ignorePendingStylesheets, true);
-    auto resolver = ShareRef(style::Scope::ForNode(element).GetResolver());
+    auto resolver = ShareRef(css::StyleScope::ForNode(element).GetResolver());
 
     auto elementStyle = resolver->StyleForElement(element, {parentStyle});
     if (pseudoElementIdentifier)
     {
       auto type = pseudoElementIdentifier->Type;
       if ((type == PseudoElementType::FirstLetter || type == PseudoElementType::FirstLine)
-          && elementStyle.Style && !style::SupportsFirstLineAndLetterPseudoElement(*elementStyle.Style))
+          && elementStyle.Style && !css::SupportsFirstLineAndLetterPseudoElement(*elementStyle.Style))
       {
         return {};
       }
 
       auto style = resolver->StyleForPseudoElement(
-        element, style::PseudoElementRequest(*pseudoElementIdentifier), {parentStyle});
+        element, css::PseudoElementRequest(*pseudoElementIdentifier), {parentStyle});
       if (!style)
       {
         return nullptr;
@@ -4822,8 +4822,8 @@ namespace krys::web
 
     if (elementStyle.Relations)
     {
-      auto emptyUpdate = CreateUnique<style::Update>(*this);
-      style::CommitRelations(krys::move(elementStyle.Relations), *emptyUpdate);
+      auto emptyUpdate = CreateUnique<css::StyleUpdate>(*this);
+      css::CommitRelations(krys::move(elementStyle.Relations), *emptyUpdate);
     }
 
     return krys::move(elementStyle.Style);
@@ -5171,16 +5171,16 @@ namespace krys::web
     return false;
   }
 
-  style::ColorOptions Document::StyleColorOptions(const RenderStyle *style) const noexcept
+  css::ColorOptions Document::StyleColorOptions(const RenderStyle *style) const noexcept
   {
-    auto options = style::ColorOptions {};
+    auto options = css::ColorOptions {};
     if (GetSettings().UseSystemAppearance)
     {
-      options |= style::ColorOption::UseSystemAppearance;
+      options |= css::ColorOption::UseSystemAppearance;
     }
     if (UseDarkAppearance(style))
     {
-      options |= style::ColorOption::UseDarkAppearance;
+      options |= css::ColorOption::UseDarkAppearance;
     }
     return options;
   }
@@ -5256,7 +5256,7 @@ namespace krys::web
       {
         return null;
       }
-      return css::parse_property::ParseUnresolvedColorScheme(*content, context);
+      return css::parse_property::ParseColorScheme(*content, context);
     };
 
     // 3. Return null.
@@ -5422,11 +5422,11 @@ namespace krys::web
     InvalidateCachedCSSParserContext();
   }
 
-  void Document::UpdateRenderTree(UniquePtr<style::Update> styleUpdate) noexcept
+  void Document::UpdateRenderTree(UniquePtr<css::StyleUpdate> styleUpdate) noexcept
   {
     krys_debug_assert(!InRenderTreeUpdate());
 
-    style::PostResolutionCallbackDisabler callbackDisabler(*this);
+    css::PostResolutionCallbackDisabler callbackDisabler(*this);
     {
       SetForScope inRenderTreeUpdate(_inRenderTreeUpdate, true);
       {
@@ -5436,13 +5436,13 @@ namespace krys::web
     }
   }
 
-  style::Update &Document::EnsurePendingRenderTreeUpdate() noexcept
+  css::StyleUpdate &Document::EnsurePendingRenderTreeUpdate() noexcept
   {
     krys_debug_assert(HasLivingRenderTree());
 
     if (!_pendingRenderTreeUpdate)
     {
-      _pendingRenderTreeUpdate = CreateUnique<style::Update>(*this);
+      _pendingRenderTreeUpdate = CreateUnique<css::StyleUpdate>(*this);
     }
 
     ScheduleRenderingUpdate({});

@@ -25,8 +25,12 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::specified
 {
@@ -39,16 +43,16 @@ namespace krys::web::css::computed
   // space | round | no-repeat]{1,2} https://www.w3.org/TR/css-backgrounds-3/#typedef-repeat-style
   struct RepeatStyle
   {
-    css::MinimallySerialisingSpaceSeparatedPoint<FillRepeat> Values;
+    css::SpaceSeparated<css::Coalescing<css::XAndY<FillRepeat>>> Values;
 
     KRYS_NODISCARD FillRepeat X() const noexcept
     {
-      return Values.x();
+      return Values->x();
     }
 
     KRYS_NODISCARD FillRepeat Y() const noexcept
     {
-      return Values.y();
+      return Values->y();
     }
 
     template <typename... F>
@@ -80,15 +84,12 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::RepeatStyle>
+  struct ToComputed<computed::RepeatStyle>
   {
-    KRYS_NODISCARD css::computed::RepeatStyle operator()(BuilderState &,
-                                                         const css::specified::RepeatStyle &) noexcept;
+    KRYS_NODISCARD computed::RepeatStyle operator()(const specified::RepeatStyle &) noexcept;
   };
 }
 

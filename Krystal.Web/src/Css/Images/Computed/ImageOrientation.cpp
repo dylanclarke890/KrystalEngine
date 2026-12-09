@@ -28,9 +28,8 @@
 
 #include "Krystal.Image/ImageOrientation.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  // MARK: - Platform
   img::ImageOrientation
     ToPlatform<css::computed::ImageOrientation>::operator()(css::computed::ImageOrientation value) noexcept
   {

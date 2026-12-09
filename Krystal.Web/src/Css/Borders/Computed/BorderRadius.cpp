@@ -23,57 +23,16 @@
  */
 
 #include "Krystal.Web/Css/Borders/Computed/BorderRadius.hpp"
+#include "Krystal.Web/Css/Values/Computed/PointAndSizeEvaluation.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
-#include "Krystal.Web/Css/Values/Units.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   using namespace css::literals;
 
-  // MARK: - Conversion
-  css::specified::BorderRadius
-    ToCSS<css::computed::BorderRadius>::operator()(const css::computed::BorderRadius &value,
-                                                   const RenderStyle &style) noexcept
-  {
-    return {
-      .Horizontal {
-        ConvertToCSS(value.TopLeft().Width(), style),
-        ConvertToCSS(value.TopRight().Width(), style),
-        ConvertToCSS(value.BottomRight().Width(), style),
-        ConvertToCSS(value.BottomLeft().Width(), style),
-      },
-      .Vertical {
-        ConvertToCSS(value.TopLeft().Height(), style),
-        ConvertToCSS(value.TopRight().Height(), style),
-        ConvertToCSS(value.BottomRight().Height(), style),
-        ConvertToCSS(value.BottomLeft().Height(), style),
-      },
-    };
-  }
-
-  css::computed::BorderRadius
-    ToStyle<css::specified::BorderRadius>::operator()(const css::specified::BorderRadius &value,
-                                                      const BuilderState &state) noexcept
-  {
-    return {
-      ConvertToStyle(value.TopLeft(), state),
-      ConvertToStyle(value.TopRight(), state),
-      ConvertToStyle(value.BottomLeft(), state),
-      ConvertToStyle(value.BottomRight(), state),
-    };
-  }
-
-  css::computed::BorderRadiusValue SpecifiedConversion<css::computed::BorderRadiusValue>::operator()(
-    BuilderState &state, const css::specified::BorderRadius::Corner &value) noexcept
-  {
-    return {ConvertToStyle(value.Width(), state), ConvertToStyle(value.Height(), state)};
-  }
-
-  // MARK: - Evaluation
   RoundedRect::Radii Evaluation<css::computed::BorderRadius, RoundedRect::Radii>::operator()(
     const css::computed::BorderRadius &value, SizeF referenceSize, ZoomNeeded token) noexcept
   {
@@ -93,6 +52,21 @@ namespace krys::web::style
       Evaluate<LayoutSize>(value.TopRight(), referenceSize, token),
       Evaluate<LayoutSize>(value.BottomLeft(), referenceSize, token),
       Evaluate<LayoutSize>(value.BottomRight(), referenceSize, token),
+    };
+  }
+}
+
+namespace krys::web::css::traits
+{
+  computed::BorderRadius
+    ToComputed<computed::BorderRadius>::operator()(const specified::BorderRadius &value,
+                                                   const css::StyleBuilderState &state) noexcept
+  {
+    return {
+      css::ToComputed<computed::BorderRadiusValue>(value.TopLeft(), state),
+      css::ToComputed<computed::BorderRadiusValue>(value.TopRight(), state),
+      css::ToComputed<computed::BorderRadiusValue>(value.BottomLeft(), state),
+      css::ToComputed<computed::BorderRadiusValue>(value.BottomRight(), state),
     };
   }
 }

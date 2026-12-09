@@ -26,10 +26,26 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Point.hpp"
+#include "Krystal.Web/Css/Values/Generic/SharedFixedList.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+
+namespace krys::web
+{
+  class RenderStyle;
+}
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
 
 namespace krys::web::css::specified
 {
@@ -48,7 +64,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const CursorImage &) const noexcept = default;
   };
 
-  using CursorImageList = css::CommaSeparatedRefCountedFixedList<CursorImage>;
+  using CursorImageList = css::CommaSeparated<css::SharedFixedList<CursorImage>>;
 
   // <'cursor'> = <cursor-image>#? <cursor-predefined>
   // https://drafts.csswg.org/css-ui-4/#propdef-cursor
@@ -95,23 +111,24 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::Cursor>
+  struct Serialise<computed::Cursor> : SerialiseSeparated<ValueSeparator::Comma>
   {
-    KRYS_NODISCARD css::computed::Cursor operator()(BuilderState &, const css::specified::Cursor &) noexcept;
   };
 
-  // MARK: - Serialization
+  template <>
+  struct ToComputed<computed::Cursor>
+  {
+    KRYS_NODISCARD computed::Cursor operator()(const specified::Cursor &, css::StyleBuilderState &) noexcept;
+  };
 
   template <>
-  struct Serialiser<css::computed::CursorImage>
+  struct Serialise<computed::CursorImage>
   {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::CursorImage &) noexcept;
+    void operator()(StringBuilder &, const computed::CursorImage &, const RenderStyle &) noexcept;
   };
 }
 
-KRYS_DEFINE_COMMA_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::Cursor, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::Cursor, 2)

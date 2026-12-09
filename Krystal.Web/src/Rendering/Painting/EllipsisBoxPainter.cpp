@@ -78,8 +78,8 @@ namespace krys::web
       auto &shadow = shadows[0];
       const float blur = shadow.Blur.ResolveZoom(zoomFactor);
       context.SetDropShadow(
-        {.Offset = SizeF(LayoutSize(LayoutUnit(shadow.Location.x().ResolveZoom(zoomFactor)),
-                                    LayoutUnit(shadow.Location.y().ResolveZoom(zoomFactor)))),
+        {.Offset = SizeF(LayoutSize(LayoutUnit(shadow.Location->x().ResolveZoom(zoomFactor)),
+                                    LayoutUnit(shadow.Location->y().ResolveZoom(zoomFactor)))),
          .BlurRadius = {blur, blur},
          .Colour = lineStyle.ColorResolvingCurrentColor(shadow.Color).ToColourTypeLossy<SRGBA<uint8>>()});
       setShadow = true;

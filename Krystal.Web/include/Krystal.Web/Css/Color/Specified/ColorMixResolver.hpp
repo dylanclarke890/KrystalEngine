@@ -28,7 +28,7 @@
 #include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Colour/ColourInterpolationMethod.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
 
 namespace krys::web::css::specified
 {
@@ -36,7 +36,7 @@ namespace krys::web::css::specified
   {
     struct Component
     {
-      using PercentageType = css::computed::Percentage<Range {0, 100}>;
+      using PercentageType = css::computed::Percentage<NumericRange {0, 100}>;
 
       Colour Color;
       Maybe<PercentageType> Percentage;

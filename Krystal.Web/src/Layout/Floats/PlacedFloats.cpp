@@ -168,15 +168,15 @@ namespace krys::web::layout
     return highestBlockAxisPosition;
   }
 
-  Maybe<LayoutUnit> PlacedFloats::LowestPositionOnBlockAxis(web::Clear type) const noexcept
+  Maybe<LayoutUnit> PlacedFloats::LowestPositionOnBlockAxis(css::computed::Clear type) const noexcept
   {
     // FIXME: Currently this is only called once for each formatting context root with floats per layout.
     // Cache the value if we end up calling it more frequently (and update it at append/remove).
     auto lowestBlockAxisPosition = Maybe<LayoutUnit> {};
     for (auto &floatItem : _list)
     {
-      if ((type == web::Clear::InlineStart && !floatItem.IsStartPositioned())
-          || (type == web::Clear::InlineEnd && floatItem.IsStartPositioned()))
+      if ((type == css::computed::Clear::InlineStart && !floatItem.IsStartPositioned())
+          || (type == css::computed::Clear::InlineEnd && floatItem.IsStartPositioned()))
       {
         continue;
       }

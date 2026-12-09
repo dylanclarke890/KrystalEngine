@@ -38,9 +38,7 @@ namespace krys::web
   {
     KRYS_NODISCARD CounterDirectives ListItemDirectives(const RenderStyle &style) noexcept
     {
-      auto &map = style.GetCounterDirectives().Map;
-      auto it = map.find(u8"list-item");
-      return it != map.end() ? it->second : CounterDirectives {};
+      return style.GetCounterDirectives().DirectivesFor(u8"list-item");
     }
 
     KRYS_NODISCARD HTMLOListElement *AsOrderedList(Element *element) noexcept
@@ -206,7 +204,7 @@ namespace krys::web
     auto fontDescription = Style().GetFontDescription();
     fontDescription.Variants.NumericSpacing = FontVariantNumericSpacing::TabularNumbers;
     markerStyle.SetFontDescription(krys::move(fontDescription));
-    markerStyle.SetUnicodeBidi(UnicodeBidi::Isolate);
+    markerStyle.SetUnicodeBidi(css::computed::UnicodeBidi::Isolate);
     markerStyle.SetWhiteSpaceCollapse(css::computed::WhiteSpaceCollapse::Preserve);
     markerStyle.SetTextWrapMode(css::computed::TextWrapMode::NoWrap);
     markerStyle.SetTextTransform(css::keywords::None {});
@@ -320,11 +318,11 @@ namespace krys::web
     }
   }
 
-  void RenderListItem::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
+  void RenderListItem::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
   {
     RenderBlockFlow::StyleDidChange(diff, oldStyle);
 
-    if (diff == style::DifferenceResult::Layout && oldStyle
+    if (diff == css::StyleDifferenceResult::Layout && oldStyle
         && ListItemDirectives(*oldStyle) != ListItemDirectives(Style()))
     {
       CounterDirectivesChanged();

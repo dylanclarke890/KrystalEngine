@@ -35,11 +35,11 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Css/CSSOM/Extractor/ExtractorState.hpp"
+#include "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractorState.hpp"
 #include "Krystal.Web/Css/Grid/Computed/GridOrderedNamedLinesMap.hpp"
 #include "Krystal.Web/Css/Grid/Computed/GridTemplateList.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   /// @brief Collects the line names of a grid template, in order, for its computed value.
   class OrderedNamedLinesCollector
@@ -51,7 +51,8 @@ namespace krys::web::style
     const css::computed::GridOrderedNamedLinesMap &_orderedNamedAutoRepeatGridLines;
 
   public:
-    OrderedNamedLinesCollector(ExtractorState &, const css::computed::GridTemplateList &tracks) noexcept
+    OrderedNamedLinesCollector(ComputedStyleExtractorState &,
+                               const css::computed::GridTemplateList &tracks) noexcept
         : _orderedNamedGridLines(tracks.OrderedNamedLines),
           _orderedNamedAutoRepeatGridLines(tracks.AutoRepeatOrderedNamedLines)
     {
@@ -90,7 +91,7 @@ namespace krys::web::style
     uint32 _autoRepeatTrackListLength {0};
 
   public:
-    OrderedNamedLinesCollectorInGridLayout(ExtractorState &state,
+    OrderedNamedLinesCollectorInGridLayout(ComputedStyleExtractorState &state,
                                            const css::computed::GridTemplateList &tracks,
                                            uint32 autoRepeatTracksCount,
                                            uint32 autoRepeatTrackListLength) noexcept
@@ -112,7 +113,7 @@ namespace krys::web::style
     uint32 _totalLines {0};
 
   public:
-    OrderedNamedLinesCollectorInSubgridLayout(ExtractorState &state,
+    OrderedNamedLinesCollectorInSubgridLayout(ComputedStyleExtractorState &state,
                                               const css::computed::GridTemplateList &tracks,
                                               uint32 totalTracksCount) noexcept
         : OrderedNamedLinesCollector(state, tracks), _insertionPoint(tracks.AutoRepeatInsertionPoint),

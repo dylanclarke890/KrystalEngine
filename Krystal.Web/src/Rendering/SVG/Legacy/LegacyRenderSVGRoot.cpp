@@ -210,7 +210,7 @@ namespace krys::web
           continue;
         }
         resource->RemoveAllClientsFromCacheAndMarkForInvalidation();
-        SVGResourcesCache::ClientStyleChanged(*resource, style::DifferenceResult::Layout, nullptr,
+        SVGResourcesCache::ClientStyleChanged(*resource, css::StyleDifferenceResult::Layout, nullptr,
                                               resource->Style());
       }
 
@@ -383,15 +383,15 @@ namespace krys::web
     RenderReplaced::WillBeRemovedFromTree();
   }
 
-  void LegacyRenderSVGRoot::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
+  void LegacyRenderSVGRoot::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
   {
-    if (diff == style::DifferenceResult::Layout)
+    if (diff == css::StyleDifferenceResult::Layout)
     {
       InvalidateCachedBoundaries();
     }
 
     // Box decorations may have appeared/disappeared - recompute status.
-    if (diff == style::DifferenceResult::Repaint)
+    if (diff == css::StyleDifferenceResult::Repaint)
     {
       _hasBoxDecorations = HasVisibleBoxDecorationStyle();
     }

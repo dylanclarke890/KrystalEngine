@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Borders/Specified/CornerShapeValue.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
 
 namespace krys::web
 {
@@ -105,30 +105,23 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool operator==(const CornerShapeValue &) const noexcept = default;
   };
-
-  // https://drafts.csswg.org/css-borders-4/#propdef-corner-shape
-  using CornerShape = css::MinimallySerialisingSpaceSeparatedRectCorners<CornerShapeValue>;
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::CornerShapeValue>
+  struct ToComputed<computed::CornerShapeValue>
   {
-    KRYS_NODISCARD css::computed::CornerShapeValue
-      operator()(BuilderState &, const css::specified::CornerShapeValue &) noexcept;
+    KRYS_NODISCARD computed::CornerShapeValue operator()(const specified::CornerShapeValue &,
+                                                         const css::StyleBuilderState &) noexcept;
   };
 
-  // MARK: - Blending
-
   template <>
-  struct Blending<css::computed::CornerShapeValue>
+  struct Blend<computed::CornerShapeValue>
   {
-    KRYS_NODISCARD static css::computed::CornerShapeValue Blend(const css::computed::CornerShapeValue &,
-                                                                const css::computed::CornerShapeValue &,
-                                                                const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::CornerShapeValue operator()(const computed::CornerShapeValue &,
+                                                         const computed::CornerShapeValue &,
+                                                         const BlendingContext &) noexcept;
   };
 }
 

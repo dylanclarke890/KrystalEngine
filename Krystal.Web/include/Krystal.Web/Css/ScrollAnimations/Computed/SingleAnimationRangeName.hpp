@@ -59,7 +59,7 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   KRYS_NODISCARD css::ValueId
     ConvertSingleAnimationRangeNameToValueId(css::computed::SingleAnimationRangeName) noexcept;

@@ -36,12 +36,6 @@
 
 namespace krys::web
 {
-  namespace style
-  {
-    class GridTrackBreadth;
-    struct GridTrackFitContentLength;
-  }
-
   class GridSpan;
   class RenderElement;
   class RenderGrid;
@@ -89,19 +83,19 @@ namespace krys::web
   namespace grid_layout_functions
   {
     KRYS_NODISCARD LayoutUnit ComputeMarginLogicalSizeForGridItem(const RenderGrid &grid,
-                                                                  style::GridTrackSizingDirection direction,
+                                                                  css::GridTrackSizingDirection direction,
                                                                   const RenderBox &gridItem) noexcept;
 
     KRYS_NODISCARD LayoutUnit MarginLogicalSizeForGridItem(const RenderGrid &grid,
-                                                           style::GridTrackSizingDirection direction,
+                                                           css::GridTrackSizingDirection direction,
                                                            const RenderBox &gridItem) noexcept;
 
     void SetOverridingContentSizeForGridItem(const RenderGrid &renderGrid, RenderBox &gridItem,
                                              LayoutUnit logicalSize,
-                                             style::GridTrackSizingDirection direction) noexcept;
+                                             css::GridTrackSizingDirection direction) noexcept;
 
     void ClearOverridingContentSizeForGridItem(const RenderGrid &renderGrid, RenderBox &gridItem,
-                                               style::GridTrackSizingDirection direction) noexcept;
+                                               css::GridTrackSizingDirection direction) noexcept;
 
     KRYS_NODISCARD bool IsOrthogonalGridItem(const RenderGrid &grid, const RenderBox &gridItem) noexcept;
 
@@ -113,31 +107,31 @@ namespace krys::web
 
     KRYS_NODISCARD bool IsAspectRatioBlockSizeDependentGridItem(const RenderBox &gridItem) noexcept;
 
-    KRYS_NODISCARD style::GridTrackSizingDirection
+    KRYS_NODISCARD css::GridTrackSizingDirection
       FlowAwareDirectionForGridItem(const RenderGrid &grid, const RenderBox &gridItem,
-                                    style::GridTrackSizingDirection direction) noexcept;
+                                    css::GridTrackSizingDirection direction) noexcept;
 
-    KRYS_NODISCARD style::GridTrackSizingDirection
+    KRYS_NODISCARD css::GridTrackSizingDirection
       FlowAwareDirectionForParent(const RenderGrid &grid, const RenderElement &parent,
-                                  style::GridTrackSizingDirection direction) noexcept;
+                                  css::GridTrackSizingDirection direction) noexcept;
 
     KRYS_NODISCARD Maybe<RenderBox::GridAreaSize>
       OverridingContainingBlockContentSizeForGridItem(const RenderBox &gridItem,
-                                                      style::GridTrackSizingDirection direction) noexcept;
+                                                      css::GridTrackSizingDirection direction) noexcept;
 
     KRYS_NODISCARD bool
       HasRelativeOrIntrinsicSizeForGridItem(const RenderBox &gridItem,
-                                            style::GridTrackSizingDirection direction) noexcept;
+                                            css::GridTrackSizingDirection direction) noexcept;
 
     KRYS_NODISCARD bool IsFlippedDirection(const RenderGrid &grid,
-                                           style::GridTrackSizingDirection direction) noexcept;
+                                           css::GridTrackSizingDirection direction) noexcept;
 
     KRYS_NODISCARD bool IsSubgridReversedDirection(const RenderGrid &grid,
-                                                   style::GridTrackSizingDirection outerDirection,
+                                                   css::GridTrackSizingDirection outerDirection,
                                                    const RenderGrid &subgrid) noexcept;
 
     KRYS_NODISCARD ExtraMarginsFromSubgrids ExtraMarginForSubgridAncestors(
-      style::GridTrackSizingDirection direction, const RenderBox &gridItem) noexcept;
+      css::GridTrackSizingDirection direction, const RenderBox &gridItem) noexcept;
 
     KRYS_NODISCARD uint32 AlignmentContextForBaselineAlignment(const GridSpan &span,
                                                                const ItemPosition &alignment) noexcept;
@@ -164,7 +158,7 @@ namespace krys::web
 
     KRYS_NODISCARD LayoutUnit AvailableAlignmentSpaceForGridItemBeforeStretching(
       const RenderGrid &grid, LayoutUnit gridAreaBreadthForGridItem, const RenderBox &gridItem,
-      style::GridTrackSizingDirection direction) noexcept;
+      css::GridTrackSizingDirection direction) noexcept;
 
     void UpdateAutoMarginsIfNeeded(RenderBox &gridItem, WritingMode writingMode) noexcept;
 

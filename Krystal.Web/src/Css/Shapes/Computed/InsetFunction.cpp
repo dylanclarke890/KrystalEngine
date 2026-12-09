@@ -28,10 +28,10 @@
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   // MARK: - Path Caching
   struct RoundedInsetPathPolicy : public TinyLRUCachePolicy<RoundedRect, web::Path>
@@ -56,24 +56,23 @@ namespace krys::web::style
     return cache->Get(rect);
   }
 
-  // MARK: - Path
   web::Path PathComputation<css::computed::Inset>::operator()(const css::computed::Inset &value,
                                                               const RectF &boundingBox) noexcept
   {
     auto boundingSize = boundingBox.Size();
 
-    auto left = Evaluate<float>(value.Insets.Left(), boundingSize.Width(), style::ZoomNeeded {});
-    auto top = Evaluate<float>(value.Insets.Top(), boundingSize.Height(), style::ZoomNeeded {});
+    auto left = Evaluate<float>(value.Insets->Left(), boundingSize.Width(), css::ZoomNeeded {});
+    auto top = Evaluate<float>(value.Insets->Top(), boundingSize.Height(), css::ZoomNeeded {});
     auto rect = RectF {
       left + boundingBox.X(), top + boundingBox.Y(),
       std::max<float>(boundingSize.Width() - left
-                        - Evaluate<float>(value.Insets.Right(), boundingSize.Width(), style::ZoomNeeded {}),
+                        - Evaluate<float>(value.Insets->Right(), boundingSize.Width(), css::ZoomNeeded {}),
                       0),
       std::max<float>(boundingSize.Height() - top
-                        - Evaluate<float>(value.Insets.Bottom(), boundingSize.Height(), style::ZoomNeeded {}),
+                        - Evaluate<float>(value.Insets->Bottom(), boundingSize.Height(), css::ZoomNeeded {}),
                       0)};
 
-    auto radii = Evaluate<RoundedRect::Radii>(value.Radii, boundingSize, style::ZoomNeeded {});
+    auto radii = Evaluate<RoundedRect::Radii>(value.Radii, boundingSize, css::ZoomNeeded {});
     radii.Scale(CalcBorderRadiiConstraintScaleFor(rect, radii));
 
     return CachedRoundedInsetPath(RoundedRect {rect, radii});

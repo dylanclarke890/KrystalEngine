@@ -51,6 +51,7 @@
 #include "Krystal.Web/Css/Text/Computed/TextTransform.hpp"
 #include "Krystal.Web/Css/TextDecoration/Computed/TextDecorationLine.hpp"
 #include "Krystal.Web/Css/UI/Computed/Appearance.hpp"
+#include "Krystal.Web/Css/WritingModes/Computed/UnicodeBidi.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeDescription.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
@@ -72,9 +73,8 @@
 #include "Krystal.Web/Rendering/Style/StyleSurroundData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleTransformData.hpp"
 #include "Krystal.Web/Rendering/Style/SVGRenderStyle.hpp"
-#include "Krystal.Web/Text/UnicodeBidi.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   // FIXME: Support generating properties that have their storage spread out
 
@@ -141,7 +141,7 @@ namespace krys::web::style
     return GetFontDescription().SpecifiedSize;
   }
 
-  inline css::computed::FontFamilies ComputedStyleProperties::FontFamily() const noexcept
+  inline css::computed::FontFamily ComputedStyleProperties::FontFamily() const noexcept
   {
     return {List<CSSOMStringAtom> {GetFontDescription().Families}, GetFontDescription().IsSpecifiedFont};
   }

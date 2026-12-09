@@ -25,18 +25,19 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/PrimitiveNumeric.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumbers.hpp"
+#include "Krystal.Web/Css/Break/Specified/Orphans.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 
 namespace krys::web::css::computed
 {
   // <'orphans'> = <integer [1,∞]>
   // https://drafts.csswg.org/css-break-3/#propdef-orphans
   // FIXME: `orphans` should not support `auto`. It doesn't allow parsing `auto`.
-  struct Orphans : ValueOrKeyword<css::computed::Integer<Range {1, Range::Inf}, uint16>, keywords::Auto>
+  struct Orphans : ValueOrKeyword<css::computed::Integer<Positive, uint16>, keywords::Auto>
   {
     using Base::Base;
-    using Specified = css::specified::CountOrAuto;
+    using Specified = css::specified::Orphans;
     using Integer = typename Base::Value;
 
     KRYS_NODISCARD bool IsAuto() const noexcept
@@ -56,15 +57,13 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Blending
-
   template <>
-  struct Blending<css::computed::Orphans>
+  struct Blend<computed::Orphans>
   {
-    KRYS_NODISCARD static css::computed::Orphans
-      Blend(const css::computed::Orphans &, const css::computed::Orphans &, const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::Orphans operator()(const computed::Orphans &, const computed::Orphans &,
+                                                const BlendingContext &) noexcept;
   };
 }
 

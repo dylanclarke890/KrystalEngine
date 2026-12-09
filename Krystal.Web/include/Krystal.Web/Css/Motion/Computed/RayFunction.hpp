@@ -28,16 +28,17 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Motion/Generic/RaySize.hpp"
 #include "Krystal.Web/Css/Motion/Specified/RayFunction.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Computed/Position.hpp"
+#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 
 namespace krys::web::css::computed
 {
-  using RaySize = css::specified::RaySize;
+  using RaySize = css::RaySize;
 
   // ray() = ray( <angle> && <ray-size>? && contain? && [at <position>]? )
-  // <ray-size> = closest-side | closest-corner | farthest-side | farthest-corner | sides
   // https://drafts.csswg.org/motion-1/#ray-function
   struct Ray
   {
@@ -73,16 +74,12 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::Ray, css::computed::Ray)
-
-  // MARK: Serialization
-
   template <>
-  struct Serialiser<css::computed::Ray>
+  struct Serialise<computed::Ray>
   {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::Ray &) noexcept;
+    void operator()(StringBuilder &, const computed::Ray &, const RenderStyle &) noexcept;
   };
 }
 

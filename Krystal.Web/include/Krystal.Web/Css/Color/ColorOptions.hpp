@@ -28,7 +28,7 @@
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Enum.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   /// @brief Options for resolving system and keyword colours.
   enum class ColorOption : uint8

@@ -27,7 +27,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/TextDecoration/Specified/TextDecorationThickness.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 
 namespace krys::web
 {
@@ -36,11 +36,7 @@ namespace krys::web
 
 namespace krys::web::css::computed
 {
-  struct TextDecorationThicknessLength
-      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::AllUnzoomed>>
-  {
-    using Base::Base;
-  };
+  using TextDecorationThicknessLength = css::computed::LengthPercentage<css::AllUnzoomed>;
 
   // <'text-decoration-thickness'> = auto | from-font | <length-percentage>
   // https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-thickness
@@ -88,31 +84,26 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::TextDecorationThickness>
+  struct ToComputed<computed::TextDecorationThickness>
   {
-    KRYS_NODISCARD css::computed::TextDecorationThickness
-      operator()(BuilderState &, const css::specified::TextDecorationThickness &) noexcept;
+    KRYS_NODISCARD computed::TextDecorationThickness operator()(const specified::TextDecorationThickness &,
+                                                                const css::StyleBuilderState &) noexcept;
   };
 
-  // MARK: - Blending
-
   template <>
-  struct Blending<css::computed::TextDecorationThickness>
+  struct Blend<computed::TextDecorationThickness>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::TextDecorationThickness &,
-                                        const css::computed::TextDecorationThickness &, const RenderStyle &,
-                                        const RenderStyle &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::TextDecorationThickness &,
+                                        const computed::TextDecorationThickness &,
+                                        const css::lerp::Context &) noexcept;
 
-    KRYS_NODISCARD static css::computed::TextDecorationThickness
-      Blend(const css::computed::TextDecorationThickness &, const css::computed::TextDecorationThickness &,
-            const RenderStyle &, const RenderStyle &, const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::TextDecorationThickness operator()(const computed::TextDecorationThickness &,
+                                                                const computed::TextDecorationThickness &,
+                                                                const css::lerp::Context &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TextDecorationThicknessLength)
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TextDecorationThickness)

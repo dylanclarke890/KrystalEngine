@@ -44,10 +44,10 @@
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
-#include "Krystal.Web/Css/Values/Parsing/LengthDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Geometry/DOMMatrix.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -922,7 +922,7 @@ namespace krys::web::html
     auto parserContext = css::ParserContext {css::ParserMode::HTMLStandard};
     auto parserState = css::PropertyParserState {.Context = parserContext};
 
-    auto parsedValue = css::MetaConsumer<css::specified::Length<>>::Consume(tokenRange, parserState);
+    auto parsedValue = css::Parse<css::specified::Length<>>(tokenRange, parserState);
     if (!parsedValue)
     {
       return null;
@@ -932,21 +932,21 @@ namespace krys::web::html
     {
       return null;
     }
-    auto rawLength = parsedValue->GetRaw();
-    if (!rawLength)
+    auto length = parsedValue->GetLiteral();
+    if (!length)
     {
       return null;
     }
-    if (!UnitAllowedForSpacing(rawLength->Unit))
+    if (!UnitAllowedForSpacing(length->Unit))
     {
       return null;
     }
 
     double pixels =
-      style::ComputeUnzoomedNonCalcLengthDouble(rawLength->Value, rawLength->Unit, property, &fontCascade);
+      css::ComputeUnzoomedNonCalcLengthDouble(length->Value, length->Unit, property, &fontCascade);
 
     StringBuilder serialised;
-    css::Serialise(serialised, *rawLength);
+    css::Serialise(serialised, *length);
     return ParsedSpacing {.Serialised = krys::move(serialised).ToString(), .Pixels = pixels};
   }
 

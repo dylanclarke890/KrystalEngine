@@ -25,29 +25,29 @@
 #include "Krystal.Web/Css/FilterEffects/Computed/SaturateFunction.hpp"
 
 #include "Krystal.Paint/FilterFunction.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Css/FilterEffects/FilterFunctionDescriptor.hpp"
 #include "Krystal.Web/Css/FilterEffects/Specified/SaturateFunction.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  KRYS_NODISCARD css::specified::Saturate ToCSSSaturate(const krys::FilterFunction &function,
-                                                        const RenderStyle &style) noexcept
+  KRYS_NODISCARD css::specified::Saturate ToSpecifiedSaturate(const krys::FilterFunction &function,
+                                                              const RenderStyle &style) noexcept
   {
     return {css::specified::Saturate::Parameter {
-      ConvertToCSS(css::computed::Number<css::NonNegative> {function.Amount}, style)}};
+      css::ToSpecified(css::computed::Number<css::NonNegative> {function.Amount}, style)}};
   }
 
   KRYS_NODISCARD css::computed::FilterValue CreateFilterValue(const css::specified::Saturate &filter,
-                                                              const BuilderState &state) noexcept
+                                                              const StyleBuilderState &state) noexcept
   {
     double value;
     if (auto parameter = filter.Value)
     {
-      value = Evaluate<double>(ConvertToStyle(*parameter, state));
+      value = Evaluate<double>(css::ToComputed(*parameter, state));
     }
     else
     {

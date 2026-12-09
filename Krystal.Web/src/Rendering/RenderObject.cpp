@@ -168,7 +168,7 @@ namespace krys::web
     return GetDocument().UseDarkAppearance(&Style());
   }
 
-  style::ColorOptions RenderObject::StyleColorOptions() const noexcept
+  css::ColorOptions RenderObject::StyleColorOptions() const noexcept
   {
     return GetDocument().StyleColorOptions(&Style());
   }

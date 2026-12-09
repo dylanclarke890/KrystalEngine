@@ -27,8 +27,24 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Masking/Computed/PathOperationWrappers.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToPlatform.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+
+namespace krys::web
+{
+  struct BlendingContext;
+  class RenderStyle;
+}
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
 
 namespace krys::web::css::specified
 {
@@ -137,8 +153,8 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct style::Blending<OffsetPath>;
-    friend struct style::ToPlatform<OffsetPath>;
+    friend struct css::traits::Blend<OffsetPath>;
+    friend struct css::ToPlatform<OffsetPath>;
 
     friend Maybe<web::Path> TryPath(const OffsetPath &, const TransformOperationData &) noexcept;
 
@@ -242,40 +258,33 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::OffsetPath>
+  struct ToComputed<computed::OffsetPath>
   {
-    KRYS_NODISCARD css::computed::OffsetPath operator()(BuilderState &,
-                                                        const css::specified::OffsetPath &) noexcept;
+    KRYS_NODISCARD computed::OffsetPath operator()(const specified::OffsetPath &,
+                                                   const css::StyleBuilderState &) noexcept;
   };
 
-  // MARK: - Serialization
-
   template <>
-  struct Serialiser<css::computed::OffsetPath>
+  struct Serialise<computed::OffsetPath>
   {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::OffsetPath &) noexcept;
+    void operator()(StringBuilder &, const computed::OffsetPath &, const RenderStyle &) noexcept;
   };
 
-  // MARK: - Blending
-
   template <>
-  struct Blending<css::computed::OffsetPath>
+  struct Blend<computed::OffsetPath>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::OffsetPath &,
-                                        const css::computed::OffsetPath &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::OffsetPath &, const computed::OffsetPath &) noexcept;
 
-    KRYS_NODISCARD css::computed::OffsetPath Blend(const css::computed::OffsetPath &,
-                                                   const css::computed::OffsetPath &,
+    KRYS_NODISCARD computed::OffsetPath operator()(const computed::OffsetPath &, const computed::OffsetPath &,
                                                    const BlendingContext &) noexcept;
   };
+}
 
-  // MARK: - Platform
-
+namespace krys::web::css
+{
   template <>
   struct ToPlatform<css::computed::OffsetPath>
   {

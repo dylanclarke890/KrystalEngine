@@ -46,37 +46,21 @@ def generate(args: argparse.Namespace):
     parsing_context = ParsingContext(
         properties_json,
         defines_string=args.defines,
-        check_unused_grammars_values=args.check_unused_grammars_values,
         verbose=args.verbose,
     )
-
-    parsing_context.parse_shared_grammar_rules()
-    assert parsing_context.parsed_shared_grammar_rules is not None
 
     parsing_context.parse_properties_and_descriptors()
     assert parsing_context.parsed_properties_and_descriptors is not None
 
     if args.verbose:
-        print(
-            f"{len(parsing_context.parsed_shared_grammar_rules.rules)} shared grammar rules active for code generation"
-        )
         for set in parsing_context.parsed_properties_and_descriptors.all_sets:
             print(f"{len(set.all)} {set.name} {set.noun} active for code generation")
         print(
             f"{len(parsing_context.parsed_properties_and_descriptors.style_properties.all)} properties active for code generation"
         )
 
-    if args.dump_unused_grammars:
-        for property in parsing_context.parsed_properties_and_descriptors.all_properties_and_descriptors:
-            if property.codegen_properties.parser_grammar and property.codegen_properties.parser_grammar_unused:
-                print(str(property).rjust(20, " ") + "  " + str(property.codegen_properties.parser_grammar.root_term))
-                print(
-                    "           ".rjust(20, " ") + "  " + str(property.codegen_properties.parser_grammar_unused_reason)
-                )
-
     generation_context = GenerationContext(
         parsing_context.parsed_properties_and_descriptors,
-        parsing_context.parsed_shared_grammar_rules,
         verbose=args.verbose,
         gperf_executable=args.gperf_executable,
         output_hpp_dir=args.output_headers_dir,
@@ -96,7 +80,6 @@ def generate(args: argparse.Namespace):
             GenerateStyleComputedStyleProperties,
             GenerateStyleExtractorGenerated,
             GenerateStyleInterpolationWrapperMap,
-            GenerateRenderStyleProperties,
         ]
     ]
 
@@ -277,12 +260,6 @@ class Value:
     def __init__(self, **dictionary):
         Value.schema.set_attributes_from_dictionary(dictionary, instance=self)
         self.value_keyword_name = ValueKeywordName(self.value)
-        self.keyword_term = KeywordTerm(
-            self.value_keyword_name,
-            comment=self.comment,
-            settings_flag=self.settings_flag,
-            status=self.status.status if self.status else None,
-        )
 
     def __str__(self):
         return f"Value {vars(self)}"
@@ -331,6 +308,15 @@ class Value:
                 )
 
         return Value(**json_value)
+
+    @property
+    def is_internal(self):
+        return self.status is not None and self.status.status == "internal"
+
+    # Whether it depends on the parser's state, and not only on the property.
+    @property
+    def requires_state(self):
+        return self.settings_flag is not None or self.is_internal
 
     @property
     def id_without_prefix(self):
@@ -469,9 +455,6 @@ class StylePropertyCodeGenProperties:
         Schema.Entry("disables-native-appearance", allowed_types=[bool], default_value=False),
         Schema.Entry("font-property", allowed_types=[bool], default_value=False),
         Schema.Entry("fast-path-inherited", allowed_types=[bool], default_value=False),
-        Schema.Entry("parser-grammar", allowed_types=[str]),
-        Schema.Entry("parser-grammar-unused", allowed_types=[bool], default_value=False),
-        Schema.Entry("parser-grammar-unused-reason", allowed_types=[str]),
         Schema.Entry("parser-function", allowed_types=[str]),
         Schema.Entry(
             "parser-function-allows-number-or-integer-input",
@@ -581,7 +564,9 @@ class StylePropertyCodeGenProperties:
         Schema.Entry("render-style-storage-name", allowed_types=[str]),
         Schema.Entry("render-style-storage-path", allowed_types=[list]),
         Schema.Entry("render-style-type", allowed_types=[str]),
+        Schema.Entry("specified-type", allowed_types=[str]),
         Schema.Entry("style-builder-custom", allowed_types=[str]),
+        Schema.Entry("style-builder-initial-zoomed", allowed_types=[bool], default_value=False),
         Schema.Entry("style-extractor-custom", allowed_types=[bool], default_value=False),
     )
 
@@ -602,9 +587,6 @@ class StylePropertyCodeGenProperties:
     font_property: bool
     fast_path_inherited: bool
 
-    parser_grammar: Grammar | None
-    parser_grammar_unused: bool
-    parser_grammar_unused_reason: str | None
     parser_function: str | None
     parser_function_allows_number_or_integer_input: bool
     parser_exported: bool
@@ -681,8 +663,11 @@ class StylePropertyCodeGenProperties:
     render_style_storage_name: str | None
     render_style_storage_path: list | None
     render_style_type: str | None
+    # The specified type of a property that only takes keywords: an enum of them, or a variant.
+    specified_type: str | None
 
     style_builder_custom: str | None
+    style_builder_initial_zoomed: bool
     style_extractor_custom: bool
 
     def __init__(self, property_name: PropertyName, **dictionary):
@@ -787,36 +772,15 @@ class StylePropertyCodeGenProperties:
                 parsing_context, f"{key_path}.codegen-properties", json_value["status"]
             )
 
-        if "parser-grammar" in json_value:
-            if "parser-grammar-unused" not in json_value or not json_value["parser-grammar-unused"]:
-                for entry_name in ["parser-function", "skip`-parser"]:
-                    if entry_name in json_value:
-                        raise Exception(f"{key_path} can't `have both 'parser-grammar' and '{entry_name}'.")
-
-            # We still parse grammar to ensure that at least it is syntactically valid even if "parser-grammar-unused"
-            # is true but we won't actually use it for generation.
-            grammar = Grammar.from_string(parsing_context, f"{key_path}", name, json_value["parser-grammar"])
-            grammar.perform_fixups(parsing_context.parsed_shared_grammar_rules)
-            json_value["parser-grammar"] = grammar
-
-        if "parser-grammar-unused" in json_value and json_value["parser-grammar-unused"]:
-            if "parser-grammar-unused-reason" not in json_value:
-                raise Exception(
-                    f"{key_path} must have 'parser-grammar-unused-reason' when 'parser-grammar-unused' is true."
-                )
-
-        if "parser-grammar-unused-reason" in json_value:
-            if "parser-grammar-unused" not in json_value:
-                raise Exception(
-                    f"{key_path} must have 'parser-grammar-unused' when 'parser-grammar-unused-reason' is set."
-                )
-
         if "parser-function" in json_value:
-            if "parser-grammar-unused" not in json_value:
-                raise Exception(f"{key_path} must have 'parser-grammar-unused' set when using 'parser-function'.")
             for entry_name in ["skip-parser"]:
                 if entry_name in json_value:
                     raise Exception(f"{key_path} can't have both 'parser-function' and '{entry_name}'.")
+
+        if "specified-type" in json_value:
+            for entry_name in ["parser-function", "longhands", "skip-parser"]:
+                if entry_name in json_value:
+                    raise Exception(f"{key_path} can't have both 'specified-type' and '{entry_name}'.")
 
         if "shorthand-pattern" in json_value:
             if "shorthand-parser-pattern" in json_value:
@@ -888,14 +852,12 @@ class StylePropertyCodeGenProperties:
                 raise Exception(f"{key_path} must be one of {valid_kinds}.")
 
             # Default the `render-style-initial` function to constexpr if the values is an 'enum' or 'raw'.
-            # FIXME: This should eventually be replaced by inspecting the grammar in inferring 'constexpr' as long as the grammar does
-            # not rely on storing a variable number of elements or use <length-percentage>, <custom-ident>, <dashed-ident>, <string>.
             if "render-style-initial-constexpr" not in json_value:
                 if json_value["render-style-storage-kind"] in ["enum", "raw"]:
                     json_value["render-style-initial-constexpr"] = True
 
         if "render-style-storage-container" in json_value:
-            valid_containers = ["data", "struct", "physical-group", "opaque"]
+            valid_containers = ["data", "struct", "physical-group", "wrapped-physical-group", "opaque"]
             if json_value["render-style-storage-container"] not in valid_containers:
                 raise Exception(f"{key_path} must be one of {valid_containers}.")
 
@@ -904,7 +866,7 @@ class StylePropertyCodeGenProperties:
                 json_value["render-style-setter-custom"] = True
 
         if "render-style-has-explicitly-set-storage-container" in json_value:
-            valid_containers = ["data", "struct", "physical-group", "opaque"]
+            valid_containers = ["data", "struct", "physical-group", "wrapped-physical-group", "opaque"]
             if json_value["render-style-has-explicitly-set-storage-container"] not in valid_containers:
                 raise Exception(f"{key_path} must be one of {valid_containers}.")
 
@@ -1028,13 +990,13 @@ class StyleProperty:
 
         if "values" in json_value:
             if not (
-                codegen_properties.parser_grammar
+                codegen_properties.specified_type
                 or codegen_properties.skip_parser
                 or codegen_properties.parser_function
                 or codegen_properties.longhands
             ):
                 raise Exception(
-                    f"'{name}' must specify a 'parser-grammar', 'skip-parser', 'parser-function' or 'longhands' when specifying a 'values' array."
+                    f"'{name}' must specify a 'specified-type', 'skip-parser', 'parser-function' or 'longhands' when specifying a 'values' array."
                 )
 
             json_value["values"] = list(
@@ -1047,14 +1009,8 @@ class StyleProperty:
                 )
             )
 
-            if codegen_properties.parser_grammar:
-                codegen_properties.parser_grammar.perform_fixups_for_values_references(json_value["values"])
-
-            if codegen_properties.parser_grammar and (
-                not codegen_properties.parser_grammar_unused
-                or (codegen_properties.parser_grammar_unused and parsing_context.check_unused_grammars_values)
-            ):
-                codegen_properties.parser_grammar.check_against_values(json_value["values"])
+        if codegen_properties.specified_type and not json_value.get("values"):
+            raise Exception(f"'{name}' has a 'specified-type', so it needs the keywords it takes in a 'values' array.")
 
         return StyleProperty(**json_value)
 
@@ -1549,9 +1505,6 @@ class DescriptorCodeGenProperties:
         Schema.Entry("enable-if", allowed_types=[str]),
         Schema.Entry("settings-flag", allowed_types=[str]),
         Schema.Entry("internal-only", allowed_types=[bool], default_value=False),
-        Schema.Entry("parser-grammar", allowed_types=[str]),
-        Schema.Entry("parser-grammar-unused", allowed_types=[bool], default_value=False),
-        Schema.Entry("parser-grammar-unused-reason", allowed_types=[str]),
         Schema.Entry("parser-function", allowed_types=[str]),
         Schema.Entry(
             "parser-function-allows-number-or-integer-input",
@@ -1573,9 +1526,6 @@ class DescriptorCodeGenProperties:
     settings_flag: str | None
     internal_only: bool
 
-    parser_grammar: Grammar | None
-    parser_grammar_unused: bool
-    parser_grammar_unused_reason: str | None
     parser_function: str | None
     parser_function_allows_number_or_integer_input: bool
     parser_exported: bool | None
@@ -1628,30 +1578,7 @@ class DescriptorCodeGenProperties:
             if not json_value["longhands"]:
                 del json_value["longhands"]
 
-        if "parser-grammar" in json_value:
-            if not json_value.get("parser-grammar-unused"):
-                for entry_name in ["parser-function", "skip-parser", "longhands"]:
-                    if entry_name in json_value:
-                        raise Exception(f"{key_path} can't have both 'parser-grammar' and '{entry_name}.")
-            grammar = Grammar.from_string(parsing_context, f"{key_path}", name, json_value["parser-grammar"])
-            grammar.perform_fixups(parsing_context.parsed_shared_grammar_rules)
-            json_value["parser-grammar"] = grammar
-
-        if "parser-grammar-unused" in json_value:
-            if "parser-grammar-unused-reason" not in json_value:
-                raise Exception(
-                    f"{key_path} must have 'parser-grammar-unused-reason' set when using 'parser-grammar-unused'."
-                )
-
-        if "parser-grammar-unused-reason" in json_value:
-            if "parser-grammar-unused" not in json_value:
-                raise Exception(
-                    f"{key_path} must have 'parser-grammar-unused' set when using 'parser-grammar-unused-reason'."
-                )
-
         if "parser-function" in json_value:
-            if "parser-grammar-unused" not in json_value:
-                raise Exception(f"{key_path} must have 'parser-grammar-unused' set when using 'parser-function'.")
             for entry_name in ["skip-parser", "longhands"]:
                 if entry_name in json_value:
                     raise Exception(f"{key_path} can't have both 'parser-function' and '{entry_name}'.")
@@ -1721,13 +1648,12 @@ class Descriptor:
 
         if "values" in json_value:
             if not (
-                codegen_properties.parser_grammar
-                or codegen_properties.skip_parser
+                codegen_properties.skip_parser
                 or codegen_properties.parser_function
                 or codegen_properties.longhands
             ):
                 raise Exception(
-                    f"'{name}' must specify a 'parser-grammar', 'skip-parser', 'parser-function' or 'longhands' when specifying a 'values' array."
+                    f"'{name}' must specify a 'skip-parser', 'parser-function' or 'longhands' when specifying a 'values' array."
                 )
 
             json_value["values"] = list(
@@ -1739,18 +1665,6 @@ class Descriptor:
                     ),
                 )
             )
-
-            if codegen_properties.parser_grammar:
-                codegen_properties.parser_grammar.perform_fixups_for_values_references(json_value["values"])
-
-            if codegen_properties.parser_grammar and (
-                not codegen_properties.parser_grammar_unused
-                or (
-                    (codegen_properties.parser_grammar_unused and parsing_context.check_unused_grammars_values)
-                    or parsing_context.verbose
-                )
-            ):
-                codegen_properties.parser_grammar.check_against_values(json_value.get("values", []))
 
         return Descriptor(descriptor_set_name, **json_value)
 
@@ -2229,1383 +2143,6 @@ class InitialValue(object):
 
 # endregion
 
-# region Terms
-
-
-class Term:
-    @staticmethod
-    def wrap_with_multiplier(multiplier: BNFNodeMultiplier, term):
-        if multiplier.kind == BNFNodeMultiplier.Kind.ZERO_OR_ONE:
-            return OptionalTerm.wrapping_term(term, annotation=multiplier.annotation)
-        elif multiplier.kind == BNFNodeMultiplier.Kind.SPACE_SEPARATED_ZERO_OR_MORE:
-            return UnboundedRepetitionTerm.wrapping_term(term, separator=" ", min=0, annotation=multiplier.annotation)
-        elif multiplier.kind == BNFNodeMultiplier.Kind.SPACE_SEPARATED_ONE_OR_MORE:
-            return UnboundedRepetitionTerm.wrapping_term(term, separator=" ", min=1, annotation=multiplier.annotation)
-        elif multiplier.kind == BNFNodeMultiplier.Kind.SPACE_SEPARATED_EXACT:
-            assert multiplier.range is not None
-            return BoundedRepetitionTerm.wrapping_term(
-                term,
-                separator=" ",
-                min=multiplier.range.min,
-                max=multiplier.range.min,
-                annotation=multiplier.annotation,
-            )
-        elif multiplier.kind == BNFNodeMultiplier.Kind.SPACE_SEPARATED_AT_LEAST:
-            assert multiplier.range is not None
-            return UnboundedRepetitionTerm.wrapping_term(
-                term,
-                separator=" ",
-                min=multiplier.range.min,
-                annotation=multiplier.annotation,
-            )
-        elif multiplier.kind == BNFNodeMultiplier.Kind.SPACE_SEPARATED_BETWEEN:
-            assert multiplier.range is not None
-            return BoundedRepetitionTerm.wrapping_term(
-                term,
-                separator=" ",
-                min=multiplier.range.min,
-                max=multiplier.range.max,
-                annotation=multiplier.annotation,
-            )
-        elif multiplier.kind == BNFNodeMultiplier.Kind.COMMA_SEPARATED_ONE_OR_MORE:
-            return UnboundedRepetitionTerm.wrapping_term(term, separator=",", min=1, annotation=multiplier.annotation)
-        elif multiplier.kind == BNFNodeMultiplier.Kind.COMMA_SEPARATED_EXACT:
-            assert multiplier.range is not None
-            return BoundedRepetitionTerm.wrapping_term(
-                term,
-                separator=",",
-                min=multiplier.range.min,
-                max=multiplier.range.min,
-                annotation=multiplier.annotation,
-            )
-        elif multiplier.kind == BNFNodeMultiplier.Kind.COMMA_SEPARATED_AT_LEAST:
-            assert multiplier.range is not None
-            return UnboundedRepetitionTerm.wrapping_term(
-                term,
-                separator=",",
-                min=multiplier.range.min,
-                annotation=multiplier.annotation,
-            )
-        elif multiplier.kind == BNFNodeMultiplier.Kind.COMMA_SEPARATED_BETWEEN:
-            assert multiplier.range is not None
-            return BoundedRepetitionTerm.wrapping_term(
-                term,
-                separator=",",
-                min=multiplier.range.min,
-                max=multiplier.range.max,
-                annotation=multiplier.annotation,
-            )
-
-    @staticmethod
-    def from_node(node):
-        if isinstance(node, BNFGroupingNode):
-            if node.kind == BNFGroupingNode.Kind.MATCH_ALL_ORDERED:
-                # FIXME: This should be part of the GroupTerm's simplification.
-                if len(node.members) == 1:
-                    term = Term.from_node(node.members[0])
-                else:
-                    term = MatchAllOrderedTerm.from_node(node)
-            elif node.kind == BNFGroupingNode.Kind.MATCH_ONE:
-                term = MatchOneTerm.from_node(node)
-            elif node.kind == BNFGroupingNode.Kind.MATCH_ALL_ANY_ORDER:
-                term = MatchAllAnyOrderTerm.from_node(node)
-            elif node.kind == BNFGroupingNode.Kind.MATCH_ONE_OR_MORE_ANY_ORDER:
-                term = MatchOneOrMoreAnyOrderTerm.from_node(node)
-            else:
-                raise Exception(f"Unknown grouping kind '{node.kind}' in BNF parse tree node '{node}'")
-        elif isinstance(node, BNFReferenceNode):
-            term = ReferenceTerm.from_node(node)
-        elif isinstance(node, BNFFunctionNode):
-            term = FunctionTerm.from_node(node)
-        elif isinstance(node, BNFKeywordNode):
-            term = KeywordTerm.from_node(node)
-        elif isinstance(node, BNFLiteralNode):
-            term = LiteralTerm.from_node(node)
-        else:
-            raise Exception(f"Unknown node '{node}' in BNF parse tree")
-
-        # If the node has an attached multiplier, wrap the node in
-        # a term created from that multiplier.
-        if node.multiplier.kind:
-            term = Term.wrap_with_multiplier(node.multiplier, term)
-
-        return term
-
-
-class BuiltinSchema:
-    class StringParameter:
-        def __init__(self, name, *, mappings: dict[str, str] | None = None, default=None):
-            self.name = name
-            self.mappings = mappings
-            self.default = default
-
-    class RangeParameter:
-        def __init__(self, name):
-            self.name = name
-
-    class Entry:
-        def __init__(self, name, *parameter_descriptors):
-            self.name = Name(name)
-
-            # Mapping of descriptor name (e.g. 'mode') to StringParameter descriptor.
-            self.string_parameter_descriptors = {}
-
-            # RangeParameter descriptor, if specified.
-            self.range_parameter_descriptor = None
-
-            for parameter_descriptor in parameter_descriptors:
-                if isinstance(parameter_descriptor, BuiltinSchema.StringParameter):
-                    self.string_parameter_descriptors[parameter_descriptor.name] = parameter_descriptor
-                if isinstance(parameter_descriptor, BuiltinSchema.RangeParameter):
-                    if self.range_parameter_descriptor is not None:
-                        raise Exception("BuiltinScheme entry {name} may only specify a since RangeParameter.")
-                    self.range_parameter_descriptor = parameter_descriptor
-
-            def builtin_schema_type_init(self, parameters):
-                # Map from descriptor name (e.g. 'value_range' or 'mode') to value (e.g. `Range{0, Range::Inf}` or `HTMLStandardMode`) for all of the parameters.
-                self.parameter_map = {}
-
-                # Map from descriptor names that have been used so far.
-                descriptors_used = {}
-
-                # Example parameters: [ReferenceTerm.StringParameter('svg'), ReferenceTerm.StringParameter('excluding', ['auto','none']), ReferenceTerm.RangeParameter(0, 'inf')].
-                for parameter in parameters:
-                    if type(parameter) is ReferenceTerm.StringParameter:
-                        if parameter.name not in self.entry.string_parameter_descriptors:
-                            raise Exception(
-                                f"Unknown parameter '{parameter}' passed to <{self.entry.name.name}>. Supported parameters are {', '.join(quote_iterable(self.entry.string_parameter_descriptors.keys()))}."
-                            )
-
-                        descriptor = self.entry.string_parameter_descriptors[parameter.name]
-                        if descriptor.name in descriptors_used:
-                            raise Exception(
-                                f"More than one parameter of type '{descriptor.name}` passed to <{self.entry.name.name}>, pick one: {descriptors_used[descriptor.name]}, {parameter}."
-                            )
-                        descriptors_used[descriptor.name] = parameter.name
-
-                        if descriptor.mappings:
-                            if not parameter.value:
-                                raise Exception(
-                                    f"'{parameter}' passed to <{self.entry.name.name}> has no value associated with it. Supported values are {', '.join(quote_iterable(descriptor.mappings.keys()))}."
-                                )
-
-                            for value in parameter.value:
-                                if value not in descriptor.mappings:
-                                    raise Exception(
-                                        f"'{parameter}' passed to <{self.entry.name.name}> does not match any of the supported mappings. Supported mappings are {', '.join(quote_iterable(descriptor.mappings.keys()))}."
-                                    )
-
-                            self.parameter_map[descriptor.name] = ", ".join(
-                                map(lambda x: descriptor.mappings[x], parameter.value)
-                            )
-                        else:
-                            self.parameter_map[descriptor.name] = parameter.value
-                    elif type(parameter) is ReferenceTerm.RangeParameter:
-                        if self.entry.range_parameter_descriptor is None:
-                            raise Exception(
-                                f"Range parameter '{parameter}' passed to <{self.entry.name.name}>. Range parameters are not supported for this entry."
-                            )
-
-                        descriptor = self.entry.range_parameter_descriptor
-                        if descriptor.name in descriptors_used:
-                            raise Exception(
-                                f"More than one parameter of type '{descriptor.name}` passed to <{self.entry.name.name}>, pick one: {descriptors_used[descriptor.name]}, {parameter}."
-                            )
-                        descriptors_used[descriptor.name] = descriptor
-
-                        min = "-Range::Inf" if parameter.min == "-inf" else parameter.min
-                        max = "Range::Inf" if parameter.max == "inf" else parameter.max
-                        self.parameter_map[descriptor.name] = f"Range{{{min}, {max}}}"
-                    else:
-                        raise Exception(
-                            f"Unknown parameter '{parameter}' passed to <{self.entry.name.name}>. Supported parameters are {', '.join(quote_iterable(self.entry.value_to_descriptor.keys()))}."
-                        )
-
-                # Fill `results` with mappings from names (e.g. 'value_range' or 'mode') to values (e.g. `Range(0, Range::infinity)` or `HTMLStandardMode`), pulling in default values for unspecified parameters.
-                self.results = {}
-
-                for descriptor in self.entry.string_parameter_descriptors.values():
-                    if descriptor.name in self.parameter_map:
-                        self.results[descriptor.name] = self.parameter_map[descriptor.name]
-                    elif descriptor.mappings and descriptor.default:
-                        self.results[descriptor.name] = ", ".join(
-                            map(
-                                lambda x: descriptor.mappings[x],
-                                (descriptor.default if isinstance(descriptor.default, list) else [descriptor.default]),
-                            )
-                        )
-                    else:
-                        self.results[descriptor.name] = None
-
-                if self.entry.range_parameter_descriptor is not None:
-                    descriptor = self.entry.range_parameter_descriptor
-                    if descriptor.name in self.parameter_map:
-                        self.results[descriptor.name] = self.parameter_map[descriptor.name]
-                    else:
-                        # If no range parameter was specified in the grammar, the empty string will work to cause the default range to be used.
-                        self.results[descriptor.name] = ""
-
-            def builtin_schema_type_parameter_string_getter(name, self):
-                return self.results[name]
-
-            # Dynamically generate a class that can handle validation and generation.
-            class_name = f"Builtin{self.name.id_without_prefix}Consumer"
-            class_attributes = {
-                "__init__": builtin_schema_type_init,
-                "entry": self,
-            }
-
-            for name in self.string_parameter_descriptors.keys():
-                class_attributes[name.replace("-", "_")] = property(
-                    functools.partial(builtin_schema_type_parameter_string_getter, name)
-                )
-            if self.range_parameter_descriptor is not None:
-                name = self.range_parameter_descriptor.name
-                class_attributes[name.replace("-", "_")] = property(
-                    functools.partial(builtin_schema_type_parameter_string_getter, name)
-                )
-
-            self.constructor = type(class_name, (), class_attributes)
-
-            # Also add the type to the global scope for use in other classes.
-            globals()[class_name] = self.constructor
-
-    def __init__(self, *entries):
-        self.entries = {entry.name.name: entry for entry in entries}
-
-    def validate_and_construct_if_builtin(self, name, parameters):
-        if name.name in self.entries:
-            return self.entries[name.name].constructor(parameters)
-        return None
-
-
-# Reference terms look like keyword terms, but are surrounded by '<' and '>' characters (i.e. "<number>").
-# They can either reference a rule from the grammar-rules set, in which case they will be replaced by
-# the real term during fixup, or a builtin rule, in which case they will inform the generator to call
-# out to a handwritten consumer. Example:
-#
-#   e.g. "<length unitless-allowed>"
-#
-
-# BuiltinSchema.StringParameter Mappings
-UNITLESS_ZERO_MAPPINGS = {
-    "allowed": "AllowUnitlessZero(true)",
-    "forbidden": "AllowUnitlessZero(false)",
-}
-ANCHOR_MAPPINGS = {"allowed": "AllowAnchor(true)", "forbidden": "AllowAnchor(false)"}
-ANCHOR_SIZE_MAPPINGS = {
-    "allowed": "AllowAnchorSize(true)",
-    "forbidden": "AllowAnchorSize(false)",
-}
-ALLOWED_COLOR_TYPES_MAPPINGS = {
-    "absolute": "ColorType::Absolute",
-    "current": "ColorType::Current",
-    "system": "ColorType::System",
-}
-ALLOWED_IMAGE_TYPES_MAPPINGS = {
-    "url": "AllowedImageType::UrlFunction",
-    "image-set": "AllowedImageType::ImageSet",
-    "generated": "AllowedImageType::GeneratedImage",
-}
-ALLOWED_URL_MODIFIER_MAPPINGS = {
-    "crossorigin": "AllowedUrlModifier::CrossOrigin",
-    "integrity": "AllowedUrlModifier::Integrity",
-    "referrerpolicy": "AllowedUrlModifier::ReferrerPolicy",
-}
-
-
-class ReferenceTerm:
-    builtins = BuiltinSchema(
-        BuiltinSchema.Entry(
-            "angle",
-            BuiltinSchema.RangeParameter("value-range"),
-            BuiltinSchema.StringParameter("unitless-zero", mappings=UNITLESS_ZERO_MAPPINGS, default="forbidden"),
-        ),
-        BuiltinSchema.Entry(
-            "length",
-            BuiltinSchema.RangeParameter("value-range"),
-            BuiltinSchema.StringParameter("unitless-zero", mappings=UNITLESS_ZERO_MAPPINGS, default="allowed"),
-        ),
-        BuiltinSchema.Entry(
-            "length-percentage",
-            BuiltinSchema.RangeParameter("value-range"),
-            BuiltinSchema.StringParameter("unitless-zero", mappings=UNITLESS_ZERO_MAPPINGS, default="allowed"),
-            BuiltinSchema.StringParameter("anchor", mappings=ANCHOR_MAPPINGS, default="forbidden"),
-            BuiltinSchema.StringParameter("anchor-size", mappings=ANCHOR_SIZE_MAPPINGS, default="forbidden"),
-        ),
-        BuiltinSchema.Entry("time", BuiltinSchema.RangeParameter("value-range")),
-        BuiltinSchema.Entry("integer", BuiltinSchema.RangeParameter("value-range")),
-        BuiltinSchema.Entry("number", BuiltinSchema.RangeParameter("value-range")),
-        BuiltinSchema.Entry("percentage", BuiltinSchema.RangeParameter("value-range")),
-        BuiltinSchema.Entry("resolution", BuiltinSchema.RangeParameter("value-range")),
-        BuiltinSchema.Entry(
-            "number-or-percentage-resolved-to-number",
-            BuiltinSchema.RangeParameter("value-range"),
-        ),
-        BuiltinSchema.Entry("position"),
-        BuiltinSchema.Entry(
-            "color",
-            BuiltinSchema.StringParameter(
-                "allowed-types",
-                mappings=ALLOWED_COLOR_TYPES_MAPPINGS,
-                default=["absolute", "current", "system"],
-            ),
-        ),
-        BuiltinSchema.Entry(
-            "image",
-            BuiltinSchema.StringParameter(
-                "allowed-types",
-                mappings=ALLOWED_IMAGE_TYPES_MAPPINGS,
-                default=["url", "image-set", "generated"],
-            ),
-        ),
-        BuiltinSchema.Entry("string"),
-        BuiltinSchema.Entry("custom-ident", BuiltinSchema.StringParameter("excluding")),
-        BuiltinSchema.Entry("dashed-ident"),
-        BuiltinSchema.Entry(
-            "url",
-            BuiltinSchema.StringParameter("allowed-modifiers", mappings=ALLOWED_URL_MODIFIER_MAPPINGS),
-        ),
-        BuiltinSchema.Entry("feature-tag-value"),
-        BuiltinSchema.Entry("variation-tag-value"),
-        BuiltinSchema.Entry("unicode-range-token"),
-    )
-
-    class StringParameter:
-        def __init__(self, name, value):
-            self.name = name
-            self.value = value
-
-        def __str__(self):
-            if self.value:
-                return str(self.name) + "=" + str(self.value)
-            return str(self.name)
-
-    class RangeParameter:
-        def __init__(self, min, max):
-            self.min = min
-            self.max = max
-
-        def __str__(self):
-            return "[" + str(self.min) + "," + str(self.max) + "]"
-
-    class Parameter:
-        @staticmethod
-        def from_node(node):
-            if type(node) is BNFReferenceNode.StringAttribute:
-                return ReferenceTerm.StringParameter(node.name, node.value)
-            if type(node) is BNFReferenceNode.RangeAttribute:
-                return ReferenceTerm.RangeParameter(node.min, node.max)
-            raise Exception(f"Unknown reference term attribute '{node}'.")
-
-    def __init__(
-        self,
-        name: str,
-        is_internal: bool,
-        is_function_reference: bool,
-        parameters: list,
-        *,
-        annotation=None,
-    ):
-        # Store the first (and perhaps only) part as the reference's name (e.g. for <length-percentage [0,inf] unitless-allowed> store 'length-percentage').
-        self.name = Name(name)
-
-        # Store whether this is an 'internal' reference (e.g. as indicated by the double angle brackets <<values>>).
-        self.is_internal = is_internal
-
-        # Store whether this is a function reference (e.g. as indicated by function notation <rect()>).
-        self.is_function_reference = is_function_reference
-
-        # Store any remaining parts as the parameters (e.g. for <length-percentage [0,inf] unitless-allowed> store ['[0,inf]', 'unitless-allowed']).
-        self.parameters = parameters
-
-        # Check name and parameters against the builtins schemas to verify if they are well formed.
-        self.builtin = ReferenceTerm.builtins.validate_and_construct_if_builtin(self.name, self.parameters)
-
-        # Store an explicit override function to call if provided.
-
-        # Additional annotations defined on the reference.
-        self.annotation = annotation
-
-        self.settings_flag = None
-        self._process_annotation(annotation)
-
-    def __str__(self):
-        if self.is_function_reference:
-            name = self.name.name + "()"
-        else:
-            name = self.name.name
-        base = " ".join([name] + list(stringify_iterable(self.parameters)))
-        if self.is_internal:
-            return f"<<{base}>>" + self.stringified_annotation
-        return f"<{base}>" + self.stringified_annotation
-
-    def __repr__(self):
-        return self.__str__()
-
-    @property
-    def stringified_annotation(self):
-        if not self.annotation:
-            return ""
-        return str(self.annotation)
-
-    def _process_annotation(self, annotation):
-        if not annotation:
-            return
-        for directive in annotation.directives:
-            if directive.name == "settings-flag":
-                self.settings_flag = directive.value[0]
-            else:
-                raise Exception(f"Unknown reference annotation directive '{directive}'.")
-
-    @staticmethod
-    def from_node(node):
-        assert type(node) is BNFReferenceNode
-        return ReferenceTerm(
-            node.name,  # type: ignore
-            node.is_internal,
-            node.is_function_reference,
-            [ReferenceTerm.Parameter.from_node(attribute) for attribute in node.attributes],
-            annotation=node.annotation,
-        )
-
-    def perform_fixups(self, all_rules):
-        # Replace a reference with the term it references if it can be found.
-        name_for_lookup = str(self)
-        if name_for_lookup in all_rules.rules_by_name:
-            return all_rules.rules_by_name[name_for_lookup].grammar.root_term.perform_fixups(all_rules)
-        return self
-
-    def perform_fixups_for_values_references(self, values):
-        # NOTE: The actual name in the grammar is "<<values>>", which we store as is_internal + 'values'.
-        if self.is_internal and self.name.name == "values":
-            return MatchOneTerm.from_values(values)
-        return self
-
-    @property
-    def is_builtin(self):
-        return self.builtin is not None
-
-    @property
-    def supported_keywords(self):
-        return set()
-
-    @property
-    def has_non_builtin_reference_terms(self):
-        return not self.is_builtin
-
-
-# LiteralTerm represents a direct match of a literal character or string. The
-# syntax in the CSS specifications is either a bare delimiter character or a
-# string surrounded by single quotes.
-#
-#   e.g. "'['" or ","
-#
-class LiteralTerm:
-    def __init__(self, value):
-        self.value = value
-
-    def __str__(self):
-        return f"'{self.value}'"
-
-    def __repr__(self):
-        return self.__str__()
-
-    @staticmethod
-    def from_node(node):
-        assert type(node) is BNFLiteralNode
-        return LiteralTerm(node.value)
-
-    def perform_fixups(self, all_rules):
-        return self
-
-    def perform_fixups_for_values_references(self, values):
-        return self
-
-    @property
-    def supported_keywords(self):
-        return set()
-
-    @property
-    def has_non_builtin_reference_terms(self):
-        return False
-
-
-# KeywordTerm represents a direct keyword match. The syntax in the CSS specifications
-# is a bare string.
-#
-#   e.g. "auto" or "box"
-#
-class KeywordTerm:
-    def __init__(
-        self,
-        value: ValueKeywordName,
-        *,
-        annotation: str | None = None,
-        aliased_to=None,
-        comment: str | None = None,
-        settings_flag: str | None = None,
-        status: str | None = None,
-    ):
-        self.value = value
-        self.aliased_to = aliased_to
-        self.comment = comment
-        self.settings_flag = settings_flag
-        self.status = status
-        self.annotation = annotation
-
-        self._process_annotation(annotation)
-
-    def __str__(self):
-        return self.value.name + self.stringified_annotation
-
-    def __repr__(self):
-        return self.__str__()
-
-    @property
-    def stringified_annotation(self):
-        if not self.annotation:
-            return ""
-        return str(self.annotation)
-
-    def _process_annotation(self, annotation):
-        if not annotation:
-            return
-        for directive in annotation.directives:
-            if directive.name == "aliased-to":
-                self.aliased_to = ValueKeywordName(directive.value[0])
-            elif directive.name == "settings-flag":
-                self.settings_flag = directive.value[0]
-            else:
-                raise Exception(f"Unknown keyword annotation directive '{directive}'.")
-
-    @staticmethod
-    def from_node(node):
-        assert type(node) is BNFKeywordNode
-        return KeywordTerm(ValueKeywordName(node.keyword), annotation=node.annotation)
-
-    def perform_fixups(self, all_rules):
-        return self
-
-    def perform_fixups_for_values_references(self, values):
-        return self
-
-    @property
-    def supported_keywords(self):
-        return {self.value.name}
-
-    @property
-    def has_non_builtin_reference_terms(self):
-        return False
-
-    @property
-    def requires_state(self):
-        return self.settings_flag or self.status == "internal"
-
-    @property
-    def is_eligible_for_fast_path(self):
-        # Keyword terms that are aliased as not eligible for the fast path as the fast
-        # path can only support a basic predicate.
-        return not self.aliased_to
-
-    @property
-    def name(self):
-        return self.value.name
-
-
-# MatchOneTerm represents a set of terms, only one of which can match. The
-# syntax in the CSS specifications is a '|' between terms.
-#
-#   e.g. "auto" | "reverse" | "<angle unitless-allowed unitless-zero-allowed>"
-#
-class MatchOneTerm:
-    def __init__(self, subterms, *, annotation=None):
-        self.subterms = subterms
-        self.annotation = annotation
-
-        self.settings_flag = None
-        self._process_annotation(annotation)
-
-    def __str__(self):
-        return f"[ {' | '.join(stringify_iterable(self.subterms))} ]" + self.stringified_annotation
-
-    def __repr__(self):
-        return self.__str__()
-
-    @property
-    def stringified_annotation(self):
-        if not self.annotation:
-            return ""
-        return str(self.annotation)
-
-    def _process_annotation(self, annotation):
-        if not annotation:
-            return
-        for directive in annotation.directives:
-            if directive.name == "settings-flag":
-                self.settings_flag = directive.value[0]
-            else:
-                raise Exception(f"Unknown grouping annotation directive '{directive}'.")
-
-    @staticmethod
-    def from_node(node):
-        assert type(node) is BNFGroupingNode
-        assert node.kind is BNFGroupingNode.Kind.MATCH_ONE
-
-        return MatchOneTerm(
-            list(compact_map(lambda member: Term.from_node(member), node.members)),
-            annotation=node.annotation,
-        )
-
-    @staticmethod
-    def from_values(values):
-        return MatchOneTerm(list(compact_map(lambda value: value.keyword_term, values)))
-
-    def perform_fixups(self, all_rules):
-        self.subterms = MatchOneTerm.simplify(subterm.perform_fixups(all_rules) for subterm in self.subterms)
-
-        if len(self.subterms) == 1:
-            return self.subterms[0]
-        return self
-
-    def perform_fixups_for_values_references(self, values):
-        self.subterms = MatchOneTerm.simplify(
-            subterm.perform_fixups_for_values_references(values) for subterm in self.subterms
-        )
-
-        if len(self.subterms) == 1:
-            return self.subterms[0]
-        return self
-
-    @staticmethod
-    def simplify(subterms):
-        simplified_subterms = []
-        for subterm in subterms:
-            if isinstance(subterm, MatchOneTerm):
-                if subterm.settings_flag:
-                    raise Exception(
-                        f"Simplifying {subterm} is not yet supported due to inability to merge settings flags down from MatchOneTerm to its subterms on simplification."
-                    )
-                simplified_subterms += subterm.subterms
-            else:
-                simplified_subterms += [subterm]
-        return simplified_subterms
-
-    @property
-    def has_keyword_term(self):
-        return any(isinstance(subterm, KeywordTerm) for subterm in self.subterms)
-
-    @property
-    def has_only_keyword_terms(self):
-        return all(isinstance(subterm, KeywordTerm) for subterm in self.subterms)
-
-    @property
-    def keyword_terms(self):
-        return (subterm for subterm in self.subterms if isinstance(subterm, KeywordTerm))
-
-    @property
-    def fast_path_keyword_terms(self):
-        return (subterm for subterm in self.keyword_terms if subterm.is_eligible_for_fast_path)
-
-    @property
-    def has_fast_path_keyword_terms(self):
-        return any(subterm.is_eligible_for_fast_path for subterm in self.keyword_terms)
-
-    @property
-    def has_only_fast_path_keyword_terms(self):
-        return all(isinstance(subterm, KeywordTerm) and subterm.is_eligible_for_fast_path for subterm in self.subterms)
-
-    @property
-    def supported_keywords(self):
-        result = set()
-        for subterm in self.subterms:
-            result.update(subterm.supported_keywords)
-        return result
-
-    @property
-    def has_non_builtin_reference_terms(self):
-        return any(subterm.has_non_builtin_reference_terms for subterm in self.subterms)
-
-
-# MatchOneOrMoreAnyOrderTerm represents matching a list of provided terms
-# where one or more terms must match in any order. The syntax in the CSS
-# specifications places the terms in brackets (these can be elided at the
-# root level) with ' || ' between each term.
-#
-#   e.g. "[ <length> || <string> || <number> ]"
-#
-class MatchOneOrMoreAnyOrderTerm:
-    def __init__(self, subterms, kind, annotation):
-        self.subterms = subterms
-        self.kind = kind
-        self.annotation = annotation
-
-        self.preserve_order = False
-        self.settings_flag = None
-        self._process_annotation(annotation)
-
-    def __str__(self):
-        return "[ " + self.stringified_without_brackets + " ]" + self.stringified_annotation
-
-    def __repr__(self):
-        return self.__str__()
-
-    @property
-    def stringified_without_brackets(self):
-        return " || ".join(stringify_iterable(self.subterms))
-
-    @property
-    def stringified_annotation(self):
-        if not self.annotation:
-            return ""
-        return str(self.annotation)
-
-    def _process_annotation(self, annotation):
-        if not annotation:
-            return
-        for directive in annotation.directives:
-            if directive.name == "preserve-order":
-                self.preserve_order = True
-            elif directive.name == "settings-flag":
-                self.settings_flag = directive.value[0]
-            else:
-                raise Exception(f"Unknown grouping annotation directive '{directive}'.")
-
-    @staticmethod
-    def from_node(node):
-        assert type(node) is BNFGroupingNode
-        return MatchOneOrMoreAnyOrderTerm(
-            list(compact_map(lambda member: Term.from_node(member), node.members)),
-            node.kind,
-            node.annotation,
-        )
-
-    def perform_fixups(self, all_rules):
-        self.subterms = [subterm.perform_fixups(all_rules) for subterm in self.subterms]
-
-        if len(self.subterms) == 1:
-            return self.subterms[0]
-        return self
-
-    def perform_fixups_for_values_references(self, values):
-        self.subterms = [subterm.perform_fixups_for_values_references(values) for subterm in self.subterms]
-
-        if len(self.subterms) == 1:
-            return self.subterms[0]
-        return self
-
-    @property
-    def supported_keywords(self):
-        result = set()
-        for subterm in self.subterms:
-            result.update(subterm.supported_keywords)
-        return result
-
-    @property
-    def has_non_builtin_reference_terms(self):
-        return any(term.has_non_builtin_reference_terms for term in self.subterms)
-
-
-# MatchAllOrderedTerm represents matching a list of provided terms
-# that all must be matched in the specified order. The syntax in the
-# CSS specifications places the terms in brackets (these can be elided
-# at the root level) with spaces between each term.
-#
-#   e.g. "[ <length> <length> ]"
-#
-class MatchAllOrderedTerm:
-    def __init__(self, subterms, kind, annotation):
-        self.subterms = subterms
-        self.kind = kind
-        self.annotation = annotation
-
-        self.settings_flag = None
-        self._process_annotation(annotation)
-
-    def __str__(self):
-        return "[ " + self.stringified_without_brackets + " ]" + self.stringified_annotation
-
-    def __repr__(self):
-        return self.__str__()
-
-    @property
-    def stringified_without_brackets(self):
-        return " ".join(stringify_iterable(self.subterms))
-
-    @property
-    def stringified_annotation(self):
-        if not self.annotation:
-            return ""
-        return str(self.annotation)
-
-    def _process_annotation(self, annotation):
-        if not annotation:
-            return
-        for directive in annotation.directives:
-            if directive.name == "settings-flag":
-                self.settings_flag = directive.value[0]
-            else:
-                raise Exception(f"Unknown grouping annotation directive '{directive}'.")
-
-    @staticmethod
-    def from_node(node):
-        assert type(node) is BNFGroupingNode
-        return MatchAllOrderedTerm(
-            list(compact_map(lambda member: Term.from_node(member), node.members)),
-            node.kind,
-            node.annotation,
-        )
-
-    def perform_fixups(self, all_rules):
-        self.subterms = [subterm.perform_fixups(all_rules) for subterm in self.subterms]
-
-        if len(self.subterms) == 1:
-            return self.subterms[0]
-        return self
-
-    def perform_fixups_for_values_references(self, values):
-        self.subterms = [subterm.perform_fixups_for_values_references(values) for subterm in self.subterms]
-
-        if len(self.subterms) == 1:
-            return self.subterms[0]
-        return self
-
-    @property
-    def supported_keywords(self):
-        result = set()
-        for subterm in self.subterms:
-            result.update(subterm.supported_keywords)
-        return result
-
-    @property
-    def has_non_builtin_reference_terms(self):
-        return any(term.has_non_builtin_reference_terms for term in self.subterms)
-
-
-# MatchAllAnyOrderTerm represents matching a list of provided terms
-# that all must be matched, but can be done so in any order. The
-# syntax in the CSS specifications places the terms in brackets (these
-# can be elided at the root level) with ' && ' between each term.
-#
-#   e.g. "[ <foo> && <bar> && <baz> ]"
-#
-class MatchAllAnyOrderTerm:
-    def __init__(self, subterms, kind, annotation):
-        self.subterms = subterms
-        self.kind = kind
-        self.annotation = annotation
-
-        self.preserve_order = False
-        self.settings_flag = None
-        self._process_annotation(annotation)
-
-    def __str__(self):
-        return "[ " + self.stringified_without_brackets + " ]" + self.stringified_annotation
-
-    def __repr__(self):
-        return self.__str__()
-
-    @property
-    def stringified_without_brackets(self):
-        return " && ".join(stringify_iterable(self.subterms))
-
-    @property
-    def stringified_annotation(self):
-        if not self.annotation:
-            return ""
-        return str(self.annotation)
-
-    def _process_annotation(self, annotation):
-        if not annotation:
-            return
-        for directive in annotation.directives:
-            if directive.name == "preserve-order":
-                self.preserve_order = True
-            elif directive.name == "settings-flag":
-                self.settings_flag = directive.value[0]
-            else:
-                raise Exception(f"Unknown grouping annotation directive '{directive}'.")
-
-    @staticmethod
-    def from_node(node):
-        assert type(node) is BNFGroupingNode
-        return MatchAllAnyOrderTerm(
-            list(compact_map(lambda member: Term.from_node(member), node.members)),
-            node.kind,
-            node.annotation,
-        )
-
-    def perform_fixups(self, all_rules):
-        self.subterms = [subterm.perform_fixups(all_rules) for subterm in self.subterms]
-
-        if len(self.subterms) == 1:
-            return self.subterms[0]
-        return self
-
-    def perform_fixups_for_values_references(self, values):
-        self.subterms = [subterm.perform_fixups_for_values_references(values) for subterm in self.subterms]
-
-        if len(self.subterms) == 1:
-            return self.subterms[0]
-        return self
-
-    @property
-    def supported_keywords(self):
-        result = set()
-        for subterm in self.subterms:
-            result.update(subterm.supported_keywords)
-        return result
-
-    @property
-    def has_non_builtin_reference_terms(self):
-        return any(term.has_non_builtin_reference_terms for term in self.subterms)
-
-
-# OptionalTerm represents matching a term that is allowed to
-# be omitted. The syntax in the CSS specifications uses a
-# trailing '?'.
-#
-#   e.g. "<length>?" or "[ <length> <string> ]?"
-#
-class OptionalTerm:
-    def __init__(self, subterm, *, annotation):
-        self.subterm = subterm
-        self.annotation = annotation
-
-        self._process_annotation(annotation)
-
-    def __str__(self):
-        return str(self.subterm) + "?" + self.stringified_annotation
-
-    def __repr__(self):
-        return self.__str__()
-
-    @property
-    def stringified_annotation(self):
-        if not self.annotation:
-            return ""
-        return str(self.annotation)
-
-    def _process_annotation(self, annotation):
-        if not annotation:
-            return
-        for directive in annotation.directives:
-            raise Exception(f"Unknown optional term annotation directive '{directive}'.")
-
-    @staticmethod
-    def wrapping_term(subterm, *, annotation):
-        return OptionalTerm(subterm, annotation=annotation)
-
-    def perform_fixups(self, all_rules):
-        self.subterm = self.subterm.perform_fixups(all_rules)
-        return self
-
-    def perform_fixups_for_values_references(self, values):
-        self.subterm = self.subterm.perform_fixups_for_values_references(values)
-        return self
-
-    @property
-    def supported_keywords(self):
-        return self.subterm.supported_keywords
-
-    @property
-    def has_non_builtin_reference_terms(self):
-        return self.subterm.has_non_builtin_reference_terms
-
-
-# UnboundedRepetitionTerm represents matching a list of terms
-# separated by either spaces or commas. The syntax in the CSS
-# specifications uses a trailing 'multiplier' such as '#', '*',
-# '+', and '{A,}'.
-#
-#   e.g. "<length>#" or "<length>+"
-#
-class UnboundedRepetitionTerm:
-    def __init__(self, repeated_term, *, separator, min, annotation):
-        self.repeated_term = repeated_term
-        self.separator = separator
-        self.min = min
-        self.annotation = annotation
-
-        self.settings_flag = None
-        self._process_annotation(annotation)
-
-    def __str__(self):
-        return str(self.repeated_term) + self.stringified_suffix + self.stringified_annotation
-
-    def __repr__(self):
-        return self.__str__()
-
-    @property
-    def stringified_suffix(self):
-        if self.separator == " ":
-            if self.min == 0:
-                return "*"
-            elif self.min == 1:
-                return "+"
-            else:
-                return "{" + str(self.min) + ",}"
-        if self.separator == ",":
-            if self.min == 1:
-                return "#"
-            else:
-                return "#{" + str(self.min) + ",}"
-        raise Exception(f"Unknown UnboundedRepetitionTerm with separator '{self.separator}'")
-
-    @property
-    def stringified_annotation(self):
-        if not self.annotation:
-            return ""
-        return str(self.annotation)
-
-    def _process_annotation(self, annotation):
-        if not annotation:
-            return
-        for directive in annotation.directives:
-            if directive.name == "settings-flag":
-                self.settings_flag = directive.value[0]
-            else:
-                raise Exception(f"Unknown multiplier annotation directive '{directive}'.")
-
-    @staticmethod
-    def wrapping_term(term, *, separator, min, annotation):
-        return UnboundedRepetitionTerm(term, separator=separator, min=min, annotation=annotation)
-
-    def perform_fixups(self, all_rules):
-        self.repeated_term = self.repeated_term.perform_fixups(all_rules)
-        return self
-
-    def perform_fixups_for_values_references(self, values):
-        self.repeated_term = self.repeated_term.perform_fixups_for_values_references(values)
-        return self
-
-    @property
-    def supported_keywords(self):
-        return self.repeated_term.supported_keywords
-
-    @property
-    def has_non_builtin_reference_terms(self):
-        return self.repeated_term.has_non_builtin_reference_terms
-
-
-# BoundedRepetitionTerm represents matching a list of terms
-# separated by either spaces or commas where the list of terms
-# has a length between provided upper and lower bounds . The
-# syntax in the CSS specifications uses a trailing 'multiplier'
-# range '{A,B}' with a '#' prefix for comma separation. If the
-# upper and lower bounds are equal, it can be written alone
-# without the comma.
-#
-#   e.g. "<length>{1,2}" or "<length>#{3,5}" or "<length>{2}"
-#
-class BoundedRepetitionTerm:
-    def __init__(self, repeated_term, *, separator, min, max, annotation):
-        self.repeated_term = repeated_term
-        self.separator = separator
-        self.min = min
-        self.max = max
-        self.annotation = annotation
-
-        self.default = None
-        self.settings_flag = None
-        self._process_annotation(annotation)
-
-    def __str__(self):
-        return str(self.repeated_term) + self.stringified_suffix + self.stringified_annotation
-
-    def __repr__(self):
-        return self.__str__()
-
-    @property
-    def stringified_suffix(self):
-        if self.separator == " ":
-            if self.min == self.max:
-                return "{" + str(self.min) + "}"
-            return "{" + str(self.min) + "," + str(self.max) + "}"
-        if self.separator == ",":
-            if self.min == self.max:
-                return "#{" + str(self.min) + "}"
-            return "#{" + str(self.min) + "," + str(self.max) + "}"
-        raise Exception(f"Unknown BoundedRepetitionTerm with separator '{self.separator}'")
-
-    @property
-    def stringified_annotation(self):
-        if not self.annotation:
-            return ""
-        return str(self.annotation)
-
-    def _process_annotation(self, annotation):
-        if not annotation:
-            return
-        for directive in annotation.directives:
-            if directive.name == "default":
-                self.default = directive.value[0]
-            elif directive.name == "settings-flag":
-                self.settings_flag = directive.value[0]
-            else:
-                raise Exception(f"Unknown bounded repetition term annotation directive '{directive}'.")
-
-    @staticmethod
-    def wrapping_term(term, *, separator, min, max, annotation):
-        return BoundedRepetitionTerm(term, separator=separator, min=min, max=max, annotation=annotation)
-
-    def perform_fixups(self, all_rules):
-        self.repeated_term = self.repeated_term.perform_fixups(all_rules)
-        return self
-
-    def perform_fixups_for_values_references(self, values):
-        self.repeated_term = self.repeated_term.perform_fixups_for_values_references(values)
-        return self
-
-    @property
-    def supported_keywords(self):
-        return self.repeated_term.supported_keywords
-
-    @property
-    def has_non_builtin_reference_terms(self):
-        return self.repeated_term.has_non_builtin_reference_terms
-
-
-# FunctionTerm represents matching a use of the CSS function call syntax
-# which provides a way for specifications to differentiate groups by
-# name. The syntax in the CSS specifications is an identifier followed
-# by parenthesis with an optional group term inside the parenthesis.
-#
-#   e.g. "rect(<length>#{4})" or "ray()"
-#
-class FunctionTerm:
-    def __init__(self, name, parameter_group_term, *, annotation):
-        self.name = name
-        self.parameter_group_term = parameter_group_term
-        self.annotation = annotation
-
-        self.settings_flag = None
-        self._process_annotation(annotation)
-
-    def __str__(self):
-        return str(self.name) + "(" + str(self.parameter_group_term) + ")" + self.stringified_annotation
-
-    def __repr__(self):
-        return self.__str__()
-
-    @property
-    def stringified_annotation(self):
-        if not self.annotation:
-            return ""
-        return str(self.annotation)
-
-    def _process_annotation(self, annotation):
-        if not annotation:
-            return
-        for directive in annotation.directives:
-            if directive.name == "settings-flag":
-                self.settings_flag = directive.value[0]
-            else:
-                raise Exception(f"Unknown function term annotation directive '{directive}'.")
-
-    @staticmethod
-    def from_node(node):
-        assert type(node) is BNFFunctionNode
-        return FunctionTerm(
-            ValueKeywordName(node.name),
-            Term.from_node(node.parameter_group),
-            annotation=node.annotation,
-        )
-
-    def perform_fixups(self, all_rules):
-        self.parameter_group_term = self.parameter_group_term.perform_fixups(all_rules)
-        return self
-
-    def perform_fixups_for_values_references(self, values):
-        self.parameter_group_term = self.parameter_group_term.perform_fixups_for_values_references(values)
-        return self
-
-    @property
-    def supported_keywords(self):
-        return self.parameter_group_term.supported_keywords
-
-    @property
-    def has_non_builtin_reference_terms(self):
-        return self.parameter_group_term.has_non_builtin_reference_terms
-
-
-# endregion
-
-# region Grammars
-
-
-# Container for the name and root term for a grammar. Used for both shared rules and property specific grammars.
-class Grammar:
-    def __init__(self, name, root_term):
-        self.name = name
-        self.root_term = root_term
-        self._fast_path_keyword_terms_sorted_by_name = None
-
-    def __str__(self):
-        return f"{self.name} {self.root_term}"
-
-    def __repr__(self):
-        return self.__str__()
-
-    @staticmethod
-    def from_string(parsing_context, key_path, name, string):
-        assert type(string) is str
-        return Grammar(name, Term.from_node(BNFParser(parsing_context, key_path, string).parse()))
-
-    def perform_fixups(self, all_rules):
-        self.root_term = self.root_term.perform_fixups(all_rules)
-
-    def perform_fixups_for_values_references(self, values):
-        self.root_term = self.root_term.perform_fixups_for_values_references(values)
-
-    def check_against_values(self, values):
-        if self.has_non_builtin_reference_terms:
-            # If the grammar has any non-builtin references, the grammar is incomplete and this check cannot be performed.
-            return
-
-        keywords_supported_by_grammar = self.supported_keywords
-        keywords_listed_as_values = frozenset(value.name for value in values)
-
-        mark = "'"
-        keywords_only_in_grammar = keywords_supported_by_grammar - keywords_listed_as_values
-        if keywords_only_in_grammar:
-            raise Exception(
-                f"ERROR: '{self.name}' Found some keywords in parser grammar not listed in 'values' array: ({ ', '.join(quote_iterable((keyword for keyword in keywords_only_in_grammar), mark=mark)) })"
-            )
-        keywords_only_in_values = keywords_listed_as_values - keywords_supported_by_grammar
-        if keywords_only_in_values:
-            raise Exception(
-                f"ERROR: '{self.name}' Found some keywords in 'values' array not supported by the parser grammar: ({ ', '.join(quote_iterable((keyword for keyword in keywords_only_in_values), mark=mark)) })"
-            )
-
-    @property
-    def has_fast_path_keyword_terms(self):
-        if isinstance(self.root_term, MatchOneTerm) and self.root_term.has_fast_path_keyword_terms:
-            return True
-        return False
-
-    @property
-    def has_only_keyword_terms(self):
-        if isinstance(self.root_term, MatchOneTerm) and self.root_term.has_only_keyword_terms:
-            return True
-        return False
-
-    @property
-    def has_only_fast_path_keyword_terms(self):
-        if isinstance(self.root_term, MatchOneTerm) and self.root_term.has_only_fast_path_keyword_terms:
-            return True
-        return False
-
-    @property
-    def fast_path_keyword_terms(self):
-        if isinstance(self.root_term, MatchOneTerm):
-            return self.root_term.fast_path_keyword_terms
-        return []
-
-    @property
-    def fast_path_keyword_terms_sorted_by_name(self):
-        if not self._fast_path_keyword_terms_sorted_by_name:
-            self._fast_path_keyword_terms_sorted_by_name = sorted(
-                self.fast_path_keyword_terms,
-                key=functools.cmp_to_key(StyleProperties._sort_with_prefixed_properties_last),
-            )
-        return self._fast_path_keyword_terms_sorted_by_name
-
-    @property
-    def supported_keywords(self):
-        return self.root_term.supported_keywords
-
-    @property
-    def has_non_builtin_reference_terms(self):
-        return self.root_term.has_non_builtin_reference_terms
-
-
-# A shared grammar rule and metadata describing it. Part of the set of rules tracked by SharedGrammarRules.
-class SharedGrammarRule:
-    schema = Schema(
-        Schema.Entry("grammar", allowed_types=[str]),
-        Schema.Entry("specification", allowed_types=[dict], convert_to=Specification),
-        Schema.Entry("status", allowed_types=[dict, str], convert_to=Status),
-    )
-
-    grammar: Grammar | None
-    specification: Specification | None
-    status: Status | None
-
-    def __init__(self, name, **dictionary):
-        SharedGrammarRule.schema.set_attributes_from_dictionary(dictionary, instance=self)
-        self.name = name
-        self.name_for_methods = Name(name[1:-1])
-
-    def __str__(self):
-        return self.name
-
-    def __repr__(self):
-        return self.__str__()
-
-    @staticmethod
-    def from_json(parsing_context: ParsingContext, key_path: str, name: str, json_value: dict):
-        assert type(json_value) is dict
-        SharedGrammarRule.schema.validate_dictionary(
-            parsing_context,
-            f"{key_path}.{name}",
-            json_value,
-            label=f"SharedGrammarRule",
-        )
-
-        if "grammar" in json_value:
-            json_value["grammar"] = Grammar.from_string(
-                parsing_context, f"{key_path}.{name}", name, json_value["grammar"]
-            )
-
-        return SharedGrammarRule(name, **json_value)
-
-    def perform_fixups(self, all_rules):
-        if self.grammar:
-            self.grammar.perform_fixups(all_rules)
-
-
-# Shared grammar rules used to aid in defining property specific grammars.
-class SharedGrammarRules:
-    def __init__(self, rules: list[SharedGrammarRule]):
-        self.rules = rules
-        self.rules_by_name = {rule.name: rule for rule in rules}
-        self._all = None
-
-        self._perform_fixups()
-
-    def __str__(self):
-        return "SharedGrammarRules"
-
-    def __repr__(self):
-        return self.__str__()
-
-    @staticmethod
-    def from_json(parsing_context: ParsingContext, key_path: str, json_value: dict):
-        return SharedGrammarRules(
-            list(
-                compact_map(
-                    lambda item: SharedGrammarRule.from_json(parsing_context, key_path, item[0], item[1]),
-                    json_value.items(),
-                )
-            )
-        )
-
-    # Updates any references to other rules with a direct reference to the rule object.
-    def _perform_fixups(self):
-        for rule in self.rules:
-            rule.perform_fixups(self)
-
-    # Returns the set of all shared property rules sorted by name.
-    @property
-    def all(self):
-        if not self._all:
-            self._all = sorted(self.rules, key=lambda rule: rule.name)
-        return self._all
-
-
-# endregion
-
 # region Property Consumers
 
 # Each CSS property has a corresponding `PropertyConsumer` which defines how that property's
@@ -3622,28 +2159,11 @@ class SharedGrammarRules:
 #        generate a `consume` function of their own, and call the defined `consume` function declared
 #        in `parser-function` directly from the main `parse` function.
 #
-#   - `FastPathKeywordOnlyPropertyConsumer`:
-#        The only allowed values for this property are fast path eligible keyword values. These property
-#        consumers always emit a `keyword-only fast path` function (e.g. `isKeywordValidFor*`) and the
-#        main `parse` function uses that fast path function directly (e.g. `consumeIdent(range, isKeywordValidFor*)`
-#        This allows us to avoid making a `consume` function for the property in all cases except for
-#        when the property has been marked explicitly with `parser-exported`, in which case we do
-#        generate a `consume` function to warp that invocation above.
-#
-#   - `DirectPropertyConsumer`:
-#        Used when a property's only term is a single non-simplifiable reference term (e.g. [ <number> ]
-#        or [ <color> ]. These property consumers call the referenced term directly from the main `parse`
-#        function. This allows us to avoid making a `consume` function for the property in all cases
-#        except for when the property has been marked explicitly with `parser-exported`, in which case
-#        we do generate a `consume` function to warp that invocation above.
-#
-#   - `GeneratedPropertyConsumer`:
-#        Used for all other properties. Requires that `parser-grammar` has been defined. These property
-#        consumers use the provided parser grammar to generate a dedicated `consume` function which is
-#        called from the main `parse` function. If the parser grammar allows for any keyword only valid
-#        parses (e.g. for the grammar [ none | <image> ], "none" is a valid keyword only parse), these
-#        property consumers will also emit a `keyword-only fast path` function (e.g. `isKeywordValidFor*`)
-#        and ensure that it is called from the main `isKeywordValidForStyleProperty` function.
+#   - `KeywordOnlyPropertyConsumer`:
+#        Used when the property has a `specified-type`, so only takes the keywords in its `values`. These
+#        property consumers emit a predicate (`IsKeywordValidFor*`), which both the main `parse` function and
+#        the keyword fast path use. They only generate a `consume` function when the property has been marked
+#        with `parser-exported`.
 #
 # `PropertyConsumer` abstract interface:
 #
@@ -3658,9 +2178,9 @@ class SharedGrammarRules:
 # (e.g. `isKeywordValidFor*`) for use both in the keyword only fast path and in the main
 # `parse` function.
 class KeywordFastPathGenerator:
-    def __init__(self, name, keyword_terms: list[KeywordTerm]):
-        self.keyword_terms = keyword_terms
-        self.requires_state = any(keyword_term.requires_state for keyword_term in keyword_terms)
+    def __init__(self, name, values: list[Value]):
+        self.values = values
+        self.requires_state = any(value.requires_state for value in values)
         self.signature = KeywordFastPathGenerator._build_signature(name, self.requires_state)
 
     @staticmethod
@@ -3695,22 +2215,22 @@ class KeywordFastPathGenerator:
             # into account settings flags and mode checks for internal values. Leave the return
             # expression as an empty array for the default return expression "return true;".
 
-            KeywordTermReturnExpression = collections.namedtuple(
-                "KeywordTermReturnExpression", ["keyword_term", "return_expression"]
+            ValueReturnExpression = collections.namedtuple(
+                "ValueReturnExpression", ["value", "return_expression"]
             )
-            keyword_term_and_return_expressions: list[KeywordTermReturnExpression] = []
+            value_and_return_expressions: list[ValueReturnExpression] = []
 
-            for keyword_term in self.keyword_terms:
+            for value in self.values:
                 return_expression: list[str] = []
-                if keyword_term.settings_flag:
-                    if keyword_term.settings_flag.startswith("DeprecatedGlobalSettings::"):
-                        return_expression.append(keyword_term.settings_flag)
+                if value.settings_flag:
+                    if value.settings_flag.startswith("DeprecatedGlobalSettings::"):
+                        return_expression.append(value.settings_flag)
                     else:
-                        return_expression.append(f"state.Context.{keyword_term.settings_flag}")
-                if keyword_term.status == "internal":
+                        return_expression.append(f"state.Context.{value.settings_flag}")
+                if value.is_internal:
                     return_expression.append("IsUASheetBehavior(state.Context.Mode)")
 
-                keyword_term_and_return_expressions.append(KeywordTermReturnExpression(keyword_term, return_expression))
+                value_and_return_expressions.append(ValueReturnExpression(value, return_expression))
 
             # Take the list of pairs of (value, return-expression-to-use-for-value), and
             # group them by their 'return-expression' to avoid unnecessary duplication of
@@ -3718,12 +2238,12 @@ class KeywordFastPathGenerator:
             with to.switch_block(expr="keyword"):
                 for return_expression, group in itertools.groupby(
                     sorted(
-                        keyword_term_and_return_expressions,
+                        value_and_return_expressions,
                         key=lambda x: x.return_expression,
                     ),
                     lambda x: x.return_expression,
                 ):
-                    with to.multi_case_block(cases=[keyword_term.value.id for keyword_term, _ in group]):
+                    with to.multi_case_block(cases=[value.id for value, _ in group]):
                         to.write(f"return {' && '.join(return_expression or ['true'])};")
 
                 with to.default_case_block():
@@ -3744,15 +2264,11 @@ class PropertyConsumer(object):
         if property.codegen_properties.parser_function:
             return CustomPropertyConsumer(property)
 
-        if property.codegen_properties.parser_grammar:
-            if property.codegen_properties.parser_grammar.has_only_fast_path_keyword_terms:
-                return FastPathKeywordOnlyPropertyConsumer(property)
-            raise Exception(
-                f"'{property.id}' takes more than keywords, so it needs a 'parser-function' that gives its typed value."
-            )
+        if property.codegen_properties.specified_type:
+            return KeywordOnlyPropertyConsumer(property)
 
         raise Exception(
-            f"Invalid property definition for '{property.id}'. Style properties must either specify values or a custom parser."
+            f"Invalid property definition for '{property.id}'. Style properties need a 'specified-type' or a 'parser-function'."
         )
 
     def generate_export_declaration(self, *, to):
@@ -3817,20 +2333,20 @@ class CustomPropertyConsumer(PropertyConsumer):
         return None
 
 
-# Property consumer used for properties with only fast-path eligible keyword terms in its grammar.
-class FastPathKeywordOnlyPropertyConsumer(PropertyConsumer):
+# Property consumer used for properties with `specified-type` defined, which only take keywords.
+class KeywordOnlyPropertyConsumer(PropertyConsumer):
     def __init__(self, property):
         self.property = property
         self.keyword_fast_path_generator = KeywordFastPathGenerator(
             f"IsKeywordValidFor{property.name_for_parsing_methods}",
-            property.codegen_properties.parser_grammar.fast_path_keyword_terms_sorted_by_name,
+            sorted(property.values, key=functools.cmp_to_key(StyleProperties._sort_with_prefixed_properties_last)),
         )
-        self.signature = FastPathKeywordOnlyPropertyConsumer._build_signature(
+        self.signature = KeywordOnlyPropertyConsumer._build_signature(
             property, self.keyword_fast_path_generator
         )
 
     def __str__(self):
-        return f"FastPathKeywordOnlyPropertyConsumer for {self.property}"
+        return f"KeywordOnlyPropertyConsumer for {self.property}"
 
     def __repr__(self):
         return self.__str__()
@@ -3852,9 +2368,9 @@ class FastPathKeywordOnlyPropertyConsumer(PropertyConsumer):
     def _build_signature(property, keyword_fast_path_generator):
         return FunctionSignature(
             result_type="Maybe<Property>",
-            scope=FastPathKeywordOnlyPropertyConsumer._build_scope(property),
+            scope=KeywordOnlyPropertyConsumer._build_scope(property),
             name=f"Consume{property.name_for_parsing_methods}",
-            parameters=FastPathKeywordOnlyPropertyConsumer._build_parameters(keyword_fast_path_generator),
+            parameters=KeywordOnlyPropertyConsumer._build_parameters(keyword_fast_path_generator),
         )
 
     def generate_call_string(self, *, range_string, state_string):
@@ -3863,10 +2379,9 @@ class FastPathKeywordOnlyPropertyConsumer(PropertyConsumer):
         parameters = [range_string, self.keyword_fast_path_generator.generate_reference_string()]
         if self.keyword_fast_path_generator.requires_state:
             parameters.append(state_string)
-        return f"PropertyParsing::CreateKeywordProperty({self.property.id}, ConsumeIdentRaw({', '.join(parameters)}))"
+        return f"PropertyParsing::CreateKeywordProperty({self.property.id}, ConsumeIdent({', '.join(parameters)}))"
 
-    # For "direct" and "fast-path keyword only" consumers, we only generate the property specific
-    # definition if the property has been marked as exported.
+    # The property specific definition is only generated if the property has been marked as exported.
 
     @property
     def is_exported(self):
@@ -3885,1367 +2400,7 @@ class FastPathKeywordOnlyPropertyConsumer(PropertyConsumer):
 
 # endregion
 
-# region BNFParser
-
-
-class StringEqualingEnum(enum.Enum):
-    def __eq__(self, b):
-        if isinstance(b, str):
-            return self.name == b
-        else:
-            return self.name == b.name
-
-    def __hash__(self):
-        return id(self.name)
-
-
-class BNFToken(StringEqualingEnum):
-    # Numbers.
-    FLOAT = re.compile(r"\-?\d+\.\d+")
-    INT = re.compile(r"\-?\d+")
-
-    # Brackets.
-    LPAREN = re.compile(r"\(")
-    RPAREN = re.compile(r"\)")
-    LBRACE = re.compile(r"\{")
-    RBRACE = re.compile(r"\}")
-    LSQUARE = re.compile(r"\[")
-    RSQUARE = re.compile(r"\]")
-    LTLT = re.compile(r"<<")
-    GTGT = re.compile(r">>")
-    LT = re.compile(r"<")
-    GT = re.compile(r">")
-    SQUOTE = re.compile(r"\'")
-    ATPAREN = re.compile(r"@\(")
-
-    # Multipliers.
-    HASH = re.compile(r"#")
-    PLUS = re.compile(r"\+")
-    STAR = re.compile(r"\*")
-    NOT = re.compile(r"!")
-    QMARK = re.compile(r"\?")
-
-    # Combinators.
-    OROR = re.compile(r"\|\|")
-    OR = re.compile(r"\|")
-    ANDAND = re.compile(r"&&")
-    COMMA = re.compile(r",")
-
-    # Literals
-    SLASH = re.compile(r"/")
-    EQUAL = re.compile(r"=")
-
-    # Identifiers.
-    FUNC = re.compile(r"[_a-zA-Z\-][_a-zA-Z0-9\-]*\(")
-    ID = re.compile(r"[_a-zA-Z\-][_a-zA-Z0-9\-]*")
-
-    # Whitespace.
-    WHITESPACE = re.compile(r"(\t|\n|\s|\r)+")
-
-
-BNF_ILLEGAL_TOKEN = "ILLEGAL"
-BNF_EOF_TOKEN = "EOF"
-
-BNFTokenInfo = collections.namedtuple("BNFTokens", ["name", "value"])
-
-
-def BNFLexer(data):
-    position = 0
-    while position < len(data):
-        for token_id in BNFToken:
-            match = token_id.value.match(data, position)
-            if match:
-                position = match.end(0)
-                if token_id == BNFToken.WHITESPACE:
-                    # ignore whitespace
-                    break
-                yield BNFTokenInfo(token_id.name, match.group(0))
-                break
-        else:
-            # in case pattern doesn't match send the character as illegal
-            yield BNFTokenInfo(BNF_ILLEGAL_TOKEN, data[position])
-            position += 1
-    yield BNFTokenInfo(BNF_EOF_TOKEN, "\x00")
-
-
-class BNFRepetitionModifier:
-    class Kind(enum.Enum):
-        EXACT = "{A}"
-        AT_LEAST = "{A,}"
-        BETWEEN = "{A,B}"
-
-    def __init__(self):
-        self.kind = None
-        self.min = None
-        self.max = None
-
-    def __str__(self):
-        if self.kind is None:
-            return "[UNSET RepetitionModifier]"
-        elif self.kind == BNFRepetitionModifier.Kind.EXACT:
-            return "{" + str(self.min) + "}"
-        elif self.kind == BNFRepetitionModifier.Kind.AT_LEAST:
-            return "{" + str(self.min) + ",}"
-        elif self.kind == BNFRepetitionModifier.Kind.BETWEEN:
-            return "{" + str(self.min) + "," + str(self.max) + "}"
-        raise Exception("Unknown repetition kind: {self.kind}")
-
-
-# BNFAnnotations are introduced by trailing '@(foo=bar,baz bat)' and are an
-# extension to the syntax used by CSS, added to allow passing additional
-# metadata to the code generators.
-class BNFAnnotation:
-    class Directive:
-        def __init__(self, name):
-            self.name = name
-            self.value = []
-
-        def __str__(self):
-            if self.value:
-                return str(self.name) + "=" + ",".join(stringify_iterable(self.value))
-            return str(self.name)
-
-    def __init__(self):
-        self.directives = []
-
-    def __str__(self):
-        return "@(" + " ".join(stringify_iterable(self.directives)) + ")"
-
-    def add_directive(self, directive):
-        self.directives.append(directive)
-
-
-# Node multipliers are introduced by trailing symbols like '#', '+', '*', and '{1,4}'.
-# https://drafts.csswg.org/css-values-4/#component-multipliers
-class BNFNodeMultiplier:
-    kind: Kind | None
-    range: BNFRepetitionModifier | None
-    annotation: BNFAnnotation | None
-
-    class Kind(enum.Enum):
-        ZERO_OR_ONE = "?"
-        SPACE_SEPARATED_ZERO_OR_MORE = "*"
-        SPACE_SEPARATED_ONE_OR_MORE = "+"
-        SPACE_SEPARATED_EXACT = "{A}"
-        SPACE_SEPARATED_AT_LEAST = "{A,}"
-        SPACE_SEPARATED_BETWEEN = "{A,B}"
-        COMMA_SEPARATED_ONE_OR_MORE = "#"
-        COMMA_SEPARATED_EXACT = "#{A}"
-        COMMA_SEPARATED_AT_LEAST = "#{A,}"
-        COMMA_SEPARATED_BETWEEN = "#{A,B}"
-
-    def __init__(self):
-        self.kind = None
-        self.range = None
-        self.annotation = None
-
-    def __str__(self):
-        if self.annotation:
-            return self.stringified_without_annotation + str(self.annotation)
-        return self.stringified_without_annotation
-
-    @property
-    def stringified_without_annotation(self):
-        if self.kind == BNFNodeMultiplier.Kind.ZERO_OR_ONE:
-            return "?"
-        elif self.kind == BNFNodeMultiplier.Kind.SPACE_SEPARATED_ZERO_OR_MORE:
-            return "*"
-        elif self.kind == BNFNodeMultiplier.Kind.SPACE_SEPARATED_ONE_OR_MORE:
-            return "+"
-        elif self.kind == BNFNodeMultiplier.Kind.SPACE_SEPARATED_EXACT:
-            assert self.range is not None
-            return "{" + str(self.range.min) + "}"
-        elif self.kind == BNFNodeMultiplier.Kind.SPACE_SEPARATED_AT_LEAST:
-            assert self.range is not None
-            return "{" + str(self.range.min) + ",}"
-        elif self.kind == BNFNodeMultiplier.Kind.SPACE_SEPARATED_BETWEEN:
-            assert self.range is not None
-            return "{" + str(self.range.min) + "," + str(self.range.max) + "}"
-        elif self.kind == BNFNodeMultiplier.Kind.COMMA_SEPARATED_ONE_OR_MORE:
-            return "#"
-        elif self.kind == BNFNodeMultiplier.Kind.COMMA_SEPARATED_EXACT:
-            assert self.range is not None
-            return "#" + "{" + str(self.range.min) + "}"
-        elif self.kind == BNFNodeMultiplier.Kind.COMMA_SEPARATED_AT_LEAST:
-            assert self.range is not None
-            return "#" + "{" + str(self.range.min) + ",}"
-        elif self.kind == BNFNodeMultiplier.Kind.COMMA_SEPARATED_BETWEEN:
-            assert self.range is not None
-            return "#" + "{" + str(self.range.min) + "," + str(self.range.max) + "}"
-        return ""
-
-    def add(self, multiplier):
-        if self.annotation:
-            raise Exception(
-                "Invalid to stack another multiplier on top of a multiplier that has already received an annotation."
-            )
-
-        if self.kind is None:
-            if isinstance(multiplier, BNFRepetitionModifier):
-                if multiplier.kind == BNFRepetitionModifier.Kind.EXACT:
-                    self.kind = BNFNodeMultiplier.Kind.SPACE_SEPARATED_EXACT
-                    self.range = multiplier
-                elif multiplier.kind == BNFRepetitionModifier.Kind.AT_LEAST:
-                    self.kind = BNFNodeMultiplier.Kind.SPACE_SEPARATED_AT_LEAST
-                    self.range = multiplier
-                elif multiplier.kind == BNFRepetitionModifier.Kind.BETWEEN:
-                    self.kind = BNFNodeMultiplier.Kind.SPACE_SEPARATED_BETWEEN
-                    self.range = multiplier
-            else:
-                self.kind = BNFNodeMultiplier.Kind(multiplier)
-        elif self.kind == BNFNodeMultiplier.Kind.ZERO_OR_ONE:
-            raise Exception("Invalid to stack another multiplier on top of '?'")
-        elif self.kind == BNFNodeMultiplier.Kind.SPACE_SEPARATED_ZERO_OR_MORE:
-            raise Exception("Invalid to stack another multiplier on top of '*'")
-        elif self.kind == BNFNodeMultiplier.Kind.SPACE_SEPARATED_ONE_OR_MORE:
-            raise Exception("Invalid to stack another multiplier on top of '+'")
-        elif self.kind == BNFNodeMultiplier.Kind.SPACE_SEPARATED_EXACT:
-            raise Exception("Invalid to stack another multiplier on top of a range.")
-        elif self.kind == BNFNodeMultiplier.Kind.SPACE_SEPARATED_AT_LEAST:
-            raise Exception("Invalid to stack another multiplier on top of a range.")
-        elif self.kind == BNFNodeMultiplier.Kind.SPACE_SEPARATED_BETWEEN:
-            raise Exception("Invalid to stack another multiplier on top of a range.")
-        elif self.kind == BNFNodeMultiplier.Kind.COMMA_SEPARATED_ONE_OR_MORE:
-            if isinstance(multiplier, BNFRepetitionModifier):
-                if multiplier.kind == BNFRepetitionModifier.Kind.EXACT:
-                    self.kind = BNFNodeMultiplier.Kind.COMMA_SEPARATED_EXACT
-                    self.range = multiplier
-                elif multiplier.kind == BNFRepetitionModifier.Kind.AT_LEAST:
-                    self.kind = BNFNodeMultiplier.Kind.COMMA_SEPARATED_AT_LEAST
-                    self.range = multiplier
-                elif multiplier.kind == BNFRepetitionModifier.Kind.BETWEEN:
-                    self.kind = BNFNodeMultiplier.Kind.COMMA_SEPARATED_BETWEEN
-                    self.range = multiplier
-            else:
-                raise Exception("Invalid to stack a non-range multiplier on top of '#'.")
-        elif self.kind == BNFNodeMultiplier.Kind.COMMA_SEPARATED_EXACT:
-            raise Exception("Invalid to stack another multiplier on top of a comma modifier range multiplier.")
-        elif self.kind == BNFNodeMultiplier.Kind.COMMA_SEPARATED_AT_LEAST:
-            raise Exception("Invalid to stack another multiplier on top of a comma modifier range multiplier.")
-        elif self.kind == BNFNodeMultiplier.Kind.COMMA_SEPARATED_BETWEEN:
-            raise Exception("Invalid to stack another multiplier on top of a comma modifier range multiplier.")
-
-    def add_annotation(self, annotation):
-        if self.annotation:
-            raise Exception("Invalid to add an annotation to a multiplier node that already has an annotation.")
-
-        SUPPORTED_DIRECTIVES = {
-            "default": {
-                BNFNodeMultiplier.Kind.SPACE_SEPARATED_BETWEEN,
-                BNFNodeMultiplier.Kind.COMMA_SEPARATED_BETWEEN,
-            },
-            "settings-flag": "*",
-        }
-
-        for directive in annotation.directives:
-            if directive.name not in SUPPORTED_DIRECTIVES:
-                raise Exception(f"Unknown annotation directive '{directive}' for multiplier '{self}'.")
-            if SUPPORTED_DIRECTIVES[directive.name] != "*" and self.kind not in SUPPORTED_DIRECTIVES[directive.name]:
-                raise Exception(f"Unsupported annotation directive '{directive}' for multiplier '{self}'.")
-
-        self.annotation = annotation
-
-
-# https://drafts.csswg.org/css-values-4/#component-combinators
-class BNFGroupingNode:
-    members: list
-    multiplier: BNFNodeMultiplier
-    is_initial: bool
-    annotation: BNFAnnotation | None
-
-    class Kind(enum.Enum):
-        MATCH_ALL_ORDERED = " "  # [ <length>    <integer>    <percentage> ]
-        MATCH_ONE = "|"  # [ <length>  | <integer>  | <percentage> ]
-        MATCH_ALL_ANY_ORDER = "&&"  # [ <length> && <integer> && <percentage> ]
-        MATCH_ONE_OR_MORE_ANY_ORDER = "||"  # [ <length> || <integer> || <percentage> ]
-
-    def __init__(self, *, is_initial=False):
-        self.kind = BNFGroupingNode.Kind.MATCH_ALL_ORDERED
-        self.members = []
-        self.multiplier = BNFNodeMultiplier()
-        self.is_initial = is_initial
-        self.annotation = None
-
-    def __str__(self):
-        return self.stringified_without_multipliers + str(self.multiplier)
-
-    @property
-    def stringified_without_multipliers(self):
-        if self.is_initial:
-            return self.stringified_without_brackets_or_multipliers
-        return "[ " + self.stringified_without_brackets_or_multipliers + " ]"
-
-    @property
-    def stringified_without_brackets_or_multipliers(self):
-        if self.kind != BNFGroupingNode.Kind.MATCH_ALL_ORDERED:
-            join_string = " " + self.kind.value + " "
-        else:
-            join_string = " "
-
-        return join_string.join(stringify_iterable(self.members))
-
-    def add(self, member):
-        self.members.append(member)
-
-    def add_annotation(self, annotation):
-        if self.annotation:
-            raise Exception("Invalid to add an annotation to a grouping node that already has an annotation.")
-
-        SUPPORTED_DIRECTIVES = {
-            "preserve-order": {
-                BNFGroupingNode.Kind.MATCH_ALL_ANY_ORDER,
-                BNFGroupingNode.Kind.MATCH_ONE_OR_MORE_ANY_ORDER,
-            },
-            "settings-flag": "*",
-        }
-
-        for directive in annotation.directives:
-            if directive.name not in SUPPORTED_DIRECTIVES:
-                raise Exception(f"Unknown annotation directive '{directive}' for grouping '{self}'.")
-            if SUPPORTED_DIRECTIVES[directive.name] != "*" and self.kind not in SUPPORTED_DIRECTIVES[directive.name]:
-                raise Exception(f"Unsupported annotation directive '{directive}' for grouping '{self}'.")
-
-        self.annotation = annotation
-
-
-# https://drafts.csswg.org/css-values-4/#functional-notation
-class BNFFunctionNode:
-    def __init__(self, name):
-        self.name = name
-        self.parameter_group = BNFGroupingNode()
-        self.multiplier = BNFNodeMultiplier()
-        self.annotation = None
-
-    def __str__(self):
-        return self.stringified_without_multipliers + str(self.multiplier)
-
-    @property
-    def stringified_without_multipliers(self):
-        return self.name + "(" + self.parameter_group.stringified_without_brackets_or_multipliers + ")"
-
-    @property
-    def kind(self):
-        return self.parameter_group.kind
-
-    @kind.setter
-    def kind(self, kind):
-        self.parameter_group.kind = kind
-
-    def add(self, member):
-        self.parameter_group.add(member)
-
-    def add_annotation(self, annotation):
-        if self.annotation:
-            raise Exception("Invalid to add an annotation to a function node that already has an annotation.")
-
-        SUPPORTED_DIRECTIVES = {"settings-flag"}
-
-        for directive in annotation.directives:
-            if directive.name not in SUPPORTED_DIRECTIVES:
-                raise Exception(f"Unknown annotation directive '{directive}' for function node '{self}'.")
-
-        self.annotation = annotation
-
-
-class BNFReferenceNode:
-    class StringAttribute:
-        def __init__(self, name):
-            self.name = name
-            self.value = []
-
-        def __str__(self):
-            if self.value:
-                return str(self.name) + "=" + str(self.value)
-            return str(self.name)
-
-    class RangeAttribute:
-        def __init__(self):
-            self.min = None
-            self.max = None
-
-        def __str__(self):
-            return "[" + str(self.min) + "," + str(self.max) + "]"
-
-    def __init__(self, *, is_internal=False):
-        self.name = None
-        self.is_internal = is_internal
-        self.is_function_reference = False
-        self.attributes = []
-        self.multiplier = BNFNodeMultiplier()
-        self.annotation = None
-
-    def __str__(self):
-        return self.stringified_without_multipliers + str(self.multiplier)
-
-    @property
-    def stringified_without_multipliers(self):
-        if self.is_internal:
-            prefix = "<<"
-            suffix = ">>"
-        else:
-            prefix = "<"
-            suffix = ">"
-
-        if self.is_function_reference:
-            name = str(self.name) + "()"
-        else:
-            name = self.name
-
-        if self.attributes:
-            return prefix + str(name) + " " + " ".join(stringify_iterable(self.attributes)) + suffix
-        return prefix + str(name) + suffix
-
-    def add_attribute(self, attribute):
-        self.attributes.append(attribute)
-
-    def add_annotation(self, annotation):
-        if self.annotation:
-            raise Exception("Invalid to add an annotation to a reference node that already has an annotation.")
-
-        SUPPORTED_DIRECTIVES = {"settings-flag"}
-
-        for directive in annotation.directives:
-            if directive.name not in SUPPORTED_DIRECTIVES:
-                raise Exception(f"Unknown annotation directive '{directive}' for reference node '{self}'.")
-
-        self.annotation = annotation
-
-
-class BNFKeywordNode:
-    def __init__(self, keyword):
-        self.keyword = keyword
-        self.multiplier = BNFNodeMultiplier()
-        self.annotation = None
-
-    def __str__(self):
-        return self.stringified_without_multipliers + str(self.multiplier)
-
-    @property
-    def stringified_without_multipliers(self):
-        return self.keyword
-
-    def add_annotation(self, annotation):
-        if self.annotation:
-            raise Exception("Invalid to add an annotation to a keyword node that already has an annotation.")
-
-        SUPPORTED_DIRECTIVES = {
-            "aliased-to",
-            "settings-flag",
-        }
-
-        for directive in annotation.directives:
-            if directive.name not in SUPPORTED_DIRECTIVES:
-                raise Exception(f"Unknown annotation directive '{directive}' for keyword '{self}'.")
-
-        self.annotation = annotation
-
-
-class BNFLiteralNode:
-    def __init__(self, value=None):
-        self.value = value
-        self.multiplier = BNFNodeMultiplier()
-        self.annotation = None
-
-    def __str__(self):
-        return self.stringified_without_multipliers + str(self.multiplier)
-
-    @property
-    def stringified_without_multipliers(self):
-        return str(self.value)
-
-    def add_annotation(self, annotation):
-        if self.annotation:
-            raise Exception("Invalid to add an annotation to a literal node that already has an annotation.")
-
-        SUPPORTED_DIRECTIVES = {}
-
-        for directive in annotation.directives:
-            if directive.name not in SUPPORTED_DIRECTIVES:
-                raise Exception(f"Unknown annotation directive '{directive}' for literal '{self}'.")
-
-        self.annotation = annotation
-
-
-class BNFParserState(enum.Enum):
-    UNKNOWN_GROUPING_INITIAL = enum.auto()
-    UNKNOWN_GROUPING_SEEN_TERM = enum.auto()
-    KNOWN_ORDERED_GROUPING = enum.auto()
-    KNOWN_COMBINATOR_GROUPING_TERM_REQUIRED = enum.auto()
-    KNOWN_COMBINATOR_GROUPING_COMBINATOR_OR_CLOSE_REQUIRED = enum.auto()
-    INTERNAL_REFERENCE_INITIAL = enum.auto()
-    INTERNAL_REFERENCE_SEEN_ID = enum.auto()
-    REFERENCE_INITIAL = enum.auto()
-    REFERENCE_SEEN_QUOTE_OPEN = enum.auto()
-    REFERENCE_SEEN_QUOTE_AND_ID = enum.auto()
-    REFERENCE_SEEN_FUNCTION_OPEN = enum.auto()
-    REFERENCE_SEEN_ID_OR_FUNCTION = enum.auto()
-    REFERENCE_STRING_ATTRIBUTE_INITIAL = enum.auto()
-    REFERENCE_STRING_ATTRIBUTE_SEEN_EQUAL = enum.auto()
-    REFERENCE_STRING_ATTRIBUTE_SEEN_VALUE = enum.auto()
-    REFERENCE_RANGE_ATTRIBUTE_INITIAL = enum.auto()
-    REFERENCE_RANGE_ATTRIBUTE_SEEN_MIN = enum.auto()
-    REFERENCE_RANGE_ATTRIBUTE_SEEN_MIN_AND_COMMA = enum.auto()
-    REFERENCE_RANGE_ATTRIBUTE_SEEN_MAX = enum.auto()
-    REPETITION_MODIFIER_INITIAL = enum.auto()
-    REPETITION_MODIFIER_SEEN_MIN = enum.auto()
-    REPETITION_MODIFIER_SEEN_MIN_AND_COMMA = enum.auto()
-    REPETITION_MODIFIER_SEEN_MAX = enum.auto()
-    QUOTED_LITERAL_INITIAL = enum.auto()
-    QUOTED_LITERAL_SEEN_ID = enum.auto()
-    ANNOTATION_INITIAL = enum.auto()
-    ANNOTATION_SEEN_ID = enum.auto()
-    ANNOTATION_SEEN_EQUAL_OR_COMMA = enum.auto()
-    ANNOTATION_SEEN_VALUE = enum.auto()
-    DONE = enum.auto()
-
-
-BNFParserStateInfo = collections.namedtuple("BNFParserStates", ["state", "node", "node_owner"])
-
-
-class BNFParser:
-    COMBINATOR_FOR_TOKEN = {
-        BNFToken.OR.name: BNFGroupingNode.Kind.MATCH_ONE,
-        BNFToken.OROR.name: BNFGroupingNode.Kind.MATCH_ONE_OR_MORE_ANY_ORDER,
-        BNFToken.ANDAND.name: BNFGroupingNode.Kind.MATCH_ALL_ANY_ORDER,
-    }
-
-    SIMPLE_MULTIPLIERS = {
-        BNFToken.HASH.name,
-        BNFToken.PLUS.name,
-        BNFToken.STAR.name,
-        BNFToken.NOT.name,
-        BNFToken.QMARK.name,
-    }
-
-    SUPPORTED_UNQUOTED_LITERALS = {
-        BNFToken.COMMA.name,
-        BNFToken.SLASH.name,
-    }
-
-    DEBUG_PRINT_STATE = 0
-    DEBUG_PRINT_TOKENS = 0
-
-    def __init__(self, parsing_context, key_path, data):
-        self.parsing_context = parsing_context
-        self.key_path = key_path
-        self.data = data
-        self.root = BNFGroupingNode(is_initial=True)
-        self.state_stack = []
-        self.multiplier_target = None
-        self.annotation_target = None
-        self.enter_initial_grouping()
-
-    def parse(self):
-        PARSER_THUNKS = {
-            BNFParserState.UNKNOWN_GROUPING_INITIAL: BNFParser.parse_UNKNOWN_GROUPING_INITIAL,
-            BNFParserState.UNKNOWN_GROUPING_SEEN_TERM: BNFParser.parse_UNKNOWN_GROUPING_SEEN_TERM,
-            BNFParserState.KNOWN_ORDERED_GROUPING: BNFParser.parse_KNOWN_ORDERED_GROUPING,
-            BNFParserState.KNOWN_COMBINATOR_GROUPING_TERM_REQUIRED: BNFParser.parse_KNOWN_COMBINATOR_GROUPING_TERM_REQUIRED,
-            BNFParserState.KNOWN_COMBINATOR_GROUPING_COMBINATOR_OR_CLOSE_REQUIRED: BNFParser.parse_KNOWN_COMBINATOR_GROUPING_COMBINATOR_OR_CLOSE_REQUIRED,
-            BNFParserState.INTERNAL_REFERENCE_INITIAL: BNFParser.parse_INTERNAL_REFERENCE_INITIAL,
-            BNFParserState.INTERNAL_REFERENCE_SEEN_ID: BNFParser.parse_INTERNAL_REFERENCE_SEEN_ID,
-            BNFParserState.REFERENCE_INITIAL: BNFParser.parse_REFERENCE_INITIAL,
-            BNFParserState.REFERENCE_SEEN_QUOTE_OPEN: BNFParser.parse_REFERENCE_SEEN_QUOTE_OPEN,
-            BNFParserState.REFERENCE_SEEN_QUOTE_AND_ID: BNFParser.parse_REFERENCE_SEEN_QUOTE_AND_ID,
-            BNFParserState.REFERENCE_SEEN_FUNCTION_OPEN: BNFParser.parse_REFERENCE_SEEN_FUNCTION_OPEN,
-            BNFParserState.REFERENCE_SEEN_ID_OR_FUNCTION: BNFParser.parse_REFERENCE_SEEN_ID_OR_FUNCTION,
-            BNFParserState.REFERENCE_STRING_ATTRIBUTE_INITIAL: BNFParser.parse_REFERENCE_STRING_ATTRIBUTE_INITIAL,
-            BNFParserState.REFERENCE_STRING_ATTRIBUTE_SEEN_EQUAL: BNFParser.parse_REFERENCE_STRING_ATTRIBUTE_SEEN_EQUAL,
-            BNFParserState.REFERENCE_STRING_ATTRIBUTE_SEEN_VALUE: BNFParser.parse_REFERENCE_STRING_ATTRIBUTE_SEEN_VALUE,
-            BNFParserState.REFERENCE_RANGE_ATTRIBUTE_INITIAL: BNFParser.parse_REFERENCE_RANGE_ATTRIBUTE_INITIAL,
-            BNFParserState.REFERENCE_RANGE_ATTRIBUTE_SEEN_MIN: BNFParser.parse_REFERENCE_RANGE_ATTRIBUTE_SEEN_MIN,
-            BNFParserState.REFERENCE_RANGE_ATTRIBUTE_SEEN_MIN_AND_COMMA: BNFParser.parse_REFERENCE_RANGE_ATTRIBUTE_SEEN_MIN_AND_COMMA,
-            BNFParserState.REFERENCE_RANGE_ATTRIBUTE_SEEN_MAX: BNFParser.parse_REFERENCE_RANGE_ATTRIBUTE_SEEN_MAX,
-            BNFParserState.REPETITION_MODIFIER_INITIAL: BNFParser.parse_REPETITION_MODIFIER_INITIAL,
-            BNFParserState.REPETITION_MODIFIER_SEEN_MIN: BNFParser.parse_REPETITION_MODIFIER_SEEN_MIN,
-            BNFParserState.REPETITION_MODIFIER_SEEN_MIN_AND_COMMA: BNFParser.parse_REPETITION_MODIFIER_SEEN_MIN_AND_COMMA,
-            BNFParserState.REPETITION_MODIFIER_SEEN_MAX: BNFParser.parse_REPETITION_MODIFIER_SEEN_MAX,
-            BNFParserState.QUOTED_LITERAL_INITIAL: BNFParser.parse_QUOTED_LITERAL_INITIAL,
-            BNFParserState.QUOTED_LITERAL_SEEN_ID: BNFParser.parse_QUOTED_LITERAL_SEEN_ID,
-            BNFParserState.ANNOTATION_INITIAL: BNFParser.parse_ANNOTATION_INITIAL,
-            BNFParserState.ANNOTATION_SEEN_ID: BNFParser.parse_ANNOTATION_SEEN_ID,
-            BNFParserState.ANNOTATION_SEEN_EQUAL_OR_COMMA: BNFParser.parse_ANNOTATION_SEEN_EQUAL_OR_COMMA,
-            BNFParserState.ANNOTATION_SEEN_VALUE: BNFParser.parse_ANNOTATION_SEEN_VALUE,
-        }
-
-        for token in BNFLexer(self.data):
-            if token.name == BNF_ILLEGAL_TOKEN:
-                raise Exception(f"Illegal token found while parsing grammar definition: {token}")
-
-            state = self.state_stack[-1]
-
-            if BNFParser.DEBUG_PRINT_STATE:
-                print("STATE: " + state.state.name + " " + str(state.node))
-            if BNFParser.DEBUG_PRINT_TOKENS:
-                print("TOKEN: " + str(token))
-            PARSER_THUNKS[state.state](self, token, state)
-
-        if self.state_stack[-1].state != BNFParserState.DONE:
-            raise Exception(f"Unexpected state '{self.state_stack[-1].state}' after processing all tokens")
-
-        return self.root
-
-    def transition_top(self, *, to):
-        self.state_stack[-1] = BNFParserStateInfo(to, self.state_stack[-1].node, self.state_stack[-1].node_owner)
-
-    def push(self, new_state, new_node, node_owner):
-        self.state_stack.append(BNFParserStateInfo(new_state, new_node, node_owner))
-
-    def pop(self):
-        self.state_stack.pop()
-
-    @property
-    def top(self):
-        return self.state_stack[-1]
-
-    def unexpected(self, token, state):
-        return Exception(
-            f"Unexpected token '{token}' found while in state '{state.state.name}' while parsing '{self.data}'"
-        )
-
-    # COMMON ACTIONS.
-
-    # Root BNFGroupingNode. Syntactically isn't surrounded by square brackets.
-    def enter_initial_grouping(self):
-        self.push(BNFParserState.UNKNOWN_GROUPING_INITIAL, self.root, None)
-        return self.top
-
-    def exit_initial_grouping(self, token, state):
-        if isinstance(state.node, BNFGroupingNode) and state.node.is_initial:
-            self.transition_top(to=BNFParserState.DONE)
-            return self.top
-        raise self.unexpected(token, state)
-
-    # Non-initial BNFGroupingNode. e.g. "[foo bar]", "[foo | bar]", etc.
-    def enter_new_grouping(self, token, state):
-        self.push(BNFParserState.UNKNOWN_GROUPING_INITIAL, BNFGroupingNode(), self.top.node)
-        self.multiplier_target = None
-        self.annotation_target = None
-        return self.top
-
-    def exit_grouping(self, token, state):
-        if isinstance(state.node, BNFGroupingNode) and not state.node.is_initial:
-            self.pop()
-            state.node_owner.add(state.node)
-            self.multiplier_target = state.node
-            self.annotation_target = state.node
-            return self.top
-        raise self.unexpected(token, state)
-
-    # BNFFunctionNode. e.g. "foo(<bar>)"
-    def enter_new_function(self, token, state):
-        self.push(
-            BNFParserState.UNKNOWN_GROUPING_INITIAL,
-            BNFFunctionNode(token.value[:-1]),
-            self.top.node,
-        )
-        self.multiplier_target = None
-        self.annotation_target = None
-        return self.top
-
-    def exit_function(self, token, state):
-        if isinstance(state.node, BNFFunctionNode):
-            self.pop()
-            state.node_owner.add(state.node)
-            self.multiplier_target = state.node
-            self.annotation_target = state.node
-            return self.top
-        raise self.unexpected(token, state)
-
-    # Internal BNFReferenceNodes. e.g. "<<values>>"
-    def enter_new_internal_reference(self, token, state):
-        self.push(
-            BNFParserState.INTERNAL_REFERENCE_INITIAL,
-            BNFReferenceNode(is_internal=True),
-            self.top.node,
-        )
-        self.multiplier_target = None
-        self.annotation_target = None
-        return self.top
-
-    def exit_internal_reference(self, token, state):
-        if isinstance(state.node, BNFReferenceNode) and state.node.is_internal:
-            self.pop()
-            state.node_owner.add(state.node)
-            self.multiplier_target = state.node
-            self.annotation_target = state.node
-            return self.top
-        raise self.unexpected(token, state)
-
-    # Non-internal BNFReferenceNodes. e.g. "<length>"
-    def enter_new_reference(self, token, state):
-        self.push(BNFParserState.REFERENCE_INITIAL, BNFReferenceNode(), self.top.node)
-        self.multiplier_target = None
-        self.annotation_target = None
-        return self.top
-
-    def exit_reference(self, token, state):
-        if isinstance(state.node, BNFReferenceNode) and not state.node.is_internal:
-            self.pop()
-            state.node_owner.add(state.node)
-            self.multiplier_target = state.node
-            self.annotation_target = state.node
-            return self.top
-        raise self.unexpected(token, state)
-
-    # BNFRepetitionModifier. e.g. {A,B}
-    def enter_new_repetition_modifier(self, token, state):
-        self.push(
-            BNFParserState.REPETITION_MODIFIER_INITIAL,
-            BNFRepetitionModifier(),
-            self.multiplier_target,
-        )
-        self.annotation_target = None
-        return self.top
-
-    def exit_repetition_modifier(self, token, state):
-        if isinstance(state.node, BNFRepetitionModifier):
-            self.pop()
-            state.node_owner.multiplier.add(state.node)
-            self.multiplier_target = None
-            self.annotation_target = state.node_owner.multiplier
-            return self.top
-        raise self.unexpected(token, state)
-
-    # BNFReferenceNode.StringAttribute. e.g. allows-quirks or excludes=auto,none
-    def enter_new_string_attribute(self, token, state):
-        self.push(
-            BNFParserState.REFERENCE_STRING_ATTRIBUTE_INITIAL,
-            BNFReferenceNode.StringAttribute(token.value),
-            self.top.node,
-        )
-        self.multiplier_target = None
-        self.annotation_target = None
-        return self.top
-
-    def exit_string_attribute(self, token, state):
-        if isinstance(state.node, BNFReferenceNode.StringAttribute):
-            self.pop()
-            state.node_owner.add_attribute(state.node)
-            self.multiplier_target = None
-            self.annotation_target = None  # FIXME: Consider adding support for annotations to attributes.
-            return self.top
-        raise self.unexpected(token, state)
-
-    # BNFReferenceNode.RangeAttribute. e.g. [0,inf]
-    def enter_new_range_attribute(self, token, state):
-        self.multiplier_target = None
-        self.annotation_target = None
-        self.push(
-            BNFParserState.REFERENCE_RANGE_ATTRIBUTE_INITIAL,
-            BNFReferenceNode.RangeAttribute(),
-            self.top.node,
-        )
-        return self.top
-
-    def exit_range_attribute(self, token, state):
-        if isinstance(state.node, BNFReferenceNode.RangeAttribute):
-            self.pop()
-            state.node_owner.add_attribute(state.node)
-            self.multiplier_target = None
-            self.annotation_target = None  # FIXME: Consider adding support for annotations to attributes.
-            return self.top
-        raise self.unexpected(token, state)
-
-    # BNFLiteralNode. e.g. '['
-    def enter_new_quoted_literal(self, token, state):
-        self.push(BNFParserState.QUOTED_LITERAL_INITIAL, BNFLiteralNode(), self.top.node)
-        self.multiplier_target = None
-        self.annotation_target = None
-        return self.top
-
-    def exit_quoted_literal(self, token, state):
-        if isinstance(state.node, BNFLiteralNode):
-            self.pop()
-            state.node_owner.add(state.node)
-            self.multiplier_target = state.node
-            self.annotation_target = state.node
-            return self.top
-        raise self.unexpected(token, state)
-
-    # BNFAnnotation. e.g. @(foo=bar,baz bat)
-    def enter_new_annotation(self, token, state):
-        self.push(BNFParserState.ANNOTATION_INITIAL, BNFAnnotation(), self.annotation_target)
-        self.annotation_target = None
-        # NOTE: self.multiplier_target is not cleared here, as you may have `<foo>@(bar){2}` where the {2} associates to <foo> not @(bar).
-        return self.top
-
-    def exit_annotation(self, token, state):
-        if isinstance(state.node, BNFAnnotation):
-            self.pop()
-            state.node_owner.add_annotation(state.node)
-            self.annotation_target = None
-            return self.top
-        raise self.unexpected(token, state)
-
-    # BNFAnnotation.Directive. e.g. preserve-order or settings-flag=cssFooEnabled
-    def enter_new_directive(self, token, state):
-        self.push(
-            BNFParserState.ANNOTATION_SEEN_ID,
-            BNFAnnotation.Directive(token.value),
-            self.top.node,
-        )
-        return self.top
-
-    def exit_directive(self, token, state):
-        if isinstance(state.node, BNFAnnotation.Directive):
-            self.pop()
-            state.node_owner.add_directive(state.node)
-            return self.top
-        raise self.unexpected(token, state)
-
-    def process_keyword(self, token, state):
-        keyword = BNFKeywordNode(token.value)
-        state.node.add(keyword)
-        self.multiplier_target = keyword
-        self.annotation_target = keyword
-
-    def process_unquoted_literal(self, token, state):
-        literal = BNFLiteralNode(token.value)
-        state.node.add(literal)
-        self.multiplier_target = literal
-        self.annotation_target = literal
-
-    def process_simple_multiplier(self, token, state):
-        assert (
-            self.multiplier_target is not None
-        ), "Expected a multiplier target to be set before processing a multiplier."
-        self.multiplier_target.multiplier.add(token.value)
-        self.annotation_target = self.multiplier_target.multiplier
-
-    def process_combinator(self, token, state, known_kind):
-        if known_kind and known_kind != BNFParser.COMBINATOR_FOR_TOKEN[token.name]:
-            raise Exception(f"Unexpected token '{token}'. Did you mean '{state.node.kind.name}'?.")
-
-        state.node.kind = BNFParser.COMBINATOR_FOR_TOKEN[token.name]
-        self.multiplier_target = None
-        self.annotation_target = None
-
-    # MARK: Parsing Thunks.
-
-    def parse_UNKNOWN_GROUPING_INITIAL(self, token, state):
-        if token.name == BNFToken.LSQUARE:
-            self.transition_top(to=BNFParserState.UNKNOWN_GROUPING_SEEN_TERM)
-            self.enter_new_grouping(token, state)
-            return
-
-        if token.name == BNFToken.LTLT:
-            self.transition_top(to=BNFParserState.UNKNOWN_GROUPING_SEEN_TERM)
-            self.enter_new_internal_reference(token, state)
-            return
-
-        if token.name == BNFToken.LT:
-            self.transition_top(to=BNFParserState.UNKNOWN_GROUPING_SEEN_TERM)
-            self.enter_new_reference(token, state)
-            return
-
-        if token.name == BNFToken.FUNC:
-            self.transition_top(to=BNFParserState.UNKNOWN_GROUPING_SEEN_TERM)
-            self.enter_new_function(token, state)
-            return
-
-        if token.name == BNFToken.ID:
-            self.transition_top(to=BNFParserState.UNKNOWN_GROUPING_SEEN_TERM)
-            self.process_keyword(token, state)
-            return
-
-        if token.name == BNFToken.SQUOTE:
-            self.transition_top(to=BNFParserState.UNKNOWN_GROUPING_SEEN_TERM)
-            self.enter_new_quoted_literal(token, state)
-            return
-
-        if token.name in BNFParser.SUPPORTED_UNQUOTED_LITERALS:
-            self.transition_top(to=BNFParserState.UNKNOWN_GROUPING_SEEN_TERM)
-            self.process_unquoted_literal(token, state)
-            return
-
-        if token.name == BNFToken.RPAREN:
-            self.transition_top(to=BNFParserState.UNKNOWN_GROUPING_SEEN_TERM)
-            self.exit_function(token, state)
-            return
-
-        raise self.unexpected(token, state)
-
-    def parse_UNKNOWN_GROUPING_SEEN_TERM(self, token, state):
-        if token.name == BNFToken.RSQUARE:
-            self.exit_grouping(token, state)
-            return
-
-        if token.name == BNF_EOF_TOKEN:
-            self.exit_initial_grouping(token, state)
-            return
-
-        if token.name == BNFToken.RPAREN:
-            self.exit_function(token, state)
-            return
-
-        if token.name == BNFToken.LSQUARE:
-            self.transition_top(to=BNFParserState.KNOWN_ORDERED_GROUPING)
-            self.enter_new_grouping(token, state)
-            return
-
-        if token.name == BNFToken.LTLT:
-            self.transition_top(to=BNFParserState.KNOWN_ORDERED_GROUPING)
-            self.enter_new_internal_reference(token, state)
-            return
-
-        if token.name == BNFToken.LT:
-            self.transition_top(to=BNFParserState.KNOWN_ORDERED_GROUPING)
-            self.enter_new_reference(token, state)
-            return
-
-        if token.name == BNFToken.FUNC:
-            self.transition_top(to=BNFParserState.KNOWN_ORDERED_GROUPING)
-            self.enter_new_function(token, state)
-            return
-
-        if token.name == BNFToken.ID:
-            self.transition_top(to=BNFParserState.KNOWN_ORDERED_GROUPING)
-            self.process_keyword(token, state)
-            return
-
-        if token.name == BNFToken.SQUOTE:
-            self.transition_top(to=BNFParserState.KNOWN_ORDERED_GROUPING)
-            self.enter_new_quoted_literal(token, state)
-            return
-
-        if token.name in BNFParser.SUPPORTED_UNQUOTED_LITERALS:
-            self.transition_top(to=BNFParserState.KNOWN_ORDERED_GROUPING)
-            self.process_unquoted_literal(token, state)
-            return
-
-        if token.name in BNFParser.COMBINATOR_FOR_TOKEN:
-            self.transition_top(to=BNFParserState.KNOWN_COMBINATOR_GROUPING_TERM_REQUIRED)
-            self.process_combinator(token, state, None)
-            return
-
-        if token.name in BNFParser.SIMPLE_MULTIPLIERS:
-            self.process_simple_multiplier(token, state)
-            return
-
-        if token.name == BNFToken.ATPAREN:
-            self.enter_new_annotation(token, state)
-            return
-
-        if token.name == BNFToken.LBRACE:
-            self.enter_new_repetition_modifier(token, state)
-            return
-
-        raise self.unexpected(token, state)
-
-    def parse_KNOWN_ORDERED_GROUPING(self, token, state):
-        if token.name == BNFToken.RSQUARE:
-            self.exit_grouping(token, state)
-            return
-
-        if token.name == BNF_EOF_TOKEN:
-            self.exit_initial_grouping(token, state)
-            return
-
-        if token.name == BNFToken.RPAREN:
-            self.exit_function(token, state)
-            return
-
-        if token.name == BNFToken.LSQUARE:
-            self.enter_new_grouping(token, state)
-            return
-
-        if token.name == BNFToken.LTLT:
-            self.enter_new_internal_reference(token, state)
-            return
-
-        if token.name == BNFToken.LT:
-            self.enter_new_reference(token, state)
-            return
-
-        if token.name == BNFToken.ID:
-            self.process_keyword(token, state)
-            return
-
-        if token.name == BNFToken.SQUOTE:
-            self.enter_new_quoted_literal(token, state)
-            return
-
-        if token.name in BNFParser.SUPPORTED_UNQUOTED_LITERALS:
-            self.process_unquoted_literal(token, state)
-            return
-
-        if token.name == BNFToken.FUNC:
-            self.enter_new_function(token, state)
-            return
-
-        if token.name == BNFToken.LBRACE:
-            self.enter_new_repetition_modifier(token, state)
-            return
-
-        if token.name in BNFParser.SIMPLE_MULTIPLIERS:
-            self.process_simple_multiplier(token, state)
-            return
-
-        if token.name == BNFToken.ATPAREN:
-            self.enter_new_annotation(token, state)
-            return
-
-        raise self.unexpected(token, state)
-
-    def parse_KNOWN_COMBINATOR_GROUPING_TERM_REQUIRED(self, token, state):
-        if token.name == BNFToken.LSQUARE:
-            self.transition_top(to=BNFParserState.KNOWN_COMBINATOR_GROUPING_COMBINATOR_OR_CLOSE_REQUIRED)
-            self.enter_new_grouping(token, state)
-            return
-
-        if token.name == BNFToken.LTLT:
-            self.transition_top(to=BNFParserState.KNOWN_COMBINATOR_GROUPING_COMBINATOR_OR_CLOSE_REQUIRED)
-            self.enter_new_internal_reference(token, state)
-            return
-
-        if token.name == BNFToken.LT:
-            self.transition_top(to=BNFParserState.KNOWN_COMBINATOR_GROUPING_COMBINATOR_OR_CLOSE_REQUIRED)
-            self.enter_new_reference(token, state)
-            return
-
-        if token.name == BNFToken.FUNC:
-            self.transition_top(to=BNFParserState.KNOWN_COMBINATOR_GROUPING_COMBINATOR_OR_CLOSE_REQUIRED)
-            self.enter_new_function(token, state)
-            return
-
-        if token.name == BNFToken.ID:
-            self.transition_top(to=BNFParserState.KNOWN_COMBINATOR_GROUPING_COMBINATOR_OR_CLOSE_REQUIRED)
-            self.process_keyword(token, state)
-            return
-
-        # FIXME: Does it make any sense to support literals here? e.g. [ <foo> && , ]
-
-        if token.name == BNFToken.RSQUARE or token.name == BNFToken.FUNC or token.name == BNF_EOF_TOKEN:
-            raise Exception(f"Unexpected token '{token}'. Groupings can't end in a combinator.")
-        raise self.unexpected(token, state)
-
-    def parse_KNOWN_COMBINATOR_GROUPING_COMBINATOR_OR_CLOSE_REQUIRED(self, token, state):
-        if token.name == BNFToken.RSQUARE:
-            self.exit_grouping(token, state)
-            return
-
-        if token.name == BNF_EOF_TOKEN:
-            self.exit_initial_grouping(token, state)
-            return
-
-        if token.name == BNFToken.RPAREN:
-            self.exit_function(token, state)
-            return
-
-        if token.name in BNFParser.COMBINATOR_FOR_TOKEN:
-            self.transition_top(to=BNFParserState.KNOWN_COMBINATOR_GROUPING_TERM_REQUIRED)
-            self.process_combinator(token, state, state.node.kind)
-            return
-
-        if token.name in BNFParser.SIMPLE_MULTIPLIERS:
-            self.process_simple_multiplier(token, state)
-            return
-
-        if token.name == BNFToken.ATPAREN:
-            self.enter_new_annotation(token, state)
-            return
-
-        if token.name == BNFToken.LBRACE:
-            self.enter_new_repetition_modifier(token, state)
-            return
-
-        raise self.unexpected(token, state)
-
-    def parse_REFERENCE_INITIAL(self, token, state):
-        if token.name == BNFToken.FUNC:
-            self.transition_top(to=BNFParserState.REFERENCE_SEEN_FUNCTION_OPEN)
-            state.node.is_function_reference = True
-            state.node.name = token.value[:-1]
-            return
-
-        if token.name == BNFToken.ID:
-            self.transition_top(to=BNFParserState.REFERENCE_SEEN_ID_OR_FUNCTION)
-            state.node.name = token.value
-            return
-
-        if token.name == BNFToken.SQUOTE:
-            self.transition_top(to=BNFParserState.REFERENCE_SEEN_QUOTE_OPEN)
-            return
-
-        if token.name == BNFToken.ID:
-            self.transition_top(to=BNFParserState.REFERENCE_SEEN_ID_OR_FUNCTION)
-            state.node.name = token.value
-            return
-
-        raise self.unexpected(token, state)
-
-    def parse_REFERENCE_SEEN_QUOTE_OPEN(self, token, state):
-        if token.name == BNFToken.ID:
-            self.transition_top(to=BNFParserState.REFERENCE_SEEN_QUOTE_AND_ID)
-            state.node.name = "'" + token.value + "'"
-            return
-
-        raise self.unexpected(token, state)
-
-    def parse_REFERENCE_SEEN_QUOTE_AND_ID(self, token, state):
-        if token.name == BNFToken.SQUOTE:
-            self.transition_top(to=BNFParserState.REFERENCE_SEEN_ID_OR_FUNCTION)
-            return
-
-        raise self.unexpected(token, state)
-
-    def parse_REFERENCE_SEEN_FUNCTION_OPEN(self, token, state):
-        if token.name == BNFToken.RPAREN:
-            self.transition_top(to=BNFParserState.REFERENCE_SEEN_ID_OR_FUNCTION)
-            return
-
-        raise self.unexpected(token, state)
-
-    def parse_REFERENCE_SEEN_ID_OR_FUNCTION(self, token, state):
-        if token.name == BNFToken.ID:
-            self.enter_new_string_attribute(token, state)
-            return
-
-        if token.name == BNFToken.LSQUARE:
-            self.enter_new_range_attribute(token, state)
-            return
-
-        if token.name == BNFToken.GT:
-            self.exit_reference(token, state)
-            return
-
-        raise self.unexpected(token, state)
-
-    def parse_INTERNAL_REFERENCE_INITIAL(self, token, state):
-        if token.name == BNFToken.ID:
-            self.transition_top(to=BNFParserState.INTERNAL_REFERENCE_SEEN_ID)
-            state.node.name = token.value
-            return
-
-        raise self.unexpected(token, state)
-
-    def parse_INTERNAL_REFERENCE_SEEN_ID(self, token, state):
-        if token.name == BNFToken.ID:
-            self.enter_new_string_attribute(token, state)
-            return
-
-        if token.name == BNFToken.LSQUARE:
-            self.enter_new_range_attribute(token, state)
-            return
-
-        if token.name == BNFToken.GTGT:
-            self.exit_internal_reference(token, state)
-            return
-
-        raise self.unexpected(token, state)
-
-    def parse_REFERENCE_STRING_ATTRIBUTE_INITIAL(self, token, state):
-        if token.name == BNFToken.EQUAL:
-            self.transition_top(to=BNFParserState.REFERENCE_STRING_ATTRIBUTE_SEEN_EQUAL)
-            return
-
-        state = self.exit_string_attribute(token, state)
-
-        if token.name == BNFToken.ID:
-            self.enter_new_string_attribute(token, state)
-            return
-
-        if token.name == BNFToken.LSQUARE:
-            self.enter_new_range_attribute(token, state)
-            return
-
-        if token.name == BNFToken.GT:
-            self.exit_reference(token, state)
-            return
-
-        if token.name == BNFToken.GTGT:
-            self.exit_internal_reference(token, state)
-            return
-
-        raise self.unexpected(token, state)
-
-    def parse_REFERENCE_STRING_ATTRIBUTE_SEEN_EQUAL(self, token, state):
-        if token.name == BNFToken.ID:
-            self.transition_top(to=BNFParserState.REFERENCE_STRING_ATTRIBUTE_SEEN_VALUE)
-            state.node.value.append(token.value)
-            return
-
-        raise self.unexpected(token, state)
-
-    def parse_REFERENCE_STRING_ATTRIBUTE_SEEN_VALUE(self, token, state):
-        if token.name == BNFToken.COMMA:
-            self.transition_top(to=BNFParserState.REFERENCE_STRING_ATTRIBUTE_SEEN_EQUAL)
-            return
-
-        state = self.exit_string_attribute(token, state)
-
-        if token.name == BNFToken.ID:
-            self.enter_new_string_attribute(token, state)
-            return
-
-        if token.name == BNFToken.LSQUARE:
-            self.enter_new_range_attribute(token, state)
-            return
-
-        if token.name == BNFToken.GT:
-            self.exit_reference(token, state)
-            return
-
-        if token.name == BNFToken.GTGT:
-            self.exit_internal_reference(token, state)
-            return
-
-        raise self.unexpected(token, state)
-
-    def parse_REFERENCE_RANGE_ATTRIBUTE_INITIAL(self, token, state):
-        if (
-            token.name == BNFToken.INT
-            or token.name == BNFToken.FLOAT
-            or (token.name == BNFToken.ID and token.value == "-inf")
-        ):
-            self.transition_top(to=BNFParserState.REFERENCE_RANGE_ATTRIBUTE_SEEN_MIN)
-            state.node.min = token.value
-            return
-
-        raise self.unexpected(token, state)
-
-    def parse_REFERENCE_RANGE_ATTRIBUTE_SEEN_MIN(self, token, state):
-        if token.name == BNFToken.COMMA:
-            self.transition_top(to=BNFParserState.REFERENCE_RANGE_ATTRIBUTE_SEEN_MIN_AND_COMMA)
-            return
-
-        raise self.unexpected(token, state)
-
-    def parse_REFERENCE_RANGE_ATTRIBUTE_SEEN_MIN_AND_COMMA(self, token, state):
-        if (
-            token.name == BNFToken.INT
-            or token.name == BNFToken.FLOAT
-            or (token.name == BNFToken.ID and token.value == "inf")
-        ):
-            self.transition_top(to=BNFParserState.REFERENCE_RANGE_ATTRIBUTE_SEEN_MAX)
-            state.node.max = token.value
-            return
-
-        raise self.unexpected(token, state)
-
-    def parse_REFERENCE_RANGE_ATTRIBUTE_SEEN_MAX(self, token, state):
-        if token.name == BNFToken.RSQUARE:
-            self.exit_range_attribute(token, state)
-            return
-
-        raise self.unexpected(token, state)
-
-    def parse_REPETITION_MODIFIER_INITIAL(self, token, state):
-        if token.name == BNFToken.INT:
-            self.transition_top(to=BNFParserState.REPETITION_MODIFIER_SEEN_MIN)
-            state.node.kind = BNFRepetitionModifier.Kind.EXACT
-            state.node.min = int(token.value)
-            return
-
-        raise self.unexpected(token, state)
-
-    def parse_REPETITION_MODIFIER_SEEN_MIN(self, token, state):
-        if token.name == BNFToken.COMMA:
-            self.transition_top(to=BNFParserState.REPETITION_MODIFIER_SEEN_MIN_AND_COMMA)
-            state.node.kind = BNFRepetitionModifier.Kind.AT_LEAST
-            return
-
-        if token.name == BNFToken.RBRACE:
-            self.exit_repetition_modifier(token, state)
-            return
-
-        raise self.unexpected(token, state)
-
-    def parse_REPETITION_MODIFIER_SEEN_MIN_AND_COMMA(self, token, state):
-        if token.name == BNFToken.INT:
-            self.transition_top(to=BNFParserState.REPETITION_MODIFIER_SEEN_MAX)
-            state.node.kind = BNFRepetitionModifier.Kind.BETWEEN
-            state.node.max = int(token.value)
-            return
-
-        if token.name == BNFToken.RBRACE:
-            self.exit_repetition_modifier(token, state)
-            return
-
-        raise self.unexpected(token, state)
-
-    def parse_REPETITION_MODIFIER_SEEN_MAX(self, token, state):
-        if token.name == BNFToken.RBRACE:
-            self.exit_repetition_modifier(token, state)
-            return
-
-        raise self.unexpected(token, state)
-
-    def parse_QUOTED_LITERAL_INITIAL(self, token, state):
-        # Take the value regardless of token name.
-        self.transition_top(to=BNFParserState.QUOTED_LITERAL_SEEN_ID)
-        state.node.value = token.value
-
-    def parse_QUOTED_LITERAL_SEEN_ID(self, token, state):
-        if token.name == BNFToken.SQUOTE:
-            self.exit_quoted_literal(token, state)
-            return
-
-        # Append the value regardless of the token value.
-        state.node.value = state.node.value + token.value
-
-    def parse_ANNOTATION_INITIAL(self, token, state):
-        if token.name == BNFToken.ID:
-            self.enter_new_directive(token, state)
-            return
-
-        raise self.unexpected(token, state)
-
-    def parse_ANNOTATION_SEEN_ID(self, token, state):
-        if token.name == BNFToken.EQUAL:
-            self.transition_top(to=BNFParserState.ANNOTATION_SEEN_EQUAL_OR_COMMA)
-            return
-
-        state = self.exit_directive(token, state)
-
-        if token.name == BNFToken.ID:
-            self.enter_new_directive(token, state)
-            return
-
-        if token.name == BNFToken.RPAREN:
-            self.exit_annotation(token, state)
-            return
-
-        raise self.unexpected(token, state)
-
-    def parse_ANNOTATION_SEEN_EQUAL_OR_COMMA(self, token, state):
-        if token.name == BNFToken.ID:
-            state.node.value.append(token.value)
-            self.transition_top(to=BNFParserState.ANNOTATION_SEEN_VALUE)
-            return
-
-        raise self.unexpected(token, state)
-
-    def parse_ANNOTATION_SEEN_VALUE(self, token, state):
-        if token.name == BNFToken.COMMA:
-            self.transition_top(to=BNFParserState.ANNOTATION_SEEN_EQUAL_OR_COMMA)
-            return
-
-        state = self.exit_directive(token, state)
-
-        if token.name == BNFToken.ID:
-            self.enter_new_directive(token, state)
-            return
-
-        if token.name == BNFToken.RPAREN:
-            self.exit_annotation(token, state)
-            return
-
-        raise self.unexpected(token, state)
-
-
-# endregion
-
 # region Utilities
-
-
-def stringify_iterable(iterable):
-    return (str(x) for x in iterable)
-
-
-def quote_iterable(iterable, *, mark: str = '"', prefix: str = "", suffix: str = ""):
-    return (f"{prefix}{mark}{x}{mark}{suffix}" for x in iterable)
 
 
 def count_iterable(iterable) -> int:
@@ -5258,16 +2413,6 @@ def compact(iterable):
 
 def compact_map(function, iterable):
     return compact(map(function, iterable))
-
-
-def flatten(list_to_flatten):
-    flattened_list = []
-    for element in list_to_flatten:
-        if type(element) is list:
-            flattened_list += element
-        else:
-            flattened_list += [element]
-    return flattened_list
 
 
 # Helper class for representing a function parameter.
@@ -5342,7 +2487,6 @@ class ParsingContext:
             Schema.Entry("instructions", allowed_types=[list], required=True),
             Schema.Entry("properties", allowed_types=[dict], required=True),
             Schema.Entry("descriptors", allowed_types=[dict], required=True),
-            Schema.Entry("shared-grammar-rules", allowed_types=[dict], required=True),
             Schema.Entry("categories", allowed_types=[dict], required=True),
         )
 
@@ -5351,22 +2495,14 @@ class ParsingContext:
         json_value: dict,
         *,
         defines_string: str | None,
-        check_unused_grammars_values: bool,
         verbose: bool,
     ):
         ParsingContext.TopLevelObject.schema.validate_dictionary(self, "$", json_value, label="top level object")
 
         self.json_value = json_value
         self.conditionals = frozenset(define for define in re.split(r"[,\s]+", defines_string or "") if define)
-        self.check_unused_grammars_values = check_unused_grammars_values
         self.verbose = verbose
-        self.parsed_shared_grammar_rules = None
         self.parsed_properties_and_descriptors = None
-
-    def parse_shared_grammar_rules(self):
-        self.parsed_shared_grammar_rules = SharedGrammarRules.from_json(
-            self, "$shared-grammar-rules", self.json_value["shared-grammar-rules"]
-        )
 
     def parse_properties_and_descriptors(self):
         self.parsed_properties_and_descriptors = PropertiesAndDescriptors.from_json(
@@ -5397,7 +2533,6 @@ class GenerationContext:
     def __init__(
         self,
         properties_and_descriptors: PropertiesAndDescriptors,
-        shared_grammar_rules: SharedGrammarRules,
         *,
         verbose: bool,
         gperf_executable: str,
@@ -5405,7 +2540,6 @@ class GenerationContext:
         output_cpp_dir: str,
     ):
         self.properties_and_descriptors = properties_and_descriptors
-        self.shared_grammar_rules = shared_grammar_rules
         self.verbose = verbose
         self.gperf_executable = gperf_executable
         self.output_hpp_dir = output_hpp_dir
@@ -5500,8 +2634,8 @@ class GenerateInitialValues:
                 generator_name=GENERATOR_NAME,
                 headers=[
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
-                    "Krystal.Web/Css/Values/UnitType.hpp",
-                    "Krystal.Web/Css/Values/Internals/ValueId.hpp",
+                    "Krystal.Web/Css/Values/Units/UnitType.hpp",
+                    "Krystal.Web/Css/Values/Keywords/ValueId.hpp",
                     "Krystal.Core/Types/Variant.hpp",
                 ],
             )
@@ -5599,8 +2733,8 @@ class GeneratePropertyId:
                 generator_name=GENERATOR_NAME,
                 headers=[
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
-                    "Krystal.Web/Css/Values/Internals/ValueId.hpp",
-                    "Krystal.Web/Css/Values/Internals/ValueSeparator.hpp",
+                    "Krystal.Web/Css/Values/Keywords/ValueId.hpp",
+                    "Krystal.Web/Css/Values/Modifiers/ValueSeparator.hpp",
                     "Krystal.Core/Containers/Span.hpp",
                     "Krystal.Core/Types/Maybe.hpp",
                 ],
@@ -5633,7 +2767,7 @@ class GeneratePropertyId:
                       return ListValuedPropertySeparator(id).has_value() || id == PropertyId::Custom;
                     }
 
-                    /// @brief Whether @p id's grammar takes a bare `<number>` or `<integer>`.
+                    /// @brief Whether @p id takes a bare `<number>` or `<integer>`.
                     KRYS_NODISCARD bool AllowsNumberOrIntegerInput(PropertyId id) noexcept;
 
                     /// @brief Whether an author value for @p id turns off an element's native appearance.
@@ -5730,7 +2864,7 @@ class GeneratePropertyId:
                     iterable=(
                         p
                         for p in self.properties_and_descriptors.style_properties.all
-                        if self._property_matches_number_or_integer(p)
+                        if p.codegen_properties.parser_function_allows_number_or_integer_input
                     )
                 )
 
@@ -6151,7 +3285,7 @@ class GeneratePropertyId:
                 generator_name=GENERATOR_NAME,
                 headers=[
                     "Krystal.Web/Css/Syntax/ParserContext.hpp",
-                    "Krystal.Web/Css/Values/Internals/ValueId.hpp",
+                    "Krystal.Web/Css/Values/Keywords/ValueId.hpp",
                     "Krystal.Web/Page/Settings.hpp",
                     "Krystal.Core/Strings/ASCII.hpp",
                     "Krystal.Core/Containers/SmallList.hpp",
@@ -6544,59 +3678,335 @@ class GeneratePropertyId:
                 to.write(f"return FastHash<uint64> {{}}(bits);")
         to.newline()
 
-    def _term_matches_number_or_integer(self, term):
-        if isinstance(term, MatchOneTerm):
-            return any(self._term_matches_number_or_integer(inner_term) for inner_term in term.subterms)
-        elif isinstance(term, MatchOneOrMoreAnyOrderTerm):
-            return any(self._term_matches_number_or_integer(inner_term) for inner_term in term.subterms)
-        elif isinstance(term, MatchAllOrderedTerm):
-            any_term_matches = False
-            for inner_term in term.subterms:
-                if self._term_matches_number_or_integer(inner_term):
-                    any_term_matches = True
-                elif not isinstance(inner_term, OptionalTerm):
-                    return False
-            return any_term_matches
-        elif isinstance(term, MatchAllAnyOrderTerm):
-            any_term_matches = False
-            for inner_term in term.subterms:
-                if self._term_matches_number_or_integer(inner_term):
-                    any_term_matches = True
-                elif not isinstance(inner_term, OptionalTerm):
-                    return False
-            return any_term_matches
-        elif isinstance(term, OptionalTerm):
-            return self._term_matches_number_or_integer(term.subterm)
-        elif isinstance(term, UnboundedRepetitionTerm):
-            return self._term_matches_number_or_integer(term.repeated_term) and term.min < 2
-        elif isinstance(term, BoundedRepetitionTerm):
-            return self._term_matches_number_or_integer(term.repeated_term) and term.min < 2
-        elif isinstance(term, ReferenceTerm):
-            return (
-                term.name.name == "number"
-                or term.name.name == "integer"
-                or term.name.name == "number-or-percentage-resolved-to-number"
-            )
-        elif isinstance(term, FunctionTerm):
-            return False
-        elif isinstance(term, LiteralTerm):
-            return False
-        elif isinstance(term, KeywordTerm):
-            return False
-        else:
-            raise Exception(f"Unknown term type - {type(term)} - {term}")
-
-    def _property_matches_number_or_integer(self, p):
-        if p.codegen_properties.parser_function_allows_number_or_integer_input:
-            return True
-        if not p.codegen_properties.parser_grammar:
-            return False
-        return self._term_matches_number_or_integer(p.codegen_properties.parser_grammar.root_term)
-
     def _property_is_accelerated_return_clause(self, p):
         if p.codegen_properties.animation_wrapper_acceleration == "threaded-only":
             return "settings.ThreadedScrollDrivenAnimationsEnabled() || settings.ThreadedTimeBasedAnimationsEnabled()"
         return "true"
+
+
+# The parsers of the properties, and the specified types they return.
+PROPERTY_PARSER_HEADERS = [
+    "Krystal.Web/Css/Align/AlignParsing.hpp",
+    "Krystal.Web/Css/Align/Specified/AlignContent.hpp",
+    "Krystal.Web/Css/Align/Specified/AlignItems.hpp",
+    "Krystal.Web/Css/Align/Specified/AlignSelf.hpp",
+    "Krystal.Web/Css/Align/Specified/GapGutter.hpp",
+    "Krystal.Web/Css/Align/Specified/JustifyContent.hpp",
+    "Krystal.Web/Css/Align/Specified/JustifyItems.hpp",
+    "Krystal.Web/Css/Align/Specified/JustifySelf.hpp",
+    "Krystal.Web/Css/AnchorPosition/AnchorPositionParsing.hpp",
+    "Krystal.Web/Css/AnchorPosition/PositionTryParsing.hpp",
+    "Krystal.Web/Css/AnchorPosition/Specified/AnchorName.hpp",
+    "Krystal.Web/Css/AnchorPosition/Specified/NameScope.hpp",
+    "Krystal.Web/Css/AnchorPosition/Specified/PositionAnchor.hpp",
+    "Krystal.Web/Css/AnchorPosition/Specified/PositionArea.hpp",
+    "Krystal.Web/Css/AnchorPosition/Specified/PositionTryFallback.hpp",
+    "Krystal.Web/Css/AnchorPosition/Specified/PositionTryOrder.hpp",
+    "Krystal.Web/Css/AnchorPosition/Specified/PositionVisibility.hpp",
+    "Krystal.Web/Css/Animations/AnimationsParsing.hpp",
+    "Krystal.Web/Css/Animations/Specified/SingleAnimationComposition.hpp",
+    "Krystal.Web/Css/Animations/Specified/SingleAnimationDelay.hpp",
+    "Krystal.Web/Css/Animations/Specified/SingleAnimationDirection.hpp",
+    "Krystal.Web/Css/Animations/Specified/SingleAnimationDuration.hpp",
+    "Krystal.Web/Css/Animations/Specified/SingleAnimationFillMode.hpp",
+    "Krystal.Web/Css/Animations/Specified/SingleAnimationIterationCount.hpp",
+    "Krystal.Web/Css/Animations/Specified/SingleAnimationName.hpp",
+    "Krystal.Web/Css/Animations/Specified/SingleAnimationPlayState.hpp",
+    "Krystal.Web/Css/Animations/Specified/SingleAnimationTimeline.hpp",
+    "Krystal.Web/Css/Backgrounds/BackgroundsParsing.hpp",
+    "Krystal.Web/Css/Backgrounds/Specified/BackgroundAttachment.hpp",
+    "Krystal.Web/Css/Backgrounds/Specified/BackgroundClip.hpp",
+    "Krystal.Web/Css/Backgrounds/Specified/BackgroundOrigin.hpp",
+    "Krystal.Web/Css/Backgrounds/Specified/BackgroundSize.hpp",
+    "Krystal.Web/Css/Backgrounds/Specified/RepeatStyle.hpp",
+    "Krystal.Web/Css/Borders/BordersParsing.hpp",
+    "Krystal.Web/Css/Borders/Specified/BorderImage.hpp",
+    "Krystal.Web/Css/Borders/Specified/BorderImageOutset.hpp",
+    "Krystal.Web/Css/Borders/Specified/BorderImageRepeat.hpp",
+    "Krystal.Web/Css/Borders/Specified/BorderImageSlice.hpp",
+    "Krystal.Web/Css/Borders/Specified/BorderImageSource.hpp",
+    "Krystal.Web/Css/Borders/Specified/BorderImageWidth.hpp",
+    "Krystal.Web/Css/Borders/Specified/BorderRadius.hpp",
+    "Krystal.Web/Css/Borders/Specified/BorderStyle.hpp",
+    "Krystal.Web/Css/Borders/Specified/BoxShadow.hpp",
+    "Krystal.Web/Css/Borders/Specified/CornerShapeValue.hpp",
+    "Krystal.Web/Css/Borders/Specified/LineWidth.hpp",
+    "Krystal.Web/Css/Box/Specified/MarginEdge.hpp",
+    "Krystal.Web/Css/Box/Specified/MarginTrim.hpp",
+    "Krystal.Web/Css/Box/Specified/Padding.hpp",
+    "Krystal.Web/Css/Break/BreakParsing.hpp",
+    "Krystal.Web/Css/Break/Specified/BoxDecorationBreak.hpp",
+    "Krystal.Web/Css/Break/Specified/BreakBetween.hpp",
+    "Krystal.Web/Css/Break/Specified/BreakInside.hpp",
+    "Krystal.Web/Css/Break/Specified/Orphans.hpp",
+    "Krystal.Web/Css/Break/Specified/Widows.hpp",
+    "Krystal.Web/Css/Color/ColorParsing.hpp",
+    "Krystal.Web/Css/Color/Specified/Color.hpp",
+    "Krystal.Web/Css/Color/Specified/ColorOrAuto.hpp",
+    "Krystal.Web/Css/Color/Specified/OpacityValue.hpp",
+    "Krystal.Web/Css/ColorAdjust/ColorAdjustParsing.hpp",
+    "Krystal.Web/Css/ColorAdjust/Specified/ColorScheme.hpp",
+    "Krystal.Web/Css/ColorAdjust/Specified/PrintColorAdjust.hpp",
+    "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimit.hpp",
+    "Krystal.Web/Css/Compositing/Specified/BackgroundBlendMode.hpp",
+    "Krystal.Web/Css/Compositing/Specified/Isolation.hpp",
+    "Krystal.Web/Css/Compositing/Specified/MixBlendMode.hpp",
+    "Krystal.Web/Css/Contain/ContainParsing.hpp",
+    "Krystal.Web/Css/Contain/Specified/Contain.hpp",
+    "Krystal.Web/Css/Contain/Specified/ContainerName.hpp",
+    "Krystal.Web/Css/Contain/Specified/ContainerType.hpp",
+    "Krystal.Web/Css/Contain/Specified/ContentVisibility.hpp",
+    "Krystal.Web/Css/Content/Specified/Content.hpp",
+    "Krystal.Web/Css/Content/Specified/Quotes.hpp",
+    "Krystal.Web/Css/CSS2/Specified/Clear.hpp",
+    "Krystal.Web/Css/CSS2/Specified/Float.hpp",
+    "Krystal.Web/Css/CSS2/Specified/ZIndex.hpp",
+    "Krystal.Web/Css/Display/Specified/Display.hpp",
+    "Krystal.Web/Css/Display/Specified/Order.hpp",
+    "Krystal.Web/Css/Display/Specified/Visibility.hpp",
+    "Krystal.Web/Css/Easing/EasingParsing.hpp",
+    "Krystal.Web/Css/Easing/Specified/EasingFunction.hpp",
+    "Krystal.Web/Css/FillStroke/Specified/StrokeDasharray.hpp",
+    "Krystal.Web/Css/FillStroke/Specified/StrokeDashoffset.hpp",
+    "Krystal.Web/Css/FillStroke/Specified/StrokeLinecap.hpp",
+    "Krystal.Web/Css/FillStroke/Specified/StrokeLinejoin.hpp",
+    "Krystal.Web/Css/FillStroke/Specified/StrokeMiterlimit.hpp",
+    "Krystal.Web/Css/FillStroke/Specified/StrokeWidth.hpp",
+    "Krystal.Web/Css/FilterEffects/FilterEffectsParsing.hpp",
+    "Krystal.Web/Css/FilterEffects/Specified/Filter.hpp",
+    "Krystal.Web/Css/Flexbox/FlexboxParsing.hpp",
+    "Krystal.Web/Css/Flexbox/Specified/FlexBasis.hpp",
+    "Krystal.Web/Css/Flexbox/Specified/FlexDirection.hpp",
+    "Krystal.Web/Css/Flexbox/Specified/FlexGrow.hpp",
+    "Krystal.Web/Css/Flexbox/Specified/FlexShrink.hpp",
+    "Krystal.Web/Css/Flexbox/Specified/FlexWrap.hpp",
+    "Krystal.Web/Css/Fonts/FontsParsing.hpp",
+    "Krystal.Web/Css/Fonts/Specified/FontFamily.hpp",
+    "Krystal.Web/Css/Fonts/Specified/FontFeatureSettings.hpp",
+    "Krystal.Web/Css/Fonts/Specified/FontKerning.hpp",
+    "Krystal.Web/Css/Fonts/Specified/FontOpticalSizing.hpp",
+    "Krystal.Web/Css/Fonts/Specified/FontPalette.hpp",
+    "Krystal.Web/Css/Fonts/Specified/FontSize.hpp",
+    "Krystal.Web/Css/Fonts/Specified/FontSizeAdjust.hpp",
+    "Krystal.Web/Css/Fonts/Specified/FontStyle.hpp",
+    "Krystal.Web/Css/Fonts/Specified/FontSynthesisSmallCaps.hpp",
+    "Krystal.Web/Css/Fonts/Specified/FontSynthesisStyle.hpp",
+    "Krystal.Web/Css/Fonts/Specified/FontSynthesisWeight.hpp",
+    "Krystal.Web/Css/Fonts/Specified/FontVariantAlternates.hpp",
+    "Krystal.Web/Css/Fonts/Specified/FontVariantCaps.hpp",
+    "Krystal.Web/Css/Fonts/Specified/FontVariantEastAsian.hpp",
+    "Krystal.Web/Css/Fonts/Specified/FontVariantEmoji.hpp",
+    "Krystal.Web/Css/Fonts/Specified/FontVariantLigatures.hpp",
+    "Krystal.Web/Css/Fonts/Specified/FontVariantNumeric.hpp",
+    "Krystal.Web/Css/Fonts/Specified/FontVariantPosition.hpp",
+    "Krystal.Web/Css/Fonts/Specified/FontVariationSettings.hpp",
+    "Krystal.Web/Css/Fonts/Specified/FontWeight.hpp",
+    "Krystal.Web/Css/Fonts/Specified/FontWidth.hpp",
+    "Krystal.Web/Css/Grid/GridParsing.hpp",
+    "Krystal.Web/Css/Grid/Specified/GridAutoFlow.hpp",
+    "Krystal.Web/Css/Grid/Specified/GridLine.hpp",
+    "Krystal.Web/Css/Grid/Specified/GridTemplateAreas.hpp",
+    "Krystal.Web/Css/Grid/Specified/GridTemplateList.hpp",
+    "Krystal.Web/Css/Grid/Specified/GridTrackSizes.hpp",
+    "Krystal.Web/Css/Grid/Specified/ItemTolerance.hpp",
+    "Krystal.Web/Css/Images/ImagesParsing.hpp",
+    "Krystal.Web/Css/Images/Specified/ImageOrientation.hpp",
+    "Krystal.Web/Css/Images/Specified/ImageOrNone.hpp",
+    "Krystal.Web/Css/Images/Specified/ImageRendering.hpp",
+    "Krystal.Web/Css/Images/Specified/ObjectFit.hpp",
+    "Krystal.Web/Css/Images/Specified/ObjectPosition.hpp",
+    "Krystal.Web/Css/Inline/InlineParsing.hpp",
+    "Krystal.Web/Css/Inline/Specified/AlignmentBaseline.hpp",
+    "Krystal.Web/Css/Inline/Specified/BaselineShift.hpp",
+    "Krystal.Web/Css/Inline/Specified/DominantBaseline.hpp",
+    "Krystal.Web/Css/Inline/Specified/InitialLetter.hpp",
+    "Krystal.Web/Css/Inline/Specified/LineFitEdge.hpp",
+    "Krystal.Web/Css/Inline/Specified/LineHeight.hpp",
+    "Krystal.Web/Css/Inline/Specified/TextBoxEdge.hpp",
+    "Krystal.Web/Css/Inline/Specified/TextBoxTrim.hpp",
+    "Krystal.Web/Css/Inline/Specified/VerticalAlign.hpp",
+    "Krystal.Web/Css/Lists/ListsParsing.hpp",
+    "Krystal.Web/Css/Lists/Specified/CounterIncrement.hpp",
+    "Krystal.Web/Css/Lists/Specified/CounterReset.hpp",
+    "Krystal.Web/Css/Lists/Specified/CounterSet.hpp",
+    "Krystal.Web/Css/Lists/Specified/ListStylePosition.hpp",
+    "Krystal.Web/Css/Lists/Specified/ListStyleType.hpp",
+    "Krystal.Web/Css/Masking/MaskingParsing.hpp",
+    "Krystal.Web/Css/Masking/Specified/Clip.hpp",
+    "Krystal.Web/Css/Masking/Specified/ClipPath.hpp",
+    "Krystal.Web/Css/Masking/Specified/ClipRule.hpp",
+    "Krystal.Web/Css/Masking/Specified/MaskBorderOutset.hpp",
+    "Krystal.Web/Css/Masking/Specified/MaskBorderRepeat.hpp",
+    "Krystal.Web/Css/Masking/Specified/MaskBorderSlice.hpp",
+    "Krystal.Web/Css/Masking/Specified/MaskBorderSource.hpp",
+    "Krystal.Web/Css/Masking/Specified/MaskBorderWidth.hpp",
+    "Krystal.Web/Css/Masking/Specified/MaskClip.hpp",
+    "Krystal.Web/Css/Masking/Specified/MaskComposite.hpp",
+    "Krystal.Web/Css/Masking/Specified/MaskMode.hpp",
+    "Krystal.Web/Css/Masking/Specified/MaskOrigin.hpp",
+    "Krystal.Web/Css/Masking/Specified/MaskSize.hpp",
+    "Krystal.Web/Css/Masking/Specified/MaskType.hpp",
+    "Krystal.Web/Css/MathML/Specified/MathDepth.hpp",
+    "Krystal.Web/Css/MathML/Specified/MathShift.hpp",
+    "Krystal.Web/Css/MathML/Specified/MathStyle.hpp",
+    "Krystal.Web/Css/Motion/MotionParsing.hpp",
+    "Krystal.Web/Css/Motion/Specified/OffsetAnchor.hpp",
+    "Krystal.Web/Css/Motion/Specified/OffsetDistance.hpp",
+    "Krystal.Web/Css/Motion/Specified/OffsetPath.hpp",
+    "Krystal.Web/Css/Motion/Specified/OffsetPosition.hpp",
+    "Krystal.Web/Css/Motion/Specified/OffsetRotate.hpp",
+    "Krystal.Web/Css/Multicol/MulticolParsing.hpp",
+    "Krystal.Web/Css/Multicol/Specified/ColumnCount.hpp",
+    "Krystal.Web/Css/Multicol/Specified/ColumnFill.hpp",
+    "Krystal.Web/Css/Multicol/Specified/ColumnSpan.hpp",
+    "Krystal.Web/Css/Multicol/Specified/ColumnWidth.hpp",
+    "Krystal.Web/Css/Overflow/OverflowParsing.hpp",
+    "Krystal.Web/Css/Overflow/Specified/BlockEllipsis.hpp",
+    "Krystal.Web/Css/Overflow/Specified/MaxLines.hpp",
+    "Krystal.Web/Css/Overflow/Specified/Overflow.hpp",
+    "Krystal.Web/Css/Overflow/Specified/OverflowContinue.hpp",
+    "Krystal.Web/Css/Overflow/Specified/ScrollbarGutter.hpp",
+    "Krystal.Web/Css/Overflow/Specified/ScrollBehavior.hpp",
+    "Krystal.Web/Css/Overflow/Specified/TextOverflow.hpp",
+    "Krystal.Web/Css/Overscroll/Specified/OverscrollBehavior.hpp",
+    "Krystal.Web/Css/PointerEvents/Specified/TouchAction.hpp",
+    "Krystal.Web/Css/Position/Specified/InsetEdge.hpp",
+    "Krystal.Web/Css/Position/Specified/Overlay.hpp",
+    "Krystal.Web/Css/Position/Specified/PositionType.hpp",
+    "Krystal.Web/Css/Rhythm/RhythmParsing.hpp",
+    "Krystal.Web/Css/Rhythm/Specified/BlockStepAlign.hpp",
+    "Krystal.Web/Css/Rhythm/Specified/BlockStepInsert.hpp",
+    "Krystal.Web/Css/Rhythm/Specified/BlockStepRound.hpp",
+    "Krystal.Web/Css/Rhythm/Specified/BlockStepSize.hpp",
+    "Krystal.Web/Css/Ruby/Specified/RubyAlign.hpp",
+    "Krystal.Web/Css/Ruby/Specified/RubyOverhang.hpp",
+    "Krystal.Web/Css/Ruby/Specified/RubyPosition.hpp",
+    "Krystal.Web/Css/ScrollAnchoring/Specified/OverflowAnchor.hpp",
+    "Krystal.Web/Css/ScrollAnimations/ScrollAnimationsParsing.hpp",
+    "Krystal.Web/Css/ScrollAnimations/Specified/ScrollTimelineAxis.hpp",
+    "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRange.hpp",
+    "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeEnd.hpp",
+    "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeStart.hpp",
+    "Krystal.Web/Css/ScrollAnimations/Specified/SingleScrollTimelineName.hpp",
+    "Krystal.Web/Css/ScrollAnimations/Specified/SingleViewTimelineInset.hpp",
+    "Krystal.Web/Css/ScrollAnimations/Specified/ViewTimelineInset.hpp",
+    "Krystal.Web/Css/Scrollbars/Specified/ScrollbarColor.hpp",
+    "Krystal.Web/Css/Scrollbars/Specified/ScrollbarWidth.hpp",
+    "Krystal.Web/Css/ScrollSnap/Specified/ScrollMargin.hpp",
+    "Krystal.Web/Css/ScrollSnap/Specified/ScrollPadding.hpp",
+    "Krystal.Web/Css/ScrollSnap/Specified/ScrollSnapAlign.hpp",
+    "Krystal.Web/Css/ScrollSnap/Specified/ScrollSnapStop.hpp",
+    "Krystal.Web/Css/ScrollSnap/Specified/ScrollSnapType.hpp",
+    "Krystal.Web/Css/Shapes/ShapesParsing.hpp",
+    "Krystal.Web/Css/Shapes/Specified/FillRule.hpp",
+    "Krystal.Web/Css/Shapes/Specified/ShapeImageThreshold.hpp",
+    "Krystal.Web/Css/Shapes/Specified/ShapeMargin.hpp",
+    "Krystal.Web/Css/Shapes/Specified/ShapeOutside.hpp",
+    "Krystal.Web/Css/Sizing/Specified/AspectRatio.hpp",
+    "Krystal.Web/Css/Sizing/Specified/BoxSizing.hpp",
+    "Krystal.Web/Css/Sizing/Specified/ContainIntrinsicSize.hpp",
+    "Krystal.Web/Css/Sizing/Specified/MaximumSize.hpp",
+    "Krystal.Web/Css/Sizing/Specified/MinimumSize.hpp",
+    "Krystal.Web/Css/Sizing/Specified/PreferredSize.hpp",
+    "Krystal.Web/Css/Speech/Specified/SpeakAs.hpp",
+    "Krystal.Web/Css/SVG/Specified/ColorInterpolation.hpp",
+    "Krystal.Web/Css/SVG/Specified/PointerEvents.hpp",
+    "Krystal.Web/Css/SVG/Specified/ShapeRendering.hpp",
+    "Krystal.Web/Css/SVG/Specified/SVGCenterCoordinateComponent.hpp",
+    "Krystal.Web/Css/SVG/Specified/SVGCoordinateComponent.hpp",
+    "Krystal.Web/Css/SVG/Specified/SVGMarkerResource.hpp",
+    "Krystal.Web/Css/SVG/Specified/SVGPaint.hpp",
+    "Krystal.Web/Css/SVG/Specified/PaintOrder.hpp",
+    "Krystal.Web/Css/SVG/Specified/SVGPathData.hpp",
+    "Krystal.Web/Css/SVG/Specified/SVGRadius.hpp",
+    "Krystal.Web/Css/SVG/Specified/SVGRadiusComponent.hpp",
+    "Krystal.Web/Css/SVG/Specified/TextAnchor.hpp",
+    "Krystal.Web/Css/SVG/Specified/TextRendering.hpp",
+    "Krystal.Web/Css/SVG/Specified/VectorEffect.hpp",
+    "Krystal.Web/Css/SVG/SVGParsing.hpp",
+    "Krystal.Web/Css/Syntax/TokenRange.hpp",
+    "Krystal.Web/Css/Tables/Specified/BorderCollapse.hpp",
+    "Krystal.Web/Css/Tables/Specified/BorderSpacing.hpp",
+    "Krystal.Web/Css/Tables/Specified/CaptionSide.hpp",
+    "Krystal.Web/Css/Tables/Specified/EmptyCells.hpp",
+    "Krystal.Web/Css/Tables/Specified/TableLayout.hpp",
+    "Krystal.Web/Css/Text/Specified/ContentLanguage.hpp",
+    "Krystal.Web/Css/Text/Specified/HangingPunctuation.hpp",
+    "Krystal.Web/Css/Text/Specified/HyphenateCharacter.hpp",
+    "Krystal.Web/Css/Text/Specified/HyphenateLimitChars.hpp",
+    "Krystal.Web/Css/Text/Specified/HyphenateLimitLines.hpp",
+    "Krystal.Web/Css/Text/Specified/Hyphens.hpp",
+    "Krystal.Web/Css/Text/Specified/LetterSpacing.hpp",
+    "Krystal.Web/Css/Text/Specified/LineBreak.hpp",
+    "Krystal.Web/Css/Text/Specified/OverflowWrap.hpp",
+    "Krystal.Web/Css/Text/Specified/TabSize.hpp",
+    "Krystal.Web/Css/Text/Specified/TextAlign.hpp",
+    "Krystal.Web/Css/Text/Specified/TextAlignLast.hpp",
+    "Krystal.Web/Css/Text/Specified/TextAutospace.hpp",
+    "Krystal.Web/Css/Text/Specified/TextGroupAlign.hpp",
+    "Krystal.Web/Css/Text/Specified/TextIndent.hpp",
+    "Krystal.Web/Css/Text/Specified/TextJustify.hpp",
+    "Krystal.Web/Css/Text/Specified/TextSecurity.hpp",
+    "Krystal.Web/Css/Text/Specified/TextSpacing.hpp",
+    "Krystal.Web/Css/Text/Specified/TextSpacingTrim.hpp",
+    "Krystal.Web/Css/Text/Specified/TextTransform.hpp",
+    "Krystal.Web/Css/Text/Specified/TextWrapMode.hpp",
+    "Krystal.Web/Css/Text/Specified/TextWrapStyle.hpp",
+    "Krystal.Web/Css/Text/Specified/WhiteSpaceCollapse.hpp",
+    "Krystal.Web/Css/Text/Specified/WordBreak.hpp",
+    "Krystal.Web/Css/Text/Specified/WordSpacing.hpp",
+    "Krystal.Web/Css/Text/TextParsing.hpp",
+    "Krystal.Web/Css/TextDecoration/Specified/TextDecorationLine.hpp",
+    "Krystal.Web/Css/TextDecoration/Specified/TextDecorationSkipInk.hpp",
+    "Krystal.Web/Css/TextDecoration/Specified/TextDecorationStyle.hpp",
+    "Krystal.Web/Css/TextDecoration/Specified/TextDecorationThickness.hpp",
+    "Krystal.Web/Css/TextDecoration/Specified/TextEmphasisPosition.hpp",
+    "Krystal.Web/Css/TextDecoration/Specified/TextEmphasisStyle.hpp",
+    "Krystal.Web/Css/TextDecoration/Specified/TextShadow.hpp",
+    "Krystal.Web/Css/TextDecoration/Specified/TextUnderlineOffset.hpp",
+    "Krystal.Web/Css/TextDecoration/Specified/TextUnderlinePosition.hpp",
+    "Krystal.Web/Css/TextDecoration/TextDecorationParsing.hpp",
+    "Krystal.Web/Css/Transforms/Specified/BackfaceVisibility.hpp",
+    "Krystal.Web/Css/Transforms/Specified/Perspective.hpp",
+    "Krystal.Web/Css/Transforms/Specified/PerspectiveOrigin.hpp",
+    "Krystal.Web/Css/Transforms/Specified/Rotate.hpp",
+    "Krystal.Web/Css/Transforms/Specified/Scale.hpp",
+    "Krystal.Web/Css/Transforms/Specified/Transform.hpp",
+    "Krystal.Web/Css/Transforms/Specified/TransformBox.hpp",
+    "Krystal.Web/Css/Transforms/Specified/TransformOrigin.hpp",
+    "Krystal.Web/Css/Transforms/Specified/TransformStyle.hpp",
+    "Krystal.Web/Css/Transforms/Specified/Translate.hpp",
+    "Krystal.Web/Css/Transforms/TransformsParsing.hpp",
+    "Krystal.Web/Css/Transitions/Specified/SingleTransitionDelay.hpp",
+    "Krystal.Web/Css/Transitions/Specified/SingleTransitionDuration.hpp",
+    "Krystal.Web/Css/Transitions/Specified/SingleTransitionProperty.hpp",
+    "Krystal.Web/Css/Transitions/Specified/TransitionBehavior.hpp",
+    "Krystal.Web/Css/Transitions/TransitionsParsing.hpp",
+    "Krystal.Web/Css/UI/Specified/Appearance.hpp",
+    "Krystal.Web/Css/UI/Specified/Cursor.hpp",
+    "Krystal.Web/Css/UI/Specified/FieldSizing.hpp",
+    "Krystal.Web/Css/UI/Specified/InputSecurity.hpp",
+    "Krystal.Web/Css/UI/Specified/OutlineStyle.hpp",
+    "Krystal.Web/Css/UI/Specified/Resize.hpp",
+    "Krystal.Web/Css/UI/Specified/UserDrag.hpp",
+    "Krystal.Web/Css/UI/Specified/UserModify.hpp",
+    "Krystal.Web/Css/UI/Specified/UserSelect.hpp",
+    "Krystal.Web/Css/Values/Parsing/Ident.hpp",
+    "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp",
+    "Krystal.Web/Css/Values/Specified/Number.hpp",
+    "Krystal.Web/Css/Values/Specified/Position.hpp",
+    "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp",
+    "Krystal.Web/Css/Values/Specified/StringOrAuto.hpp",
+    "Krystal.Web/Css/Values/Traits/Parse.hpp",
+    "Krystal.Web/Css/Viewport/Specified/Zoom.hpp",
+    "Krystal.Web/Css/WillChange/Specified/WillChange.hpp",
+    "Krystal.Web/Css/WritingModes/Specified/Direction.hpp",
+    "Krystal.Web/Css/WritingModes/Specified/TextCombineUpright.hpp",
+    "Krystal.Web/Css/WritingModes/Specified/TextOrientation.hpp",
+    "Krystal.Web/Css/WritingModes/Specified/UnicodeBidi.hpp",
+    "Krystal.Web/Css/WritingModes/Specified/WritingMode.hpp",
+    "Krystal.Web/Css/WritingModes/WritingModesParsing.hpp",
+]
 
 
 class GeneratePropertyParsing:
@@ -6659,8 +4069,7 @@ class GeneratePropertyParsing:
     def generate(self):
         self._generate_property_parsing_hpp()
         self._generate_property_parsing_cpp()
-        self._generate_keyword_values_hpp()
-        self._generate_keyword_values_cpp()
+        self._generate_keyword_properties_cpp()
         self._generate_property_specified_hpp()
         self._generate_property_specified_cpp()
 
@@ -6669,101 +4078,23 @@ class GeneratePropertyParsing:
         return [
             consumer
             for consumer in self.all_property_consumers
-            if isinstance(consumer, FastPathKeywordOnlyPropertyConsumer)
+            if isinstance(consumer, KeywordOnlyPropertyConsumer)
         ]
 
-    # The properties of a logical property group share a type, as their values are applied to one another.
-    @staticmethod
-    def _keyword_value_type_name(property):
-        group = property.codegen_properties.logical_property_group
-        if group:
-            return f"{Name(group.name).id_without_prefix}Keyword"
-        return f"{property.property_name.id_without_prefix}Keyword"
-
-    # A consumer for each type of keyword value, the one that takes the most keywords if properties share it.
-    @property
-    def keyword_value_type_consumers(self):
-        def keywords(consumer):
-            return {term.value.id for term in consumer.keyword_fast_path_generator.keyword_terms}
-
-        consumers = {}
-        for consumer in self.keyword_only_style_property_consumers:
-            name = self._keyword_value_type_name(consumer.property)
-            widest = max(consumers.get(name, consumer), consumer, key=lambda consumer: len(keywords(consumer)))
-            if not keywords(widest) >= keywords(consumer) | keywords(consumers.get(name, consumer)):
-                raise Exception(f"'{consumer.property}' takes keywords that the type it shares with '{widest.property}' lacks")
-            consumers[name] = widest
-        return list(consumers.values())
-
-    def _generate_keyword_values_hpp(self):
-        with open(self.generation_context.output_hpp_path("Krystal.Web/Css/Properties/KeywordValues.hpp"), "w") as output_file:
-            writer = Writer(output_file)
-            writer.hpp_prelude(
-                generator_name=GENERATOR_NAME,
-                headers=[
-                    "Krystal.Core/Types/Variant.hpp",
-                    "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp",
-                    "Krystal.Web/Css/Values/Internals/Types.hpp",
-                    "Krystal.Web/Css/Values/Internals/ValueId.hpp",
-                ],
-            )
-
-            consumers = self.keyword_value_type_consumers
-            with writer.namespace(namespace="krys::web::css::specified"):
-                for consumer in consumers:
-                    name = self._keyword_value_type_name(consumer.property)
-                    keywords = ", ".join(
-                        f"keywords::{term.value.id_without_prefix}"
-                        for term in consumer.keyword_fast_path_generator.keyword_terms
-                    )
-                    group = consumer.property.codegen_properties.logical_property_group
-                    writer.write(
-                        f"/// @brief A keyword of the `{group.name}` properties."
-                        if group
-                        else f"/// @brief A keyword of `{consumer.property.name}`."
-                    )
-                    with writer.struct_block(name=name):
-                        writer.write(f"Variant<{keywords}> Value;")
-                        writer.newline()
-                        writer.write(f"KRYS_NODISCARD bool operator==(const {name} &) const noexcept = default;")
-                    writer.newline()
-                    writer.write(f"KRYS_DEFINE_TYPE_WRAPPER_GET({name}, Value);")
-                    writer.newline()
-
-            with writer.namespace(namespace="krys::web::css"):
-                writer.write("// Instantiated in KeywordValues.cpp.")
-                for consumer in consumers:
-                    writer.write(
-                        f"extern template struct SpecifiedType<specified::{self._keyword_value_type_name(consumer.property)}>;"
-                    )
-            writer.newline()
-
-            for consumer in consumers:
-                writer.write(
-                    f"KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::{self._keyword_value_type_name(consumer.property)});"
-                )
-
-    def _generate_keyword_values_cpp(self):
-        with open(self.generation_context.output_cpp_path("Css/Properties/KeywordValues.cpp"), "w") as output_file:
+    def _generate_keyword_properties_cpp(self):
+        with open(self.generation_context.output_cpp_path("Css/Properties/KeywordProperties.cpp"), "w") as output_file:
             writer = Writer(output_file)
             writer.cpp_prelude(
                 generator_name=GENERATOR_NAME,
-                for_header="Krystal.Web/Css/Properties/KeywordValues.hpp",
+                for_header="Krystal.Web/Css/Properties/PropertyParsing.hpp",
                 headers=[
-                    "Krystal.Web/Css/Properties/PropertyParsing.hpp",
-                    "Krystal.Web/Css/Values/Specified/NumericTypesComputedStyleDependencies.hpp",
-                    "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp",
+                    "Krystal.Web/Css/Properties/PropertySpecified.hpp",
+                    "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp",
+                    "Krystal.Web/Css/Values/Keywords/KeywordVariant.hpp",
                 ],
             )
 
-            consumers = self.keyword_only_style_property_consumers
             with writer.namespace(namespace="krys::web::css"):
-                for consumer in self.keyword_value_type_consumers:
-                    writer.write(
-                        f"template struct SpecifiedType<specified::{self._keyword_value_type_name(consumer.property)}>;"
-                    )
-                writer.newline()
-
                 with writer.function_block(
                     signature="Maybe<Property> PropertyParsing::CreateKeywordProperty(PropertyId id, Maybe<ValueId> keyword) noexcept"
                 ):
@@ -6771,18 +4102,13 @@ class GeneratePropertyParsing:
                     writer.write("{")
                     writer.write("  return null;")
                     writer.write("}")
+                    ids = collections.defaultdict(list)
+                    for consumer in self.keyword_only_style_property_consumers:
+                        ids[consumer.property.codegen_properties.specified_type].append(consumer.property.id)
                     with writer.switch_block(expr="id"):
-                        for consumer in consumers:
-                            name = self._keyword_value_type_name(consumer.property)
-                            with writer.multi_case_block(cases=[consumer.property.id]):
-                                with writer.switch_block(expr="*keyword"):
-                                    for term in consumer.keyword_fast_path_generator.keyword_terms:
-                                        with writer.multi_case_block(cases=[term.value.id]):
-                                            writer.write(
-                                                f"return Property(id, specified::{name} {{keywords::{term.value.id_without_prefix} {{}}}});"
-                                            )
-                                    with writer.default_case_block():
-                                        writer.write("return null;")
+                        for specified_type, cases in ids.items():
+                            with writer.multi_case_block(cases=cases):
+                                writer.write(f"return Property::Create(id, FromValueId<{specified_type}>(*keyword));")
                         with writer.default_case_block():
                             writer.write("return null;")
 
@@ -6793,9 +4119,8 @@ class GeneratePropertyParsing:
                 generator_name=GENERATOR_NAME,
                 headers=[
                     "Krystal.Web/Css/CSSOM/Property.hpp",
-                    "Krystal.Web/Css/Values/PropertyParserCustom.hpp",
+                    *PROPERTY_PARSER_HEADERS,
                     "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp",
-                    "Krystal.Web/Css/Properties/KeywordValues.hpp",
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
                 ],
             )
@@ -6813,8 +4138,8 @@ class GeneratePropertyParsing:
                     writer.newline()
                     for consumer in self.all_property_consumers:
                         property = consumer.property
-                        if isinstance(consumer, FastPathKeywordOnlyPropertyConsumer):
-                            type = f"specified::{self._keyword_value_type_name(property)}"
+                        if isinstance(consumer, KeywordOnlyPropertyConsumer):
+                            type = property.codegen_properties.specified_type
                         elif isinstance(consumer, CustomPropertyConsumer):
                             type = f"typename decltype({property.codegen_properties.parser_function}(std::declval<TokenRange &>(), std::declval<PropertyParserState &>()))::value_type"
                         else:
@@ -6841,27 +4166,32 @@ class GeneratePropertyParsing:
             writer.cpp_prelude(
                 generator_name=GENERATOR_NAME,
                 for_header="Krystal.Web/Css/Properties/PropertySpecified.hpp",
-                headers=["Krystal.Core/Containers/Array.hpp"],
+                headers=[
+                    "Krystal.Core/Containers/Array.hpp",
+                    "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimitMix.hpp",
+                    "Krystal.Web/Css/CSSOM/PropertyValueVTableFor.hpp",
+                    "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp",
+                ],
             )
 
             with writer.namespace(namespace="krys::web::css"):
                 with writer.function_block(
-                    signature="const SpecifiedOperations &OperationsOfProperty(PropertyId id) noexcept"
+                    signature="const PropertyValueVTable &VTableOfProperty(PropertyId id) noexcept"
                 ):
                     writer.write("// Indexed by id.")
-                    writer.write("constexpr static Array<const SpecifiedOperations *, ToUnderlying(LastLogicalGroupProperty) + 1> operations = []")
+                    writer.write("constexpr static Array<const PropertyValueVTable *, ToUnderlying(LastLogicalGroupProperty) + 1> tables = []")
                     writer.write("{")
                     with writer.indent():
-                        writer.write("Array<const SpecifiedOperations *, ToUnderlying(LastLogicalGroupProperty) + 1> table {};")
-                        writer.write("table[ToUnderlying(PropertyId::Custom)] = &SpecifiedType<PropertySpecified<PropertyId::Custom>>::Operations;")
+                        writer.write("Array<const PropertyValueVTable *, ToUnderlying(LastLogicalGroupProperty) + 1> table {};")
+                        writer.write("table[ToUnderlying(PropertyId::Custom)] = &PropertyValueVTableFor<PropertySpecified<PropertyId::Custom>>;")
                         for consumer in self.all_property_consumers:
-                            if isinstance(consumer, (FastPathKeywordOnlyPropertyConsumer, CustomPropertyConsumer)):
+                            if isinstance(consumer, (KeywordOnlyPropertyConsumer, CustomPropertyConsumer)):
                                 id = consumer.property.id
-                                writer.write(f"table[ToUnderlying({id})] = &SpecifiedType<PropertySpecified<{id}>>::Operations;")
+                                writer.write(f"table[ToUnderlying({id})] = &PropertyValueVTableFor<PropertySpecified<{id}>>;")
                         writer.write("return table;")
                     writer.write("}();")
-                    writer.write("krys_debug_assert(operations[ToUnderlying(id)]);")
-                    writer.write("return *operations[ToUnderlying(id)];")
+                    writer.write("krys_debug_assert(tables[ToUnderlying(id)]);")
+                    writer.write("return *tables[ToUnderlying(id)];")
 
     def _generate_property_parsing_hpp(self):
         with open(self.generation_context.output_hpp_path("Krystal.Web/Css/Properties/PropertyParsing.hpp"), "w") as output_file:
@@ -6871,7 +4201,7 @@ class GeneratePropertyParsing:
                 headers=[
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
                     "Krystal.Web/Css/CSSOM/Property.hpp",
-                    "Krystal.Web/Css/Values/Internals/ValueId.hpp",
+                    "Krystal.Web/Css/Values/Keywords/ValueId.hpp",
                     "Krystal.Core/Types/Maybe.hpp",
                 ],
             )
@@ -6882,8 +4212,8 @@ class GeneratePropertyParsing:
                         "TokenRange",
                     ],
                     structs=[
-                        "PropertyParserResult",
                         "PropertyParserState",
+                        "ShorthandResult",
                     ],
                 )
 
@@ -6904,7 +4234,7 @@ class GeneratePropertyParsing:
                             )
                             writer.write("/// @returns true on success, false on failure.")
                             writer.write(
-                                f"KRYS_NODISCARD static bool Parse{parsing_collection.id}Shorthand(TokenRange &tokens, PropertyId id, PropertyParserState &state, PropertyParserResult &result) noexcept;"
+                                f"KRYS_NODISCARD static bool Parse{parsing_collection.id}Shorthand(TokenRange &tokens, PropertyId id, PropertyParserState &state, ShorthandResult &result) noexcept;"
                             )
                             writer.newline()
 
@@ -6941,11 +4271,15 @@ class GeneratePropertyParsing:
                 headers=[
                     "Krystal.Web/Css/Syntax/ParserContext.hpp",
                     "Krystal.Web/Css/CSSOM/ParserIdioms.hpp",
-                    "Krystal.Web/Css/Values/PropertyParser.hpp",
-                    "Krystal.Web/Css/Values/PropertyParserCustom.hpp",
-                    "Krystal.Web/Css/Values/PropertyParserState.hpp",
+                    "Krystal.Web/Css/Values/Parsing/PropertyParser.hpp",
+                    "Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp",
+                    "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp",
+                    *PROPERTY_PARSER_HEADERS,
+                    "Krystal.Web/Css/Values/Parsing/ShorthandParsing.hpp",
+                    "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp",
                     "Krystal.Web/Css/Cascade/PropertyShorthand.hpp",
                     "Krystal.Web/Css/Color/ColorType.hpp",
+                    "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp",
                 ],
             )
 
@@ -7121,7 +4455,7 @@ class GeneratePropertyParsing:
             return
 
         with to.function_block(
-            signature=f"bool PropertyParsing::Parse{parsing_collection.id}Shorthand(TokenRange &range, PropertyId id, PropertyParserState &state, PropertyParserResult &result) noexcept"
+            signature=f"bool PropertyParsing::Parse{parsing_collection.id}Shorthand(TokenRange &range, PropertyId id, PropertyParserState &state, ShorthandResult &result) noexcept"
         ):
             to.write(f"krys_debug_assert(IsShorthand(id));")
             to.newline()
@@ -7146,16 +4480,12 @@ class GeneratePropertyParsing:
                                 to.write(f"return false;")
 
                         if consumer.property.codegen_properties.parser_function:
-                            # A module's own parser is named with its namespace; the rest are PropertyParserCustom's.
-                            parser_function = consumer.property.codegen_properties.parser_function
-                            if "::" not in parser_function:
-                                parser_function = f"PropertyParserCustom::{parser_function}"
                             to.write(
-                                f"return {parser_function}(range, state, {consumer.property.codegen_properties.parser_shorthand}(), result);"
+                                f"return {consumer.property.codegen_properties.parser_function}(range, state, {consumer.property.codegen_properties.parser_shorthand}(), result);"
                             )
                         elif consumer.property.codegen_properties.shorthand_parser_pattern:
                             to.write(
-                                f"return PropertyParserCustom::Consume{consumer.property.codegen_properties.shorthand_parser_pattern}Shorthand(range, state, {consumer.property.codegen_properties.parser_shorthand}(), result);"
+                                f"return parse_property::Consume{consumer.property.codegen_properties.shorthand_parser_pattern}Shorthand(range, state, {consumer.property.codegen_properties.parser_shorthand}(), result);"
                             )
                         else:
                             raise Exception(f"Shorthand property '{consumer.property}' has unknown parsing method.")
@@ -7184,6 +4514,12 @@ class GenerateDescriptors:
     @property
     def all_descriptors(self):
         return [descriptor for set in self.descriptor_sets for descriptor in set.all]
+
+    @staticmethod
+    def _qualified_parser_function(descriptor):
+        # The descriptors have a `Parse` of their own.
+        function = descriptor.codegen_properties.parser_function
+        return f"css::{function}" if function.startswith("Parse<") else f"parse_property::{function}"
 
     def _generate_descriptor_id_hpp(self):
         with open(self.generation_context.output_hpp_path("Krystal.Web/Css/Properties/DescriptorId.hpp"), "w") as output_file:
@@ -7233,9 +4569,39 @@ class GenerateDescriptors:
                 headers=[
                     "Krystal.Core/Containers/SmallList.hpp",
                     "Krystal.Core/Types/Maybe.hpp",
-                    "Krystal.Web/Css/Values/PropertyParserCustom.hpp",
+                    "Krystal.Web/Css/CounterStyles/CounterStylesParsing.hpp",
+                    "Krystal.Web/Css/CounterStyles/Specified/CounterStyleSystemDescriptor.hpp",
+                    "Krystal.Web/Css/CounterStyles/Specified/CounterStyleRangeDescriptor.hpp",
+                    "Krystal.Web/Css/CounterStyles/Specified/CounterStyleSymbols.hpp",
+                    "Krystal.Web/Css/CounterStyles/Specified/CounterStyleNegative.hpp",
+                    "Krystal.Web/Css/CounterStyles/Specified/CounterStylePad.hpp",
+                    "Krystal.Web/Css/CounterStyles/Specified/CounterStyleFallback.hpp",
+                    "Krystal.Web/Css/CounterStyles/Specified/CounterStyleSpeakAs.hpp",
+                    "Krystal.Web/Css/CounterStyles/Specified/AdditiveSymbols.hpp",
+                    "Krystal.Web/Css/Fonts/FontsParsing.hpp",
+                    "Krystal.Web/Css/Fonts/Specified/FontDisplay.hpp",
+                    "Krystal.Web/Css/Fonts/Specified/FontFaceWeight.hpp",
+                    "Krystal.Web/Css/Fonts/Specified/FontFaceWidth.hpp",
+                    "Krystal.Web/Css/Fonts/Specified/FontFaceStyle.hpp",
+                    "Krystal.Web/Css/Fonts/Specified/FontSizeAdjustPercentage.hpp",
+                    "Krystal.Web/Css/Fonts/Specified/FontPaletteFamilies.hpp",
+                    "Krystal.Web/Css/Fonts/Specified/BasePalette.hpp",
+                    "Krystal.Web/Css/Fonts/Specified/FontFaceSources.hpp",
+                    "Krystal.Web/Css/Fonts/Specified/FontFamily.hpp",
+                    "Krystal.Web/Css/Fonts/Specified/FontFeatureSettings.hpp",
+                    "Krystal.Web/Css/Fonts/Specified/FontStyle.hpp",
+                    "Krystal.Web/Css/Fonts/Specified/FontWeight.hpp",
+                    "Krystal.Web/Css/Fonts/Specified/FontWidth.hpp",
+                    "Krystal.Web/Css/Fonts/Specified/OverrideColors.hpp",
+                    "Krystal.Web/Css/Fonts/Specified/UnicodeRanges.hpp",
+                    "Krystal.Web/Css/PropertiesValuesApi/Specified/PropertySyntax.hpp",
+                    "Krystal.Web/Css/PropertiesValuesApi/Specified/PropertyInherits.hpp",
+                    "Krystal.Web/Css/Syntax/Parsing/Syntax.hpp",
+                    "Krystal.Web/Css/Syntax/TokenRange.hpp",
+                    "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp",
+                    "Krystal.Web/Css/Values/Traits/Parse.hpp",
                     "Krystal.Web/Css/Properties/DescriptorId.hpp",
-                    "Krystal.Web/Css/Internals/Rules/RuleType.hpp",
+                    "Krystal.Web/Css/CSSOM/RuleType.hpp",
                 ],
             )
             with writer.namespace(namespace="krys::web::css::specified"):
@@ -7245,9 +4611,9 @@ class GenerateDescriptors:
                         writer.write(f"constexpr static RuleType Rule {{RuleType::{set.rule_type}}};")
                         writer.newline()
                         for descriptor in set.all:
-                            parser = descriptor.codegen_properties.parser_function
+                            parser = self._qualified_parser_function(descriptor)
                             writer.write(
-                                f"decltype(parse_property::{parser}(std::declval<TokenRange &>(), std::declval<PropertyParserState &>())) {descriptor.member_name};"
+                                f"decltype({parser}(std::declval<TokenRange &>(), std::declval<PropertyParserState &>())) {descriptor.member_name};"
                             )
                         writer.newline()
                         writer.write("/// @brief The descriptors that are set, in the order they're declared in.")
@@ -7279,7 +4645,8 @@ class GenerateDescriptors:
                 for_header="Krystal.Web/Css/Properties/Descriptors.hpp",
                 headers=[
                     "Krystal.Core/Strings/ASCII.hpp",
-                    "Krystal.Web/Css/Values/PropertyParserState.hpp",
+                    "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp",
+                    "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp",
                 ],
             )
             with writer.namespace(namespace="krys::web::css::specified"):
@@ -7313,7 +4680,7 @@ class GenerateDescriptors:
                         with writer.switch_block(expr="id"):
                             for descriptor in set.all:
                                 writer.write(
-                                    f"case {descriptor.id}: return SetParsed({descriptor.member_name}, {descriptor.codegen_properties.parser_function}(tokens, state), tokens);"
+                                    f"case {descriptor.id}: return SetParsed({descriptor.member_name}, {self._qualified_parser_function(descriptor)}(tokens, state), tokens);"
                                 )
                             writer.write("default: return false;")
                     writer.newline()
@@ -7491,7 +4858,7 @@ class GeneratePropertyShorthandFunctions:
                     to.write("return {};")
 
 
-# Generates `Css/Cascade/Builder/BuilderGenerated.cpp`.
+# Generates `Css/Cascade/Builder/StyleBuilderGenerated.cpp`.
 class GenerateStyleBuilderGenerated:
     def __init__(self, generation_context: GenerationContext):
         self.generation_context = generation_context
@@ -7507,17 +4874,29 @@ class GenerateStyleBuilderGenerated:
     def generate(self):
         self.generate_style_builder_generated_cpp()
 
-    # MARK: - Helper generator functions for BuilderGenerated.cpp
+    # MARK: - Helper generator functions for StyleBuilderGenerated.cpp
 
     def _converted_value(self, property, additional_parameters=[]):
-        parameters = ["builderState", "value"] + additional_parameters
-        return f"ConvertSpecified<{property.codegen_properties.render_style_type}>({', '.join(parameters)})"
+        parameters = ["value", "builderState"] + additional_parameters
+        return f"css::ToComputed<{property.codegen_properties.render_style_type}>({', '.join(parameters)})"
 
     def _inherited_value(self, property):
         return f"ForwardInheritedValue(builderState.ParentStyle().{property.codegen_properties.render_style_getter}())"
 
     def _initial_value(self, property):
-        return f"style::ComputedStyle::{property.codegen_properties.render_style_initial}()"
+        value = f"css::ComputedStyle::{property.codegen_properties.render_style_initial}()"
+        if property.codegen_properties.style_builder_initial_zoomed:
+            return f"ZoomedLineWidth({value}, builderState)"
+        return value
+
+    # An inherited property's flag isn't reset or copied: only a value sets it.
+    def _generate_explicitly_set_flag_setter(self, to: Writer, property, value, *, only_if_not_inherited=False):
+        if not property.codegen_properties.render_style_has_explicitly_set_storage_path:
+            return
+        if only_if_not_inherited and property.inherited:
+            return
+        name = property.codegen_properties.render_style_name_for_methods
+        to.write(f"builderState.Style().SetHasExplicitlySet{name}({value.format(name=name)});")
 
     def _font_description_setter(self, property):
         return property.codegen_properties.font_description_setter.replace("set", "SetFontDescription", 1)
@@ -7542,7 +4921,7 @@ class GenerateStyleBuilderGenerated:
     # Property setter dispatch.
 
     def _generate_style_builder_generated_cpp_initial_value_setter(self, to: Writer, property):
-        to.write(f"static void ApplyInitial{property.id_without_prefix}(BuilderState &builderState) noexcept")
+        to.write(f"static void ApplyInitial{property.id_without_prefix}(StyleBuilderState &builderState) noexcept")
         to.write("{")
 
         with to.indent():
@@ -7555,13 +4934,15 @@ class GenerateStyleBuilderGenerated:
                     f"builderState.Style().{property.codegen_properties.render_style_setter}({self._initial_value(property)});"
                 )
 
+            self._generate_explicitly_set_flag_setter(to, property, "false", only_if_not_inherited=True)
+
             if property.codegen_properties.fast_path_inherited:
                 to.write("builderState.Style().SetDisallowsFastPathInheritance();")
 
         to.write("}")
 
     def _generate_style_builder_generated_cpp_inherit_value_setter(self, to: Writer, property):
-        to.write(f"static void ApplyInherit{property.id_without_prefix}(BuilderState &builderState) noexcept")
+        to.write(f"static void ApplyInherit{property.id_without_prefix}(StyleBuilderState &builderState) noexcept")
         to.write("{")
 
         with to.indent():
@@ -7577,6 +4958,10 @@ class GenerateStyleBuilderGenerated:
                     f"builderState.Style().{property.codegen_properties.render_style_setter}({self._inherited_value(property)});"
                 )
 
+            self._generate_explicitly_set_flag_setter(
+                to, property, "builderState.ParentStyle().HasExplicitlySet{name}()", only_if_not_inherited=True
+            )
+
             if property.codegen_properties.fast_path_inherited:
                 to.write("builderState.Style().SetDisallowsFastPathInheritance();")
 
@@ -7584,7 +4969,7 @@ class GenerateStyleBuilderGenerated:
 
     def _generate_style_builder_generated_cpp_value_setter(self, to: Writer, property):
         to.write(
-            f"static void ApplyValue{property.id_without_prefix}(BuilderState &builderState, const css::PropertySpecified<css::{property.id}> &value) noexcept"
+            f"static void ApplyValue{property.id_without_prefix}(StyleBuilderState &builderState, const css::PropertySpecified<css::{property.id}> &value) noexcept"
         )
         to.write("{")
 
@@ -7597,6 +4982,8 @@ class GenerateStyleBuilderGenerated:
                 to.write(
                     f"builderState.Style().{property.codegen_properties.render_style_setter}({self._converted_value(property)});"
                 )
+
+            self._generate_explicitly_set_flag_setter(to, property, "true")
 
             if property.codegen_properties.fast_path_inherited:
                 to.write("builderState.Style().SetDisallowsFastPathInheritance();")
@@ -7636,14 +5023,14 @@ class GenerateStyleBuilderGenerated:
 
     def _generate_style_builder_generated_cpp_builder_generated_apply(self, *, to: Writer):
         to.write(
-            "void BuilderGenerated::ApplyProperty(css::PropertyId id, BuilderState &builderState, const css::Property &property, ApplyValueType valueType) noexcept"
+            "void StyleBuilderGenerated::ApplyProperty(css::PropertyId id, StyleBuilderState &builderState, const css::Property &property, ApplyValueType valueType) noexcept"
         )
         to.write("{")
 
         with to.indent():
             to.write("if (valueType == ApplyValueType::Value && property.IsSystemFont())")
             with to.block():
-                to.write("if (BuilderCustom::ApplySystemFont(id, builderState, property.ValueId()))")
+                to.write("if (StyleBuilderCustom::ApplySystemFont(id, builderState, property.ValueId()))")
                 with to.block():
                     to.write("return;")
                 to.write("valueType = ApplyValueType::Initial;")
@@ -7661,7 +5048,7 @@ class GenerateStyleBuilderGenerated:
 
                 def scope_for_function(property, function):
                     if function in property.codegen_properties.style_builder_custom:
-                        return "BuilderCustom"
+                        return "StyleBuilderCustom"
                     return "BuilderFunctions"
 
                 for property in self.properties_and_descriptors.style_properties.all:
@@ -7700,32 +5087,32 @@ class GenerateStyleBuilderGenerated:
         to.write("}")
 
     def generate_style_builder_generated_cpp(self):
-        with open(self.generation_context.output_cpp_path("Css/Cascade/Builder/BuilderGenerated.cpp"), "w") as output_file:
+        with open(self.generation_context.output_cpp_path("Css/Cascade/Builder/StyleBuilderGenerated.cpp"), "w") as output_file:
             writer = Writer(output_file)
             writer.cpp_prelude(
                 generator_name=GENERATOR_NAME,
-                for_header="Krystal.Web/Css/Cascade/Builder/BuilderGenerated.hpp",
+                for_header="Krystal.Web/Css/Cascade/Builder/StyleBuilderGenerated.hpp",
                 headers=[
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
                     "Krystal.Web/Css/Properties/PropertySpecified.hpp",
                     "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp",
                     "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp",
-                    "Krystal.Web/Style/Builder/BuilderCustom.hpp",
-                    "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp",
-                    "Krystal.Web/Css/Cascade/Builder/BuilderStateInlines.hpp",
+                    "Krystal.Web/Css/Cascade/Builder/StyleBuilderCustom.hpp",
+                    "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp",
+                    "Krystal.Web/Css/Cascade/Builder/StyleBuilderStateInlines.hpp",
                     "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp",
                 ],
             )
 
             # One case per property, so neighbouring cases often share a body.
             writer.write("// NOLINTBEGIN(bugprone-branch-clone)")
-            with writer.namespace(namespace="krys::web::style"):
+            with writer.namespace(namespace="krys::web::css"):
                 self._generate_style_builder_generated_cpp_builder_functions_class(to=writer)
                 self._generate_style_builder_generated_cpp_builder_generated_apply(to=writer)
             writer.write("// NOLINTEND(bugprone-branch-clone)")
 
 
-# Generates `Css/CSSOM/Extractor/ExtractorGenerated.cpp`.
+# Generates `Css/CSSOM/Extractor/ComputedStyleExtractorGenerated.cpp`.
 class GenerateStyleExtractorGenerated:
     def __init__(self, generation_context: GenerationContext):
         self.generation_context = generation_context
@@ -7741,11 +5128,11 @@ class GenerateStyleExtractorGenerated:
     def style_properties(self):
         return self.generation_context.properties_and_descriptors.style_properties
 
-    # MARK: - Helper generator functions for ExtractorGenerated.cpp
+    # MARK: - Helper generator functions for ComputedStyleExtractorGenerated.cpp
 
     @staticmethod
     def wrap_in_serialiser(property, value):
-        return f"Serialise(builder, extractorState.Style, {value})"
+        return f"css::Serialise(builder, {value}, extractorState.Style)"
 
     def _write_function(self, to: Writer, signature: str, write_body):
         to.write(signature)
@@ -7783,7 +5170,7 @@ class GenerateStyleExtractorGenerated:
         pattern = property.codegen_properties.shorthand_style_extractor_pattern
         self._write_function(
             to,
-            f"static void Extract{property.id_without_prefix}ShorthandSerialisation(ExtractorState &extractorState, StringBuilder &builder) noexcept",
+            f"static void Extract{property.id_without_prefix}ShorthandSerialisation(ComputedStyleExtractorState &extractorState, StringBuilder &builder) noexcept",
             lambda: to.write(
                 f"Extract{pattern}ShorthandSerialisation(extractorState, builder, css::{property.id_without_prefix}Shorthand());"
             ),
@@ -7802,7 +5189,7 @@ class GenerateStyleExtractorGenerated:
 
         self._write_function(
             to,
-            f"static void Extract{property.id_without_prefix}Serialisation(ExtractorState &extractorState, StringBuilder &builder) noexcept",
+            f"static void Extract{property.id_without_prefix}Serialisation(ComputedStyleExtractorState &extractorState, StringBuilder &builder) noexcept",
             body,
         )
 
@@ -7833,9 +5220,9 @@ class GenerateStyleExtractorGenerated:
     @staticmethod
     def _scope_for_function(property):
         if property.codegen_properties.style_extractor_custom:
-            return "ExtractorCustom"
+            return "ComputedStyleExtractorCustom"
         if property.codegen_properties.longhands and not property.codegen_properties.shorthand_style_extractor_pattern:
-            return "ExtractorCustom"
+            return "ComputedStyleExtractorCustom"
         return "ExtractorFunctions"
 
     def _generate_dispatch(self, *, to: Writer, signature: str, skipped: str, logical: list[str], shorthand, longhand, after: list[str]):
@@ -7888,7 +5275,7 @@ class GenerateStyleExtractorGenerated:
     def _generate_style_extractor_generated_cpp_extractor_generated_extract_serialisation(self, *, to: Writer):
         self._generate_dispatch(
             to=to,
-            signature="void ExtractorGenerated::ExtractValueSerialisation(ExtractorState &extractorState, StringBuilder &builder, css::PropertyId id) noexcept",
+            signature="void ComputedStyleExtractorGenerated::ExtractValueSerialisation(ComputedStyleExtractorState &extractorState, StringBuilder &builder, css::PropertyId id) noexcept",
             skipped="return;",
             logical=[
                 "ExtractValueSerialisation(extractorState, builder, css::ResolveDirectionAwareProperty(id, extractorState.Style.GetWritingMode()));",
@@ -7906,26 +5293,26 @@ class GenerateStyleExtractorGenerated:
         )
 
     def generate_style_extractor_generated_cpp(self):
-        with open(self.generation_context.output_cpp_path("Css/CSSOM/Extractor/ExtractorGenerated.cpp"), "w") as output_file:
+        with open(self.generation_context.output_cpp_path("Css/CSSOM/Extractor/ComputedStyleExtractorGenerated.cpp"), "w") as output_file:
             writer = Writer(output_file)
 
             writer.cpp_prelude(
                 generator_name=GENERATOR_NAME,
-                for_header="Krystal.Web/Css/CSSOM/Extractor/ExtractorGenerated.hpp",
+                for_header="Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractorGenerated.hpp",
                 headers=[
                     "Krystal.Web/Css/CSSOM/Property.hpp",
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
                     "Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp",
                     "Krystal.Colour/ColourSerialisation.hpp",
                     "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp",
-                    "Krystal.Web/Style/Extractor/ExtractorCustom.hpp",
-                    "Krystal.Web/Css/CSSOM/Extractor/ExtractorState.hpp",
+                    "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractorCustom.hpp",
+                    "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractorState.hpp",
                 ],
             )
 
             # One case per property, so neighbouring cases often share a body.
             writer.write("// NOLINTBEGIN(bugprone-branch-clone)")
-            with writer.namespace(namespace="krys::web::style"):
+            with writer.namespace(namespace="krys::web::css"):
                 self._generate_style_extractor_generated_cpp_extractor_functions_class(to=writer)
                 self._generate_style_extractor_generated_cpp_extractor_generated_extract_serialisation(to=writer)
             writer.write("// NOLINTEND(bugprone-branch-clone)")
@@ -7964,7 +5351,7 @@ class GenerateStyleInterpolationWrapperMap:
                 ],
             )
 
-            with writer.namespace(namespace="krys::web::style::interpolation"):
+            with writer.namespace(namespace="krys::web::css::lerp"):
                 writer.forward_declarations(classes=["WrapperBase"])
                 self._generate_css_property_animation_wrapper_map_h_wrapper_map_declaration(to=writer)
 
@@ -7985,7 +5372,7 @@ class GenerateStyleInterpolationWrapperMap:
             writer.write('#include "Krystal.Web/Css/Values/Interpolation/InterpolationWrappers.hpp"')
             writer.write("#undef KRYS_STYLE_INTERPOLATION_GENERATED_INCLUDE_TRAP")
 
-            with writer.namespace(namespace="krys::web::style::interpolation"):
+            with writer.namespace(namespace="krys::web::css::lerp"):
                 self._generate_css_property_animation_wrapper_map_cpp_constructor(to=writer)
 
     # MARK: - Helper generator functions for StyleInterpolationWrapperMap.h
@@ -8035,7 +5422,7 @@ class GenerateStyleInterpolationWrapperMap:
             or property.animation_type == "see prose"
         ):
             if property.codegen_properties.coordinated_value_list_property:
-                property_wrapper_type = "CoordinatedValueListPropertyStyleTypeWrapper"
+                property_wrapper_type = "CoordinatedValueListPropertyWrapper"
             else:
                 property_wrapper_type = "StyleTypeWrapper"
         elif property.animation_type == "discrete":
@@ -8060,16 +5447,14 @@ class GenerateStyleInterpolationWrapperMap:
             setter = property.codegen_properties.render_style_setter
 
             if property.codegen_properties.coordinated_value_list_property and property_wrapper_type is not None:
-                list_name = property.codegen_properties.coordinated_value_list_property_name_for_methods
                 list_type = property.type_name_for_coordinated_value_list
-                list_value_type = f"{list_type if '::' in list_type else 'style::' + list_type}::value_type"
-                property_wrapper_parameters += [
+                if "::" not in list_type:
+                    list_type = f"css::{list_type}"
+                property_wrapper_parameters = [
                     f"&{style_type}::{property.method_name_for_get_coordinated_value_list}",
                     f"&{style_type}::{property.method_name_for_ensure_coordinated_value_list}",
-                    f"&{style_type}::{property.method_name_for_set_coordinated_value_list}",
-                    f"{property_wrapper_type}(css::{property.id}, &{list_value_type}::Get{list_name}, &{list_value_type}::Set{list_name})",
                 ]
-                property_wrapper_type = "CoordinatedValueListPropertyWrapper"
+                property_wrapper_type = f"{property_wrapper_type}<css::{property.id}, {list_type}>"
             else:
                 # Add getter
                 if property.codegen_properties.animation_wrapper_requires_getter is not None:
@@ -8231,6 +5616,11 @@ class GenerateStyleComputedStyleProperties:
             expression = (
                 f"{container}.{Name(property.codegen_properties.logical_property_group.resolver).id_without_prefix}()"
             )
+        elif container_kind == "wrapped-physical-group":
+            # The group is inside `css::Separated`.
+            expression = (
+                f"{container}->{Name(property.codegen_properties.logical_property_group.resolver).id_without_prefix}()"
+            )
 
         assert type(expression) is str, f"Expected expression to be a string, got {type(expression)}"
 
@@ -8272,6 +5662,8 @@ class GenerateStyleComputedStyleProperties:
             expression = f"{container}.{storage_name} = {rhs}"
         elif container_kind == "physical-group":
             expression = f"{container}.Set{Name(property.codegen_properties.logical_property_group.resolver).id_without_prefix}({rhs})"
+        elif container_kind == "wrapped-physical-group":
+            expression = f"{container}->Set{Name(property.codegen_properties.logical_property_group.resolver).id_without_prefix}({rhs})"
         assert type(expression) is str, f"Expected expression to be a string, got {type(expression)}"
 
         return expression
@@ -8454,7 +5846,7 @@ class GenerateStyleComputedStyleProperties:
                 generator_name=GENERATOR_NAME,
                 headers=["Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleBase.hpp"],
             )
-            with writer.namespace(namespace="krys::web::style"):
+            with writer.namespace(namespace="krys::web::css"):
                 writer.write(f"class ComputedStyleProperties : public ComputedStyleBase {{")
                 writer.write(f"public:")
 
@@ -8781,7 +6173,7 @@ class GenerateStyleComputedStyleProperties:
                 headers=["Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties+GettersCustomInlines.hpp"],
             )
 
-            with writer.namespace(namespace="krys::web::style"):
+            with writer.namespace(namespace="krys::web::css"):
                 self._generate_getters_inlines_property_function_definitions(to=writer)
                 self._generate_getters_inlines_logical_property_function_definitions(to=writer)
 
@@ -9123,7 +6515,7 @@ class GenerateStyleComputedStyleProperties:
                 ],
             )
 
-            with writer.namespace(namespace="krys::web::style"):
+            with writer.namespace(namespace="krys::web::css"):
                 self._generate_setters_inlines_property_function_definitions(to=writer)
                 self._generate_setters_inlines_logical_property_function_definitions(to=writer)
 
@@ -9201,536 +6593,9 @@ class GenerateStyleComputedStyleProperties:
             )
 
             with writer.namespace(
-                namespace="krys::web::style",
+                namespace="krys::web::css",
             ):
                 self._generate_initial_inlines_property_function_definitions(to=writer)
-
-
-# Generates `RenderStyleProperties.h`, `RenderStyleProperties+GettersInlines.h` and `RenderStyleProperties+SettersInlines.h`.
-class GenerateRenderStyleProperties:
-    def __init__(self, generation_context: GenerationContext):
-        self.generation_context = generation_context
-
-    @property
-    def properties_and_descriptors(self):
-        return self.generation_context.properties_and_descriptors
-
-    @property
-    def style_properties(self):
-        return self.generation_context.properties_and_descriptors.style_properties
-
-    def generate(self):
-        self.generate_render_style_properties_h()
-        self.generate_render_style_properties_getters_inlines_h()
-        self.generate_render_style_properties_setters_inlines_h()
-
-    def _compute_forwarding_expression(self, storage_kind, argument_name):
-        if storage_kind == "reference":
-            return f"krys::move({argument_name})"
-        else:
-            return f"{argument_name}"
-
-    # Computes the annotations, if any, of the getter's declaration.
-    def _compute_getter_declaration_annotations(self, property):
-        return "inline "
-
-    # Computes the annotations, if any, of the getter's definition.
-    def _compute_getter_definition_annotations(self, property):
-        return "inline "
-
-    # Computes the annotations, if any, of the setter's declaration.
-    def _compute_setter_declaration_annotations(self, property):
-        return "inline "
-
-    # Computes the annotations, if any, of the setter's definition.
-    def _compute_setter_definition_annotations(self, property):
-        return "inline "
-
-    # Generate RenderStyleProperties.h
-
-    def _generate_getter_function_declaration(self, *, to: Writer, function_name, annotations, return_type):
-        to.write(f"KRYS_NODISCARD {annotations}{return_type} {function_name}() const noexcept;")
-
-    def _generate_setter_function_declaration(
-        self, *, to: Writer, function_name, annotations, return_type, argument_type
-    ):
-        to.write(f"{annotations}{return_type} {function_name}({argument_type}) noexcept;")
-
-    def _generate_property_function_declarations(self, *, to: Writer):
-        for property in self.style_properties.all:
-            if property.codegen_properties.skip_render_style:
-                continue
-            if property.codegen_properties.is_logical:
-                continue
-            if property.codegen_properties.longhands:
-                continue
-            if property.codegen_properties.cascade_alias:
-                continue
-            if property.codegen_properties.coordinated_value_list_property:
-                continue
-
-            to.write(f"// '{property}'")
-
-            if not property.codegen_properties.skip_render_style_getter:
-                getter_name = property.codegen_properties.render_style_getter
-                getter_annotations = self._compute_getter_declaration_annotations(property)
-                getter_return_type = property.getter_return_type
-
-                self._generate_getter_function_declaration(
-                    to=to,
-                    function_name=getter_name,
-                    annotations=getter_annotations,
-                    return_type=getter_return_type,
-                )
-
-            if not property.codegen_properties.skip_render_style_setter:
-                setter_name = property.codegen_properties.render_style_setter
-                setter_annotations = self._compute_setter_declaration_annotations(property)
-                setter_return_type = property.setter_return_type
-                setter_argument_type = property.setter_argument_type
-
-                self._generate_setter_function_declaration(
-                    to=to,
-                    function_name=setter_name,
-                    annotations=setter_annotations,
-                    return_type=setter_return_type,
-                    argument_type=setter_argument_type,
-                )
-
-            if property.codegen_properties.render_style_has_explicitly_set_storage_path:
-                getter_name = f"HasExplicitlySet{property.codegen_properties.render_style_name_for_methods}"
-                setter_name = f"SetHasExplicitlySet{property.codegen_properties.render_style_name_for_methods}"
-                getter_annotations = "inline "
-                getter_return_type = "bool"
-                setter_annotations = f"inline "
-                setter_return_type = f"void"
-                setter_argument_type = "bool"
-
-                self._generate_getter_function_declaration(
-                    to=to,
-                    function_name=getter_name,
-                    annotations=getter_annotations,
-                    return_type=getter_return_type,
-                )
-                self._generate_setter_function_declaration(
-                    to=to,
-                    function_name=setter_name,
-                    annotations=setter_annotations,
-                    return_type=setter_return_type,
-                    argument_type=setter_argument_type,
-                )
-            to.newline()
-
-    def _generate_logical_property_function_declarations(self, *, to):
-        for (
-            property_group_name,
-            property_group,
-        ) in self.style_properties.logical_property_groups.items():
-            to.write(
-                f"// Logical getters and setters for '{property_group_name}' properties of type '{property_group['kind']}'."
-            )
-            if property_group["kind"] == "axis":
-                horizontal_property = property_group["physical"]["horizontal"]
-                vertical_property = property_group["physical"]["vertical"]
-
-                # NOTE: Choice of which property we use here is arbitrary, they must always have the same types.
-                getter_return_type = horizontal_property.getter_return_type
-                setter_argument_type = horizontal_property.setter_argument_type
-
-                for property in [horizontal_property, vertical_property]:
-                    to.write(f"KRYS_NODISCARD inline {getter_return_type} Logical{property.id_without_prefix}(WritingMode) const noexcept;")
-                for property in [horizontal_property, vertical_property]:
-                    to.write(f"KRYS_NODISCARD inline {getter_return_type} Logical{property.id_without_prefix}() const noexcept;")
-                for property in [horizontal_property, vertical_property]:
-                    to.write(f"inline void SetLogical{property.id_without_prefix}({setter_argument_type}) noexcept;")
-            elif property_group["kind"] == "side":
-                property = property_group["physical"]["bottom"]
-                # NOTE: Choice of which property we use here is arbitrary, they must always have the same types.
-                getter_return_type = property.getter_return_type
-                setter_argument_type = property.setter_argument_type
-
-                prefix = Name(property_group_name)
-
-                for edge in [
-                    "Start",
-                    "End",
-                    "Before",
-                    "After",
-                    "LogicalLeft",
-                    "LogicalRight",
-                ]:
-                    to.write(f"KRYS_NODISCARD inline {getter_return_type} {prefix.id_without_prefix}{edge}(WritingMode) const noexcept;")
-                for edge in [
-                    "Start",
-                    "End",
-                    "Before",
-                    "After",
-                    "LogicalLeft",
-                    "LogicalRight",
-                ]:
-                    to.write(f"KRYS_NODISCARD inline {getter_return_type} {prefix.id_without_prefix}{edge}() const noexcept;")
-                for edge in [
-                    "Start",
-                    "End",
-                    "Before",
-                    "After",
-                    "LogicalLeft",
-                    "LogicalRight",
-                ]:
-                    to.write(f"inline void Set{prefix.id_without_prefix}{edge}({setter_argument_type}) noexcept;")
-            else:
-                # FIXME: Add logical getters / setters for other group kinds (like 'corner') if it would be useful.
-                to.write(f"// FIXME: Add support for logical getter/setters of kind '{property_group['kind']}'.")
-            to.newline()
-
-    def generate_render_style_properties_h(self):
-        with open(
-            self.generation_context.output_hpp_path("Krystal.Web/Rendering/Style/RenderStyleProperties.hpp"), "w"
-        ) as output_file:
-            writer = Writer(output_file)
-
-            writer.hpp_prelude(
-                generator_name=GENERATOR_NAME,
-                headers=["Krystal.Web/Rendering/Style/RenderStyleBase.hpp"],
-            )
-
-            with writer.namespace(namespace="krys::web"):
-                writer.write(f"class RenderStyleProperties : public RenderStyleBase")
-                writer.write(f"{{")
-                writer.write(f"public:")
-
-                with writer.indent():
-                    self._generate_property_function_declarations(to=writer)
-                    self._generate_logical_property_function_declarations(to=writer)
-
-                writer.write(f"protected:")
-
-                with writer.indent():
-                    writer.write(f"RenderStyleProperties(RenderStyleProperties&&) noexcept = default;")
-                    writer.write(f"RenderStyleProperties& operator=(RenderStyleProperties&&) noexcept = default;")
-                    writer.newline()
-
-                    writer.write(f"explicit RenderStyleProperties(CreateDefaultStyleTag tag) noexcept : RenderStyleBase {{ tag }} {{ }}")
-                    writer.write(
-                        f"RenderStyleProperties(const RenderStyleProperties& other, CloneTag tag) noexcept : RenderStyleBase {{ other, tag }} {{ }}"
-                    )
-                    writer.newline()
-
-                    writer.write(
-                        f"RenderStyleProperties(RenderStyleProperties& a, RenderStyleProperties&& b) noexcept : RenderStyleBase {{ a, krys::move(b) }} {{ }}"
-                    )
-
-                writer.write(f"}};")
-                writer.newline()
-
-    # Generate RenderStyleProperties+GettersInlines.h
-
-    def _generate_getters_inlines_function_definition(self, *, to: Writer, function_name, annotations, return_type):
-        to.write(f"{annotations}{return_type} RenderStyleProperties::{function_name}() const noexcept")
-        to.write(f"{{")
-        with to.indent():
-            to.write(f"return _computedStyle.{function_name}();")
-        to.write(f"}}")
-        to.newline()
-
-    def _generate_getters_inlines_property_function_definitions(self, *, to: Writer):
-        for property in self.style_properties.all:
-            if property.codegen_properties.skip_render_style:
-                continue
-            if property.codegen_properties.skip_render_style_getter:
-                continue
-            if property.codegen_properties.is_logical:
-                continue
-            if property.codegen_properties.longhands:
-                continue
-            if property.codegen_properties.cascade_alias:
-                continue
-            if property.codegen_properties.coordinated_value_list_property:
-                continue
-
-            if not property.codegen_properties.render_style_storage_path:
-                raise Exception(f"Missing RenderStyle storage path for property {property.id}.")
-
-            function_name = property.codegen_properties.render_style_getter
-            annotations = self._compute_getter_definition_annotations(property)
-            return_type = property.getter_return_type
-
-            self._generate_getters_inlines_function_definition(
-                to=to,
-                function_name=function_name,
-                annotations=annotations,
-                return_type=return_type,
-            )
-
-            if property.codegen_properties.render_style_has_explicitly_set_storage_path:
-                function_name = f"HasExplicitlySet{property.codegen_properties.render_style_name_for_methods}"
-                annotations = "inline "
-                return_type = "bool"
-
-                self._generate_getters_inlines_function_definition(
-                    to=to,
-                    function_name=function_name,
-                    annotations=annotations,
-                    return_type=return_type,
-                )
-
-    def _generate_getters_inlines_function_definition_taking_writing_mode(
-        self, *, to: Writer, function_name, annotations, return_type
-    ):
-        to.write(f"{annotations}{return_type} RenderStyleProperties::{function_name}(WritingMode writingMode) const noexcept")
-        to.write(f"{{")
-        with to.indent():
-            to.write(f"return _computedStyle.{function_name}(writingMode);")
-        to.write(f"}}")
-        to.newline()
-
-    def _generate_getters_inlines_logical_property_function_definitions(self, *, to: Writer):
-        for (
-            property_group_name,
-            property_group,
-        ) in self.style_properties.logical_property_groups.items():
-            if property_group["kind"] == "axis":
-                horizontal_property = property_group["physical"]["horizontal"]
-                vertical_property = property_group["physical"]["vertical"]
-
-                # NOTE: Choice of which property we use here is arbitrary, they must always have the same types.
-                annotations = "inline "
-                return_type = horizontal_property.getter_return_type
-
-                for property in [horizontal_property, vertical_property]:
-                    self._generate_getters_inlines_function_definition_taking_writing_mode(
-                        to=to,
-                        function_name=f"Logical{property.id_without_prefix}",
-                        annotations=annotations,
-                        return_type=return_type,
-                    )
-                for property in [horizontal_property, vertical_property]:
-                    self._generate_getters_inlines_function_definition(
-                        to=to,
-                        function_name=f"Logical{property.id_without_prefix}",
-                        annotations=annotations,
-                        return_type=return_type,
-                    )
-            elif property_group["kind"] == "side":
-                property = property_group["physical"]["bottom"]
-
-                # NOTE: Choice of which property we use here is arbitrary, they must always have the same types.
-                annotations = "inline "
-                return_type = property.getter_return_type
-
-                prefix = Name(property_group_name)
-
-                for edge in [
-                    "Start",
-                    "End",
-                    "Before",
-                    "After",
-                    "LogicalLeft",
-                    "LogicalRight",
-                ]:
-                    self._generate_getters_inlines_function_definition_taking_writing_mode(
-                        to=to,
-                        function_name=f"{prefix.id_without_prefix}{edge}",
-                        annotations=annotations,
-                        return_type=return_type,
-                    )
-                for edge in [
-                    "Start",
-                    "End",
-                    "Before",
-                    "After",
-                    "LogicalLeft",
-                    "LogicalRight",
-                ]:
-                    self._generate_getters_inlines_function_definition(
-                        to=to,
-                        function_name=f"{prefix.id_without_prefix}{edge}",
-                        annotations=annotations,
-                        return_type=return_type,
-                    )
-
-    def generate_render_style_properties_getters_inlines_h(self):
-        with open(
-            self.generation_context.output_hpp_path("Krystal.Web/Rendering/Style/RenderStyleProperties+GettersInlines.hpp"),
-            "w",
-        ) as output_file:
-            writer = Writer(output_file)
-
-            writer.hpp_prelude(generator_name=GENERATOR_NAME)
-
-            writer.write("#ifndef KRYS_RENDER_STYLE_PROPERTIES_GETTERS_INLINES_INCLUDE_TRAP")
-            writer.write(
-                '#error "Please do not include this file anywhere except from RenderStyle+GettersInlines.hpp."'
-            )
-            writer.write("#endif")
-            writer.newline()
-
-            writer.includes(
-                headers=[
-                    "Krystal.Web/Rendering/Style/RenderStyleBase+GettersInlines.hpp",
-                    "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp",
-                ],
-            )
-
-            with writer.namespace(namespace="krys::web"):
-                self._generate_getters_inlines_property_function_definitions(to=writer)
-                self._generate_getters_inlines_logical_property_function_definitions(to=writer)
-
-    # Generate RenderStyleProperties+SettersInlines.h
-
-    def _generate_setters_inlines_function_definition(
-        self,
-        *,
-        to: Writer,
-        function_name,
-        annotations,
-        return_type,
-        argument_type,
-        argument_name,
-        forwarding_expression,
-    ):
-        to.write(f"{annotations}{return_type} RenderStyleProperties::{function_name}({argument_type} {argument_name}) noexcept")
-        to.write(f"{{")
-        with to.indent():
-            if return_type == "void":
-                to.write(f"_computedStyle.{function_name}({forwarding_expression});")
-            else:
-                to.write(f"return _computedStyle.{function_name}({forwarding_expression});")
-        to.write(f"}}")
-        to.newline()
-
-    def _generate_setters_inlines_property_function_definitions(self, *, to: Writer):
-        for property in self.style_properties.all:
-            if property.codegen_properties.skip_render_style:
-                continue
-            if property.codegen_properties.skip_render_style_setter:
-                continue
-            if property.codegen_properties.is_logical:
-                continue
-            if property.codegen_properties.longhands:
-                continue
-            if property.codegen_properties.cascade_alias:
-                continue
-            if property.codegen_properties.coordinated_value_list_property:
-                continue
-
-            if not property.codegen_properties.render_style_storage_path:
-                raise Exception(f"Missing RenderStyle storage path for property {property.id}.")
-
-            function_name = property.codegen_properties.render_style_setter
-            annotations = self._compute_setter_definition_annotations(property)
-            return_type = property.setter_return_type
-            argument_type = property.setter_argument_type
-            argument_name = "value"
-            storage_kind = property.codegen_properties.render_style_storage_kind
-
-            self._generate_setters_inlines_function_definition(
-                to=to,
-                function_name=function_name,
-                annotations=annotations,
-                return_type=return_type,
-                argument_type=argument_type,
-                argument_name=argument_name,
-                forwarding_expression=self._compute_forwarding_expression(storage_kind, argument_name),
-            )
-
-            if property.codegen_properties.render_style_has_explicitly_set_storage_path:
-                function_name = f"SetHasExplicitlySet{property.codegen_properties.render_style_name_for_methods}"
-                annotations = "inline "
-                return_type = "void"
-                argument_type = "bool"
-                argument_name = "value"
-                storage_kind = "value"
-
-                self._generate_setters_inlines_function_definition(
-                    to=to,
-                    function_name=function_name,
-                    annotations=annotations,
-                    return_type=return_type,
-                    argument_type=argument_type,
-                    argument_name=argument_name,
-                    forwarding_expression=self._compute_forwarding_expression(storage_kind, argument_name),
-                )
-
-    def _generate_setters_inlines_logical_property_function_definitions(self, *, to):
-        for (
-            property_group_name,
-            property_group,
-        ) in self.style_properties.logical_property_groups.items():
-            if property_group["kind"] == "axis":
-                horizontal_property = property_group["physical"]["horizontal"]
-                vertical_property = property_group["physical"]["vertical"]
-
-                # NOTE: Choice of which property we use here is arbitrary, they must always have the same types.
-                annotations = "inline "
-                argument_type = horizontal_property.setter_argument_type
-                argument_name = "value"
-                storage_kind = horizontal_property.codegen_properties.render_style_storage_kind
-
-                for property in [horizontal_property, vertical_property]:
-                    self._generate_setters_inlines_function_definition(
-                        to=to,
-                        function_name=f"SetLogical{property.id_without_prefix}",
-                        annotations=annotations,
-                        return_type="void",
-                        argument_type=argument_type,
-                        argument_name=argument_name,
-                        forwarding_expression=self._compute_forwarding_expression(storage_kind, argument_name),
-                    )
-            elif property_group["kind"] == "side":
-                property = property_group["physical"]["bottom"]
-
-                # NOTE: Choice of which property we use here is arbitrary, they must always have the same types.
-                annotations = "inline "
-                argument_type = property.setter_argument_type
-                argument_name = "value"
-                storage_kind = property.codegen_properties.render_style_storage_kind
-
-                prefix = Name(property_group_name)
-
-                for edge in [
-                    "Start",
-                    "End",
-                    "Before",
-                    "After",
-                    "LogicalLeft",
-                    "LogicalRight",
-                ]:
-                    self._generate_setters_inlines_function_definition(
-                        to=to,
-                        function_name=f"Set{prefix.id_without_prefix}{edge}",
-                        annotations=annotations,
-                        return_type="void",
-                        argument_type=argument_type,
-                        argument_name=argument_name,
-                        forwarding_expression=self._compute_forwarding_expression(storage_kind, argument_name),
-                    )
-
-    def generate_render_style_properties_setters_inlines_h(self):
-        with open(
-            self.generation_context.output_hpp_path("Krystal.Web/Rendering/Style/RenderStyleProperties+SettersInlines.hpp"),
-            "w",
-        ) as output_file:
-            writer = Writer(output_file)
-            writer.hpp_prelude(generator_name=GENERATOR_NAME)
-
-            writer.write("#ifndef KRYS_RENDER_STYLE_PROPERTIES_SETTERS_INLINES_INCLUDE_TRAP")
-            writer.write(
-                '#error "Please do not include this file anywhere except from RenderStyle+SettersInlines.hpp."'
-            )
-            writer.write("#endif")
-            writer.newline()
-
-            writer.includes(
-                headers=[
-                    "Krystal.Web/Rendering/Style/RenderStyleBase+SettersInlines.hpp",
-                    "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp",
-                ],
-            )
-
-            with writer.namespace(namespace="krys::web"):
-                self._generate_setters_inlines_property_function_definitions(to=writer)
-                self._generate_setters_inlines_logical_property_function_definitions(to=writer)
 
 
 # Generates `StyleChangedAnimatablePropertiesGenerated.cpp`.
@@ -9872,13 +6737,14 @@ class GenerateStyleChangedAnimatablePropertiesGenerated:
                     expression = f"{property.codegen_properties.render_style_storage_name}"
                 elif tree_node.kind == "struct":
                     expression = f"{property.codegen_properties.render_style_storage_name}"
-                elif tree_node.kind == "physical-group":
+                elif tree_node.kind in ("physical-group", "wrapped-physical-group"):
                     expression = (
                         f"{Name(property.codegen_properties.logical_property_group.resolver).id_without_prefix}()"
                     )
                 assert type(expression) is str, f"Expected expression to be a string, got {type(expression)}"
 
-                to.write(f"if (a.{expression} != b.{expression})")
+                access = "->" if tree_node.kind == "wrapped-physical-group" else "."
+                to.write(f"if (a{access}{expression} != b{access}{expression})")
                 with to.indent():
                     to.write(f"changingProperties.Set(css::{property.id});")
 
@@ -9961,7 +6827,7 @@ class GenerateStyleChangedAnimatablePropertiesGenerated:
                     "Krystal.Web/Css/Transitions/ChangedAnimatablePropertiesCustom.hpp",
                 ],
             )
-            with writer.namespace(namespace="krys::web::style"):
+            with writer.namespace(namespace="krys::web::css"):
                 self._generate_conservatively_collect_changed_animatable_properties(to=writer)
 
 

@@ -27,7 +27,7 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
-#include "Krystal.Web/Css/Internals/Scope.hpp"
+#include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
@@ -181,7 +181,7 @@ namespace krys::web
       return;
     }
 
-    style::Scope::LayoutDependencyUpdateContext layoutDependencyUpdateContext;
+    css::StyleScope::LayoutDependencyUpdateContext layoutDependencyUpdateContext;
     while (Document()
            && Document()->StyleScope().InvalidateForLayoutDependencies(layoutDependencyUpdateContext))
     {
@@ -207,7 +207,7 @@ namespace krys::web
 
     PerformLayout();
 
-    style::Scope::LayoutDependencyUpdateContext layoutDependencyUpdateContext;
+    css::StyleScope::LayoutDependencyUpdateContext layoutDependencyUpdateContext;
     Document()->StyleScope().InvalidateForLayoutDependencies(layoutDependencyUpdateContext);
   }
 

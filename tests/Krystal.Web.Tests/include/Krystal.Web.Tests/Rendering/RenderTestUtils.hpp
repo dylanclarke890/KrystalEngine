@@ -9,7 +9,7 @@
 namespace krys::web::tests
 {
   /// @brief The renderer of the element of @p fixture's document with the id @p id.
-  KRYS_NODISCARD inline RenderElement &RendererOf(style::tests::ResolverFixture &fixture,
+  KRYS_NODISCARD inline RenderElement &RendererOf(css::tests::ResolverFixture &fixture,
                                                   DOMStringView id) noexcept
   {
     return *fixture.ById(id).Renderer();
@@ -17,7 +17,7 @@ namespace krys::web::tests
 
   /// @brief The renderer of the element of @p fixture's document with the id @p id, after laying the document
   /// out.
-  KRYS_NODISCARD inline RenderElement &LaidOutRendererOf(style::tests::ResolverFixture &fixture,
+  KRYS_NODISCARD inline RenderElement &LaidOutRendererOf(css::tests::ResolverFixture &fixture,
                                                          DOMStringView id) noexcept
   {
     (void)fixture.Document->UpdateLayout();
@@ -25,13 +25,13 @@ namespace krys::web::tests
   }
 
   /// @brief The box of the element of @p fixture's document with the id @p id.
-  KRYS_NODISCARD inline RenderBox &BoxOf(style::tests::ResolverFixture &fixture, DOMStringView id) noexcept
+  KRYS_NODISCARD inline RenderBox &BoxOf(css::tests::ResolverFixture &fixture, DOMStringView id) noexcept
   {
     return Downcast<RenderBox>(RendererOf(fixture, id));
   }
 
   /// @brief The box of the element of @p fixture's document with the id @p id, after laying the document out.
-  KRYS_NODISCARD inline RenderBox &LaidOutBoxOf(style::tests::ResolverFixture &fixture,
+  KRYS_NODISCARD inline RenderBox &LaidOutBoxOf(css::tests::ResolverFixture &fixture,
                                                 DOMStringView id) noexcept
   {
     (void)fixture.Document->UpdateLayout();
@@ -40,7 +40,7 @@ namespace krys::web::tests
 
   /// @brief The frame rect of the box of the element of @p fixture's document with the id @p id, after laying
   /// the document out.
-  KRYS_NODISCARD inline LayoutRect FrameRectOf(style::tests::ResolverFixture &fixture,
+  KRYS_NODISCARD inline LayoutRect FrameRectOf(css::tests::ResolverFixture &fixture,
                                                DOMStringView id) noexcept
   {
     return LaidOutBoxOf(fixture, id).FrameRect();

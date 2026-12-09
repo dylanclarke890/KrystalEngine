@@ -3,8 +3,10 @@
 #include "Krystal.Web.Tests/Css/PositionTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Images/Specified/Gradient.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include <tuple>
 
 namespace krys::web::css::tests
 {
@@ -72,39 +74,40 @@ namespace krys::web::css::tests
   TEST_CASE("Gradient(Serialise linear)", "[CSS][Images][Gradient]")
   {
     // `to bottom` and `180deg` are the default direction.
-    CHECK(SerialiseForTest(Linear(css::specified::Vertical {keywords::Bottom {}}))
+    CHECK(SerialiseForTest(Linear(css::specified::VerticalSide {keywords::Bottom {}}))
           == u8"linear-gradient(red, blue)");
     CHECK(SerialiseForTest(Linear(css::specified::Angle<> {180_css_deg})) == u8"linear-gradient(red, blue)");
     CHECK(SerialiseForTest(Linear(css::specified::Angle<> {90_css_deg}))
           == u8"linear-gradient(90deg, red, blue)");
-    CHECK(SerialiseForTest(Linear(css::specified::Vertical {keywords::Top {}}))
+    CHECK(SerialiseForTest(Linear(css::specified::VerticalSide {keywords::Top {}}))
           == u8"linear-gradient(to top, red, blue)");
-    CHECK(SerialiseForTest(Linear(css::specified::Horizontal {keywords::Left {}}))
+    CHECK(SerialiseForTest(Linear(css::specified::HorizontalSide {keywords::Left {}}))
           == u8"linear-gradient(to left, red, blue)");
-    CHECK(SerialiseForTest(Linear(SpaceSeparatedTuple<css::specified::Horizontal, css::specified::Vertical> {
-            keywords::Right {}, keywords::Top {}}))
+    CHECK(SerialiseForTest(
+            Linear(SpaceSeparated<std::tuple<css::specified::HorizontalSide, css::specified::VerticalSide>> {
+              keywords::Right {}, keywords::Top {}}))
           == u8"linear-gradient(to right top, red, blue)");
 
     // The interpolation method is only written when it isn't the default.
     CHECK(SerialiseForTest(
-            Linear(css::specified::Vertical {keywords::Bottom {}},
+            Linear(css::specified::VerticalSide {keywords::Bottom {}},
                    Standard({ColourInterpolationMethod::SRGB {}, AlphaPremultiplication::Premultiplied})))
           == u8"linear-gradient(in srgb, red, blue)");
     CHECK(SerialiseForTest(Linear(css::specified::Angle<> {90_css_deg},
                                   Standard({ColourInterpolationMethod::HSL {HueInterpolationMethod::Longer},
                                             AlphaPremultiplication::Premultiplied})))
           == u8"linear-gradient(90deg in hsl longer hue, red, blue)");
-    CHECK(SerialiseForTest(Linear(css::specified::Vertical {keywords::Bottom {}}, Legacy()))
+    CHECK(SerialiseForTest(Linear(css::specified::VerticalSide {keywords::Bottom {}}, Legacy()))
           == u8"linear-gradient(red, blue)");
     CHECK(SerialiseForTest(Linear(
-            css::specified::Vertical {keywords::Bottom {}},
+            css::specified::VerticalSide {keywords::Bottom {}},
             Method {.Method = {ColourInterpolationMethod::OKLab {}, AlphaPremultiplication::Premultiplied},
                     .DefaultMethod = Method::Default::SRGB}))
           == u8"linear-gradient(in oklab, red, blue)");
 
     // Stops: colour and position, colour only, and a position-only colour hint.
     CHECK(SerialiseForTest(Linear(
-            css::specified::Vertical {keywords::Bottom {}}, Standard(),
+            css::specified::VerticalSide {keywords::Bottom {}}, Standard(),
             {css::specified::GradientLinearColorStop {.Color = ColorKeyword(ValueId::Red),
                                                       .Position = LP {10_css_percentage}},
              css::specified::GradientLinearColorStop {.Color = {}, .Position = LP {50_css_percentage}},
@@ -212,19 +215,17 @@ namespace krys::web::css::tests
 
   TEST_CASE("Gradient(Dependencies)", "[CSS][Images][Gradient]")
   {
-    CHECK(CollectComputedStyleDependencies(Linear(css::specified::Angle<> {90_css_deg})).Properties.empty());
-    CHECK(CollectComputedStyleDependencies(
-            Linear(css::specified::Vertical {keywords::Bottom {}}, Standard(),
-                   {css::specified::GradientLinearColorStop {.Color = ColorKeyword(ValueId::Red),
-                                                             .Position = LP {1_css_em}},
-                    css::specified::GradientLinearColorStop {.Color = ColorKeyword(ValueId::Blue),
-                                                             .Position = {}}}))
+    CHECK(CollectDependencies(Linear(css::specified::Angle<> {90_css_deg})).Properties.empty());
+    CHECK(CollectDependencies(Linear(css::specified::VerticalSide {keywords::Bottom {}}, Standard(),
+                                     {css::specified::GradientLinearColorStop {
+                                        .Color = ColorKeyword(ValueId::Red), .Position = LP {1_css_em}},
+                                      css::specified::GradientLinearColorStop {
+                                        .Color = ColorKeyword(ValueId::Blue), .Position = {}}}))
             .Properties
           == List<PropertyId> {PropertyId::FontSize});
-    CHECK(
-      CollectComputedStyleDependencies(Radial(css::specified::RadialGradient::Circle {
-                                         .Size = css::specified::RadialGradient::Circle::Length {2_css_em}}))
-        .Properties
-      == List<PropertyId> {PropertyId::FontSize});
+    CHECK(CollectDependencies(Radial(css::specified::RadialGradient::Circle {
+                                .Size = css::specified::RadialGradient::Circle::Length {2_css_em}}))
+            .Properties
+          == List<PropertyId> {PropertyId::FontSize});
   }
 }

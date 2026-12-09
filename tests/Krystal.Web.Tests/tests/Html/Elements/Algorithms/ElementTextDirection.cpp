@@ -21,7 +21,7 @@ namespace krys::web::html::tests
 
     KRYS_NODISCARD Ref<HTMLDocument> Parse(utf8_string &&markup) noexcept
     {
-      return style::tests::ResolverFixture::Parse(krys::move(markup));
+      return css::tests::ResolverFixture::Parse(krys::move(markup));
     }
 
     /// @brief @p element's directionality, checked against `:dir()`.
@@ -335,7 +335,7 @@ namespace krys::web::html::tests
 
   TEST_CASE("ElementTextDirection: the direction of dir=auto", "[DOM][ElementTextDirection]")
   {
-    style::tests::ResolverFixture fixture {
+    css::tests::ResolverFixture fixture {
       Markup({u8"<p id=p dir=auto>", Shalom, u8"</p><bdi id=b>abc</bdi>"})};
     auto &document = *fixture.Document;
     document.UpdateStyleIfNeeded();

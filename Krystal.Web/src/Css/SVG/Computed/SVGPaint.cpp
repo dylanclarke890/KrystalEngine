@@ -26,8 +26,9 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/SVG/Specified/SVGPaint.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::css::computed
@@ -42,45 +43,41 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-  css::computed::SVGPaint
-    SpecifiedConversion<css::computed::SVGPaint>::operator()(BuilderState &state,
-                                                             const css::specified::SVGPaint &value) noexcept
+  computed::SVGPaint ToComputed<computed::SVGPaint>::operator()(const specified::SVGPaint &value,
+                                                                css::StyleBuilderState &state) noexcept
   {
-    auto toColor = [&](const css::specified::Color &color) -> css::computed::Color
+    auto toColor = [&](const specified::Color &color) -> computed::Color
     {
-      if (color.Keyword() == css::specified::KeywordColor {css::ValueId::Currentcolor})
+      if (color.Keyword() == specified::KeywordColor {ValueId::Currentcolor})
       {
         state.Style().SetDisallowsFastPathInheritance();
-        return css::computed::Color::GetCurrentColor();
+        return computed::Color::GetCurrentColor();
       }
-      return ConvertToStyle(color, state);
+      return css::ToComputed<computed::Color>(color, state);
     };
 
     return krys::SwitchOn(
-      value.Value, [](const css::keywords::None &keyword) -> css::computed::SVGPaint { return keyword; },
-      [&](const css::specified::Color &color) -> css::computed::SVGPaint { return toColor(color); },
-      [&](const css::specified::SVGPaint::UrlAndFallback &paint) -> css::computed::SVGPaint
+      value.Value, [](const keywords::None &keyword) -> computed::SVGPaint { return keyword; },
+      [&](const specified::Color &color) -> computed::SVGPaint { return toColor(color); },
+      [&](const specified::SVGPaint::UrlAndFallback &paint) -> computed::SVGPaint
       {
-        auto url = ConvertToStyle(paint.Location, state);
+        auto url = css::ToComputed<computed::Url>(paint.Location, state);
         if (!paint.Fallback)
         {
           return url;
         }
         return krys::SwitchOn(
-          *paint.Fallback, [&](const css::keywords::None &keyword) -> css::computed::SVGPaint
-          { return css::computed::SVGPaint::UrlNone {url, keyword}; },
-          [&](const css::specified::Color &color) -> css::computed::SVGPaint
-          { return css::computed::SVGPaint::UrlColor {url, toColor(color)}; });
+          *paint.Fallback, [&](const keywords::None &keyword) -> computed::SVGPaint
+          { return computed::SVGPaint::UrlNone {url, keyword}; },
+          [&](const specified::Color &color) -> computed::SVGPaint
+          { return computed::SVGPaint::UrlColor {url, toColor(color)}; });
       });
   }
 
-  // MARK: - Blending
-  bool Blending<css::computed::SVGPaint>::Equals(const css::computed::SVGPaint &a,
-                                                 const css::computed::SVGPaint &b, const RenderStyle &aStyle,
-                                                 const RenderStyle &bStyle) noexcept
+  bool Blend<computed::SVGPaint>::Equals(const computed::SVGPaint &a, const computed::SVGPaint &b,
+                                         const css::lerp::Context &context) noexcept
   {
     if (!a.HasSameType(b))
     {
@@ -93,33 +90,25 @@ namespace krys::web::style
 
     if (a.IsColor())
     {
-      return EqualsForBlending(a.ColorDisregardingType(), b.ColorDisregardingType(), aStyle, bStyle);
+      return EqualsForBlending(a.ColorDisregardingType(), b.ColorDisregardingType(), context);
     }
 
     return true;
   }
 
-  bool Blending<css::computed::SVGPaint>::CanBlend(const css::computed::SVGPaint &a,
-                                                   const css::computed::SVGPaint &b) noexcept
+  bool Blend<computed::SVGPaint>::CanBlend(const computed::SVGPaint &a, const computed::SVGPaint &b) noexcept
   {
     if (!a.IsColor() || !b.IsColor())
     {
       return false;
     }
-    return style::CanBlend(a.ColorDisregardingType(), b.ColorDisregardingType());
+    return css::CanBlend(a.ColorDisregardingType(), b.ColorDisregardingType());
   }
 
-  css::computed::SVGPaint Blending<css::computed::SVGPaint>::Blend(const css::computed::SVGPaint &a,
-                                                                   const css::computed::SVGPaint &b,
-                                                                   const RenderStyle &aStyle,
-                                                                   const RenderStyle &bStyle,
-                                                                   const BlendingContext &context) noexcept
+  computed::SVGPaint Blend<computed::SVGPaint>::operator()(const computed::SVGPaint &a,
+                                                           const computed::SVGPaint &b,
+                                                           const css::lerp::Context &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-    return style::Blend(a.ColorDisregardingType(), b.ColorDisregardingType(), aStyle, bStyle, context);
+    return css::Blend(a.ColorDisregardingType(), b.ColorDisregardingType(), context);
   }
 }

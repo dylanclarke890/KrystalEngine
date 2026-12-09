@@ -25,33 +25,28 @@
 
 #include "Krystal.Web/Css/Animations/AnimationsParsing.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Web/Css/Animations/Specified/SingleAnimationKeywords.hpp"
+#include "Krystal.Web/Css/Animations/Specified/SingleAnimationComposition.hpp"
+#include "Krystal.Web/Css/Animations/Specified/SingleAnimationDirection.hpp"
+#include "Krystal.Web/Css/Animations/Specified/SingleAnimationDuration.hpp"
+#include "Krystal.Web/Css/Animations/Specified/SingleAnimationFillMode.hpp"
+#include "Krystal.Web/Css/Animations/Specified/SingleAnimationIterationCount.hpp"
 #include "Krystal.Web/Css/Animations/Specified/SingleAnimationName.hpp"
-#include "Krystal.Web/Css/Animations/Specified/SingleAnimationTiming.hpp"
+#include "Krystal.Web/Css/Animations/Specified/SingleAnimationPlayState.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
-#include "Krystal.Web/Css/CSSOM/ParserIdioms.hpp"
-#include "Krystal.Web/Css/Easing/EasingParsing.hpp"
 #include "Krystal.Web/Css/Easing/Specified/EasingFunction.hpp"
-#include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
-#include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/ScrollAnimationsParsing.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Transitions/Specified/TransitionBehavior.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/List.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/PercentageDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Specified.hpp"
-#include "Krystal.Web/Css/Values/Parsing/TimeDefinitions.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserResult.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumbers.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ShorthandParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -73,10 +68,10 @@ namespace krys::web::css::parse_property
       // FIXME: The percentage resolves without an element, so a calc() with font-relative or viewport units
       // resolves against initial values. Keep the CSS value on the BlendingKeyframe and resolve it once the
       // keyframes have a target element.
-      if (auto percentage = MetaConsumer<css::specified::Percentage<>>::Consume(tokens, state))
+      if (auto percentage = Parse<css::specified::Percentage<>>(tokens, state))
       {
         auto resolvedPercentage =
-          style::ConvertToStyle(*percentage, css::ToLengthConversionData::WithoutElement()).Value;
+          ToComputed(*percentage, css::ToLengthConversionData::WithoutElement()).Value;
         if (restricted == RestrictedToZeroToHundredRange::No)
         {
           return resolvedPercentage / 100;
@@ -116,7 +111,7 @@ namespace krys::web::css::parse_property
     {
       tokens.DiscardWhitespace();
 
-      if (auto identifier = ConsumeIdentRaw(tokens))
+      if (auto identifier = ConsumeIdent(tokens))
       {
         auto valueId = *identifier;
         if (valueId == ValueId::From)
@@ -183,39 +178,8 @@ namespace krys::web::css::parse_property
     return result;
   }
 
-  Maybe<css::specified::SingleAnimationName> ConsumeSingleAnimationName(TokenRange &tokens,
-                                                                        PropertyParserState &) noexcept
-  {
-    using css::specified::SingleAnimationName;
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
-    {
-      return SingleAnimationName {keywords::None {}};
-    }
-
-    if (tokens.Peek().Type() == TokenType::String)
-    {
-      auto &token = tokens.Consume();
-      tokens.DiscardWhitespace();
-
-      // A string that is a valid <custom-ident> other than `none` becomes one.
-      CSSOMStringAtom name {token.IdentCodePoints()};
-      auto valueId = ValueIdFromName(token.IdentCodePoints());
-      if (IsValidCustomIdentifier(valueId) && valueId != ValueId::None)
-      {
-        return SingleAnimationName {CustomIdentifier {krys::move(name)}};
-      }
-      return SingleAnimationName {krys::move(name)};
-    }
-
-    if (auto name = ConsumeCustomIdentRaw(tokens))
-    {
-      return SingleAnimationName {CustomIdentifier {CSSOMStringAtom {*name}}};
-    }
-    return null;
-  }
-
   bool ConsumeAnimationShorthand(TokenRange &tokens, PropertyParserState &state,
-                                 const PropertyShorthand &shorthand, PropertyParserResult &result) noexcept
+                                 const PropertyShorthand &shorthand, ShorthandResult &result) noexcept
   {
     auto ConsumeAnimationValueForShorthand = [&](PropertyId property) -> Maybe<Property>
     {
@@ -223,41 +187,37 @@ namespace krys::web::css::parse_property
       {
         case PropertyId::AnimationDelay:
         {
-          return CreateItemProperty(property, ConsumeSpecified<css::specified::Time<>>(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::Time<>>(tokens, state));
         }
         case PropertyId::AnimationDirection:
         {
-          return CreateItemProperty(
-            property, ConsumeSpecified<css::specified::SingleAnimationDirection>(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::SingleAnimationDirection>(tokens, state));
         }
         case PropertyId::AnimationDuration:
         {
-          return CreateItemProperty(property,
-                                    ConsumeSpecified<css::specified::SingleAnimationDuration>(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::SingleAnimationDuration>(tokens, state));
         }
         case PropertyId::AnimationFillMode:
         {
-          return CreateItemProperty(property,
-                                    ConsumeSpecified<css::specified::SingleAnimationFillMode>(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::SingleAnimationFillMode>(tokens, state));
         }
         case PropertyId::AnimationIterationCount:
         {
-          return CreateItemProperty(
-            property, ConsumeSpecified<css::specified::SingleAnimationIterationCount>(tokens, state));
+          return CreateItemProperty(property,
+                                    Parse<css::specified::SingleAnimationIterationCount>(tokens, state));
         }
         case PropertyId::AnimationName:
         {
-          return CreateItemProperty(property, ConsumeSingleAnimationName(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::SingleAnimationName>(tokens, state));
         }
         case PropertyId::AnimationPlayState:
         {
-          return CreateItemProperty(
-            property, ConsumeSpecified<css::specified::SingleAnimationPlayState>(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::SingleAnimationPlayState>(tokens, state));
         }
         case PropertyId::AnimationComposition:
         {
-          return CreateItemProperty(
-            property, ConsumeSpecified<css::specified::SingleAnimationComposition>(tokens, state));
+          return CreateItemProperty(property,
+                                    Parse<css::specified::SingleAnimationComposition>(tokens, state));
         }
         case PropertyId::AnimationTimeline:
         case PropertyId::AnimationRangeStart:
@@ -267,12 +227,11 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::AnimationTimingFunction:
         {
-          return CreateItemProperty(property, ConsumeEasingFunction(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::EasingFunction>(tokens, state));
         }
         case PropertyId::TransitionBehavior:
         {
-          return CreateItemProperty(property,
-                                    ConsumeSpecified<css::specified::TransitionBehavior>(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::TransitionBehavior>(tokens, state));
         }
         default:
         {
@@ -348,9 +307,9 @@ namespace krys::web::css::parse_property
     for (size_t i = 0uz; i < longhandCount; ++i)
     {
       // A reset-only longhand has no items, and gets its initial value.
-      result.AddPropertyForCurrentShorthand(state, shorthandProperties[i], krys::move(longhands[i]));
+      result.Add(shorthandProperties[i], krys::move(longhands[i]));
     }
 
-    return tokens.IsAtEnd();
+    return true;
   }
 }

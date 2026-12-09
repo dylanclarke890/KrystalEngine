@@ -55,7 +55,7 @@ namespace krys::web::layout
       return baseContentIndex;
     }
 
-    KRYS_NODISCARD RubyPosition GetRubyPosition(const Box &rubyBaseLayoutBox) noexcept
+    KRYS_NODISCARD css::computed::RubyPosition GetRubyPosition(const Box &rubyBaseLayoutBox) noexcept
     {
       krys_debug_assert(rubyBaseLayoutBox.IsRubyBase());
       auto computedRubyPosition = rubyBaseLayoutBox.Style().RubyPosition();
@@ -65,7 +65,7 @@ namespace krys::web::layout
       }
       // inter-character: If the writing mode of the enclosing ruby container is vertical, this value has the
       // same effect as over.
-      return rubyBaseLayoutBox.Style().IsInterCharacterRubyPosition() ? RubyPosition::Over
+      return rubyBaseLayoutBox.Style().IsInterCharacterRubyPosition() ? css::computed::RubyPosition::Over
                                                                       : computedRubyPosition;
     }
 
@@ -351,7 +351,7 @@ namespace krys::web::layout
     {
       // Move it over/under the base and make it border box positioned.
       auto leftOffset = annotationBoxLogicalGeometry.MarginStart();
-      auto topOffset = GetRubyPosition(rubyBaseLayoutBox) == RubyPosition::Over
+      auto topOffset = GetRubyPosition(rubyBaseLayoutBox) == css::computed::RubyPosition::Over
                          ? -annotationBoxLogicalGeometry.MarginBoxHeight()
                          : rubyBaseMarginBoxLogicalRect.Height();
       topOffset += annotationBoxLogicalGeometry.MarginBefore();
@@ -453,7 +453,7 @@ namespace krys::web::layout
     auto under = InlineLayoutUnit {};
     auto annotationBoxLogicalHeight =
       InlineLayoutUnit {inlineFormattingContext.GeometryForBox(*annotationBox).MarginBoxHeight().ToFloat()};
-    auto isAnnotationBefore = GetRubyPosition(rubyBaseLayoutBox) == RubyPosition::Over;
+    auto isAnnotationBefore = GetRubyPosition(rubyBaseLayoutBox) == css::computed::RubyPosition::Over;
     if (isAnnotationBefore)
     {
       over = annotationBoxLogicalHeight;
@@ -726,7 +726,7 @@ namespace krys::web::layout
       auto &rubyBaseLayoutBox = displayBoxes[rubyBaseStart].LayoutBox();
       krys_debug_assert(rubyBaseLayoutBox.IsRubyBase());
       krys_debug_assert(HasInterlinearAnnotation(rubyBaseLayoutBox));
-      if (rubyBaseLayoutBox.Style().RubyOverhang() == RubyOverhang::None)
+      if (rubyBaseLayoutBox.Style().RubyOverhang() == css::computed::RubyOverhang::None)
       {
         continue;
       }

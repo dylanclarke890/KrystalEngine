@@ -29,12 +29,15 @@
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Color/ColorOptions.hpp"
-#include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
+
+namespace krys::web::css::specified
+{
+  enum class LightDarkColorAppearance : bool;
+}
 
 namespace krys::web::css
 {
-  enum class LightDarkColorAppearance : bool;
-
   // Used to resolve a css::specified::Color to a Colour (platform color) without going through
   // css::computed::Color / style building.
 
@@ -74,11 +77,11 @@ namespace krys::web::css
     Maybe<ToLengthConversionData> ConversionData;
 
     // Options to pass when resolving any other keyword with css::specified::ColorFromKeyword()
-    style::ColorOptions KeywordOptions {style::ColorOptions {}};
+    css::ColorOptions KeywordOptions {css::ColorOptions {}};
 
     // Appearance used to select from a light-dark() color function.
     // If unset, light-dark() colors will return the invalid Color.
-    Maybe<LightDarkColorAppearance> Appearance;
+    Maybe<specified::LightDarkColorAppearance> Appearance;
 
     // Colors are resolved:
     //   1. Checking if the color is set below, and if it is, returning it.

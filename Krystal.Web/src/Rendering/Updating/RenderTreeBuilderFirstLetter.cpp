@@ -26,8 +26,8 @@
 #include "Krystal.Core/Strings/Unicode.hpp"
 #include "Krystal.Text/CharacterProperties.hpp"
 #include "Krystal.Text/TextBreakIterator.hpp"
-#include "Krystal.Web/Css/Internals/Change.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
+#include "Krystal.Web/Css/Resolution/StyleChange.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
@@ -58,8 +58,9 @@ namespace krys::web
       // If we have an initial letter drop that is >= 1, then we need to force floating to be on.
       if (firstLetterStyle.InitialLetter().Drop() >= 1 && !firstLetterStyle.IsFloating())
       {
-        firstLetterStyle.SetFloating(firstLetterStyle.GetWritingMode().IsBidiLTR() ? Float::Left
-                                                                                   : Float::Right);
+        firstLetterStyle.SetFloating(firstLetterStyle.GetWritingMode().IsBidiLTR()
+                                       ? css::computed::Float::Left
+                                       : css::computed::Float::Right);
       }
 
       // We have to compute the correct font-size for the first-letter if it has an initial letter height set.
@@ -109,7 +110,7 @@ namespace krys::web
       }
 
       firstLetterStyle.SetPseudoElementIdentifier(
-        style::PseudoElementIdentifier {PseudoElementType::FirstLetter});
+        css::PseudoElementIdentifier {PseudoElementType::FirstLetter});
       // Force inline display (except for floating first-letters).
       firstLetterStyle.SetDisplay(firstLetterStyle.IsFloating() ? css::computed::Display::Block
                                                                 : css::computed::Display::Inline);
@@ -234,7 +235,7 @@ namespace krys::web
       return;
     }
 
-    if (!style::DetermineChanges(firstLetter->Style(), *pseudoStyle).contains(style::Change::Renderer))
+    if (!css::DetermineChanges(firstLetter->Style(), *pseudoStyle).contains(css::StyleChange::Renderer))
     {
       firstLetter->SetStyle(krys::move(*pseudoStyle));
       return;

@@ -34,7 +34,7 @@
 namespace krys::web
 {
   ShadowApplier::ShadowApplier(const RenderStyle &renderStyle, GraphicsContext &context,
-                               const css::computed::TextShadow *shadow, const RectF &textRect,
+                               const css::computed::SingleTextShadow *shadow, const RectF &textRect,
                                bool isLastShadowIteration, bool lastShadowIterationShouldDrawText,
                                bool opaque, bool ignoreWritingMode) noexcept
       : _context {context}, _shadow {shadow},
@@ -60,7 +60,7 @@ namespace krys::web
     if (_onlyDrawsShadow)
     {
       RectF shadowRect(textRect);
-      shadowRect.Inflate(style::PaintingExtent(*shadow, zoomFactor) + 3 * textRect.Height());
+      shadowRect.Inflate(css::computed::PaintingExtent(*shadow, zoomFactor) + 3 * textRect.Height());
       shadowRect.Move(shadowOffset);
       context.Save();
       context.Clip(shadowRect);
@@ -80,7 +80,7 @@ namespace krys::web
 
   bool ShadowApplier::ShadowIsCompletelyCoveredByText(bool textIsOpaque) const noexcept
   {
-    return textIsOpaque && _shadow && _shadow->Location.x().IsZero() && _shadow->Location.y().IsZero()
+    return textIsOpaque && _shadow && _shadow->Location->x().IsZero() && _shadow->Location->y().IsZero()
            && _shadow->Blur.IsZero();
   }
 
@@ -101,7 +101,7 @@ namespace krys::web
   }
 
   TextPainter::TextPainter(GraphicsContext &context, const FontCascade &font, const RenderStyle &renderStyle,
-                           TextPaintStyle textPaintStyle, const css::computed::TextShadows &shadow,
+                           TextPaintStyle textPaintStyle, const css::computed::TextShadow &shadow,
                            StringAtom emphasisMark, float emphasisMarkOffset,
                            const RenderCombineText *combinedText) noexcept
       : _context(context), _font(font), _renderStyle(renderStyle), _style(krys::move(textPaintStyle)),
@@ -137,7 +137,7 @@ namespace krys::web
     }
   }
 
-  void TextPainter::PaintTextWithShadows(const css::computed::TextShadows *shadows, const FontCascade &font,
+  void TextPainter::PaintTextWithShadows(const css::computed::TextShadow *shadows, const FontCascade &font,
                                          const TextRun &textRun, const RectF &boxRect,
                                          const PointF &textOrigin, uint32 startOffset, uint32 endOffset,
                                          const StringAtom &emphasisMark, float emphasisMarkOffset,
@@ -182,7 +182,7 @@ namespace krys::web
   void TextPainter::PaintTextAndEmphasisMarksIfNeeded(const TextRun &textRun, const RectF &boxRect,
                                                       const PointF &textOrigin, uint32 startOffset,
                                                       uint32 endOffset, const TextPaintStyle &paintStyle,
-                                                      const css::computed::TextShadows &shadow) noexcept
+                                                      const css::computed::TextShadow &shadow) noexcept
   {
     // Combined text too wide for an em is compressed horizontally about its origin.
     auto compression = _combinedText ? _combinedText->HorizontalScale() : 1.f;

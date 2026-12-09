@@ -6,7 +6,7 @@
 // ids that never form coordinated lists (`color`, `z-index`, `visibility`), so the accessor specialisations
 // can't clash with real layers.
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
 #define KRYS_FOR_EACH_TEST_LAYER_REFERENCE(macro)                                                            \
   macro(tests::TestLayer, Color, int, image, Image) macro(tests::TestLayer, ZIndex, int, size, Size)
@@ -103,13 +103,13 @@ namespace krys::web::style::tests
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   KRYS_FOR_EACH_TEST_LAYER_REFERENCE(KRYS_DECLARE_COORDINATED_VALUE_LIST_PROPERTY_ACCESSOR_REFERENCE)
   KRYS_FOR_EACH_TEST_LAYER_ENUM(KRYS_DECLARE_COORDINATED_VALUE_LIST_PROPERTY_ACCESSOR_ENUM)
 }
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
 #undef KRYS_FOR_EACH_TEST_LAYER_REFERENCE
 #undef KRYS_FOR_EACH_TEST_LAYER_ENUM
@@ -159,7 +159,7 @@ namespace krys::web::style::tests
 
     SECTION("Unset properties are filled by repeating the set values, and the used length follows the base")
     {
-      CoordinatedValueList<TestLayer> list {TestLayer {1}, TestLayer {2}, TestLayer {3}};
+      css::computed::CoordinatedValueList<TestLayer> list {TestLayer {1}, TestLayer {2}, TestLayer {3}};
       list[0].SetSize(10);
       list[1].SetSize(20);
       list[0].SetVisibility(css::computed::Visibility::Hidden);
@@ -177,7 +177,7 @@ namespace krys::web::style::tests
 
     SECTION("Layers after the first with nothing set are removed")
     {
-      CoordinatedValueList<TestLayer> list {TestLayer {1}, TestLayer {}, TestLayer {3}};
+      css::computed::CoordinatedValueList<TestLayer> list {TestLayer {1}, TestLayer {}, TestLayer {3}};
       list.PrepareForUse();
       CHECK(list.ComputedLength() == 1);
       CHECK(list.UsedLength() == 1);
@@ -185,7 +185,7 @@ namespace krys::web::style::tests
 
     SECTION("The used length counts the leading layers with the base property set")
     {
-      CoordinatedValueList<TestLayer> list {TestLayer {1}, TestLayer {}};
+      css::computed::CoordinatedValueList<TestLayer> list {TestLayer {1}, TestLayer {}};
       list[1].SetSize(7);
       list.PrepareForUse();
       CHECK(list.ComputedLength() == 2);
@@ -198,17 +198,17 @@ namespace krys::web::style::tests
 
     SECTION("Initial lists")
     {
-      CHECK(CoordinatedValueList<TestLayer> {TestLayer {}}.IsInitial());
-      CHECK_FALSE(CoordinatedValueList<TestLayer> {TestLayer {1}}.IsInitial());
+      CHECK(css::computed::CoordinatedValueList<TestLayer> {TestLayer {}}.IsInitial());
+      CHECK_FALSE(css::computed::CoordinatedValueList<TestLayer> {TestLayer {1}}.IsInitial());
 
       TestLayer withSize;
       withSize.SetSize(1);
-      CHECK_FALSE(CoordinatedValueList<TestLayer> {krys::move(withSize)}.IsInitial());
+      CHECK_FALSE(css::computed::CoordinatedValueList<TestLayer> {krys::move(withSize)}.IsInitial());
     }
 
     SECTION("Copies share their data until accessed")
     {
-      CoordinatedValueList<TestLayer> list {TestLayer {1}};
+      css::computed::CoordinatedValueList<TestLayer> list {TestLayer {1}};
       auto copy = list;
       CHECK(copy == list);
       CHECK(&copy.ComputedFirst() == &list.ComputedFirst());
@@ -220,7 +220,7 @@ namespace krys::web::style::tests
       CHECK_FALSE(copy == list);
 
       // Equal data compares equal without being shared.
-      CoordinatedValueList<TestLayer> other {TestLayer {1}};
+      css::computed::CoordinatedValueList<TestLayer> other {TestLayer {1}};
       CHECK(other == list);
     }
   }

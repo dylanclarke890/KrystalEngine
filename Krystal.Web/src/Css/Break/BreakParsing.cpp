@@ -26,11 +26,10 @@
 #include "Krystal.Web/Css/Break/BreakParsing.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserResult.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumbers.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp"
 
 namespace krys::web::css::parse_property
 {
@@ -63,11 +62,11 @@ namespace krys::web::css::parse_property
     }
   }
 
-  bool ConsumePageBreakAfterShorthand(TokenRange &tokens, PropertyParserState &state,
-                                      const PropertyShorthand &, PropertyParserResult &result) noexcept
+  bool ConsumePageBreakAfterShorthand(TokenRange &tokens, PropertyParserState &, const PropertyShorthand &,
+                                      ShorthandResult &result) noexcept
   {
-    auto keyword = ConsumeIdentRaw(tokens);
-    if (!keyword || !tokens.IsAtEnd())
+    auto keyword = ConsumeIdent(tokens);
+    if (!keyword)
     {
       return false;
     }
@@ -78,17 +77,16 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    result.AddPropertyForCurrentShorthand(
-      state, PropertyId::BreakAfter, PropertyParsing::CreateKeywordProperty(PropertyId::BreakAfter, value));
+    result.Add(PropertyId::BreakAfter, PropertyParsing::CreateKeywordProperty(PropertyId::BreakAfter, value));
 
     return true;
   }
 
-  bool ConsumePageBreakBeforeShorthand(TokenRange &tokens, PropertyParserState &state,
-                                       const PropertyShorthand &, PropertyParserResult &result) noexcept
+  bool ConsumePageBreakBeforeShorthand(TokenRange &tokens, PropertyParserState &, const PropertyShorthand &,
+                                       ShorthandResult &result) noexcept
   {
-    auto keyword = ConsumeIdentRaw(tokens);
-    if (!keyword || !tokens.IsAtEnd())
+    auto keyword = ConsumeIdent(tokens);
+    if (!keyword)
     {
       return false;
     }
@@ -99,17 +97,17 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    result.AddPropertyForCurrentShorthand(
-      state, PropertyId::BreakBefore, PropertyParsing::CreateKeywordProperty(PropertyId::BreakBefore, value));
+    result.Add(PropertyId::BreakBefore,
+               PropertyParsing::CreateKeywordProperty(PropertyId::BreakBefore, value));
 
     return true;
   }
 
-  bool ConsumePageBreakInsideShorthand(TokenRange &tokens, PropertyParserState &state,
-                                       const PropertyShorthand &, PropertyParserResult &result) noexcept
+  bool ConsumePageBreakInsideShorthand(TokenRange &tokens, PropertyParserState &, const PropertyShorthand &,
+                                       ShorthandResult &result) noexcept
   {
-    auto keyword = ConsumeIdentRaw(tokens);
-    if (!keyword || !tokens.IsAtEnd())
+    auto keyword = ConsumeIdent(tokens);
+    if (!keyword)
     {
       return false;
     }
@@ -120,23 +118,9 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    result.AddPropertyForCurrentShorthand(
-      state, PropertyId::BreakInside, PropertyParsing::CreateKeywordProperty(PropertyId::BreakInside, value));
+    result.Add(PropertyId::BreakInside,
+               PropertyParsing::CreateKeywordProperty(PropertyId::BreakInside, value));
 
     return true;
-  }
-}
-
-namespace krys::web::css::parse_property
-{
-  Maybe<css::specified::CountOrAuto> ConsumeCount(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    using css::specified::CountOrAuto;
-    auto count = MetaConsumer<css::specified::Integer<Positive, uint16>>::Consume(tokens, state);
-    if (!count)
-    {
-      return null;
-    }
-    return CountOrAuto {krys::move(*count)};
   }
 }

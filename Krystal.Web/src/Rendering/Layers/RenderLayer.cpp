@@ -52,8 +52,8 @@
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleAttributeMutationScope.hpp"
-#include "Krystal.Web/Css/Internals/Styleable.hpp"
 #include "Krystal.Web/Css/Masking/Computed/ClipPath.hpp"
+#include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Css/Shapes/Computed/BasicShape.hpp"
 #include "Krystal.Web/Css/Transforms/TransformResolver.hpp"
@@ -478,7 +478,7 @@ namespace krys::web
     bounds = CalculateLayerBounds(this, LayoutSize(), boundsFlags);
 
     LayoutRect animatedBounds = bounds;
-    if (auto styleable = style::Styleable::FromRenderer(Renderer()))
+    if (auto styleable = css::Styleable::FromRenderer(Renderer()))
     {
       if (styleable->ComputeAnimationExtent(animatedBounds))
       {
@@ -2790,7 +2790,7 @@ namespace krys::web
 
 #pragma region Style
 
-  void RenderLayer::StyleChanged(style::Difference diff, const RenderStyle *oldStyle) noexcept
+  void RenderLayer::StyleChanged(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
   {
     SetIsNormalFlowOnly(ShouldBeNormalFlowOnly());
     SetCanBeBackdropRoot(ComputeCanBeBackdropRoot());
@@ -2844,7 +2844,7 @@ namespace krys::web
         if (visibilityChanged || oldStyle->IsOverflowVisible() != Renderer().Style().IsOverflowVisible())
         {
           _scrollableArea->ComputeHasCompositedScrollableOverflow(
-            diff <= style::DifferenceResult::RepaintLayer ? LayoutUpToDate::Yes : LayoutUpToDate::No);
+            diff <= css::StyleDifferenceResult::RepaintLayer ? LayoutUpToDate::Yes : LayoutUpToDate::No);
         }
       }
 
@@ -2901,7 +2901,7 @@ namespace krys::web
 #pragma region Transforms
 
   void RenderLayer::UpdateTransformFromStyle(TransformationMatrix &transform, const RenderStyle &style,
-                                             EnumSet<style::TransformResolverOption> options) const noexcept
+                                             EnumSet<css::TransformResolverOption> options) const noexcept
   {
     // https://drafts.csswg.org/css-anchor-position-1/#default-scroll-shift
     // > After layout has been performed for abspos, it is additionally shifted by
@@ -2951,7 +2951,7 @@ namespace krys::web
     {
       _transform->MakeIdentity();
       UpdateTransformFromStyle(*_transform, Renderer().Style(),
-                               style::TransformResolver::AllTransformOperations);
+                               css::TransformResolver::AllTransformOperations);
     }
 
     if (had3DTransform != Has3DTransform())
@@ -2966,7 +2966,7 @@ namespace krys::web
   }
 
   TransformationMatrix
-    RenderLayer::CurrentTransform(EnumSet<style::TransformResolverOption> options) const noexcept
+    RenderLayer::CurrentTransform(EnumSet<css::TransformResolverOption> options) const noexcept
   {
     if (!_transform)
     {
@@ -2979,9 +2979,9 @@ namespace krys::web
 
     // Query the animatedStyle() to obtain the current transformation, when accelerated transform animations
     // are running.
-    auto styleable = style::Styleable::FromRenderer(Renderer());
+    auto styleable = css::Styleable::FromRenderer(Renderer());
     if ((styleable && styleable->IsRunningAcceleratedTransformRelatedAnimation())
-        || !options.contains(style::TransformResolverOption::TransformOrigin))
+        || !options.contains(css::TransformResolverOption::TransformOrigin))
     {
       auto animatedStyle = Renderer().AnimatedStyle();
 
@@ -2995,7 +2995,7 @@ namespace krys::web
 
   TransformationMatrix RenderLayer::CurrentTransform() const noexcept
   {
-    return CurrentTransform(style::TransformResolver::AllTransformOperations);
+    return CurrentTransform(css::TransformResolver::AllTransformOperations);
   }
 
   TransformationMatrix RenderLayer::PerspectiveTransform() const noexcept
@@ -3014,7 +3014,7 @@ namespace krys::web
     auto transformReferenceBoxRect = Renderer().TransformReferenceBoxRect(style);
 
     TransformationMatrix transform;
-    style::TransformResolver transformResolver {transform, style};
+    css::TransformResolver transformResolver {transform, style};
 
     auto perspectiveOrigin = transformResolver.ComputePerspectiveOrigin(transformReferenceBoxRect);
 
@@ -3053,7 +3053,7 @@ namespace krys::web
     const auto &style = Renderer().Style();
     auto referenceBoxRect = Renderer().TransformReferenceBoxRect(style);
 
-    auto origin = style::TransformResolver::ComputeTransformOrigin(style, referenceBoxRect);
+    auto origin = css::TransformResolver::ComputeTransformOrigin(style, referenceBoxRect);
     origin.SetXY(
       RoundPointToDevicePixels(LayoutPoint(origin.XY()), Renderer().GetDocument().DeviceScaleFactor()));
     return origin;
@@ -3065,7 +3065,7 @@ namespace krys::web
     {
       return {};
     }
-    return style::TransformResolver::ComputePerspectiveOrigin(
+    return css::TransformResolver::ComputePerspectiveOrigin(
       Renderer().Style(), Renderer().TransformReferenceBoxRect(Renderer().Style()));
   }
 
@@ -3390,7 +3390,7 @@ namespace krys::web
     }
   }
 
-  void RenderLayer::UpdateFiltersAfterStyleChange(style::Difference diff,
+  void RenderLayer::UpdateFiltersAfterStyleChange(css::StyleDifference diff,
                                                   const RenderStyle *oldStyle) noexcept
   {
     if (Renderer().Style().Filter().HasReferenceFilter())
@@ -3412,7 +3412,7 @@ namespace krys::web
       {
         return false;
       }
-      if (diff < style::DifferenceResult::RepaintLayer)
+      if (diff < css::StyleDifferenceResult::RepaintLayer)
       {
         return false;
       }
@@ -4782,11 +4782,11 @@ namespace krys::web
     // Use the resizer size as the strict minimum size
     auto resizerRect = OverflowControlsRects().Resizer;
     auto minWidth =
-      style::EvaluateMinimum<LayoutUnit>(Renderer().Style().MinWidth(), Renderer().ContainingBlock()->Width(),
-                                         Renderer().Style().UsedZoomForLength());
-    auto minHeight = style::EvaluateMinimum<LayoutUnit>(Renderer().Style().MinHeight(),
-                                                        Renderer().ContainingBlock()->Height(),
-                                                        Renderer().Style().UsedZoomForLength());
+      css::EvaluateMinimum<LayoutUnit>(Renderer().Style().MinWidth(), Renderer().ContainingBlock()->Width(),
+                                       Renderer().Style().UsedZoomForLength());
+    auto minHeight =
+      css::EvaluateMinimum<LayoutUnit>(Renderer().Style().MinHeight(), Renderer().ContainingBlock()->Height(),
+                                       Renderer().Style().UsedZoomForLength());
     minWidth = std::max(LayoutUnit(minWidth / zoomFactor), LayoutUnit(resizerRect.Width()));
     minHeight = std::max(LayoutUnit(minHeight / zoomFactor), LayoutUnit(resizerRect.Height()));
     return LayoutSize(minWidth, minHeight);
@@ -5594,8 +5594,8 @@ namespace krys::web
       auto referenceBoxRect = ReferenceBoxRectForClipPath(basicShape->ReferenceBox(), offsetFromRoot,
                                                           rootRelativeBoundsForNonBoxes);
       auto snappedReferenceBoxRect = SnapRectToDevicePixelsIfNeeded(referenceBoxRect, Renderer());
-      return {style::ComputePath(basicShape->GetShape(), snappedReferenceBoxRect),
-              style::ComputeWindRule(basicShape->GetShape())};
+      return {css::ComputePath(basicShape->GetShape(), snappedReferenceBoxRect),
+              css::ComputeWindRule(basicShape->GetShape())};
     }
 
     if (auto box = clipPath.TryBox())

@@ -23,14 +23,15 @@
  */
 
 #include "Krystal.Web/Css/Grid/Computed/GridTemplateList.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Grid/Computed/GridPosition.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridTemplateList.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 
 namespace krys::web::css::computed
 {
@@ -133,23 +134,52 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  // MARK: - Conversion
-  css::computed::GridTemplateList SpecifiedConversion<css::computed::GridTemplateList>::operator()(
-    BuilderState &state, const css::specified::GridTemplateList &value) noexcept
+  KRYS_NODISCARD static computed::RepeatTrackList BlendRepeatList(const computed::RepeatTrackList &from,
+                                                                  const computed::RepeatTrackList &to,
+                                                                  const BlendingContext &context) noexcept
   {
-    using css::computed::GridTrackList;
+    computed::RepeatTrackList result;
 
-    auto toNames = [](const css::specified::GridLineNames &lineNames)
+    for (size_t i = 0; i < from.size(); ++i)
     {
-      return List<CSSOMString>(
-        std::from_range,
-        lineNames.Names
-          | std::views::transform([](const css::CustomIdentifier &name) { return name.Value.ToString(); }));
+      krys::SwitchOn(
+        from[i], [&](const computed::GridTrackSize &size)
+        { result.emplace_back(css::Blend(size, std::get<computed::GridTrackSize>(to[i]), context)); },
+        [&](const List<CSSOMString> &names)
+        {
+          if (context.Progress < 0.5)
+          {
+            result.emplace_back(names);
+          }
+          else
+          {
+            result.emplace_back(std::get<List<CSSOMString>>(to[i]));
+          }
+        });
+    }
+
+    return result;
+  }
+}
+
+namespace krys::web::css::traits
+{
+  computed::GridTemplateList
+    ToComputed<computed::GridTemplateList>::operator()(const specified::GridTemplateList &value,
+                                                       const css::StyleBuilderState &state) noexcept
+  {
+    using computed::GridTrackList;
+
+    auto toNames = [](const specified::GridLineNames &lineNames)
+    {
+      return List<CSSOMString>(std::from_range, lineNames.Names
+                                                  | std::views::transform([](const CustomIdentifier &name)
+                                                                          { return name.Value.ToString(); }));
     };
 
-    auto toTrackList = [&](const css::specified::GridTrackList &items, bool isSubgrid) -> GridTrackList
+    auto toTrackList = [&](const specified::GridTrackList &items, bool isSubgrid) -> GridTrackList
     {
       // https://drafts.csswg.org/css-grid-2/#computed-tracks
       // The computed track list of a non-subgrid axis is a list alternating between line name sets
@@ -166,18 +196,17 @@ namespace krys::web::style
         }
       };
 
-      auto toRepeatList = [&](const css::SpaceSeparatedList<css::specified::GridRepeatItem> &repeated)
+      auto toRepeatList = [&](const SpaceSeparated<SmallList<specified::GridRepeatItem, 0>> &repeated)
       {
-        css::computed::RepeatTrackList repeatList;
+        computed::RepeatTrackList repeatList;
         for (const auto &item : repeated)
         {
           krys::SwitchOn(
-            item,
-            [&](const css::specified::GridLineNames &names) { repeatList.emplace_back(toNames(names)); },
-            [&](const css::specified::GridTrackSize &size)
+            item, [&](const specified::GridLineNames &names) { repeatList.emplace_back(toNames(names)); },
+            [&](const specified::GridTrackSize &size)
             {
               ensureLineNames(repeatList);
-              repeatList.emplace_back(ConvertToStyle(size, state));
+              repeatList.emplace_back(css::ToComputed<computed::GridTrackSize>(size, state));
             });
         }
         ensureLineNames(repeatList);
@@ -187,40 +216,40 @@ namespace krys::web::style
       GridTrackList trackList;
       if (isSubgrid)
       {
-        trackList.emplace_back(css::computed::GridTrackEntrySubgrid {});
+        trackList.emplace_back(computed::GridTrackEntrySubgrid {});
       }
       for (const auto &item : items)
       {
         krys::SwitchOn(
-          item, [&](const css::specified::GridLineNames &names) { trackList.emplace_back(toNames(names)); },
-          [&](const css::specified::GridTrackSize &size)
+          item, [&](const specified::GridLineNames &names) { trackList.emplace_back(toNames(names)); },
+          [&](const specified::GridTrackSize &size)
           {
             ensureLineNames(trackList);
-            trackList.emplace_back(ConvertToStyle(size, state));
+            trackList.emplace_back(css::ToComputed<computed::GridTrackSize>(size, state));
           },
-          [&](const css::specified::GridRepeatFunction &repeat)
+          [&](const specified::GridRepeatFunction &repeat)
           {
             ensureLineNames(trackList);
             auto tracks = toRepeatList(get<1>(repeat.Parameters));
             krys::SwitchOn(
               get<0>(repeat.Parameters),
-              [&](css::keywords::AutoFill)
+              [&](keywords::AutoFill)
               {
-                trackList.emplace_back(css::computed::GridTrackEntryAutoRepeat {
-                  .Type = AutoRepeatType::Fill, .Tracks = krys::move(tracks)});
+                trackList.emplace_back(computed::GridTrackEntryAutoRepeat {.Type = AutoRepeatType::Fill,
+                                                                           .Tracks = krys::move(tracks)});
               },
-              [&](css::keywords::AutoFit)
+              [&](keywords::AutoFit)
               {
-                trackList.emplace_back(css::computed::GridTrackEntryAutoRepeat {
-                  .Type = AutoRepeatType::Fit, .Tracks = krys::move(tracks)});
+                trackList.emplace_back(computed::GridTrackEntryAutoRepeat {.Type = AutoRepeatType::Fit,
+                                                                           .Tracks = krys::move(tracks)});
               },
               [&](const auto &count)
               {
                 auto repetitions =
-                  std::clamp<uint32>(ConvertToStyle(count, state).Value, 1u,
-                                     static_cast<uint32>(css::computed::GridPosition::Max()));
+                  std::clamp<uint32>(css::ToComputed<computed::Integer<Positive, uint32>>(count, state).Value,
+                                     1u, static_cast<uint32>(computed::GridPosition::Max()));
                 trackList.emplace_back(
-                  css::computed::GridTrackEntryRepeat {.Repeats = repetitions, .Tracks = krys::move(tracks)});
+                  computed::GridTrackEntryRepeat {.Repeats = repetitions, .Tracks = krys::move(tracks)});
               });
           });
       }
@@ -229,44 +258,16 @@ namespace krys::web::style
     };
 
     return krys::SwitchOn(
-      value, [](css::keywords::None keyword) -> css::computed::GridTemplateList { return keyword; },
-      [&](css::keywords::Subgrid) -> css::computed::GridTemplateList { return {toTrackList({}, true)}; },
-      [&](const css::specified::GridSubgrid &subgrid) -> css::computed::GridTemplateList
+      value, [](keywords::None keyword) -> computed::GridTemplateList { return keyword; },
+      [&](keywords::Subgrid) -> computed::GridTemplateList { return {toTrackList({}, true)}; },
+      [&](const specified::GridSubgrid &subgrid) -> computed::GridTemplateList
       { return {toTrackList(get<1>(subgrid), true)}; },
-      [&](const css::specified::GridTrackList &tracks) -> css::computed::GridTemplateList
+      [&](const specified::GridTrackList &tracks) -> computed::GridTemplateList
       { return {toTrackList(tracks, false)}; });
   }
 
-  // MARK: - Blending
-  KRYS_NODISCARD static css::computed::RepeatTrackList
-    BlendRepeatList(const css::computed::RepeatTrackList &from, const css::computed::RepeatTrackList &to,
-                    const BlendingContext &context) noexcept
-  {
-    css::computed::RepeatTrackList result;
-
-    for (size_t i = 0; i < from.size(); ++i)
-    {
-      krys::SwitchOn(
-        from[i], [&](const css::computed::GridTrackSize &size)
-        { result.emplace_back(style::Blend(size, std::get<css::computed::GridTrackSize>(to[i]), context)); },
-        [&](const List<CSSOMString> &names)
-        {
-          if (context.Progress < 0.5)
-          {
-            result.emplace_back(names);
-          }
-          else
-          {
-            result.emplace_back(std::get<List<CSSOMString>>(to[i]));
-          }
-        });
-    }
-
-    return result;
-  }
-
-  bool Blending<css::computed::GridTemplateList>::CanBlend(const css::computed::GridTemplateList &from,
-                                                           const css::computed::GridTemplateList &to) noexcept
+  bool Blend<computed::GridTemplateList>::CanBlend(const computed::GridTemplateList &from,
+                                                   const computed::GridTemplateList &to) noexcept
   {
     if (from.Tracks.size() != to.Tracks.size())
     {
@@ -277,17 +278,17 @@ namespace krys::web::style
     {
       const auto &toEntry = to.Tracks[i];
       bool canBlend = krys::SwitchOn(
-        from.Tracks[i], [&](const css::computed::GridTrackSize &)
-        { return std::holds_alternative<css::computed::GridTrackSize>(toEntry); },
+        from.Tracks[i], [&](const computed::GridTrackSize &)
+        { return std::holds_alternative<computed::GridTrackSize>(toEntry); },
         [&](const List<CSSOMString> &) { return std::holds_alternative<List<CSSOMString>>(toEntry); },
-        [&](const css::computed::GridTrackEntryRepeat &repeat)
+        [&](const computed::GridTrackEntryRepeat &repeat)
         {
-          const auto *toRepeat = std::get_if<css::computed::GridTrackEntryRepeat>(&toEntry);
+          const auto *toRepeat = std::get_if<computed::GridTrackEntryRepeat>(&toEntry);
           return toRepeat && repeat.Repeats == toRepeat->Repeats
                  && repeat.Tracks.size() == toRepeat->Tracks.size();
         },
-        [](const css::computed::GridTrackEntryAutoRepeat &) { return false; },
-        [](const css::computed::GridTrackEntrySubgrid &) { return false; });
+        [](const computed::GridTrackEntryAutoRepeat &) { return false; },
+        [](const computed::GridTrackEntrySubgrid &) { return false; });
       if (!canBlend)
       {
         return false;
@@ -297,27 +298,24 @@ namespace krys::web::style
     return true;
   }
 
-  css::computed::GridTemplateList
-    Blending<css::computed::GridTemplateList>::Blend(const css::computed::GridTemplateList &from,
-                                                     const css::computed::GridTemplateList &to,
-                                                     const BlendingContext &context) noexcept
+  computed::GridTemplateList
+    Blend<computed::GridTemplateList>::operator()(const computed::GridTemplateList &from,
+                                                  const computed::GridTemplateList &to,
+                                                  const BlendingContext &context) noexcept
   {
     if (!CanBlend(from, to))
     {
       return context.Progress < 0.5 ? from : to;
     }
 
-    css::computed::GridTrackList result;
+    computed::GridTrackList result;
 
     for (size_t i = 0; i < from.Tracks.size(); ++i)
     {
       const auto &toEntry = to.Tracks[i];
       krys::SwitchOn(
-        from.Tracks[i],
-        [&](const css::computed::GridTrackSize &size)
-        {
-          result.emplace_back(style::Blend(size, std::get<css::computed::GridTrackSize>(toEntry), context));
-        },
+        from.Tracks[i], [&](const computed::GridTrackSize &size)
+        { result.emplace_back(css::Blend(size, std::get<computed::GridTrackSize>(toEntry), context)); },
         [&](const List<CSSOMString> &names)
         {
           if (context.Progress < 0.5)
@@ -329,25 +327,25 @@ namespace krys::web::style
             result.emplace_back(std::get<List<CSSOMString>>(toEntry));
           }
         },
-        [&](const css::computed::GridTrackEntryRepeat &repeatFrom)
+        [&](const computed::GridTrackEntryRepeat &repeatFrom)
         {
-          const auto &repeatTo = std::get<css::computed::GridTrackEntryRepeat>(toEntry);
-          css::computed::GridTrackEntryRepeat repeatResult;
+          const auto &repeatTo = std::get<computed::GridTrackEntryRepeat>(toEntry);
+          computed::GridTrackEntryRepeat repeatResult;
           repeatResult.Repeats = repeatFrom.Repeats;
           repeatResult.Tracks = BlendRepeatList(repeatFrom.Tracks, repeatTo.Tracks, context);
           result.emplace_back(krys::move(repeatResult));
         },
-        [&](const css::computed::GridTrackEntryAutoRepeat &repeatFrom)
+        [&](const computed::GridTrackEntryAutoRepeat &repeatFrom)
         {
-          const auto &repeatTo = std::get<css::computed::GridTrackEntryAutoRepeat>(toEntry);
-          css::computed::GridTrackEntryAutoRepeat repeatResult;
+          const auto &repeatTo = std::get<computed::GridTrackEntryAutoRepeat>(toEntry);
+          computed::GridTrackEntryAutoRepeat repeatResult;
           repeatResult.Type = repeatFrom.Type;
           repeatResult.Tracks = BlendRepeatList(repeatFrom.Tracks, repeatTo.Tracks, context);
           result.emplace_back(krys::move(repeatResult));
         },
-        [](const css::computed::GridTrackEntrySubgrid &) {});
+        [](const computed::GridTrackEntrySubgrid &) {});
     }
 
-    return css::computed::GridTemplateList {krys::move(result)};
+    return computed::GridTemplateList {krys::move(result)};
   }
 }

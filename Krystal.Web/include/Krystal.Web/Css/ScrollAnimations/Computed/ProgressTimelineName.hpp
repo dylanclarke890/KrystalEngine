@@ -24,7 +24,13 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Core/Containers/FixedList.hpp"
+#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -46,7 +52,7 @@ namespace krys::web::css::computed
   KRYS_DEFINE_TYPE_WRAPPER_GET(ProgressTimelineName, Value);
 
   // <progress-timeline-name-list> = <single-progress-timeline-name>#
-  using ProgressTimelineNameList = css::CommaSeparatedFixedList<ProgressTimelineName>;
+  using ProgressTimelineNameList = css::CommaSeparated<FixedList<ProgressTimelineName>>;
 
   // <'scroll-timeline-name'> = <progress-timeline-name-list>
   // https://drafts.csswg.org/scroll-animations-1/#propdef-scroll-timeline-name
@@ -58,15 +64,13 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::ProgressTimelineName>
+  struct ToComputed<computed::ProgressTimelineName>
   {
-    KRYS_NODISCARD css::computed::ProgressTimelineName
-      operator()(BuilderState &, const css::specified::SingleScrollTimelineName &) noexcept;
+    KRYS_NODISCARD computed::ProgressTimelineName
+      operator()(const specified::SingleScrollTimelineName &) noexcept;
   };
 }
 

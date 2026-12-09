@@ -2,10 +2,10 @@
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/CalcTestUtils.hpp"
-#include "Krystal.Web/Css/Values/NumericCategory.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
-#include "Krystal.Web/Css/Values/UnitType.hpp"
+#include "Krystal.Web/Css/Values/Units/NumericKind.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 #include <cmath>
 #include <numbers>
 
@@ -17,7 +17,7 @@ namespace krys::web::css::specified::calc::tests
                            Maybe<ToLengthConversionData> conversionData = null)
     {
       auto tree = Tree {.Root = krys::move(root), .Type = Type::CreateLength(), .Stage = Stage::Specified};
-      return EvaluateDouble(tree, EvaluationOptions {.Category = css::Category::Length,
+      return EvaluateDouble(tree, EvaluationOptions {.Kind = css::NumericKind::Length,
                                                      .Range = All,
                                                      .ConversionData = krys::move(conversionData),
                                                      .SymbolTable = symbols});

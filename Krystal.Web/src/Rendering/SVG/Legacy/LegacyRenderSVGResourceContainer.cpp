@@ -64,7 +64,7 @@ namespace krys::web
     LegacyRenderSVGHiddenContainer::WillBeDestroyed();
   }
 
-  void LegacyRenderSVGResourceContainer::StyleDidChange(style::Difference diff,
+  void LegacyRenderSVGResourceContainer::StyleDidChange(css::StyleDifference diff,
                                                         const RenderStyle *oldStyle) noexcept
   {
     LegacyRenderSVGHiddenContainer::StyleDidChange(diff, oldStyle);
@@ -274,7 +274,7 @@ namespace krys::web
       {
         continue;
       }
-      SVGResourcesCache::ClientStyleChanged(*renderer, style::DifferenceResult::Layout, nullptr,
+      SVGResourcesCache::ClientStyleChanged(*renderer, css::StyleDifferenceResult::Layout, nullptr,
                                             renderer->Style());
       renderer->SetNeedsLayout();
     }

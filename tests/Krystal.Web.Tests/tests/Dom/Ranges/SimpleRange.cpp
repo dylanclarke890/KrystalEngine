@@ -15,9 +15,8 @@ namespace krys::web::dom::tests
 
   TEST_CASE("SimpleRange", "[DOM][SimpleRange]")
   {
-    style::tests::ResolverFixture fixture(
-      u8"<!DOCTYPE html><div id=d><b id=b>ab</b><i id=i>cd</i></div><p id=p></p>",
-      style::tests::WithView::No);
+    css::tests::ResolverFixture fixture(
+      u8"<!DOCTYPE html><div id=d><b id=b>ab</b><i id=i>cd</i></div><p id=p></p>", css::tests::WithView::No);
     auto &d = fixture.ById(u8"d");
     auto &b = fixture.ById(u8"b");
     auto &i = fixture.ById(u8"i");

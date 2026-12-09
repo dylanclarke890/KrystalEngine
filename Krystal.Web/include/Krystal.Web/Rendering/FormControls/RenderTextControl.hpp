@@ -53,7 +53,7 @@ namespace krys::web
 
     KRYS_NODISCARD int32 ScrollbarThickness() const noexcept;
 
-    void StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
 
     void HitInnerTextElement(HitTestResult &result, const LayoutPoint &pointInContainer,
                              const LayoutPoint &accumulatedOffset) noexcept;

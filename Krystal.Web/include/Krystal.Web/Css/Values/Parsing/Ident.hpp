@@ -35,17 +35,14 @@
 
 namespace krys::web::css::parse_property
 {
-#pragma region <ident>
-
-  KRYS_NODISCARD inline Maybe<ValueId> ConsumeIdentRaw(TokenRange &tokens) noexcept
+  KRYS_NODISCARD inline Maybe<ValueId> ConsumeIdent(TokenRange &tokens) noexcept
   {
     if (tokens.Peek().Type() != TokenType::Ident)
     {
       return null;
     }
 
-    const auto &token = tokens.Consume();
-    tokens.DiscardWhitespace();
+    const auto &token = tokens.ConsumeIncludingWhitespace();
 
     return token.ValueId();
   }
@@ -54,124 +51,39 @@ namespace krys::web::css::parse_property
   {
     if (tokens.Peek().Type() == TokenType::Ident)
     {
-      tokens.Discard();
-      tokens.DiscardWhitespace();
+      tokens.DiscardIncludingWhitespace();
     }
-  }
-
-  KRYS_NODISCARD inline Maybe<ValueId> ConsumeIdentRangeRaw(TokenRange &tokens, ValueId lower,
-                                                            ValueId upper) noexcept
-  {
-    if (tokens.Peek().ValueId() < lower || tokens.Peek().ValueId() > upper)
-    {
-      return null;
-    }
-
-    return ConsumeIdentRaw(tokens);
-  }
-
-  template <typename... EmptyBaseCase>
-  KRYS_NODISCARD bool IdentMatches(ValueId valueId) noexcept
-  {
-    (void)valueId;
-    return false;
-  }
-
-  template <ValueId Head, ValueId... Tail>
-  KRYS_NODISCARD bool IdentMatches(ValueId valueId) noexcept
-  {
-    return valueId == Head || IdentMatches<Tail...>(valueId);
   }
 
   template <ValueId... Names>
-  KRYS_NODISCARD Maybe<ValueId> ConsumeIdentRaw(TokenRange &tokens) noexcept
+  KRYS_NODISCARD constexpr bool IdentMatches(ValueId valueId) noexcept
+  {
+    return ((valueId == Names) || ...);
+  }
+
+  template <ValueId... Names>
+  KRYS_NODISCARD Maybe<ValueId> ConsumeIdent(TokenRange &tokens) noexcept
   {
     if (tokens.Peek().Type() != TokenType::Ident || !IdentMatches<Names...>(tokens.Peek().ValueId()))
     {
       return null;
     }
 
-    const auto &token = tokens.Consume();
-    tokens.DiscardWhitespace();
+    const auto &token = tokens.ConsumeIncludingWhitespace();
 
     return token.ValueId();
   }
 
   template <typename Predicate, typename... Args>
-  KRYS_NODISCARD Maybe<ValueId> ConsumeIdentRaw(TokenRange &tokens, Predicate predicate,
-                                                Args &&...args) noexcept
+  KRYS_NODISCARD Maybe<ValueId> ConsumeIdent(TokenRange &tokens, Predicate predicate, Args &&...args) noexcept
   {
     if (auto keyword = tokens.Peek().ValueId(); predicate(keyword, std::forward<Args>(args)...))
     {
-      tokens.Discard();
-      tokens.DiscardWhitespace();
+      tokens.DiscardIncludingWhitespace();
 
       return keyword;
     }
 
     return null;
   }
-
-  /// @brief Maps the next token's identifier with `mapping`, without consuming it.
-  /// @param mapping Takes a `ValueId` and returns a `Maybe` of the mapped value (`null` if unmapped).
-  template <Callable<ValueId> TMapping>
-  KRYS_NODISCARD auto PeekIdentUsingMapping(TokenRange &tokens, TMapping mapping) noexcept
-  {
-    return mapping(tokens.Peek().ValueId());
-  }
-
-  /// @brief Consumes the next token if `mapping` maps its identifier to a value.
-  /// @param mapping Takes a `ValueId` and returns a `Maybe` of the mapped value (`null` if unmapped).
-  template <Callable<ValueId> TMapping>
-  KRYS_NODISCARD auto ConsumeIdentUsingMapping(TokenRange &tokens, TMapping mapping) noexcept
-  {
-    auto value = mapping(tokens.Peek().ValueId());
-    if (value)
-    {
-      tokens.Discard();
-      tokens.DiscardWhitespace();
-    }
-    return value;
-  }
-
-#pragma endregion
-
-#pragma region <custom-ident> - https://drafts.csswg.org/css-values/#custom-idents
-
-  KRYS_NODISCARD inline Maybe<CSSOMString> ConsumeCustomIdentRaw(TokenRange &tokens,
-                                                                 bool shouldLowercase = false) noexcept
-  {
-    if (tokens.Peek().Type() != TokenType::Ident || !IsValidCustomIdentifier(tokens.Peek().ValueId()))
-    {
-      return null;
-    }
-
-    auto &token = tokens.Consume();
-    tokens.DiscardWhitespace();
-
-    auto identifier = token.IdentCodePoints();
-
-    return shouldLowercase ? krys::text::ToASCIILower(identifier) : CSSOMString(identifier);
-  }
-
-#pragma endregion
-
-#pragma region <dashed-ident> - https://drafts.csswg.org/css-values/#dashed-idents
-
-  KRYS_NODISCARD inline Maybe<CSSOMString> ConsumeDashedIdentRaw(TokenRange &tokens,
-                                                                 bool shouldLowercase = false) noexcept
-  {
-    auto tokensCopy = tokens;
-
-    auto identifier = ConsumeCustomIdentRaw(tokens, shouldLowercase);
-    if (!identifier || !identifier->starts_with(u8"--"))
-    {
-      tokens = tokensCopy;
-      return null;
-    }
-
-    return identifier;
-  }
-
-#pragma endregion
 }

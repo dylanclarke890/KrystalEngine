@@ -25,27 +25,35 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
+#include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
 namespace krys::web::css::specified
 {
   // <box-shadow> = <color>? && [<length>{2} <length [0,∞]>? <length>?] && inset?
   // https://drafts.csswg.org/css-backgrounds-3/#typedef-shadow
-  struct BoxShadow
+  struct SingleBoxShadow
   {
     Markable<web::css::specified::Color> Color;
-    SpaceSeparatedPoint<Length<AllUnzoomed>> Location;
+    SpaceSeparated<XAndY<Length<AllUnzoomed>>> Location;
     Markable<Length<NonNegativeUnzoomed>> Blur;
     Markable<Length<AllUnzoomed>> Spread;
     Maybe<keywords::Inset> Inset;
 
-    KRYS_NODISCARD bool operator==(const BoxShadow &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const SingleBoxShadow &) const noexcept = default;
   };
 
   template <size_t I>
-  KRYS_NODISCARD const auto &get(const BoxShadow &value) noexcept
+  KRYS_NODISCARD const auto &get(const SingleBoxShadow &value) noexcept
   {
     if constexpr (!I)
     {
@@ -68,6 +76,25 @@ namespace krys::web::css::specified
       return value.Inset;
     }
   }
+
+  // <`box-shadow`> = none | <box-shadow>#
+  // https://drafts.csswg.org/css-backgrounds-3/#propdef-box-shadow
+  using BoxShadow = ListOrNone<CommaSeparated<SmallList<SingleBoxShadow, 0>>>;
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::BoxShadow, 5)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Parse<specified::SingleBoxShadow>
+  {
+    KRYS_NODISCARD Maybe<specified::SingleBoxShadow> operator()(TokenRange &, PropertyParserState &,
+                                                                const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Serialise<specified::SingleBoxShadow> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+}
+
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::SingleBoxShadow, 5)

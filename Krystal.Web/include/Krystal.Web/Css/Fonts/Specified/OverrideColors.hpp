@@ -1,9 +1,15 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
-#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -33,7 +39,7 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-fonts-4/#descdef-font-palette-values-override-colors
   struct OverrideColors
   {
-    CommaSeparatedList<OverrideColor> Value;
+    CommaSeparated<SmallList<OverrideColor, 0>> Value;
 
     KRYS_NODISCARD bool operator==(const OverrideColors &) const noexcept = default;
   };
@@ -41,5 +47,25 @@ namespace krys::web::css::specified
   KRYS_DEFINE_TYPE_WRAPPER_GET(OverrideColors, Value);
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::OverrideColor, 2)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Parse<specified::OverrideColor>
+  {
+    KRYS_NODISCARD Maybe<specified::OverrideColor> operator()(TokenRange &, PropertyParserState &,
+                                                              const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Parse<specified::OverrideColors> : ParseParts<specified::OverrideColors>
+  {
+  };
+
+  template <>
+  struct Serialise<specified::OverrideColor> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+}
+
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::OverrideColor, 2)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::OverrideColors);

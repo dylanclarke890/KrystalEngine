@@ -35,10 +35,10 @@
 namespace krys::web
 {
   StyleGridItemData::StyleGridItemData() noexcept
-      : GridItemColumnStart(style::ComputedStyle::InitialGridItemColumnStart()),
-        GridItemColumnEnd(style::ComputedStyle::InitialGridItemColumnEnd()),
-        GridItemRowStart(style::ComputedStyle::InitialGridItemRowStart()),
-        GridItemRowEnd(style::ComputedStyle::InitialGridItemRowEnd())
+      : GridItemColumnStart(css::ComputedStyle::InitialGridItemColumnStart()),
+        GridItemColumnEnd(css::ComputedStyle::InitialGridItemColumnEnd()),
+        GridItemRowStart(css::ComputedStyle::InitialGridItemRowStart()),
+        GridItemRowEnd(css::ComputedStyle::InitialGridItemRowEnd())
   {
   }
 

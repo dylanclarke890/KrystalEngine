@@ -25,43 +25,43 @@
 
 #include "Krystal.Web/Css/Inline/Computed/VerticalAlign.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Inline/Specified/VerticalAlign.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  css::computed::VerticalAlign SpecifiedConversion<css::computed::VerticalAlign>::operator()(
-    BuilderState &state, const css::specified::VerticalAlign &value) noexcept
+  computed::VerticalAlign
+    ToComputed<computed::VerticalAlign>::operator()(const specified::VerticalAlign &value,
+                                                    const css::StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(value,
-                          [&](const auto &value) -> css::computed::VerticalAlign
+                          [&](const auto &value) -> computed::VerticalAlign
                           {
-                            if constexpr (css::specified::PrimitiveKeyword<remove_cvref_t<decltype(value)>>)
+                            if constexpr (specified::PrimitiveKeyword<remove_cvref_t<decltype(value)>>)
                             {
                               return value;
                             }
                             else
                             {
-                              return css::computed::VerticalAlignLength {
-                                ConvertToStyle(css::specified::LengthPercentage<> {value}, state)};
+                              return computed::VerticalAlignLength {
+                                css::ToComputed(specified::LengthPercentage<> {value}, state)};
                             }
                           });
   }
 
-  // MARK: - Blending
-  bool Blending<css::computed::VerticalAlign>::CanBlend(const css::computed::VerticalAlign &a,
-                                                        const css::computed::VerticalAlign &b) noexcept
+  bool Blend<computed::VerticalAlign>::CanBlend(const computed::VerticalAlign &a,
+                                                const computed::VerticalAlign &b) noexcept
   {
     return a._value.index() == b._value.index();
   }
 
-  bool Blending<css::computed::VerticalAlign>::RequiresInterpolationForAccumulativeIteration(
-    const css::computed::VerticalAlign &a, const css::computed::VerticalAlign &b) noexcept
+  bool Blend<computed::VerticalAlign>::RequiresInterpolationForAccumulativeIteration(
+    const computed::VerticalAlign &a, const computed::VerticalAlign &b) noexcept
   {
     if (a._value.index() != b._value.index())
     {
@@ -71,13 +71,12 @@ namespace krys::web::style
     {
       return false;
     }
-    return style::RequiresInterpolationForAccumulativeIteration(*a.TryLength(), *b.TryLength());
+    return css::RequiresInterpolationForAccumulativeIteration(*a.TryLength(), *b.TryLength());
   }
 
-  css::computed::VerticalAlign
-    Blending<css::computed::VerticalAlign>::Blend(const css::computed::VerticalAlign &a,
-                                                  const css::computed::VerticalAlign &b,
-                                                  const BlendingContext &context) noexcept
+  computed::VerticalAlign Blend<computed::VerticalAlign>::operator()(const computed::VerticalAlign &a,
+                                                                     const computed::VerticalAlign &b,
+                                                                     const BlendingContext &context) noexcept
   {
     if (!a.IsLength() || !b.IsLength())
     {
@@ -85,6 +84,6 @@ namespace krys::web::style
     }
 
     krys_debug_assert(CanBlend(a, b));
-    return style::Blend(*a.TryLength(), *b.TryLength(), context);
+    return css::Blend(*a.TryLength(), *b.TryLength(), context);
   }
 }

@@ -7,7 +7,7 @@
 
 namespace krys::web::dom::tests
 {
-  using style::tests::ResolverFixture;
+  using css::tests::ResolverFixture;
 
   TEST_CASE("ComposedTreeIterator", "[DOM][ComposedTree]")
   {

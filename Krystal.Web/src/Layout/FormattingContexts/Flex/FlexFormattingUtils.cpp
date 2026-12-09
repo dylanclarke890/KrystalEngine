@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingUtils.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingContext.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Flex/LogicalFlexItem.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"
@@ -109,7 +109,7 @@ namespace krys::web::layout
     auto isMainAxisInlineAxis = flexDirection == css::computed::FlexDirection::Row
                                 || flexDirection == css::computed::FlexDirection::RowReverse;
     auto &gap = isMainAxisInlineAxis ? flexContainer.Style().ColumnGap() : flexContainer.Style().RowGap();
-    return style::EvaluateMinimum<LayoutUnit>(gap, flexContainerContentBoxWidth, style::ZoomNeeded {});
+    return css::EvaluateMinimum<LayoutUnit>(gap, flexContainerContentBoxWidth, css::ZoomNeeded {});
   }
 
   LayoutUnit FlexFormattingUtils::CrossAxisGapValue(const ElementBox &flexContainer,
@@ -120,7 +120,7 @@ namespace krys::web::layout
     auto isMainAxisInlineAxis = flexDirection == css::computed::FlexDirection::Row
                                 || flexDirection == css::computed::FlexDirection::RowReverse;
     auto &gap = isMainAxisInlineAxis ? flexContainer.Style().RowGap() : flexContainer.Style().ColumnGap();
-    return style::EvaluateMinimum<LayoutUnit>(gap, flexContainerContentBoxHeight, style::ZoomNeeded {});
+    return css::EvaluateMinimum<LayoutUnit>(gap, flexContainerContentBoxHeight, css::ZoomNeeded {});
   }
 
   // flex container  direction  flex item    main axis size

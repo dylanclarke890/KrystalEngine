@@ -29,7 +29,7 @@
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/Animation/Keyframes/BlendingKeyframes.hpp"
 #include "Krystal.Web/Css/Backgrounds/FillLayers.hpp"
-#include "Krystal.Web/Css/Internals/Styleable.hpp"
+#include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/Rotate.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/Scale.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/Transform.hpp"
@@ -510,8 +510,7 @@ namespace krys::web
     TransformationMatrix t;
     if (_owningLayer.IsTransformed())
     {
-      _owningLayer.UpdateTransformFromStyle(t, style,
-                                            style::TransformResolver::IndividualTransformOperations);
+      _owningLayer.UpdateTransformFromStyle(t, style, css::TransformResolver::IndividualTransformOperations);
     }
 
     if (_contentsContainmentLayer)
@@ -657,13 +656,13 @@ namespace krys::web
   {
     // A filter referring to an SVG filter is painted.
     _canCompositeFilters = _graphicsLayer->SetFilters(
-      style::ToFilterFunctions(style.Filter(), style).value_or(List<krys::FilterFunction> {}));
+      css::ToFilterFunctions(style.Filter(), style).value_or(List<krys::FilterFunction> {}));
   }
 
   void RenderLayerBacking::UpdateBackdropFilters(const RenderStyle &style) noexcept
   {
     _canCompositeBackdropFilters = _graphicsLayer->SetBackdropFilters(
-      style::ToFilterFunctions(style.BackdropFilter(), style).value_or(List<krys::FilterFunction> {}));
+      css::ToFilterFunctions(style.BackdropFilter(), style).value_or(List<krys::FilterFunction> {}));
   }
 
   void RenderLayerBacking::UpdateBackdropFiltersGeometry() noexcept
@@ -1320,7 +1319,7 @@ namespace krys::web
     const RenderStyle &style = Renderer().Style();
     const auto deviceScaleFactor = DeviceScaleFactor();
 
-    auto styleable = style::Styleable::FromRenderer(Renderer());
+    auto styleable = css::Styleable::FromRenderer(Renderer());
     bool isRunningAcceleratedTransformAnimation =
       styleable && styleable->IsRunningAcceleratedTransformRelatedAnimation();
 
@@ -2115,8 +2114,8 @@ namespace krys::web
       return false;
     }
 
-    if (style::HasImageWithAttachment(Renderer().Style().BackgroundLayers(),
-                                      css::computed::FillAttachment::LocalBackground))
+    if (css::HasImageWithAttachment(Renderer().Style().BackgroundLayers(),
+                                    css::computed::FillAttachment::LocalBackground))
     {
       return true;
     }
@@ -2543,7 +2542,7 @@ namespace krys::web
         return false;
       }
 
-      if (!style::ImagesAreLoaded(backgroundLayers, renderer))
+      if (!css::ImagesAreLoaded(backgroundLayers, renderer))
       {
         return false;
       }
@@ -2990,7 +2989,7 @@ namespace krys::web
       return false;
     }
 
-    if (auto styleable = style::Styleable::FromRenderer(Renderer()))
+    if (auto styleable = css::Styleable::FromRenderer(Renderer()))
     {
       if (!styleable->MayHaveNonZeroOpacity())
       {
@@ -3675,16 +3674,16 @@ namespace krys::web
     switch (property)
     {
       case AnimatedProperty::Translate:
-        applyOperation(style::ToPlatform<css::computed::Translate> {}(style.Translate(), size));
+        applyOperation(css::ToPlatform<css::computed::Translate> {}(style.Translate(), size));
         break;
       case AnimatedProperty::Scale:
-        applyOperation(style::ToPlatform<css::computed::Scale> {}(style.Scale(), size));
+        applyOperation(css::ToPlatform<css::computed::Scale> {}(style.Scale(), size));
         break;
       case AnimatedProperty::Rotate:
-        applyOperation(style::ToPlatform<css::computed::Rotate> {}(style.Rotate(), size));
+        applyOperation(css::ToPlatform<css::computed::Rotate> {}(style.Rotate(), size));
         break;
       case AnimatedProperty::Transform:
-        style::ToPlatform<css::computed::Transform> {}(style.Transform(), size).Apply(matrix);
+        css::ToPlatform<css::computed::Transform> {}(style.Transform(), size).Apply(matrix);
         break;
       default: krys_debug_assert(false); break;
     }
@@ -3703,7 +3702,7 @@ namespace krys::web
 
     if (_owningLayer.IsTransformed())
     {
-      transform = _owningLayer.CurrentTransform(style::TransformResolver::IndividualTransformOperations);
+      transform = _owningLayer.CurrentTransform(css::TransformResolver::IndividualTransformOperations);
       return true;
     }
     return false;
@@ -3833,14 +3832,14 @@ namespace krys::web
       if (currentKeyframe.AnimatesProperty(css::PropertyId::Rotate))
       {
         rotateVector.Insert(
-          {offset, toOperations(style::ToPlatform<css::computed::Rotate> {}(keyframeStyle->Rotate(), size)),
+          {offset, toOperations(css::ToPlatform<css::computed::Rotate> {}(keyframeStyle->Rotate(), size)),
            easing});
       }
 
       if (currentKeyframe.AnimatesProperty(css::PropertyId::Scale))
       {
         scaleVector.Insert(
-          {offset, toOperations(style::ToPlatform<css::computed::Scale> {}(keyframeStyle->Scale(), size)),
+          {offset, toOperations(css::ToPlatform<css::computed::Scale> {}(keyframeStyle->Scale(), size)),
            easing});
       }
 
@@ -3848,14 +3847,14 @@ namespace krys::web
       {
         translateVector.Insert(
           {offset,
-           toOperations(style::ToPlatform<css::computed::Translate> {}(keyframeStyle->Translate(), size)),
+           toOperations(css::ToPlatform<css::computed::Translate> {}(keyframeStyle->Translate(), size)),
            easing});
       }
 
       if (currentKeyframe.AnimatesProperty(css::PropertyId::Transform))
       {
         transformVector.Insert(
-          {offset, style::ToPlatform<css::computed::Transform> {}(keyframeStyle->Transform(), size), easing});
+          {offset, css::ToPlatform<css::computed::Transform> {}(keyframeStyle->Transform(), size), easing});
       }
 
       if (currentKeyframe.AnimatesProperty(css::PropertyId::Opacity))
@@ -3871,7 +3870,7 @@ namespace krys::web
         {
           return null;
         }
-        return style::ToFilterFunctions(filter, *keyframeStyle);
+        return css::ToFilterFunctions(filter, *keyframeStyle);
       };
 
       if (currentKeyframe.AnimatesProperty(css::PropertyId::Filter))

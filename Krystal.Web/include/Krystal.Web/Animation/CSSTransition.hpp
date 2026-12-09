@@ -43,7 +43,7 @@ namespace krys::web
     double _reversingShorteningFactor;
     css::computed::Transition _backingStyleTransition;
 
-    CSSTransition(const style::Styleable &styleable, AnimatableCSSProperty property, Seconds generationTime,
+    CSSTransition(const css::Styleable &styleable, AnimatableCSSProperty property, Seconds generationTime,
                   css::computed::Transition backingStyleTransition, const RenderStyle &targetStyle,
                   const RenderStyle &reversingAdjustedStartStyle, double reversingShorteningFactor) noexcept;
 
@@ -51,7 +51,7 @@ namespace krys::web
     ~CSSTransition() noexcept override;
 
     KRYS_NODISCARD static Ref<CSSTransition>
-      Create(const style::Styleable &owningElement, const AnimatableCSSProperty &property,
+      Create(const css::Styleable &owningElement, const AnimatableCSSProperty &property,
              Seconds generationTime, const css::computed::Transition &backingStyleTransition,
              const RenderStyle &oldStyle, const RenderStyle &newStyle, Seconds delay, Seconds duration,
              const RenderStyle &reversingAdjustedStartStyle, double reversingShorteningFactor) noexcept;
@@ -98,7 +98,7 @@ namespace krys::web
 
     KRYS_NODISCARD Ref<StyleOriginatedAnimationEvent>
       CreateEvent(DOMStringAtom eventType, Maybe<Seconds> scheduledTime, double elapsedTime,
-                  const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept final;
+                  const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept final;
 
     void AnimationDidFinish() noexcept final;
 

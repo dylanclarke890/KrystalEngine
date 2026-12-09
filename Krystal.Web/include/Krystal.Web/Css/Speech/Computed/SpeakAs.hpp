@@ -24,8 +24,11 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Internals/KeywordMappings.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Web/Css/Values/Generic/EnumSetOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -46,103 +49,34 @@ namespace krys::web::css::computed
     NoPunctuation,
   };
 
-  using SpeakAsValueEnumSet = css::SpaceSeparatedEnumSet<SpeakAsValue>;
-
-  struct SpeakAs
+  consteval auto EnumKeywords(SpeakAsValue) noexcept
   {
-    using EnumSet = SpeakAsValueEnumSet;
-    using value_type = SpeakAsValueEnumSet::value_type;
+    return KeywordTable<SpeakAsValue>({
+      {SpeakAsValue::SpellOut, ValueId::SpellOut},
+      {SpeakAsValue::Digits, ValueId::Digits},
+      {SpeakAsValue::LiteralPunctuation, ValueId::LiteralPunctuation},
+      {SpeakAsValue::NoPunctuation, ValueId::NoPunctuation},
+    });
+  }
 
-    constexpr SpeakAs(css::keywords::Normal) noexcept
-    {
-    }
-
-    constexpr SpeakAs(EnumSet &&set) noexcept : _value {krys::move(set)}
-    {
-    }
-
-    constexpr SpeakAs(value_type value) noexcept : SpeakAs {EnumSet {value}}
-    {
-    }
-
-    constexpr SpeakAs(std::initializer_list<value_type> initializerList) noexcept
-        : SpeakAs {EnumSet {initializerList}}
-    {
-    }
-
-    KRYS_NODISCARD constexpr static SpeakAs FromRaw(EnumSet::StorageType rawValue) noexcept
-    {
-      return EnumSet::FromRaw(rawValue);
-    }
-
-    KRYS_NODISCARD constexpr EnumSet::StorageType ToRaw() const noexcept
-    {
-      return _value.ToRaw();
-    }
-
-    KRYS_NODISCARD constexpr bool Contains(SpeakAsValue e) const noexcept
-    {
-      return _value.contains(e);
-    }
-
-    KRYS_NODISCARD constexpr bool ContainsAny(EnumSet other) const noexcept
-    {
-      return _value.ContainsAny(other.Value);
-    }
-
-    KRYS_NODISCARD constexpr bool ContainsAll(EnumSet other) const noexcept
-    {
-      return _value.ContainsAll(other.Value);
-    }
-
-    KRYS_NODISCARD constexpr bool ContainsOnly(EnumSet other) const noexcept
-    {
-      return _value.ContainsOnly(other.Value);
-    }
+  struct SpeakAs : EnumSetOrKeyword<SpeakAs, SpeakAsValue, keywords::Normal>
+  {
+    using Base::Base;
 
     KRYS_NODISCARD constexpr bool IsNormal() const noexcept
     {
-      return _value.empty();
+      return IsKeyword();
     }
-
-    template <typename... F>
-    constexpr decltype(auto) SwitchOn(F &&...f) const noexcept
-    {
-      auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
-
-      if (IsNormal())
-      {
-        return visitor(css::keywords::Normal {});
-      }
-      return visitor(_value);
-    }
-
-    KRYS_NODISCARD constexpr bool operator==(const SpeakAs &) const noexcept = default;
-
-  private:
-    EnumSet _value;
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::SpeakAs>
+  struct ToComputed<computed::SpeakAs>
   {
-    KRYS_NODISCARD css::computed::SpeakAs operator()(BuilderState &,
-                                                     const css::specified::SpeakAs &) noexcept;
+    KRYS_NODISCARD computed::SpeakAs operator()(const specified::SpeakAs &) noexcept;
   };
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SpeakAs)
-
-namespace krys::web
-{
-#define KRYS_MAPPING_TYPE css::computed::SpeakAsValue
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(SpellOut) CASE(Digits) CASE(LiteralPunctuation) CASE(NoPunctuation)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-}

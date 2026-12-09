@@ -26,7 +26,7 @@
 #include "Krystal.Web/Css/Mixins/CSSFunctionRule.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
-#include "Krystal.Web/Css/Internals/Rules/FunctionRule.hpp"
+#include "Krystal.Web/Css/Mixins/FunctionRule.hpp"
 #include "Krystal.Web/Css/Variables/VariableData.hpp"
 
 namespace krys::web

@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/PrimitiveNumeric.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
 
 namespace krys::web::css::computed
 {
@@ -42,11 +42,12 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr StrokeMiterlimit(Number::ResolvedValueType literal) noexcept : Value {literal}
+    constexpr StrokeMiterlimit(Number::ResolvedValueType value) noexcept : Value {value}
     {
     }
 
-    constexpr StrokeMiterlimit(css::ValueLiteral<css::NumberUnit::Number> literal) noexcept : Value {literal}
+    constexpr StrokeMiterlimit(css::UnitConstant<css::NumberUnit::Number> constant) noexcept
+        : Value {constant}
     {
     }
 

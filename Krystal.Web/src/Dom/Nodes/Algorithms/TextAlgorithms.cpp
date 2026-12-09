@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Dom/Nodes/Algorithms/TextAlgorithms.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Internals/Invalidation/ChildChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Resolution/Invalidation/ChildChangeInvalidation.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp"
 #include "Krystal.Web/Dom/MutationObserver/MutationObserverAlgorithms.hpp"
 #include "Krystal.Web/Dom/MutationObserver/MutationRecord.hpp"
@@ -44,7 +44,7 @@ namespace krys::web::dom
       ContainerNode::ChildChange childChange {
         ContainerNode::ChildChange::Type::TextChanged, TreeTraversal::PreviousElementSibling(node),
         TreeTraversal::NextElementSibling(node), ContainerNode::ChildChange::Source::API};
-      Maybe<style::ChildChangeInvalidation> styleInvalidation;
+      Maybe<css::ChildChangeInvalidation> styleInvalidation;
       if (parent)
       {
         styleInvalidation.emplace(*parent, childChange);

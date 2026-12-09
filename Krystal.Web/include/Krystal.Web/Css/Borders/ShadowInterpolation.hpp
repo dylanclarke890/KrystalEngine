@@ -24,13 +24,16 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Borders/Shadow.hpp"
+#include "Krystal.Web/Css/Borders/Computed/Shadow.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  // Generic implementation of interpolation for shadow lists for use by both `style::BoxShadow` and
-  // `css::computed::TextShadow`. https://www.w3.org/TR/web-animations-1/#animating-shadow-lists
+  // Generic implementation of interpolation for shadow lists for use by both `computed::SingleBoxShadow` and
+  // `computed::SingleTextShadow`. https://www.w3.org/TR/web-animations-1/#animating-shadow-lists
 
   template <typename ShadowsType, typename MatchingShadows>
   struct ShadowInterpolation
@@ -76,29 +79,21 @@ namespace krys::web::style
     }
 
     KRYS_NODISCARD static ShadowsType Interpolate(const ShadowsType &fromShadows,
-                                                  const ShadowsType &toShadows, const RenderStyle &fromStyle,
-                                                  const RenderStyle &toStyle,
-                                                  const BlendingContext &context) noexcept
+                                                  const ShadowsType &toShadows,
+                                                  const css::lerp::Context &context) noexcept
     {
-      if (context.IsDiscrete)
-      {
-        krys_debug_assert(!context.Progress || context.Progress == 1.0);
-        return context.Progress ? toShadows : fromShadows;
-      }
-
       auto fromLength = fromShadows.size();
       auto toLength = toShadows.size();
 
       if (!fromLength && !toLength)
       {
-        return css::keywords::None {};
+        return keywords::None {};
       }
       if (fromLength == toLength)
       {
-        return BlendMatchedShadowLists(fromShadows, toShadows, fromLength, fromStyle, toStyle, context);
+        return BlendMatchedShadowLists(fromShadows, toShadows, fromLength, context);
       }
-      return BlendMismatchedShadowLists(fromShadows, toShadows, fromLength, toLength, fromStyle, toStyle,
-                                        context);
+      return BlendMismatchedShadowLists(fromShadows, toShadows, fromLength, toLength, context);
     }
 
     KRYS_NODISCARD static ShadowsType AddShadowLists(const ShadowsType &fromShadows,
@@ -119,9 +114,7 @@ namespace krys::web::style
 
     KRYS_NODISCARD static ShadowsType BlendMatchedShadowLists(const ShadowsType &fromShadows,
                                                               const ShadowsType &toShadows, size_t length,
-                                                              const RenderStyle &fromStyle,
-                                                              const RenderStyle &toStyle,
-                                                              const BlendingContext &context) noexcept
+                                                              const css::lerp::Context &context) noexcept
     {
       // `from` or `to` might be empty in which case we don't want to do additivity, but do replace instead.
       if (!fromShadows.IsNone() && !toShadows.IsNone()
@@ -133,15 +126,14 @@ namespace krys::web::style
       return ShadowListType(
         std::from_range,
         std::views::iota(0uz, length)
-          | std::views::transform(
-            [&](auto index) -> ShadowType
-            { return style::Blend(fromShadows[index], toShadows[index], fromStyle, toStyle, context); }));
+          | std::views::transform([&](auto index) -> ShadowType
+                                  { return css::Blend(fromShadows[index], toShadows[index], context); }));
     }
 
-    KRYS_NODISCARD static ShadowsType
-      BlendMismatchedShadowLists(const ShadowsType &fromShadows, const ShadowsType &toShadows,
-                                 size_t fromLength, size_t toLength, const RenderStyle &fromStyle,
-                                 const RenderStyle &toStyle, const BlendingContext &context) noexcept
+    KRYS_NODISCARD static ShadowsType BlendMismatchedShadowLists(const ShadowsType &fromShadows,
+                                                                 const ShadowsType &toShadows,
+                                                                 size_t fromLength, size_t toLength,
+                                                                 const css::lerp::Context &context) noexcept
     {
       if (!fromShadows.IsNone() && !toShadows.IsNone()
           && context.CompositeOperation != CompositeOperation::Replace)
@@ -163,19 +155,19 @@ namespace krys::web::style
                                {
                                  const auto &fromShadow = fromShadows[index - (maxLength - fromLength)];
                                  const auto &toShadow = toShadows[index - (maxLength - toLength)];
-                                 return style::Blend(fromShadow, toShadow, fromStyle, toStyle, context);
+                                 return css::Blend(fromShadow, toShadow, context);
                                }
                                if (hasFrom)
                                {
                                  const auto &fromShadow = fromShadows[index - (maxLength - fromLength)];
                                  const auto &toShadow = MatchingShadows::ShadowForInterpolation(fromShadow);
-                                 return style::Blend(fromShadow, toShadow, fromStyle, toStyle, context);
+                                 return css::Blend(fromShadow, toShadow, context);
                                }
                                else if (hasTo)
                                {
                                  const auto &toShadow = toShadows[index - (maxLength - toLength)];
                                  const auto &fromShadow = MatchingShadows::ShadowForInterpolation(toShadow);
-                                 return style::Blend(fromShadow, toShadow, fromStyle, toStyle, context);
+                                 return css::Blend(fromShadow, toShadow, context);
                                }
 
                                krys_unreachable();

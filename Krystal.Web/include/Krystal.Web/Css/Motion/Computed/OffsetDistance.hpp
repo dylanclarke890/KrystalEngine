@@ -24,17 +24,12 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveLengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 
 namespace krys::web::css::computed
 {
   // <'offset-distance'> = <length-percentage>
   // https://drafts.csswg.org/motion-1/#propdef-offset-distance
-  struct OffsetDistance : css::computed::LengthWrapperBase<css::computed::LengthPercentage<>>
-  {
-    using Base::Base;
-  };
+  using OffsetDistance = css::computed::LengthPercentage<>;
 }
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::OffsetDistance)

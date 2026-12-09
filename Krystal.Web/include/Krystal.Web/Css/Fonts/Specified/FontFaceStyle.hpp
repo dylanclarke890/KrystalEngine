@@ -1,0 +1,19 @@
+﻿#pragma once
+
+#include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/FontStyle.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include <tuple>
+
+namespace krys::web::css::specified
+{
+  // <'font-style'> = auto | normal | italic | oblique [ <angle [-90deg,90deg]>{1,2} ]?
+  // https://drafts.csswg.org/css-fonts-4/#descdef-font-face-font-style
+  // FIXME: Add `auto`.
+  /// @brief The longer ones are first, as they start with the others.
+  using FontFaceStyle =
+    Variant<keywords::Normal, keywords::Italic,
+            SpaceSeparated<std::tuple<keywords::Oblique, FontObliqueAngle, FontObliqueAngle>>,
+            FontObliqueWithAngle, keywords::Oblique>;
+}

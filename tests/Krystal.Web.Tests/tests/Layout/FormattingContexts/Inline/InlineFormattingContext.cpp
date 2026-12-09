@@ -15,9 +15,9 @@
 
 namespace krys::web::tests
 {
+  using css::tests::ResolverFixture;
   using layout::tests::RegisterAhem;
   using layout::tests::RootBoxOf;
-  using style::tests::ResolverFixture;
 
   namespace
   {

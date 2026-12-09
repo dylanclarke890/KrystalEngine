@@ -28,8 +28,8 @@
 
 namespace krys::web::css
 {
-  struct PropertyParserResult;
   struct PropertyParserState;
+  struct ShorthandResult;
   class PropertyShorthand;
   class TokenRange;
 
@@ -39,6 +39,6 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-multicol-1/#propdef-columns
     KRYS_NODISCARD bool ConsumeColumnsShorthand(TokenRange &tokens, PropertyParserState &state,
                                                 const PropertyShorthand &shorthand,
-                                                PropertyParserResult &result) noexcept;
+                                                ShorthandResult &result) noexcept;
   }
 }

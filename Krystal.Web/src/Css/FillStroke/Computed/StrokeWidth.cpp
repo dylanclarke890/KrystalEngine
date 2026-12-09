@@ -25,26 +25,25 @@
 
 #include "Krystal.Web/Css/FillStroke/Computed/StrokeWidth.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/FillStroke/Specified/StrokeLength.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/FillStroke/Specified/StrokeWidth.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-  css::computed::StrokeWidth SpecifiedConversion<css::computed::StrokeWidth>::operator()(
-    BuilderState &state, const css::specified::StrokeWidth &value) noexcept
+  computed::StrokeWidth
+    ToComputed<computed::StrokeWidth>::operator()(const specified::StrokeWidth &value,
+                                                  const css::StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value,
-      [&](const css::specified::LengthPercentage<css::NonNegative> &length) -> css::computed::StrokeWidth
-      { return css::computed::StrokeWidthLength {ConvertToStyle(length, state)}; },
+      value, [&](const specified::LengthPercentage<NonNegative> &length) -> computed::StrokeWidth
+      { return computed::StrokeWidthLength {css::ToComputed(length, state)}; },
       // A number is in pixels.
-      [&](const css::specified::Number<css::NonNegative> &number) -> css::computed::StrokeWidth
+      [&](const specified::Number<NonNegative> &number) -> computed::StrokeWidth
       {
-        return css::computed::StrokeWidthLength {
-          css::computed::StrokeWidthLength::Fixed {static_cast<float>(ConvertToStyle(number, state).Value)}};
+        return computed::StrokeWidthLength {
+          computed::StrokeWidthLength::Fixed {static_cast<float>(css::ToComputed(number, state).Value)}};
       });
   }
 }

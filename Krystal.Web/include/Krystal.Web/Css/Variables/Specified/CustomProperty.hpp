@@ -28,8 +28,10 @@
 
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/GlobalKeyword.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp"
+#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Css/Variables/VariableData.hpp"
 #include "Krystal.Web/Css/Variables/VariableReference.hpp"
 
@@ -58,21 +60,19 @@ namespace krys::web::css::specified
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct Serialiser<specified::CustomProperty>
+  struct Serialise<specified::CustomProperty>
   {
     void operator()(StringBuilder &builder, const specified::CustomProperty &value) noexcept;
   };
 
   template <>
-  struct ComputedStyleDependenciesCollector<specified::CustomProperty>
+  struct CollectDependencies<specified::CustomProperty>
   {
     void operator()(ComputedStyleDependencies &, const specified::CustomProperty &) noexcept
     {
     }
   };
-
-  extern template struct SpecifiedType<specified::CustomProperty>;
 }

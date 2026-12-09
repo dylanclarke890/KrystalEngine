@@ -1,4 +1,5 @@
 ﻿/*
+ * Copyright (C) 2016-2023 Apple Inc. All rights reserved.
  * Copyright (C) 2024 Samuel Weinig <sam@webkit.org>
  *
  * Redistribution and use in source and binary forms, with or without
@@ -23,24 +24,31 @@
  */
 
 #include "Krystal.Web/Css/Shapes/Specified/InsetFunction.hpp"
-#include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Shapes/ShapesParsing.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  void Serialiser<specified::Inset>::operator()(StringBuilder &builder,
-                                                const specified::Inset &value) noexcept
+  Maybe<specified::Inset> Parse<specified::Inset>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                              const NumberParsingOptions &options) noexcept
   {
-    // <inset()> = inset( <length-percentage>{1,4} [ round <'border-radius'> ]? )
-
-    Serialise(builder, value.Insets);
-
-    if (!HasDefaultValue(value.Radii))
+    auto copy = tokens;
+    auto insets = css::Parse<specified::Inset::InsetsType>(copy, state, options);
+    if (!insets)
     {
-      builder.Append(u8" ");
-      builder.Append(ToLower(ValueId::Round));
-      builder.Append(u8" ");
-      Serialise(builder, value.Radii);
+      return null;
     }
+    auto radii = parse_property::ConsumeRound(copy, state);
+    if (!radii)
+    {
+      return null;
+    }
+
+    tokens = copy;
+    return specified::Inset {.Insets = krys::move(*insets), .Radii = krys::move(*radii)};
   }
 }

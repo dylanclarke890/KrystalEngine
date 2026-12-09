@@ -215,7 +215,8 @@ namespace krys::web
     return HasNonVisibleOverflow();
   }
 
-  void RenderFragmentContainer::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
+  void RenderFragmentContainer::StyleDidChange(css::StyleDifference diff,
+                                               const RenderStyle *oldStyle) noexcept
   {
     RenderBlockFlow::StyleDidChange(diff, oldStyle);
 

@@ -1,8 +1,8 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderRadius.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 
 namespace krys::web::css::tests
 {
@@ -25,15 +25,15 @@ namespace krys::web::css::tests
 
   TEST_CASE("BorderRadius(HasDefaultValue)", "[CSS][Borders][BorderRadius]")
   {
-    CHECK(HasDefaultValue(css::specified::BorderRadius::DefaultValue()));
+    CHECK(HasDefaultRadii(css::specified::BorderRadius::DefaultValue()));
     // Only `0px` is the default, not other zeros.
-    CHECK_FALSE(HasDefaultValue(css::specified::BorderRadius {
+    CHECK_FALSE(HasDefaultRadii(css::specified::BorderRadius {
       .Horizontal = Axis(NonNegativeLP {0_css_percentage}), .Vertical = Axis(NonNegativeLP {0_css_px})}));
-    CHECK_FALSE(HasDefaultValue(
+    CHECK_FALSE(HasDefaultRadii(
       css::specified::BorderRadius {.Horizontal = Axis(NonNegativeLP {0_css_px}, NonNegativeLP {0_css_px},
                                                        NonNegativeLP {0_css_px}, NonNegativeLP {1_css_px}),
                                     .Vertical = Axis(NonNegativeLP {0_css_px})}));
-    CHECK_FALSE(HasDefaultValue(css::specified::BorderRadius {.Horizontal = Axis(NonNegativeLP {0_css_px}),
+    CHECK_FALSE(HasDefaultRadii(css::specified::BorderRadius {.Horizontal = Axis(NonNegativeLP {0_css_px}),
                                                               .Vertical = Axis(NonNegativeLP {1_css_px})}));
   }
 
@@ -107,10 +107,9 @@ namespace krys::web::css::tests
 
   TEST_CASE("BorderRadius(Dependencies)", "[CSS][Borders][BorderRadius]")
   {
-    CHECK(CollectComputedStyleDependencies(css::specified::BorderRadius::DefaultValue()).Properties.empty());
-    CHECK(CollectComputedStyleDependencies(
-            css::specified::BorderRadius {.Horizontal = Axis(NonNegativeLP {1_css_em}),
-                                          .Vertical = Axis(NonNegativeLP {0_css_px})})
+    CHECK(CollectDependencies(css::specified::BorderRadius::DefaultValue()).Properties.empty());
+    CHECK(CollectDependencies(css::specified::BorderRadius {.Horizontal = Axis(NonNegativeLP {1_css_em}),
+                                                            .Vertical = Axis(NonNegativeLP {0_css_px})})
             .Properties
           == List<PropertyId> {PropertyId::FontSize});
   }

@@ -24,9 +24,16 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Internals/KeywordMappings.hpp"
-#include "Krystal.Web/Style/TouchAction.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Core/Containers/EnumSet.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/PointerEvents/TouchAction.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToPlatform.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -47,7 +54,16 @@ namespace krys::web::css::computed
     PinchZoom,
   };
 
-  using TouchActionValueEnumSet = css::SpaceSeparatedEnumSet<TouchActionValue>;
+  consteval auto EnumKeywords(TouchActionValue) noexcept
+  {
+    return KeywordTable<TouchActionValue>({
+      {TouchActionValue::PanX, ValueId::PanX},
+      {TouchActionValue::PanY, ValueId::PanY},
+      {TouchActionValue::PinchZoom, ValueId::PinchZoom},
+    });
+  }
+
+  using TouchActionValueEnumSet = css::SpaceSeparated<EnumSet<TouchActionValue>>;
 
   struct TouchAction
   {
@@ -110,19 +126,17 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::TouchAction>
+  struct ToComputed<computed::TouchAction>
   {
-    KRYS_NODISCARD css::computed::TouchAction operator()(BuilderState &,
-                                                         const css::specified::TouchAction &) noexcept;
+    KRYS_NODISCARD computed::TouchAction operator()(const specified::TouchAction &) noexcept;
   };
+}
 
-  // MARK: - Platform
-
+namespace krys::web::css
+{
   template <>
   struct ToPlatform<css::computed::TouchAction>
   {
@@ -131,12 +145,3 @@ namespace krys::web::style
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TouchAction)
-
-namespace krys::web
-{
-#define KRYS_MAPPING_TYPE css::computed::TouchActionValue
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(PanX) CASE(PanY) CASE(PinchZoom)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
-}

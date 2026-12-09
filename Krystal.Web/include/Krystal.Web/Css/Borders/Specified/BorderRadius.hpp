@@ -24,10 +24,17 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Borders/BorderRadiusSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -35,8 +42,8 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-backgrounds-3/#propdef-border-radius
   struct BorderRadius
   {
-    using Axis = SpaceSeparatedArray<LengthPercentage<NonNegative>, 4>;
-    using Corner = MinimallySerialisingSpaceSeparatedSize<LengthPercentage<NonNegative>>;
+    using Axis = SpaceSeparated<Coalescing<Array<LengthPercentage<NonNegative>, 4>>>;
+    using Corner = SpaceSeparated<Coalescing<WidthAndHeight<LengthPercentage<NonNegative>>>>;
 
     Axis Horizontal;
     Axis Vertical;
@@ -51,22 +58,22 @@ namespace krys::web::css::specified
 
     KRYS_NODISCARD Corner TopLeft() const noexcept
     {
-      return {Horizontal.Value[0], Vertical.Value[0]};
+      return {css::get<0>(Horizontal), css::get<0>(Vertical)};
     }
 
     KRYS_NODISCARD Corner TopRight() const noexcept
     {
-      return {Horizontal.Value[1], Vertical.Value[1]};
+      return {css::get<1>(Horizontal), css::get<1>(Vertical)};
     }
 
     KRYS_NODISCARD Corner BottomRight() const noexcept
     {
-      return {Horizontal.Value[2], Vertical.Value[2]};
+      return {css::get<2>(Horizontal), css::get<2>(Vertical)};
     }
 
     KRYS_NODISCARD Corner BottomLeft() const noexcept
     {
-      return {Horizontal.Value[3], Vertical.Value[3]};
+      return {css::get<3>(Horizontal), css::get<3>(Vertical)};
     }
 
     KRYS_NODISCARD bool operator==(const BorderRadius &) const noexcept = default;
@@ -84,23 +91,16 @@ namespace krys::web::css::specified
       return value.Vertical;
     }
   }
-
-  // Returns true if the provided `BorderRadius` contains the default value. This
-  // is used to know ahead of time if serialization is needed.
-  KRYS_NODISCARD bool HasDefaultValue(const BorderRadius &borderRadius) noexcept;
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  /// @brief The radii minimally: each axis as a quad, and the vertical one only when it differs.
   template <>
-  struct Serialiser<specified::BorderRadius>
+  struct Parse<specified::BorderRadius>
   {
-    void operator()(StringBuilder &builder, const specified::BorderRadius &value) noexcept;
+    KRYS_NODISCARD Maybe<specified::BorderRadius> operator()(TokenRange &, PropertyParserState &,
+                                                             const NumberParsingOptions &) noexcept;
   };
-
-  // Instantiated in BorderRadius.cpp, with the serialisation and visitation of the types they hold.
-  extern template struct SpecifiedType<specified::BorderRadius::Corner>;
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::BorderRadius, 2)

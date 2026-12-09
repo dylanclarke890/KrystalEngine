@@ -24,7 +24,11 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
+#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web
 {
@@ -86,4 +90,20 @@ namespace krys::web::css::specified
                                      ResourceLoaderOptions &loaderOptions) noexcept;
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::UrlModifiers, 3uz)
+namespace krys::web::css::traits
+{
+  /// @brief At least one modifier, each at most once and in any order.
+  template <>
+  struct Parse<specified::UrlModifiers>
+  {
+    KRYS_NODISCARD Maybe<specified::UrlModifiers> operator()(TokenRange &, PropertyParserState &,
+                                                             const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Serialise<specified::UrlModifiers> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+}
+
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::UrlModifiers, 3uz)

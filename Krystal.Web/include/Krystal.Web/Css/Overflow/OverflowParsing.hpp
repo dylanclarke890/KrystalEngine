@@ -27,17 +27,11 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Core/Types/Maybe.hpp"
-
-namespace krys::web::css::specified
-{
-  struct ScrollbarGutter;
-}
 
 namespace krys::web::css
 {
-  struct PropertyParserResult;
   struct PropertyParserState;
+  struct ShorthandResult;
   class PropertyShorthand;
   class TokenRange;
 
@@ -48,18 +42,13 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-overflow-3/#propdef-overflow
     KRYS_NODISCARD bool ConsumeOverflowShorthand(TokenRange &tokens, PropertyParserState &state,
                                                  const PropertyShorthand &shorthand,
-                                                 PropertyParserResult &result) noexcept;
+                                                 ShorthandResult &result) noexcept;
 
     /// @brief Parses the `line-clamp` shorthand into `max-lines`, `block-ellipsis` and `continue`.
     // <'line-clamp'> = none | [ <integer [1,inf]> || <'block-ellipsis'> ]
     // https://drafts.csswg.org/css-overflow-4/#propdef-line-clamp
     KRYS_NODISCARD bool ConsumeLineClampShorthand(TokenRange &tokens, PropertyParserState &state,
                                                   const PropertyShorthand &shorthand,
-                                                  PropertyParserResult &result) noexcept;
-
-    // <'scrollbar-gutter'> = auto | stable && both-edges?
-    // https://drafts.csswg.org/css-overflow-3/#propdef-scrollbar-gutter
-    KRYS_NODISCARD Maybe<css::specified::ScrollbarGutter>
-      ConsumeScrollbarGutter(TokenRange &tokens, PropertyParserState &state) noexcept;
+                                                  ShorthandResult &result) noexcept;
   }
 }

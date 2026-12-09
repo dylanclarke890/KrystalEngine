@@ -24,10 +24,26 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/FixedList.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/GeometryForward.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/TransformFunction.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+
+namespace krys::web::css::lerp
+{
+  struct Context;
+}
+
+namespace krys::web
+{
+  struct BlendingContext;
+}
 
 namespace krys
 {
@@ -42,7 +58,7 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-transforms-1/#typedef-transform-list
   struct TransformList
   {
-    using Container = css::SpaceSeparatedFixedList<TransformFunction>;
+    using Container = css::SpaceSeparated<FixedList<TransformFunction>>;
     using const_iterator = typename Container::const_iterator;
     using const_reverse_iterator = typename Container::const_reverse_iterator;
     using value_type = typename Container::value_type;
@@ -112,7 +128,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD TransformFunctionSizeDependencies ComputeSizeDependencies() const noexcept;
 
   private:
-    friend struct style::Blending<TransformList>;
+    friend struct css::traits::Blend<TransformList>;
     friend struct Transform;
 
     KRYS_NODISCARD bool IsInvertible(const LayoutSize &) const noexcept;
@@ -127,30 +143,29 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
   template <>
-  struct Blending<css::computed::TransformList>
+  struct Serialise<computed::TransformList> : SerialiseSeparated<ValueSeparator::Space>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::TransformList &,
-                                        const css::computed::TransformList &, CompositeOperation) noexcept;
+  };
 
-    KRYS_NODISCARD static css::computed::TransformList Blend(const css::computed::TransformList &,
-                                                             const css::computed::TransformList &,
-                                                             const BlendingContext &) noexcept;
+  template <>
+  struct Blend<computed::TransformList>
+  {
+    KRYS_NODISCARD static bool CanBlend(const computed::TransformList &, const computed::TransformList &,
+                                        const BlendingContext &) noexcept;
 
-    /// @brief Blends against the border box of the animated renderer, and uses the animation's shared
-    /// prefix of `transform` functions.
-    KRYS_NODISCARD static css::computed::TransformList Blend(const css::computed::TransformList &,
-                                                             const css::computed::TransformList &,
-                                                             const interpolation::Context &) noexcept;
+    KRYS_NODISCARD computed::TransformList operator()(const computed::TransformList &,
+                                                      const computed::TransformList &,
+                                                      const css::lerp::Context &) noexcept;
 
   private:
-    KRYS_NODISCARD static css::computed::TransformList
-      BlendTransformLists(const css::computed::TransformList &, const css::computed::TransformList &,
+    KRYS_NODISCARD static computed::TransformList
+      BlendTransformLists(const computed::TransformList &, const computed::TransformList &,
                           const BlendingContext &, LayoutSize boxSize,
                           Maybe<uint32> prefixLengthFromContext) noexcept;
   };
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_RANGE_LIKE_CONFORMANCE(krys::web::css::computed::TransformList)
+KRYS_DEFINE_RANGE_LIKE_CONFORMANCE(krys::web::css::computed::TransformList)

@@ -5,48 +5,51 @@
 
 namespace krys::web::css::parse_property::tests
 {
-  using css::tests::ConsumeToText;
   using css::tests::CssText;
+  using css::tests::ParseToText;
 
-  TEST_CASE("parse_property(ConsumePositionArea)", "[CSS][Properties][Consumers]")
+  TEST_CASE("position-area: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"none", ConsumePositionArea) == "none");
-    CHECK(ConsumeToText(u8"top", ConsumePositionArea) == "top");
-    CHECK(ConsumeToText(u8"left top", ConsumePositionArea) == "left top");
+    CHECK(ParseToText<specified::PositionArea>(u8"none") == "none");
+    CHECK(ParseToText<specified::PositionArea>(u8"top") == "top");
+    CHECK(ParseToText<specified::PositionArea>(u8"left top") == "left top");
 
     // The X/block keyword goes first; span-all next to an explicit keyword is dropped.
-    CHECK(ConsumeToText(u8"top left", ConsumePositionArea) == "left top");
-    CHECK(ConsumeToText(u8"inline-end block-start", ConsumePositionArea) == "block-start inline-end");
-    CHECK(ConsumeToText(u8"span-all top", ConsumePositionArea) == "top");
-    CHECK(ConsumeToText(u8"start span-end", ConsumePositionArea) == "start span-end");
-    CHECK(ConsumeToText(u8"center center", ConsumePositionArea) == "center");
+    CHECK(ParseToText<specified::PositionArea>(u8"top left") == "left top");
+    CHECK(ParseToText<specified::PositionArea>(u8"inline-end block-start") == "block-start inline-end");
+    CHECK(ParseToText<specified::PositionArea>(u8"span-all top") == "top");
+    CHECK(ParseToText<specified::PositionArea>(u8"start span-end") == "start span-end");
+    CHECK(ParseToText<specified::PositionArea>(u8"center center") == "center");
 
-    CHECK(ConsumeToText(u8"left right", ConsumePositionArea) == "<null>");
-    CHECK(ConsumeToText(u8"top start", ConsumePositionArea) == "<null>");
-    CHECK(ConsumeToText(u8"foo", ConsumePositionArea) == "<null>");
-    CHECK(ConsumeToText(u8"5", ConsumePositionArea) == "<null>");
+    CHECK(ParseToText<specified::PositionArea>(u8"left right") == "<null>");
+    CHECK(ParseToText<specified::PositionArea>(u8"top start") == "<null>");
+    CHECK(ParseToText<specified::PositionArea>(u8"foo") == "<null>");
+    CHECK(ParseToText<specified::PositionArea>(u8"5") == "<null>");
   }
 
-  TEST_CASE("parse_property(MinimalPositionAreaKeywords)", "[CSS][Properties][Consumers]")
+  TEST_CASE("MinimalPositionAreaKeywords", "[CSS][Properties][Consumers]")
   {
-    auto text = [](ValueId dimension1, ValueId dimension2, PositionAreaValueType context) -> std::string
+    auto text = [](ValueId dimension1, ValueId dimension2,
+                   specified::PositionAreaValueType context) -> std::string
     {
-      auto keywords = MinimalPositionAreaKeywords(dimension1, dimension2, context);
+      auto keywords = specified::MinimalPositionAreaKeywords(dimension1, dimension2, context);
       REQUIRE(keywords);
       return CssText(Property(PropertyId::PositionArea, specified::PositionArea {*keywords}));
     };
 
-    CHECK(text(ValueId::BlockStart, ValueId::InlineEnd, PositionAreaValueType::Specified)
+    CHECK(text(ValueId::BlockStart, ValueId::InlineEnd, specified::PositionAreaValueType::Specified)
           == "block-start inline-end");
 
     // Computed values drop the explicit axis when both keywords are logical.
-    CHECK(text(ValueId::InlineEnd, ValueId::BlockStart, PositionAreaValueType::Computed) == "start end");
-    CHECK(text(ValueId::Center, ValueId::SpanSelfInlineStart, PositionAreaValueType::Computed)
+    CHECK(text(ValueId::InlineEnd, ValueId::BlockStart, specified::PositionAreaValueType::Computed)
+          == "start end");
+    CHECK(text(ValueId::Center, ValueId::SpanSelfInlineStart, specified::PositionAreaValueType::Computed)
           == "center span-self-start");
 
     // Physical keywords keep their axis.
-    CHECK(text(ValueId::Top, ValueId::Left, PositionAreaValueType::Computed) == "left top");
+    CHECK(text(ValueId::Top, ValueId::Left, specified::PositionAreaValueType::Computed) == "left top");
 
-    CHECK_FALSE(MinimalPositionAreaKeywords(ValueId::Auto, ValueId::Top, PositionAreaValueType::Specified));
+    CHECK_FALSE(specified::MinimalPositionAreaKeywords(ValueId::Auto, ValueId::Top,
+                                                       specified::PositionAreaValueType::Specified));
   }
 }

@@ -26,6 +26,7 @@
 
 #include "Krystal.Web/Css/Transforms/Computed/TransformFunctions.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/Translate.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 namespace krys::web::css::computed
 {
@@ -92,8 +93,8 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct style::Blending<Translate>;
-    friend struct style::ToPlatform<Translate>;
+    friend struct css::traits::Blend<Translate>;
+    friend struct css::ToPlatform<Translate>;
 
     Maybe<TransformFunction> _value;
   };
@@ -108,13 +109,13 @@ namespace krys::web::css::computed
     const auto &protectedValue = Value.Get<TranslateFunction>();
     if (!protectedValue.Z.IsZero())
     {
-      return visitor(css::SpaceSeparatedTuple {protectedValue.X, protectedValue.Y, protectedValue.Z});
+      return visitor(css::CreateSpaceSeparated(protectedValue.X, protectedValue.Y, protectedValue.Z));
     }
     if (!protectedValue.Y.IsKnownZero() || protectedValue.Y.IsPercent())
     {
-      return visitor(css::SpaceSeparatedTuple {protectedValue.X, protectedValue.Y});
+      return visitor(css::CreateSpaceSeparated(protectedValue.X, protectedValue.Y));
     }
-    return visitor(css::SpaceSeparatedTuple {protectedValue.X});
+    return visitor(css::CreateSpaceSeparated(protectedValue.X));
   }
 
   // MARK: Translate
@@ -145,29 +146,25 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::Translate>
+  struct ToComputed<computed::Translate>
   {
-    KRYS_NODISCARD css::computed::Translate operator()(BuilderState &,
-                                                       const css::specified::Translate &) noexcept;
+    KRYS_NODISCARD computed::Translate operator()(const specified::Translate &,
+                                                  const css::StyleBuilderState &) noexcept;
   };
 
-  // MARK: - Blending
-
   template <>
-  struct Blending<css::computed::Translate>
+  struct Blend<computed::Translate>
   {
-    KRYS_NODISCARD css::computed::Translate Blend(const css::computed::Translate &,
-                                                  const css::computed::Translate &,
+    KRYS_NODISCARD computed::Translate operator()(const computed::Translate &, const computed::Translate &,
                                                   const BlendingContext &) noexcept;
   };
+}
 
-  // MARK: - Platform
-
+namespace krys::web::css
+{
   template <>
   struct ToPlatform<css::computed::Translate>
   {

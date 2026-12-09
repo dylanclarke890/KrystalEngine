@@ -25,49 +25,49 @@
 #include "Krystal.Web/Css/Box/Computed/MarginTrim.hpp"
 
 #include "Krystal.Web/Css/Box/Specified/MarginTrim.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  css::computed::MarginTrim SpecifiedConversion<css::computed::MarginTrim>::operator()(
-    BuilderState &, const css::specified::MarginTrim &value) noexcept
+  computed::MarginTrim
+    ToComputed<computed::MarginTrim>::operator()(const specified::MarginTrim &value) noexcept
   {
-    using css::computed::MarginTrimSide;
+    using computed::MarginTrimSide;
     return krys::SwitchOn(
-      value.Value, [](css::keywords::None) -> css::computed::MarginTrim { return css::keywords::None {}; },
-      [](const css::specified::MarginTrimAxes &axes) -> css::computed::MarginTrim
+      value.Value, [](keywords::None) -> computed::MarginTrim { return keywords::None {}; },
+      [](const specified::MarginTrimAxes &axes) -> computed::MarginTrim
       {
-        css::computed::MarginTrimSideEnumSet result;
+        computed::MarginTrim::Set result;
         if (axes.Block)
         {
-          result.Value.Add({MarginTrimSide::BlockStart, MarginTrimSide::BlockEnd});
+          result->Add({MarginTrimSide::BlockStart, MarginTrimSide::BlockEnd});
         }
         if (axes.Inline)
         {
-          result.Value.Add({MarginTrimSide::InlineStart, MarginTrimSide::InlineEnd});
+          result->Add({MarginTrimSide::InlineStart, MarginTrimSide::InlineEnd});
         }
-        return krys::move(result);
+        return result;
       },
-      [](const css::specified::MarginTrimSides &sides) -> css::computed::MarginTrim
+      [](const specified::MarginTrimSides &sides) -> computed::MarginTrim
       {
-        css::computed::MarginTrimSideEnumSet result;
+        computed::MarginTrim::Set result;
         if (sides.BlockStart)
         {
-          result.Value.Add(MarginTrimSide::BlockStart);
+          result->Add(MarginTrimSide::BlockStart);
         }
         if (sides.InlineStart)
         {
-          result.Value.Add(MarginTrimSide::InlineStart);
+          result->Add(MarginTrimSide::InlineStart);
         }
         if (sides.BlockEnd)
         {
-          result.Value.Add(MarginTrimSide::BlockEnd);
+          result->Add(MarginTrimSide::BlockEnd);
         }
         if (sides.InlineEnd)
         {
-          result.Value.Add(MarginTrimSide::InlineEnd);
+          result->Add(MarginTrimSide::InlineEnd);
         }
-        return krys::move(result);
+        return result;
       });
   }
 }

@@ -396,7 +396,7 @@ namespace krys::web::tests
     auto &text = *field.InnerTextElement()->FirstChild()->Renderer();
 
     // The text is drawn masked, one disc per character.
-    CHECK(text.Style().TextSecurity() == TextSecurity::Disc);
+    CHECK(text.Style().TextSecurity() == css::computed::TextSecurity::Disc);
     CHECK(Downcast<RenderText>(text).Text() == u8"••••••");
     CHECK(Downcast<RenderText>(text).OriginalText() == u8"secret");
     field.Focus();

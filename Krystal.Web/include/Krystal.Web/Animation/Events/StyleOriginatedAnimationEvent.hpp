@@ -37,12 +37,12 @@ namespace krys::web
   private:
     double _elapsedTime;
     CSSOMString _pseudoElement;
-    Maybe<style::PseudoElementIdentifier> _pseudoElementIdentifier;
+    Maybe<css::PseudoElementIdentifier> _pseudoElementIdentifier;
 
   protected:
     StyleOriginatedAnimationEvent(
       DOMStringAtom type, WebAnimation *animation, Maybe<Seconds> scheduledTime, double elapsedTime,
-      const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept;
+      const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept;
 
     StyleOriginatedAnimationEvent(DOMStringAtom type, const EventInit &eventInitDict, double elapsedTime,
                                   CSSOMString pseudoElement) noexcept;
@@ -58,7 +58,7 @@ namespace krys::web
 
     KRYS_NODISCARD const CSSOMString &PseudoElement() noexcept;
 
-    KRYS_NODISCARD const Maybe<style::PseudoElementIdentifier> &PseudoElementIdentifier() const noexcept
+    KRYS_NODISCARD const Maybe<css::PseudoElementIdentifier> &PseudoElementIdentifier() const noexcept
     {
       return _pseudoElementIdentifier;
     }

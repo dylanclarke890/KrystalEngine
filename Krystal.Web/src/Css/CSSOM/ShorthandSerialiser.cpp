@@ -30,7 +30,8 @@
 #include "Krystal.Web/Css/Borders/Specified/BorderRadius.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyInitialValues.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
-#include "Krystal.Web/Css/CSSOM/Extractor/Extractor.hpp"
+#include "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractor.hpp"
+#include "Krystal.Web/Css/CSSOM/SideValues.hpp"
 #include "Krystal.Web/Css/CSSOM/StylePropertiesInlines.hpp"
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontWidth.hpp"
@@ -40,16 +41,18 @@
 #include "Krystal.Web/Css/Grid/Specified/GridTemplateAreas.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridTemplateList.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridTrackSizes.hpp"
-#include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/ScrollAnimationsParsing.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRange.hpp"
-#include "Krystal.Web/Css/Values/GlobalKeyword.hpp"
-#include "Krystal.Web/Css/Values/Internals/SideValues.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeEnd.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeStart.hpp"
+#include "Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Variables/PendingSubstitution.hpp"
 #include "Krystal.Web/Css/Variables/VariableReference.hpp"
 #include <algorithm>
@@ -126,7 +129,7 @@ namespace krys::web::css
 
       KRYS_NODISCARD bool SubsequentLonghandsHaveInitialValues(size_t index) const noexcept;
 
-      KRYS_NODISCARD bool CommonSerialisationChecks(const style::Extractor &properties) noexcept;
+      KRYS_NODISCARD bool CommonSerialisationChecks(const css::ComputedStyleExtractor &properties) noexcept;
 
       KRYS_NODISCARD bool CommonSerialisationChecks(const StyleProperties &properties) noexcept;
 
@@ -215,7 +218,8 @@ namespace krys::web::css
       return true;
     }
 
-    bool ShorthandSerialiser::CommonSerialisationChecks(const style::Extractor &properties) noexcept
+    bool
+      ShorthandSerialiser::CommonSerialisationChecks(const css::ComputedStyleExtractor &properties) noexcept
     {
       krys_debug_assert(Length() && Length() <= MaxShorthandLength);
 
@@ -573,7 +577,7 @@ namespace krys::web::css
 
       KRYS_NODISCARD ValueId ValueIdIncludingCustomIdent(size_t index) const noexcept
       {
-        using Names = CommaSeparatedList<css::specified::SingleAnimationName>;
+        using Names = CommaSeparated<SmallList<css::specified::SingleAnimationName, 0>>;
         if (const auto *names = _values[index] ? _values[index]->TryGet<Names>() : nullptr)
         {
           if (const auto *identifier = std::get_if<CustomIdentifier>(&(*names)[0].Value))
@@ -988,8 +992,8 @@ namespace krys::web::css
       auto &bottomRight = corner(2uz);
       auto &bottomLeft = corner(3uz);
       specified::BorderRadius radii {
-        .Horizontal = {topLeft.Width(), topRight.Width(), bottomRight.Width(), bottomLeft.Width()},
-        .Vertical = {topLeft.Height(), topRight.Height(), bottomRight.Height(), bottomLeft.Height()},
+        .Horizontal = {topLeft->Width(), topRight->Width(), bottomRight->Width(), bottomLeft->Width()},
+        .Vertical = {topLeft->Height(), topRight->Height(), bottomRight->Height(), bottomLeft->Height()},
       };
       StringBuilder result;
       css::Serialise(result, radii);
@@ -1112,13 +1116,13 @@ namespace krys::web::css
       {
         const auto *width = GetLonghand(widthIndex).TryGet<css::specified::FontWidth>();
         auto percentage = width ? width->TryGet<css::specified::Percentage<NonNegative>>() : null;
-        auto raw = percentage ? percentage->GetRaw() : null;
-        if (!raw)
+        auto literal = percentage ? percentage->GetLiteral() : null;
+        if (!literal)
         {
           return null;
         }
 
-        auto keyword = FontWidthKeyword(raw->Value);
+        auto keyword = FontWidthKeyword(literal->Value);
         if (!keyword)
         {
           return null;
@@ -1219,11 +1223,17 @@ namespace krys::web::css
       return SerialiseLonghandsOmittingInitialValues();
     }
 
+    KRYS_NODISCARD bool IsAuto(const css::specified::GridTrackSize &size) noexcept
+    {
+      const auto *breadth = std::get_if<css::specified::GridTrackBreadth>(&size);
+      return breadth && krys::HoldsAlternative<css::keywords::Auto>(*breadth);
+    }
+
     /// @brief Whether @p value, a `grid-auto-columns` or `grid-auto-rows`, is `auto`.
     KRYS_NODISCARD bool IsGridAutoTracksAuto(const Property &value) noexcept
     {
       const auto *sizes = value.TryGet<css::specified::GridTrackSizes>();
-      return sizes && sizes->size() == 1uz && css::SpecifiedKeyword(*sizes->begin()) == ValueId::Auto;
+      return sizes && sizes->size() == 1uz && IsAuto(*sizes->begin());
     }
 
     /// @brief @p autoFlow's direction and density, or null for `normal`.
@@ -1333,7 +1343,7 @@ namespace krys::web::css
     KRYS_NODISCARD bool CanOmitTrailingGridAreaValue(const Property &value, const Property &trailing) noexcept
     {
       const auto *line = value.TryGet<css::specified::GridLine>();
-      if (line && krys::HoldsAlternative<CustomIdentifier>(*line))
+      if (line && krys::HoldsAlternative<CustomIdentifier>(line->Value))
       {
         return value.CssText() == trailing.CssText();
       }
@@ -1393,7 +1403,7 @@ namespace krys::web::css
       auto explicitTracksOf = [&](size_t index) -> const css::specified::GridTrackList *
       {
         const auto *list = GetLonghand(index).TryGet<css::specified::GridTemplateList>();
-        const auto *tracks = list ? std::get_if<css::specified::GridTrackList>(list) : nullptr;
+        const auto *tracks = list ? std::get_if<css::specified::GridTrackList>(&list->Value) : nullptr;
         bool isExplicit = tracks
                           && std::ranges::none_of(
                             *tracks, [](const css::specified::GridTrackListItem &item)
@@ -1425,7 +1435,7 @@ namespace krys::web::css
         result.Append(u8'"');
         result.Append(areas->StringForRow(row));
         result.Append(u8'"');
-        if (css::SpecifiedKeyword(item) != ValueId::Auto)
+        if (!IsAuto(std::get<css::specified::GridTrackSize>(item)))
         {
           result.Append(u8' ');
           css::Serialise(result, item);
@@ -1654,9 +1664,10 @@ namespace krys::web::css
 
     Maybe<CSSOMString> ShorthandSerialiser::SerialiseAnimationRange() const noexcept
     {
-      using Ranges = CommaSeparatedList<css::specified::SingleAnimationRange>;
-      const auto &starts = GetLonghand(0).Get<Ranges>();
-      const auto &ends = GetLonghand(1).Get<Ranges>();
+      using css::specified::SingleAnimationRangeEnd;
+      using css::specified::SingleAnimationRangeStart;
+      const auto &starts = GetLonghand(0).Get<CommaSeparated<SmallList<SingleAnimationRangeStart, 0>>>();
+      const auto &ends = GetLonghand(1).Get<CommaSeparated<SmallList<SingleAnimationRangeEnd, 0>>>();
       // Lists of different lengths can't be represented by the shorthand.
       if (starts.size() != ends.size())
       {
@@ -1729,7 +1740,8 @@ namespace krys::web::css
     return ShorthandSerialiser(properties, shorthand).Serialise();
   }
 
-  CSSOMString SerialiseShorthandValue(const style::Extractor &extractor, PropertyId shorthand) noexcept
+  CSSOMString SerialiseShorthandValue(const css::ComputedStyleExtractor &extractor,
+                                      PropertyId shorthand) noexcept
   {
     return ShorthandSerialiser(extractor, shorthand).Serialise().value_or(CSSOMString {});
   }

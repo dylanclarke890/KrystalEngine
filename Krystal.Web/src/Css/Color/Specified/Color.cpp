@@ -31,8 +31,8 @@
 #include "Krystal.Web/Css/Color/Specified/ContrastColor.hpp"
 #include "Krystal.Web/Css/Color/Specified/LightDarkColor.hpp"
 #include "Krystal.Web/Css/Color/Specified/RelativeColor.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 
 namespace krys::web::css::specified
 {
@@ -49,10 +49,6 @@ namespace krys::web::css::specified
   }
 
   Color::Color(KeywordColor &&color) noexcept : _value {krys::move(color)}
-  {
-  }
-
-  Color::Color(HexColor &&color) noexcept : _value {krys::move(color)}
   {
   }
 
@@ -294,20 +290,6 @@ namespace krys::web::css::specified
     return null;
   }
 
-  bool Color::IsHex() const noexcept
-  {
-    return std::holds_alternative<HexColor>(_value);
-  }
-
-  Maybe<HexColor> Color::Hex() const noexcept
-  {
-    if (IsHex())
-    {
-      return std::get<HexColor>(_value);
-    }
-    return null;
-  }
-
   Colour Color::GetAbsoluteColor() const noexcept
   {
     return SwitchOn([](const ResolvedColor &resolved) -> Colour { return resolved.Value; },
@@ -319,7 +301,6 @@ namespace krys::web::css::specified
                       }
                       return {};
                     },
-                    [](const HexColor &hex) -> Colour { return Colour {hex.Value}; },
                     [](const auto &) -> Colour { return {}; });
   }
 
@@ -355,18 +336,16 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  void Serialiser<specified::Color>::operator()(StringBuilder &builder,
-                                                const specified::Color &value) noexcept
+  void Serialise<specified::Color>::operator()(StringBuilder &builder, const specified::Color &value) noexcept
   {
-    krys::SwitchOn(value, [&](const auto &color) { Serialise(builder, color); });
+    krys::SwitchOn(value, [&](const auto &color) { css::Serialise(builder, color); });
   }
 
-  void
-    ComputedStyleDependenciesCollector<specified::Color>::operator()(ComputedStyleDependencies &dependencies,
-                                                                     const specified::Color &value) noexcept
+  void CollectDependencies<specified::Color>::operator()(ComputedStyleDependencies &dependencies,
+                                                         const specified::Color &value) noexcept
   {
-    krys::SwitchOn(value, [&](const auto &color) { CollectComputedStyleDependencies(dependencies, color); });
+    krys::SwitchOn(value, [&](const auto &color) { css::CollectDependencies(dependencies, color); });
   }
 }

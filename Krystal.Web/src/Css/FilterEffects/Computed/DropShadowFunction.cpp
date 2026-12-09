@@ -26,44 +26,43 @@
 #include "Krystal.Web/Css/FilterEffects/Computed/DropShadowFunction.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Css/FilterEffects/Specified/DropShadowFunction.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  KRYS_NODISCARD css::specified::DropShadow ToCSSDropShadow(const css::computed::DropShadowFilter &shadow,
-                                                            const RenderStyle &style) noexcept
+  KRYS_NODISCARD css::specified::DropShadow
+    ToSpecifiedDropShadow(const css::computed::DropShadowFilter &shadow, const RenderStyle &style) noexcept
   {
     return {
-      .Color = ConvertToCSS(shadow.Colour, style),
+      .Color = css::ToSpecified<css::specified::Color>(shadow.Colour, style),
       .Location =
-        {ConvertToCSS(css::computed::Length<css::AllUnzoomed> {static_cast<float>(shadow.Location.X())},
-                      style),
-         ConvertToCSS(css::computed::Length<css::AllUnzoomed> {static_cast<float>(shadow.Location.Y())},
-                      style)},
-      .StdDeviation = ConvertToCSS(
+        {css::ToSpecified(css::computed::Length<css::AllUnzoomed> {static_cast<float>(shadow.Location.X())},
+                          style),
+         css::ToSpecified(css::computed::Length<css::AllUnzoomed> {static_cast<float>(shadow.Location.Y())},
+                          style)},
+      .StdDeviation = css::ToSpecified(
         css::computed::Length<css::NonNegativeUnzoomed> {static_cast<float>(shadow.StdDeviation)}, style),
     };
   }
 
   KRYS_NODISCARD css::computed::FilterValue CreateFilterValue(const css::specified::DropShadow &filter,
-                                                              const BuilderState &state) noexcept
+                                                              const StyleBuilderState &state) noexcept
   {
     const auto &zoomFactor = state.Style().UsedZoomForLength();
-    int x = style::RoundForImpreciseConversion<int>(
-      ConvertToStyle(get<0>(filter.Location), state).ResolveZoom(zoomFactor));
-    int y = style::RoundForImpreciseConversion<int>(
-      ConvertToStyle(get<1>(filter.Location), state).ResolveZoom(zoomFactor));
+    int x = css::RoundForImpreciseConversion<int>(
+      css::ToComputed(get<0>(filter.Location), state).ResolveZoom(zoomFactor));
+    int y = css::RoundForImpreciseConversion<int>(
+      css::ToComputed(get<1>(filter.Location), state).ResolveZoom(zoomFactor));
     int stdDeviation = filter.StdDeviation
-                         ? style::RoundForImpreciseConversion<int>(
-                             ConvertToStyle(*filter.StdDeviation, state).ResolveZoom(zoomFactor))
+                         ? css::RoundForImpreciseConversion<int>(
+                             css::ToComputed(*filter.StdDeviation, state).ResolveZoom(zoomFactor))
                          : 0;
-    auto color = filter.Color ? ToStyleColor(*filter.Color, state)
+    auto color = filter.Color ? ToComputedColor(*filter.Color, state)
                               : css::computed::Color {css::computed::CurrentColor {}};
 
     return css::computed::DropShadowFilter {

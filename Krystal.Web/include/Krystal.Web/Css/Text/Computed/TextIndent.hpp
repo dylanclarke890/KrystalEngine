@@ -24,27 +24,38 @@
 
 #pragma once
 
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Text/Specified/TextIndent.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+
+namespace krys::web
+{
+  struct BlendingContext;
+}
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
 
 namespace krys::web::css::computed
 {
-  struct TextIndentLength
-      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::AllUnzoomed>>
-  {
-    using Base::Base;
-  };
+  using TextIndentLength = css::computed::LengthPercentage<css::AllUnzoomed>;
 
   // <'text-indent'> = <length-percentage> && hanging? && each-line?
   // https://drafts.csswg.org/css-text-3/#propdef-text-indent
   struct TextIndent
   {
-    TextIndent(css::ValueLiteral<css::LengthUnit::Px> literal) noexcept : Length {literal}
+    TextIndent(css::UnitConstant<css::LengthUnit::Px> constant) noexcept : Length {constant}
     {
     }
 
-    TextIndent(css::ValueLiteral<css::PercentageUnit::Percentage> literal) noexcept : Length {literal}
+    TextIndent(css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept : Length {constant}
     {
     }
 
@@ -93,30 +104,28 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::TextIndent>
+  struct Serialise<computed::TextIndent> : SerialiseSeparated<ValueSeparator::Space>
   {
-    KRYS_NODISCARD css::computed::TextIndent operator()(BuilderState &,
-                                                        const css::specified::TextIndent &) noexcept;
   };
 
-  // MARK: - Blending
+  template <>
+  struct ToComputed<computed::TextIndent>
+  {
+    KRYS_NODISCARD computed::TextIndent operator()(const specified::TextIndent &,
+                                                   const css::StyleBuilderState &) noexcept;
+  };
 
   template <>
-  struct Blending<css::computed::TextIndent>
+  struct Blend<computed::TextIndent>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::TextIndent &,
-                                        const css::computed::TextIndent &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::TextIndent &, const computed::TextIndent &) noexcept;
 
-    KRYS_NODISCARD static css::computed::TextIndent Blend(const css::computed::TextIndent &,
-                                                          const css::computed::TextIndent &,
-                                                          const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::TextIndent operator()(const computed::TextIndent &, const computed::TextIndent &,
+                                                   const BlendingContext &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TextIndentLength);
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::TextIndent, 3);
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::TextIndent, 3);

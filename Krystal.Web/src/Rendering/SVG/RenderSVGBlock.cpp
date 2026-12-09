@@ -22,7 +22,7 @@
 #include "Krystal.Web/Rendering/SVG/RenderSVGBlock.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Css/Borders/Shadow.hpp"
+#include "Krystal.Web/Css/Borders/Computed/Shadow.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResourcesCache.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp"
@@ -81,9 +81,9 @@ namespace krys::web
     RenderBlockFlow::WillBeDestroyed();
   }
 
-  void RenderSVGBlock::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
+  void RenderSVGBlock::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
   {
-    if (diff == style::DifferenceResult::Layout)
+    if (diff == css::StyleDifferenceResult::Layout)
     {
       InvalidateCachedBoundaries();
     }
@@ -103,7 +103,7 @@ namespace krys::web
     }
 
     auto borderRect = BorderBoxRect();
-    style::AdjustRectForShadow(borderRect, textShadow, Style().UsedZoomForLength());
+    css::computed::AdjustRectForShadow(borderRect, textShadow, Style().UsedZoomForLength());
     AddVisualOverflow(LayoutRect(SnappedRectI(borderRect)));
   }
 

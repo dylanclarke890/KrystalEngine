@@ -30,9 +30,9 @@
 #include "Krystal.Web/Css/Variables/VariableParser.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Web/Css/CSSOM/ParserIdioms.hpp"
-#include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Values/GlobalKeyword.hpp"
+#include "Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
@@ -299,7 +299,7 @@ namespace krys::web::css
       {
         auto rangeCopy = range;
         auto id = range.ConsumeIncludingWhitespace().ValueId();
-        if (auto keyword = ParseGlobalKeyword(id); range.IsAtEnd() && keyword)
+        if (auto keyword = FromValueId<GlobalKeyword>(id); range.IsAtEnd() && keyword)
         {
           return VariableType {.Keyword = *keyword};
         }
@@ -355,7 +355,7 @@ namespace krys::web::css
                                       .Value = VariableData::Create(range, parserContext)};
   }
 
-  RefPtr<const style::CustomProperty>
+  RefPtr<const css::computed::CustomProperty>
     VariableParser::ParseInitialValueForUniversalSyntax(const CSSOMStringAtom &variableName,
                                                         TokenRange range) noexcept
   {
@@ -366,6 +366,6 @@ namespace krys::web::css
       return nullptr;
     }
 
-    return style::CustomProperty::CreateForVariableData(variableName, VariableData::Create(range));
+    return css::computed::CustomProperty::CreateForVariableData(variableName, VariableData::Create(range));
   }
 }

@@ -24,13 +24,21 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Web/Css/Grid/Computed/GridTrackSize.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridTrackSizes.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Generic/ListOrDefault.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
 
 namespace krys::web::css::computed
 {
-  using GridTrackSizeList = css::SpaceSeparatedFixedList<GridTrackSize>;
+  using GridTrackSizeList = css::SpaceSeparated<FixedList<GridTrackSize>>;
 
   // Default values for <'grid-auto-columns'>/<'grid-auto-rows'> is 'auto'.
   struct GridTrackSizeDefaulter
@@ -54,16 +62,14 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::GridTrackSizes>
+  struct ToComputed<computed::GridTrackSizes>
   {
-    KRYS_NODISCARD css::computed::GridTrackSizes operator()(BuilderState &,
-                                                            const css::specified::GridTrackSizes &) noexcept;
+    KRYS_NODISCARD computed::GridTrackSizes operator()(const specified::GridTrackSizes &,
+                                                       const css::StyleBuilderState &) noexcept;
   };
 }
 
-KRYS_DEFINE_RANGE_LIKE_CONFORMANCE_FOR_LIST_OR_DEFAULT_DERIVED_TYPE(krys::web::css::computed::GridTrackSizes)
+KRYS_DEFINE_RANGE_LIKE_CONFORMANCE(krys::web::css::computed::GridTrackSizes)

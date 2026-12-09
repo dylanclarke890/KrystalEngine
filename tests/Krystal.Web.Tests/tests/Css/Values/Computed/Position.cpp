@@ -1,10 +1,10 @@
 ﻿#include "Krystal.Web/Css/Values/Computed/Position.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using css::PropertyId;
   using namespace css::literals;
@@ -39,7 +39,7 @@ namespace krys::web::style::tests
 
     SECTION("Logical keywords follow the writing mode")
     {
-      auto horizontal = ConvertToStyle(
+      auto horizontal = css::ToComputed<css::computed::Position>(
         css::specified::Position {css::specified::FourComponentPositionHorizontalVertical {
           css::specified::FourComponentPositionHorizontal {{css::keywords::XStart {}, 10_css_px}},
           css::specified::FourComponentPositionVertical {{css::keywords::YEnd {}, 5_css_px}}}},
@@ -47,7 +47,7 @@ namespace krys::web::style::tests
       CHECK(Serialised(horizontal) == "10px calc(100% - 5px)");
 
       Style.SetDirection(text::TextDirection::RTL);
-      auto rtl = ConvertToStyle(
+      auto rtl = css::ToComputed<css::computed::Position>(
         css::specified::Position {css::specified::ThreeComponentPositionHorizontalVerticalLengthFirst {
           css::specified::FourComponentPositionHorizontal {{css::keywords::XStart {}, 10_css_px}},
           css::specified::ThreeComponentPositionVertical {css::keywords::YStart {}}}},

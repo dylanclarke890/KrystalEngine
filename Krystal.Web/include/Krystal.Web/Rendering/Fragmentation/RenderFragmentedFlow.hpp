@@ -161,7 +161,7 @@ namespace krys::web
     {
     }
 
-    void StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
 
     void RepaintRectangleInFragments(const LayoutRect &repaintRect) const noexcept;
 

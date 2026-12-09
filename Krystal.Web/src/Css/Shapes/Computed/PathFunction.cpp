@@ -31,14 +31,14 @@
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathUtilities.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   // MARK: - Path Caching
   struct SVGPathTransformedByteStream
@@ -89,87 +89,61 @@ namespace krys::web::style
     return cache->Get(SVGPathTransformedByteStream {stream, zoom, offset});
   }
 
-  // MARK: - Conversion
-  KRYS_NODISCARD static SVGPathByteStream
-    CopySVGPathByteStream(const SVGPathByteStream &source, css::computed::PathConversion conversion) noexcept
-  {
-    if (conversion == css::computed::PathConversion::ForceAbsolute)
-    {
-      // Only returns the resulting absolute path if the conversion succeeds.
-      if (auto result = svg::ConvertSVGPathByteStreamToAbsoluteCoordinates(source))
-      {
-        return *result;
-      }
-    }
-    return source;
-  }
-
-  css::specified::Path::PathData
-    ToCSS<css::computed::Path::PathData>::operator()(const css::computed::Path::PathData &value,
-                                                     const RenderStyle &,
-                                                     css::computed::PathConversion conversion) noexcept
-  {
-    return {CopySVGPathByteStream(value.ByteStream, conversion)};
-  }
-
-  css::computed::Path::PathData
-    ToStyle<css::specified::Path::PathData>::operator()(const css::specified::Path::PathData &value,
-                                                        const BuilderState &) noexcept
-  {
-    return {CopySVGPathByteStream(value.ByteStream, css::computed::PathConversion::None)};
-  }
-
-  css::specified::Path
-    ToCSS<css::computed::Path>::operator()(const css::computed::Path &value, const RenderStyle &style,
-                                           css::computed::PathConversion conversion) noexcept
-  {
-    return {.FillRule = ConvertToCSS(value.FillRule, style),
-            .Data = ConvertToCSS(value.Data, style, conversion)};
-  }
-
-  css::computed::Path ToStyle<css::specified::Path>::operator()(const css::specified::Path &value,
-                                                                const BuilderState &state,
-                                                                Maybe<float> zoom) noexcept
-  {
-    return {.FillRule = ConvertToStyle(value.FillRule, state),
-            .Data = ConvertToStyle(value.Data, state),
-            .Zoom = zoom.value_or(state.Style().UsedZoom())};
-  }
-
-  // MARK: - Serialization
-  void Serialiser<css::computed::Path>::operator()(StringBuilder &builder, const RenderStyle &style,
-                                                   const css::computed::Path &value,
-                                                   css::computed::PathConversion conversion) noexcept
-  {
-    css::Serialise(builder, ConvertToCSS(value, style, conversion));
-  }
-
-  // MARK: - Path
   web::Path PathComputation<css::computed::Path>::operator()(const css::computed::Path &value,
                                                              const RectF &boundingBox) noexcept
   {
     return CachedTransformedByteStreamPath(value.Data.ByteStream, value.Zoom, boundingBox.Location());
   }
 
-  // MARK: - Wind Rule
   WindRule WindRuleComputation<css::computed::Path>::operator()(const css::computed::Path &value) noexcept
   {
     return (!value.FillRule || std::holds_alternative<css::keywords::Nonzero>(*value.FillRule))
              ? WindRule::NonZero
              : WindRule::EvenOdd;
   }
+}
 
-  // MARK: - Blending
-  bool Blending<css::computed::Path>::CanBlend(const css::computed::Path &a,
-                                               const css::computed::Path &b) noexcept
+namespace krys::web::css::traits
+{
+  computed::Path::PathData
+    ToComputed<computed::Path::PathData>::operator()(const specified::Path::PathData &value) noexcept
   {
-    return ComputeWindRule(a) == ComputeWindRule(b)
+    return {value.ByteStream};
+  }
+
+  computed::Path ToComputed<computed::Path>::operator()(const specified::Path &value,
+                                                        const css::StyleBuilderState &state,
+                                                        Maybe<float> zoom) noexcept
+  {
+    return {.FillRule = css::ToComputed<Maybe<computed::FillRule>>(value.FillRule, state),
+            .Data = css::ToComputed<computed::Path::PathData>(value.Data, state),
+            .Zoom = zoom.value_or(state.Style().UsedZoom())};
+  }
+
+  void Serialise<computed::Path>::operator()(StringBuilder &builder, const computed::Path &value,
+                                             const RenderStyle &,
+                                             computed::PathConversion conversion) noexcept
+  {
+    const bool isEvenOdd = css::ComputeWindRule(value) == WindRule::EvenOdd;
+    if (conversion == computed::PathConversion::ForceAbsolute)
+    {
+      if (auto absolute = svg::ConvertSVGPathByteStreamToAbsoluteCoordinates(value.Data.ByteStream))
+      {
+        SerialisePath(builder, isEvenOdd, *absolute);
+        return;
+      }
+    }
+    SerialisePath(builder, isEvenOdd, value.Data.ByteStream);
+  }
+
+  bool Blend<computed::Path>::CanBlend(const computed::Path &a, const computed::Path &b) noexcept
+  {
+    return css::ComputeWindRule(a) == css::ComputeWindRule(b)
            && svg::CanBlendSVGPathByteStreams(a.Data.ByteStream, b.Data.ByteStream);
   }
 
-  css::computed::Path Blending<css::computed::Path>::Blend(const css::computed::Path &a,
-                                                           const css::computed::Path &b,
-                                                           const BlendingContext &context) noexcept
+  computed::Path Blend<computed::Path>::operator()(const computed::Path &a, const computed::Path &b,
+                                                   const BlendingContext &context) noexcept
   {
     SVGPathByteStream resultingPathBytes;
     (void)svg::BuildAnimatedSVGPathByteStream(a.Data.ByteStream, b.Data.ByteStream, resultingPathBytes,

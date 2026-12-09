@@ -26,8 +26,23 @@
 
 #include "Krystal.Web/Css/Images/Computed/ImageWrapper.hpp"
 #include "Krystal.Web/Css/Shapes/Computed/BasicShape.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+
+namespace krys::web
+{
+  struct BlendingContext;
+}
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
 
 namespace krys::web::css::specified
 {
@@ -125,7 +140,7 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct style::Blending<css::computed::ShapeOutside>;
+    friend struct css::traits::Blend<css::computed::ShapeOutside>;
 
     class Value : public RefCounted<Value>
     {
@@ -210,32 +225,32 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::ShapeOutside>
+  struct Serialise<computed::ShapeOutside::ShapeAndShapeBox> : SerialiseSeparated<ValueSeparator::Space>
   {
-    KRYS_NODISCARD css::computed::ShapeOutside operator()(BuilderState &,
-                                                          const css::specified::ShapeOutside &) noexcept;
   };
 
-  // MARK: - Blending
+  template <>
+  struct ToComputed<computed::ShapeOutside>
+  {
+    KRYS_NODISCARD computed::ShapeOutside operator()(const specified::ShapeOutside &,
+                                                     const css::StyleBuilderState &) noexcept;
+  };
 
   template <>
-  struct Blending<css::computed::ShapeOutside>
+  struct Blend<computed::ShapeOutside>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::ShapeOutside &,
-                                        const css::computed::ShapeOutside &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::ShapeOutside &,
+                                        const computed::ShapeOutside &) noexcept;
 
-    KRYS_NODISCARD css::computed::ShapeOutside Blend(const css::computed::ShapeOutside &,
-                                                     const css::computed::ShapeOutside &,
+    KRYS_NODISCARD computed::ShapeOutside operator()(const computed::ShapeOutside &,
+                                                     const computed::ShapeOutside &,
                                                      const BlendingContext &) noexcept;
   };
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::ShapeOutside::ShapeAndShapeBox,
-                                                   2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::ShapeOutside::ShapeAndShapeBox, 2)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::ShapeOutside::Image);
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ShapeOutside)

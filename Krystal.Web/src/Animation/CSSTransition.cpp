@@ -28,13 +28,13 @@
 #include "Krystal.Web/Animation/AnimationEffect.hpp"
 #include "Krystal.Web/Animation/Events/CSSTransitionEvent.hpp"
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
-#include "Krystal.Web/Css/Internals/Resolver.hpp"
-#include "Krystal.Web/Css/Internals/Styleable.hpp"
+#include "Krystal.Web/Css/Resolution/Styleable.hpp"
+#include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
 namespace krys::web
 {
-  Ref<CSSTransition> CSSTransition::Create(const style::Styleable &owningElement,
+  Ref<CSSTransition> CSSTransition::Create(const css::Styleable &owningElement,
                                            const AnimatableCSSProperty &property, Seconds generationTime,
                                            const css::computed::Transition &backingStyleTransition,
                                            const RenderStyle &oldStyle, const RenderStyle &newStyle,
@@ -50,7 +50,7 @@ namespace krys::web
     return result;
   }
 
-  CSSTransition::CSSTransition(const style::Styleable &styleable, AnimatableCSSProperty property,
+  CSSTransition::CSSTransition(const css::Styleable &styleable, AnimatableCSSProperty property,
                                Seconds generationTime, css::computed::Transition backingStyleTransition,
                                const RenderStyle &targetStyle, const RenderStyle &reversingAdjustedStartStyle,
                                double reversingShorteningFactor) noexcept
@@ -94,7 +94,7 @@ namespace krys::web
 
   Ref<StyleOriginatedAnimationEvent>
     CSSTransition::CreateEvent(DOMStringAtom eventType, Maybe<Seconds> scheduledTime, double elapsedTime,
-                               const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
+                               const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
   {
     return CreateRef<CSSTransitionEvent>(eventType, this, scheduledTime, elapsedTime, pseudoElementIdentifier,
                                          TransitionProperty().ToString());

@@ -5,7 +5,7 @@
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 
-// Only the Builder-free half: resolution needs `style::Builder`.
+// Only the Builder-free half: resolution needs `css::StyleBuilder`.
 namespace krys::web::css::tests
 {
   TEST_CASE("VariableReference::Create", "[CSS][Variables][VariableReference]")

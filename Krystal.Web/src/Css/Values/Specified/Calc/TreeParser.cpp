@@ -23,21 +23,24 @@
  */
 
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeParser.hpp"
-#include "Krystal.Web/Css/AnchorPosition/Computed/AnchorSizeDimension.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/AnchorSizeDimension.hpp"
 #include "Krystal.Web/Css/CSSOM/ParserIdioms.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRangeGuard.hpp"
+#include "Krystal.Web/Css/Values/Generic/DashedIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Operator.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeSimplification.hpp"
-#include "Krystal.Web/Css/Values/UnitType.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitConversion.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitInfo.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 #include <limits>
 #include <numbers>
 
@@ -151,7 +154,7 @@ namespace krys::web::css::specified::calc
 
     // -- Type Checking --
 
-    if (!root->Type.Matches(parserOptions.Category))
+    if (!root->Type.Matches(parserOptions.Kind))
     {
       return null;
     }
@@ -564,7 +567,7 @@ namespace krys::web::css::specified::calc
     // <round()> = round( <rounding-strategy>?, <calc-sum>, <calc-sum>? )
 
     auto roundingStrategy =
-      parse_property::ConsumeIdentRaw<ValueId::Nearest, ValueId::ToZero, ValueId::Up, ValueId::Down>(tokens);
+      parse_property::ConsumeIdent<ValueId::Nearest, ValueId::ToZero, ValueId::Up, ValueId::Down>(tokens);
     if (!roundingStrategy)
     {
       return ConsumeRoundArguments<RoundNearest>(tokens, depth, state);
@@ -596,15 +599,14 @@ namespace krys::web::css::specified::calc
 
     TokenRangeGuard guard {tokens};
 
-    tokens.Discard();
-    tokens.DiscardWhitespace();
+    tokens.DiscardIncludingWhitespace();
 
     // Use a non-property parsing state for the fixed number value to disconnect it from the current parse.
     // FIXME: Add a mechanism to pass along the depth count when doing this so that we can limit stack usage.
     auto numberParsingState = css::PropertyParserState {
       .Context = state.PropertyParserState.Context,
     };
-    auto number = MetaConsumer<css::specified::Number<ClosedUnitRange>>::Consume(tokens, numberParsingState);
+    auto number = css::Parse<css::specified::Number<ClosedUnitRange>>(tokens, numberParsingState);
     if (!number)
     {
       return null;
@@ -642,8 +644,7 @@ namespace krys::web::css::specified::calc
 
       if (tokens.Peek().ValueId() == ValueId::Auto)
       {
-        tokens.Discard();
-        tokens.DiscardWhitespace();
+        tokens.DiscardIncludingWhitespace();
         identifier = CreateRandomSharingAuto(state);
         return true;
       }
@@ -667,8 +668,7 @@ namespace krys::web::css::specified::calc
 
       if (tokens.Peek().ValueId() == ValueId::ElementShared)
       {
-        tokens.Discard();
-        tokens.DiscardWhitespace();
+        tokens.DiscardIncludingWhitespace();
         elementShared = keywords::ElementShared {};
         return true;
       }
@@ -983,46 +983,36 @@ namespace krys::web::css::specified::calc
     return typedValue;
   }
 
-  KRYS_NODISCARD static CSSOMStringAtom ToAtom(Maybe<CSSOMString> string) noexcept
-  {
-    if (!string)
-    {
-      return null;
-    }
-
-    return CSSOMStringAtom {krys::move(*string)};
-  }
-
   KRYS_NODISCARD static Maybe<TypedChild> ConsumeAnchor(TokenRange &tokens, int depth,
                                                         ParserState &state) noexcept
   {
     // <anchor()> = anchor( <anchor-element>? && <anchor-side>, <length-percentage>? )
 
-    if (state.ParserOptions.PropertyOptions.AnchorPolicy == AllowAnchor::No)
+    if (!state.ParserOptions.NumberOptions.AllowAnchor)
     {
       return null;
     }
 
-    auto anchorElement = parse_property::ConsumeDashedIdentRaw(tokens);
+    auto anchorElement = css::Parse<DashedIdentifier>(tokens, state.PropertyParserState);
 
     // <anchor-side> = inside | outside | top | left | right | bottom | start | end | self-start | self-end |
     // <percentage> | center
     auto anchorSide = [&]() -> Maybe<AnchorSide>
     {
       auto sideIdent =
-        parse_property::ConsumeIdentRaw<ValueId::Inside, ValueId::Outside, ValueId::Top, ValueId::Left,
-                                        ValueId::Right, ValueId::Bottom, ValueId::Start, ValueId::End,
-                                        ValueId::SelfStart, ValueId::SelfEnd, ValueId::Center>(tokens);
+        parse_property::ConsumeIdent<ValueId::Inside, ValueId::Outside, ValueId::Top, ValueId::Left,
+                                     ValueId::Right, ValueId::Bottom, ValueId::Start, ValueId::End,
+                                     ValueId::SelfStart, ValueId::SelfEnd, ValueId::Center>(tokens);
       if (sideIdent)
       {
         return AnchorSide {*sideIdent};
       }
 
       auto percentageOptions = ParserOptions {
-        .Category = Category::Percentage,
+        .Kind = NumericKind::Percentage,
         .Range = All,
         .AllowedSymbols = {},
-        .PropertyOptions = {},
+        .NumberOptions = {},
       };
       auto percentageState = ParserState {
         .PropertyParserState = state.PropertyParserState,
@@ -1036,8 +1026,8 @@ namespace krys::web::css::specified::calc
         return null;
       }
 
-      auto category = percentage->Type.CalculationCategory();
-      if (!category || category != Category::Percentage)
+      auto kind = percentage->Type.CalculationKind();
+      if (!kind || kind != NumericKind::Percentage)
       {
         return null;
       }
@@ -1052,7 +1042,7 @@ namespace krys::web::css::specified::calc
 
     if (!anchorElement)
     {
-      anchorElement = parse_property::ConsumeDashedIdentRaw(tokens);
+      anchorElement = css::Parse<DashedIdentifier>(tokens, state.PropertyParserState);
     }
 
     auto type = Type::CreateLength();
@@ -1066,25 +1056,25 @@ namespace krys::web::css::specified::calc
         return null;
       }
 
-      auto category = typedFallback->Type.CalculationCategory();
-      if (!category)
+      auto kind = typedFallback->Type.CalculationKind();
+      if (!kind)
       {
         return null;
       }
 
-      if (*category != Category::Length && *category != Category::LengthPercentage)
+      if (*kind != NumericKind::Length && *kind != NumericKind::LengthPercentage)
       {
         return null;
       }
 
       fallback = krys::move(typedFallback->Child);
-      type.PercentHint = Type::DeterminePercentHint(*category);
+      type.PercentHint = Type::DeterminePercentHint(*kind);
     }
 
     state.RequiresConversionData = true;
 
     auto anchor = Anchor {
-      .ElementName = ToAtom(krys::move(anchorElement)),
+      .ElementName = anchorElement ? krys::move(anchorElement->Value) : CSSOMStringAtom {null},
       .Side = krys::move(*anchorSide),
       .Fallback = krys::move(fallback),
     };
@@ -1092,16 +1082,17 @@ namespace krys::web::css::specified::calc
     return TypedChild {CreateChild(krys::move(anchor), type), type};
   }
 
-  KRYS_NODISCARD static Maybe<style::AnchorSizeDimension> ToAnchorSizeDimension(ValueId value) noexcept
+  KRYS_NODISCARD static Maybe<css::specified::AnchorSizeDimension>
+    ToAnchorSizeDimension(ValueId value) noexcept
   {
     switch (value)
     {
-      case ValueId::Width:      return style::AnchorSizeDimension::Width;
-      case ValueId::Height:     return style::AnchorSizeDimension::Height;
-      case ValueId::Block:      return style::AnchorSizeDimension::Block;
-      case ValueId::Inline:     return style::AnchorSizeDimension::Inline;
-      case ValueId::SelfBlock:  return style::AnchorSizeDimension::SelfBlock;
-      case ValueId::SelfInline: return style::AnchorSizeDimension::SelfInline;
+      case ValueId::Width:      return css::specified::AnchorSizeDimension::Width;
+      case ValueId::Height:     return css::specified::AnchorSizeDimension::Height;
+      case ValueId::Block:      return css::specified::AnchorSizeDimension::Block;
+      case ValueId::Inline:     return css::specified::AnchorSizeDimension::Inline;
+      case ValueId::SelfBlock:  return css::specified::AnchorSizeDimension::SelfBlock;
+      case ValueId::SelfInline: return css::specified::AnchorSizeDimension::SelfInline;
       default:                  return null;
     }
   }
@@ -1113,24 +1104,24 @@ namespace krys::web::css::specified::calc
     // <anchor-element> = <dashed-ident>
     // <anchor-size> = width | height | block | inline | self-block | self-inline
 
-    if (state.ParserOptions.PropertyOptions.AnchorSizePolicy == AllowAnchorSize::No)
+    if (!state.ParserOptions.NumberOptions.AllowAnchorSize)
     {
       return null;
     }
 
     // parse <anchor-element>
-    auto maybeAnchorElement = parse_property::ConsumeDashedIdentRaw(tokens);
+    auto maybeAnchorElement = css::Parse<DashedIdentifier>(tokens, state.PropertyParserState);
 
     // then parse <anchor-size>
     auto maybeAnchorSize =
-      parse_property::ConsumeIdentRaw<ValueId::Width, ValueId::Height, ValueId::Block, ValueId::Inline,
-                                      ValueId::SelfBlock, ValueId::SelfInline>(tokens);
+      parse_property::ConsumeIdent<ValueId::Width, ValueId::Height, ValueId::Block, ValueId::Inline,
+                                   ValueId::SelfBlock, ValueId::SelfInline>(tokens);
 
     // if we could parse <anchor-size> but not <anchor-element>, it's possible <anchor-element> is specified
     // after <anchor-size>, so re-parse <anchor-element>
     if (maybeAnchorSize && !maybeAnchorElement)
     {
-      maybeAnchorElement = parse_property::ConsumeDashedIdentRaw(tokens);
+      maybeAnchorElement = css::Parse<DashedIdentifier>(tokens, state.PropertyParserState);
     }
 
     Maybe<TypedChild> fallback;
@@ -1169,24 +1160,24 @@ namespace krys::web::css::specified::calc
     // fallback value.
     if (fallback)
     {
-      auto category = fallback->Type.CalculationCategory();
-      if (!category)
+      auto kind = fallback->Type.CalculationKind();
+      if (!kind)
       {
         return null;
       }
 
-      if (*category != Category::Length && *category != Category::LengthPercentage)
+      if (*kind != NumericKind::Length && *kind != NumericKind::LengthPercentage)
       {
         return null;
       }
 
-      type.PercentHint = Type::DeterminePercentHint(*category);
+      type.PercentHint = Type::DeterminePercentHint(*kind);
     }
 
     state.RequiresConversionData = true;
 
     auto anchorSize = AnchorSize {
-      .ElementName = ToAtom(krys::move(maybeAnchorElement)),
+      .ElementName = maybeAnchorElement ? krys::move(maybeAnchorElement->Value) : CSSOMStringAtom {null},
       .Dimension = maybeAnchorSize ? ToAnchorSizeDimension(*maybeAnchorSize) : null,
       .Fallback = fallback ? Maybe<Child> {krys::move(fallback->Child)} : null,
     };
@@ -1554,8 +1545,7 @@ namespace krys::web::css::specified::calc
         break;
       }
 
-      tokens.Discard();
-      tokens.DiscardWhitespace();
+      tokens.DiscardIncludingWhitespace();
 
       auto nextValue = ParseCalcValue(tokens, depth, state);
       if (!nextValue)
@@ -1699,7 +1689,7 @@ namespace krys::web::css::specified::calc
   {
     auto child = Percentage {
       .Value = token.NumericValue(),
-      .Hint = Type::DeterminePercentHint(state.ParserOptions.Category),
+      .Hint = Type::DeterminePercentHint(state.ParserOptions.Kind),
     };
     auto type = GetType(child);
 

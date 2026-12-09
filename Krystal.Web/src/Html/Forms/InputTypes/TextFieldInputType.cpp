@@ -30,7 +30,7 @@
  */
 
 #include "Krystal.Web/Html/Forms/InputTypes/TextFieldInputType.hpp"
-#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -932,7 +932,7 @@ namespace krys::web::html
   void TextFieldInputType::DidCloseSuggestions() noexcept
   {
     _cachedSuggestions = null;
-    Maybe<style::PseudoClassChangeInvalidation> styleInvalidation;
+    Maybe<css::PseudoClassChangeInvalidation> styleInvalidation;
     if (_suggestionPicker)
     {
       styleInvalidation.emplace(*Element(), css::SelectorPseudoClass::Open, false);
@@ -972,7 +972,7 @@ namespace krys::web::html
     {
       // The field matches :open while its suggestions are shown.
       frame->NotifyPopupOpeningObservers();
-      style::PseudoClassChangeInvalidation styleInvalidation(element, css::SelectorPseudoClass::Open, true);
+      css::PseudoClassChangeInvalidation styleInvalidation(element, css::SelectorPseudoClass::Open, true);
       _suggestionPicker = frame->GetWebClient().CreateDataListSuggestionPicker(*this);
     }
     if (auto picker = _suggestionPicker)

@@ -1,12 +1,15 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontOpentypeTag.hpp"
-#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -15,7 +18,7 @@ namespace krys::web::css::specified
   struct FontVariationTagValue
   {
     FontOpentypeTag Tag;
-    Number<All, float> Value;
+    Number<All> Value;
 
     KRYS_NODISCARD bool operator==(const FontVariationTagValue &) const noexcept = default;
   };
@@ -35,13 +38,21 @@ namespace krys::web::css::specified
 
   // <'font-variation-settings'> = normal | [ <opentype-tag> <number> ]#
   // https://drafts.csswg.org/css-fonts-4/#propdef-font-variation-settings
-  using FontVariationSettings = Variant<keywords::Normal, CommaSeparatedList<FontVariationTagValue>>;
+  using FontVariationSettings =
+    Variant<keywords::Normal, CommaSeparated<SmallList<FontVariationTagValue, 0>>>;
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::FontVariationTagValue, 2)
-
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  // Instantiated in FontVariationSettings.cpp.
-  extern template struct SpecifiedType<specified::FontVariationSettings>;
+  template <>
+  struct Parse<specified::FontVariationTagValue> : ParseParts<specified::FontVariationTagValue>
+  {
+  };
+
+  template <>
+  struct Serialise<specified::FontVariationTagValue> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
 }
+
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::FontVariationTagValue, 2)

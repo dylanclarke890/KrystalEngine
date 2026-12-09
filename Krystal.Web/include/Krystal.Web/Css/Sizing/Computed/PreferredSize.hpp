@@ -25,9 +25,11 @@
 #pragma once
 
 #include "Krystal.Web/Css/Sizing/Specified/PreferredSize.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   struct FlexBasis;
 }
@@ -57,10 +59,9 @@ namespace krys::web::css::computed
   //
   // https://drafts.csswg.org/css-sizing-3/#preferred-size-properties
   // https://drafts.csswg.org/css-sizing-4/#sizing-values (additional values added)
-  struct PreferredSize
-      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<NonNegativeUnzoomed>, keywords::Auto,
-                                         keywords::MinContent, keywords::MaxContent, keywords::FitContent,
-                                         keywords::Stretch>
+  struct PreferredSize : css::computed::LengthPercentageOrKeyword<NonNegativeUnzoomed, keywords::Auto,
+                                                                  keywords::MinContent, keywords::MaxContent,
+                                                                  keywords::FitContent, keywords::Stretch>
   {
     using Base::Base;
 
@@ -113,7 +114,7 @@ namespace krys::web::css::computed
     friend struct MinimumSize;
   };
 
-  using PreferredSizePair = SpaceSeparatedSize<PreferredSize>;
+  using PreferredSizePair = SpaceSeparated<WidthAndHeight<PreferredSize>>;
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::PreferredSize)

@@ -26,7 +26,6 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Color/ColorResolutionState.hpp"
 #include "Krystal.Web/Css/Color/Specified/ContrastColorResolver.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
 
 namespace krys::web::css::computed
 {
@@ -45,8 +44,6 @@ namespace krys::web::css::computed
     return css::computed::ContainsCurrentColor(contrastColor.Color);
   }
 
-  // MARK: - Serialisation
-
   void SerialisationForCSSTokenization(StringBuilder &builder, const ContrastColor &contrastColor) noexcept
   {
     builder.Append(u8"contrast-color(");
@@ -62,16 +59,14 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  // MARK: - Conversion
-
-  css::computed::Color ToStyleColor(const css::specified::ContrastColor &unresolved,
-                                    ColorResolutionState &state) noexcept
+  css::computed::Color ToComputedColor(const css::specified::ContrastColor &unresolved,
+                                       ColorResolutionState &state) noexcept
   {
     ColorResolutionStateNester nester {state};
 
-    auto color = ToStyleColor(unresolved.Color, state);
+    auto color = ToComputedColor(unresolved.Color, state);
     if (!color.IsResolvedColor())
     {
       return css::computed::Color {css::computed::ContrastColor {krys::move(color)}};

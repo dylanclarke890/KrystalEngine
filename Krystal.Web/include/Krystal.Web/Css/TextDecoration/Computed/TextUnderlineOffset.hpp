@@ -24,16 +24,14 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveLengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 
 namespace krys::web::css::computed
 {
   // <'text-underline-offset'> = auto | <length-percentage>
   // https://drafts.csswg.org/css-text-decor-4/#propdef-text-underline-offset
-  struct TextUnderlineOffset
-      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::AllUnzoomed>,
-                                         css::keywords::Auto>
+  struct TextUnderlineOffset : css::computed::LengthPercentageOrKeyword<css::AllUnzoomed, css::keywords::Auto>
   {
     using Base::Base;
 
@@ -46,21 +44,18 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Blending
-
   template <>
-  struct Blending<css::computed::TextUnderlineOffset>
+  struct Blend<computed::TextUnderlineOffset>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::TextUnderlineOffset &,
-                                        const css::computed::TextUnderlineOffset &, const RenderStyle &,
-                                        const RenderStyle &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::TextUnderlineOffset &,
+                                        const computed::TextUnderlineOffset &,
+                                        const css::lerp::Context &) noexcept;
 
-    KRYS_NODISCARD static css::computed::TextUnderlineOffset Blend(const css::computed::TextUnderlineOffset &,
-                                                                   const css::computed::TextUnderlineOffset &,
-                                                                   const RenderStyle &, const RenderStyle &,
-                                                                   const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::TextUnderlineOffset operator()(const computed::TextUnderlineOffset &,
+                                                            const computed::TextUnderlineOffset &,
+                                                            const css::lerp::Context &) noexcept;
   };
 }
 

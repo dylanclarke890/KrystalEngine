@@ -22,19 +22,21 @@
  */
 
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleBase+ConstructionInlines.hpp"
-#include "Krystal.Web/Css/Internals/Resolver.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
+#include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/Css/Text/Computed/TextTransform.hpp"
 #include "Krystal.Web/Css/TextDecoration/Computed/TextDecorationLine.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Rendering/MotionPath.hpp"
@@ -45,7 +47,7 @@
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
 #include <algorithm>
 
-namespace krys::web::style
+namespace krys::web::css
 {
   void ComputedStyle::InheritFrom(const ComputedStyle &inheritParent) noexcept
   {
@@ -319,13 +321,13 @@ namespace krys::web::style
     auto numberOfAxes = axes.size();
     krys_debug_assert(numberOfAxes > 0);
 
-    auto timelines = css::CommaSeparatedFixedList<Ref<ScrollTimeline>>(
+    auto timelines = css::CommaSeparated<FixedList<Ref<ScrollTimeline>>>(
       std::from_range,
       std::views::iota(0uz, names.size())
         | std::views::transform(
           [&](auto i) { return ScrollTimeline::Create(names[i].Value.Value, axes[i % numberOfAxes]); }));
     _nonInheritedData.Access().RareData.Access().ScrollTimelines =
-      css::computed::ScrollTimelines {krys::move(timelines.Value)};
+      css::computed::ScrollTimelines {krys::move(*timelines)};
   }
 
   void ComputedStyle::AdjustViewTimelines() noexcept
@@ -344,7 +346,7 @@ namespace krys::web::style
     auto numberOfInsets = insets.size();
     krys_debug_assert(numberOfInsets > 0);
 
-    auto timelines = css::CommaSeparatedFixedList<Ref<ViewTimeline>>(
+    auto timelines = css::CommaSeparated<FixedList<Ref<ViewTimeline>>>(
       std::from_range, std::views::iota(0uz, names.size())
                          | std::views::transform(
                            [&](auto i)
@@ -353,6 +355,6 @@ namespace krys::web::style
                                                          insets[i % numberOfInsets]);
                            }));
     _nonInheritedData.Access().RareData.Access().ViewTimelines =
-      css::computed::ViewTimelines {krys::move(timelines.Value)};
+      css::computed::ViewTimelines {krys::move(*timelines)};
   }
 }

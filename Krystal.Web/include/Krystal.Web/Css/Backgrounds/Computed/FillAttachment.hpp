@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Internals/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css::computed
 {
@@ -44,33 +44,13 @@ namespace krys::web::css::computed
   {
     return FillAttachment::FixedBackground;
   }
-}
 
-namespace krys::web
-{
-  KRYS_NODISCARD constexpr css::ValueId ToValueId(css::computed::FillAttachment e) noexcept
+  consteval auto EnumKeywords(FillAttachment) noexcept
   {
-    switch (e)
-    {
-      case css::computed::FillAttachment::ScrollBackground: return css::ValueId::Scroll;
-      case css::computed::FillAttachment::LocalBackground:  return css::ValueId::Local;
-      case css::computed::FillAttachment::FixedBackground:  return css::ValueId::Fixed;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::ValueId::Invalid;
-  }
-
-  template <>
-  KRYS_NODISCARD constexpr css::computed::FillAttachment FromValueId(css::ValueId valueID) noexcept
-  {
-    switch (valueID)
-    {
-      case css::ValueId::Scroll: return css::computed::FillAttachment::ScrollBackground;
-      case css::ValueId::Local:  return css::computed::FillAttachment::LocalBackground;
-      case css::ValueId::Fixed:  return css::computed::FillAttachment::FixedBackground;
-      default:                   break;
-    }
-    krys_debug_assert_msg(false, "Unexpected value");
-    return css::computed::FillAttachment::ScrollBackground;
+    return KeywordTable<FillAttachment>({
+      {FillAttachment::ScrollBackground, ValueId::Scroll},
+      {FillAttachment::LocalBackground, ValueId::Local},
+      {FillAttachment::FixedBackground, ValueId::Fixed},
+    });
   }
 }

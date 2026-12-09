@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLTextFormControlElement.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
-#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
@@ -232,8 +232,8 @@ namespace krys::web
       return;
     }
 
-    style::PseudoClassChangeInvalidation styleInvalidation(*this, css::SelectorPseudoClass::PlaceholderShown,
-                                                           newIsPlaceholderVisible);
+    css::PseudoClassChangeInvalidation styleInvalidation(*this, css::SelectorPseudoClass::PlaceholderShown,
+                                                         newIsPlaceholderVisible);
     _isPlaceholderVisible = newIsPlaceholderVisible;
 
     if (auto *placeholder = PlaceholderElement())

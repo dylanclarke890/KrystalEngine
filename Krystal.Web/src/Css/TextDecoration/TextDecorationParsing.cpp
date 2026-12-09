@@ -25,183 +25,34 @@
 
 #include "Krystal.Web/Css/TextDecoration/TextDecorationParsing.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
-#include "Krystal.Web/Css/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/TextDecoration/Specified/TextDecorationLine.hpp"
-#include "Krystal.Web/Css/TextDecoration/Specified/TextEmphasisPosition.hpp"
-#include "Krystal.Web/Css/TextDecoration/Specified/TextEmphasisStyle.hpp"
-#include "Krystal.Web/Css/TextDecoration/Specified/TextShadowProperty.hpp"
-#include "Krystal.Web/Css/TextDecoration/Specified/TextUnderlinePosition.hpp"
-#include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/KeywordDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/LengthDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/List.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/String.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserResult.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::parse_property
 {
-  KRYS_NODISCARD static Maybe<css::specified::TextShadow>
-    ConsumeSingleUnresolvedTextShadow(TokenRange &tokens, PropertyParserState &state) noexcept
+  bool ConsumeTextDecorationSkipShorthand(TokenRange &tokens, PropertyParserState &,
+                                          const PropertyShorthand &, ShorthandResult &result) noexcept
   {
-    // <single-text-shadow> = [ <color>? && <length>{2,3} ]
-    // https://drafts.csswg.org/css-text-decor-3/#propdef-text-shadow
-
-    // FIXME: CSS Text Decoration 4 has updated text-shadow to use the complete box-shadow grammar:
-    // <shadow> = <color>? && [<length>{2} <length [0,∞]>? <length>?] && inset?
-    // https://drafts.csswg.org/css-text-decor-4/#propdef-text-shadow
-
-    auto rangeCopy = tokens;
-
-    Maybe<css::specified::Color> color;
-    Maybe<css::specified::Length<AllUnzoomed>> x;
-    Maybe<css::specified::Length<AllUnzoomed>> y;
-    Maybe<css::specified::Length<NonNegativeUnzoomed>> blur;
-
-    auto consumeOptionalColor = [&] -> bool
-    {
-      if (color)
-      {
-        return false;
-      }
-
-      auto maybeColor = ConsumeUnresolvedColor(rangeCopy, state);
-      if (!maybeColor)
-      {
-        return false;
-      }
-
-      color = css::specified::Color(krys::move(*maybeColor));
-      return !!color;
-    };
-
-    auto consumeLengths = [&] -> bool
-    {
-      if (x)
-      {
-        return false;
-      }
-
-      x = MetaConsumer<css::specified::Length<AllUnzoomed>>::Consume(rangeCopy, state);
-      if (!x)
-      {
-        return false;
-      }
-
-      y = MetaConsumer<css::specified::Length<AllUnzoomed>>::Consume(rangeCopy, state);
-      if (!y)
-      {
-        return false;
-      }
-
-      blur = MetaConsumer<css::specified::Length<NonNegativeUnzoomed>>::Consume(rangeCopy, state);
-
-      return true;
-    };
-
-    while (!rangeCopy.IsAtEnd())
-    {
-      if (consumeOptionalColor() || consumeLengths())
-      {
-        continue;
-      }
-
-      break;
-    }
-
-    if (!y)
-    {
-      return {};
-    }
-
-    tokens = rangeCopy;
-
-    return css::specified::TextShadow {
-      .Color = krys::move(color), .Location = {krys::move(*x), krys::move(*y)}, .Blur = krys::move(blur)};
-  }
-
-  KRYS_NODISCARD static Maybe<css::specified::TextShadowProperty::List>
-    ConsumeUnresolvedTextShadowList(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    auto rangeCopy = tokens;
-
-    css::specified::TextShadowProperty::List list;
-
-    do
-    {
-      auto shadow = ConsumeSingleUnresolvedTextShadow(rangeCopy, state);
-      if (!shadow)
-      {
-        return {};
-      }
-
-      list.Value.push_back(krys::move(*shadow));
-    } while (ConsumeComma(rangeCopy));
-
-    tokens = rangeCopy;
-
-    return list;
-  }
-
-  KRYS_NODISCARD static Maybe<css::specified::TextShadowProperty>
-    ConsumeUnresolvedTextShadow(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    if (tokens.Peek().ValueId() == ValueId::None)
-    {
-      tokens.Discard();
-      tokens.DiscardWhitespace();
-
-      return css::specified::TextShadowProperty {keywords::None {}};
-    }
-
-    if (auto textShadowList = ConsumeUnresolvedTextShadowList(tokens, state))
-    {
-      return css::specified::TextShadowProperty {krys::move(*textShadowList)};
-    }
-
-    return {};
-  }
-
-  Maybe<css::specified::TextShadowProperty> ConsumeTextShadow(TokenRange &tokens,
-                                                              PropertyParserState &state) noexcept
-  {
-    // <'text-shadow'> = none | [ <color>? && <length>{2,3} ]#
-    // https://drafts.csswg.org/css-text-decor-3/#propdef-text-shadow
-
-    if (auto property = ConsumeUnresolvedTextShadow(tokens, state))
-    {
-      return krys::move(*property);
-    }
-
-    return null;
-  }
-
-  bool ConsumeTextDecorationSkipShorthand(TokenRange &tokens, PropertyParserState &state,
-                                          const PropertyShorthand &, PropertyParserResult &result) noexcept
-  {
-    if (auto skip = ConsumeIdentRaw<ValueId::None, ValueId::Auto, ValueId::Ink>(tokens))
+    if (auto skip = ConsumeIdent<ValueId::None, ValueId::Auto, ValueId::Ink>(tokens))
     {
       switch (*skip)
       {
         case ValueId::None:
         {
-          result.AddPropertyForCurrentShorthand(
-            state, PropertyId::TextDecorationSkipInk,
-            PropertyParsing::CreateKeywordProperty(PropertyId::TextDecorationSkipInk, ValueId::None));
-          return tokens.IsAtEnd();
+          result.Add(PropertyId::TextDecorationSkipInk, PropertyParsing::CreateKeywordProperty(
+                                                          PropertyId::TextDecorationSkipInk, ValueId::None));
+          return true;
         }
         case ValueId::Auto:
         case ValueId::Ink:
         {
-          result.AddPropertyForCurrentShorthand(
-            state, PropertyId::TextDecorationSkipInk,
-            PropertyParsing::CreateKeywordProperty(PropertyId::TextDecorationSkipInk, ValueId::Auto));
-          return tokens.IsAtEnd();
+          result.Add(PropertyId::TextDecorationSkipInk, PropertyParsing::CreateKeywordProperty(
+                                                          PropertyId::TextDecorationSkipInk, ValueId::Auto));
+          return true;
         }
         default:
         {
@@ -212,84 +63,5 @@ namespace krys::web::css::parse_property
     }
 
     return false;
-  }
-
-  Maybe<css::specified::TextDecorationLine> ConsumeTextDecorationLine(TokenRange &tokens,
-                                                                      PropertyParserState &state) noexcept
-  {
-    using css::specified::TextDecorationLine;
-    if (auto keyword = MetaConsumer<keywords::None, keywords::SpellingError, keywords::GrammarError>::Consume(
-          tokens, state))
-    {
-      return krys::SwitchOn(*keyword, [](auto keyword) -> Maybe<TextDecorationLine>
-                            { return TextDecorationLine {keyword}; });
-    }
-
-    css::specified::TextDecorationLineKeywords combination;
-    if (!ConsumeAnyOrder(tokens, state, combination.Underline, combination.Overline, combination.LineThrough,
-                         combination.Blink))
-    {
-      return null;
-    }
-    return TextDecorationLine {krys::move(combination)};
-  }
-
-  Maybe<css::specified::TextEmphasisPosition> ConsumeTextEmphasisPosition(TokenRange &tokens,
-                                                                          PropertyParserState &state) noexcept
-  {
-    Maybe<Variant<keywords::Over, keywords::Under>> vertical;
-    Maybe<Variant<keywords::Right, keywords::Left>> horizontal;
-    if (!ConsumeAnyOrder(tokens, state, vertical, horizontal) || !vertical)
-    {
-      return null;
-    }
-    return css::specified::TextEmphasisPosition {.Vertical = krys::move(*vertical),
-                                                 .Horizontal = krys::move(horizontal)};
-  }
-
-  Maybe<css::specified::TextUnderlinePosition>
-    ConsumeTextUnderlinePosition(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    using css::specified::TextUnderlinePosition;
-    if (ConsumeIdentRaw<ValueId::Auto>(tokens))
-    {
-      return TextUnderlinePosition {keywords::Auto {}};
-    }
-
-    css::specified::TextUnderlinePositionKeywords combination;
-    if (!ConsumeAnyOrder(tokens, state, combination.Vertical, combination.Side))
-    {
-      return null;
-    }
-    return TextUnderlinePosition {krys::move(combination)};
-  }
-}
-
-namespace krys::web::css::parse_property
-{
-  Maybe<css::specified::TextEmphasisStyle> ConsumeTextEmphasisStyle(TokenRange &tokens,
-                                                                    PropertyParserState &state) noexcept
-  {
-    using css::specified::TextEmphasisStyle;
-    if (tokens.Peek().Type() == TokenType::String)
-    {
-      return CSSOMStringAtom {ConsumeStringRaw(tokens)};
-    }
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
-    {
-      return keywords::None {};
-    }
-
-    Maybe<css::specified::TextEmphasisFill> fill;
-    Maybe<css::specified::TextEmphasisMark> mark;
-    if (!ConsumeAnyOrder(tokens, state, fill, mark))
-    {
-      return null;
-    }
-    if (fill && mark)
-    {
-      return SpaceSeparatedTuple {*fill, *mark};
-    }
-    return fill ? TextEmphasisStyle {*fill} : TextEmphasisStyle {*mark};
   }
 }

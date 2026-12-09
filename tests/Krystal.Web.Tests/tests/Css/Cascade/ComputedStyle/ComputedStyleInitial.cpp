@@ -2,7 +2,7 @@
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using namespace css::literals;
 
@@ -30,8 +30,8 @@ namespace krys::web::style::tests
 
     SECTION("Name scopes")
     {
-      CHECK(ComputedStyle::InitialAnchorScope() == NameScope {css::keywords::None {}});
-      CHECK(ComputedStyle::InitialTimelineScope().Type == NameScope::Type::None);
+      CHECK(ComputedStyle::InitialAnchorScope() == css::computed::NameScope {css::keywords::None {}});
+      CHECK(ComputedStyle::InitialTimelineScope().Type == css::computed::NameScope::Type::None);
     }
   }
 }

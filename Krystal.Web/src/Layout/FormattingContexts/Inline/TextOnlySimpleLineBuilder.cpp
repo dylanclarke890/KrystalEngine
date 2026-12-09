@@ -719,7 +719,7 @@ namespace krys::web::layout
       {
         return false;
       }
-      if (style.TextIndent() != style::ComputedStyle::InitialTextIndent())
+      if (style.TextIndent() != css::ComputedStyle::InitialTextIndent())
       {
         return false;
       }

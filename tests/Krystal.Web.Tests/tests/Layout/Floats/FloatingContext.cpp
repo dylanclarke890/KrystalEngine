@@ -12,7 +12,7 @@
 
 namespace krys::web::tests
 {
-  using style::tests::ResolverFixture;
+  using css::tests::ResolverFixture;
 
   namespace
   {
@@ -135,8 +135,8 @@ namespace krys::web::tests
       CHECK(placedFloats.GetList().size() == 4);
       CHECK(placedFloats.HighestPositionOnBlockAxis() == 0_lu);
       CHECK(placedFloats.LowestPositionOnBlockAxis() == 30_lu);
-      CHECK(placedFloats.LowestPositionOnBlockAxis(Clear::InlineStart) == 30_lu);
-      CHECK(placedFloats.LowestPositionOnBlockAxis(Clear::InlineEnd) == 20_lu);
+      CHECK(placedFloats.LowestPositionOnBlockAxis(css::computed::Clear::InlineStart) == 30_lu);
+      CHECK(placedFloats.LowestPositionOnBlockAxis(css::computed::Clear::InlineEnd) == 20_lu);
 
       // Clearance takes a line break below the floats it clears.
       auto &clearLeft = FloatingBoxOf(fixture, u8"brl");

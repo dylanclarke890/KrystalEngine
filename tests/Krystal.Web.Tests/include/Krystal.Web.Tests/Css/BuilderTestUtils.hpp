@@ -1,37 +1,45 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Memory/UniquePtr.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web.Tests/Css/RuleTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/StylePropertiesTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/Builder.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilder.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Cascade/MatchResult.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyCascade.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleProperties.hpp"
-#include "Krystal.Web/Css/Internals/Resolver.hpp"
 #include "Krystal.Web/Css/Properties/PropertySpecified.hpp"
+#include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
 #include <string>
 
-namespace krys::web::style::tests
+namespace krys::web
+{
+  class Element;
+  class RenderStyle;
+}
+
+namespace krys::web::css::tests
 {
   /// @brief Fixture for tests that convert parsed CSS values to computed values: a document, a style and its
   /// parent style, and a builder state over them.
-  /// @note The state has no current property (only `Builder` applies properties), so conversions that read
-  /// the property's id, origin or style scope are tested with `Build`.
+  /// @note The state has no current property (only `StyleBuilder` applies properties), so conversions that
+  /// read the property's id, origin or style scope are tested with `Build`.
   struct BuilderFixture
   {
     Ref<HTMLDocument> Document {CreateRef<HTMLDocument>()};
     // Both start with the document's default font (16px), as resolved styles do.
-    RenderStyle ParentStyle {RenderStyle::Clone(*Resolver::DefaultStyleForElement(*Document, nullptr))};
-    RenderStyle Style {RenderStyle::Clone(*Resolver::DefaultStyleForElement(*Document, nullptr))};
+    RenderStyle ParentStyle {RenderStyle::Clone(*StyleResolver::DefaultStyleForElement(*Document, nullptr))};
+    RenderStyle Style {RenderStyle::Clone(*StyleResolver::DefaultStyleForElement(*Document, nullptr))};
     RefPtr<const web::Element> Element;
-    Maybe<BuilderPositionTryFallback> PositionTryFallback;
-    UniquePtr<BuilderState> State;
+    Maybe<StyleBuilderPositionTryFallback> PositionTryFallback;
+    UniquePtr<StyleBuilderState> State;
 
     BuilderFixture() noexcept
     {
@@ -50,11 +58,12 @@ namespace krys::web::style::tests
     void ResetState() noexcept
     {
       State.reset();
-      State = CreateUnique<BuilderState>(Style, BuilderContext {.Document = Document,
-                                                                .ParentStyle = &ParentStyle,
-                                                                .RootElementStyle = nullptr,
-                                                                .Element = Element,
-                                                                .PositionTryFallback = PositionTryFallback});
+      State = CreateUnique<StyleBuilderState>(
+        Style, StyleBuilderContext {.Document = Document,
+                                    .ParentStyle = &ParentStyle,
+                                    .RootElementStyle = nullptr,
+                                    .Element = Element,
+                                    .PositionTryFallback = PositionTryFallback});
     }
 
     /// @brief A parser context with every settings-gated feature the value tests use enabled.
@@ -92,12 +101,12 @@ namespace krys::web::style::tests
       auto matched = MatchResult::Create();
       matched->AuthorDeclarations.push_back(
         MatchedProperties {.Properties = properties->ImmutableCopyIfNeeded(), .StyleScopeOrdinal = scope});
-      Builder builder {Style,
-                       BuilderContext {.Document = Document,
-                                       .ParentStyle = &ParentStyle,
-                                       .Element = Element,
-                                       .PositionTryFallback = PositionTryFallback},
-                       *matched};
+      StyleBuilder builder {Style,
+                            StyleBuilderContext {.Document = Document,
+                                                 .ParentStyle = &ParentStyle,
+                                                 .Element = Element,
+                                                 .PositionTryFallback = PositionTryFallback},
+                            *matched};
       builder.ApplyAllProperties();
     }
 
@@ -107,7 +116,7 @@ namespace krys::web::style::tests
     {
       auto parsed = Parse(Property, value);
       ResetState();
-      return ConvertSpecified<T>(*State, css::SpecifiedValue<Property>(parsed));
+      return css::ToComputed<T>(css::SpecifiedValue<Property>(parsed), *State);
     }
 
     /// @brief Converts the first item of the parsed `value` of `Property`, which takes a list, to `T`.
@@ -116,7 +125,7 @@ namespace krys::web::style::tests
     {
       auto parsed = Parse(Property, value);
       ResetState();
-      return ConvertSpecified<T>(*State, css::SpecifiedValue<Property>(parsed)[0]);
+      return css::ToComputed<T>(css::SpecifiedValue<Property>(parsed)[0], *State);
     }
 
     /// @brief Whether the last conversion made the current property invalid at computed-value time.
@@ -129,7 +138,7 @@ namespace krys::web::style::tests
     template <typename T>
     KRYS_NODISCARD std::string Serialised(const T &value) const noexcept
     {
-      return css::tests::ToNarrow(Serialise(Style, value));
+      return css::tests::ToNarrow(css::Serialise(value, Style));
     }
   };
 }

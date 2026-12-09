@@ -26,6 +26,7 @@
 
 #include "Krystal.Web/Css/Transforms/Computed/TransformFunctions.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/Rotate.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 namespace krys::web::css::computed
 {
@@ -95,8 +96,8 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct style::Blending<Rotate>;
-    friend struct style::ToPlatform<Rotate>;
+    friend struct css::traits::Blend<Rotate>;
+    friend struct css::ToPlatform<Rotate>;
 
     Maybe<TransformFunction> _value;
   };
@@ -116,18 +117,14 @@ namespace krys::web::css::computed
     }
     if (!protectedValue.X.IsZero() && protectedValue.Y.IsZero() && protectedValue.Z.IsZero())
     {
-      return visitor(css::SpaceSeparatedTuple {css::keywords::X {}, protectedValue.Angle});
+      return visitor(css::CreateSpaceSeparated(css::keywords::X {}, protectedValue.Angle));
     }
     if (protectedValue.X.IsZero() && !protectedValue.Y.IsZero() && protectedValue.Z.IsZero())
     {
-      return visitor(css::SpaceSeparatedTuple {css::keywords::Y {}, protectedValue.Angle});
+      return visitor(css::CreateSpaceSeparated(css::keywords::Y {}, protectedValue.Angle));
     }
-    return visitor(css::SpaceSeparatedTuple {
-      protectedValue.X,
-      protectedValue.Y,
-      protectedValue.Z,
-      protectedValue.Angle,
-    });
+    return visitor(
+      css::CreateSpaceSeparated(protectedValue.X, protectedValue.Y, protectedValue.Z, protectedValue.Angle));
   }
 
   // MARK: Rotate
@@ -158,27 +155,25 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::Rotate>
+  struct ToComputed<computed::Rotate>
   {
-    KRYS_NODISCARD css::computed::Rotate operator()(BuilderState &, const css::specified::Rotate &) noexcept;
+    KRYS_NODISCARD computed::Rotate operator()(const specified::Rotate &,
+                                               const css::StyleBuilderState &) noexcept;
   };
 
-  // MARK: - Blending
-
   template <>
-  struct Blending<css::computed::Rotate>
+  struct Blend<computed::Rotate>
   {
-    KRYS_NODISCARD css::computed::Rotate Blend(const css::computed::Rotate &, const css::computed::Rotate &,
+    KRYS_NODISCARD computed::Rotate operator()(const computed::Rotate &, const computed::Rotate &,
                                                const BlendingContext &) noexcept;
   };
+}
 
-  // MARK: - Platform
-
+namespace krys::web::css
+{
   template <>
   struct ToPlatform<css::computed::Rotate>
   {

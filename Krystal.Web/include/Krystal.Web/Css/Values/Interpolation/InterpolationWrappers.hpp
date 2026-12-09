@@ -35,91 +35,36 @@
 #endif
 
 #include "Krystal.Core/Containers/List.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/CoordinatedValueListValue.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationWrapperBase.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
+#include "Krystal.Web/Rendering/Style/CounterDirectives.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
-#include "Krystal.Web/Style/Interpolation/InterpolationFunctions.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
 #include <algorithm>
+#include <numeric>
+#include <ranges>
 
-namespace krys::web::style::interpolation
+namespace krys::web::css::lerp
 {
-  // MARK: - Base Wrappers
-
-  template <typename T, typename TGetter = T>
-  class WrapperWithGetter : public WrapperBase
-  {
-  private:
-    TGetter (RenderStyleProperties::*_getter)() const noexcept;
-
-  public:
-    WrapperWithGetter(css::PropertyId property,
-                      TGetter (RenderStyleProperties::*getter)() const noexcept) noexcept
-        : WrapperBase(property), _getter(getter)
-    {
-    }
-
-    KRYS_NODISCARD TGetter Value(const RenderStyle &style) const noexcept
-    {
-      return (style.*_getter)();
-    }
-
-    KRYS_NODISCARD bool Equals(const RenderStyle &a, const RenderStyle &b) const noexcept override
-    {
-      if (&a == &b)
-      {
-        return true;
-      }
-      return Value(a) == Value(b);
-    }
-  };
-
-  template <typename T, typename TGetter = T, typename TSetter = T>
-  class Wrapper : public WrapperWithGetter<T, TGetter>
-  {
-  protected:
-    void (RenderStyleProperties::*_setter)(TSetter) noexcept;
-
-  public:
-    Wrapper(css::PropertyId property, TGetter (RenderStyleProperties::*getter)() const noexcept,
-            void (RenderStyleProperties::*setter)(TSetter) noexcept) noexcept
-        : WrapperWithGetter<T, TGetter>(property, getter), _setter(setter)
-    {
-    }
-
-    void Interpolate(RenderStyle &destination, const RenderStyle &from, const RenderStyle &to,
-                     const Context &context) const noexcept override
-    {
-      (destination.*_setter)(BlendFunc(this->Value(from), this->Value(to), context));
-    }
-  };
-
-  // Deduction guide for getter/setters that return and take values.
-  template <typename T, typename TGetterStyle, typename TSetterStyle>
-  Wrapper(css::PropertyId, T (TGetterStyle::*getter)() const noexcept,
-          void (TSetterStyle::*setter)(T) noexcept) -> Wrapper<T, T, T>;
-
-  // Deduction guide for getter/setters that return const references and take r-value references.
-  template <typename T, typename TGetterStyle, typename TSetterStyle>
-  Wrapper(css::PropertyId, const T &(TGetterStyle::*getter)() const noexcept,
-          void (TSetterStyle::*setter)(T &&) noexcept) -> Wrapper<T, const T &, T &&>;
-
   // MARK: - Typed Wrappers
 
   template <typename T, typename TGetter = T, typename TSetter = T>
   class StyleTypeWrapper : public WrapperBase
   {
   private:
-    TGetter (RenderStyleProperties::*_getter)() const noexcept;
-    void (RenderStyleProperties::*_setter)(TSetter) noexcept;
+    TGetter (web::css::ComputedStyleProperties::*_getter)() const noexcept;
+    void (web::css::ComputedStyleProperties::*_setter)(TSetter) noexcept;
 
   public:
-    StyleTypeWrapper(css::PropertyId property, TGetter (RenderStyleProperties::*getter)() const noexcept,
-                     void (RenderStyleProperties::*setter)(TSetter) noexcept) noexcept
+    StyleTypeWrapper(css::PropertyId property,
+                     TGetter (web::css::ComputedStyleProperties::*getter)() const noexcept,
+                     void (web::css::ComputedStyleProperties::*setter)(TSetter) noexcept) noexcept
         : WrapperBase(property), _getter(getter), _setter(setter)
     {
     }
@@ -130,27 +75,28 @@ namespace krys::web::style::interpolation
       {
         return true;
       }
-      return style::EqualsForBlending(this->Value(from), this->Value(to), from, to);
+      return css::EqualsForBlending(this->Value(from), this->Value(to), Context {from, to});
     }
 
     KRYS_NODISCARD bool CanInterpolate(const RenderStyle &from, const RenderStyle &to,
                                        CompositeOperation operation) const noexcept override
     {
-      return style::CanBlend(this->Value(from), this->Value(to), from, to, operation);
+      return css::CanBlend(this->Value(from), this->Value(to),
+                           Context {from, to, BlendingContext {0, false, operation}});
     }
 
     KRYS_NODISCARD bool
       RequiresInterpolationForAccumulativeIteration(const RenderStyle &from,
                                                     const RenderStyle &to) const noexcept override
     {
-      return style::RequiresInterpolationForAccumulativeIteration(this->Value(from), this->Value(to), from,
-                                                                  to);
+      return css::RequiresInterpolationForAccumulativeIteration(this->Value(from), this->Value(to),
+                                                                Context {from, to});
     }
 
     void Interpolate(RenderStyle &destination, const RenderStyle &from, const RenderStyle &to,
                      const Context &context) const noexcept override
     {
-      (destination.*_setter)(style::Blend(this->Value(from), this->Value(to), from, to, context));
+      (destination.*_setter)(css::Blend(this->Value(from), this->Value(to), context));
     }
 
   private:
@@ -183,16 +129,23 @@ namespace krys::web::style::interpolation
   // MARK: - Discrete Wrappers
 
   template <typename T, typename TGetter = T, typename TSetter = T>
-  class DiscreteWrapper : public WrapperWithGetter<T, TGetter>
+  class DiscreteWrapper : public WrapperBase
   {
   private:
-    void (RenderStyleProperties::*_setter)(TSetter) noexcept;
+    TGetter (web::css::ComputedStyleProperties::*_getter)() const noexcept;
+    void (web::css::ComputedStyleProperties::*_setter)(TSetter) noexcept;
 
   public:
-    DiscreteWrapper(css::PropertyId property, TGetter (RenderStyleProperties::*getter)() const noexcept,
-                    void (RenderStyleProperties::*setter)(TSetter) noexcept) noexcept
-        : WrapperWithGetter<T, TGetter>(property, getter), _setter(setter)
+    DiscreteWrapper(css::PropertyId property,
+                    TGetter (web::css::ComputedStyleProperties::*getter)() const noexcept,
+                    void (web::css::ComputedStyleProperties::*setter)(TSetter) noexcept) noexcept
+        : WrapperBase(property), _getter(getter), _setter(setter)
     {
+    }
+
+    KRYS_NODISCARD bool Equals(const RenderStyle &a, const RenderStyle &b) const noexcept override
+    {
+      return &a == &b || Value(a) == Value(b);
     }
 
     KRYS_NODISCARD bool CanInterpolate(const RenderStyle &, const RenderStyle &,
@@ -205,7 +158,13 @@ namespace krys::web::style::interpolation
                      const Context &context) const noexcept override
     {
       krys_debug_assert(!context.Progress || context.Progress == 1.0);
-      (destination.*_setter)(T {this->Value(context.Progress ? to : from)});
+      (destination.*_setter)(T {Value(context.Progress ? to : from)});
+    }
+
+  private:
+    KRYS_NODISCARD TGetter Value(const RenderStyle &style) const noexcept
+    {
+      return (style.*_getter)();
     }
   };
 
@@ -229,32 +188,13 @@ namespace krys::web::style::interpolation
   DiscreteWrapper(css::PropertyId, T (TGetterStyle::*getter)() const noexcept,
                   void (TSetterStyle::*setter)(T &&) noexcept) -> DiscreteWrapper<T, T, T &&>;
 
-  template <typename T>
-  class NonNormalizedDiscreteWrapper final : public Wrapper<T>
-  {
-  public:
-    NonNormalizedDiscreteWrapper(css::PropertyId property,
-                                 T (RenderStyleProperties::*getter)() const noexcept,
-                                 void (RenderStyleProperties::*setter)(T) noexcept) noexcept
-        : Wrapper<T>(property, getter, setter)
-    {
-    }
-
-    KRYS_NODISCARD bool CanInterpolate(const RenderStyle &, const RenderStyle &,
-                                       CompositeOperation) const noexcept final
-    {
-      return false;
-    }
-  };
-
   // MARK: - Font Property Wrappers
 
-  class FontSizeWrapper final : public Wrapper<float>
+  /// @brief Blends the computed font size, but compares the specified one.
+  class FontSizeWrapper final : public WrapperBase
   {
   public:
-    FontSizeWrapper() noexcept
-        : Wrapper<float>(css::PropertyId::FontSize, &RenderStyleProperties::ComputedFontSize,
-                         &RenderStyleProperties::SetFontSize)
+    FontSizeWrapper() noexcept : WrapperBase(css::PropertyId::FontSize)
     {
     }
 
@@ -262,78 +202,65 @@ namespace krys::web::style::interpolation
     {
       return a.SpecifiedFontSize() == b.SpecifiedFontSize();
     }
+
+    void Interpolate(RenderStyle &destination, const RenderStyle &fromStyle, const RenderStyle &toStyle,
+                     const Context &context) const noexcept final
+    {
+      destination.SetFontSize(Blend(fromStyle.ComputedFontSize(), toStyle.ComputedFontSize(), context));
+    }
+
+  private:
+    KRYS_NODISCARD static float Blend(float from, float to, const Context &context) noexcept
+    {
+      if (context.IterationCompositeOperation == IterationCompositeOperation::Accumulate
+          && context.CurrentIteration)
+      {
+        auto iterationIncrement = static_cast<float>(context.CurrentIteration * to);
+        from += iterationIncrement;
+        to += iterationIncrement;
+      }
+
+      if (context.CompositeOperation == CompositeOperation::Replace)
+      {
+        return static_cast<float>(from + (to - from) * context.Progress);
+      }
+
+      return static_cast<float>(from + from + (to - from) * context.Progress);
+    }
   };
 
   // MARK: - Color Property Wrappers
 
-  class ColorWrapper final : public WrapperWithGetter<const Colour &>
+  class ColorWrapper final : public WrapperBase
   {
   private:
-    void (RenderStyleProperties::*_setter)(Colour &&) noexcept;
+    const Colour &(web::css::ComputedStyleProperties::*_getter)() const noexcept;
+    void (web::css::ComputedStyleProperties::*_setter)(Colour &&) noexcept;
 
   public:
-    ColorWrapper(css::PropertyId property, const Colour &(RenderStyleProperties::*getter)() const noexcept,
-                 void (RenderStyleProperties::*setter)(Colour &&) noexcept) noexcept
-        : WrapperWithGetter<const Colour &>(property, getter), _setter(setter)
-    {
-    }
-
-    KRYS_NODISCARD bool
-      RequiresInterpolationForAccumulativeIteration(const RenderStyle &,
-                                                    const RenderStyle &) const noexcept override
-    {
-      return true;
-    }
-
-    void Interpolate(RenderStyle &destination, const RenderStyle &from, const RenderStyle &to,
-                     const Context &context) const noexcept override
-    {
-      (destination.*_setter)(BlendFunc(Value(from), Value(to), context));
-    }
-  };
-
-  class CaretColorWrapper final
-      : public StyleTypeWrapper<css::computed::Color, const css::computed::Color &, css::computed::Color &&>
-  {
-    using Base =
-      StyleTypeWrapper<css::computed::Color, const css::computed::Color &, css::computed::Color &&>;
-
-  public:
-    CaretColorWrapper() noexcept
-        : Base(css::PropertyId::CaretColor, &RenderStyleProperties::CaretColor,
-               &RenderStyleProperties::SetCaretColor)
+    ColorWrapper(css::PropertyId property,
+                 const Colour &(web::css::ComputedStyleProperties::*getter)() const noexcept,
+                 void (web::css::ComputedStyleProperties::*setter)(Colour &&) noexcept) noexcept
+        : WrapperBase(property), _getter(getter), _setter(setter)
     {
     }
 
     KRYS_NODISCARD bool Equals(const RenderStyle &a, const RenderStyle &b) const noexcept final
     {
-      return a.HasAutoCaretColor() == b.HasAutoCaretColor() && Base::Equals(a, b);
+      return &a == &b || (a.*_getter)() == (b.*_getter)();
     }
 
-    KRYS_NODISCARD bool CanInterpolate(const RenderStyle &from, const RenderStyle &to,
-                                       CompositeOperation) const noexcept final
+    KRYS_NODISCARD bool
+      RequiresInterpolationForAccumulativeIteration(const RenderStyle &,
+                                                    const RenderStyle &) const noexcept final
     {
-      return !from.HasAutoCaretColor() && !to.HasAutoCaretColor();
+      return true;
     }
 
     void Interpolate(RenderStyle &destination, const RenderStyle &from, const RenderStyle &to,
                      const Context &context) const noexcept final
     {
-      if (CanInterpolate(from, to, CompositeOperation::Replace))
-      {
-        Base::Interpolate(destination, from, to, context);
-        return;
-      }
-
-      const auto &blendingRenderStyle = context.Progress < 0.5 ? from : to;
-      if (blendingRenderStyle.HasAutoCaretColor())
-      {
-        destination.SetHasAutoCaretColor();
-      }
-      else
-      {
-        destination.SetCaretColor(css::computed::Color {blendingRenderStyle.CaretColor()});
-      }
+      (destination.*_setter)(web::Blend((from.*_getter)(), (to.*_getter)(), context));
     }
   };
 
@@ -341,12 +268,13 @@ namespace krys::web::style::interpolation
 
   class CounterWrapper final : public WrapperBase
   {
+  private:
+    List<CounterDirective> CounterDirectiveLists::*_list;
+
   public:
-    explicit CounterWrapper(css::PropertyId property) noexcept : WrapperBase(property)
+    CounterWrapper(css::PropertyId property, List<CounterDirective> CounterDirectiveLists::*list) noexcept
+        : WrapperBase(property), _list(list)
     {
-      krys_debug_assert(property == css::PropertyId::CounterIncrement
-                        || property == css::PropertyId::CounterReset
-                        || property == css::PropertyId::CounterSet);
     }
 
     KRYS_NODISCARD bool CanInterpolate(const RenderStyle &, const RenderStyle &,
@@ -357,29 +285,7 @@ namespace krys::web::style::interpolation
 
     KRYS_NODISCARD bool Equals(const RenderStyle &a, const RenderStyle &b) const noexcept final
     {
-      const auto &mapA = a.GetCounterDirectives().Map;
-      const auto &mapB = b.GetCounterDirectives().Map;
-      if (mapA.size() != mapB.size())
-      {
-        return false;
-      }
-      for (const auto &[key, aDirective] : mapA)
-      {
-        auto it = mapB.find(key);
-        if (it == mapB.end())
-        {
-          return false;
-        }
-        const auto &bDirective = it->second;
-        if ((Property() == css::PropertyId::CounterIncrement
-             && aDirective.IncrementValue != bDirective.IncrementValue)
-            || (Property() == css::PropertyId::CounterReset && aDirective.ResetValue != bDirective.ResetValue)
-            || (Property() == css::PropertyId::CounterSet && aDirective.SetValue != bDirective.SetValue))
-        {
-          return false;
-        }
-      }
-      return true;
+      return a.GetCounterDirectives().*_list == b.GetCounterDirectives().*_list;
     }
 
     void Interpolate(RenderStyle &destination, const RenderStyle &from, const RenderStyle &to,
@@ -388,216 +294,38 @@ namespace krys::web::style::interpolation
       krys_debug_assert(context.IsDiscrete);
       krys_debug_assert(!context.Progress || context.Progress == 1);
 
-      // Clear all existing values in the existing set of directives.
-      for (auto &[key, directive] : destination.AccessCounterDirectives().Map)
-      {
-        Field(directive) = null;
-      }
-
-      const auto &style = context.Progress ? to : from;
-      auto &targetDirectives = destination.AccessCounterDirectives().Map;
-      for (const auto &[key, directive] : style.GetCounterDirectives().Map)
-      {
-        Field(targetDirectives[key]) = Field(directive);
-      }
-    }
-
-  private:
-    KRYS_NODISCARD Maybe<int32> &Field(CounterDirectives &directives) const noexcept
-    {
-      if (Property() == css::PropertyId::CounterIncrement)
-      {
-        return directives.IncrementValue;
-      }
-      if (Property() == css::PropertyId::CounterReset)
-      {
-        return directives.ResetValue;
-      }
-      return directives.SetValue;
-    }
-
-    KRYS_NODISCARD const Maybe<int32> &Field(const CounterDirectives &directives) const noexcept
-    {
-      return Field(const_cast<CounterDirectives &>(directives));
-    }
-  };
-
-  class VisibilityWrapper final : public Wrapper<css::computed::Visibility>
-  {
-  public:
-    VisibilityWrapper() noexcept
-        : Wrapper(css::PropertyId::Visibility, &RenderStyleProperties::Visibility,
-                  &RenderStyleProperties::SetVisibility)
-    {
-    }
-
-    KRYS_NODISCARD bool CanInterpolate(const RenderStyle &from, const RenderStyle &to,
-                                       CompositeOperation) const noexcept final
-    {
-      // https://drafts.csswg.org/web-animations-1/#animating-visibility
-      // If neither value is visible, then discrete animation is used.
-      return Value(from) == css::computed::Visibility::Visible
-             || Value(to) == css::computed::Visibility::Visible;
+      auto list = (context.Progress ? to : from).GetCounterDirectives().*_list;
+      destination.AccessCounterDirectives().*_list = krys::move(list);
     }
   };
 
   // MARK: - CoordinatedValueList Wrappers
 
-  // Wrapper base class for an animatable property in a CoordinatedValueList
-  template <typename TListValue>
-  class CoordinatedValueListPropertyWrapperBase
-  {
-  private:
-    css::PropertyId _property;
-
-  public:
-    explicit CoordinatedValueListPropertyWrapperBase(css::PropertyId property) noexcept : _property(property)
-    {
-    }
-
-    virtual ~CoordinatedValueListPropertyWrapperBase() noexcept = default;
-
-    KRYS_NODISCARD css::PropertyId Property() const noexcept
-    {
-      return _property;
-    }
-
-    KRYS_NODISCARD virtual bool Equals(const TListValue &, const TListValue &) const noexcept = 0;
-
-    virtual void Interpolate(TListValue &, const TListValue &, const TListValue &,
-                             const Context &) const noexcept = 0;
-
-    KRYS_NODISCARD virtual bool CanInterpolate(const TListValue &, const TListValue &) const noexcept
-    {
-      return true;
-    }
-  };
-
-  template <typename TStyle, typename TListValue>
-  class CoordinatedValueListPropertyStyleTypeWrapper final
-      : public CoordinatedValueListPropertyWrapperBase<TListValue>
-  {
-  private:
-    const TStyle &(TListValue::*_getter)() const noexcept;
-    void (TListValue::*_setter)(TStyle &&) noexcept;
-
-  public:
-    CoordinatedValueListPropertyStyleTypeWrapper(css::PropertyId property,
-                                                 const TStyle &(TListValue::*getter)() const noexcept,
-                                                 void (TListValue::*setter)(TStyle &&) noexcept) noexcept
-        : CoordinatedValueListPropertyWrapperBase<TListValue>(property), _getter(getter), _setter(setter)
-    {
-    }
-
-    KRYS_NODISCARD bool Equals(const TListValue &from, const TListValue &to) const noexcept override
-    {
-      if (&from == &to)
-      {
-        return true;
-      }
-      return style::EqualsForBlending(Value(from), Value(to));
-    }
-
-    KRYS_NODISCARD bool CanInterpolate(const TListValue &from, const TListValue &to) const noexcept final
-    {
-      return style::CanBlend(Value(from), Value(to));
-    }
-
-    void Interpolate(TListValue &destination, const TListValue &from, const TListValue &to,
-                     const Context &context) const noexcept final
-    {
-      (destination.*_setter)(style::Blend(Value(from), Value(to), context));
-    }
-
-  private:
-    KRYS_NODISCARD const TStyle &Value(const TListValue &value) const noexcept
-    {
-      return (value.*_getter)();
-    }
-  };
-
-  template <typename T, typename TListValue, typename TGetter = T, typename TSetter = T>
-  class DiscreteCoordinatedValueListPropertyWrapper final
-      : public CoordinatedValueListPropertyWrapperBase<TListValue>
-  {
-  private:
-    TGetter (TListValue::*_getter)() const noexcept;
-    void (TListValue::*_setter)(TSetter) noexcept;
-
-  public:
-    DiscreteCoordinatedValueListPropertyWrapper(css::PropertyId property,
-                                                TGetter (TListValue::*getter)() const noexcept,
-                                                void (TListValue::*setter)(TSetter) noexcept) noexcept
-        : CoordinatedValueListPropertyWrapperBase<TListValue>(property), _getter(getter), _setter(setter)
-    {
-    }
-
-    KRYS_NODISCARD bool Equals(const TListValue &a, const TListValue &b) const noexcept final
-    {
-      return Value(a) == Value(b);
-    }
-
-    KRYS_NODISCARD bool CanInterpolate(const TListValue &, const TListValue &) const noexcept final
-    {
-      return false;
-    }
-
-    void Interpolate(TListValue &destination, const TListValue &from, const TListValue &to,
-                     const Context &context) const noexcept final
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1.0);
-      (destination.*_setter)(T {context.Progress ? Value(to) : Value(from)});
-    }
-
-  private:
-    KRYS_NODISCARD TGetter Value(const TListValue &list) const noexcept
-    {
-      return (list.*_getter)();
-    }
-  };
-
-  // Deduction guide for getter/setters that return and take values.
-  template <typename T, typename TListValue>
-  DiscreteCoordinatedValueListPropertyWrapper(css::PropertyId, T (TListValue::*getter)() const noexcept,
-                                              void (TListValue::*setter)(T) noexcept)
-    -> DiscreteCoordinatedValueListPropertyWrapper<T, TListValue, T, T>;
-
-  // Deduction guide for getter/setters that return const references and take r-value references.
-  template <typename T, typename TListValue>
-  DiscreteCoordinatedValueListPropertyWrapper(css::PropertyId,
-                                              const T &(TListValue::*getter)() const noexcept,
-                                              void (TListValue::*setter)(T &&) noexcept)
-    -> DiscreteCoordinatedValueListPropertyWrapper<T, TListValue, const T &, T &&>;
-
-  // Deduction guide for getter/setters that return values and take r-value references.
-  template <typename T, typename TListValue>
-  DiscreteCoordinatedValueListPropertyWrapper(css::PropertyId, T (TListValue::*getter)() const noexcept,
-                                              void (TListValue::*setter)(T &&) noexcept)
-    -> DiscreteCoordinatedValueListPropertyWrapper<T, TListValue, T, T &&>;
-
-  template <typename T, typename TRepeatedValueWrapper>
+  /// @brief Interpolates a coordinating list property, such as `background-size`, whose values are in the
+  /// items of a list that other properties share. Each property has its own number of values: the rest of
+  /// the items are filled with them, repeated.
+  /// @see https://drafts.csswg.org/css-values-4/#linked-properties
+  template <css::PropertyId propertyId, typename TList, bool isDiscrete = false>
   class CoordinatedValueListPropertyWrapper final : public WrapperBase
   {
-  public:
-    using ListType = T;
-    using ListValue = typename ListType::value_type;
-
-    using ListGetter = const ListType &(RenderStyleBase::*)() const noexcept;
-    using ListAccessor = ListType &(RenderStyleBase::*)() noexcept;
-    using ListSetter = void (RenderStyleBase::*)(ListType &&) noexcept;
-
   private:
+    using ListValue = typename TList::value_type;
+    using Accessor = css::CoordinatedValueListPropertyAccessor<propertyId>;
+    using ConstAccessor = css::CoordinatedValueListPropertyConstAccessor<propertyId>;
+    using Value = typename ConstAccessor::Type;
+
+    using ListGetter = const TList &(web::css::ComputedStyleBase::*)() const noexcept;
+    using ListAccessor = TList &(web::css::ComputedStyleBase::*)() noexcept;
+
+    /// @brief Whether the property decides how many of the list's items are used.
+    constexpr static bool IsBaseProperty = propertyId == ListValue::BaseProperty.value;
+
     ListGetter _listGetter;
     ListAccessor _listAccessor;
-    ListSetter _listSetter;
-    TRepeatedValueWrapper _repeatedValueWrapper;
 
   public:
-    CoordinatedValueListPropertyWrapper(css::PropertyId property, ListGetter getter, ListAccessor accessor,
-                                        ListSetter setter,
-                                        TRepeatedValueWrapper repeatedValueWrapper) noexcept
-        : WrapperBase(property), _listGetter(getter), _listAccessor(accessor), _listSetter(setter),
-          _repeatedValueWrapper(krys::move(repeatedValueWrapper))
+    CoordinatedValueListPropertyWrapper(ListGetter getter, ListAccessor accessor) noexcept
+        : WrapperBase(propertyId), _listGetter(getter), _listAccessor(accessor)
     {
     }
 
@@ -608,80 +336,129 @@ namespace krys::web::style::interpolation
         return true;
       }
 
-      const auto &fromList = (from.*_listGetter)();
-      const auto &toList = (to.*_listGetter)();
-
-      auto numberOfValues = std::min(fromList.ComputedLength(), toList.ComputedLength());
-      for (size_t i = 0; i < numberOfValues; ++i)
-      {
-        if (!_repeatedValueWrapper.Equals(fromList[i], toList[i]))
-        {
-          return false;
-        }
-      }
-
-      return true;
+      return AllOfPairs((from.*_listGetter)(), (to.*_listGetter)(),
+                        [](const Value &a, const Value &b)
+                        {
+                          if constexpr (isDiscrete)
+                          {
+                            return a == b;
+                          }
+                          else
+                          {
+                            return css::EqualsForBlending(a, b);
+                          }
+                        });
     }
 
     KRYS_NODISCARD bool CanInterpolate(const RenderStyle &from, const RenderStyle &to,
                                        CompositeOperation) const noexcept final
     {
-      const auto &fromList = (from.*_listGetter)();
-      const auto &toList = (to.*_listGetter)();
-
-      auto numberOfValues = std::min(fromList.ComputedLength(), toList.ComputedLength());
-      for (size_t i = 0; i < numberOfValues; ++i)
+      if constexpr (isDiscrete)
       {
-        const auto &fromValue = fromList[i];
-        const auto &toValue = toList[i];
-
-        // First check if the owner values allow interpolation.
-        if (!style::CanBlend(fromValue, toValue))
-        {
-          return false;
-        }
-
-        // Then check if the individual property values allow interpolation.
-        if (!_repeatedValueWrapper.CanInterpolate(fromValue, toValue))
-        {
-          return false;
-        }
+        return false;
       }
-
-      return true;
+      else
+      {
+        return AllOfPairs((from.*_listGetter)(), (to.*_listGetter)(),
+                          [](const Value &a, const Value &b) { return css::CanBlend(a, b); });
+      }
     }
 
     void Interpolate(RenderStyle &destination, const RenderStyle &from, const RenderStyle &to,
                      const Context &context) const noexcept final
     {
-      const auto *fromList = &(from.*_listGetter)();
-      const auto *toList = &(to.*_listGetter)();
-      auto &destinationList = (destination.*_listAccessor)();
+      // The destination may be one of the other styles, so it's only changed once they've been read.
+      auto values = InterpolatedValues((from.*_listGetter)(), (to.*_listGetter)(), context);
 
-      if (context.IsDiscrete)
+      auto &list = (destination.*_listAccessor)();
+      while (list.ComputedLength() < values.size())
       {
-        krys_debug_assert(!context.Progress || context.Progress == 1.0);
-        const auto *list = context.Progress ? toList : fromList;
-        fromList = list;
-        toList = list;
+        list.Append(ListValue {});
       }
-
-      auto numberOfDestinationValues = destinationList.ComputedLength();
-      auto numberOfValues = std::min(fromList->ComputedLength(), toList->ComputedLength());
-
-      for (size_t i = 0; i < numberOfValues; ++i)
+      for (size_t i = 0; i < list.ComputedLength(); ++i)
       {
-        if (i >= numberOfDestinationValues)
+        if (i < values.size())
         {
-          destinationList.Append(ListValue {});
+          Accessor {list[i]}.Set(krys::move(values[i]));
         }
+        else
+        {
+          Accessor {list[i]}.Clear();
+        }
+      }
+      list.PrepareForUse();
+    }
 
-        _repeatedValueWrapper.Interpolate(destinationList[i], (*fromList)[i], (*toList)[i], context);
+  private:
+    /// @brief How many values the property has; one, the initial value, if it isn't set.
+    KRYS_NODISCARD static size_t Length(const TList &list) noexcept
+    {
+      size_t length = 0;
+      while (length < list.ComputedLength() && ConstAccessor {list[length]}.IsSet())
+      {
+        ++length;
+      }
+      return std::max<size_t>(length, 1);
+    }
+
+    /// @brief Whether @p predicate holds for each pair of values, with the lists repeated until they end
+    /// together. Lists of the base property aren't repeated, so ones with different lengths have no pairs.
+    template <typename TPredicate>
+    KRYS_NODISCARD static bool AllOfPairs(const TList &from, const TList &to,
+                                          const TPredicate &predicate) noexcept
+    {
+      const auto fromLength = Length(from);
+      const auto toLength = Length(to);
+      if (IsBaseProperty && fromLength != toLength)
+      {
+        return false;
       }
 
-      destinationList.PrepareForUse();
+      return std::ranges::all_of(std::views::iota(size_t {0}, std::lcm(fromLength, toLength)),
+                                 [&](size_t i)
+                                 {
+                                   return predicate(ConstAccessor {from[i % fromLength]}.Get(),
+                                                    ConstAccessor {to[i % toLength]}.Get());
+                                 });
+    }
+
+    KRYS_NODISCARD static List<Value> InterpolatedValues(const TList &from, const TList &to,
+                                                         const Context &context) noexcept
+    {
+      List<Value> values;
+      if (isDiscrete || context.IsDiscrete)
+      {
+        const auto &list = context.Progress < 0.5 ? from : to;
+        const auto length = Length(list);
+        values.reserve(length);
+        for (size_t i = 0; i < length; ++i)
+        {
+          values.push_back(ConstAccessor {list[i]}.Get());
+        }
+        return values;
+      }
+
+      if constexpr (!isDiscrete)
+      {
+        // https://drafts.csswg.org/web-animations-1/#repeatable-list
+        // Repeatable lists are repeated to the least common multiple of their lengths.
+        const auto fromLength = Length(from);
+        const auto toLength = Length(to);
+        const auto length = std::lcm(fromLength, toLength);
+        values.reserve(length);
+        for (size_t i = 0; i < length; ++i)
+        {
+          values.push_back(css::Blend(ConstAccessor {from[i % fromLength]}.Get(),
+                                      ConstAccessor {to[i % toLength]}.Get(), context));
+        }
+      }
+      return values;
     }
   };
+
+  template <css::PropertyId propertyId, typename TList>
+  using DiscreteCoordinatedValueListPropertyWrapper =
+    CoordinatedValueListPropertyWrapper<propertyId, TList, true>;
 
   // MARK: - Shorthand Wrapper
 

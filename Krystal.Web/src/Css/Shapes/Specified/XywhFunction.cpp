@@ -24,24 +24,51 @@
 
 #include "Krystal.Web/Css/Shapes/Specified/XywhFunction.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Shapes/ShapesParsing.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  void Serialiser<specified::Xywh>::operator()(StringBuilder &builder, const specified::Xywh &value) noexcept
+  void Serialise<specified::Xywh>::operator()(StringBuilder &builder, const specified::Xywh &value) noexcept
   {
     // <xywh()> = xywh( <length-percentage>{2} <length-percentage [0,∞]>{2} [ round <'border-radius'> ]? )
 
-    Serialise(builder, value.Location);
+    css::Serialise(builder, value.Location);
     builder.Append(u8" ");
-    Serialise(builder, value.Size);
+    css::Serialise(builder, value.Size);
+    SerialiseRound(builder, value.Radii);
+  }
+}
 
-    if (!HasDefaultValue(value.Radii))
+namespace krys::web::css::traits
+{
+  Maybe<specified::Xywh> Parse<specified::Xywh>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                            const NumberParsingOptions &options) noexcept
+  {
+    auto copy = tokens;
+    auto location = css::Parse<specified::Xywh::LocationType>(copy, state, options);
+    if (!location)
     {
-      builder.Append(u8" ");
-      builder.Append(ToLower(ValueId::Round));
-      builder.Append(u8" ");
-      Serialise(builder, value.Radii);
+      return null;
     }
+    auto size = css::Parse<specified::Xywh::SizeType>(copy, state, options);
+    if (!size)
+    {
+      return null;
+    }
+    auto radii = parse_property::ConsumeRound(copy, state);
+    if (!radii)
+    {
+      return null;
+    }
+
+    tokens = copy;
+    return specified::Xywh {
+      .Location = krys::move(*location), .Size = krys::move(*size), .Radii = krys::move(*radii)};
   }
 }

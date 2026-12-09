@@ -27,44 +27,41 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontWeight.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeDescription.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-  css::computed::FontWeight SpecifiedConversion<css::computed::FontWeight>::operator()(
-    BuilderState &state, const css::specified::FontWeight &value) noexcept
+  computed::FontWeight
+    ToComputed<computed::FontWeight>::operator()(const specified::FontWeight &value,
+                                                 const css::StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value, [](css::keywords::Normal keyword) -> css::computed::FontWeight { return keyword; },
-      [](css::keywords::Bold keyword) -> css::computed::FontWeight { return keyword; },
-      [&](css::keywords::Bolder) -> css::computed::FontWeight
+      value, [](keywords::Normal keyword) -> computed::FontWeight { return keyword; },
+      [](keywords::Bold keyword) -> computed::FontWeight { return keyword; },
+      [&](keywords::Bolder) -> computed::FontWeight
       {
         return FontCascadeDescription::BolderWeight(
           state.ParentStyle().GetFontDescription().Selection.Weight);
       },
-      [&](css::keywords::Lighter) -> css::computed::FontWeight
+      [&](keywords::Lighter) -> computed::FontWeight
       {
         return FontCascadeDescription::LighterWeight(
           state.ParentStyle().GetFontDescription().Selection.Weight);
       },
-      [&](const css::specified::FontWeightNumber &number) -> css::computed::FontWeight
-      { return ConvertToStyle(number, state); });
+      [&](const specified::FontWeightNumber &number) -> computed::FontWeight
+      { return css::ToComputed(number, state); });
   }
 
-  // MARK: Blending
-  css::computed::FontWeight
-    Blending<css::computed::FontWeight>::Blend(const css::computed::FontWeight &a,
-                                               const css::computed::FontWeight &b,
-                                               const BlendingContext &context) noexcept
+  computed::FontWeight Blend<computed::FontWeight>::operator()(const computed::FontWeight &a,
+                                                               const computed::FontWeight &b,
+                                                               const BlendingContext &context) noexcept
   {
-    return style::Blend(a.GetNumber(), b.GetNumber(), context);
+    return css::Blend(a.GetNumber(), b.GetNumber(), context);
   }
 }

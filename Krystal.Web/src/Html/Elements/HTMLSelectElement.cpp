@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Text/CharacterProperties.hpp"
-#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Dom/Collections/LiveHTMLCollection.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
@@ -1800,7 +1800,7 @@ namespace krys::web
     return _contentsUseBaseAppearance;
   }
 
-  void HTMLSelectElement::DidRecalcStyle(EnumSet<style::Change> styleChange) noexcept
+  void HTMLSelectElement::DidRecalcStyle(EnumSet<css::StyleChange> styleChange) noexcept
   {
     // Even though the options didn't necessarily change, we will call SetOptionsChangedOnRenderer for its
     // side effect of recomputing the width of the element. We need to do that if the style change included a
@@ -2499,7 +2499,7 @@ namespace krys::web
   }
 
   void HTMLSelectElement::WillChangeDisabledState(
-    bool newDisabled, List<UniquePtr<style::PseudoClassChangeInvalidation>> &invalidations) noexcept
+    bool newDisabled, List<UniquePtr<css::PseudoClassChangeInvalidation>> &invalidations) noexcept
   {
     // The options and optgroups are actually disabled while the select is, unless they're disabled anyway.
     // https://html.spec.whatwg.org/multipage/semantics-other.html#concept-element-disabled
@@ -2511,7 +2511,7 @@ namespace krys::web
       {
         continue;
       }
-      invalidations.push_back(CreateUnique<style::PseudoClassChangeInvalidation>(
+      invalidations.push_back(CreateUnique<css::PseudoClassChangeInvalidation>(
         *item, std::initializer_list<Pair<css::SelectorPseudoClass, bool>> {
                  {css::SelectorPseudoClass::Disabled, newDisabled},
                  {css::SelectorPseudoClass::Enabled, !newDisabled},

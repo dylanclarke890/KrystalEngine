@@ -1,4 +1,5 @@
 ﻿/*
+ * Copyright (C) 2016-2023 Apple Inc. All rights reserved.
  * Copyright (C) 2024 Samuel Weinig <sam@webkit.org>
  *
  * Redistribution and use in source and binary forms, with or without
@@ -23,82 +24,39 @@
  */
 
 #include "Krystal.Web/Css/Borders/Specified/BorderRadius.hpp"
-#include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Core/Types/Pair.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  namespace
+  Maybe<specified::BorderRadius>
+    Parse<specified::BorderRadius>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                               const NumberParsingOptions &options) noexcept
   {
-    using Radii = SpaceSeparatedList<css::specified::LengthPercentage<NonNegative>, 4>;
+    using Axis = specified::BorderRadius::Axis;
 
-    KRYS_NODISCARD bool HasDefaultValueForAxis(const specified::BorderRadius::Axis &values) noexcept
+    auto copy = tokens;
+    auto horizontal = css::Parse<Axis>(copy, state, options);
+    if (!horizontal)
     {
-      return values.Value[3] == values.Value[1] && values.Value[2] == values.Value[0]
-             && values.Value[1] == values.Value[0] && values.Value[0] == 0_css_px;
+      return null;
     }
 
-    KRYS_NODISCARD Pair<Radii, bool>
-      GatherSerialisableRadiiForAxis(const specified::BorderRadius::Axis &values) noexcept
+    auto vertical = horizontal;
+    if (parse_property::ConsumeSlash(copy))
     {
-      bool isDefaultValue = false;
-
-      Radii::Container result;
-      result.push_back(values.Value[0]);
-
-      if (values.Value[3] != values.Value[1])
+      vertical = css::Parse<Axis>(copy, state, options);
+      if (!vertical)
       {
-        result.push_back(values.Value[1]);
-        result.push_back(values.Value[2]);
-        result.push_back(values.Value[3]);
+        return null;
       }
-      else if (values.Value[2] != values.Value[0])
-      {
-        result.push_back(values.Value[1]);
-        result.push_back(values.Value[2]);
-      }
-      else if (values.Value[1] != values.Value[0])
-      {
-        result.push_back(values.Value[1]);
-      }
-      else
-      {
-        isDefaultValue = result[0] == 0_css_px;
-      }
-
-      return {Radii {krys::move(result)}, isDefaultValue};
     }
+
+    tokens = copy;
+    return specified::BorderRadius {.Horizontal = krys::move(*horizontal), .Vertical = krys::move(*vertical)};
   }
-}
-
-namespace krys::web::css::specified
-{
-  bool HasDefaultValue(const BorderRadius &borderRadius) noexcept
-  {
-    return HasDefaultValueForAxis(borderRadius.Horizontal) && HasDefaultValueForAxis(borderRadius.Vertical);
-  }
-}
-
-namespace krys::web::css
-{
-  void Serialiser<specified::BorderRadius>::operator()(StringBuilder &builder,
-                                                       const specified::BorderRadius &value) noexcept
-  {
-    // <'border-radius'> = <length-percentage [0,∞]>{1,4} [ / <length-percentage [0,∞]>{1,4} ]?
-
-    // The shapes' `round` leaves out default radii before serialising them (HasDefaultValue).
-    auto horizontal = GatherSerialisableRadiiForAxis(value.Horizontal).first;
-    auto vertical = GatherSerialisableRadiiForAxis(value.Vertical).first;
-
-    Serialise(builder, horizontal);
-    if (horizontal != vertical)
-    {
-      builder.Append(u8" / ");
-      Serialise(builder, vertical);
-    }
-  }
-
-  template struct SpecifiedType<specified::BorderRadius::Corner>;
 }

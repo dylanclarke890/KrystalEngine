@@ -109,16 +109,16 @@ namespace krys::web::tests
     CHECK(indefinite.Columns.IsIndefinite());
 
     GridArea area {GridSpan::TranslatedDefiniteGridSpan(0, 2), GridSpan::TranslatedDefiniteGridSpan(1, 3)};
-    CHECK(area.Span(style::GridTrackSizingDirection::Rows) == GridSpan::TranslatedDefiniteGridSpan(0, 2));
-    CHECK(area.Span(style::GridTrackSizingDirection::Columns) == GridSpan::TranslatedDefiniteGridSpan(1, 3));
+    CHECK(area.Span(css::GridTrackSizingDirection::Rows) == GridSpan::TranslatedDefiniteGridSpan(0, 2));
+    CHECK(area.Span(css::GridTrackSizingDirection::Columns) == GridSpan::TranslatedDefiniteGridSpan(1, 3));
     CHECK(
       area
       == GridArea {GridSpan::TranslatedDefiniteGridSpan(0, 2), GridSpan::TranslatedDefiniteGridSpan(1, 3)});
     CHECK(area != indefinite);
 
-    CHECK(style::OrthogonalDirection(style::GridTrackSizingDirection::Rows)
-          == style::GridTrackSizingDirection::Columns);
-    CHECK(style::OrthogonalDirection(style::GridTrackSizingDirection::Columns)
-          == style::GridTrackSizingDirection::Rows);
+    CHECK(css::OrthogonalDirection(css::GridTrackSizingDirection::Rows)
+          == css::GridTrackSizingDirection::Columns);
+    CHECK(css::OrthogonalDirection(css::GridTrackSizingDirection::Columns)
+          == css::GridTrackSizingDirection::Rows);
   }
 }

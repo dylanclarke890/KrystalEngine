@@ -25,8 +25,8 @@
 
 #pragma once
 
-#include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 
 namespace krys::web::css
 {
@@ -45,26 +45,22 @@ namespace krys::web::css
     Incremental,
     Palettes,
     Variations,
-    // Reserved for invalid conversion result.
-    Invalid,
   };
 
-  KRYS_NODISCARD constexpr CSSOMStringView CssTextFromFontTech(FontTechnology tech) noexcept
+  consteval auto EnumKeywords(FontTechnology) noexcept
   {
-    switch (tech)
-    {
-      case FontTechnology::ColorColrv0:      return u8"color-colrv0";
-      case FontTechnology::ColorColrv1:      return u8"color-colrv1";
-      case FontTechnology::ColorCbdt:        return u8"color-cbdt";
-      case FontTechnology::ColorSbix:        return u8"color-sbix";
-      case FontTechnology::ColorSvg:         return u8"color-svg";
-      case FontTechnology::FeaturesAat:      return u8"features-aat";
-      case FontTechnology::FeaturesGraphite: return u8"features-graphite";
-      case FontTechnology::FeaturesOpentype: return u8"features-opentype";
-      case FontTechnology::Incremental:      return u8"incremental";
-      case FontTechnology::Palettes:         return u8"palettes";
-      case FontTechnology::Variations:       return u8"variations";
-      default:                               return u8"";
-    }
+    return KeywordTable<FontTechnology>({
+      {FontTechnology::ColorColrv0, ValueId::ColorColrv0},
+      {FontTechnology::ColorColrv1, ValueId::ColorColrv1},
+      {FontTechnology::ColorCbdt, ValueId::ColorCbdt},
+      {FontTechnology::ColorSbix, ValueId::ColorSbix},
+      {FontTechnology::ColorSvg, ValueId::ColorSvg},
+      {FontTechnology::FeaturesAat, ValueId::FeaturesAat},
+      {FontTechnology::FeaturesGraphite, ValueId::FeaturesGraphite},
+      {FontTechnology::FeaturesOpentype, ValueId::FeaturesOpentype},
+      {FontTechnology::Incremental, ValueId::Incremental},
+      {FontTechnology::Palettes, ValueId::Palettes},
+      {FontTechnology::Variations, ValueId::Variations},
+    });
   }
 }

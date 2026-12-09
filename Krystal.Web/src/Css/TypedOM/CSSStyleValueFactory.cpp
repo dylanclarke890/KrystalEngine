@@ -30,30 +30,32 @@
 #include "Krystal.Web/Css/TypedOM/CSSStyleValueFactory.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
-#include "Krystal.Web/Css/Borders/Specified/BoxShadowProperty.hpp"
+#include "Krystal.Web/Css/Borders/Specified/BoxShadow.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/CSSOM/StylePropertiesInlines.hpp"
+#include "Krystal.Web/Css/CSSOM/TypedNumber.hpp"
 #include "Krystal.Web/Css/FilterEffects/Specified/Filter.hpp"
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Images/Specified/ImageOrNone.hpp"
-#include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/Parser.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
-#include "Krystal.Web/Css/TextDecoration/Specified/TextShadowProperty.hpp"
+#include "Krystal.Web/Css/TextDecoration/Specified/TextShadow.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/Transform.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSImageValue.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSKeywordValue.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSUnitValue.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSUnparsedValue.hpp"
 #include "Krystal.Web/Css/TypedOM/Transform/CSSTransformValue.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Value.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitInfo.hpp"
 #include "Krystal.Web/Css/Variables/PendingSubstitution.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Css/Variables/VariableData.hpp"
@@ -81,7 +83,7 @@ namespace krys::web
     KRYS_NODISCARD const css::specified::Image *ImageOf(const css::Property &property) noexcept
     {
       const auto *image = property.TryGet<css::specified::ImageOrNone>();
-      const auto *images = property.TryGet<css::CommaSeparatedList<css::specified::ImageOrNone>>();
+      const auto *images = property.TryGet<css::CommaSeparated<SmallList<css::specified::ImageOrNone, 0>>>();
       if (images && images->size() == 1uz)
       {
         image = &(*images)[0];
@@ -326,7 +328,8 @@ namespace krys::web
     if (const auto *transform = property.TryGet<css::specified::Transform>())
     {
       // `none` was reified as a keyword.
-      auto transformValue = CSSTransformValue::Create(std::get<css::specified::TransformList>(*transform));
+      auto transformValue =
+        CSSTransformValue::Create(std::get<css::specified::TransformList>(transform->Value));
       if (transformValue.HasException())
       {
         return transformValue.ReleaseException();
@@ -344,21 +347,19 @@ namespace krys::web
                                    : CSSStyleValue::Create(krys::move(text));
   }
 
-  RefPtr<CSSStyleValue> CSSStyleValueFactory::ReifyCustomProperty(Document &document,
-                                                                  const style::CustomProperty &property,
-                                                                  const RenderStyle &style) noexcept
+  RefPtr<CSSStyleValue> CSSStyleValueFactory::ReifyCustomProperty(
+    Document &document, const css::computed::CustomProperty &property, const RenderStyle &style) noexcept
   {
     auto textOf = [&]
     {
       return property.PropertyValueSerialisation(style);
     };
-    auto reify = [&](const style::CustomProperty::Value &value) -> RefPtr<CSSStyleValue>
+    auto reify = [&](const css::computed::CustomPropertyValue &value) -> RefPtr<CSSStyleValue>
     {
-      return krys::SwitchOn(
-        value,
+      return value.SwitchOn(
         [&]<css::computed::Numeric TNumeric>(const TNumeric &numeric) -> RefPtr<CSSStyleValue>
         {
-          auto number = css::detail::TypedNumber(style::ConvertToCSS(numeric, style));
+          auto number = css::TypedNumber(css::ToSpecified(numeric, style));
           auto reified = number ? ReifyNumber(*number) : RefPtr<CSSNumericValue> {};
           auto numericValue = reified.HasException() ? nullptr : reified.ReleaseValue();
           return numericValue ? RefPtr<CSSStyleValue> {krys::move(numericValue)}
@@ -372,11 +373,12 @@ namespace krys::web
     };
 
     return krys::SwitchOn(
-      property.GetValue(), [](const style::CustomProperty::GuaranteedInvalid &) -> RefPtr<CSSStyleValue>
+      property.GetValue(),
+      [](const css::computed::CustomProperty::GuaranteedInvalid &) -> RefPtr<CSSStyleValue>
       { return nullptr; }, [](const Ref<css::VariableData> &data) -> RefPtr<CSSStyleValue>
       { return CSSUnparsedValue::Create(data->TokenRange()); },
-      [&](const style::CustomProperty::Value &value) { return reify(value); },
-      [&](const style::CustomProperty::ValueList &list) -> RefPtr<CSSStyleValue>
+      [&](const css::computed::CustomPropertyValue &value) { return reify(value); },
+      [&](const css::computed::CustomPropertyValueList &list) -> RefPtr<CSSStyleValue>
       {
         return list.Values.size() == 1uz ? reify(list.Values[0])
                                          : RefPtr<CSSStyleValue> {CSSStyleValue::Create(textOf())};

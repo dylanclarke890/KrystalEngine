@@ -31,9 +31,9 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Color/Specified/ColorMix.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   struct ColorResolutionState;
 }
@@ -46,7 +46,7 @@ namespace krys::web::css::computed
   {
     struct Component
     {
-      using PercentageType = css::computed::Percentage<css::Range {0, 100}>;
+      using PercentageType = css::computed::Percentage<css::NumericRange {0, 100}>;
 
       css::computed::Color Color;
       Maybe<PercentageType> Percentage;
@@ -70,8 +70,8 @@ namespace krys::web::css::computed
   KRYS_NODISCARD CSSOMString SerialisationForCSSTokenization(const ColorMix &colorMix) noexcept;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  KRYS_NODISCARD css::computed::Color ToStyleColor(const css::specified::ColorMix &unresolved,
-                                                   ColorResolutionState &state) noexcept;
+  KRYS_NODISCARD css::computed::Color ToComputedColor(const css::specified::ColorMix &unresolved,
+                                                      ColorResolutionState &state) noexcept;
 }

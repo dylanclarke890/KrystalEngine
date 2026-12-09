@@ -1,13 +1,16 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
-#include "Krystal.Web/Css/Values/Range.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveNumericOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#include <tuple>
 
 namespace krys::web::css::specified
 {
@@ -15,13 +18,26 @@ namespace krys::web::css::specified
 
   // <'text-indent'> = <length-percentage> && hanging? && each-line?
   // https://drafts.csswg.org/css-text-3/#propdef-text-indent
-  using TextIndent =
+  struct TextIndent
+  {
     Variant<TextIndentLength,
-            SpaceSeparatedTuple<TextIndentLength, Maybe<keywords::Hanging>, Maybe<keywords::EachLine>>>;
+            SpaceSeparated<std::tuple<TextIndentLength, Maybe<keywords::Hanging>, Maybe<keywords::EachLine>>>>
+      Value;
+
+    KRYS_FORWARD_VARIANT_FUNCTIONS(TextIndent, Value)
+
+    KRYS_NODISCARD bool operator==(const TextIndent &) const noexcept = default;
+  };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  // Instantiated in TextIndent.cpp.
-  extern template struct SpecifiedType<specified::TextIndent>;
+  template <>
+  struct Parse<specified::TextIndent>
+  {
+    KRYS_NODISCARD Maybe<specified::TextIndent> operator()(TokenRange &, PropertyParserState &,
+                                                           const NumberParsingOptions &) noexcept;
+  };
 }
+
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::TextIndent)

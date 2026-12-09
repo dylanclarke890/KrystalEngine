@@ -30,12 +30,13 @@
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Values/Specified/Concepts.hpp"
+#include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class BuilderState;
+  class StyleBuilderState;
 }
 
 namespace krys::web::css::specified::calc
@@ -50,7 +51,7 @@ namespace krys::web::css
   class SymbolTable;
   class ToLengthConversionData;
 
-  enum class Category : uint8;
+  enum class NumericKind : uint8;
 }
 
 namespace krys::web::css::specified
@@ -61,7 +62,7 @@ namespace krys::web::css::specified
 
   void UnevaluatedCalcDeref(calc::Value *) noexcept;
 
-  // `UnevaluatedCalc` annotates a `calc::Value` with the raw value type that it
+  // `UnevaluatedCalc` annotates a `calc::Value` with the literal type that it
   // will be evaluated to, allowing the processing of calc in generic code.
 
   // Non-generic base type to allow code sharing and out-of-line definitions.
@@ -91,45 +92,44 @@ namespace krys::web::css::specified
       return *_calc;
     }
 
-    KRYS_NODISCARD calc::Value &LeakRef() noexcept;
-
     KRYS_NODISCARD bool RequiresConversionData() const noexcept;
 
     void SerialisationForCss(StringBuilder &) const noexcept;
 
-    void CollectComputedStyleDependencies(ComputedStyleDependencies &) const noexcept;
+    void CollectDependencies(ComputedStyleDependencies &) const noexcept;
 
     KRYS_NODISCARD UnevaluatedCalcBase SimplifyBase(const ToLengthConversionData &,
                                                     const SymbolTable &) const noexcept;
 
-    KRYS_NODISCARD double Evaluate(Category, const style::BuilderState &) const noexcept;
+    KRYS_NODISCARD double Evaluate(NumericKind, const css::StyleBuilderState &) const noexcept;
 
-    KRYS_NODISCARD double Evaluate(Category, const style::BuilderState &, const SymbolTable &) const noexcept;
-
-    KRYS_NODISCARD double Evaluate(Category, const ToLengthConversionData &) const noexcept;
-
-    KRYS_NODISCARD double Evaluate(Category, const ToLengthConversionData &,
+    KRYS_NODISCARD double Evaluate(NumericKind, const css::StyleBuilderState &,
                                    const SymbolTable &) const noexcept;
 
-    KRYS_NODISCARD double Evaluate(Category, NoConversionDataRequiredTag) const noexcept;
+    KRYS_NODISCARD double Evaluate(NumericKind, const ToLengthConversionData &) const noexcept;
 
-    KRYS_NODISCARD double Evaluate(Category, NoConversionDataRequiredTag, const SymbolTable &) const noexcept;
+    KRYS_NODISCARD double Evaluate(NumericKind, const ToLengthConversionData &,
+                                   const SymbolTable &) const noexcept;
+
+    KRYS_NODISCARD double Evaluate(NumericKind, NoConversionDataRequiredTag) const noexcept;
+
+    KRYS_NODISCARD double Evaluate(NumericKind, NoConversionDataRequiredTag,
+                                   const SymbolTable &) const noexcept;
 
     KRYS_NODISCARD bool Equal(const UnevaluatedCalcBase &) const noexcept;
   };
 
-  template <NumericRaw RawType>
+  template <IsNumericLiteral TLiteral>
   struct UnevaluatedCalc : UnevaluatedCalcBase
   {
     using UnevaluatedCalcBase::UnevaluatedCalcBase;
     using UnevaluatedCalcBase::operator=;
 
-    using Raw = RawType;
-    using UnitType = typename Raw::UnitType;
-    using UnitTraits = typename Raw::UnitTraits;
-    using ResolvedValueType = typename Raw::ResolvedValueType;
-    constexpr static auto Range = Raw::Range;
-    constexpr static auto Category = Raw::Category;
+    using Literal = TLiteral;
+    using UnitType = typename Literal::UnitType;
+    using UnitTraits = typename Literal::UnitTraits;
+    constexpr static auto Range = Literal::Range;
+    constexpr static auto Kind = Literal::Kind;
 
     KRYS_NODISCARD bool operator==(const UnevaluatedCalc &other) const noexcept
     {
@@ -250,12 +250,12 @@ namespace krys::web::css
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   // MARK: - Serialisation
 
   template <css::specified::Calc T>
-  struct Serialiser<T>
+  struct Serialise<T>
   {
     void operator()(StringBuilder &builder, const T &value) noexcept
     {
@@ -264,16 +264,16 @@ namespace krys::web::css
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   // MARK: - Computed Style Dependencies
 
   template <css::specified::Calc T>
-  struct ComputedStyleDependenciesCollector<T>
+  struct CollectDependencies<T>
   {
     void operator()(ComputedStyleDependencies &dependencies, const T &value) noexcept
     {
-      value.CollectComputedStyleDependencies(dependencies);
+      value.CollectDependencies(dependencies);
     }
   };
 }

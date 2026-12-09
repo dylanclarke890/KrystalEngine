@@ -24,8 +24,10 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -43,6 +45,14 @@ namespace krys::web::css::specified
   using SaturateFunction = FunctionNotation<ValueId::Saturate, Saturate>;
 
   KRYS_DEFINE_TYPE_WRAPPER_GET(Saturate, Value)
+}
+
+namespace krys::web::css::traits
+{
+  template <>
+  struct Parse<specified::Saturate> : ParseParts<specified::Saturate>
+  {
+  };
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::Saturate, 1)

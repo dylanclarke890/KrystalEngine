@@ -42,8 +42,11 @@
 #include "Krystal.Web/Css/Break/Computed/BreakBetween.hpp"
 #include "Krystal.Web/Css/Break/Computed/BreakInside.hpp"
 #include "Krystal.Web/Css/ColorAdjust/Computed/PrintColorAdjust.hpp"
+#include "Krystal.Web/Css/Compositing/Computed/Isolation.hpp"
 #include "Krystal.Web/Css/Contain/Computed/ContainerType.hpp"
 #include "Krystal.Web/Css/Contain/Computed/ContentVisibility.hpp"
+#include "Krystal.Web/Css/CSS2/Computed/Clear.hpp"
+#include "Krystal.Web/Css/CSS2/Computed/Float.hpp"
 #include "Krystal.Web/Css/Display/Computed/Display.hpp"
 #include "Krystal.Web/Css/Display/Computed/Visibility.hpp"
 #include "Krystal.Web/Css/Flexbox/Computed/FlexDirection.hpp"
@@ -64,17 +67,22 @@
 #include "Krystal.Web/Css/Overflow/Computed/OverflowContinue.hpp"
 #include "Krystal.Web/Css/Overflow/Computed/ScrollBehavior.hpp"
 #include "Krystal.Web/Css/Overflow/Computed/TextOverflow.hpp"
+#include "Krystal.Web/Css/Position/Computed/Overlay.hpp"
 #include "Krystal.Web/Css/Position/Computed/PositionType.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
 #include "Krystal.Web/Css/Rhythm/Computed/BlockStepAlign.hpp"
 #include "Krystal.Web/Css/Rhythm/Computed/BlockStepInsert.hpp"
 #include "Krystal.Web/Css/Rhythm/Computed/BlockStepRound.hpp"
+#include "Krystal.Web/Css/Ruby/Computed/RubyAlign.hpp"
+#include "Krystal.Web/Css/Ruby/Computed/RubyOverhang.hpp"
+#include "Krystal.Web/Css/Ruby/Computed/RubyPosition.hpp"
 #include "Krystal.Web/Css/ScrollSnap/Computed/ScrollSnapAxis.hpp"
 #include "Krystal.Web/Css/ScrollSnap/Computed/ScrollSnapAxisAlignType.hpp"
 #include "Krystal.Web/Css/ScrollSnap/Computed/ScrollSnapStop.hpp"
 #include "Krystal.Web/Css/ScrollSnap/Computed/ScrollSnapStrictness.hpp"
 #include "Krystal.Web/Css/Sizing/Computed/BoxSizing.hpp"
 #include "Krystal.Web/Css/SVG/Computed/ColorInterpolation.hpp"
+#include "Krystal.Web/Css/SVG/Computed/PointerEvents.hpp"
 #include "Krystal.Web/Css/SVG/Computed/ShapeRendering.hpp"
 #include "Krystal.Web/Css/SVG/Computed/TextAnchor.hpp"
 #include "Krystal.Web/Css/SVG/Computed/VectorEffect.hpp"
@@ -87,6 +95,7 @@
 #include "Krystal.Web/Css/Text/Computed/OverflowWrap.hpp"
 #include "Krystal.Web/Css/Text/Computed/TextGroupAlign.hpp"
 #include "Krystal.Web/Css/Text/Computed/TextJustify.hpp"
+#include "Krystal.Web/Css/Text/Computed/TextSecurity.hpp"
 #include "Krystal.Web/Css/Text/Computed/TextWrapMode.hpp"
 #include "Krystal.Web/Css/Text/Computed/TextWrapStyle.hpp"
 #include "Krystal.Web/Css/Text/Computed/WhiteSpaceCollapse.hpp"
@@ -95,23 +104,29 @@
 #include "Krystal.Web/Css/TextDecoration/Computed/TextDecorationStyle.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/BackfaceVisibility.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/TransformBox.hpp"
-#include "Krystal.Web/Css/Transforms/Computed/TransformStyle3D.hpp"
+#include "Krystal.Web/Css/Transforms/Computed/TransformStyle.hpp"
 #include "Krystal.Web/Css/Transitions/Computed/TransitionBehavior.hpp"
 #include "Krystal.Web/Css/UI/Computed/Appearance.hpp"
 #include "Krystal.Web/Css/UI/Computed/CursorType.hpp"
 #include "Krystal.Web/Css/UI/Computed/FieldSizing.hpp"
 #include "Krystal.Web/Css/UI/Computed/InputSecurity.hpp"
 #include "Krystal.Web/Css/UI/Computed/OutlineStyle.hpp"
+#include "Krystal.Web/Css/UI/Computed/UserDrag.hpp"
+#include "Krystal.Web/Css/UI/Computed/UserModify.hpp"
 #include "Krystal.Web/Css/UI/Computed/UserSelect.hpp"
-#include "Krystal.Web/Css/Values/Computed/PrimitiveNumericForward.hpp"
-#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberForward.hpp"
+#include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/WritingModes/Computed/TextCombineUpright.hpp"
+#include "Krystal.Web/Css/WritingModes/Computed/UnicodeBidi.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
+#include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
-#include "Krystal.Web/Text/UnicodeBidi.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
 namespace krys
@@ -132,19 +147,17 @@ namespace krys::web
   class LayoutUnit;
   class RenderElement;
   class RenderStyle;
-  class RenderStyleBase;
-  class RenderStyleProperties;
+  class SVGRenderStyle;
   class ScrollTimeline;
   class StyleInheritedData;
   class StyleNonInheritedData;
   class StyleRareInheritedData;
-  class SVGRenderStyle;
   class ViewTimeline;
 
   struct BorderData;
   struct BorderValue;
-  struct CounterDirectiveMap;
   struct CSSPropertiesBitSet;
+  struct CounterDirectiveLists;
   struct GridTrackList;
   struct OutlineValue;
   struct TransformOperationData;
@@ -156,25 +169,31 @@ namespace krys::web
 
   using IntOutsets = RectEdges<int>;
 
-  namespace style
+  namespace css
   {
-    template <typename>
-    struct CoordinatedValueList;
-    template <typename>
-    struct Shadows;
+    enum class ImageOrientation : bool;
+    enum class PositionTryOrder : uint8;
+    enum class ScrollbarWidth : uint8;
   }
 
   namespace css::computed
   {
-    struct AccentColor;
+    class CustomProperty;
+
+    template <typename>
+    struct CoordinatedValueList;
+    template <typename>
+    struct Shadows;
+
     struct AlignContent;
     struct AlignItems;
     struct AlignSelf;
-    struct AnchorNames;
+    struct AnchorName;
     struct Animation;
     struct AspectRatio;
     struct BackgroundLayer;
     struct BackgroundSize;
+    struct BaselineShift;
     struct BlockEllipsis;
     struct BlockStepSize;
     struct BorderImage;
@@ -184,24 +203,24 @@ namespace krys::web
     struct BorderImageSource;
     struct BorderImageWidth;
     struct BorderRadius;
-    struct BoxShadow;
     struct Clip;
     struct ClipPath;
     struct Color;
+    struct ColorOrAuto;
     struct ColorScheme;
     struct ColumnCount;
     struct ColumnWidth;
     struct Contain;
-    struct ContentLanguage;
+    struct ContainerName;
     struct ContainIntrinsicSize;
-    struct ContainerNames;
     struct Content;
+    struct ContentLanguage;
     struct CornerShapeValue;
     struct Cursor;
     struct DynamicRangeLimit;
     struct Filter;
     struct FlexBasis;
-    struct FontFamilies;
+    struct FontFamily;
     struct FontFeatureSettings;
     struct FontPalette;
     struct FontSizeAdjust;
@@ -223,6 +242,7 @@ namespace krys::web
     struct HyphenateLimitChars;
     struct HyphenateLimitLines;
     struct ImageOrNone;
+    struct InitialLetter;
     struct InsetEdge;
     struct ItemTolerance;
     struct JustifyContent;
@@ -243,17 +263,17 @@ namespace krys::web
     struct MaskBorderWidth;
     struct MaskLayer;
     struct MathDepth;
-    struct MaximumLines;
     struct MaximumSize;
+    struct MaxLines;
     struct MinimumSize;
+    struct NameScope;
     struct OffsetAnchor;
-    struct OffsetDistance;
     struct OffsetPath;
     struct OffsetPosition;
     struct OffsetRotate;
     struct Opacity;
     struct Orphans;
-    struct PaddingEdge;
+    struct PaintOrder;
     struct Perspective;
     struct Position;
     struct PositionAnchor;
@@ -268,30 +288,27 @@ namespace krys::web
     struct Quotes;
     struct RepeatStyle;
     struct Rotate;
-    struct SVGBaselineShift;
-    struct SVGCenterCoordinateComponent;
-    struct SVGCoordinateComponent;
-    struct SVGMarkerResource;
-    struct SVGPaint;
-    struct SVGPaintOrder;
-    struct SVGPathData;
-    struct SVGRadius;
-    struct SVGRadiusComponent;
-    struct SVGStrokeDasharray;
-    struct SVGStrokeDashoffset;
     struct Scale;
+    struct ScopedName;
+    struct ScrollbarColor;
+    struct ScrollbarGutter;
     struct ScrollMarginEdge;
     struct ScrollPaddingEdge;
     struct ScrollSnapAlign;
     struct ScrollSnapType;
     struct ScrollTimelines;
-    struct ScrollbarColor;
-    struct ScrollbarGutter;
-    struct ShapeMargin;
     struct ShapeOutside;
+    struct SingleBoxShadow;
+    struct SingleTextShadow;
     struct SpeakAs;
+    struct StrokeDasharray;
+    struct StrokeDashoffset;
     struct StrokeMiterlimit;
     struct StrokeWidth;
+    struct SVGMarkerResource;
+    struct SVGPaint;
+    struct SVGPathData;
+    struct SVGRadiusComponent;
     struct TabSize;
     struct TextAutospace;
     struct TextBoxEdge;
@@ -300,7 +317,6 @@ namespace krys::web
     struct TextEmphasisPosition;
     struct TextEmphasisStyle;
     struct TextIndent;
-    struct TextShadow;
     struct TextSpacingTrim;
     struct TextTransform;
     struct TextUnderlineOffset;
@@ -311,69 +327,70 @@ namespace krys::web
     struct Transition;
     struct Translate;
     struct VerticalAlign;
-    struct ViewTimelineInsets;
+    struct ViewTimelineInset;
     struct ViewTimelines;
-    struct WebkitInitialLetter;
     struct Widows;
     struct WillChange;
     struct WordSpacing;
     struct ZIndex;
     struct Zoom;
 
-    enum class ImageOrientation : bool;
-    enum class PositionTryOrder : uint8;
+    using OffsetDistance = LengthPercentage<>;
+    using PaddingEdge = LengthPercentage<NonNegativeUnzoomed>;
+    using SVGCenterCoordinateComponent = LengthPercentage<>;
+    using SVGCoordinateComponent = LengthPercentage<>;
+    using SVGRadius = LengthPercentage<NonNegative>;
+    using ShapeMargin = LengthPercentage<NonNegative>;
+
     enum class Resize : uint8;
-    enum class ScrollbarWidth : uint8;
     enum class TextAlign : uint8;
     enum class TextAlignLast : uint8;
 
-    using Animations = style::CoordinatedValueList<Animation>;
-    using BackgroundLayers = style::CoordinatedValueList<BackgroundLayer>;
+    using Animations = css::computed::CoordinatedValueList<Animation>;
+    using ImageOrientation = css::ImageOrientation;
+    using PositionTryOrder = css::PositionTryOrder;
+    using ScrollbarWidth = css::ScrollbarWidth;
+    using BackgroundLayers = css::computed::CoordinatedValueList<BackgroundLayer>;
     using BorderRadiusValue =
-      MinimallySerialisingSpaceSeparatedSize<css::computed::LengthPercentage<NonNegative>>;
-    using BorderSpacing = MinimallySerialisingSpaceSeparatedSize<css::computed::Length<NonNegativeUnzoomed>>;
-    using BoxShadows = style::Shadows<BoxShadow>;
+      SpaceSeparated<Coalescing<WidthAndHeight<css::computed::LengthPercentage<NonNegative>>>>;
+    using BorderSpacing =
+      SpaceSeparated<Coalescing<WidthAndHeight<css::computed::Length<NonNegativeUnzoomed>>>>;
+    using BoxShadow = css::computed::Shadows<SingleBoxShadow>;
     using FlexGrow = css::computed::Number<NonNegative, float>;
     using FlexShrink = css::computed::Number<NonNegative, float>;
-    using InsetBox = MinimallySerialisingSpaceSeparatedRectEdges<InsetEdge>;
-    using LineWidthBox = MinimallySerialisingSpaceSeparatedRectEdges<LineWidth>;
-    using MarginBox = MinimallySerialisingSpaceSeparatedRectEdges<MarginEdge>;
-    using MaskLayers = style::CoordinatedValueList<MaskLayer>;
+    using InsetBox = SpaceSeparated<Coalescing<RectEdges<InsetEdge>>>;
+    using LineWidthBox = SpaceSeparated<Coalescing<RectEdges<LineWidth>>>;
+    using MarginBox = SpaceSeparated<Coalescing<RectEdges<MarginEdge>>>;
+    using MaskLayers = css::computed::CoordinatedValueList<MaskLayer>;
     using ObjectPosition = css::computed::Position;
     using Order = css::computed::Integer<>;
-    using PaddingBox = MinimallySerialisingSpaceSeparatedRectEdges<PaddingEdge>;
+    using PaddingBox = SpaceSeparated<Coalescing<RectEdges<PaddingEdge>>>;
     using PerspectiveOrigin = css::computed::Position;
     using PerspectiveOriginX = css::computed::PositionX;
     using PerspectiveOriginY = css::computed::PositionY;
-    using ScrollMarginBox = MinimallySerialisingSpaceSeparatedRectEdges<ScrollMarginEdge>;
-    using ScrollPaddingBox = MinimallySerialisingSpaceSeparatedRectEdges<ScrollPaddingEdge>;
+    using ScrollMarginBox = SpaceSeparated<Coalescing<RectEdges<ScrollMarginEdge>>>;
+    using ScrollPaddingBox = SpaceSeparated<Coalescing<RectEdges<ScrollPaddingEdge>>>;
     using ShapeImageThreshold = css::computed::Number<ClosedUnitRangeClampBoth, float>;
-    using TextShadows = style::Shadows<TextShadow>;
+    using TextShadow = css::computed::Shadows<SingleTextShadow>;
     using TransformOriginX = css::computed::PositionX;
     using TransformOriginXY = css::computed::Position;
     using TransformOriginY = css::computed::PositionY;
     using TransformOriginZ = css::computed::Length<>;
-    using Transitions = style::CoordinatedValueList<Transition>;
+    using Transitions = css::computed::CoordinatedValueList<Transition>;
   }
 
-  namespace style
+  namespace css
   {
     class ChangedAnimatablePropertiesFunctions;
-    class CustomProperty;
     class CustomPropertyData;
     class CustomPropertyRegistry;
 
     struct FontFamiliesView;
-    struct NameScope;
-    struct ScopedName;
     struct TextSizeAdjust;
     struct ZoomFactor;
 
-    enum class Change : uint8;
+    enum class StyleChange : uint8;
     enum class GridTrackSizingDirection : bool;
-
-    template <typename>
-    struct CoordinatedValueList;
 
     constexpr auto PublicPseudoIDBits = 13;
     constexpr auto TextDecorationLineBits = 5;
@@ -549,7 +566,7 @@ namespace krys::web
 
       KRYS_NODISCARD inline Maybe<PseudoElementType> GetPseudoElementType() const noexcept;
 
-      const CSSOMStringAtom &PseudoElementNameArgument() const;
+      const CSSOMStringAtom &PseudoElementNameArgument() const noexcept;
 
       KRYS_NODISCARD Maybe<PseudoElementIdentifier> GetPseudoElementIdentifier() const noexcept;
 
@@ -577,13 +594,14 @@ namespace krys::web
 
       // MARK: - Custom properties
 
-      inline const CustomPropertyData &InheritedCustomProperties() const;
+      inline const CustomPropertyData &InheritedCustomProperties() const noexcept;
 
-      inline const CustomPropertyData &NonInheritedCustomProperties() const;
+      inline const CustomPropertyData &NonInheritedCustomProperties() const noexcept;
 
-      KRYS_NODISCARD const CustomProperty *CustomPropertyValue(const CSSOMStringAtom &) const noexcept;
+      KRYS_NODISCARD const css::computed::CustomProperty *
+        CustomPropertyValue(const CSSOMStringAtom &) const noexcept;
 
-      void SetCustomPropertyValue(Ref<const CustomProperty> &&, bool isInherited) noexcept;
+      void SetCustomPropertyValue(Ref<const css::computed::CustomProperty> &&, bool isInherited) noexcept;
 
       KRYS_NODISCARD bool CustomPropertyValueEqual(const ComputedStyleBase &,
                                                    const CSSOMStringAtom &) const noexcept;
@@ -618,7 +636,7 @@ namespace krys::web
 
       // MARK: - Fonts
 
-      inline const FontCascade &GetFontCascade() const;
+      inline const FontCascade &GetFontCascade() const noexcept;
 
       KRYS_NODISCARD FontCascade &MutableFontCascadeWithoutUpdate() noexcept;
 
@@ -629,6 +647,10 @@ namespace krys::web
       KRYS_NODISCARD FontCascadeDescription &MutableFontDescriptionWithoutUpdate() noexcept;
 
       void SetFontDescription(FontCascadeDescription &&) noexcept;
+
+      /// @brief Sets the font description to a copy of it that @p update changed.
+      template <typename TUpdate>
+      void UpdateFontDescription(TUpdate update) noexcept;
 
       KRYS_NODISCARD bool SetFontDescriptionWithoutUpdate(FontCascadeDescription &&) noexcept;
 
@@ -676,59 +698,59 @@ namespace krys::web
 
       // MARK: Aggregates
 
-      inline css::computed::Animations &EnsureAnimations();
+      inline css::computed::Animations &EnsureAnimations() noexcept;
 
-      inline css::computed::BackgroundLayers &EnsureBackgroundLayers();
+      inline css::computed::BackgroundLayers &EnsureBackgroundLayers() noexcept;
 
-      inline css::computed::MaskLayers &EnsureMaskLayers();
+      inline css::computed::MaskLayers &EnsureMaskLayers() noexcept;
 
-      inline css::computed::Transitions &EnsureTransitions();
+      inline css::computed::Transitions &EnsureTransitions() noexcept;
 
-      inline const BorderData &Border() const;
+      inline const BorderData &Border() const noexcept;
 
-      inline const BorderValue &BorderBottom() const;
+      inline const BorderValue &BorderBottom() const noexcept;
 
-      inline const BorderValue &BorderLeft() const;
+      inline const BorderValue &BorderLeft() const noexcept;
 
-      inline const BorderValue &BorderRight() const;
+      inline const BorderValue &BorderRight() const noexcept;
 
-      inline const BorderValue &BorderTop() const;
+      inline const BorderValue &BorderTop() const noexcept;
 
-      inline const BorderValue &ColumnRule() const;
+      inline const BorderValue &ColumnRule() const noexcept;
 
-      inline const OutlineValue &Outline() const;
+      inline const OutlineValue &Outline() const noexcept;
 
-      inline const css::computed::Animations &Animations() const;
+      inline const css::computed::Animations &Animations() const noexcept;
 
-      inline const css::computed::BackgroundLayers &BackgroundLayers() const;
+      inline const css::computed::BackgroundLayers &BackgroundLayers() const noexcept;
 
-      inline const css::computed::BorderImage &BorderImage() const;
+      inline const css::computed::BorderImage &BorderImage() const noexcept;
 
-      inline const css::computed::BorderRadius &BorderRadii() const;
+      inline const css::computed::BorderRadius &BorderRadii() const noexcept;
 
-      inline const css::computed::InsetBox &GetInsetBox() const;
+      inline const css::computed::InsetBox &GetInsetBox() const noexcept;
 
-      inline const css::computed::MarginBox &GetMarginBox() const;
+      inline const css::computed::MarginBox &GetMarginBox() const noexcept;
 
-      inline const css::computed::MaskBorder &MaskBorder() const;
+      inline const css::computed::MaskBorder &MaskBorder() const noexcept;
 
-      inline const css::computed::MaskLayers &MaskLayers() const;
+      inline const css::computed::MaskLayers &MaskLayers() const noexcept;
 
-      inline const css::computed::PaddingBox &GetPaddingBox() const;
+      inline const css::computed::PaddingBox &GetPaddingBox() const noexcept;
 
-      inline const css::computed::PerspectiveOrigin &PerspectiveOrigin() const;
+      inline const css::computed::PerspectiveOrigin &PerspectiveOrigin() const noexcept;
 
-      inline const css::computed::ScrollMarginBox &GetScrollMarginBox() const;
+      inline const css::computed::ScrollMarginBox &GetScrollMarginBox() const noexcept;
 
-      inline const css::computed::ScrollPaddingBox &GetScrollPaddingBox() const;
+      inline const css::computed::ScrollPaddingBox &GetScrollPaddingBox() const noexcept;
 
-      inline const css::computed::ScrollTimelines &GetScrollTimelines() const;
+      inline const css::computed::ScrollTimelines &GetScrollTimelines() const noexcept;
 
-      inline const css::computed::TransformOrigin &TransformOrigin() const;
+      inline const css::computed::TransformOrigin &TransformOrigin() const noexcept;
 
-      inline const css::computed::Transitions &Transitions() const;
+      inline const css::computed::Transitions &Transitions() const noexcept;
 
-      inline const css::computed::ViewTimelines &GetViewTimelines() const;
+      inline const css::computed::ViewTimelines &GetViewTimelines() const noexcept;
 
       KRYS_NODISCARD inline css::computed::LineWidthBox BorderWidth() const noexcept;
 
@@ -762,22 +784,13 @@ namespace krys::web
 
       // MARK: - Properties/descriptors that are not yet generated
 
-      // `caret-color`
-      inline const css::computed::Color &CaretColor() const;
-
-      KRYS_NODISCARD inline bool HasAutoCaretColor() const noexcept;
-
-      inline void SetCaretColor(css::computed::Color &&) noexcept;
-
-      inline void SetHasAutoCaretColor() noexcept;
-
       // `cursor`
       KRYS_NODISCARD inline css::computed::CursorType GetCursorType() const noexcept;
 
       // `counter-*`
-      KRYS_NODISCARD const CounterDirectiveMap &GetCounterDirectives() const noexcept;
+      KRYS_NODISCARD const CounterDirectiveLists &GetCounterDirectives() const noexcept;
 
-      KRYS_NODISCARD CounterDirectiveMap &AccessCounterDirectives() noexcept;
+      KRYS_NODISCARD CounterDirectiveLists &AccessCounterDirectives() noexcept;
 
       struct NonInheritedFlags
       {
@@ -889,8 +902,6 @@ namespace krys::web
     protected:
       friend class ChangedAnimatablePropertiesFunctions;
       friend class web::RenderStyle;
-      friend class web::RenderStyleBase;
-      friend class web::RenderStyleProperties;
 
       ComputedStyleBase(ComputedStyleBase &&) noexcept;
 

@@ -1,13 +1,17 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/BasicShape.hpp"
-#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -52,11 +56,25 @@ namespace krys::web::css::specified
   KRYS_DEFINE_TYPE_WRAPPER_GET(ShapeOutside, Value);
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  // Instantiated in ShapeOutside.cpp, with the serialisation and visitation of the types it holds.
-  extern template struct SpecifiedType<specified::ShapeOutside>;
+  template <>
+  struct Parse<specified::ShapeOutside::ShapeAndBox>
+  {
+    KRYS_NODISCARD Maybe<specified::ShapeOutside::ShapeAndBox>
+      operator()(TokenRange &, PropertyParserState &, const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Parse<specified::ShapeOutside> : ParseParts<specified::ShapeOutside>
+  {
+  };
+
+  template <>
+  struct Serialise<specified::ShapeOutside::ShapeAndBox> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ShapeOutside::ShapeAndBox, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ShapeOutside::ShapeAndBox, 2)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::ShapeOutside);

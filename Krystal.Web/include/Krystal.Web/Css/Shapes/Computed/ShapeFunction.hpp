@@ -24,26 +24,31 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Shapes/Computed/FillRule.hpp"
+#include "Krystal.Web/Css/Shapes/Generic/ShapeFunction.hpp"
 #include "Krystal.Web/Css/Shapes/PathComputation.hpp"
+#include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/ShapeFunction.hpp"
 #include "Krystal.Web/Css/Shapes/WindRuleComputation.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Computed/Position.hpp"
+#include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
+#include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 namespace krys::web::css::computed
 {
   struct Path;
 
   // <coordinate-pair> = <length-percentage>{2}
-  using CoordinatePair = css::SpaceSeparatedPoint<css::computed::LengthPercentage<>>;
+  using CoordinatePair = css::SpaceSeparated<css::XAndY<css::computed::LengthPercentage<>>>;
 
-  using CommandAffinity = css::specified::CommandAffinity;
-  using ArcSweep = css::specified::ArcSweep;
-  using ArcSize = css::specified::ArcSize;
-
-  // <control-point-anchor> = start | end | origin
-  using ControlPointAnchor = css::specified::ControlPointAnchor;
+  using CommandAffinity = css::CommandAffinity;
+  using ArcSweep = css::ArcSweep;
+  using ArcSize = css::ArcSize;
+  using ControlPointAnchor = css::ControlPointAnchor;
 
   // <to-position> = to <position>
   struct ToPosition
@@ -376,7 +381,8 @@ namespace krys::web::css::computed
     using By = ByCoordinatePair;
     Variant<To, By> ToBy;
 
-    using SizeOfEllipse = css::MinimallySerialisingSpaceSeparatedSize<css::computed::LengthPercentage<>>;
+    using SizeOfEllipse =
+      css::SpaceSeparated<css::Coalescing<css::WidthAndHeight<css::computed::LengthPercentage<>>>>;
     SizeOfEllipse Size;
 
     css::computed::ArcSweep ArcSweep;
@@ -432,7 +438,7 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-shapes-2/#shape-function
   struct Shape
   {
-    using CommandsType = css::CommaSeparatedList<css::computed::ShapeCommand>;
+    using CommandsType = css::CommaSeparated<SmallList<css::computed::ShapeCommand, 0>>;
 
     Maybe<css::computed::FillRule> FillRule;
     // FIXME: The spec says this should be a <coordinate-pair>, but the tests and some comments indicate it
@@ -468,29 +474,51 @@ namespace krys::web::css::computed
   // Makes a `Shape` representation of `Path`. Returns `null` if the path cannot be parsed.
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::ToPosition, css::computed::ToPosition)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::ByCoordinatePair, css::computed::ByCoordinatePair)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::RelativeControlPoint, css::computed::RelativeControlPoint)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::AbsoluteControlPoint, css::computed::AbsoluteControlPoint)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::MoveCommand, css::computed::MoveCommand)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::LineCommand, css::computed::LineCommand)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::HLineCommand::To, css::computed::HLineCommand::To)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::HLineCommand::By, css::computed::HLineCommand::By)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::HLineCommand, css::computed::HLineCommand)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::VLineCommand::To, css::computed::VLineCommand::To)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::VLineCommand::By, css::computed::VLineCommand::By)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::VLineCommand, css::computed::VLineCommand)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::CurveCommand, css::computed::CurveCommand)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::CurveCommand::To, css::computed::CurveCommand::To)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::CurveCommand::By, css::computed::CurveCommand::By)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::SmoothCommand, css::computed::SmoothCommand)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::SmoothCommand::To, css::computed::SmoothCommand::To)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::SmoothCommand::By, css::computed::SmoothCommand::By)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::ArcCommand, css::computed::ArcCommand)
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::Shape, css::computed::Shape)
+  template <>
+  struct Blend<computed::RelativeControlPoint>
+  {
+    KRYS_NODISCARD static bool CanBlend(const computed::RelativeControlPoint &,
+                                        const computed::RelativeControlPoint &) noexcept;
 
+    KRYS_NODISCARD computed::RelativeControlPoint operator()(const computed::RelativeControlPoint &,
+                                                             const computed::RelativeControlPoint &,
+                                                             const BlendingContext &) noexcept;
+  };
+
+  template <>
+  struct Blend<computed::AbsoluteControlPoint>
+  {
+    KRYS_NODISCARD static bool CanBlend(const computed::AbsoluteControlPoint &,
+                                        const computed::AbsoluteControlPoint &) noexcept;
+
+    KRYS_NODISCARD computed::AbsoluteControlPoint operator()(const computed::AbsoluteControlPoint &,
+                                                             const computed::AbsoluteControlPoint &,
+                                                             const BlendingContext &) noexcept;
+  };
+
+  template <>
+  struct Blend<computed::ArcCommand>
+  {
+    KRYS_NODISCARD static bool CanBlend(const computed::ArcCommand &, const computed::ArcCommand &) noexcept;
+
+    KRYS_NODISCARD computed::ArcCommand operator()(const computed::ArcCommand &, const computed::ArcCommand &,
+                                                   const BlendingContext &) noexcept;
+  };
+
+  template <>
+  struct Blend<computed::Shape>
+  {
+    KRYS_NODISCARD static bool CanBlend(const computed::Shape &, const computed::Shape &) noexcept;
+
+    KRYS_NODISCARD computed::Shape operator()(const computed::Shape &, const computed::Shape &,
+                                              const BlendingContext &) noexcept;
+  };
+}
+
+namespace krys::web::css
+{
   template <>
   struct PathComputation<css::computed::Shape>
   {
@@ -505,49 +533,8 @@ namespace krys::web::style
 
   KRYS_NODISCARD bool CanBlendShapeWithPath(const css::computed::Shape &,
                                             const css::computed::Path &) noexcept;
+
   KRYS_NODISCARD Maybe<css::computed::Shape> MakeShapeFromPath(const css::computed::Path &) noexcept;
-
-  template <>
-  struct Blending<css::computed::RelativeControlPoint>
-  {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::RelativeControlPoint &,
-                                        const css::computed::RelativeControlPoint &) noexcept;
-
-    KRYS_NODISCARD static css::computed::RelativeControlPoint
-      Blend(const css::computed::RelativeControlPoint &, const css::computed::RelativeControlPoint &,
-            const BlendingContext &) noexcept;
-  };
-
-  template <>
-  struct Blending<css::computed::AbsoluteControlPoint>
-  {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::AbsoluteControlPoint &,
-                                        const css::computed::AbsoluteControlPoint &) noexcept;
-
-    KRYS_NODISCARD static css::computed::AbsoluteControlPoint
-      Blend(const css::computed::AbsoluteControlPoint &, const css::computed::AbsoluteControlPoint &,
-            const BlendingContext &) noexcept;
-  };
-
-  template <>
-  struct Blending<css::computed::ArcCommand>
-  {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::ArcCommand &,
-                                        const css::computed::ArcCommand &) noexcept;
-
-    KRYS_NODISCARD static css::computed::ArcCommand Blend(const css::computed::ArcCommand &,
-                                                          const css::computed::ArcCommand &,
-                                                          const BlendingContext &) noexcept;
-  };
-
-  template <>
-  struct Blending<css::computed::Shape>
-  {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::Shape &, const css::computed::Shape &) noexcept;
-
-    KRYS_NODISCARD static css::computed::Shape
-      Blend(const css::computed::Shape &, const css::computed::Shape &, const BlendingContext &) noexcept;
-  };
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::ToPosition, 1)

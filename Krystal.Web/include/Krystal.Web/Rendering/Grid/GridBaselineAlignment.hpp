@@ -66,13 +66,13 @@ namespace krys::web
     // All the baseline offsets are updated accordingly based on the added item.
     void UpdateBaselineAlignmentContext(ItemPosition preference, uint32 sharedContext,
                                         const RenderBox &gridItem,
-                                        style::GridTrackSizingDirection alignmentContextType) noexcept;
+                                        css::GridTrackSizingDirection alignmentContextType) noexcept;
 
     // Returns the baseline offset of a particular item, based on the max-ascent for its associated
     // baseline-sharing group
     KRYS_NODISCARD LayoutUnit
       BaselineOffsetForGridItem(ItemPosition preference, uint32 sharedContext, const RenderBox &gridItem,
-                                style::GridTrackSizingDirection alignmentContextType) const noexcept;
+                                css::GridTrackSizingDirection alignmentContextType) const noexcept;
 
     // Sets the Grid Container's writing mode so that we can avoid the dependecy of the LayoutGrid class for
     // determining whether a grid item is orthogonal or not.
@@ -82,35 +82,36 @@ namespace krys::web
     }
 
     // Clearing the Baseline Alignment context and their internal classes and data structures.
-    void Clear(style::GridTrackSizingDirection alignmentContextType) noexcept;
+    void Clear(css::GridTrackSizingDirection alignmentContextType) noexcept;
 
   private:
     KRYS_NODISCARD const BaselineGroup &
       BaselineGroupForGridItem(ItemPosition preference, uint32 sharedContext, const RenderBox &gridItem,
-                               style::GridTrackSizingDirection alignmentContextType) const noexcept;
+                               css::GridTrackSizingDirection alignmentContextType) const noexcept;
 
     KRYS_NODISCARD LayoutUnit LogicalAscentForGridItem(const RenderBox &gridItem,
-                                                       style::GridTrackSizingDirection alignmentContextType,
+                                                       css::GridTrackSizingDirection alignmentContextType,
                                                        ItemPosition position) const noexcept;
 
     KRYS_NODISCARD LayoutUnit AscentForGridItem(const RenderBox &gridItem,
-                                                style::GridTrackSizingDirection alignmentContextType,
+                                                css::GridTrackSizingDirection alignmentContextType,
                                                 ItemPosition position) const noexcept;
 
     KRYS_NODISCARD LayoutUnit DescentForGridItem(
-      const RenderBox &gridItem, LayoutUnit ascent, style::GridTrackSizingDirection alignmentContextType,
+      const RenderBox &gridItem, LayoutUnit ascent, css::GridTrackSizingDirection alignmentContextType,
       ExtraMarginsFromSubgrids extraMarginsFromAncestorSubgrids) const noexcept;
 
     KRYS_NODISCARD bool
       IsDescentBaselineForGridItem(const RenderBox &gridItem,
-                                   style::GridTrackSizingDirection alignmentContextType) const noexcept;
+                                   css::GridTrackSizingDirection alignmentContextType) const noexcept;
 
     KRYS_NODISCARD bool
-      IsVerticalAlignmentContext(style::GridTrackSizingDirection alignmentContextType) const noexcept;
+      IsVerticalAlignmentContext(css::GridTrackSizingDirection alignmentContextType) const noexcept;
 
     KRYS_NODISCARD bool IsOrthogonalGridItemForBaseline(const RenderBox &gridItem) const noexcept;
 
-    KRYS_NODISCARD bool IsParallelToAlignmentAxisForGridItem(
-      const RenderBox &gridItem, style::GridTrackSizingDirection alignmentContextType) const noexcept;
+    KRYS_NODISCARD bool
+      IsParallelToAlignmentAxisForGridItem(const RenderBox &gridItem,
+                                           css::GridTrackSizingDirection alignmentContextType) const noexcept;
   };
 }

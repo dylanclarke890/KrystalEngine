@@ -6,11 +6,11 @@
 #include "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimit.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using css::PropertyId;
 
-  TEST_CASE_METHOD(BuilderFixture, "SpecifiedConversion: colours", "[Style][SpecifiedConversion][Color]")
+  TEST_CASE_METHOD(BuilderFixture, "Css conversions: colours", "[Style][Conversions][Color]")
   {
     SECTION("Colours")
     {
@@ -35,22 +35,21 @@ namespace krys::web::style::tests
     }
   }
 
-  TEST_CASE_METHOD(BuilderFixture, "SpecifiedConversion: dynamic range limits",
-                   "[Style][SpecifiedConversion]")
+  TEST_CASE_METHOD(BuilderFixture, "Css conversions: dynamic range limits", "[Style][Conversions]")
   {
     // `dynamic-range-limit` is behind a setting that's off without settings, so the values are built
     // directly.
-    CHECK(ConvertSpecified<css::computed::DynamicRangeLimit>(
-            *State, css::specified::DynamicRangeLimit {css::keywords::Standard {}})
+    CHECK(css::ToComputed<css::computed::DynamicRangeLimit>(
+            css::specified::DynamicRangeLimit {css::keywords::Standard {}}, *State)
           == css::computed::DynamicRangeLimit {css::keywords::Standard {}});
-    CHECK(ConvertSpecified<css::computed::DynamicRangeLimit>(
-            *State, css::specified::DynamicRangeLimit {css::keywords::Constrained {}})
+    CHECK(css::ToComputed<css::computed::DynamicRangeLimit>(
+            css::specified::DynamicRangeLimit {css::keywords::Constrained {}}, *State)
           == css::computed::DynamicRangeLimit {css::keywords::Constrained {}});
     CHECK(Serialised(css::computed::DynamicRangeLimit {css::keywords::NoLimit {}}) == "no-limit");
     CHECK_FALSE(IsInvalid());
   }
 
-  TEST_CASE_METHOD(BuilderFixture, "SpecifiedConversion: opacity", "[Style][SpecifiedConversion]")
+  TEST_CASE_METHOD(BuilderFixture, "Css conversions: opacity", "[Style][Conversions]")
   {
     CHECK(Convert<css::computed::Opacity, PropertyId::Opacity>(u8"0.25") == css::computed::Opacity {0.25f});
     CHECK(Convert<css::computed::Opacity, PropertyId::Opacity>(u8"50%") == css::computed::Opacity {0.5f});

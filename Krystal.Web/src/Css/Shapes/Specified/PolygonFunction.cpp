@@ -1,4 +1,5 @@
 ﻿/*
+ * Copyright (C) 2016-2023 Apple Inc. All rights reserved.
  * Copyright (C) 2024 Samuel Weinig <sam@webkit.org>
  *
  * Redistribution and use in source and binary forms, with or without
@@ -23,25 +24,34 @@
  */
 
 #include "Krystal.Web/Css/Shapes/Specified/PolygonFunction.hpp"
-#include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  void Serialiser<specified::Polygon>::operator()(StringBuilder &builder,
-                                                  const specified::Polygon &value) noexcept
+  Maybe<specified::Polygon>
+    Parse<specified::Polygon>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                          const NumberParsingOptions &options) noexcept
   {
-    // <polygon()> = polygon( <'fill-rule'>? [ round <length> ]? ,
-    //                        [<length-percentage> <length-percentage>]# )
-
-    // FIXME: Add support the "round" clause.
-
-    if (value.FillRule && std::holds_alternative<keywords::Evenodd>(*value.FillRule))
+    auto copy = tokens;
+    // FIXME: Consume the optional `round` clause.
+    auto fillRule = css::Parse<specified::FillRule>(copy, state, options);
+    if (fillRule && !parse_property::ConsumeComma(copy))
     {
-      Serialise(builder, *value.FillRule);
-      builder.Append(u8", ");
+      return null;
     }
 
-    Serialise(builder, value.Vertices);
+    auto vertices = css::Parse<specified::Polygon::VerticesType>(copy, state, options);
+    if (!vertices)
+    {
+      return null;
+    }
+
+    tokens = copy;
+    return specified::Polygon {.FillRule = krys::move(fillRule), .Vertices = krys::move(*vertices)};
   }
 }

@@ -29,14 +29,11 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Color/ColorResolutionState.hpp"
 #include "Krystal.Web/Css/Color/Specified/ColorMixResolver.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 
 namespace krys::web::css::computed
 {
-  // MARK: - Serialisation
-
   namespace
   {
     KRYS_NODISCARD bool SumTo100Percent(const ColorMix::Component::PercentageType &a,
@@ -54,7 +51,7 @@ namespace krys::web::css::computed
     void SerialiseColorMixPercentage(StringBuilder &builder,
                                      const ColorMix::Component::PercentageType &percentage) noexcept
     {
-      css::Serialise(builder, css::PercentageRaw<> {percentage.Value});
+      css::Serialise(builder, css::PercentageLiteral<> {percentage.Value});
     }
 
     void SerialisationForColorMixPercentage1(StringBuilder &builder, const ColorMix &value) noexcept
@@ -161,20 +158,20 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  // MARK: - Conversion
-
-  css::computed::Color ToStyleColor(const css::specified::ColorMix &unresolved,
-                                    ColorResolutionState &state) noexcept
+  css::computed::Color ToComputedColor(const css::specified::ColorMix &unresolved,
+                                       ColorResolutionState &state) noexcept
   {
     ColorResolutionStateNester nester {state};
 
-    auto component1Color = ToStyleColor(unresolved.MixComponents1.Color, state);
-    auto component2Color = ToStyleColor(unresolved.MixComponents2.Color, state);
+    auto component1Color = ToComputedColor(unresolved.MixComponents1.Color, state);
+    auto component2Color = ToComputedColor(unresolved.MixComponents2.Color, state);
 
-    auto percentage1 = ConvertToStyle(unresolved.MixComponents1.Percentage, state.ConversionData);
-    auto percentage2 = ConvertToStyle(unresolved.MixComponents2.Percentage, state.ConversionData);
+    auto percentage1 = css::ToComputed<Maybe<css::computed::ColorMix::Component::PercentageType>>(
+      unresolved.MixComponents1.Percentage, state.ConversionData);
+    auto percentage2 = css::ToComputed<Maybe<css::computed::ColorMix::Component::PercentageType>>(
+      unresolved.MixComponents2.Percentage, state.ConversionData);
 
     if (!component1Color.IsResolvedColor() || !component2Color.IsResolvedColor())
     {

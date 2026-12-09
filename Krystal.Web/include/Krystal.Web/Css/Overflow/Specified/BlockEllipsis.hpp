@@ -1,20 +1,13 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
   // <'block-ellipsis'> = none | auto | <string>
   // https://drafts.csswg.org/css-overflow-4/#propdef-block-ellipsis
   using BlockEllipsis = Variant<keywords::None, keywords::Auto, CSSOMStringAtom>;
-}
-
-namespace krys::web::css
-{
-  // Instantiated in BlockEllipsis.cpp.
-  extern template struct SpecifiedType<specified::BlockEllipsis>;
 }

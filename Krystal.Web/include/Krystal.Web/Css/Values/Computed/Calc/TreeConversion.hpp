@@ -26,9 +26,9 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
-#include "Krystal.Web/Css/Values/Range.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 
 namespace krys::web
 {
@@ -37,7 +37,7 @@ namespace krys::web
 
 namespace krys::web::css
 {
-  enum class Category : uint8;
+  enum class NumericKind : uint8;
 }
 
 namespace krys::web::css::specified::calc
@@ -49,25 +49,25 @@ namespace krys::web::css::computed::calc
 {
   struct Tree;
 
-  struct ToCSSOptions
+  struct ToSpecifiedOptions
   {
     /// @brief The context in which the conversion is taking place.
-    css::Category Category;
+    css::NumericKind Kind;
 
     /// @brief The allowed numeric range for the calculated result.
-    css::Range Range;
+    css::NumericRange Range;
 
     /// @brief The RenderStyle the Tree is from, for zoom calculations.
     const RenderStyle &Style;
   };
 
-  struct ToStyleOptions
+  struct ToComputedOptions
   {
     /// @brief The context in which the conversion is taking place.
-    css::Category Category;
+    css::NumericKind Kind;
 
     /// @brief The allowed numeric range for the calculated result.
-    css::Range Range;
+    css::NumericRange Range;
 
     /// @brief Contains information needed to convert length units into their canonical forms.
     Maybe<css::ToLengthConversionData> ConversionData;
@@ -77,8 +77,8 @@ namespace krys::web::css::computed::calc
   };
 
   /// @brief Converts from `css::computed::calc::Tree` to `css::specified::calc::Tree`.
-  KRYS_NODISCARD css::specified::calc::Tree ToCSS(const Tree &, const ToCSSOptions &) noexcept;
+  KRYS_NODISCARD css::specified::calc::Tree ToSpecified(const Tree &, const ToSpecifiedOptions &) noexcept;
 
   /// @brief Converts from `css::specified::calc::Tree` to `css::computed::calc::Tree`.
-  KRYS_NODISCARD Tree ToStyle(const css::specified::calc::Tree &, const ToStyleOptions &) noexcept;
+  KRYS_NODISCARD Tree ToComputed(const css::specified::calc::Tree &, const ToComputedOptions &) noexcept;
 }

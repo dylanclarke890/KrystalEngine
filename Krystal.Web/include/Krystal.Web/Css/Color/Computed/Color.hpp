@@ -33,6 +33,7 @@
 #pragma once
 
 #include "Krystal.Core/Memory/UniquePtr.hpp"
+#include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
@@ -43,8 +44,23 @@
 #include "Krystal.Web/Css/Color/Computed/CurrentColor.hpp"
 #include "Krystal.Web/Css/Color/Computed/ResolvedColor.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+
+namespace krys::web::css::lerp
+{
+  struct Context;
+}
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+  class ToLengthConversionData;
+}
 
 namespace krys::web
 {
@@ -52,7 +68,7 @@ namespace krys::web
   class RenderStyle;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   struct ColorResolutionState;
 }
@@ -229,69 +245,57 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
   template <>
-  struct Serialiser<css::computed::Color>
+  struct ToSpecified<specified::Color>
   {
-    void operator()(StringBuilder &builder, const RenderStyle &style,
-                    const css::computed::Color &value) noexcept;
-  };
-
-  KRYS_NODISCARD css::computed::Color ToStyleColor(const css::specified::Color &value,
-                                                   ColorResolutionState &state) noexcept;
-
-  KRYS_NODISCARD css::computed::Color
-    ToStyleColor(const css::specified::Color &value, Ref<const Document> document, const RenderStyle &style,
-                 const css::ToLengthConversionData &conversionData) noexcept;
-
-  KRYS_NODISCARD css::computed::Color ToStyleColor(const css::specified::Color &value,
-                                                   const BuilderState &builderState) noexcept;
-
-  template <>
-  struct ToCSS<css::computed::Color>
-  {
-    KRYS_NODISCARD css::specified::Color operator()(const css::computed::Color &value,
-                                                    const RenderStyle &style) noexcept;
+    KRYS_NODISCARD specified::Color operator()(const computed::Color &, const RenderStyle &) noexcept;
   };
 
   template <>
-  struct ToStyle<css::specified::Color>
+  struct ToComputed<computed::Color>
   {
-    KRYS_NODISCARD css::computed::Color operator()(const css::specified::Color &value,
-                                                   const BuilderState &builderState) noexcept;
+    KRYS_NODISCARD computed::Color operator()(const specified::Color &,
+                                              const css::StyleBuilderState &) noexcept;
   };
 
   template <>
-  struct SpecifiedConversion<css::computed::Color>
+  struct Serialise<computed::Color>
   {
-    KRYS_NODISCARD css::computed::Color operator()(BuilderState &builderState,
-                                                   const css::specified::Color &value) noexcept;
+    void operator()(StringBuilder &builder, const computed::Color &value, const RenderStyle &style) noexcept;
   };
 
-  // MARK: - Blending
-
   template <>
-  struct Blending<css::computed::Color>
+  struct Blend<computed::Color>
   {
-    KRYS_NODISCARD static bool Equals(const css::computed::Color &a, const css::computed::Color &b,
-                                      const RenderStyle &aStyle, const RenderStyle &bStyle) noexcept;
+    KRYS_NODISCARD static bool Equals(const computed::Color &a, const computed::Color &b,
+                                      const css::lerp::Context &context) noexcept;
 
-    KRYS_NODISCARD static bool CanBlend(const css::computed::Color &a,
-                                        const css::computed::Color &b) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::Color &a, const computed::Color &b) noexcept;
 
     KRYS_NODISCARD static constexpr bool
-      RequiresInterpolationForAccumulativeIteration(const css::computed::Color &,
-                                                    const css::computed::Color &) noexcept
+      RequiresInterpolationForAccumulativeIteration(const computed::Color &, const computed::Color &) noexcept
     {
       return true;
     }
 
-    KRYS_NODISCARD static css::computed::Color Blend(const css::computed::Color &a,
-                                                     const css::computed::Color &b, const RenderStyle &aStyle,
-                                                     const RenderStyle &bStyle,
-                                                     const BlendingContext &context) noexcept;
+    KRYS_NODISCARD computed::Color operator()(const computed::Color &a, const computed::Color &b,
+                                              const css::lerp::Context &context) noexcept;
   };
+}
+
+namespace krys::web::css
+{
+  KRYS_NODISCARD css::computed::Color ToComputedColor(const css::specified::Color &value,
+                                                      ColorResolutionState &state) noexcept;
+
+  KRYS_NODISCARD css::computed::Color
+    ToComputedColor(const css::specified::Color &value, Ref<const Document> document,
+                    const RenderStyle &style, const css::ToLengthConversionData &conversionData) noexcept;
+
+  KRYS_NODISCARD css::computed::Color ToComputedColor(const css::specified::Color &value,
+                                                      const StyleBuilderState &builderState) noexcept;
 }
 
 namespace krys

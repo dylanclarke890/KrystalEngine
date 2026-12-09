@@ -65,8 +65,8 @@ namespace krys::web::html
     KRYS_NODISCARD bool IsDisabledFormControl() const noexcept override;
 
   private:
-    KRYS_NODISCARD Maybe<style::UnadjustedStyle>
-      ResolveCustomStyle(const style::ResolutionContext &resolutionContext,
+    KRYS_NODISCARD Maybe<css::UnadjustedStyle>
+      ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
                          const RenderStyle *shadowHostStyle) noexcept override;
   };
 }

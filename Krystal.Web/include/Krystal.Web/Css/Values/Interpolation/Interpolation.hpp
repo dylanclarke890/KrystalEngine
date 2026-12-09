@@ -39,7 +39,7 @@ namespace krys::web
   struct Settings;
 }
 
-namespace krys::web::style::interpolation
+namespace krys::web::css::lerp
 {
   class Client;
 

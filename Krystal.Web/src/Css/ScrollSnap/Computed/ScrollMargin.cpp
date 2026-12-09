@@ -24,21 +24,13 @@
 
 #include "Krystal.Web/Css/ScrollSnap/Computed/ScrollMargin.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  // MARK: - Conversion
-  css::computed::ScrollMarginEdge SpecifiedConversion<css::computed::ScrollMarginEdge>::operator()(
-    BuilderState &state, const css::specified::PrimitiveLength<> &value) noexcept
-  {
-    return css::computed::ScrollMarginEdge {ConvertSpecified<css::computed::Length<>>(state, value)};
-  }
-
-  // MARK: - Evaluation
   LayoutUnit Evaluation<css::computed::ScrollMarginEdge, LayoutUnit>::operator()(
     const css::computed::ScrollMarginEdge &edge, LayoutUnit, ZoomNeeded token) noexcept
   {
@@ -68,10 +60,20 @@ namespace krys::web::style
                                                const LayoutRect &rect) noexcept
   {
     return LayoutBoxExtent {
-      Evaluate<LayoutUnit>(margin.Top(), rect.Height(), ZoomNeeded {}),
-      Evaluate<LayoutUnit>(margin.Right(), rect.Width(), ZoomNeeded {}),
-      Evaluate<LayoutUnit>(margin.Bottom(), rect.Height(), ZoomNeeded {}),
-      Evaluate<LayoutUnit>(margin.Left(), rect.Width(), ZoomNeeded {}),
+      Evaluate<LayoutUnit>(margin->Top(), rect.Height(), ZoomNeeded {}),
+      Evaluate<LayoutUnit>(margin->Right(), rect.Width(), ZoomNeeded {}),
+      Evaluate<LayoutUnit>(margin->Bottom(), rect.Height(), ZoomNeeded {}),
+      Evaluate<LayoutUnit>(margin->Left(), rect.Width(), ZoomNeeded {}),
     };
+  }
+}
+
+namespace krys::web::css::traits
+{
+  computed::ScrollMarginEdge
+    ToComputed<computed::ScrollMarginEdge>::operator()(const specified::Length<> &value,
+                                                       const css::StyleBuilderState &state) noexcept
+  {
+    return computed::ScrollMarginEdge {css::ToComputed<computed::Length<>>(value, state)};
   }
 }

@@ -34,7 +34,7 @@ namespace krys::web
   class RenderElement;
   class RenderStyle;
 
-  namespace style
+  namespace css
   {
     struct BorderImage;
     struct MaskBorder;

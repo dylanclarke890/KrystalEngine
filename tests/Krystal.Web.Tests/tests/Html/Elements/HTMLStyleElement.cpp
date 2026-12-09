@@ -8,7 +8,7 @@
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/CSSOM/MediaList.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleSheetList.hpp"
-#include "Krystal.Web/Css/Internals/Scope.hpp"
+#include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
 #include "Krystal.Web/Dom/Events/EventListener.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
@@ -20,7 +20,7 @@
 
 namespace krys::web::html::tests
 {
-  using style::tests::CreateStyle;
+  using css::tests::CreateStyle;
   using web::tests::ParseDocument;
 
   namespace

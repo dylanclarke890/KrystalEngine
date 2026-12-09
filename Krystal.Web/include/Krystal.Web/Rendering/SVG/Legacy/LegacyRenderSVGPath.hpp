@@ -64,7 +64,7 @@ namespace krys::web
       ShapeDependentStrokeContains(const PointF &,
                                    PointCoordinateSpace = GlobalCoordinateSpace) noexcept override;
 
-    void StyleDidChange(style::Difference, const RenderStyle *) noexcept final;
+    void StyleDidChange(css::StyleDifference, const RenderStyle *) noexcept final;
 
     KRYS_NODISCARD bool ShouldStrokeZeroLengthSubpath() const noexcept;
 

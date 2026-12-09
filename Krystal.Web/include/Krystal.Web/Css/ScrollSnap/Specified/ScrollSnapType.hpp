@@ -1,10 +1,15 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -43,11 +48,25 @@ namespace krys::web::css::specified
   KRYS_DEFINE_TYPE_WRAPPER_GET(ScrollSnapType, Value);
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  // Instantiated in ScrollSnapType.cpp.
-  extern template struct SpecifiedType<specified::ScrollSnapType>;
+  template <>
+  struct Parse<specified::ScrollSnapTypeAxis>
+  {
+    KRYS_NODISCARD Maybe<specified::ScrollSnapTypeAxis> operator()(TokenRange &, PropertyParserState &,
+                                                                   const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Parse<specified::ScrollSnapType> : ParseParts<specified::ScrollSnapType>
+  {
+  };
+
+  template <>
+  struct Serialise<specified::ScrollSnapTypeAxis> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ScrollSnapTypeAxis, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ScrollSnapTypeAxis, 2)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::ScrollSnapType);

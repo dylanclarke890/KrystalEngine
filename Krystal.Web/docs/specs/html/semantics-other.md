@@ -42,7 +42,7 @@ Status: reviewed (2026-11-01)
 #### [4.16.1 Case-sensitivity of the CSS 'attr()' function](https://html.spec.whatwg.org/multipage/semantics-other.html#case-sensitivity-of-the-css-'attr%28%29'-function)
 
 Status: reviewed (2026-11-01)
-> `ConsumeAttr` lowercases the name in HTML documents, whatever the element (see `DIFFERENCES.md`).
+> `Parse<AttrParameters>` lowercases the name in HTML documents, whatever the element (see `DIFFERENCES.md`).
 
 #### [4.16.2 Case-sensitivity of selectors](https://html.spec.whatwg.org/multipage/semantics-other.html#case-sensitivity-of-selectors)
 

@@ -26,26 +26,30 @@
  */
 
 #include "Krystal.Web/Css/Images/Computed/Gradient.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
+#include <tuple>
 
 #include "Krystal.Colour/ColourInterpolation.hpp"
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include <cmath>
 
-namespace krys::web::style
+namespace krys::web::css
 {
   // MARK: - IsRepeatingGradient
   template <css::ValueId>
   constexpr bool IsRepeatingGradient = false;
+
   template <>
   constexpr bool IsRepeatingGradient<css::ValueId::RepeatingLinearGradient> = true;
+
   template <>
   constexpr bool IsRepeatingGradient<css::ValueId::RepeatingRadialGradient> = true;
+
   template <>
   constexpr bool IsRepeatingGradient<css::ValueId::RepeatingConicGradient> = true;
 
@@ -55,45 +59,7 @@ namespace krys::web::style
     return IsRepeatingGradient<Name>;
   }
 
-  // MARK: - Conversion: Style -> CSS
-  template <typename CSSStop, typename StyleStop>
-  KRYS_NODISCARD static CSSStop ToCSSColorStop(const StyleStop &stop, const RenderStyle &style) noexcept
-  {
-    return CSSStop {ConvertToCSS(stop.Color, style), ConvertToCSS(stop.Position, style)};
-  }
-
-  css::specified::GradientAngularColorStop ToCSS<css::computed::GradientAngularColorStop>::operator()(
-    const css::computed::GradientAngularColorStop &stop, const RenderStyle &style) noexcept
-  {
-    return ToCSSColorStop<css::specified::GradientAngularColorStop>(stop, style);
-  }
-
-  css::specified::GradientLinearColorStop ToCSS<css::computed::GradientLinearColorStop>::operator()(
-    const css::computed::GradientLinearColorStop &stop, const RenderStyle &style) noexcept
-  {
-    return ToCSSColorStop<css::specified::GradientLinearColorStop>(stop, style);
-  }
-
   // MARK: - Conversion: CSS -> Style
-  template <typename T>
-  decltype(auto) ToStyleColorStop(const T &stop, const BuilderState &state) noexcept
-  {
-    return css::computed::GradientColorStop {ConvertToStyle(stop.Color, state),
-                                             ConvertToStyle(stop.Position, state)};
-  }
-
-  css::computed::GradientAngularColorStop ToStyle<css::specified::GradientAngularColorStop>::operator()(
-    const css::specified::GradientAngularColorStop &stop, const BuilderState &state) noexcept
-  {
-    return ToStyleColorStop(stop, state);
-  }
-
-  css::computed::GradientLinearColorStop ToStyle<css::specified::GradientLinearColorStop>::operator()(
-    const css::specified::GradientLinearColorStop &stop, const BuilderState &state) noexcept
-  {
-    return ToStyleColorStop(stop, state);
-  }
-
   // MARK: - Platform Gradient Resolution
   KRYS_NODISCARD static Colour ResolveColorStopColor(const css::computed::Color &styleColor,
                                                      const RenderStyle &style) noexcept
@@ -128,7 +94,7 @@ namespace krys::web::style
         {
           return 0.0f;
         }
-        return length.ResolveZoom(style::ZoomNeeded {}) / gradientLength;
+        return length.ResolveZoom(css::ZoomNeeded {}) / gradientLength;
       },
       [&](const typename css::computed::LengthPercentage<>::Percentage &percentage) -> Maybe<float>
       { return static_cast<float>(percentage.Value / 100.0); },
@@ -138,7 +104,7 @@ namespace krys::web::style
         {
           return 0.0f;
         }
-        return style::Evaluate<float>(calc, gradientLength, style::ZoomNeeded {}) / gradientLength;
+        return css::Evaluate<float>(calc, gradientLength, css::ZoomNeeded {}) / gradientLength;
       });
   }
 
@@ -157,7 +123,7 @@ namespace krys::web::style
       [](const typename css::computed::AnglePercentage<>::Percentage &percentage) -> Maybe<float>
       { return static_cast<float>(percentage.Value / 100.0); },
       [&](const typename css::computed::AnglePercentage<>::Calc &calc) -> Maybe<float>
-      { return style::Evaluate<float>(calc, 100.0f, style::ZoomNeeded {}); });
+      { return css::Evaluate<float>(calc, 100.0f, css::ZoomNeeded {}); });
   }
 
   struct ResolvedGradientStop
@@ -768,28 +734,6 @@ namespace krys::web::style
     return result;
   }
 
-  KRYS_NODISCARD static inline float
-    PositionFromValue(const css::computed::LengthWrapperBaseDerived auto &coordinate,
-                      float widthOrHeight) noexcept
-  {
-    return Evaluate<float>(coordinate, widthOrHeight, style::ZoomNeeded {});
-  }
-
-  KRYS_NODISCARD static inline float PositionFromValue(const css::computed::NumberOrPercentage<> &coordinate,
-                                                       float widthOrHeight) noexcept
-  {
-    return krys::SwitchOn(
-      coordinate, [&](css::computed::Number<> number) -> float { return static_cast<float>(number.Value); },
-      [&](css::computed::Percentage<> percentage) -> float
-      { return static_cast<float>(percentage.Value) / 100.0f * widthOrHeight; });
-  }
-
-  template <typename Position>
-  KRYS_NODISCARD static inline PointF ComputeEndPoint(const Position &value, const SizeF &size) noexcept
-  {
-    return {PositionFromValue(get<0>(value), size.Width()), PositionFromValue(get<1>(value), size.Height())};
-  }
-
   // Compute the endpoints so that a gradient of the given angle covers a box of the given size.
   KRYS_NODISCARD static std::pair<PointF, PointF> EndPointsFromAngle(float angleDeg,
                                                                      const SizeF &size) noexcept
@@ -861,7 +805,7 @@ namespace krys::web::style
   KRYS_NODISCARD static float ResolveRadius(const css::computed::LengthPercentage<css::NonNegative> &radius,
                                             float widthOrHeight) noexcept
   {
-    return Evaluate<float>(radius, widthOrHeight, style::ZoomNeeded {});
+    return Evaluate<float>(radius, widthOrHeight, css::ZoomNeeded {});
   }
 
   struct DistanceToCorner
@@ -968,22 +912,22 @@ namespace krys::web::style
     auto [point0, point1] = krys::SwitchOn(
       linear.Parameters.GradientLine, [&](const css::computed::Angle<> &angle) -> std::pair<PointF, PointF>
       { return EndPointsFromAngle(static_cast<float>(angle.Value), size); },
-      [&](const css::computed::Horizontal &horizontal) -> std::pair<PointF, PointF>
+      [&](const css::computed::HorizontalSide &horizontal) -> std::pair<PointF, PointF>
       {
         return krys::SwitchOn(
           horizontal,
           [&](css::keywords::Left) -> std::pair<PointF, PointF> { return {{size.Width(), 0}, {0, 0}}; },
           [&](css::keywords::Right) -> std::pair<PointF, PointF> { return {{0, 0}, {size.Width(), 0}}; });
       },
-      [&](const css::computed::Vertical &vertical) -> std::pair<PointF, PointF>
+      [&](const css::computed::VerticalSide &vertical) -> std::pair<PointF, PointF>
       {
         return krys::SwitchOn(
           vertical,
           [&](css::keywords::Top) -> std::pair<PointF, PointF> { return {{0, size.Height()}, {0, 0}}; },
           [&](css::keywords::Bottom) -> std::pair<PointF, PointF> { return {{0, 0}, {0, size.Height()}}; });
       },
-      [&](const css::SpaceSeparatedTuple<css::computed::Horizontal, css::computed::Vertical> &pair)
-        -> std::pair<PointF, PointF>
+      [&](const css::SpaceSeparated<std::tuple<css::computed::HorizontalSide, css::computed::VerticalSide>>
+            &pair) -> std::pair<PointF, PointF>
       {
         float rise = size.Width();
         float run = size.Height();
@@ -1020,7 +964,8 @@ namespace krys::web::style
 
     auto computeCenterPoint = [&](const Maybe<css::computed::Position> &position) -> PointF
     {
-      return position ? ComputeEndPoint(*position, size) : PointF {size.Width() / 2, size.Height() / 2};
+      return position ? Evaluate<PointF>(*position, size, css::ZoomNeeded {})
+                      : PointF {size.Width() / 2, size.Height() / 2};
     };
 
     auto computeCircleRadius = [&](const Variant<css::computed::RadialGradient::Circle::Length,
@@ -1030,7 +975,7 @@ namespace krys::web::style
       return krys::SwitchOn(
         circleLengthOrExtent,
         [&](const css::computed::RadialGradient::Circle::Length &circleLength) -> std::pair<float, float>
-        { return {circleLength.ResolveZoom(style::ZoomNeeded {}), 1.0f}; },
+        { return {circleLength.ResolveZoom(css::ZoomNeeded {}), 1.0f}; },
         [&](const css::computed::RadialGradient::Extent &extent) -> std::pair<float, float>
         {
           return krys::SwitchOn(
@@ -1138,7 +1083,8 @@ namespace krys::web::style
 
     auto computeCenterPoint = [&](const Maybe<css::computed::Position> &position) -> PointF
     {
-      return position ? ComputeEndPoint(*position, size) : PointF {size.Width() / 2, size.Height() / 2};
+      return position ? Evaluate<PointF>(*position, size, css::ZoomNeeded {})
+                      : PointF {size.Width() / 2, size.Height() / 2};
     };
 
     auto centerPoint = computeCenterPoint(conic.Parameters.GradientBox.Position);

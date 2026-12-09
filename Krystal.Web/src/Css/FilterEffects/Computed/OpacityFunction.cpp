@@ -25,29 +25,29 @@
 #include "Krystal.Web/Css/FilterEffects/Computed/OpacityFunction.hpp"
 
 #include "Krystal.Paint/FilterFunction.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Css/FilterEffects/FilterFunctionDescriptor.hpp"
 #include "Krystal.Web/Css/FilterEffects/Specified/OpacityFunction.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  KRYS_NODISCARD css::specified::Opacity ToCSSOpacity(const krys::FilterFunction &function,
-                                                      const RenderStyle &style) noexcept
+  KRYS_NODISCARD css::specified::Opacity ToSpecifiedOpacity(const krys::FilterFunction &function,
+                                                            const RenderStyle &style) noexcept
   {
     return {css::specified::Opacity::Parameter {
-      ConvertToCSS(css::computed::Number<css::ClosedUnitRangeClampUpper> {function.Amount}, style)}};
+      css::ToSpecified(css::computed::Number<css::ClosedUnitRangeClampUpper> {function.Amount}, style)}};
   }
 
   KRYS_NODISCARD css::computed::FilterValue CreateFilterValue(const css::specified::Opacity &filter,
-                                                              const BuilderState &state) noexcept
+                                                              const StyleBuilderState &state) noexcept
   {
     double value;
     if (auto parameter = filter.Value)
     {
-      value = Evaluate<double>(ConvertToStyle(*parameter, state));
+      value = Evaluate<double>(css::ToComputed(*parameter, state));
     }
     else
     {

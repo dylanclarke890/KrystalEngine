@@ -24,18 +24,29 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Text/Specified/TextSpacing.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Text/Specified/WordSpacing.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
 
 namespace krys::web::css::computed
 {
   // <'word-spacing'> = normal | <length-percentage>
   // NOTE: Computed value resolves `normal` to 0px.
   // https://drafts.csswg.org/css-text-4/#propdef-word-spacing
-  struct WordSpacing : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::AllUnzoomed>>
+  struct WordSpacing : css::computed::LengthPercentage<css::AllUnzoomed>
   {
+    using Base = css::computed::LengthPercentage<css::AllUnzoomed>;
     using Base::Base;
+
+    WordSpacing(const Base &value) noexcept : Base {value}
+    {
+    }
 
     WordSpacing(css::keywords::Normal) noexcept : Base {Fixed {0}}
     {
@@ -43,15 +54,13 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::WordSpacing>
+  struct ToComputed<computed::WordSpacing>
   {
-    KRYS_NODISCARD css::computed::WordSpacing operator()(BuilderState &,
-                                                         const css::specified::TextSpacing &) noexcept;
+    KRYS_NODISCARD computed::WordSpacing operator()(const specified::WordSpacing &,
+                                                    const css::StyleBuilderState &) noexcept;
   };
 }
 

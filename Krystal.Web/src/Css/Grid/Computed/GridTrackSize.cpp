@@ -25,112 +25,50 @@
 
 #include "Krystal.Web/Css/Grid/Computed/GridTrackSize.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  using namespace css::literals;
-
-  // MARK: - Conversion
-
-  css::computed::GridTrackSize
-    ToStyle<css::specified::GridTrackSize>::operator()(const css::specified::GridTrackSize &value,
-                                                       const BuilderState &state) noexcept
+  computed::GridTrackSize
+    ToComputed<computed::GridTrackSize>::operator()(const specified::GridTrackSize &value,
+                                                    const css::StyleBuilderState &state) noexcept
   {
-    using css::computed::GridTrackBreadth;
-    using css::computed::GridTrackSize;
+    using computed::GridTrackBreadth;
+    using computed::GridTrackSize;
     auto toBreadth = [&](const auto &breadth)
     {
       return krys::SwitchOn(
-        breadth, [&](const css::specified::LengthPercentage<css::NonNegative> &length) -> GridTrackBreadth
-        { return css::computed::GridTrackBreadthLength {ConvertToStyle(length, state)}; },
-        [&](const css::specified::Flex<css::NonNegative> &flex) -> GridTrackBreadth
-        { return ConvertToStyle(flex, state); },
-        [](css::specified::PrimitiveKeyword auto keyword) -> GridTrackBreadth { return keyword; });
+        breadth, [&](const specified::LengthPercentage<NonNegative> &length) -> GridTrackBreadth
+        { return computed::GridTrackBreadthLength {css::ToComputed(length, state)}; },
+        [&](const specified::Flex<NonNegative> &flex) -> GridTrackBreadth
+        { return css::ToComputed(flex, state); },
+        [](specified::PrimitiveKeyword auto keyword) -> GridTrackBreadth { return keyword; });
     };
     return krys::SwitchOn(
-      value,
-      [&](const css::specified::GridTrackBreadth &breadth) -> GridTrackSize { return toBreadth(breadth); },
-      [&](const css::specified::GridTrackMinMax &minMax) -> GridTrackSize
+      value, [&](const specified::GridTrackBreadth &breadth) -> GridTrackSize { return toBreadth(breadth); },
+      [&](const specified::GridTrackMinMax &minMax) -> GridTrackSize
       {
         return GridTrackSize::MinMax {.Parameters = {
                                         .Min = toBreadth(get<0>(minMax.Parameters)),
                                         .Max = toBreadth(get<1>(minMax.Parameters)),
                                       }};
       },
-      [&](const css::specified::GridTrackFitContent &fitContent) -> GridTrackSize
+      [&](const specified::GridTrackFitContent &fitContent) -> GridTrackSize
       {
-        return GridTrackSize::FitContent {.Parameters = css::computed::GridTrackFitContentLength {
-                                            ConvertToStyle(fitContent.Parameters, state)}};
+        return GridTrackSize::FitContent {
+          .Parameters = computed::GridTrackFitContentLength {css::ToComputed(fitContent.Parameters, state)}};
       });
   }
 
-  css::specified::GridTrackSize
-    ToCSS<css::computed::GridTrackSize>::operator()(const css::computed::GridTrackSize &value,
-                                                    const RenderStyle &style) noexcept
-  {
-    auto toBreadth = [&]<typename T>(std::type_identity<T>,
-                                     const css::computed::GridTrackBreadth &breadth) -> T
-    {
-      if (breadth.IsFlex())
-      {
-        if constexpr (SameType<T, css::specified::GridTrackBreadth>)
-        {
-          return ConvertToCSS(breadth.GetFlex(), style);
-        }
-        else
-        {
-          // A minimum is never flexible.
-          krys_debug_assert(false);
-          return css::keywords::Auto {};
-        }
-      }
-      const auto &length = breadth.Length();
-      if (auto specified = length.TrySpecified())
-      {
-        return ConvertToCSS(*specified, style);
-      }
-      if (length.IsMinContent())
-      {
-        return css::keywords::MinContent {};
-      }
-      if (length.IsMaxContent())
-      {
-        return css::keywords::MaxContent {};
-      }
-      return css::keywords::Auto {};
-    };
-    using Breadth = std::type_identity<css::specified::GridTrackBreadth>;
-    using InflexibleBreadth = std::type_identity<css::specified::GridInflexibleBreadth>;
-    return krys::SwitchOn(
-      value, [&](const css::computed::GridTrackBreadth &breadth) -> css::specified::GridTrackSize
-      { return toBreadth(Breadth {}, breadth); },
-      // minmax(auto, <flex>)
-      [&](const css::computed::Flex<css::NonNegative> &flex) -> css::specified::GridTrackSize
-      { return css::specified::GridTrackBreadth {ConvertToCSS(flex, style)}; },
-      [&](const css::computed::GridTrackMinMax &minMax) -> css::specified::GridTrackSize
-      {
-        return css::specified::GridTrackMinMax {
-          .Parameters = {toBreadth(InflexibleBreadth {}, minMax->Min), toBreadth(Breadth {}, minMax->Max)}};
-      },
-      [&](const css::computed::GridTrackFitContent &fitContent) -> css::specified::GridTrackSize
-      {
-        return css::specified::GridTrackFitContent {
-          .Parameters = ConvertToCSS(*fitContent.Parameters.TrySpecified(), style)};
-      });
-  }
-
-  // MARK: - Blending
-  css::computed::GridTrackSize
-    Blending<css::computed::GridTrackSize>::Blend(const css::computed::GridTrackSize &from,
-                                                  const css::computed::GridTrackSize &to,
-                                                  const BlendingContext &context) noexcept
+  computed::GridTrackSize Blend<computed::GridTrackSize>::operator()(const computed::GridTrackSize &from,
+                                                                     const computed::GridTrackSize &to,
+                                                                     const BlendingContext &context) noexcept
   {
     if (from.GetType() != to.GetType())
     {
@@ -139,19 +77,19 @@ namespace krys::web::style
 
     switch (from.GetType())
     {
-      case css::computed::GridTrackSize::Type::Breadth:
-        return style::Blend(from.MinTrackBreadth(), to.MinTrackBreadth(), context);
+      case computed::GridTrackSize::Type::Breadth:
+        return css::Blend(from.MinTrackBreadth(), to.MinTrackBreadth(), context);
 
-      case css::computed::GridTrackSize::Type::FitContent:
-        return css::computed::GridTrackSize::FitContent {
-          .Parameters = style::Blend(from.FitContentTrackLength(), to.FitContentTrackLength(), context),
+      case computed::GridTrackSize::Type::FitContent:
+        return computed::GridTrackSize::FitContent {
+          .Parameters = css::Blend(from.FitContentTrackLength(), to.FitContentTrackLength(), context),
         };
 
-      case css::computed::GridTrackSize::Type::MinMax:
-        return css::computed::GridTrackSize::MinMax {
+      case computed::GridTrackSize::Type::MinMax:
+        return computed::GridTrackSize::MinMax {
           .Parameters = {
-            .Min = style::Blend(from.MinTrackBreadth(), to.MinTrackBreadth(), context),
-            .Max = style::Blend(from.MaxTrackBreadth(), to.MaxTrackBreadth(), context),
+            .Min = css::Blend(from.MinTrackBreadth(), to.MinTrackBreadth(), context),
+            .Max = css::Blend(from.MaxTrackBreadth(), to.MaxTrackBreadth(), context),
           }};
     }
 

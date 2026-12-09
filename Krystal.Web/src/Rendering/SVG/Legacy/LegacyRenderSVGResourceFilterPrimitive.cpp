@@ -51,12 +51,12 @@ namespace krys::web
     return static_cast<SVGFilterPrimitiveStandardAttributes &>(LegacyRenderSVGHiddenContainer::GetElement());
   }
 
-  void LegacyRenderSVGResourceFilterPrimitive::StyleDidChange(style::Difference diff,
+  void LegacyRenderSVGResourceFilterPrimitive::StyleDidChange(css::StyleDifference diff,
                                                               const RenderStyle *oldStyle) noexcept
   {
     LegacyRenderSVGHiddenContainer::StyleDidChange(diff, oldStyle);
 
-    if (diff == style::DifferenceResult::Equal || !oldStyle)
+    if (diff == css::StyleDifferenceResult::Equal || !oldStyle)
     {
       return;
     }

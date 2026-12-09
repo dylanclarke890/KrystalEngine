@@ -26,9 +26,21 @@
 #pragma once
 
 #include "Krystal.Web/Css/Fonts/Specified/FontWeight.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSelectionAlgorithm.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+
+namespace krys::web
+{
+  struct BlendingContext;
+}
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
 
 namespace krys::web::css::computed
 {
@@ -37,7 +49,7 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-fonts-4/#propdef-font-weight
   struct FontWeight
   {
-    using Number = css::computed::Number<css::Range {1, 1'000}>;
+    using Number = css::computed::Number<css::NumericRange {1, 1'000}>;
 
     FontWeight(css::keywords::Normal) noexcept : _platform {NormalWeightValue()}
     {
@@ -97,25 +109,20 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::FontWeight>
+  struct ToComputed<computed::FontWeight>
   {
-    KRYS_NODISCARD css::computed::FontWeight operator()(BuilderState &,
-                                                        const css::specified::FontWeight &) noexcept;
+    KRYS_NODISCARD computed::FontWeight operator()(const specified::FontWeight &,
+                                                   const css::StyleBuilderState &) noexcept;
   };
 
-  // MARK: - Blending
-
   template <>
-  struct Blending<css::computed::FontWeight>
+  struct Blend<computed::FontWeight>
   {
-    KRYS_NODISCARD static css::computed::FontWeight Blend(const css::computed::FontWeight &,
-                                                          const css::computed::FontWeight &,
-                                                          const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::FontWeight operator()(const computed::FontWeight &, const computed::FontWeight &,
+                                                   const BlendingContext &) noexcept;
   };
 }
 

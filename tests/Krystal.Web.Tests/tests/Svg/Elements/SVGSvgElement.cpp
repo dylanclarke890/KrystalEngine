@@ -19,7 +19,7 @@
 
 namespace krys::web::svg::tests
 {
-  using style::tests::ResolverFixture;
+  using css::tests::ResolverFixture;
 
   namespace
   {

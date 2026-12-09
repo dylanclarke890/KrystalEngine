@@ -13,9 +13,11 @@
 #include "Krystal.Web/Css/Color/Specified/RelativeColor.hpp"
 #include "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimit.hpp"
 #include "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimitMix.hpp"
-#include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Value.hpp"
-#include "Krystal.Web/Css/Values/UnitType.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
+#include "Krystal.Web/Css/Values/Units/AngleUnit.hpp"
+#include "Krystal.Web/Css/Values/Units/PercentageUnit.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 
 namespace krys::web::css::tests
 {
@@ -28,14 +30,14 @@ namespace krys::web::css::tests
 
     css::specified::Color Hex(uint8 r, uint8 g, uint8 b, uint8 a = 255)
     {
-      return css::specified::Color {css::specified::HexColor {SRGBA<uint8> {r, g, b, a}}};
+      return css::specified::Color {css::specified::ResolvedColor {Colour {SRGBA<uint8> {r, g, b, a}}}};
     }
 
     // A number calc() that needs conversion data (its leaf is an em length).
     Ref<css::specified::calc::Value> CreateEmNumberCalc()
     {
       return css::specified::calc::Value::Create(
-        Category::Number, All,
+        NumericKind::Number, All,
         css::specified::calc::Tree {.Root = css::specified::calc::CreateNumeric(1.0, UnitType::em),
                                     .Type = css::specified::calc::Type {},
                                     .Stage = css::specified::calc::Stage::Specified,
@@ -124,7 +126,7 @@ namespace krys::web::css::tests
       CHECK(ResolveColour(ColorKeyword(ValueId::Currentcolor), state) == Colour::blue);
       CHECK(ResolveColour(ColorKeyword(ValueId::WebkitLink), state) == Colour::red);
 
-      state.KeywordOptions = style::ColorOption::UseDarkAppearance;
+      state.KeywordOptions = css::ColorOption::UseDarkAppearance;
       CHECK(ResolveColour(ColorKeyword(ValueId::Linktext), state) == Colour {SRGBA<uint8> {158, 158, 255}});
     }
 
@@ -176,15 +178,10 @@ namespace krys::web::css::tests
     {
       auto keyword = ColorKeyword(ValueId::Red);
       CHECK(keyword.IsKeyword());
-      CHECK_FALSE(keyword.IsHex());
       CHECK_FALSE(keyword.IsResolved());
       REQUIRE(keyword.Keyword());
       CHECK(keyword.Keyword()->Value == ValueId::Red);
-      CHECK_FALSE(keyword.Hex());
-
-      auto hex = Hex(1, 2, 3);
-      REQUIRE(hex.Hex());
-      CHECK(hex.Hex()->Value == SRGBA<uint8> {1, 2, 3});
+      CHECK_FALSE(keyword.Resolved());
 
       css::specified::Color resolved {css::specified::ResolvedColor {Colour::red}};
       REQUIRE(resolved.Resolved());
@@ -333,9 +330,9 @@ namespace krys::web::css::tests
     {
       css::specified::Color color {
         RelativeRGB {.Origin = ColorKeyword(ValueId::Red),
-                     .Components = {css::specified::Symbol {SymbolRaw {ValueId::B}},
-                                    css::specified::Symbol {SymbolRaw {ValueId::G}},
-                                    css::specified::Symbol {SymbolRaw {ValueId::R}}, null}}};
+                     .Components = {css::specified::ChannelKeyword {ValueId::B},
+                                    css::specified::ChannelKeyword {ValueId::G},
+                                    css::specified::ChannelKeyword {ValueId::R}, null}}};
       // Relative colours keep the extended (float) colour type.
       CHECK(ResolveColour(color).Space() == ColourSpace::ExtendedSRGB);
       CHECK(ResolveColour(color).ToColourTypeLossy<SRGBA<uint8>>() == SRGBA<uint8> {0, 0, 255});
@@ -346,7 +343,7 @@ namespace krys::web::css::tests
     {
       css::specified::Color color {
         RelativeRGB {.Origin = Hex(255, 0, 0, 0),
-                     .Components = {css::specified::Symbol {SymbolRaw {ValueId::R}},
+                     .Components = {css::specified::ChannelKeyword {ValueId::R},
                                     css::specified::Number<> {0.0}, css::specified::Number<> {0.0}, null}}};
       CHECK(ResolveColour(color).AlphaByte() == 0);
     }
@@ -355,9 +352,9 @@ namespace krys::web::css::tests
     {
       css::specified::Color color {
         RelativeRGB {.Origin = ColorKeyword(ValueId::Currentcolor),
-                     .Components = {css::specified::Symbol {SymbolRaw {ValueId::R}},
-                                    css::specified::Symbol {SymbolRaw {ValueId::G}},
-                                    css::specified::Symbol {SymbolRaw {ValueId::B}}, null}}};
+                     .Components = {css::specified::ChannelKeyword {ValueId::R},
+                                    css::specified::ChannelKeyword {ValueId::G},
+                                    css::specified::ChannelKeyword {ValueId::B}, null}}};
       CHECK_FALSE(ResolveColour(color).IsValid());
 
       PlatformColorResolutionState state;
@@ -369,9 +366,8 @@ namespace krys::web::css::tests
     {
       css::specified::Color color {css::specified::RelativeColor<ColorRGBFunction<ExtendedSRGBA<float>>> {
         .Origin = ColorKeyword(ValueId::Red),
-        .Components = {css::specified::Symbol {SymbolRaw {ValueId::R}},
-                       css::specified::Symbol {SymbolRaw {ValueId::G}}, css::specified::Number<> {1.0},
-                       null}}};
+        .Components = {css::specified::ChannelKeyword {ValueId::R},
+                       css::specified::ChannelKeyword {ValueId::G}, css::specified::Number<> {1.0}, null}}};
       CHECK(SerialiseForTest(color) == u8"color(from red srgb r g 1)");
       CHECK(ResolveColour(color).ToColourTypeLossy<SRGBA<uint8>>() == SRGBA<uint8> {255, 0, 255});
     }
@@ -380,17 +376,17 @@ namespace krys::web::css::tests
     {
       css::specified::Color current {
         RelativeRGB {.Origin = ColorKeyword(ValueId::Currentcolor),
-                     .Components = {css::specified::Symbol {SymbolRaw {ValueId::R}},
-                                    css::specified::Symbol {SymbolRaw {ValueId::G}},
-                                    css::specified::Symbol {SymbolRaw {ValueId::B}}, null}}};
+                     .Components = {css::specified::ChannelKeyword {ValueId::R},
+                                    css::specified::ChannelKeyword {ValueId::G},
+                                    css::specified::ChannelKeyword {ValueId::B}, null}}};
       CHECK(ContainsCurrentColor(current));
       CHECK_FALSE(ContainsColorSchemeDependentColor(current));
 
       css::specified::Color system {
         RelativeRGB {.Origin = ColorKeyword(ValueId::Canvas),
-                     .Components = {css::specified::Symbol {SymbolRaw {ValueId::R}},
-                                    css::specified::Symbol {SymbolRaw {ValueId::G}},
-                                    css::specified::Symbol {SymbolRaw {ValueId::B}}, null}}};
+                     .Components = {css::specified::ChannelKeyword {ValueId::R},
+                                    css::specified::ChannelKeyword {ValueId::G},
+                                    css::specified::ChannelKeyword {ValueId::B}, null}}};
       CHECK_FALSE(ContainsCurrentColor(system));
       CHECK(ContainsColorSchemeDependentColor(system));
     }
@@ -481,8 +477,8 @@ namespace krys::web::css::tests
     // No appearance: the invalid colour.
     CHECK_FALSE(ResolveColour(color).IsValid());
 
-    CHECK(ResolveColour(color, {.Appearance = LightDarkColorAppearance::Light}) == Colour::white);
-    CHECK(ResolveColour(color, {.Appearance = LightDarkColorAppearance::Dark}) == Colour::black);
+    CHECK(ResolveColour(color, {.Appearance = specified::LightDarkColorAppearance::Light}) == Colour::white);
+    CHECK(ResolveColour(color, {.Appearance = specified::LightDarkColorAppearance::Dark}) == Colour::black);
     CHECK(SerialiseForTest(color) == u8"light-dark(white, black)");
     CHECK(ContainsColorSchemeDependentColor(color));
     CHECK_FALSE(ContainsCurrentColor(color));
@@ -495,11 +491,11 @@ namespace krys::web::css::tests
     css::specified::Color color {
       ModernRGB {{css::specified::Number<> {CreateEmNumberCalc()}, css::specified::Number<> {0.0},
                   css::specified::Number<> {0.0}, null}}};
-    auto dependencies = CollectComputedStyleDependencies(
+    auto dependencies = CollectDependencies(
       css::specified::Color {css::specified::LightDarkColor {color, ColorKeyword(ValueId::Red)}});
     CHECK(std::ranges::find(dependencies.Properties, PropertyId::FontSize) != dependencies.Properties.end());
 
-    CHECK(CollectComputedStyleDependencies(ColorKeyword(ValueId::Red)).IsComputationallyIndependent());
+    CHECK(CollectDependencies(ColorKeyword(ValueId::Red)).IsComputationallyIndependent());
   }
 
   TEST_CASE("DynamicRangeLimit", "[CSS][Color][DynamicRangeLimit]")
@@ -512,10 +508,10 @@ namespace krys::web::css::tests
     auto mix = []
     {
       css::specified::DynamicRangeLimitMixParameters parameters;
-      parameters.Value.emplace_back(css::specified::DynamicRangeLimitMixComponent {
+      parameters->emplace_back(css::specified::DynamicRangeLimitMixComponent {
         css::specified::DynamicRangeLimit {keywords::Standard {}},
         css::specified::DynamicRangeLimitMixPercentage {40_css_percentage}});
-      parameters.Value.emplace_back(css::specified::DynamicRangeLimitMixComponent {
+      parameters->emplace_back(css::specified::DynamicRangeLimitMixComponent {
         css::specified::DynamicRangeLimit {keywords::NoLimit {}},
         css::specified::DynamicRangeLimitMixPercentage {60_css_percentage}});
       return css::specified::DynamicRangeLimit {css::specified::DynamicRangeLimitMixFunction {

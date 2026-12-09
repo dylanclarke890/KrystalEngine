@@ -68,10 +68,10 @@ namespace krys::web::css
   enum class PropertyId : uint16;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   struct PseudoElementIdentifier;
-  class Update;
+  class StyleUpdate;
 }
 
 namespace krys::web::css::specified::calc
@@ -455,7 +455,7 @@ namespace krys::web
     // The accessibility tree, once accessibility is enabled and something asks for it.
     UniquePtr<AXObjectCache> _axObjectCache;
     // Renderer updates (of text) that the next style resolution applies.
-    UniquePtr<style::Update> _pendingRenderTreeUpdate;
+    UniquePtr<css::StyleUpdate> _pendingRenderTreeUpdate;
 
     mutable UniquePtr<RenderStyle> _initialContainingBlockStyle;
     // The style the render view would have, for a document without one; `RenderTreeUpdater` keeps it here.
@@ -2134,7 +2134,7 @@ namespace krys::web
     /// resolved outside style resolution.
     KRYS_NODISCARD UniquePtr<RenderStyle> StyleForElementIgnoringPendingStylesheets(
       Element &element, const RenderStyle *parentStyle,
-      const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier = null) noexcept;
+      const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier = null) noexcept;
 
     /// @brief The document's font selector, which resolves the families its styles name.
     KRYS_NODISCARD css::CSSFontSelector &GetFontSelector() const noexcept;
@@ -2309,7 +2309,7 @@ namespace krys::web
     KRYS_NODISCARD bool UseDarkAppearance(const RenderStyle *style) const noexcept;
 
     /// @brief The options system and keyword colours are resolved with for @p style.
-    KRYS_NODISCARD style::ColorOptions StyleColorOptions(const RenderStyle *style) const noexcept;
+    KRYS_NODISCARD css::ColorOptions StyleColorOptions(const RenderStyle *style) const noexcept;
 
     /// @brief Sets the document's colour schemes from a `<meta name="color-scheme">`'s content.
     void ProcessColorScheme(DOMStringView colorScheme) noexcept;
@@ -2345,11 +2345,11 @@ namespace krys::web
     void SetQuirksMode(dom::QuirksMode mode) noexcept;
 
     /// @brief Applies a style update to the render tree.
-    void UpdateRenderTree(UniquePtr<style::Update> styleUpdate) noexcept;
+    void UpdateRenderTree(UniquePtr<css::StyleUpdate> styleUpdate) noexcept;
 
     /// @brief The render tree update the next rendering update applies, made if there's none; schedules that
     /// update.
-    KRYS_NODISCARD style::Update &EnsurePendingRenderTreeUpdate() noexcept;
+    KRYS_NODISCARD css::StyleUpdate &EnsurePendingRenderTreeUpdate() noexcept;
 
     /// @brief Finds the first `base` elements with an `href` and with a `target` in the document tree, and
     /// updates the document base URL and base target from them. Called whenever a `base` element is inserted,

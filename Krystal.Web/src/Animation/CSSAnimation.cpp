@@ -30,17 +30,17 @@
 #include "Krystal.Web/Animation/Timelines/ScrollTimeline.hpp"
 #include "Krystal.Web/Animation/Timelines/StyleOriginatedTimelinesController.hpp"
 #include "Krystal.Web/Animation/Timelines/ViewTimeline.hpp"
-#include "Krystal.Web/Css/Internals/Resolver.hpp"
-#include "Krystal.Web/Css/Internals/Styleable.hpp"
+#include "Krystal.Web/Css/Resolution/Styleable.hpp"
+#include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include <limits>
 
 namespace krys::web
 {
-  Ref<CSSAnimation> CSSAnimation::Create(const style::Styleable &owningElement,
+  Ref<CSSAnimation> CSSAnimation::Create(const css::Styleable &owningElement,
                                          css::computed::Animation &&backingStyleAnimation,
                                          const RenderStyle *oldStyle, const RenderStyle &newStyle,
-                                         const style::ResolutionContext &resolutionContext) noexcept
+                                         const css::StyleResolutionContext &resolutionContext) noexcept
   {
     // CSSAnimation should only ever be created with non-"none" animation names.
     auto name = backingStyleAnimation.GetName().TryKeyframesName();
@@ -51,7 +51,7 @@ namespace krys::web
     return result;
   }
 
-  CSSAnimation::CSSAnimation(const style::Styleable &styleable, style::ScopedName &&animationName,
+  CSSAnimation::CSSAnimation(const css::Styleable &styleable, css::computed::ScopedName &&animationName,
                              css::computed::Animation &&backingStyleAnimation) noexcept
       : StyleOriginatedAnimation(styleable), _animationName(krys::move(animationName)),
         _backingStyleAnimation(krys::move(backingStyleAnimation))
@@ -458,7 +458,7 @@ namespace krys::web
   }
 
   void CSSAnimation::UpdateKeyframesIfNeeded(const RenderStyle *oldStyle, const RenderStyle &newStyle,
-                                             const style::ResolutionContext &resolutionContext) noexcept
+                                             const css::StyleResolutionContext &resolutionContext) noexcept
   {
     RefPtr keyframeEffect = ShareRefPtr(GetKeyframeEffect());
     if (!keyframeEffect)
@@ -474,7 +474,7 @@ namespace krys::web
 
   Ref<StyleOriginatedAnimationEvent>
     CSSAnimation::CreateEvent(DOMStringAtom eventType, Maybe<Seconds> scheduledTime, double elapsedTime,
-                              const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
+                              const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
   {
     return CreateRef<CSSAnimationEvent>(eventType, this, scheduledTime, elapsedTime, pseudoElementIdentifier,
                                         _animationName.Name.ToString());

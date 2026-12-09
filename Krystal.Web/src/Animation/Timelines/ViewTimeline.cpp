@@ -29,11 +29,11 @@
 #include "Krystal.Web/Animation/Timelines/AnimationTimelinesController.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/ScrollAnimationsParsing.hpp"
-#include "Krystal.Web/Css/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Specified/SingleViewTimelineInset.hpp"
 #include "Krystal.Web/Css/ScrollSnap/Computed/ScrollPadding.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSNumericFactory.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSUnitValue.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperConversionWithoutElement.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversionWithoutElement.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollingConstraints.hpp"
@@ -71,7 +71,7 @@ namespace krys::web
   }
 
   Ref<ViewTimeline> ViewTimeline::Create(const CSSOMStringAtom &name, ScrollAxis axis,
-                                         const css::computed::ViewTimelineInsetItem &insets) noexcept
+                                         const css::computed::SingleViewTimelineInset &insets) noexcept
   {
     return AdoptRef(*new ViewTimeline(name, axis, insets));
   }
@@ -82,14 +82,14 @@ namespace krys::web
   }
 
   ViewTimeline::ViewTimeline(const CSSOMStringAtom &name, ScrollAxis axis,
-                             css::computed::ViewTimelineInsetItem insets) noexcept
+                             css::computed::SingleViewTimelineInset insets) noexcept
       : ScrollTimeline(name, axis), _insets(krys::move(insets))
   {
   }
 
   auto ViewTimeline::ValidateSpecifiedInsets(const ViewTimelineInsetValue &inset,
                                              const web::Document &document) noexcept
-    -> ExceptionOr<css::specified::ViewTimelineInsetItem>
+    -> ExceptionOr<css::specified::SingleViewTimelineInset>
   {
     // https://drafts.csswg.org/scroll-animations-1/#dom-viewtimeline-viewtimeline
 
@@ -113,7 +113,7 @@ namespace krys::web
       return krys::move(*consumedInset);
     }
 
-    using Inset = css::specified::ViewTimelineInset;
+    using Inset = css::specified::SingleViewTimelineInset::Inset;
 
     auto insetForKeyword = [](const Ref<CSSKeywordValue> &keywordValue) -> ExceptionOr<Inset>
     {
@@ -141,7 +141,7 @@ namespace krys::web
         {
           return Exception {ExceptionCode::TypeError};
         }
-        return Inset {LengthPercentage {LengthPercentage::Raw {*unit, unitValue->Value()}}};
+        return Inset {LengthPercentage {LengthPercentage::Literal {*unit, unitValue->Value()}}};
       }
       if (const auto *stringInset = std::get_if<DOMString>(&individualInset))
       {
@@ -168,7 +168,7 @@ namespace krys::web
     {
       return startInsetOrException.ReleaseException();
     }
-    css::specified::ViewTimelineInsetItem insets {.Start = startInsetOrException.ReleaseValue()};
+    css::specified::SingleViewTimelineInset insets {.Start = startInsetOrException.ReleaseValue()};
 
     if (numberOfInsets == 1)
     {
@@ -197,18 +197,18 @@ namespace krys::web
   {
     if (subject)
     {
-      SetSubject(style::Styleable::FromElement(*subject));
+      SetSubject(css::Styleable::FromElement(*subject));
     }
     else
     {
       RemoveTimelineFromDocument(_subject.GetElement().get());
-      _subject = style::WeakStyleable();
+      _subject = css::WeakStyleable();
     }
   }
 
-  void ViewTimeline::SetSubject(const style::Styleable &styleable) noexcept
+  void ViewTimeline::SetSubject(const css::Styleable &styleable) noexcept
   {
-    if (_subject == style::WeakStyleable(styleable))
+    if (_subject == css::WeakStyleable(styleable))
     {
       return;
     }
@@ -444,14 +444,14 @@ namespace krys::web
 
       if (_specifiedInsets)
       {
-        using Length = css::computed::ViewTimelineInsetItem::Length;
-        auto computedInset = [](const css::specified::ViewTimelineInset &inset)
+        using Length = css::computed::SingleViewTimelineInset::Length;
+        auto computedInset = [](const css::specified::SingleViewTimelineInset::Inset &inset)
         {
           return krys::SwitchOn(
             inset, [](css::keywords::Auto) { return Length {css::keywords::Auto {}}; },
             [](const css::specified::LengthPercentage<> &offset)
             {
-              return style::ConvertToStyleWithoutElement<Length>(offset).value_or(
+              return css::ConvertToComputedWithoutElement<Length>(offset).value_or(
                 Length {css::keywords::Auto {}});
             });
         };
@@ -470,9 +470,9 @@ namespace krys::web
         const auto &scrollPaddingBox = sourceRenderer->Style().GetScrollPaddingBox();
         if (edge == PaddingEdge::Start)
         {
-          return scrollDirection.IsVertical ? scrollPaddingBox.Top() : scrollPaddingBox.Left();
+          return scrollDirection.IsVertical ? scrollPaddingBox->Top() : scrollPaddingBox->Left();
         }
-        return scrollDirection.IsVertical ? scrollPaddingBox.Bottom() : scrollPaddingBox.Right();
+        return scrollDirection.IsVertical ? scrollPaddingBox->Bottom() : scrollPaddingBox->Right();
       };
 
       float insetStart = 0;
@@ -480,22 +480,22 @@ namespace krys::web
 
       if (_insets.Start().IsAuto())
       {
-        insetStart = style::Evaluate<float>(scrollPadding(PaddingEdge::Start), scrollContainerSize,
-                                            style::ZoomNeeded {});
+        insetStart =
+          css::Evaluate<float>(scrollPadding(PaddingEdge::Start), scrollContainerSize, css::ZoomNeeded {});
       }
       else
       {
-        insetStart = style::Evaluate<float>(_insets.Start(), scrollContainerSize, style::ZoomNeeded {});
+        insetStart = css::Evaluate<float>(_insets.Start(), scrollContainerSize, css::ZoomNeeded {});
       }
 
       if (_insets.End().IsAuto())
       {
         insetEnd =
-          style::Evaluate<float>(scrollPadding(PaddingEdge::End), scrollContainerSize, style::ZoomNeeded {});
+          css::Evaluate<float>(scrollPadding(PaddingEdge::End), scrollContainerSize, css::ZoomNeeded {});
       }
       else
       {
-        insetEnd = style::Evaluate<float>(_insets.End(), scrollContainerSize, style::ZoomNeeded {});
+        insetEnd = css::Evaluate<float>(_insets.End(), scrollContainerSize, css::ZoomNeeded {});
       }
 
       StickinessAdjustmentData stickyData;
@@ -723,8 +723,8 @@ namespace krys::web
       auto [conversionRangeStart, conversionRangeEnd] =
         IntervalForTimelineRangeName(data, rangeToConvert.GetName());
       auto conversionRange = conversionRangeEnd - conversionRangeStart;
-      auto convertedValue = style::Evaluate<float>(rangeToConvert.GetOffset(),
-                                                   static_cast<float>(conversionRange), style::ZoomNeeded {});
+      auto convertedValue = css::Evaluate<float>(rangeToConvert.GetOffset(),
+                                                 static_cast<float>(conversionRange), css::ZoomNeeded {});
       auto position = conversionRangeStart + convertedValue;
       return (position - data.RangeStart) / timelineRange;
     };
@@ -748,7 +748,7 @@ namespace krys::web
     {
       auto mappedOffset = MapOffsetToTimelineRange(
         data, rangeToConvert.GetName(), [&](float subjectRange) -> double
-        { return style::Evaluate<float>(rangeToConvert.GetOffset(), subjectRange, style::ZoomNeeded {}); });
+        { return css::Evaluate<float>(rangeToConvert.GetOffset(), subjectRange, css::ZoomNeeded {}); });
       return WebAnimationTime::FromPercentage(mappedOffset * 100);
     };
 

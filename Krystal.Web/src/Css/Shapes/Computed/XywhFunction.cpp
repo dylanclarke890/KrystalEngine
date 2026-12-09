@@ -23,33 +23,29 @@
  */
 
 #include "Krystal.Web/Css/Shapes/Computed/XywhFunction.hpp"
+#include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
+#include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::computed::Inset ToStyle<css::specified::Xywh>::operator()(const css::specified::Xywh &value,
-                                                                 const BuilderState &state) noexcept
+  computed::Inset ToComputedInset(const specified::Xywh &value, const css::StyleBuilderState &state) noexcept
   {
-    auto location = ConvertToStyle(value.Location, state);
-    auto size = ConvertToStyle(value.Size, state);
+    auto location = ToComputed<SpaceSeparated<XAndY<computed::LengthPercentage<>>>>(value.Location, state);
+    auto size =
+      ToComputed<SpaceSeparated<WidthAndHeight<computed::LengthPercentage<NonNegative>>>>(value.Size, state);
 
     return {.Insets =
               {
-                location.y(),
-                ReflectSum(location.x(), size.Width()),
-                ReflectSum(location.y(), size.Height()),
-                location.x(),
+                location->y(),
+                css::ReflectSum(location->x(), size->Width()),
+                css::ReflectSum(location->y(), size->Height()),
+                location->x(),
               },
-            .Radii = ConvertToStyle(value.Radii, state)};
-  }
-
-  css::computed::InsetFunction
-    ToStyle<css::specified::XywhFunction>::operator()(const css::specified::XywhFunction &value,
-                                                      const BuilderState &state) noexcept
-  {
-    return {ConvertToStyle(value.Parameters, state)};
+            .Radii = ToComputed<computed::BorderRadius>(value.Radii, state)};
   }
 }

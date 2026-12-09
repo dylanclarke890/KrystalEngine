@@ -25,33 +25,22 @@
 
 #include "Krystal.Web/Css/Grid/Computed/ItemTolerance.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  using namespace css::literals;
-
-  // MARK: - Blending
-  bool Blending<css::computed::ItemTolerance>::CanBlend(const css::computed::ItemTolerance &a,
-                                                        const css::computed::ItemTolerance &b) noexcept
+  bool Blend<computed::ItemTolerance>::CanBlend(const computed::ItemTolerance &a,
+                                                const computed::ItemTolerance &b) noexcept
   {
     // Can only blend if both are length-percentage values
     return !a.IsNormal() && !a.IsInfinite() && !b.IsNormal() && !b.IsInfinite();
   }
 
-  css::computed::ItemTolerance
-    Blending<css::computed::ItemTolerance>::Blend(const css::computed::ItemTolerance &a,
-                                                  const css::computed::ItemTolerance &b,
-                                                  const BlendingContext &context) noexcept
+  computed::ItemTolerance Blend<computed::ItemTolerance>::operator()(const computed::ItemTolerance &a,
+                                                                     const computed::ItemTolerance &b,
+                                                                     const BlendingContext &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
     krys_debug_assert(!a.IsNormal());
     krys_debug_assert(!a.IsInfinite());
     krys_debug_assert(!b.IsNormal());
@@ -59,18 +48,18 @@ namespace krys::web::style
 
     // Both must be length-percentage values
     return a.SwitchOn(
-      [&](const css::computed::LengthPercentage<css::NonNegativeUnzoomed> &aValue)
+      [&](const computed::LengthPercentage<NonNegativeUnzoomed> &aValue)
       {
-        return b.SwitchOn([&](const css::computed::LengthPercentage<css::NonNegativeUnzoomed> &bValue)
-                            -> css::computed::ItemTolerance
-                          { return krys::web::style::Blend(aValue, bValue, context); },
-                          [&](const auto &) -> css::computed::ItemTolerance
-                          {
-                            krys_debug_assert_msg(false, "Unreachable");
-                            return a;
-                          });
+        return b.SwitchOn(
+          [&](const computed::LengthPercentage<NonNegativeUnzoomed> &bValue) -> computed::ItemTolerance
+          { return css::Blend(aValue, bValue, context); },
+          [&](const auto &) -> computed::ItemTolerance
+          {
+            krys_debug_assert_msg(false, "Unreachable");
+            return a;
+          });
       },
-      [&](const auto &) -> css::computed::ItemTolerance
+      [&](const auto &) -> computed::ItemTolerance
       {
         krys_debug_assert_msg(false, "Unreachable");
         return a;

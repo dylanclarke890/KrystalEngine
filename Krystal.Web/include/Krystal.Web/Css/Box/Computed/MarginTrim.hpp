@@ -24,7 +24,13 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Core/Visitor.hpp"
+#include "Krystal.Web/Css/Values/Generic/EnumSetOrKeyword.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -44,67 +50,23 @@ namespace krys::web::css::computed
     InlineEnd,
   };
 
-  using MarginTrimSideEnumSet = SpaceSeparatedEnumSet<MarginTrimSide>;
-
-  struct MarginTrim
+  consteval auto EnumKeywords(MarginTrimSide) noexcept
   {
-    using EnumSet = MarginTrimSideEnumSet;
-    using value_type = MarginTrimSideEnumSet::value_type;
+    return KeywordTable<MarginTrimSide>({
+      {MarginTrimSide::BlockStart, ValueId::BlockStart},
+      {MarginTrimSide::InlineStart, ValueId::InlineStart},
+      {MarginTrimSide::BlockEnd, ValueId::BlockEnd},
+      {MarginTrimSide::InlineEnd, ValueId::InlineEnd},
+    });
+  }
 
-    constexpr MarginTrim(EnumSet &&set) noexcept : _value {krys::move(set)}
-    {
-    }
-
-    constexpr MarginTrim(css::keywords::None) noexcept
-    {
-    }
-
-    constexpr MarginTrim(value_type value) noexcept : MarginTrim {EnumSet {value}}
-    {
-    }
-
-    constexpr MarginTrim(std::initializer_list<value_type> initializerList) noexcept
-        : MarginTrim {EnumSet {initializerList}}
-    {
-    }
-
-    KRYS_NODISCARD constexpr static MarginTrim FromRaw(EnumSet::StorageType rawValue) noexcept
-    {
-      if (!rawValue)
-      {
-        return css::keywords::None {};
-      }
-      return EnumSet::FromRaw(rawValue);
-    }
-
-    KRYS_NODISCARD constexpr EnumSet::StorageType ToRaw() const noexcept
-    {
-      return _value.ToRaw();
-    }
-
-    KRYS_NODISCARD constexpr bool Contains(MarginTrimSide e) const noexcept
-    {
-      return _value.contains(e);
-    }
-
-    KRYS_NODISCARD constexpr bool ContainsAny(EnumSet other) const noexcept
-    {
-      return _value.ContainsAny(other.Value);
-    }
-
-    KRYS_NODISCARD constexpr bool ContainsAll(EnumSet other) const noexcept
-    {
-      return _value.ContainsAll(other.Value);
-    }
-
-    KRYS_NODISCARD constexpr bool ContainsOnly(EnumSet other) const noexcept
-    {
-      return _value.ContainsOnly(other.Value);
-    }
+  struct MarginTrim : EnumSetOrKeyword<MarginTrim, MarginTrimSide, keywords::None>
+  {
+    using Base::Base;
 
     KRYS_NODISCARD constexpr bool IsNone() const noexcept
     {
-      return _value.empty();
+      return IsKeyword();
     }
 
     template <typename... F>
@@ -118,41 +80,33 @@ namespace krys::web::css::computed
       }
 
       // Handle "block", "inline" and "block inline" shorthands
-      if (_value.ContainsAll({MarginTrimSide::BlockStart, MarginTrimSide::BlockEnd})
-          && !_value.ContainsAny({MarginTrimSide::InlineStart, MarginTrimSide::InlineEnd}))
+      if (_value->ContainsAll({MarginTrimSide::BlockStart, MarginTrimSide::BlockEnd})
+          && !_value->ContainsAny({MarginTrimSide::InlineStart, MarginTrimSide::InlineEnd}))
       {
         return visitor(css::keywords::Block {});
       }
-      if (_value.ContainsAll({MarginTrimSide::InlineStart, MarginTrimSide::InlineEnd})
-          && !_value.ContainsAny({MarginTrimSide::BlockStart, MarginTrimSide::BlockEnd}))
+      if (_value->ContainsAll({MarginTrimSide::InlineStart, MarginTrimSide::InlineEnd})
+          && !_value->ContainsAny({MarginTrimSide::BlockStart, MarginTrimSide::BlockEnd}))
       {
         return visitor(css::keywords::Inline {});
       }
-      if (_value.ContainsAll({MarginTrimSide::BlockStart, MarginTrimSide::BlockEnd,
-                              MarginTrimSide::InlineStart, MarginTrimSide::InlineEnd}))
+      if (_value->ContainsAll({MarginTrimSide::BlockStart, MarginTrimSide::BlockEnd,
+                               MarginTrimSide::InlineStart, MarginTrimSide::InlineEnd}))
       {
-        return visitor(css::SpaceSeparatedTuple {css::keywords::Block {}, css::keywords::Inline {}});
+        return visitor(css::CreateSpaceSeparated(css::keywords::Block {}, css::keywords::Inline {}));
       }
 
       return visitor(_value);
     }
-
-    KRYS_NODISCARD constexpr bool operator==(const MarginTrim &) const noexcept = default;
-
-  private:
-    EnumSet _value;
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::MarginTrim>
+  struct ToComputed<computed::MarginTrim>
   {
-    KRYS_NODISCARD css::computed::MarginTrim operator()(BuilderState &,
-                                                        const css::specified::MarginTrim &) noexcept;
+    KRYS_NODISCARD computed::MarginTrim operator()(const specified::MarginTrim &) noexcept;
   };
 }
 

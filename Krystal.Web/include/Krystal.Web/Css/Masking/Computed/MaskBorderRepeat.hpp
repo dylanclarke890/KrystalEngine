@@ -25,8 +25,12 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::specified
 {
@@ -39,11 +43,11 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-masking-1/#propdef-mask-border-repeat
   struct MaskBorderRepeat
   {
-    css::MinimallySerialisingSpaceSeparatedSize<NinePieceImageRule> Values {NinePieceImageRule::Stretch,
-                                                                            NinePieceImageRule::Stretch};
+    css::SpaceSeparated<css::Coalescing<css::WidthAndHeight<NinePieceImageRule>>> Values {
+      NinePieceImageRule::Stretch, NinePieceImageRule::Stretch};
 
     constexpr MaskBorderRepeat(
-      css::MinimallySerialisingSpaceSeparatedSize<NinePieceImageRule> values) noexcept
+      css::SpaceSeparated<css::Coalescing<css::WidthAndHeight<NinePieceImageRule>>> values) noexcept
         : Values {values}
     {
     }
@@ -76,12 +80,12 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD constexpr NinePieceImageRule HorizontalRule() const noexcept
     {
-      return Values.Width();
+      return Values->Width();
     }
 
     KRYS_NODISCARD constexpr NinePieceImageRule VerticalRule() const noexcept
     {
-      return Values.Height();
+      return Values->Height();
     }
 
     KRYS_NODISCARD constexpr bool operator==(const MaskBorderRepeat &) const noexcept = default;
@@ -90,15 +94,12 @@ namespace krys::web::css::computed
   KRYS_DEFINE_TYPE_WRAPPER_GET(MaskBorderRepeat, Values);
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::MaskBorderRepeat>
+  struct ToComputed<computed::MaskBorderRepeat>
   {
-    KRYS_NODISCARD css::computed::MaskBorderRepeat
-      operator()(BuilderState &, const css::specified::BorderImageRepeat &) noexcept;
+    KRYS_NODISCARD computed::MaskBorderRepeat operator()(const specified::BorderImageRepeat &) noexcept;
   };
 }
 

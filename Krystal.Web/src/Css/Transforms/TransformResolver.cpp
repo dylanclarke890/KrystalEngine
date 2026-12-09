@@ -29,20 +29,15 @@
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Rendering/MotionPath.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   TransformResolver::TransformResolver(TransformationMatrix &transform, const ComputedStyle &style) noexcept
       : _transform {transform}, _style {style}
-  {
-  }
-
-  TransformResolver::TransformResolver(TransformationMatrix &transform, const RenderStyle &style) noexcept
-      : TransformResolver {transform, style.ComputedStyle()}
   {
   }
 
@@ -50,11 +45,6 @@ namespace krys::web::style
   {
     return style.Rotate().AffectedByTransformOrigin() || style.Scale().AffectedByTransformOrigin()
            || style.Transform().AffectedByTransformOrigin() || style.OffsetPath().AffectedByTransformOrigin();
-  }
-
-  bool TransformResolver::AffectedByTransformOrigin(const RenderStyle &style) noexcept
-  {
-    return AffectedByTransformOrigin(style.ComputedStyle());
   }
 
   bool TransformResolver::AffectedByTransformOrigin() const noexcept
@@ -73,12 +63,6 @@ namespace krys::web::style
     return originTranslate;
   }
 
-  Point3F TransformResolver::ComputeTransformOrigin(const RenderStyle &style,
-                                                    const RectF &boundingBox) noexcept
-  {
-    return ComputeTransformOrigin(style.ComputedStyle(), boundingBox);
-  }
-
   Point3F TransformResolver::ComputeTransformOrigin(const RectF &boundingBox) const noexcept
   {
     return ComputeTransformOrigin(_style, boundingBox);
@@ -89,12 +73,6 @@ namespace krys::web::style
   {
     return boundingBox.Location()
            + Evaluate<PointF>(style.PerspectiveOrigin(), boundingBox.Size(), ZoomNeeded {});
-  }
-
-  PointF TransformResolver::ComputePerspectiveOrigin(const RenderStyle &style,
-                                                     const RectF &boundingBox) noexcept
-  {
-    return ComputePerspectiveOrigin(style.ComputedStyle(), boundingBox);
   }
 
   PointF TransformResolver::ComputePerspectiveOrigin(const RectF &boundingBox) const noexcept
@@ -200,13 +178,6 @@ namespace krys::web::style
     TransformResolver {transform, style}.ApplyTransform(transformData, options);
   }
 
-  void TransformResolver::ApplyTransform(TransformationMatrix &transform, const RenderStyle &style,
-                                         const TransformOperationData &transformData,
-                                         EnumSet<Option> options) noexcept
-  {
-    ApplyTransform(transform, style.ComputedStyle(), transformData, options);
-  }
-
   TransformationMatrix TransformResolver::ComputeTransform(const ComputedStyle &style,
                                                            const TransformOperationData &transformData,
                                                            EnumSet<Option> options) noexcept
@@ -214,13 +185,6 @@ namespace krys::web::style
     TransformationMatrix transform;
     TransformResolver::ApplyTransform(transform, style, transformData, options);
     return transform;
-  }
-
-  TransformationMatrix TransformResolver::ComputeTransform(const RenderStyle &style,
-                                                           const TransformOperationData &transformData,
-                                                           EnumSet<Option> options) noexcept
-  {
-    return ComputeTransform(style.ComputedStyle(), transformData, options);
   }
 
   void TransformResolver::ApplyMotionPathTransform(const TransformOperationData &transformData) noexcept

@@ -25,8 +25,11 @@
 #pragma once
 
 #include "Krystal.Web/Css/ScrollSnap/Specified/ScrollSnapAlign.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
 {
@@ -75,16 +78,18 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
+  template <>
+  struct Serialise<computed::ScrollSnapAlign> : SerialiseCoalescing<ValueSeparator::Space>
+  {
+  };
 
   template <>
-  struct SpecifiedConversion<css::computed::ScrollSnapAlign>
+  struct ToComputed<computed::ScrollSnapAlign>
   {
-    KRYS_NODISCARD css::computed::ScrollSnapAlign
-      operator()(BuilderState &, const css::specified::ScrollSnapAlign &) noexcept;
+    KRYS_NODISCARD computed::ScrollSnapAlign operator()(const specified::ScrollSnapAlign &) noexcept;
   };
 }
 
-KRYS_DEFINE_COALESCING_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::ScrollSnapAlign, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::ScrollSnapAlign, 2)

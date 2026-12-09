@@ -26,9 +26,9 @@
 #include "Krystal.Web/Rendering/Updating/RenderTreeUpdater.hpp"
 #include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
-#include "Krystal.Web/Css/Internals/Styleable.hpp"
-#include "Krystal.Web/Css/Internals/TreeResolver.hpp"
-#include "Krystal.Web/Css/Internals/Update.hpp"
+#include "Krystal.Web/Css/Resolution/Styleable.hpp"
+#include "Krystal.Web/Css/Resolution/StyleTreeResolver.hpp"
+#include "Krystal.Web/Css/Resolution/StyleUpdate.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/ComposedTreeAncestorIterator.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/ComposedTreeIterator.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -59,7 +59,7 @@ namespace krys::web
   {
   }
 
-  RenderTreeUpdater::Parent::Parent(web::Element &element, const style::ElementUpdate *update) noexcept
+  RenderTreeUpdater::Parent::Parent(web::Element &element, const css::ElementStyleUpdate *update) noexcept
       : Element(&element), Update(update)
   {
     if (auto *renderer = element.Renderer())
@@ -68,7 +68,7 @@ namespace krys::web
     }
   }
 
-  RenderTreeUpdater::RenderTreeUpdater(Document &document, style::PostResolutionCallbackDisabler &) noexcept
+  RenderTreeUpdater::RenderTreeUpdater(Document &document, css::PostResolutionCallbackDisabler &) noexcept
       : _document(ShareRef(document)), _generatedContent(CreateUnique<GeneratedContent>(*this))
   {
     if (auto *renderView = document.GetRenderView())
@@ -104,7 +104,7 @@ namespace krys::web
     return FindRenderingAncestor(node);
   }
 
-  void RenderTreeUpdater::Commit(UniquePtr<style::Update> styleUpdate) noexcept
+  void RenderTreeUpdater::Commit(UniquePtr<css::StyleUpdate> styleUpdate) noexcept
   {
     krys_debug_assert(_document.get() == &styleUpdate->Document());
 
@@ -195,11 +195,11 @@ namespace krys::web
       auto *existingUpdate = _styleUpdate->GetElementUpdate(element);
       if (existingUpdate)
       {
-        if (existingUpdate->Changes.contains(style::Change::Renderer))
+        if (existingUpdate->Changes.contains(css::StyleChange::Renderer))
         {
           return false;
         }
-        existingUpdate->Changes.Add(style::Change::Renderer);
+        existingUpdate->Changes.Add(css::StyleChange::Renderer);
         return true;
       }
 
@@ -212,9 +212,9 @@ namespace krys::web
       auto *parent = dom::ComposedTreeAncestors(element).First();
       _styleUpdate->AddElement(
         element, parent,
-        style::ElementUpdate {
+        css::ElementStyleUpdate {
           CreateUnique<RenderStyle>(RenderStyle::CloneIncludingPseudoElements(*existingStyle)),
-          style::Change::Renderer});
+          css::StyleChange::Renderer});
       return true;
     };
 
@@ -305,7 +305,7 @@ namespace krys::web
       {
         auto *textUpdate = _styleUpdate->GetTextUpdate(*text);
         bool didCreateParent =
-          GetParent().Update && GetParent().Update->Changes.contains(style::Change::Renderer);
+          GetParent().Update && GetParent().Update->Changes.contains(css::StyleChange::Renderer);
         bool mayNeedUpdateWhitespaceOnlyRenderer =
           RenderingParent().DidCreateOrDestroyChildRenderer && text->ContainsOnlyASCIIWhitespace();
         if (didCreateParent || textUpdate || mayNeedUpdateWhitespaceOnlyRenderer)
@@ -386,7 +386,7 @@ namespace krys::web
     return *RenderingParent().Position;
   }
 
-  void RenderTreeUpdater::PushParent(web::Element &element, const style::ElementUpdate *update) noexcept
+  void RenderTreeUpdater::PushParent(web::Element &element, const css::ElementStyleUpdate *update) noexcept
   {
     _parentStack.emplace_back(element, update);
 
@@ -420,7 +420,7 @@ namespace krys::web
   }
 
   void RenderTreeUpdater::UpdateBeforeDescendants(web::Element &element,
-                                                  const style::ElementUpdate *update) noexcept
+                                                  const css::ElementStyleUpdate *update) noexcept
   {
     if (update)
     {
@@ -434,7 +434,7 @@ namespace krys::web
   }
 
   void RenderTreeUpdater::UpdateAfterDescendants(web::Element &element,
-                                                 const style::ElementUpdate *update) noexcept
+                                                 const css::ElementStyleUpdate *update) noexcept
   {
     if (update)
     {
@@ -447,10 +447,10 @@ namespace krys::web
       return;
     }
 
-    style::DifferenceResult minimalStyleDifference = style::DifferenceResult::Equal;
+    css::StyleDifferenceResult minimalStyleDifference = css::StyleDifferenceResult::Equal;
     if (update && update->RecompositeLayer)
     {
-      minimalStyleDifference = style::DifferenceResult::RecompositeLayer;
+      minimalStyleDifference = css::StyleDifferenceResult::RecompositeLayer;
     }
 
     GetGeneratedContent().UpdateBackdropRenderer(*renderer, minimalStyleDifference);
@@ -458,14 +458,14 @@ namespace krys::web
 
     _builder->UpdateAfterDescendants(*renderer);
 
-    if (update && update->Changes.contains(style::Change::Renderer))
+    if (update && update->Changes.contains(css::StyleChange::Renderer))
     {
       element.DidAttachRenderers();
     }
   }
 
   void RenderTreeUpdater::UpdateRendererStyle(RenderElement &renderer, RenderStyle &&newStyle,
-                                              style::DifferenceResult minimalStyleDifference) noexcept
+                                              css::StyleDifferenceResult minimalStyleDifference) noexcept
   {
     auto oldStyle = RenderStyle::Clone(renderer.Style());
     renderer.SetStyle(krys::move(newStyle), minimalStyleDifference);
@@ -487,7 +487,7 @@ namespace krys::web
   }
 
   void RenderTreeUpdater::UpdateElementRenderer(web::Element &element,
-                                                const style::ElementUpdate &elementUpdate) noexcept
+                                                const css::ElementStyleUpdate &elementUpdate) noexcept
   {
     if (!elementUpdate.Style)
     {
@@ -498,12 +498,12 @@ namespace krys::web
 
     bool shouldTearDownRenderers = [&]
     {
-      if (element.IsInTopLayer() && elementUpdate.Changes.contains(style::Change::Inherited)
+      if (element.IsInTopLayer() && elementUpdate.Changes.contains(css::StyleChange::Inherited)
           && elementUpdate.Style->IsSkippedRootOrSkippedContent())
       {
         return true;
       }
-      return elementUpdate.Changes.contains(style::Change::Renderer)
+      return elementUpdate.Changes.contains(css::StyleChange::Renderer)
              && (element.Renderer() || element.HasDisplayContents());
     }();
 
@@ -591,7 +591,7 @@ namespace krys::web
     if (elementUpdate.RecompositeLayer)
     {
       UpdateRendererStyle(*renderer, krys::move(elementUpdateStyle),
-                          style::DifferenceResult::RecompositeLayer);
+                          css::StyleDifferenceResult::RecompositeLayer);
       return;
     }
 
@@ -602,7 +602,7 @@ namespace krys::web
       return;
     }
 
-    UpdateRendererStyle(*renderer, krys::move(elementUpdateStyle), style::DifferenceResult::Equal);
+    UpdateRendererStyle(*renderer, krys::move(elementUpdateStyle), css::StyleDifferenceResult::Equal);
   }
 
   void RenderTreeUpdater::CreateRenderer(web::Element &element, RenderStyle &&style) noexcept
@@ -737,7 +737,7 @@ namespace krys::web
     return renderingParent.HasPrecedingInFlowChild;
   }
 
-  void RenderTreeUpdater::CreateTextRenderer(Text &textNode, const style::TextUpdate *textUpdate) noexcept
+  void RenderTreeUpdater::CreateTextRenderer(Text &textNode, const css::TextStyleUpdate *textUpdate) noexcept
   {
     krys_debug_assert(!textNode.Renderer());
 
@@ -779,7 +779,7 @@ namespace krys::web
     }
   }
 
-  void RenderTreeUpdater::UpdateTextRenderer(Text &text, const style::TextUpdate *textUpdate,
+  void RenderTreeUpdater::UpdateTextRenderer(Text &text, const css::TextStyleUpdate *textUpdate,
                                              const ContainerNode *root) noexcept
   {
     auto *existingRenderer = text.Renderer();
@@ -1064,7 +1064,7 @@ namespace krys::web
           TearDownLeftoverChildrenOfComposedTree(element, builder);
         }
 
-        auto styleable = style::Styleable::FromElement(element);
+        auto styleable = css::Styleable::FromElement(element);
 
         switch (teardownType)
         {
@@ -1099,19 +1099,19 @@ namespace krys::web
           {
             if (renderListItem->MarkerRenderer())
             {
-              style::Styleable(element, style::PseudoElementIdentifier {PseudoElementType::Marker})
+              css::Styleable(element, css::PseudoElementIdentifier {PseudoElementType::Marker})
                 .CancelStyleOriginatedAnimations();
             }
           }
           // Nor can they have a ::checkmark or ::picker-icon.
           if (Is<HTMLOptionElement>(element))
           {
-            style::Styleable(element, style::PseudoElementIdentifier {PseudoElementType::Checkmark})
+            css::Styleable(element, css::PseudoElementIdentifier {PseudoElementType::Checkmark})
               .CancelStyleOriginatedAnimations();
           }
           else if (Is<HTMLSelectElement>(element))
           {
-            style::Styleable(element, style::PseudoElementIdentifier {PseudoElementType::PickerIcon})
+            css::Styleable(element, css::PseudoElementIdentifier {PseudoElementType::PickerIcon})
               .CancelStyleOriginatedAnimations();
           }
         }

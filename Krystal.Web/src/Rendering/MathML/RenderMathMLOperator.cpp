@@ -327,7 +327,7 @@ namespace krys::web
     return IsStretchy() || (TextContent() && IsLargeOperatorInDisplayStyle()) || TextContent() == MinusSign;
   }
 
-  void RenderMathMLOperator::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
+  void RenderMathMLOperator::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
   {
     RenderMathMLBlock::StyleDidChange(diff, oldStyle);
     _mathOperator.Reset(Style());

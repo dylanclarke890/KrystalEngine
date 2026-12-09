@@ -70,7 +70,7 @@ namespace krys::web
     const RenderElement *PushMappingToContainer(const RenderLayerModelObject *ancestorToStopAt,
                                                 RenderGeometryMap &) const noexcept final;
 
-    void StyleDidChange(style::Difference, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference, const RenderStyle *oldStyle) noexcept override;
 
     KRYS_NODISCARD static bool CheckIntersection(RenderElement *, const RectF &) noexcept;
 

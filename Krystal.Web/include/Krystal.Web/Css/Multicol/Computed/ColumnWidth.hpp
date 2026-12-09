@@ -24,8 +24,9 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
-#include "Krystal.Web/Css/Values/Specified/PrimitiveLength.hpp"
+#include "Krystal.Web/Css/Multicol/Specified/ColumnWidth.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 
 namespace krys::web::css::computed
 {
@@ -36,7 +37,7 @@ namespace krys::web::css::computed
   {
     using Base::Base;
     using Length = typename Base::Value;
-    using Specified = css::specified::PrimitiveLengthOrKeyword<css::NonNegative, css::keywords::Auto>;
+    using Specified = css::specified::ColumnWidth;
 
     KRYS_NODISCARD bool IsAuto() const noexcept
     {
@@ -55,19 +56,17 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Blending
-
   template <>
-  struct Blending<css::computed::ColumnWidth>
+  struct Blend<computed::ColumnWidth>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::ColumnWidth &,
-                                        const css::computed::ColumnWidth &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::ColumnWidth &,
+                                        const computed::ColumnWidth &) noexcept;
 
-    KRYS_NODISCARD static css::computed::ColumnWidth Blend(const css::computed::ColumnWidth &,
-                                                           const css::computed::ColumnWidth &,
-                                                           const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::ColumnWidth operator()(const computed::ColumnWidth &,
+                                                    const computed::ColumnWidth &,
+                                                    const BlendingContext &) noexcept;
   };
 }
 

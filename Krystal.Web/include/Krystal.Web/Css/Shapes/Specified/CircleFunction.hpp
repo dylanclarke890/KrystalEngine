@@ -24,9 +24,15 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Images/Generic/RadialExtent.hpp"
+#include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
 namespace krys::web::css::specified
 {
@@ -34,8 +40,7 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-shapes-1/#funcdef-basic-shape-circle
   struct Circle
   {
-    using Extent = Variant<keywords::ClosestCorner, keywords::ClosestSide, keywords::FarthestCorner,
-                           keywords::FarthestSide>;
+    using Extent = RadialExtent;
     // FIXME: The spec says that this should take Length, not a LengthPercentage, but this does not match
     // the tests.
     using Length = css::specified::LengthPercentage<NonNegative>;
@@ -63,12 +68,13 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct Serialiser<specified::Circle>
+  struct Parse<specified::Circle>
   {
-    void operator()(StringBuilder &builder, const specified::Circle &value) noexcept;
+    KRYS_NODISCARD Maybe<specified::Circle> operator()(TokenRange &, PropertyParserState &,
+                                                       const NumberParsingOptions &) noexcept;
   };
 }
 

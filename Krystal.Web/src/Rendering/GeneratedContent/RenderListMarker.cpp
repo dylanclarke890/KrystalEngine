@@ -29,8 +29,8 @@
 #include "Krystal.Text/Bidi.hpp"
 #include "Krystal.Web/Css/CounterStyles/CounterStyle.hpp"
 #include "Krystal.Web/Css/CounterStyles/CounterStyleRegistry.hpp"
-#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/Lists/Computed/ListStyleType.hpp"
+#include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
@@ -46,11 +46,11 @@ namespace krys::web
 {
   namespace
   {
-    KRYS_NODISCARD style::Difference AdjustedStyleDifference(style::Difference diff,
-                                                             const RenderStyle &oldStyle,
-                                                             const RenderStyle &newStyle) noexcept
+    KRYS_NODISCARD css::StyleDifference AdjustedStyleDifference(css::StyleDifference diff,
+                                                                const RenderStyle &oldStyle,
+                                                                const RenderStyle &newStyle) noexcept
     {
-      if (diff >= style::DifferenceResult::Layout)
+      if (diff >= css::StyleDifferenceResult::Layout)
       {
         return diff;
       }
@@ -59,7 +59,7 @@ namespace krys::web
       auto needsLayout = oldStyle.ListStylePosition() != newStyle.ListStylePosition()
                          || oldStyle.ListStyleType() != newStyle.ListStyleType()
                          || oldStyle.IsDisplayInlineType() != newStyle.IsDisplayInlineType();
-      return needsLayout ? style::Difference {style::DifferenceResult::Layout} : diff;
+      return needsLayout ? css::StyleDifference {css::StyleDifferenceResult::Layout} : diff;
     }
 
     KRYS_NODISCARD text::TextDirection ContentTextDirection(utf8_stringview content) noexcept
@@ -174,12 +174,12 @@ namespace krys::web
     RenderBox::WillBeDestroyed();
   }
 
-  void RenderListMarker::StyleWillChange(style::Difference diff, const RenderStyle &newStyle) noexcept
+  void RenderListMarker::StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept
   {
     RenderBox::StyleWillChange(AdjustedStyleDifference(diff, Style(), newStyle), newStyle);
   }
 
-  void RenderListMarker::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
+  void RenderListMarker::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
   {
     if (oldStyle)
     {

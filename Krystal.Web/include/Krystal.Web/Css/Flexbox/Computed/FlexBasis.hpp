@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Flexbox/Specified/FlexBasis.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 
 namespace krys::web::css::computed
 {
@@ -37,10 +37,9 @@ namespace krys::web::css::computed
   // <'flex-basis'> = content | <‘width’>
   // https://drafts.csswg.org/css-flexbox/#propdef-flex-basis
   struct FlexBasis
-      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::NonNegativeUnzoomed>,
-                                         css::keywords::Content, css::keywords::Auto,
-                                         css::keywords::MinContent, css::keywords::MaxContent,
-                                         css::keywords::FitContent, css::keywords::Stretch>
+      : css::computed::LengthPercentageOrKeyword<
+          css::NonNegativeUnzoomed, css::keywords::Content, css::keywords::Auto, css::keywords::MinContent,
+          css::keywords::MaxContent, css::keywords::FitContent, css::keywords::Stretch>
   {
     using Base::Base;
 

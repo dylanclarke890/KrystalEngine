@@ -26,14 +26,14 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
-#include "Krystal.Web/Css/Values/Range.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/NumericRange.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 
 namespace krys::web::css
 {
   class SymbolTable;
 
-  enum class Category : uint8;
+  enum class NumericKind : uint8;
 }
 
 namespace krys::web::css::specified::calc
@@ -44,10 +44,10 @@ namespace krys::web::css::specified::calc
   struct EvaluationOptions
   {
     /// @brief The context in which the evaluation is taking place.
-    css::Category Category;
+    css::NumericKind Kind;
 
     /// @brief The allowed numeric range for the calculated result.
-    css::Range Range;
+    css::NumericRange Range;
 
     /// @brief The information needed to convert units into their canonical forms.
     Maybe<ToLengthConversionData> ConversionData;

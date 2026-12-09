@@ -29,8 +29,8 @@
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Internals/ResolvedStyle.hpp"
-#include "Krystal.Web/Css/Internals/Resolver.hpp"
+#include "Krystal.Web/Css/Resolution/ResolvedStyle.hpp"
+#include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -146,7 +146,7 @@ namespace krys::web
     }
   }
 
-  void SVGElement::WillRecalcStyle(EnumSet<style::Change> change) noexcept
+  void SVGElement::WillRecalcStyle(EnumSet<css::StyleChange> change) noexcept
   {
     if (!_svgRareData || StyleResolutionShouldRecompositeLayer())
     {
@@ -601,7 +601,7 @@ namespace krys::web
   }
 
   const RenderStyle *
-    SVGElement::ComputedStyle(const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
+    SVGElement::ComputedStyle(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
   {
     if (!_svgRareData || !_svgRareData->UseOverrideComputedStyle())
     {
@@ -1001,8 +1001,8 @@ namespace krys::web
     }
   }
 
-  Maybe<style::UnadjustedStyle>
-    SVGElement::ResolveCustomStyle(const style::ResolutionContext &resolutionContext,
+  Maybe<css::UnadjustedStyle>
+    SVGElement::ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
                                    const RenderStyle *) noexcept
   {
     // If the element is in a <use> tree we get the style from the definition tree.

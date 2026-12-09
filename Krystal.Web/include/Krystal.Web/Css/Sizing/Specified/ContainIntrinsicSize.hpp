@@ -2,10 +2,13 @@
 
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -15,7 +18,7 @@ namespace krys::web::css::specified
   struct ContainIntrinsicSize
   {
     Maybe<keywords::Auto> Auto;
-    Variant<keywords::None, Length<NonNegative, float>> Size;
+    Variant<keywords::None, Length<NonNegative>> Size;
 
     KRYS_NODISCARD bool operator==(const ContainIntrinsicSize &) const noexcept = default;
   };
@@ -34,10 +37,17 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  // Instantiated in ContainIntrinsicSize.cpp, with the serialisation and visitation of the types it holds.
-  extern template struct SpecifiedType<specified::ContainIntrinsicSize>;
+  template <>
+  struct Parse<specified::ContainIntrinsicSize> : ParseParts<specified::ContainIntrinsicSize>
+  {
+  };
+
+  template <>
+  struct Serialise<specified::ContainIntrinsicSize> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ContainIntrinsicSize, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ContainIntrinsicSize, 2)

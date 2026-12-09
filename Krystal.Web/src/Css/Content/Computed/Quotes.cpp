@@ -21,8 +21,10 @@
  */
 
 #include "Krystal.Web/Css/Content/Computed/Quotes.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Content/Specified/Quotes.hpp"
 
 namespace krys::web::css::computed
@@ -69,19 +71,15 @@ namespace krys::web::css::computed
       },
       [&](const auto &) -> const CSSOMString & { return EmptyString(); });
   }
-
-  // MARK: - Conversion
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  css::computed::Quotes
-    SpecifiedConversion<css::computed::Quotes>::operator()(BuilderState &,
-                                                           const css::specified::Quotes &value) noexcept
+  computed::Quotes ToComputed<computed::Quotes>::operator()(const specified::Quotes &value) noexcept
   {
     return krys::SwitchOn(
       value.Value,
-      [](const css::SpaceSeparatedList<css::specified::QuotePair> &pairs) -> css::computed::Quotes
+      [](const SpaceSeparated<SmallList<specified::QuotePair, 0>> &pairs) -> computed::Quotes
       {
         List<CSSOMString> strings;
         for (const auto &pair : pairs)
@@ -89,8 +87,8 @@ namespace krys::web::style
           strings.push_back(pair.Open);
           strings.push_back(pair.Close);
         }
-        return css::computed::Quotes::Data(std::from_range, strings);
+        return computed::Quotes::Data(std::from_range, strings);
       },
-      [](auto keyword) -> css::computed::Quotes { return keyword; });
+      [](auto keyword) -> computed::Quotes { return keyword; });
   }
 }

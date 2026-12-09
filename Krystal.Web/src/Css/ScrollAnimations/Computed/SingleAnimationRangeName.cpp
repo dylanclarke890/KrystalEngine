@@ -27,9 +27,9 @@
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   css::computed::SingleAnimationRangeName
     ConvertValueIdToSingleAnimationRangeName(css::ValueId valueID) noexcept

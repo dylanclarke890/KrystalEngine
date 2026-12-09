@@ -38,7 +38,7 @@ namespace krys::web::css
   struct ValueNumber;
 }
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   class CustomProperty;
 }
@@ -66,9 +66,9 @@ namespace krys::web
 
     /// @brief Reifies @p property's computed value in @p style, or gives null if it's the guaranteed-invalid
     /// value.
-    KRYS_NODISCARD static RefPtr<CSSStyleValue> ReifyCustomProperty(Document &document,
-                                                                    const style::CustomProperty &property,
-                                                                    const RenderStyle &style) noexcept;
+    KRYS_NODISCARD static RefPtr<CSSStyleValue>
+      ReifyCustomProperty(Document &document, const css::computed::CustomProperty &property,
+                          const RenderStyle &style) noexcept;
 
     /// @brief Parses @p cssText as a value of @p property, then reifies its first iteration, or each of them
     /// if

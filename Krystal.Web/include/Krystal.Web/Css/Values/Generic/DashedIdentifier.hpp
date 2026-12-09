@@ -1,0 +1,39 @@
+﻿#pragma once
+
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+
+namespace krys::web::css
+{
+  // <dashed-ident>
+  // https://drafts.csswg.org/css-values-4/#dashed-idents
+  /// @brief A custom identifier that starts with two dashes.
+  struct DashedIdentifier : CustomIdentifier
+  {
+    KRYS_NODISCARD bool operator==(const DashedIdentifier &) const noexcept = default;
+  };
+}
+
+namespace krys::web::css::traits
+{
+  template <>
+  struct Parse<DashedIdentifier>
+  {
+    KRYS_NODISCARD Maybe<DashedIdentifier> operator()(TokenRange &, PropertyParserState &,
+                                                      const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Serialise<DashedIdentifier> : Serialise<CustomIdentifier>
+  {
+  };
+
+  template <>
+  struct CollectDependencies<DashedIdentifier> : CollectDependencies<CustomIdentifier>
+  {
+  };
+}

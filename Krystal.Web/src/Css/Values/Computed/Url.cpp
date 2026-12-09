@@ -24,11 +24,11 @@
 
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   // Possible states/transitions:
   //
@@ -48,8 +48,7 @@ namespace krys::web::style
   //      CSS:    [.specified = "foo/bar.png", .resolved = null-url]
   //      Style:  [.resolved = "foo/bar.png"]
 
-  css::computed::Url ToStyleWithScriptExecutionContext(const css::specified::Url &url,
-                                                       const Document &context) noexcept
+  css::computed::Url ToComputedUrl(const css::specified::Url &url, const Document &context) noexcept
   {
     if (url.Resolved.IsNull())
     {
@@ -64,9 +63,11 @@ namespace krys::web::style
       .Modifiers = url.Modifiers,
     };
   }
+}
 
-  css::specified::Url ToCSS<css::computed::Url>::operator()(const css::computed::Url &url,
-                                                            const RenderStyle &) noexcept
+namespace krys::web::css::traits
+{
+  specified::Url ToSpecified<specified::Url>::operator()(const computed::Url &url) noexcept
   {
     return {
       .Specified = url.Resolved.String(),
@@ -75,24 +76,15 @@ namespace krys::web::style
     };
   }
 
-  css::computed::Url ToStyle<css::specified::Url>::operator()(const css::specified::Url &url,
-                                                              const BuilderState &state) noexcept
+  computed::Url ToComputed<computed::Url>::operator()(const specified::Url &url,
+                                                      const css::StyleBuilderState &state) noexcept
   {
-    return ToStyleWithScriptExecutionContext(url, state.GetDocument());
+    return css::ToComputedUrl(url, state.GetDocument());
   }
 
-  css::computed::Url
-    SpecifiedConversion<css::computed::Url>::operator()(BuilderState &state,
-                                                        const css::specified::Url &value) noexcept
+  void Serialise<computed::Url>::operator()(StringBuilder &builder, const computed::Url &value,
+                                            const RenderStyle &style) noexcept
   {
-    return ConvertToStyle(value, state);
-  }
-
-  // MARK: - Serialisation
-
-  void Serialiser<css::computed::Url>::operator()(StringBuilder &builder, const RenderStyle &style,
-                                                  const css::computed::Url &value) noexcept
-  {
-    css::Serialise(builder, ConvertToCSS(value, style));
+    css::Serialise(builder, css::ToSpecified<specified::Url>(value, style));
   }
 }

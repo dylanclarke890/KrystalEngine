@@ -25,58 +25,14 @@
 
 #include "Krystal.Web/Css/Align/Computed/AlignContent.hpp"
 
-#include "Krystal.Web/Css/Align/Computed/AlignmentConversion.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Align/Computed/Internals/AlignmentConversion.hpp"
+#include "Krystal.Web/Css/Align/Specified/AlignContent.hpp"
 
-namespace krys::web::css::computed
+namespace krys::web::css::traits
 {
-  StyleContentAlignmentData
-    AlignContent::Resolve(Maybe<StyleContentAlignmentData> valueForNormal) const noexcept
+  computed::AlignContent
+    ToComputed<computed::AlignContent>::operator()(const specified::AlignContent &value) noexcept
   {
-    auto resolveOverflowPosition = [&](auto contentPosition) -> StyleContentAlignmentData
-    {
-      switch (GetOverflowPosition())
-      {
-        case OverflowPositionKind::None: return {contentPosition, ContentDistribution::Default};
-        case OverflowPositionKind::Unsafe:
-          return {contentPosition, ContentDistribution::Default, OverflowAlignment::Unsafe};
-        case OverflowPositionKind::Safe:
-          return {contentPosition, ContentDistribution::Default, OverflowAlignment::Safe};
-      }
-      krys_unreachable();
-    };
-
-    switch (Primary())
-    {
-      case PrimaryKind::Normal: return valueForNormal.value_or(ContentPosition::Normal);
-      case PrimaryKind::Baseline:
-        if (GetBaselineAlignmentPreference() == BaselineAlignmentPreferenceKind::Last)
-        {
-          return {ContentPosition::LastBaseline, ContentDistribution::Default};
-        }
-        return {ContentPosition::Baseline, ContentDistribution::Default};
-      case PrimaryKind::SpaceBetween: return {ContentPosition::Normal, ContentDistribution::SpaceBetween};
-      case PrimaryKind::SpaceAround:  return {ContentPosition::Normal, ContentDistribution::SpaceAround};
-      case PrimaryKind::SpaceEvenly:  return {ContentPosition::Normal, ContentDistribution::SpaceEvenly};
-      case PrimaryKind::Stretch:      return {ContentPosition::Normal, ContentDistribution::Stretch};
-      case PrimaryKind::Center:       return resolveOverflowPosition(ContentPosition::Center);
-      case PrimaryKind::Start:        return resolveOverflowPosition(ContentPosition::Start);
-      case PrimaryKind::End:          return resolveOverflowPosition(ContentPosition::End);
-      case PrimaryKind::FlexStart:    return resolveOverflowPosition(ContentPosition::FlexStart);
-      case PrimaryKind::FlexEnd:      return resolveOverflowPosition(ContentPosition::FlexEnd);
-    }
-    krys_unreachable();
-  }
-}
-
-namespace krys::web::style
-{
-  // MARK: - Conversion
-
-  css::computed::AlignContent SpecifiedConversion<css::computed::AlignContent>::operator()(
-    BuilderState &, const css::specified::AlignContent &value) noexcept
-  {
-    return ComputedAlignment<css::computed::AlignContent>(value);
+    return computed::ComputedAlignment<computed::AlignContent>(value);
   }
 }

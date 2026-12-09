@@ -330,10 +330,10 @@ namespace krys::web
     RenderInline::WillBeRemovedFromTree();
   }
 
-  void RenderQuote::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
+  void RenderQuote::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
   {
     RenderInline::StyleDidChange(diff, oldStyle);
-    if (diff >= style::DifferenceResult::Layout)
+    if (diff >= css::StyleDifferenceResult::Layout)
     {
       _needsTextUpdate = true;
       View().SetHasQuotesNeedingUpdate(true);

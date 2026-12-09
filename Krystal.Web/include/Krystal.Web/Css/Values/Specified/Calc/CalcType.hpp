@@ -30,7 +30,7 @@
 
 namespace krys::web::css
 {
-  enum class Category : uint8;
+  enum class NumericKind : uint8;
   enum class UnitType : uint8;
 }
 
@@ -156,7 +156,7 @@ namespace krys::web::css::specified::calc
 
     KRYS_NODISCARD static Type DetermineType(UnitType type) noexcept;
 
-    KRYS_NODISCARD static PercentHintValue DeterminePercentHint(Category category) noexcept;
+    KRYS_NODISCARD static PercentHintValue DeterminePercentHint(NumericKind kind) noexcept;
 
     KRYS_NODISCARD static Maybe<Type> Add(Type, Type) noexcept;
 
@@ -324,10 +324,10 @@ namespace krys::web::css::specified::calc
     KRYS_NODISCARD constexpr bool
       MatchesAny(MatchingContext context = {.AllowsPercentHint = false}) const noexcept;
 
-    KRYS_NODISCARD bool Matches(Category category) const noexcept;
+    KRYS_NODISCARD bool Matches(NumericKind kind) const noexcept;
 
-    /// @brief Returns the Category for Type, if there is one.
-    KRYS_NODISCARD Maybe<Category> CalculationCategory() const noexcept;
+    /// @brief Returns the NumericKind for Type, if there is one.
+    KRYS_NODISCARD Maybe<NumericKind> CalculationKind() const noexcept;
   };
 
   static_assert(sizeof(Type) == 8);

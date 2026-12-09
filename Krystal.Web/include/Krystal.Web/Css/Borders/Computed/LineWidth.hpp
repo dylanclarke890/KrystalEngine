@@ -26,8 +26,11 @@
 #pragma once
 
 #include "Krystal.Web/Css/Borders/Specified/LineWidth.hpp"
-#include "Krystal.Web/Css/Values/Computed/PrimitiveNumeric.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
+#include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 #include <cmath>
 
 namespace krys::web
@@ -50,7 +53,7 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr LineWidth(css::ValueLiteral<css::LengthUnit::Px> literal) noexcept : Value {literal}
+    constexpr LineWidth(css::UnitConstant<css::LengthUnit::Px> constant) noexcept : Value {constant}
     {
     }
 
@@ -76,22 +79,21 @@ namespace krys::web::css::computed
 
   KRYS_DEFINE_TYPE_WRAPPER_GET(LineWidth, Value);
 
-  using LineWidthBox = css::MinimallySerialisingSpaceSeparatedRectEdges<css::computed::LineWidth>;
+  using LineWidthBox = css::SpaceSeparated<css::Coalescing<RectEdges<css::computed::LineWidth>>>;
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::LineWidth>
+  struct ToComputed<computed::LineWidth>
   {
-    KRYS_NODISCARD css::computed::LineWidth operator()(BuilderState &,
-                                                       const css::specified::LineWidth &) noexcept;
+    KRYS_NODISCARD computed::LineWidth operator()(const specified::LineWidth &,
+                                                  const css::StyleBuilderState &) noexcept;
   };
+}
 
-  // MARK: - Evaluate
-
+namespace krys::web::css
+{
   template <typename Result>
   struct Evaluation<css::computed::LineWidth, Result>
   {

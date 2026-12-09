@@ -1136,9 +1136,9 @@ namespace krys::web
     RenderBox(Type type, Document &document, RenderStyle &&style, EnumSet<TypeFlag> baseTypeFlags = {},
               TypeSpecificFlags typeSpecificFlags = {}) noexcept;
 
-    void StyleWillChange(style::Difference diff, const RenderStyle &newStyle) noexcept override;
+    void StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept override;
 
-    void StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
 
     void UpdateFromStyle() noexcept override;
 
@@ -1146,7 +1146,7 @@ namespace krys::web
     KRYS_NODISCARD bool RequiresLayer() const noexcept override;
 
     void ApplyTransform(TransformationMatrix &transform, const RenderStyle &style, const RectF &boundingBox,
-                        EnumSet<style::TransformResolverOption> options) const noexcept override;
+                        EnumSet<css::TransformResolverOption> options) const noexcept override;
 
     using RenderLayerModelObject::ApplyTransform;
 

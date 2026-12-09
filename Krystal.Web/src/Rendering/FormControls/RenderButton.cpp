@@ -71,7 +71,7 @@ namespace krys::web
       }
       if (auto *lineLayout = layout_integration::LineLayout::Containing(*_inner))
       {
-        (void)lineLayout->StyleWillChange(*_inner, _inner->Style(), style::DifferenceResult::Layout);
+        (void)lineLayout->StyleWillChange(*_inner, _inner->Style(), css::StyleDifferenceResult::Layout);
       }
       layout_integration::LineLayout::UpdateStyle(*_inner);
       for (auto *child = _inner->FirstChild(); child; child = child->NextSibling())

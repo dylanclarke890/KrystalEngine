@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
 
 namespace krys::web::css::specified
 {
@@ -57,13 +58,13 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
   template <>
-  struct SpecifiedConversion<css::computed::SVGMarkerResource>
+  struct ToComputed<computed::SVGMarkerResource>
   {
-    KRYS_NODISCARD css::computed::SVGMarkerResource
-      operator()(BuilderState &, const css::specified::SVGMarkerResource &) noexcept;
+    KRYS_NODISCARD computed::SVGMarkerResource operator()(const specified::SVGMarkerResource &,
+                                                          const css::StyleBuilderState &) noexcept;
   };
 }
 

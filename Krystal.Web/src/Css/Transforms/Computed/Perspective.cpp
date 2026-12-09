@@ -24,30 +24,22 @@
 
 #include "Krystal.Web/Css/Transforms/Computed/Perspective.hpp"
 
-#include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Blending
-  bool Blending<css::computed::Perspective>::CanBlend(const css::computed::Perspective &from,
-                                                      const css::computed::Perspective &to) noexcept
+  bool Blend<computed::Perspective>::CanBlend(const computed::Perspective &from,
+                                              const computed::Perspective &to) noexcept
   {
     return !from.IsNone() && !to.IsNone();
   }
 
-  css::computed::Perspective
-    Blending<css::computed::Perspective>::Blend(const css::computed::Perspective &from,
-                                                const css::computed::Perspective &to,
-                                                const BlendingContext &context) noexcept
+  computed::Perspective Blend<computed::Perspective>::operator()(const computed::Perspective &from,
+                                                                 const computed::Perspective &to,
+                                                                 const BlendingContext &context) noexcept
   {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? to : from;
-    }
-
     krys_debug_assert(!from.IsNone());
     krys_debug_assert(!to.IsNone());
-    return {krys::web::style::Blend(*from.TryValue(), *to.TryValue(), context)};
+    return {css::Blend(*from.TryValue(), *to.TryValue(), context)};
   }
 }

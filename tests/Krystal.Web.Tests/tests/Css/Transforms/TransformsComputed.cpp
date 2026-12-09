@@ -8,17 +8,17 @@
 #include "Krystal.Web/Css/Transforms/Computed/Transform.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/TransformOrigin.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/Translate.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapperSpecifiedConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
+#include "Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformOperationsSharedPrimitivesPrefix.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
-#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using css::PropertyId;
 
@@ -102,18 +102,19 @@ namespace krys::web::style::tests
     {
       auto from = Convert<css::computed::Transform, PropertyId::Transform>(u8"translate(0px) rotate(0deg)");
       auto to = Convert<css::computed::Transform, PropertyId::Transform>(u8"translate(20px) rotate(90deg)");
-      CHECK(Blending<css::computed::Transform> {}.CanBlend(from, to, CompositeOperation::Replace));
-      auto blended = Blending<css::computed::Transform> {}.Blend(from, to, BlendingContext {0.5});
+      CHECK(css::CanBlend(from, to, BlendingContext {}));
+      auto blended = css::Blend(from, to, css::lerp::Context {Style, Style, 0.5});
       CHECK(Serialised(blended) == "translate(10px) rotate(45deg)");
 
       // Different primitives blend as matrices from there on.
-      auto mismatched = Blending<css::computed::Transform> {}.Blend(
-        Convert<css::computed::Transform, PropertyId::Transform>(u8"rotate(90deg)"),
-        Convert<css::computed::Transform, PropertyId::Transform>(u8"translate(10px)"), BlendingContext {0});
+      auto mismatched =
+        css::Blend(Convert<css::computed::Transform, PropertyId::Transform>(u8"rotate(90deg)"),
+                   Convert<css::computed::Transform, PropertyId::Transform>(u8"translate(10px)"),
+                   css::lerp::Context {Style, Style, 0});
       CHECK(Serialised(mismatched).starts_with("matrix("));
 
-      auto added = Blending<css::computed::Transform> {}.Blend(
-        from, to, BlendingContext {1, false, CompositeOperation::Add});
+      auto added = css::Blend(
+        from, to, css::lerp::Context {Style, Style, BlendingContext {1, false, CompositeOperation::Add}});
       CHECK(Serialised(added) == "translate(0px) rotate(0deg) translate(20px) rotate(90deg)");
     }
   }
@@ -127,9 +128,9 @@ namespace krys::web::style::tests
       CHECK(Serialised(Convert<css::computed::Rotate, PropertyId::Rotate>(u8"x 90deg")) == "x 90deg");
       CHECK(Serialised(Convert<css::computed::Rotate, PropertyId::Rotate>(u8"1 2 3 10deg")) == "1 2 3 10deg");
       CHECK(Convert<css::computed::Rotate, PropertyId::Rotate>(u8"y 10deg").Is3DOperation());
-      auto blended = Blending<css::computed::Rotate> {}.Blend(
-        css::computed::Rotate {css::keywords::None {}},
-        Convert<css::computed::Rotate, PropertyId::Rotate>(u8"90deg"), BlendingContext {0.5});
+      auto blended =
+        css::Blend(css::computed::Rotate {css::keywords::None {}},
+                   Convert<css::computed::Rotate, PropertyId::Rotate>(u8"90deg"), BlendingContext {0.5});
       CHECK(Serialised(blended) == "45deg");
     }
 
@@ -139,9 +140,9 @@ namespace krys::web::style::tests
       CHECK(Serialised(Convert<css::computed::Scale, PropertyId::Scale>(u8"2")) == "2");
       CHECK(Serialised(Convert<css::computed::Scale, PropertyId::Scale>(u8"2 3")) == "2 3");
       CHECK(Serialised(Convert<css::computed::Scale, PropertyId::Scale>(u8"50% 1 2")) == "0.5 1 2");
-      auto blended = Blending<css::computed::Scale> {}.Blend(
-        Convert<css::computed::Scale, PropertyId::Scale>(u8"1"),
-        Convert<css::computed::Scale, PropertyId::Scale>(u8"3"), BlendingContext {0.5});
+      auto blended =
+        css::Blend(Convert<css::computed::Scale, PropertyId::Scale>(u8"1"),
+                   Convert<css::computed::Scale, PropertyId::Scale>(u8"3"), BlendingContext {0.5});
       CHECK(Serialised(blended) == "2");
     }
 
@@ -157,9 +158,9 @@ namespace krys::web::style::tests
       TransformationMatrix matrix;
       translate.Apply(matrix, SizeF {200, 100});
       CHECK(matrix.E() == 20);
-      auto blended = Blending<css::computed::Translate> {}.Blend(
-        Convert<css::computed::Translate, PropertyId::Translate>(u8"0px"),
-        Convert<css::computed::Translate, PropertyId::Translate>(u8"10px 20px"), BlendingContext {0.5});
+      auto blended = css::Blend(Convert<css::computed::Translate, PropertyId::Translate>(u8"0px"),
+                                Convert<css::computed::Translate, PropertyId::Translate>(u8"10px 20px"),
+                                BlendingContext {0.5});
       CHECK(Serialised(blended) == "5px 10px");
     }
 
@@ -192,5 +193,45 @@ namespace krys::web::style::tests
       CHECK(Serialised(Convert<css::computed::Perspective, PropertyId::Perspective>(u8"calc(1px - 1em)"))
             == "0px");
     }
+  }
+
+  TEST_CASE_METHOD(BuilderFixture, "Style transform functions' text", "[Style][Values][Transforms]")
+  {
+    auto text = [&](utf8_stringview specified)
+    {
+      return Serialised(Convert<css::computed::Transform, PropertyId::Transform>(specified));
+    };
+
+    for (const char8_t *functions : {u8"translate(1px, 50%)",
+                                     u8"translate(1px)",
+                                     u8"translateX(10%)",
+                                     u8"translateY(2px)",
+                                     u8"translateZ(3px)",
+                                     u8"scale(2)",
+                                     u8"scale(2, 3)",
+                                     u8"scaleX(2)",
+                                     u8"scaleY(0.5)",
+                                     u8"scaleZ(4)",
+                                     u8"scale3d(1, 2, 3)",
+                                     u8"rotate(10deg)",
+                                     u8"rotateX(10deg)",
+                                     u8"rotateY(20deg)",
+                                     u8"rotateZ(30deg)",
+                                     u8"rotate3d(1, 2, 3, 40deg)",
+                                     u8"skew(10deg)",
+                                     u8"skew(10deg, 20deg)",
+                                     u8"skewX(10deg)",
+                                     u8"skewY(20deg)",
+                                     u8"perspective(100px)",
+                                     u8"perspective(none)",
+                                     u8"matrix(1, 2, 3, 4, 5, 6)",
+                                     u8"matrix3d(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16)"})
+    {
+      CHECK(text(functions) == reinterpret_cast<const char *>(functions));
+    }
+
+    // A zero percentage is a zero length, and a zero y is left out.
+    CHECK(text(u8"translate(0%, 0px)") == "translate(0px)");
+    CHECK(text(u8"translate(1px, 0%)") == "translate(1px)");
   }
 }

@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Layout/FormattingContexts/Grid/GridLayout.hpp"
 #include "Krystal.Core/Assert.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Grid/GridFormattingContext.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Grid/PlacedGridItem.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"
@@ -38,11 +38,11 @@ namespace krys::web::layout
   namespace
   {
     KRYS_NODISCARD LayoutUnit FixedMargin(const css::computed::MarginEdge &margin,
-                                          const style::ZoomFactor &zoomFactor) noexcept
+                                          const css::ZoomFactor &zoomFactor) noexcept
     {
       if (auto fixedMargin = margin.TryFixed())
       {
-        return style::Evaluate<LayoutUnit>(*fixedMargin, zoomFactor);
+        return css::Evaluate<LayoutUnit>(*fixedMargin, zoomFactor);
       }
 
       // FIXME: Not implemented yet.
@@ -366,7 +366,7 @@ namespace krys::web::layout
 
   // https://drafts.csswg.org/css-grid-1/#auto-margins
   List<GridLayout::UsedMargins> GridLayout::ComputeInlineMargins(const PlacedGridItems &placedGridItems,
-                                                                 const style::ZoomFactor &zoomFactor) noexcept
+                                                                 const css::ZoomFactor &zoomFactor) noexcept
   {
     List<UsedMargins> usedMargins;
     usedMargins.reserve(placedGridItems.size());
@@ -381,7 +381,7 @@ namespace krys::web::layout
 
   // https://drafts.csswg.org/css-grid-1/#auto-margins
   List<GridLayout::UsedMargins> GridLayout::ComputeBlockMargins(const PlacedGridItems &placedGridItems,
-                                                                const style::ZoomFactor &zoomFactor) noexcept
+                                                                const css::ZoomFactor &zoomFactor) noexcept
   {
     List<UsedMargins> usedMargins;
     usedMargins.reserve(placedGridItems.size());

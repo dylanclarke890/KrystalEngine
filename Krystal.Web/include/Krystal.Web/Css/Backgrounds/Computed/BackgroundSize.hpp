@@ -26,7 +26,9 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 namespace krys::web::css::specified
 {
@@ -36,8 +38,7 @@ namespace krys::web::css::specified
 namespace krys::web::css::computed
 {
   struct BackgroundSizeLength
-      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::NonNegative>,
-                                         css::keywords::Auto>
+      : css::computed::LengthPercentageOrKeyword<css::NonNegative, css::keywords::Auto>
   {
     using Base::Base;
 
@@ -59,7 +60,7 @@ namespace krys::web::css::computed
   // https://www.w3.org/TR/css-backgrounds-3/#typedef-bg-size
   struct BackgroundSize
   {
-    using LengthSize = css::SpaceSeparatedSize<BackgroundSizeLength>;
+    using LengthSize = css::SpaceSeparated<css::WidthAndHeight<BackgroundSizeLength>>;
 
     BackgroundSize(css::keywords::Auto keyword) noexcept : _value {LengthSize {keyword, keyword}}
     {
@@ -117,7 +118,7 @@ namespace krys::web::css::computed
     {
       if (auto *lengthSize = std::get_if<LengthSize>(&_value))
       {
-        return lengthSize->Width().IsKnownZeroOrAuto() || lengthSize->Height().IsKnownZeroOrAuto();
+        return (*lengthSize)->Width().IsKnownZeroOrAuto() || (*lengthSize)->Height().IsKnownZeroOrAuto();
       }
       return false;
     }
@@ -126,7 +127,7 @@ namespace krys::web::css::computed
     {
       if (auto *lengthSize = std::get_if<LengthSize>(&_value))
       {
-        return !lengthSize->Height().IsAuto();
+        return !(*lengthSize)->Height().IsAuto();
       }
       return false;
     }
@@ -135,7 +136,7 @@ namespace krys::web::css::computed
     {
       if (auto *lengthSize = std::get_if<LengthSize>(&_value))
       {
-        return !lengthSize->Width().IsAuto();
+        return !(*lengthSize)->Width().IsAuto();
       }
       return false;
     }
@@ -152,36 +153,30 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::BackgroundSize>
+  struct ToComputed<computed::BackgroundSize>
   {
-    KRYS_NODISCARD css::computed::BackgroundSize operator()(BuilderState &,
-                                                            const css::specified::BackgroundSize &) noexcept;
+    KRYS_NODISCARD computed::BackgroundSize operator()(const specified::BackgroundSize &,
+                                                       const css::StyleBuilderState &) noexcept;
   };
 
-  // MARK: - Serialization
-
   template <>
-  struct Serialiser<css::computed::BackgroundSize>
+  struct Serialise<computed::BackgroundSize>
   {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::BackgroundSize &) noexcept;
+    void operator()(StringBuilder &, const computed::BackgroundSize &, const RenderStyle &) noexcept;
   };
 
-  // MARK: - Blending
-
   template <>
-  struct Blending<css::computed::BackgroundSize>
+  struct Blend<computed::BackgroundSize>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::BackgroundSize &,
-                                        const css::computed::BackgroundSize &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::BackgroundSize &,
+                                        const computed::BackgroundSize &) noexcept;
 
-    KRYS_NODISCARD static css::computed::BackgroundSize Blend(const css::computed::BackgroundSize &,
-                                                              const css::computed::BackgroundSize &,
-                                                              const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::BackgroundSize operator()(const computed::BackgroundSize &,
+                                                       const computed::BackgroundSize &,
+                                                       const BlendingContext &) noexcept;
   };
 }
 

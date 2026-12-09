@@ -25,13 +25,14 @@
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeSerialisation.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/AnchorPosition/Computed/AnchorSizeDimension.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/AnchorSizeDimension.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/TreeTraversal.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Css/Values/UnitType.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitInfo.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitType.hpp"
 #include <algorithm>
 #include <cmath>
 #include <utility>
@@ -60,7 +61,7 @@ namespace krys::web::css::specified::calc
 
       GroupingParenthesis Grouping = GroupingParenthesis::Include;
       calc::Stage Stage = calc::Stage::Specified;
-      css::Range Range = css::All;
+      css::NumericRange Range = css::All;
     };
 
     struct ParenthesisSaver
@@ -328,7 +329,7 @@ namespace krys::web::css::specified::calc
   // MARK: Math Function
   // https://drafts.csswg.org/css-values-4/#serialize-a-math-function
 
-  static double ClampValue(double value, css::Range range) noexcept
+  static double ClampValue(double value, css::NumericRange range) noexcept
   {
     value = std::isnan(value) ? 0 : value;
     return std::clamp(value, range.Min, range.Max);
@@ -585,36 +586,36 @@ namespace krys::web::css::specified::calc
   }
 
   static void SerialiseAnchorSizeDimension(StringBuilder &builder,
-                                           style::AnchorSizeDimension dimension) noexcept
+                                           css::specified::AnchorSizeDimension dimension) noexcept
   {
     switch (dimension)
     {
-      case style::AnchorSizeDimension::Width:
+      case css::specified::AnchorSizeDimension::Width:
       {
         builder.Append(u8"width");
         break;
       }
-      case style::AnchorSizeDimension::Height:
+      case css::specified::AnchorSizeDimension::Height:
       {
         builder.Append(u8"height");
         break;
       }
-      case style::AnchorSizeDimension::Block:
+      case css::specified::AnchorSizeDimension::Block:
       {
         builder.Append(u8"block");
         break;
       }
-      case style::AnchorSizeDimension::Inline:
+      case css::specified::AnchorSizeDimension::Inline:
       {
         builder.Append(u8"inline");
         break;
       }
-      case style::AnchorSizeDimension::SelfBlock:
+      case css::specified::AnchorSizeDimension::SelfBlock:
       {
         builder.Append(u8"self-block");
         break;
       }
-      case style::AnchorSizeDimension::SelfInline:
+      case css::specified::AnchorSizeDimension::SelfInline:
       {
         builder.Append(u8"self-inline");
         break;

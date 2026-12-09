@@ -27,60 +27,63 @@
 #include "Krystal.Web/Css/Images/Computed/ImageWrapper.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Images/Specified/Image.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCachedImage.hpp"
 #include "Krystal.Web/Rendering/Style/StyleCrossfadeImage.hpp"
 #include "Krystal.Web/Rendering/Style/StyleFilterImage.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  // MARK: - Serialization
-  void Serialiser<css::computed::ImageWrapper>::operator()(StringBuilder &builder, const RenderStyle &style,
-                                                           const css::computed::ImageWrapper &value) noexcept
-  {
-    css::Serialise(builder, value.Value->ToSpecified(style));
-  }
-
-  // MARK: - Blending
   namespace
   {
-    KRYS_NODISCARD css::computed::ImageWrapper CrossfadeBlend(Ref<StyleCachedImage> &&fromStyleImage,
-                                                              Ref<StyleCachedImage> &&toStyleImage,
-                                                              const BlendingContext &context) noexcept
+    KRYS_NODISCARD computed::ImageWrapper CrossfadeBlend(Ref<StyleCachedImage> &&fromStyleImage,
+                                                         Ref<StyleCachedImage> &&toStyleImage,
+                                                         const BlendingContext &context) noexcept
     {
       // If progress is at one of the extremes, we want getComputedStyle to show the image,
       // not a completed cross-fade, so we hand back one of the existing images.
       if (!context.Progress)
       {
-        return css::computed::ImageWrapper {krys::move(fromStyleImage)};
+        return computed::ImageWrapper {krys::move(fromStyleImage)};
       }
       if (context.Progress == 1)
       {
-        return css::computed::ImageWrapper {krys::move(toStyleImage)};
+        return computed::ImageWrapper {krys::move(toStyleImage)};
       }
       if (!fromStyleImage->GetCachedImage() || !toStyleImage->GetCachedImage())
       {
-        return css::computed::ImageWrapper {krys::move(toStyleImage)};
+        return computed::ImageWrapper {krys::move(toStyleImage)};
       }
-      return css::computed::ImageWrapper {
+      return computed::ImageWrapper {
         StyleCrossfadeImage::Create(krys::move(fromStyleImage), krys::move(toStyleImage), context.Progress)};
     }
 
-    KRYS_NODISCARD css::computed::ImageWrapper FilterBlend(RefPtr<StyleImage> inputImage,
-                                                           const css::computed::Filter &from,
-                                                           const css::computed::Filter &to,
-                                                           const BlendingContext &context) noexcept
+    KRYS_NODISCARD computed::ImageWrapper FilterBlend(RefPtr<StyleImage> inputImage,
+                                                      const computed::Filter &from,
+                                                      const computed::Filter &to,
+                                                      const css::lerp::Context &context) noexcept
     {
-      return css::computed::ImageWrapper {StyleFilterImage::Create(
-        krys::move(inputImage), Blending<css::computed::Filter> {}.Blend(from, to, context))};
+      return computed::ImageWrapper {
+        StyleFilterImage::Create(krys::move(inputImage), css::Blend(from, to, context))};
     }
   }
+}
 
-  css::computed::ImageWrapper
-    Blending<css::computed::ImageWrapper>::Blend(const css::computed::ImageWrapper &a,
-                                                 const css::computed::ImageWrapper &b,
-                                                 const BlendingContext &context) noexcept
+namespace krys::web::css::traits
+{
+  void Serialise<computed::ImageWrapper>::operator()(StringBuilder &builder,
+                                                     const computed::ImageWrapper &value,
+                                                     const RenderStyle &style) noexcept
+  {
+    css::Serialise(builder, value.Value->ToSpecified(style));
+  }
+
+  computed::ImageWrapper Blend<computed::ImageWrapper>::operator()(const computed::ImageWrapper &a,
+                                                                   const computed::ImageWrapper &b,
+                                                                   const css::lerp::Context &context) noexcept
   {
     if (!context.Progress)
     {
@@ -98,11 +101,11 @@ namespace krys::web::style
     {
       if (aSelectedUnchecked)
       {
-        return css::computed::ImageWrapper {Ref<StyleImage> {krys::move(aSelectedUnchecked)}};
+        return computed::ImageWrapper {Ref<StyleImage> {krys::move(aSelectedUnchecked)}};
       }
       if (bSelectedUnchecked)
       {
-        return css::computed::ImageWrapper {Ref<StyleImage> {krys::move(bSelectedUnchecked)}};
+        return computed::ImageWrapper {Ref<StyleImage> {krys::move(bSelectedUnchecked)}};
       }
       return context.Progress > 0.5 ? b : a;
     }
@@ -134,7 +137,7 @@ namespace krys::web::style
       {
         if (auto crossfadeBlend = bCrossfade->Blend(*aCrossfade, context))
         {
-          return css::computed::ImageWrapper {Ref<StyleImage> {krys::move(crossfadeBlend)}};
+          return computed::ImageWrapper {Ref<StyleImage> {krys::move(crossfadeBlend)}};
         }
       }
     }
@@ -146,7 +149,7 @@ namespace krys::web::style
       if (aFilterCachedInputImage && bCachedImage->Equals(*aFilterCachedInputImage))
       {
         return FilterBlend(krys::move(aFilterInputImage), aFilter->GetFilter(),
-                           css::computed::Filter {css::keywords::None {}}, context);
+                           computed::Filter {keywords::None {}}, context);
       }
     }
     else if (aCachedImage && bFilter)
@@ -156,7 +159,7 @@ namespace krys::web::style
         bFilterInputImage ? DynamicDowncast<StyleCachedImage>(*bFilterInputImage) : nullptr;
       if (bFilterCachedInputImage && aCachedImage->Equals(*bFilterCachedInputImage))
       {
-        return FilterBlend(krys::move(bFilterInputImage), css::computed::Filter {css::keywords::None {}},
+        return FilterBlend(krys::move(bFilterInputImage), computed::Filter {keywords::None {}},
                            bFilter->GetFilter(), context);
       }
     }
@@ -171,6 +174,6 @@ namespace krys::web::style
     // FIXME: Add support cross fade between cached and generated images.
     // https://bugs.webkit.org/show_bug.cgi?id=78293
 
-    return css::computed::ImageWrapper {krys::move(bSelected)};
+    return computed::ImageWrapper {krys::move(bSelected)};
   }
 }

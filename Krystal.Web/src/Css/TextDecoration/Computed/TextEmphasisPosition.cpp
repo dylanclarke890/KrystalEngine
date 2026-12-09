@@ -24,21 +24,21 @@
 
 #include "Krystal.Web/Css/TextDecoration/Computed/TextEmphasisPosition.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/TextDecoration/Specified/TextEmphasisPosition.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  css::computed::TextEmphasisPosition SpecifiedConversion<css::computed::TextEmphasisPosition>::operator()(
-    BuilderState &, const css::specified::TextEmphasisPosition &value) noexcept
+  computed::TextEmphasisPosition ToComputed<computed::TextEmphasisPosition>::operator()(
+    const specified::TextEmphasisPosition &value) noexcept
   {
-    using css::computed::TextEmphasisPositionValue;
+    using computed::TextEmphasisPositionValue;
     const auto &position = value;
     auto vertical = krys::SwitchOn(
-      position.Vertical, [](css::keywords::Over) { return TextEmphasisPositionValue::Over; },
-      [](css::keywords::Under) { return TextEmphasisPositionValue::Under; });
+      position.Vertical, [](keywords::Over) { return TextEmphasisPositionValue::Over; },
+      [](keywords::Under) { return TextEmphasisPositionValue::Under; });
     auto horizontal = TextEmphasisPositionValue::Right;
-    if (position.Horizontal && krys::HoldsAlternative<css::keywords::Left>(*position.Horizontal))
+    if (position.Horizontal && krys::HoldsAlternative<keywords::Left>(*position.Horizontal))
     {
       horizontal = TextEmphasisPositionValue::Left;
     }

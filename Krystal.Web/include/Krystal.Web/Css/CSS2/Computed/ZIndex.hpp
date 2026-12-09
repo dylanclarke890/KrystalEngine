@@ -25,16 +25,15 @@
 #pragma once
 
 #include "Krystal.Web/Css/CSS2/Specified/ZIndex.hpp"
-#include "Krystal.Web/Css/Values/Computed/PrimitiveNumeric.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
 
 namespace krys::web
 {
   class RenderStyle;
-  class RenderStyleProperties;
   class StyleBoxData;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   class ComputedStyleBase;
   class ComputedStyleProperties;
@@ -60,7 +59,8 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr ZIndex(ValueLiteral<IntegerUnit::Integer> literal) noexcept : _isAuto {false}, _value {literal}
+    constexpr ZIndex(UnitConstant<IntegerUnit::Integer> constant) noexcept
+        : _isAuto {false}, _value {constant}
     {
     }
 
@@ -99,10 +99,9 @@ namespace krys::web::css::computed
     // `css::ValueOrKeyword` to preserve the entire `int` value range for `z-index`. If we determine its ok
     // for `z-index` to only have `MAX_INT - 1` values, we can switch this out for `css::ValueOrKeyword`
     // with a custom `MarkableTraits`.
-    friend class style::ComputedStyleBase;
-    friend class style::ComputedStyleProperties;
+    friend class css::ComputedStyleBase;
+    friend class css::ComputedStyleProperties;
     friend class web::RenderStyle;
-    friend class web::RenderStyleProperties;
     friend class web::StyleBoxData;
 
     constexpr ZIndex(bool isAuto, Value value) noexcept : _isAuto {isAuto}, _value {value}
@@ -114,26 +113,22 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::ZIndex>
+  struct ToComputed<computed::ZIndex>
   {
-    KRYS_NODISCARD css::computed::ZIndex operator()(BuilderState &, const css::specified::ZIndex &) noexcept;
+    KRYS_NODISCARD computed::ZIndex operator()(const specified::ZIndex &,
+                                               const css::StyleBuilderState &) noexcept;
   };
 
-  // MARK: - Blending
-
   template <>
-  struct Blending<css::computed::ZIndex>
+  struct Blend<computed::ZIndex>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::ZIndex &,
-                                        const css::computed::ZIndex &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::ZIndex &, const computed::ZIndex &) noexcept;
 
-    KRYS_NODISCARD static css::computed::ZIndex
-      Blend(const css::computed::ZIndex &, const css::computed::ZIndex &, const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::ZIndex operator()(const computed::ZIndex &, const computed::ZIndex &,
+                                               const BlendingContext &) noexcept;
   };
 }
 

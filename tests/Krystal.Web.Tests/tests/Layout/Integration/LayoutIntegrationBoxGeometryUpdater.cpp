@@ -5,7 +5,7 @@
 
 namespace krys::web::layout::tests
 {
-  using style::tests::ResolverFixture;
+  using css::tests::ResolverFixture;
 
   TEST_CASE("BoxGeometryUpdater: form controls' baselines", "[Layout][BoxGeometryUpdater]")
   {

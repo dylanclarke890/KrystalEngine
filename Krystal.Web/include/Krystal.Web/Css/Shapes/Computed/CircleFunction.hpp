@@ -24,16 +24,18 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Images/Generic/RadialExtent.hpp"
 #include "Krystal.Web/Css/Shapes/PathComputation.hpp"
+#include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/CircleFunction.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Computed/Position.hpp"
 
 namespace krys::web::css::computed
 {
   struct Circle
   {
-    using Extent = css::specified::Circle::Extent;
+    using Extent = RadialExtent;
     using Length = css::computed::LengthPercentage<css::NonNegative>;
     using RadialSize = Variant<Length, Extent>;
 
@@ -59,11 +61,22 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::Circle, css::computed::Circle)
+  template <>
+  struct Blend<computed::Circle>
+  {
+    KRYS_NODISCARD static bool CanBlend(const computed::Circle &, const computed::Circle &) noexcept;
 
+    KRYS_NODISCARD computed::Circle operator()(const computed::Circle &, const computed::Circle &,
+                                               const BlendingContext &) noexcept;
+  };
+}
+
+namespace krys::web::css
+{
   KRYS_NODISCARD PointF ResolvePosition(const css::computed::Circle &value, SizeF boxSize) noexcept;
+
   KRYS_NODISCARD float ResolveRadius(const css::computed::Circle &value, SizeF boxSize,
                                      PointF center) noexcept;
 
@@ -74,16 +87,6 @@ namespace krys::web::style
   struct PathComputation<css::computed::Circle>
   {
     KRYS_NODISCARD web::Path operator()(const css::computed::Circle &, const RectF &) noexcept;
-  };
-
-  template <>
-  struct Blending<css::computed::Circle>
-  {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::Circle &,
-                                        const css::computed::Circle &) noexcept;
-
-    KRYS_NODISCARD static css::computed::Circle
-      Blend(const css::computed::Circle &, const css::computed::Circle &, const BlendingContext &) noexcept;
   };
 }
 

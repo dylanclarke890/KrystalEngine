@@ -41,7 +41,7 @@ namespace krys::web
 
   RenderCombineText::~RenderCombineText() noexcept = default;
 
-  void RenderCombineText::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
+  void RenderCombineText::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
   {
     // Only cache a new font style if the old one actually changed, so width variants and shrinking to fit
     // aren't lost: the text isn't combined again unless the font changes.

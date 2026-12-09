@@ -21,7 +21,7 @@
 
 #include "Krystal.Web/Rendering/SVG/SVGTextLayoutEngineBaseline.hpp"
 #include "Krystal.Text/CharacterProperties.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
@@ -39,8 +39,8 @@ namespace krys::web
     return style.BaselineShift().SwitchOn(
       [&](const css::keywords::Sub &) -> float { return -_font.MetricsOfPrimaryFont().Height() / 2; },
       [&](const css::keywords::Super &) -> float { return _font.MetricsOfPrimaryFont().Height() / 2; },
-      [&](const css::computed::SVGBaselineShift::Length &length) -> float
-      { return style::Evaluate<float>(length, _font.Size(), style::ZoomNeeded {}); });
+      [&](const css::computed::BaselineShift::Length &length) -> float
+      { return css::Evaluate<float>(length, _font.Size(), css::ZoomNeeded {}); });
   }
 
   css::computed::AlignmentBaseline SVGTextLayoutEngineBaseline::DominantBaselineToAlignmentBaseline(

@@ -1,0 +1,278 @@
+﻿#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
+#include "Krystal.Web/Css/Properties/PropertyId.hpp"
+#include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
+#include "Krystal.Web/Css/Values/Specified/Calc/Value.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Traits/ComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/NoConversionDataRequiredTag.hpp"
+#include "Krystal.Web/Css/Values/Units/AngleUnit.hpp"
+#include "Krystal.Web/Css/Values/Units/FrequencyUnit.hpp"
+#include "Krystal.Web/Css/Values/Units/LengthUnit.hpp"
+#include "Krystal.Web/Css/Values/Units/PercentageUnit.hpp"
+#include "Krystal.Web/Css/Values/Units/ResolutionUnit.hpp"
+#include "Krystal.Web/Css/Values/Units/TimeUnit.hpp"
+#include "Krystal.Web/Css/Values/Units/UnitType.hpp"
+#include <algorithm>
+
+namespace krys::web::css::tests
+{
+  namespace
+  {
+    // calc(5em): a length that needs conversion data to resolve.
+    Ref<css::specified::calc::Value> CreateEmLengthCalc()
+    {
+      return css::specified::calc::Value::Create(
+        NumericKind::Length, All,
+        css::specified::calc::Tree {.Root = css::specified::calc::CreateNumeric(5.0, UnitType::em),
+                                    .Type = css::specified::calc::Type::CreateLength(),
+                                    .Stage = css::specified::calc::Stage::Specified,
+                                    .RequiresConversionData = true});
+    }
+  }
+
+  TEST_CASE("PrimitiveNumeric(literal values)", "[CSS][Primitives][PrimitiveNumeric]")
+  {
+    css::specified::Length<> length {10_css_px};
+    CHECK(length.IsLiteral());
+    CHECK_FALSE(length.IsCalc());
+    CHECK_FALSE(length.IsEmpty());
+    CHECK(length == 10_css_px);
+    CHECK_FALSE(length == 10_css_em);
+    CHECK(length == LengthLiteral<> {LengthUnit::Px, 10.0});
+    REQUIRE(length.GetLiteral());
+    CHECK(length.GetLiteral()->Unit == LengthUnit::Px);
+    CHECK(length.GetLiteral()->Value == 10.0);
+    CHECK_FALSE(length.GetCalc());
+    CHECK(length.HoldsAlternative<LengthLiteral<>>());
+    CHECK_FALSE(length.HoldsAlternative<css::specified::Length<>::Calc>());
+
+    CHECK(length.SwitchOn([](const LengthLiteral<> &literal) { return literal.Value; },
+                          [](const css::specified::Length<>::Calc &) { return -1.0; })
+          == 10.0);
+
+    CHECK(css::specified::Number<> {0.0}.IsKnownZero());
+    CHECK_FALSE(css::specified::Number<> {0.0}.IsKnownNotZero());
+    CHECK(css::specified::Number<> {2.0}.IsKnownNotZero());
+
+    css::specified::Length<> copy = length;
+    CHECK(copy == length);
+    css::specified::Length<> moved = krys::move(copy);
+    CHECK(moved == length);
+    copy = moved;
+    CHECK(copy == length);
+    copy = css::specified::Length<> {3_css_em};
+    CHECK(copy == 3_css_em);
+  }
+
+  TEST_CASE("PrimitiveNumeric(composite units)", "[CSS][Primitives][PrimitiveNumeric]")
+  {
+    css::specified::LengthPercentage<> percentage {50_css_percentage};
+    CHECK(percentage == 50_css_percentage);
+    CHECK(percentage == PercentageLiteral<> {50.0});
+
+    css::specified::LengthPercentage<> length {4_css_px};
+    CHECK(length == 4_css_px);
+    CHECK(length == LengthLiteral<> {LengthUnit::Px, 4.0});
+    CHECK_FALSE(length == percentage);
+
+    css::specified::AnglePercentage<> angle {90_css_deg};
+    CHECK(angle == 90_css_deg);
+  }
+
+  TEST_CASE("PrimitiveNumeric(calc values)", "[CSS][Primitives][PrimitiveNumeric]")
+  {
+    auto value = CreateEmLengthCalc();
+    REQUIRE(value->HasOneRef());
+
+    {
+      css::specified::Length<> length {css::specified::Length<>::Calc {css::specified::calc::Value::Create(
+        value->GetKind(), value->GetRange(),
+        css::specified::calc::Tree {.Root = css::specified::calc::CreateNumeric(5.0, UnitType::em),
+                                    .Type = css::specified::calc::Type::CreateLength(),
+                                    .Stage = css::specified::calc::Stage::Specified,
+                                    .RequiresConversionData = true})}};
+      css::specified::Length<> sharing {css::specified::Length<>::Calc {*value}};
+      CHECK(sharing.IsCalc());
+      CHECK_FALSE(sharing.IsLiteral());
+      CHECK_FALSE(sharing.IsKnownZero());
+      CHECK_FALSE(sharing.GetLiteral());
+      REQUIRE(sharing.GetCalc());
+      CHECK(value->GetRefCount() == 2u);
+
+      // Equal trees compare equal even when they are different values.
+      CHECK(sharing == length);
+      CHECK_FALSE(sharing == css::specified::Length<> {5_css_em});
+
+      {
+        css::specified::Length<> copy = sharing;
+        CHECK(value->GetRefCount() == 3u);
+        css::specified::Length<> moved = krys::move(copy);
+        CHECK(value->GetRefCount() == 3u);
+        moved = css::specified::Length<> {1_css_px};
+        CHECK(value->GetRefCount() == 2u);
+        moved = sharing;
+        CHECK(value->GetRefCount() == 3u);
+        moved = moved;
+        CHECK(value->GetRefCount() == 3u);
+      }
+
+      CHECK(value->GetRefCount() == 2u);
+      CHECK(RequiresConversionData(sharing));
+      CHECK_FALSE(RequiresConversionData(css::specified::Length<> {1_css_px}));
+      CHECK(IsUnevaluatedCalc(sharing));
+      CHECK_FALSE(IsUnevaluatedCalc(css::specified::Length<> {1_css_px}));
+    }
+
+    CHECK(value->HasOneRef());
+  }
+
+  TEST_CASE("PrimitiveNumeric(serialisation)", "[CSS][Primitives][PrimitiveNumeric]")
+  {
+    CHECK(SerialiseForTest(css::specified::Length<> {10_css_px}) == u8"10px");
+    CHECK(SerialiseForTest(css::specified::Number<> {2.5}) == u8"2.5");
+    CHECK(SerialiseForTest(css::specified::LengthPercentage<> {50_css_percentage}) == u8"50%");
+    CHECK(SerialiseForTest(AngleLiteral<> {AngleUnit::Turn, 0.5}) == u8"0.5turn");
+    CHECK(SerialiseForTest(SerialisableNumber {Limits<double>::infinity(), u8"px"}) == u8"infinity * 1px");
+    CHECK(SerialiseForTest(css::specified::Length<> {css::specified::Length<>::Calc {CreateEmLengthCalc()}})
+          == u8"calc(5em)");
+  }
+
+  TEST_CASE("PrimitiveNumeric(computed style dependencies)", "[CSS][Primitives][PrimitiveNumeric]")
+  {
+    CHECK(CollectDependencies(css::specified::Length<> {1_css_px}).IsComputationallyIndependent());
+
+    auto em = CollectDependencies(css::specified::Length<> {1_css_em});
+    CHECK(em.Properties == List<PropertyId> {PropertyId::FontSize});
+
+    auto rlh = CollectDependencies(LengthLiteral<> {LengthUnit::Rlh, 1.0});
+    CHECK(rlh.RootProperties == List<PropertyId> {PropertyId::FontSize, PropertyId::LineHeight});
+
+    ComputedStyleDependencies dependencies;
+    CollectDependencies(dependencies, LengthLiteral<> {LengthUnit::Lh, 1.0});
+    CollectDependencies(dependencies, LengthLiteral<> {LengthUnit::Em, 1.0});
+    CHECK(dependencies.Properties == List<PropertyId> {PropertyId::FontSize, PropertyId::LineHeight});
+
+    CHECK(CollectDependencies(LengthLiteral<> {LengthUnit::Cqw, 1.0}).ContainerDimensions);
+    CHECK(CollectDependencies(LengthLiteral<> {LengthUnit::Svh, 1.0}).ViewportDimensions);
+    CHECK(CollectDependencies(css::specified::LengthPercentage<> {1_css_em}).Properties
+          == List<PropertyId> {PropertyId::FontSize});
+
+    auto calc =
+      CollectDependencies(css::specified::Length<> {css::specified::Length<>::Calc {CreateEmLengthCalc()}});
+    CHECK(calc.Properties == List<PropertyId> {PropertyId::FontSize});
+  }
+
+  TEST_CASE("PrimitiveNumeric(canonicalisation)", "[CSS][Primitives][PrimitiveNumeric]")
+  {
+    CHECK(Canonicalize(AngleLiteral<> {AngleUnit::Turn, 0.5}) == 180.0);
+    CHECK(Canonicalize(TimeLiteral<> {TimeUnit::Ms, 1500.0}) == 1.5);
+    CHECK(Canonicalize(FrequencyLiteral<> {FrequencyUnit::Khz, 2.0}) == 2000.0);
+    CHECK(Canonicalize(ResolutionLiteral<> {ResolutionUnit::X, 2.0}) == 2.0);
+    CHECK(Canonicalize(ResolutionLiteral<> {ResolutionUnit::Dppx, 3.0}) == 3.0);
+    CHECK(Canonicalize(ResolutionLiteral<> {ResolutionUnit::Dpi, 96.0}) == 1.0);
+  }
+
+  TEST_CASE("PrimitiveNumeric(calc evaluation)", "[CSS][Primitives][PrimitiveNumeric]")
+  {
+    // calc(1in + 4px) doesn't need conversion data, and evaluates to the canonical unit.
+    auto absolute = css::specified::Length<>::Calc {css::specified::calc::Value::Create(
+      NumericKind::Length, All,
+      css::specified::calc::Tree {
+        .Root = css::specified::calc::CreateChild(
+          css::specified::calc::Add(css::specified::calc::CreateNumeric(1.0, UnitType::in),
+                                    css::specified::calc::CreateNumeric(4.0, UnitType::px)),
+          css::specified::calc::Type::CreateLength()),
+        .Type = css::specified::calc::Type::CreateLength(),
+        .Stage = css::specified::calc::Stage::Specified})};
+    CHECK(absolute.Evaluate(NumericKind::Length, NoConversionDataRequiredTag {}) == 100.0);
+
+    // Symbols are resolved from the table.
+    SymbolTable symbols {{ValueId::R, UnitType::Number, 128.0}};
+    auto symbol = css::specified::Number<>::Calc {css::specified::calc::Value::Create(
+      NumericKind::Number, All,
+      css::specified::calc::Tree {.Root = css::specified::calc::CreateChild(css::specified::calc::Symbol {
+                                    .Id = ValueId::R, .Unit = UnitType::Number}),
+                                  .Type = css::specified::calc::Type::CreateNumber(),
+                                  .Stage = css::specified::calc::Stage::Specified})};
+    CHECK(symbol.Evaluate(NumericKind::Number, NoConversionDataRequiredTag {}, symbols) == 128.0);
+  }
+
+  TEST_CASE("NumericVariant: a number or a keyword", "[CSS][Primitives][PrimitiveNumeric]")
+  {
+    using LengthOrAuto = css::specified::NumericVariant<css::specified::Length<>, keywords::Auto>;
+
+    LengthOrAuto automatic {keywords::Auto {}};
+    CHECK(automatic.HoldsAlternative<keywords::Auto>());
+    CHECK_FALSE(automatic.HoldsAlternative<css::specified::Length<>>());
+    CHECK(automatic == keywords::Auto {});
+    CHECK_FALSE(automatic.TryGet<css::specified::Length<>>());
+    CHECK(SerialiseForTest(automatic) == u8"auto");
+
+    LengthOrAuto length {2_css_px};
+    CHECK(length == LengthOrAuto {LengthUnit::Px, 2.0});
+    CHECK(length.HoldsAlternative<css::specified::Length<>>());
+    CHECK(length == 2_css_px);
+    CHECK(SerialiseForTest(length) == u8"2px");
+    CHECK(length.SwitchOn([](const css::specified::Length<> &number) { return number.GetLiteral()->Value; },
+                          [](keywords::Auto) { return -1.0; })
+          == 2.0);
+
+    // From the numeric type.
+    css::specified::Length<> numeric {7_css_em};
+    LengthOrAuto fromNumeric {numeric};
+    CHECK(fromNumeric == 7_css_em);
+    fromNumeric = keywords::Auto {};
+    CHECK(fromNumeric == keywords::Auto {});
+    fromNumeric = numeric;
+    CHECK(fromNumeric == 7_css_em);
+
+    LengthOrAuto fromVariant {Variant<css::specified::Length<>, keywords::Auto> {keywords::Auto {}}};
+    CHECK(fromVariant == automatic);
+
+    // Calc values are shared, not copied.
+    auto value = CreateEmLengthCalc();
+    {
+      LengthOrAuto calc {css::specified::Length<>::Calc {*value}};
+      CHECK(calc.TryGet<css::specified::Length<>>()->IsCalc());
+      LengthOrAuto copy = calc;
+      CHECK(value->GetRefCount() == 3u);
+      CHECK(SerialiseForTest(copy) == u8"calc(5em)");
+    }
+    CHECK(value->HasOneRef());
+
+    // Declarations hold these in place.
+    STATIC_CHECK(sizeof(LengthOrAuto) == 16uz);
+    STATIC_CHECK(sizeof(css::specified::Length<>) == 16uz);
+  }
+
+  TEST_CASE("NumberOrPercentage", "[CSS][Primitives][PrimitiveNumeric]")
+  {
+    css::specified::NumberOrPercentage<> number {NumberLiteral<> {0.5}};
+    css::specified::NumberOrPercentage<> percentage {PercentageLiteral<> {50.0}};
+    CHECK(number.SwitchOn([](const css::specified::Number<> &) { return 1; },
+                          [](const css::specified::Percentage<> &) { return 2; })
+          == 1);
+    CHECK(percentage.SwitchOn([](const css::specified::Number<> &) { return 1; },
+                              [](const css::specified::Percentage<> &) { return 2; })
+          == 2);
+    CHECK_FALSE(number == percentage);
+    CHECK(number == css::specified::NumberOrPercentage<> {css::specified::Number<> {0.5}});
+    CHECK(SerialiseForTest(percentage) == u8"50%");
+
+    css::specified::NumberOrPercentage<> fromVariant {
+      Variant<css::specified::Number<>, css::specified::Percentage<>> {css::specified::Percentage<> {25.0}}};
+    CHECK(SerialiseForTest(fromVariant) == u8"25%");
+
+    using Traits = MarkableTraits<css::specified::NumberOrPercentage<>>;
+    CHECK(Traits::IsEmptyValue(Traits::EmptyValue()));
+    CHECK_FALSE(Traits::IsEmptyValue(number));
+
+    Markable<css::specified::NumberOrPercentage<>> markable;
+    CHECK_FALSE(markable);
+    markable = percentage;
+    CHECK(markable);
+    CHECK(*markable == percentage);
+  }
+}

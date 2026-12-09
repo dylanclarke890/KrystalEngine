@@ -29,10 +29,10 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Cascade/MatchResult.hpp"
-#include "Krystal.Web/Css/Internals/Relations.hpp"
-#include "Krystal.Web/Css/Internals/Rules/RuleSet.hpp"
 #include "Krystal.Web/Css/Pseudo/PropertyAllowlist.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementRequest.hpp"
+#include "Krystal.Web/Css/Resolution/Rules/RuleSet.hpp"
+#include "Krystal.Web/Css/Resolution/StyleRelations.hpp"
 #include "Krystal.Web/Css/Scoping/ScopeOrdinal.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorChecker.hpp"
 #include <limits>
@@ -56,7 +56,7 @@ namespace krys::web
   class Element;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   enum class DeclarationOrigin : uint8;
   struct MatchRequest;
@@ -65,11 +65,11 @@ namespace krys::web::style
 
   struct MatchedRule
   {
-    const style::RuleData *RuleData {nullptr};
+    const css::RuleData *RuleData {nullptr};
     uint32 Specificity {0};
     uint32 ScopingRootDistance {0};
     ScopeOrdinal StyleScopeOrdinal;
-    style::CascadeLayerPriority CascadeLayerPriority;
+    css::CascadeLayerPriority CascadeLayerPriority;
   };
 
   /// @brief Collects the rules that match an element (or one of its pseudo-elements) from the rule sets that
@@ -102,7 +102,7 @@ namespace krys::web::style
     // Output.
     List<RefPtr<const css::StyleRule>> _matchedRuleList;
     Ref<MatchResult> _result;
-    Relations _styleRelations;
+    StyleRelationList _styleRelations;
     EnumSet<PseudoElementType> _matchedPseudoElements;
 
   public:
@@ -152,7 +152,7 @@ namespace krys::web::style
       return _matchedPseudoElements;
     }
 
-    KRYS_NODISCARD const Relations &StyleRelations() const noexcept
+    KRYS_NODISCARD const StyleRelationList &StyleRelations() const noexcept
     {
       return _styleRelations;
     }

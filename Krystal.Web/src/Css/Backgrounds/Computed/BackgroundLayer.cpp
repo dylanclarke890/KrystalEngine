@@ -72,21 +72,11 @@ namespace krys::web::css::computed
   bool BackgroundLayer::operator==(const BackgroundLayer &other) const noexcept
   {
     // NOTE: Default operator== is not used due to exclusion of _clipMax.
-    return style::AllOfCoordinatedValueListProperties<BackgroundLayer>(
+    return css::AllOfCoordinatedValueListProperties<BackgroundLayer>(
       [this, &other]<auto propertyID>()
       {
-        using PropertyAccessor = style::CoordinatedValueListPropertyConstAccessor<propertyID>;
+        using PropertyAccessor = css::CoordinatedValueListPropertyConstAccessor<propertyID>;
         return PropertyAccessor {*this} == PropertyAccessor {other};
       });
-  }
-}
-
-namespace krys::web::style
-{
-  // MARK: - Blending
-  bool Blending<css::computed::BackgroundLayer>::CanBlend(const css::computed::BackgroundLayer &a,
-                                                          const css::computed::BackgroundLayer &b) noexcept
-  {
-    return a.GetSize().HasSameType(b.GetSize());
   }
 }

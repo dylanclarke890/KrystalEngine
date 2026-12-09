@@ -53,15 +53,11 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
-  // MARK: - Serialization
-
   template <>
-  struct Serialiser<css::computed::BorderImage>
+  struct Serialise<computed::BorderImage>
   {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::BorderImage &) noexcept;
+    void operator()(StringBuilder &, const computed::BorderImage &, const RenderStyle &) noexcept;
   };
 }

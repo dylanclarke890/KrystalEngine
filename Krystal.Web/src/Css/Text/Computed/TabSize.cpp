@@ -24,57 +24,17 @@
 
 #include "Krystal.Web/Css/Text/Computed/TabSize.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Text/Specified/TabSize.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TabSize.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   using namespace css::literals;
 
-  css::computed::TabSize
-    SpecifiedConversion<css::computed::TabSize>::operator()(BuilderState &state,
-                                                            const css::specified::TabSize &value) noexcept
-  {
-    return krys::SwitchOn(value, [&](const auto &size) -> css::computed::TabSize
-                          { return ConvertToStyle(size, state); });
-  }
-
-  // MARK: - Blending
-  bool Blending<css::computed::TabSize>::CanBlend(const css::computed::TabSize &a,
-                                                  const css::computed::TabSize &b) noexcept
-  {
-    return a.HasSameType(b);
-  }
-
-  css::computed::TabSize Blending<css::computed::TabSize>::Blend(const css::computed::TabSize &a,
-                                                                 const css::computed::TabSize &b,
-                                                                 const BlendingContext &context) noexcept
-  {
-    if (context.IsDiscrete)
-    {
-      krys_debug_assert(!context.Progress || context.Progress == 1);
-      return context.Progress ? b : a;
-    }
-
-    krys_debug_assert(CanBlend(a, b));
-    if (a.IsSpaces())
-    {
-      krys_debug_assert(b.IsSpaces());
-      return style::Blend(std::get<css::computed::TabSize::Spaces>(a._value),
-                          std::get<css::computed::TabSize::Spaces>(b._value), context);
-    }
-
-    krys_debug_assert(a.IsLength());
-    krys_debug_assert(b.IsLength());
-    return style::Blend(std::get<css::computed::TabSize::Length>(a._value),
-                        std::get<css::computed::TabSize::Length>(b._value), context);
-  }
-
-  // MARK: - Platform
   web::TabSize ToPlatform<css::computed::TabSize>::operator()(const css::computed::TabSize &value) noexcept
   {
     return krys::SwitchOn(
@@ -90,5 +50,41 @@ namespace krys::web::style
       return null;
     }
     return ToPlatform<css::computed::TabSize> {}(tabSize);
+  }
+}
+
+namespace krys::web::css::traits
+{
+  computed::TabSize ToComputed<computed::TabSize>::operator()(const specified::TabSize &value,
+                                                              const css::StyleBuilderState &state) noexcept
+  {
+    return krys::SwitchOn(
+      value, [&](const computed::TabSize::Spaces::CSS &spaces) -> computed::TabSize
+      { return css::ToComputed<computed::TabSize::Spaces>(spaces, state); },
+      [&](const computed::TabSize::Length::CSS &length) -> computed::TabSize
+      { return css::ToComputed<computed::TabSize::Length>(length, state); });
+  }
+
+  bool Blend<computed::TabSize>::CanBlend(const computed::TabSize &a, const computed::TabSize &b) noexcept
+  {
+    return a.HasSameType(b);
+  }
+
+  computed::TabSize Blend<computed::TabSize>::operator()(const computed::TabSize &a,
+                                                         const computed::TabSize &b,
+                                                         const BlendingContext &context) noexcept
+  {
+    krys_debug_assert(CanBlend(a, b));
+    if (a.IsSpaces())
+    {
+      krys_debug_assert(b.IsSpaces());
+      return css::Blend(std::get<computed::TabSize::Spaces>(a._value),
+                        std::get<computed::TabSize::Spaces>(b._value), context);
+    }
+
+    krys_debug_assert(a.IsLength());
+    krys_debug_assert(b.IsLength());
+    return css::Blend(std::get<computed::TabSize::Length>(a._value),
+                      std::get<computed::TabSize::Length>(b._value), context);
   }
 }

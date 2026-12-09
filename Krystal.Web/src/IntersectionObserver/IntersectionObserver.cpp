@@ -25,6 +25,7 @@
  */
 
 #include "Krystal.Web/IntersectionObserver/IntersectionObserver.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Maths/Extras.hpp"
@@ -34,12 +35,10 @@
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
-#include "Krystal.Web/Css/Values/Parsing/LengthPercentageDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Quads.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
@@ -89,23 +88,23 @@ namespace krys::web
       auto consumeEdge = [&] -> ExceptionOr<IntersectionObserverMarginEdge>
       {
         using LengthPercentage = css::specified::LengthPercentage<>;
-        auto parsedValue = css::MetaConsumer<LengthPercentage>::Consume(tokenRange, parserState);
-        if (auto raw = parsedValue ? parsedValue->GetRaw() : null)
+        auto parsedValue = css::Parse<LengthPercentage>(tokenRange, parserState);
+        if (auto literal = parsedValue ? parsedValue->GetLiteral() : null)
         {
-          if (raw->Unit == css::LengthPercentageUnit::Percentage)
+          if (literal->Unit == css::LengthPercentageUnit::Percentage)
           {
             return IntersectionObserverMarginEdge {
-              IntersectionObserverMarginEdge::Percentage {static_cast<float>(raw->Value)}};
+              IntersectionObserverMarginEdge::Percentage {static_cast<float>(literal->Value)}};
           }
 
           // FIXME: This should support all absolute length units, not just px.
           // Spec states: "Similar to the CSS margin property, this is a string of 1-4 components, each either
           // an *absolute length* or a percentage."
           // https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverinit-rootmargin
-          if (raw->Unit == css::LengthPercentageUnit::Px)
+          if (literal->Unit == css::LengthPercentageUnit::Px)
           {
             return IntersectionObserverMarginEdge {
-              IntersectionObserverMarginEdge::Fixed {static_cast<float>(raw->Value)}};
+              IntersectionObserverMarginEdge::Fixed {static_cast<float>(literal->Value)}};
           }
         }
 
@@ -114,45 +113,16 @@ namespace krys::web
                                                        + u8" must be specified in pixels or percent.");
       };
 
-      auto edge1 = consumeEdge();
-      if (edge1.HasException())
+      SmallList<IntersectionObserverMarginEdge, 4> edges;
+      do
       {
-        return edge1.ReleaseException();
-      }
-
-      if (tokenRange.IsAtEnd())
-      {
-        return CompleteQuad<IntersectionObserverMarginBox>(edge1.ReleaseValue());
-      }
-
-      auto edge2 = consumeEdge();
-      if (edge2.HasException())
-      {
-        return edge2.ReleaseException();
-      }
-
-      if (tokenRange.IsAtEnd())
-      {
-        return CompleteQuad<IntersectionObserverMarginBox>(edge1.ReleaseValue(), edge2.ReleaseValue());
-      }
-
-      auto edge3 = consumeEdge();
-      if (edge3.HasException())
-      {
-        return edge3.ReleaseException();
-      }
-
-      if (tokenRange.IsAtEnd())
-      {
-        return CompleteQuad<IntersectionObserverMarginBox>(edge1.ReleaseValue(), edge2.ReleaseValue(),
-                                                           edge3.ReleaseValue());
-      }
-
-      auto edge4 = consumeEdge();
-      if (edge4.HasException())
-      {
-        return edge4.ReleaseException();
-      }
+        auto edge = consumeEdge();
+        if (edge.HasException())
+        {
+          return edge.ReleaseException();
+        }
+        edges.push_back(edge.ReleaseValue());
+      } while (!tokenRange.IsAtEnd() && edges.size() < 4uz);
 
       if (!tokenRange.IsAtEnd())
       {
@@ -161,8 +131,12 @@ namespace krys::web
                            + marginName + u8".");
       }
 
-      return IntersectionObserverMarginBox {edge1.ReleaseValue(), edge2.ReleaseValue(), edge3.ReleaseValue(),
-                                            edge4.ReleaseValue()};
+      // An edge left out is the same as its opposite, or the top.
+      const auto &top = edges[0];
+      const auto &right = edges.size() > 1uz ? edges[1] : top;
+      const auto &bottom = edges.size() > 2uz ? edges[2] : top;
+      const auto &left = edges.size() > 3uz ? edges[3] : right;
+      return IntersectionObserverMarginBox {top, right, bottom, left};
     }
 
     DOMString MarginBoxToString(const IntersectionObserverMarginBox &marginBox) noexcept
@@ -170,7 +144,7 @@ namespace krys::web
       StringBuilder stringBuilder;
       for (auto side : AllBoxSides)
       {
-        auto &edge = marginBox.At(side);
+        auto &edge = marginBox->At(side);
         auto separator = side != BoxSide::Left ? u8" " : u8"";
         if (auto percentage = edge.TryPercentage())
         {
@@ -178,7 +152,7 @@ namespace krys::web
         }
         else
         {
-          stringBuilder.Append(static_cast<int>(edge.TryFixed()->ResolveZoom(style::ZoomNeeded {})), u8"px",
+          stringBuilder.Append(static_cast<int>(edge.TryFixed()->ResolveZoom(css::ZoomNeeded {})), u8"px",
                                separator);
         }
       }
@@ -193,16 +167,16 @@ namespace krys::web
       {
         if (auto percentage = edge.TryPercentage())
         {
-          return style::Evaluate<float>(*percentage, maximumValue);
+          return css::Evaluate<float>(*percentage, maximumValue);
         }
-        return style::Evaluate<float>(*edge.TryFixed(), style::ZoomNeeded {}) * zoomFactor;
+        return css::Evaluate<float>(*edge.TryFixed(), css::ZoomNeeded {}) * zoomFactor;
       };
 
       auto rootMarginEdges = FloatBoxExtent {
-        zoomAdjustedLength(rootMargin.Top(), rootBounds.Height(), zoomFactor),
-        zoomAdjustedLength(rootMargin.Right(), rootBounds.Width(), zoomFactor),
-        zoomAdjustedLength(rootMargin.Bottom(), rootBounds.Height(), zoomFactor),
-        zoomAdjustedLength(rootMargin.Left(), rootBounds.Width(), zoomFactor),
+        zoomAdjustedLength(rootMargin->Top(), rootBounds.Height(), zoomFactor),
+        zoomAdjustedLength(rootMargin->Right(), rootBounds.Width(), zoomFactor),
+        zoomAdjustedLength(rootMargin->Bottom(), rootBounds.Height(), zoomFactor),
+        zoomAdjustedLength(rootMargin->Left(), rootBounds.Width(), zoomFactor),
       };
 
       Expand(rootBounds, rootMarginEdges);

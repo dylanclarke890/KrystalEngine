@@ -1,21 +1,25 @@
 ﻿#include "Krystal.Web/Css/AnchorPosition/Computed/AnchorName.hpp"
-#include "Krystal.Web/Css/AnchorPosition/Specified/AnchorNames.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/AnchorName.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  css::computed::AnchorNames SpecifiedConversion<css::computed::AnchorNames>::operator()(
-    BuilderState &state, const css::specified::AnchorNames &value) noexcept
+  computed::AnchorName
+    ToComputed<computed::AnchorName>::operator()(const specified::AnchorName &value,
+                                                 const css::StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value.Value, [](css::keywords::None) -> css::computed::AnchorNames { return css::keywords::None {}; },
-      [&](const css::CommaSeparatedList<css::CustomIdentifier> &names) -> css::computed::AnchorNames
+      value.Value, [](keywords::None) -> computed::AnchorName { return keywords::None {}; },
+      [&](const CommaSeparated<SmallList<DashedIdentifier, 0>> &names) -> computed::AnchorName
       {
-        return css::computed::AnchorNameList(
+        return computed::AnchorNameList(
           std::from_range,
           names
-            | std::views::transform([&](const css::CustomIdentifier &name)
-                                    { return ScopedName {name.Value, state.StyleScopeOrdinal()}; }));
+            | std::views::transform(
+              [&](const DashedIdentifier &name)
+              { return css::computed::ScopedName {name.Value, state.StyleScopeOrdinal()}; }));
       });
   }
 }

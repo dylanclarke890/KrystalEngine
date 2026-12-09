@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Rendering/SVG/SVGTextBoxPainter.hpp"
-#include "Krystal.Web/Css/Borders/Shadow.hpp"
+#include "Krystal.Web/Css/Borders/Computed/Shadow.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
@@ -214,7 +214,7 @@ namespace krys::web
     if (hasSelection && shouldPaintSelectionHighlight)
     {
       selectionStyle =
-        parentRenderer.GetCachedPseudoStyle(style::PseudoElementIdentifier {PseudoElementType::Selection});
+        parentRenderer.GetCachedPseudoStyle(css::PseudoElementIdentifier {PseudoElementType::Selection});
       if (selectionStyle)
       {
         if (!hasFill)
@@ -596,7 +596,7 @@ namespace krys::web
 
     GraphicsContext *usedContext = &context;
 
-    auto draw = [&](const css::computed::TextShadow *shadow, bool lastShadowInIteration) -> bool
+    auto draw = [&](const css::computed::SingleTextShadow *shadow, bool lastShadowInIteration) -> bool
     {
       if (!AcquireLegacyPaintingResource(usedContext, scalingFactor,
                                          const_cast<RenderBoxModelObject &>(ParentRenderer()), style))

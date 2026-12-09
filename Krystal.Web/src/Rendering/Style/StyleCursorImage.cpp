@@ -23,9 +23,11 @@
  */
 
 #include "Krystal.Web/Rendering/Style/StyleCursorImage.hpp"
+#include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Memory/PointerComparison.hpp"
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/UI/Specified/Cursor.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImageSet.hpp"
 
 namespace krys::web
@@ -81,10 +83,10 @@ namespace krys::web
   css::specified::CursorImage
     StyleCursorImage::ToSpecifiedCursorImage(const RenderStyle &style) const noexcept
   {
-    Maybe<css::SpaceSeparatedPair<css::specified::Number<>>> hotSpot;
+    Maybe<css::SpaceSeparated<Array<css::specified::Number<>, 2>>> hotSpot;
     if (_hotSpot)
     {
-      hotSpot = css::SpaceSeparatedPair<css::specified::Number<>> {
+      hotSpot = css::SpaceSeparated<Array<css::specified::Number<>, 2>> {
         css::specified::Number<> {static_cast<double>(_hotSpot->X())},
         css::specified::Number<> {static_cast<double>(_hotSpot->Y())}};
     }

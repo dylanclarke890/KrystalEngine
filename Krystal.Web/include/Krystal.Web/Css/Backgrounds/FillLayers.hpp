@@ -40,7 +40,7 @@ namespace krys::web
   class RenderElement;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   // Utilities for working with the BackgroundLayers and MaskLayers types.
   // FIXME: `hasHDRContent`, once there's HDR.
@@ -56,7 +56,7 @@ namespace krys::web::style
   };
 
   template <FillLayer T>
-  void ComputeClipMax(const CoordinatedValueList<T> &list) noexcept
+  void ComputeClipMax(const css::computed::CoordinatedValueList<T> &list) noexcept
   {
     auto computedClipMax = css::computed::FillBox::NoClip;
     for (auto &layer : list.UsedValues() | std::views::reverse)
@@ -67,7 +67,7 @@ namespace krys::web::style
   }
 
   template <FillLayer T>
-  KRYS_NODISCARD bool ImagesAreLoaded(const CoordinatedValueList<T> &list,
+  KRYS_NODISCARD bool ImagesAreLoaded(const css::computed::CoordinatedValueList<T> &list,
                                       const RenderElement &renderer) noexcept
   {
     return std::ranges::all_of(list.UsedValues(),
@@ -79,13 +79,13 @@ namespace krys::web::style
   }
 
   template <FillLayer T>
-  KRYS_NODISCARD bool HasImageInAnyLayer(const CoordinatedValueList<T> &list) noexcept
+  KRYS_NODISCARD bool HasImageInAnyLayer(const css::computed::CoordinatedValueList<T> &list) noexcept
   {
     return std::ranges::any_of(list.UsedValues(), [](auto &layer) { return layer.HasImage(); });
   }
 
   template <FillLayer T>
-  KRYS_NODISCARD bool HasImageWithAttachment(const CoordinatedValueList<T> &list,
+  KRYS_NODISCARD bool HasImageWithAttachment(const css::computed::CoordinatedValueList<T> &list,
                                              css::computed::FillAttachment attachment) noexcept
   {
     return std::ranges::any_of(list.UsedValues(), [&attachment](auto &layer)
@@ -93,7 +93,7 @@ namespace krys::web::style
   }
 
   template <FillLayer T>
-  KRYS_NODISCARD bool HasEntirelyFixedBackground(const CoordinatedValueList<T> &list) noexcept
+  KRYS_NODISCARD bool HasEntirelyFixedBackground(const css::computed::CoordinatedValueList<T> &list) noexcept
   {
     return std::ranges::all_of(
       list.UsedValues(),
@@ -104,14 +104,14 @@ namespace krys::web::style
   }
 
   template <FillLayer T>
-  KRYS_NODISCARD bool HasAnyBackgroundClipText(const CoordinatedValueList<T> &list) noexcept
+  KRYS_NODISCARD bool HasAnyBackgroundClipText(const css::computed::CoordinatedValueList<T> &list) noexcept
   {
     return std::ranges::any_of(list.UsedValues(),
                                [](auto &layer) { return layer.GetClip() == css::computed::FillBox::Text; });
   }
 
   template <FillLayer T>
-  KRYS_NODISCARD RefPtr<StyleImage> FindLayerUsedImage(const CoordinatedValueList<T> &list,
+  KRYS_NODISCARD RefPtr<StyleImage> FindLayerUsedImage(const css::computed::CoordinatedValueList<T> &list,
                                                        WrappedImagePtr image, bool &isNonEmpty) noexcept
   {
     for (auto &layer : list.UsedValues())
@@ -136,7 +136,7 @@ namespace krys::web::style
               { return !percentage.IsZero(); }, [](const css::computed::BackgroundSizeLength::Calc &)
               { return false; }, [](const css::keywords::Auto &) { return true; });
           };
-          return isAutoOrKnownNonZero(size.Width()) && isAutoOrKnownNonZero(size.Height());
+          return isAutoOrKnownNonZero(size->Width()) && isAutoOrKnownNonZero(size->Height());
         });
       return layerImage;
     }

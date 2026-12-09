@@ -25,7 +25,7 @@
 #pragma once
 
 #include "Krystal.Web/Css/Inline/Specified/LineHeight.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 
 namespace krys::web::css::computed
 {
@@ -33,8 +33,7 @@ namespace krys::web::css::computed
   // NOTE: <number [0,∞]> gets converted to <length-percentage [0,∞]>.
   // https://drafts.csswg.org/css-inline/#propdef-line-height
   struct LineHeight
-      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::NonNegativeUnzoomed>,
-                                         css::keywords::Normal>
+      : css::computed::LengthPercentageOrKeyword<css::NonNegativeUnzoomed, css::keywords::Normal>
   {
     using Base::Base;
 
@@ -54,32 +53,26 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::LineHeight>
+  struct ToComputed<computed::LineHeight>
   {
-    KRYS_NODISCARD css::computed::LineHeight operator()(BuilderState &, const css::specified::LineHeight &,
-                                                        float multiplier = 1.0f) noexcept;
+    KRYS_NODISCARD computed::LineHeight operator()(const specified::LineHeight &,
+                                                   const css::StyleBuilderState &) noexcept;
   };
 
-  // MARK: - Blending
-
   template <>
-  struct Blending<css::computed::LineHeight>
+  struct Blend<computed::LineHeight>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::LineHeight &,
-                                        const css::computed::LineHeight &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::LineHeight &, const computed::LineHeight &) noexcept;
 
     KRYS_NODISCARD static bool
-      RequiresInterpolationForAccumulativeIteration(const css::computed::LineHeight &,
-                                                    const css::computed::LineHeight &) noexcept;
+      RequiresInterpolationForAccumulativeIteration(const computed::LineHeight &,
+                                                    const computed::LineHeight &) noexcept;
 
-    KRYS_NODISCARD static css::computed::LineHeight Blend(const css::computed::LineHeight &,
-                                                          const css::computed::LineHeight &,
-                                                          const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::LineHeight operator()(const computed::LineHeight &, const computed::LineHeight &,
+                                                   const BlendingContext &) noexcept;
   };
 }
 

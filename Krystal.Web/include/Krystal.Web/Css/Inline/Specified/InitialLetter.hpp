@@ -1,11 +1,14 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
-#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -14,7 +17,7 @@ namespace krys::web::css::specified
   /// @brief `normal`, or the letter's size in lines and how many it sinks (its size when left out).
   struct InitialLetter
   {
-    Variant<keywords::Normal, MinimallySerialisingSpaceSeparatedPair<Number<NonNegative, float>>> Value;
+    Variant<keywords::Normal, SpaceSeparated<Coalescing<Array<Number<NonNegative>, 2>>>> Value;
 
     KRYS_NODISCARD bool operator==(const InitialLetter &) const noexcept = default;
   };
@@ -22,10 +25,12 @@ namespace krys::web::css::specified
   KRYS_DEFINE_TYPE_WRAPPER_GET(InitialLetter, Value);
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  // Instantiated in InitialLetter.cpp, with the serialisation and visitation of the types it holds.
-  extern template struct SpecifiedType<specified::InitialLetter>;
+  template <>
+  struct Parse<specified::InitialLetter> : ParseParts<specified::InitialLetter>
+  {
+  };
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::InitialLetter);

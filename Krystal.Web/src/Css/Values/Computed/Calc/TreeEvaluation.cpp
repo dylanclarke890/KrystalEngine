@@ -31,50 +31,50 @@
 namespace krys::web::css::computed::calc
 {
   static auto Evaluate(const css::keywords::None &, double percentResolutionLength,
-                       const style::ZoomFactor &) noexcept -> css::keywords::None;
+                       const css::ZoomFactor &) noexcept -> css::keywords::None;
 
-  static auto Evaluate(const ChildOrNone &, double percentResolutionLength,
-                       const style::ZoomFactor &) noexcept -> Variant<double, css::keywords::None>;
+  static auto Evaluate(const ChildOrNone &, double percentResolutionLength, const css::ZoomFactor &) noexcept
+    -> Variant<double, css::keywords::None>;
 
-  static auto Evaluate(const Maybe<Child> &, double percentResolutionLength,
-                       const style::ZoomFactor &) noexcept -> Maybe<double>;
+  static auto Evaluate(const Maybe<Child> &, double percentResolutionLength, const css::ZoomFactor &) noexcept
+    -> Maybe<double>;
 
-  static auto Evaluate(const Child &, double percentResolutionLength, const style::ZoomFactor &) noexcept
+  static auto Evaluate(const Child &, double percentResolutionLength, const css::ZoomFactor &) noexcept
     -> double;
 
-  static auto Evaluate(const Number &, double percentResolutionLength, const style::ZoomFactor &) noexcept
+  static auto Evaluate(const Number &, double percentResolutionLength, const css::ZoomFactor &) noexcept
     -> double;
 
-  static auto Evaluate(const Percentage &, double percentResolutionLength, const style::ZoomFactor &) noexcept
+  static auto Evaluate(const Percentage &, double percentResolutionLength, const css::ZoomFactor &) noexcept
     -> double;
 
-  static auto Evaluate(const Dimension &, double percentResolutionLength, const style::ZoomFactor &) noexcept
+  static auto Evaluate(const Dimension &, double percentResolutionLength, const css::ZoomFactor &) noexcept
     -> double;
 
   static auto Evaluate(const IndirectNode<Sum> &, double percentResolutionLength,
-                       const style::ZoomFactor &) noexcept -> double;
+                       const css::ZoomFactor &) noexcept -> double;
 
   static auto Evaluate(const IndirectNode<Product> &, double percentResolutionLength,
-                       const style::ZoomFactor &) noexcept -> double;
+                       const css::ZoomFactor &) noexcept -> double;
 
   static auto Evaluate(const IndirectNode<Min> &, double percentResolutionLength,
-                       const style::ZoomFactor &) noexcept -> double;
+                       const css::ZoomFactor &) noexcept -> double;
 
   static auto Evaluate(const IndirectNode<Max> &, double percentResolutionLength,
-                       const style::ZoomFactor &) noexcept -> double;
+                       const css::ZoomFactor &) noexcept -> double;
 
   static auto Evaluate(const IndirectNode<Hypot> &, double percentResolutionLength,
-                       const style::ZoomFactor &) noexcept -> double;
+                       const css::ZoomFactor &) noexcept -> double;
 
   static auto Evaluate(const IndirectNode<Random> &, double percentResolutionLength,
-                       const style::ZoomFactor &) noexcept -> double;
+                       const css::ZoomFactor &) noexcept -> double;
 
   static auto Evaluate(const IndirectNode<Blend> &, double percentResolutionLength,
-                       const style::ZoomFactor &) noexcept -> double;
+                       const css::ZoomFactor &) noexcept -> double;
 
   template <typename Op>
   static auto Evaluate(const IndirectNode<Op> &, double percentResolutionLength,
-                       const style::ZoomFactor &) noexcept -> double;
+                       const css::ZoomFactor &) noexcept -> double;
 
   template <typename Op, typename... Args>
   static double ExecuteMathOperation(Args &&...args) noexcept
@@ -82,30 +82,27 @@ namespace krys::web::css::computed::calc
     return css::specified::calc::ExecuteOperation<Op::Op>(std::forward<Args>(args)...);
   }
 
-  // MARK: Evaluation.
-
-  css::keywords::None Evaluate(const css::keywords::None &root, double, const style::ZoomFactor &) noexcept
+  css::keywords::None Evaluate(const css::keywords::None &root, double, const css::ZoomFactor &) noexcept
   {
     return root;
   }
 
   Variant<double, css::keywords::None> Evaluate(const ChildOrNone &root, double percentResolutionLength,
-                                                const style::ZoomFactor &usedZoom) noexcept
+                                                const css::ZoomFactor &usedZoom) noexcept
   {
     return krys::SwitchOn(
       root, [&](const auto &root)
       { return Variant<double, css::keywords::None> {Evaluate(root, percentResolutionLength, usedZoom)}; });
   }
 
-  double Evaluate(const Child &root, double percentResolutionLength,
-                  const style::ZoomFactor &usedZoom) noexcept
+  double Evaluate(const Child &root, double percentResolutionLength, const css::ZoomFactor &usedZoom) noexcept
   {
     return krys::SwitchOn(root, [&](const auto &root)
                           { return Evaluate(root, percentResolutionLength, usedZoom); });
   }
 
   Maybe<double> Evaluate(const Maybe<Child> &root, double percentResolutionLength,
-                         const style::ZoomFactor &usedZoom) noexcept
+                         const css::ZoomFactor &usedZoom) noexcept
   {
     if (root)
     {
@@ -114,59 +111,59 @@ namespace krys::web::css::computed::calc
     return null;
   }
 
-  double Evaluate(const Number &number, double, const style::ZoomFactor &usedZoom) noexcept
+  double Evaluate(const Number &number, double, const css::ZoomFactor &) noexcept
   {
-    return number.Value * usedZoom.Value;
+    return number.Value;
   }
 
   double Evaluate(const Percentage &percentage, double percentResolutionLength,
-                  const style::ZoomFactor &) noexcept
+                  const css::ZoomFactor &) noexcept
   {
     return percentResolutionLength * percentage.Value / 100.0;
   }
 
-  double Evaluate(const Dimension &root, double, const style::ZoomFactor &usedZoom) noexcept
+  double Evaluate(const Dimension &root, double, const css::ZoomFactor &usedZoom) noexcept
   {
     return root.Value * usedZoom.Value;
   }
 
   double Evaluate(const IndirectNode<Sum> &root, double percentResolutionLength,
-                  const style::ZoomFactor &usedZoom) noexcept
+                  const css::ZoomFactor &usedZoom) noexcept
   {
     return ExecuteMathOperation<Sum>(root->Children.Value, [&](const auto &child) -> double
                                      { return Evaluate(child, percentResolutionLength, usedZoom); });
   }
 
   double Evaluate(const IndirectNode<Product> &root, double percentResolutionLength,
-                  const style::ZoomFactor &usedZoom) noexcept
+                  const css::ZoomFactor &usedZoom) noexcept
   {
     return ExecuteMathOperation<Product>(root->Children.Value, [&](const auto &child) -> double
                                          { return Evaluate(child, percentResolutionLength, usedZoom); });
   }
 
   double Evaluate(const IndirectNode<Min> &root, double percentResolutionLength,
-                  const style::ZoomFactor &usedZoom) noexcept
+                  const css::ZoomFactor &usedZoom) noexcept
   {
     return ExecuteMathOperation<Min>(root->Children.Value, [&](const auto &child) -> double
                                      { return Evaluate(child, percentResolutionLength, usedZoom); });
   }
 
   double Evaluate(const IndirectNode<Max> &root, double percentResolutionLength,
-                  const style::ZoomFactor &usedZoom) noexcept
+                  const css::ZoomFactor &usedZoom) noexcept
   {
     return ExecuteMathOperation<Max>(root->Children.Value, [&](const auto &child) -> double
                                      { return Evaluate(child, percentResolutionLength, usedZoom); });
   }
 
   double Evaluate(const IndirectNode<Hypot> &root, double percentResolutionLength,
-                  const style::ZoomFactor &usedZoom) noexcept
+                  const css::ZoomFactor &usedZoom) noexcept
   {
     return ExecuteMathOperation<Hypot>(root->Children.Value, [&](const auto &child) -> double
                                        { return Evaluate(child, percentResolutionLength, usedZoom); });
   }
 
   double Evaluate(const IndirectNode<Random> &root, double percentResolutionLength,
-                  const style::ZoomFactor &usedZoom) noexcept
+                  const css::ZoomFactor &usedZoom) noexcept
   {
     auto min = Evaluate(root->Min, percentResolutionLength, usedZoom);
     auto max = Evaluate(root->Max, percentResolutionLength, usedZoom);
@@ -176,7 +173,7 @@ namespace krys::web::css::computed::calc
   }
 
   double Evaluate(const IndirectNode<Blend> &root, double percentResolutionLength,
-                  const style::ZoomFactor &usedZoom) noexcept
+                  const css::ZoomFactor &usedZoom) noexcept
   {
     return (1.0 - root->Progress) * Evaluate(root->From, percentResolutionLength, usedZoom)
            + root->Progress * Evaluate(root->To, percentResolutionLength, usedZoom);
@@ -184,7 +181,7 @@ namespace krys::web::css::computed::calc
 
   template <typename Op>
   double Evaluate(const IndirectNode<Op> &root, double percentResolutionLength,
-                  const style::ZoomFactor &usedZoom) noexcept
+                  const css::ZoomFactor &usedZoom) noexcept
   {
     return krys::apply(
       [&](const auto &...x)
@@ -192,13 +189,13 @@ namespace krys::web::css::computed::calc
   }
 
   double Evaluate(const Tree &tree, double percentResolutionLength,
-                  const style::ZoomFactor &zoomFactor) noexcept
+                  const css::ZoomFactor &zoomFactor) noexcept
   {
     return Evaluate(tree.Root, percentResolutionLength, zoomFactor);
   }
 
-  double Evaluate(const Tree &tree, double percentResolutionLength, const style::ZoomNeeded &) noexcept
+  double Evaluate(const Tree &tree, double percentResolutionLength, const css::ZoomNeeded &) noexcept
   {
-    return Evaluate(tree.Root, percentResolutionLength, style::ZoomFactor {1.0f, 1.0f});
+    return Evaluate(tree.Root, percentResolutionLength, css::ZoomFactor {1.0f, 1.0f});
   }
 }

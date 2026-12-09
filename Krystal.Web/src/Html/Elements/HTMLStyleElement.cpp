@@ -1,11 +1,11 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLStyleElement.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
-#include "Krystal.Web/Css/Internals/ResolveForDocument.hpp"
-#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/MediaQueries/MediaQuery.hpp"
 #include "Krystal.Web/Css/MediaQueries/MediaQueryEvaluator.hpp"
 #include "Krystal.Web/Css/MediaQueries/MediaQueryParser.hpp"
+#include "Krystal.Web/Css/Resolution/ResolveForDocument.hpp"
+#include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Dom/Collections/DOMTokenList.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
@@ -212,7 +212,7 @@ namespace krys::web
       Maybe<RenderStyle> documentStyle;
       if (document.HasLivingRenderTree())
       {
-        documentStyle = style::ResolveForDocument(document);
+        documentStyle = css::ResolveForDocument(document);
       }
       auto *frameView = document.View();
       css::mq::MediaQueryEvaluator evaluator(frameView ? frameView->MediaType() : CSSOMStringAtom(u8"screen"),

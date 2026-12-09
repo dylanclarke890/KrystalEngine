@@ -93,7 +93,7 @@ namespace krys::web
 
     KRYS_NODISCARD mathml::RootType GetRootType() const noexcept;
 
-    void StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept final;
+    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept final;
 
     void ComputePreferredLogicalWidths() noexcept final;
 

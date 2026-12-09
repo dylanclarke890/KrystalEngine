@@ -5,8 +5,9 @@
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/Perspective.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Transforms/Specified/ScaleFactor.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
 
 namespace krys::web
@@ -27,10 +28,7 @@ namespace krys::web::css::computed
   };
 
   /// @brief A translation's x or y: a length, or a percentage of the reference box.
-  struct TranslateLengthPercentage : css::computed::LengthWrapperBase<css::computed::LengthPercentage<>>
-  {
-    using Base::Base;
-  };
+  using TranslateLengthPercentage = css::computed::LengthPercentage<>;
 
   /// @brief `translate()`, `translateX()`, `translateY()`, `translateZ()` and `translate3d()`.
   /// @see https://drafts.csswg.org/css-transforms-2/#funcdef-translate3d
@@ -197,9 +195,7 @@ namespace krys::web::css::computed
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TranslateLengthPercentage)
-
-namespace krys::web::style
+namespace krys::web::css
 {
   /// @brief @p from blended into @p to, @p from being the identity when null; @p to when they don't share a
   /// primitive. The result is of their shared primitive's type, or of @p to's when they're of the same type.
@@ -213,4 +209,13 @@ namespace krys::web::style
   KRYS_NODISCARD css::computed::TransformFunction
     BlendTransformFunctionToIdentity(const css::computed::TransformFunction &from,
                                      const BlendingContext &context) noexcept;
+}
+
+namespace krys::web::css
+{
+  template <>
+  struct ComputedNumericMapping<specified::ScaleFactor>
+  {
+    using type = computed::NumberOrPercentageResolvedToNumber<>;
+  };
 }

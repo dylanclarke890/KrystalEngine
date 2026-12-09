@@ -34,20 +34,17 @@
 #include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Color/ColorResolutionState.hpp"
 #include "Krystal.Web/Css/Color/Computed/AbsoluteColor.hpp"
 #include "Krystal.Web/Css/Color/Computed/ColorMix.hpp"
 #include "Krystal.Web/Css/Color/Computed/ContrastColor.hpp"
-#include "Krystal.Web/Css/Color/Computed/HexColor.hpp"
 #include "Krystal.Web/Css/Color/Computed/KeywordColor.hpp"
 #include "Krystal.Web/Css/Color/Computed/LightDarkColor.hpp"
 #include "Krystal.Web/Css/Color/Computed/RelativeColor.hpp"
-#include "Krystal.Web/Css/Color/Specified/KeywordColor.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
@@ -287,8 +284,6 @@ namespace krys::web::css::computed
     return value.ContainsCurrentColor();
   }
 
-  // MARK: - Serialisation
-
   CSSOMString SerialisationForCSSTokenization(const Color &value) noexcept
   {
     return krys::SwitchOn(value, [&](const auto &kind)
@@ -302,65 +297,57 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  void Serialiser<css::computed::Color>::operator()(StringBuilder &builder, const RenderStyle &style,
-                                                    const css::computed::Color &value) noexcept
+  css::computed::Color ToComputedColor(const css::specified::Color &value,
+                                       ColorResolutionState &state) noexcept
   {
-    // NOTE: The specialization of style::Serialiser is used for computed value serialization, so the resolved
-    // "used" value is used.
-    builder.Append(SerialisationForCss(style.ColorResolvingCurrentColor(value)));
+    return krys::SwitchOn(value, [&](const auto &color) { return ToComputedColor(color, state); });
   }
 
-  // MARK: - Conversion
-
-  css::computed::Color ToStyleColor(const css::specified::Color &value, ColorResolutionState &state) noexcept
-  {
-    return krys::SwitchOn(value, [&](const auto &color) { return ToStyleColor(color, state); });
-  }
-
-  css::computed::Color ToStyleColor(const css::specified::Color &value, Ref<const Document> document,
-                                    const RenderStyle &style,
-                                    const css::ToLengthConversionData &conversionData) noexcept
+  css::computed::Color ToComputedColor(const css::specified::Color &value, Ref<const Document> document,
+                                       const RenderStyle &style,
+                                       const css::ToLengthConversionData &conversionData) noexcept
   {
     auto resolutionState = ColorResolutionState {
       .Document = krys::move(document),
       .Style = style,
       .ConversionData = conversionData,
     };
-    return ToStyleColor(value, resolutionState);
+    return ToComputedColor(value, resolutionState);
   }
 
-  css::computed::Color ToStyleColor(const css::specified::Color &value,
-                                    const BuilderState &builderState) noexcept
+  css::computed::Color ToComputedColor(const css::specified::Color &value,
+                                       const StyleBuilderState &builderState) noexcept
   {
-    return ToStyleColor(value, ShareRef(builderState.GetDocument()), builderState.Style(),
-                        builderState.CssToLengthConversionData());
+    return ToComputedColor(value, ShareRef(builderState.GetDocument()), builderState.Style(),
+                           builderState.CssToLengthConversionData());
   }
+}
 
-  css::specified::Color ToCSS<css::computed::Color>::operator()(const css::computed::Color &value,
-                                                                const RenderStyle &style) noexcept
+namespace krys::web::css::traits
+{
+  specified::Color ToSpecified<specified::Color>::operator()(const computed::Color &value,
+                                                             const RenderStyle &style) noexcept
   {
-    return css::specified::Color {css::specified::ResolvedColor {style.ColorResolvingCurrentColor(value)}};
+    return specified::Color {specified::ResolvedColor {style.ColorResolvingCurrentColor(value)}};
   }
 
-  css::computed::Color ToStyle<css::specified::Color>::operator()(const css::specified::Color &value,
-                                                                  const BuilderState &builderState) noexcept
+  computed::Color ToComputed<computed::Color>::operator()(const specified::Color &value,
+                                                          const css::StyleBuilderState &builderState) noexcept
   {
-    return ToStyleColor(value, builderState);
+    return css::ToComputedColor(value, builderState);
   }
 
-  css::computed::Color
-    SpecifiedConversion<css::computed::Color>::operator()(BuilderState &builderState,
-                                                          const css::specified::Color &value) noexcept
+  void Serialise<computed::Color>::operator()(StringBuilder &builder, const computed::Color &value,
+                                              const RenderStyle &style) noexcept
   {
-    return ConvertToStyle(value, builderState);
+    // A computed colour serialises as its used value, with currentcolor resolved.
+    builder.Append(SerialisationForCss(style.ColorResolvingCurrentColor(value)));
   }
 
-  // MARK: - Blending
-
-  bool Blending<css::computed::Color>::Equals(const css::computed::Color &a, const css::computed::Color &b,
-                                              const RenderStyle &aStyle, const RenderStyle &bStyle) noexcept
+  bool Blend<computed::Color>::Equals(const computed::Color &a, const computed::Color &b,
+                                      const css::lerp::Context &context) noexcept
   {
     if (a.IsCurrentColor() && b.IsCurrentColor())
     {
@@ -370,23 +357,20 @@ namespace krys::web::style
     {
       return a.GetResolvedColor() == b.GetResolvedColor();
     }
-    return aStyle.ColorResolvingCurrentColor(a) == bStyle.ColorResolvingCurrentColor(b);
+    return context.FromStyle.ColorResolvingCurrentColor(a) == context.ToStyle.ColorResolvingCurrentColor(b);
   }
 
-  bool Blending<css::computed::Color>::CanBlend(const css::computed::Color &a,
-                                                const css::computed::Color &b) noexcept
+  bool Blend<computed::Color>::CanBlend(const computed::Color &a, const computed::Color &b) noexcept
   {
     // We don't animate on currentcolor-only transition.
     // https://github.com/WebKit/WebKit/blob/main/LayoutTests/imported/w3c/web-platform-tests/css/css-transitions/currentcolor-animation-001.html#L27
     return !(a.IsCurrentColor() && b.IsCurrentColor());
   }
 
-  css::computed::Color Blending<css::computed::Color>::Blend(const css::computed::Color &a,
-                                                             const css::computed::Color &b,
-                                                             const RenderStyle &aStyle,
-                                                             const RenderStyle &bStyle,
-                                                             const BlendingContext &context) noexcept
+  computed::Color Blend<computed::Color>::operator()(const computed::Color &a, const computed::Color &b,
+                                                     const css::lerp::Context &context) noexcept
   {
-    return web::Blend(aStyle.ColorResolvingCurrentColor(a), bStyle.ColorResolvingCurrentColor(b), context);
+    return web::Blend(context.FromStyle.ColorResolvingCurrentColor(a),
+                      context.ToStyle.ColorResolvingCurrentColor(b), context);
   }
 }

@@ -48,7 +48,7 @@ namespace krys::web::css
   class Property;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   /// @brief The declarations that win the cascade for each property of an element, from its match result.
   class PropertyCascade
@@ -108,8 +108,8 @@ namespace krys::web::style
       css::PropertyId Id {css::PropertyId::Invalid};
       PropertyCascade::Origin Origin {PropertyCascade::Origin::UserAgent};
       ScopeOrdinal StyleScopeOrdinal {ScopeOrdinal::Element};
-      style::CascadeLayerPriority CascadeLayerPriority {0};
-      style::FromStyleAttribute FromStyleAttribute {style::FromStyleAttribute::No};
+      css::CascadeLayerPriority CascadeLayerPriority {0};
+      css::FromStyleAttribute FromStyleAttribute {css::FromStyleAttribute::No};
       /// @brief The declaration that won, which the matched properties own.
       const css::Property *Declaration {nullptr};
     };
@@ -137,7 +137,7 @@ namespace krys::web::style
     const IncludedProperties _includedProperties;
     const Origin _maximumOrigin;
     const Maybe<ScopeOrdinal> _rollbackScope;
-    const Maybe<style::CascadeLayerPriority> _maximumCascadeLayerPriorityForRollback;
+    const Maybe<css::CascadeLayerPriority> _maximumCascadeLayerPriorityForRollback;
 
     Maybe<AnimationLayer> _animationLayer;
     Maybe<MatchedProperties> _positionTryFallbackProperties;
@@ -172,7 +172,7 @@ namespace krys::web::style
 
     PropertyCascade(const PropertyCascade &parent, Origin maximumOrigin,
                     Maybe<ScopeOrdinal> rollbackScope = {},
-                    Maybe<style::CascadeLayerPriority> maximumCascadeLayerPriorityForRollback = {}) noexcept;
+                    Maybe<css::CascadeLayerPriority> maximumCascadeLayerPriorityForRollback = {}) noexcept;
 
     ~PropertyCascade() noexcept;
 

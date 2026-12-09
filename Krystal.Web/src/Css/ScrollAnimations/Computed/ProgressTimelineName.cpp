@@ -24,23 +24,21 @@
 
 #include "Krystal.Web/Css/ScrollAnimations/Computed/ProgressTimelineName.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleScrollTimelineName.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-  css::computed::ProgressTimelineName SpecifiedConversion<css::computed::ProgressTimelineName>::operator()(
-    BuilderState &, const css::specified::SingleScrollTimelineName &value) noexcept
+  computed::ProgressTimelineName ToComputed<computed::ProgressTimelineName>::operator()(
+    const specified::SingleScrollTimelineName &value) noexcept
   {
     // FIXME: `none` should be modelled by `ProgressTimelineName` rather than named "none".
     return krys::SwitchOn(
       value.Value,
-      [](css::keywords::None)
+      [](keywords::None)
       {
-        return css::computed::ProgressTimelineName {
-          css::CustomIdentifier {CSSOMStringAtom {css::ToString(css::ValueId::None)}}};
+        return computed::ProgressTimelineName {CustomIdentifier {CSSOMStringAtom {ToString(ValueId::None)}}};
       },
-      [](const css::CustomIdentifier &name) { return css::computed::ProgressTimelineName {name}; });
+      [](const CustomIdentifier &name) { return computed::ProgressTimelineName {name}; });
   }
 }

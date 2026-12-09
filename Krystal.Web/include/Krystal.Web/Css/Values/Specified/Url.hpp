@@ -24,11 +24,18 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Net/Url.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
+#include "Krystal.Web/Css/Values/Generic/String.hpp"
 #include "Krystal.Web/Css/Values/Specified/UrlModifiers.hpp"
+#include "Krystal.Web/Css/Values/Traits/MayDependOnBaseUrlIn.hpp"
+#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css
 {
@@ -78,13 +85,50 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct Serialiser<css::specified::Url>
+  struct Parse<specified::Url>
+  {
+    KRYS_NODISCARD Maybe<specified::Url> operator()(TokenRange &, PropertyParserState &,
+                                                    const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct CollectDependencies<net::Url>
+  {
+    constexpr void operator()(ComputedStyleDependencies &, const net::Url &) noexcept
+    {
+    }
+  };
+
+  template <>
+  struct Serialise<css::specified::Url>
   {
     void operator()(StringBuilder &builder, const css::specified::Url &value) noexcept;
   };
+}
+
+namespace krys::web::css::parse_property
+{
+  enum class AllowedUrlModifier
+  {
+    CrossOrigin,
+    Integrity,
+    ReferrerPolicy,
+  };
+
+  consteval AllowedUrlModifier MaxEnumValue(AllowedUrlModifier) noexcept
+  {
+    return AllowedUrlModifier::ReferrerPolicy;
+  }
+
+  using AllowedUrlModifiers = EnumSet<AllowedUrlModifier>;
+
+  /// @brief Parses a `<url>` that only has modifiers in @p allowed. `Parse<specified::Url>` doesn't allow
+  /// any.
+  KRYS_NODISCARD Maybe<specified::Url> ConsumeUrl(TokenRange &tokens, PropertyParserState &state,
+                                                  AllowedUrlModifiers allowed) noexcept;
 }
 
 namespace krys::web::css::specified
@@ -99,10 +143,10 @@ namespace krys::web::css::specified
   KRYS_NODISCARD bool MayDependOnBaseUrl(const Url &url) noexcept;
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct BaseUrlDependency<specified::Url>
+  struct MayDependOnBaseUrlIn<specified::Url>
   {
     KRYS_NODISCARD bool operator()(const specified::Url &url) const noexcept
     {

@@ -1,7 +1,7 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Animation/AnimationTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
-#include "Krystal.Web/Css/Internals/Styleable.hpp"
+#include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Trees/MutationAlgorithms.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
@@ -12,7 +12,7 @@
 
 namespace krys::web::tests
 {
-  using style::tests::ResolverFixture;
+  using css::tests::ResolverFixture;
 
   namespace
   {
@@ -94,10 +94,10 @@ namespace krys::web::tests
     CHECK(backdrop->Style().Position() == css::computed::PositionType::Fixed);
 
     // Its styleable is the element's ::backdrop.
-    auto styleable = style::Styleable::FromRenderer(*backdrop);
+    auto styleable = css::Styleable::FromRenderer(*backdrop);
     REQUIRE(styleable);
     CHECK(&styleable->Element == &top);
-    CHECK(styleable->PseudoElementIdentifier == style::PseudoElementIdentifier {PseudoElementType::Backdrop});
+    CHECK(styleable->PseudoElementIdentifier == css::PseudoElementIdentifier {PseudoElementType::Backdrop});
 
     // The backdrop and the element are the view's last layers, above the z-index.
     REQUIRE(LayerOf(renderer));
@@ -148,12 +148,12 @@ namespace krys::web::tests
     };
 
     // Authors can't set overlay.
-    CHECK(overlayOf(u8"top") == Overlay::None);
+    CHECK(overlayOf(u8"top") == css::computed::Overlay::None);
 
     auto &top = fixture.ById(u8"top");
     top.AddToTopLayer();
     fixture.Frame();
-    CHECK(overlayOf(u8"top") == Overlay::Auto);
+    CHECK(overlayOf(u8"top") == css::computed::Overlay::Auto);
     CHECK(isRenderedInTopLayer(u8"top"));
 
     SECTION("An element leaves at the next rendering update")
@@ -164,7 +164,7 @@ namespace krys::web::tests
       fixture.Frame();
       CHECK_FALSE(top.IsInTopLayer());
       CHECK_FALSE(document.IsPendingTopLayerRemoval(top));
-      CHECK(overlayOf(u8"top") == Overlay::None);
+      CHECK(overlayOf(u8"top") == css::computed::Overlay::None);
       CHECK_FALSE(isRenderedInTopLayer(u8"top"));
     }
 
@@ -194,13 +194,13 @@ namespace krys::web::tests
       fixture.StartAnimations();
       fixture.Frame(500ms);
       CHECK(fade.IsInTopLayer());
-      CHECK(overlayOf(u8"fade") == Overlay::Auto);
+      CHECK(overlayOf(u8"fade") == css::computed::Overlay::Auto);
       CHECK(isRenderedInTopLayer(u8"fade"));
 
       fixture.Frame(600ms);
       fixture.Frame();
       CHECK_FALSE(fade.IsInTopLayer());
-      CHECK(overlayOf(u8"fade") == Overlay::None);
+      CHECK(overlayOf(u8"fade") == css::computed::Overlay::None);
       CHECK_FALSE(isRenderedInTopLayer(u8"fade"));
     }
   }

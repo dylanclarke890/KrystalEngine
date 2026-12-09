@@ -27,6 +27,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Text/Bidi.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/Css/WritingModes/Computed/UnicodeBidi.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/TextRuns/ComplexTextController.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineContentAligner.hpp"
@@ -38,7 +39,6 @@
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"
 #include "Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Text/UnicodeBidi.hpp"
 #include <ranges>
 
 namespace krys::web::layout
@@ -351,7 +351,7 @@ namespace krys::web::layout
                                         const Maybe<PreviousLine> &previousLine) noexcept
     {
       krys_debug_assert(!runs.empty());
-      auto shouldUseBlockDirection = rootStyle.UnicodeBidi() != UnicodeBidi::Plaintext;
+      auto shouldUseBlockDirection = rootStyle.UnicodeBidi() != css::computed::UnicodeBidi::Plaintext;
       if (shouldUseBlockDirection)
       {
         return rootStyle.GetWritingMode().BidiDirection();
@@ -935,8 +935,7 @@ namespace krys::web::layout
           auto spaceToDistribute =
             horizontalAvailableSpace - _line.ContentLogicalWidth()
             + (_line.IsHangingTrailingContentWhitespace() ? _line.HangingTrailingContentWidth() : 0.f);
-          if (Root().IsRubyAnnotationBox()
-              && rootStyle.TextAlign() == style::ComputedStyle::InitialTextAlign())
+          if (Root().IsRubyAnnotationBox() && rootStyle.TextAlign() == css::ComputedStyle::InitialTextAlign())
           {
             lineContent->RubyAnnotationOffset = RubyFormattingContext::ApplyRubyAlignOnAnnotationBox(
               _line, spaceToDistribute, GetFormattingContext());

@@ -27,8 +27,18 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
 #include "Krystal.Web/Css/Animations/Specified/SingleAnimationTimeline.hpp"
-#include "Krystal.Web/Css/ScrollAnimations/Computed/ViewTimelineInsets.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Computed/ViewTimelineInset.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+
+namespace krys::web
+{
+  class RenderStyle;
+}
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
 
 namespace krys::web::css::computed
 {
@@ -37,7 +47,7 @@ namespace krys::web::css::computed
   struct ViewFunctionParameters
   {
     ScrollAxis Axis;
-    ViewTimelineInsetItem Insets;
+    SingleViewTimelineInset Insets;
 
     KRYS_NODISCARD bool operator==(const ViewFunctionParameters &) const noexcept = default;
   };
@@ -45,19 +55,17 @@ namespace krys::web::css::computed
   using ViewFunction = css::FunctionNotation<css::ValueId::View, ViewFunctionParameters>;
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
-  KRYS_NODISCARD css::computed::ViewFunction ToComputedViewFunction(const css::specified::ViewFunction &value,
-                                                                    const BuilderState &state) noexcept;
-
-  // MARK: - Serialization
-
   template <>
-  struct Serialiser<css::computed::ViewFunctionParameters>
+  struct Serialise<computed::ViewFunctionParameters>
   {
-    void operator()(StringBuilder &, const RenderStyle &,
-                    const css::computed::ViewFunctionParameters &) noexcept;
+    void operator()(StringBuilder &, const computed::ViewFunctionParameters &, const RenderStyle &) noexcept;
   };
+}
+
+namespace krys::web::css
+{
+  KRYS_NODISCARD css::computed::ViewFunction ToComputedViewFunction(const css::specified::ViewFunction &value,
+                                                                    const StyleBuilderState &state) noexcept;
 }

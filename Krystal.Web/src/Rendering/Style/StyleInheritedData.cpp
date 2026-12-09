@@ -26,9 +26,9 @@
 namespace krys::web
 {
   StyleInheritedData::StyleInheritedData() noexcept
-      : BorderSpacing(style::ComputedStyle::InitialBorderSpacing()),
-        LineHeight(style::ComputedStyle::InitialLineHeight()), FontData(StyleFontData::Create()),
-        Color(style::ComputedStyle::InitialColor())
+      : BorderSpacing(css::ComputedStyle::InitialBorderSpacing()),
+        LineHeight(css::ComputedStyle::InitialLineHeight()), FontData(StyleFontData::Create()),
+        Color(css::ComputedStyle::InitialColor())
   {
   }
 

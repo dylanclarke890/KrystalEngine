@@ -24,18 +24,23 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Shapes/Computed/FillRule.hpp"
 #include "Krystal.Web/Css/Shapes/PathComputation.hpp"
+#include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/PolygonFunction.hpp"
 #include "Krystal.Web/Css/Shapes/WindRuleComputation.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 namespace krys::web::css::computed
 {
   struct Polygon
   {
-    using Vertex = css::SpaceSeparatedPoint<css::computed::LengthPercentage<>>;
-    using VerticesType = css::CommaSeparatedList<Vertex>;
+    using Vertex = css::SpaceSeparated<css::XAndY<css::computed::LengthPercentage<>>>;
+    using VerticesType = css::CommaSeparated<SmallList<Vertex, 0>>;
 
     // FIXME: Add support the "round" clause.
 
@@ -61,10 +66,20 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  KRYS_DEFINE_TYPE_MAPPING(css::specified::Polygon, css::computed::Polygon)
+  template <>
+  struct Blend<computed::Polygon>
+  {
+    KRYS_NODISCARD static bool CanBlend(const computed::Polygon &, const computed::Polygon &) noexcept;
 
+    KRYS_NODISCARD computed::Polygon operator()(const computed::Polygon &, const computed::Polygon &,
+                                                const BlendingContext &) noexcept;
+  };
+}
+
+namespace krys::web::css
+{
   template <>
   struct PathComputation<css::computed::Polygon>
   {
@@ -75,16 +90,6 @@ namespace krys::web::style
   struct WindRuleComputation<css::computed::Polygon>
   {
     KRYS_NODISCARD WindRule operator()(const css::computed::Polygon &) noexcept;
-  };
-
-  template <>
-  struct Blending<css::computed::Polygon>
-  {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::Polygon &,
-                                        const css::computed::Polygon &) noexcept;
-
-    KRYS_NODISCARD static css::computed::Polygon
-      Blend(const css::computed::Polygon &, const css::computed::Polygon &, const BlendingContext &) noexcept;
   };
 }
 

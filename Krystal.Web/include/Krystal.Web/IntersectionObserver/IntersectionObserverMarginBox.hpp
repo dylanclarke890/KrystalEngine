@@ -25,20 +25,18 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
 namespace krys::web
 {
   // https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverinit-rootmargin
   // https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverinit-scrollmargin
 
-  struct IntersectionObserverMarginEdge : css::computed::LengthWrapperBase<css::computed::LengthPercentage<>>
-  {
-    using Base::Base;
-  };
+  using IntersectionObserverMarginEdge = css::computed::LengthPercentage<>;
 
   using IntersectionObserverMarginBox =
-    css::MinimallySerialisingSpaceSeparatedRectEdges<IntersectionObserverMarginEdge>;
+    css::SpaceSeparated<css::Coalescing<RectEdges<IntersectionObserverMarginEdge>>>;
 }
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::IntersectionObserverMarginEdge)

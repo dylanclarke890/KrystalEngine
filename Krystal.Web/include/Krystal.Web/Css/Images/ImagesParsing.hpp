@@ -48,7 +48,6 @@ namespace krys::web::css::parse_property
 namespace krys::web::css::specified
 {
   struct Image;
-  struct ImageOrNone;
 }
 
 namespace krys::web::css
@@ -67,9 +66,5 @@ namespace krys::web::css
                    EnumSet<AllowedImageType> allowedImageTypes = EnumSet<AllowedImageType> {
                      AllowedImageType::UrlFunction, AllowedImageType::ImageSet,
                      AllowedImageType::GeneratedImage}) noexcept;
-
-    // none | <image>
-    KRYS_NODISCARD Maybe<css::specified::ImageOrNone> ConsumeImageOrNone(TokenRange &tokens,
-                                                                         PropertyParserState &state) noexcept;
   }
 }

@@ -24,9 +24,17 @@
 
 #pragma once
 
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/ScrollFunction.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/ViewFunction.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
 
 namespace krys::web::css::specified
 {
@@ -119,15 +127,13 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::SingleAnimationTimeline>
+  struct ToComputed<computed::SingleAnimationTimeline>
   {
-    KRYS_NODISCARD css::computed::SingleAnimationTimeline
-      operator()(BuilderState &, const css::specified::SingleAnimationTimeline &) noexcept;
+    KRYS_NODISCARD computed::SingleAnimationTimeline operator()(const specified::SingleAnimationTimeline &,
+                                                                const css::StyleBuilderState &) noexcept;
   };
 }
 

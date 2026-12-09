@@ -345,7 +345,7 @@ namespace krys::web
     return true;
   }
 
-  void RenderTextControlSingleLine::StyleDidChange(style::Difference diff,
+  void RenderTextControlSingleLine::StyleDidChange(css::StyleDifference diff,
                                                    const RenderStyle *oldStyle) noexcept
   {
     RenderTextControl::StyleDidChange(diff, oldStyle);
@@ -364,7 +364,7 @@ namespace krys::web
       containerRenderer->MutableStyle().SetHeight(css::keywords::Auto {});
       containerRenderer->MutableStyle().SetWidth(css::keywords::Auto {});
     }
-    if (diff == style::DifferenceResult::Layout)
+    if (diff == css::StyleDifferenceResult::Layout)
     {
       if (auto *innerTextRenderer = InnerTextElement()->Renderer())
       {

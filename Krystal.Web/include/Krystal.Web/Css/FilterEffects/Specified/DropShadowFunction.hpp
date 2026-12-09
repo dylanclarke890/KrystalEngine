@@ -25,9 +25,16 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
 {
@@ -36,7 +43,7 @@ namespace krys::web::css::specified
   struct DropShadow
   {
     Markable<web::css::specified::Color> Color;
-    SpaceSeparatedPoint<Length<AllUnzoomed>> Location;
+    SpaceSeparated<XAndY<Length<AllUnzoomed>>> Location;
     Markable<Length<NonNegativeUnzoomed>> StdDeviation;
 
     KRYS_NODISCARD bool operator==(const DropShadow &) const noexcept = default;
@@ -62,4 +69,19 @@ namespace krys::web::css::specified
   }
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::DropShadow, 3)
+namespace krys::web::css::traits
+{
+  template <>
+  struct Parse<specified::DropShadow>
+  {
+    KRYS_NODISCARD Maybe<specified::DropShadow> operator()(TokenRange &, PropertyParserState &,
+                                                           const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Serialise<specified::DropShadow> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+}
+
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::DropShadow, 3)

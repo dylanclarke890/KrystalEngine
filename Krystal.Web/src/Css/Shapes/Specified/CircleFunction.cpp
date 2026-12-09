@@ -1,4 +1,5 @@
 ﻿/*
+ * Copyright (C) 2016-2023 Apple Inc. All rights reserved.
  * Copyright (C) 2024 Samuel Weinig <sam@webkit.org>
  *
  * Redistribution and use in source and binary forms, with or without
@@ -23,46 +24,35 @@
  */
 
 #include "Krystal.Web/Css/Shapes/Specified/CircleFunction.hpp"
-#include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  namespace
+  Maybe<specified::Circle> Parse<specified::Circle>::operator()(TokenRange &tokens,
+                                                                PropertyParserState &state,
+                                                                const NumberParsingOptions &options) noexcept
   {
-    KRYS_NODISCARD bool HasDefaultValueForCircleRadius(const specified::Circle::RadialSize &radius) noexcept
+    auto copy = tokens;
+    auto radius = css::Parse<specified::Circle::RadialSize>(copy, state, options);
+    Maybe<specified::Position> position;
+    if (parse_property::ConsumeIdent<ValueId::At>(copy))
     {
-      return krys::SwitchOn(
-        radius,
-        [](const specified::Circle::Extent &extent)
-        {
-          // FIXME: The spec says that `farthest-corner` should be the default, but this does not
-          // match the tests.
-          return std::holds_alternative<keywords::ClosestSide>(extent);
-        },
-        [](const auto &) { return false; });
-    }
-  }
-
-  void Serialiser<specified::Circle>::operator()(StringBuilder &builder,
-                                                 const specified::Circle &value) noexcept
-  {
-    // <circle()> = circle( <radial-size>? [ at <position> ]? )
-
-    auto lengthBefore = builder.Length();
-
-    if (!HasDefaultValueForCircleRadius(value.Radius))
-    {
-      Serialise(builder, value.Radius);
+      position = css::Parse<specified::Position>(copy, state, options);
+      if (!position)
+      {
+        return null;
+      }
     }
 
-    if (value.Position)
-    {
-      // FIXME: To match other serialization of Percentage, this should not serialize if equal to the default
-      // value of 50% 50%, but this does not match the tests.
-      bool wroteSomething = builder.Length() != lengthBefore;
-      builder.Append(wroteSomething ? u8" at " : u8"at ");
-      Serialise(builder, *value.Position);
-    }
+    tokens = copy;
+    // FIXME: The spec says that `farthest-corner` should be the default, but this does not match the tests.
+    return specified::Circle {.Radius = radius.value_or(specified::Circle::RadialSize {
+                                specified::Circle::Extent {keywords::ClosestSide {}}}),
+                              .Position = krys::move(position)};
   }
 }

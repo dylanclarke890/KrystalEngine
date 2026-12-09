@@ -48,7 +48,7 @@ namespace krys::web
   }
 }
 
-namespace krys::web::css::computed
+namespace krys::web::css
 {
   TextStream &operator<<(TextStream &ts, ImageRendering imageRendering) noexcept
   {

@@ -31,7 +31,7 @@
 #include "Krystal.Web/Rendering/Style/StyleBoxData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleRareInheritedData.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   /// @brief The changed animatable properties whose storage the generated collection can't compare.
   class ChangedAnimatablePropertiesCustom final
@@ -53,16 +53,6 @@ namespace krys::web::style
       if (a.SpecifiedZIndex() != b.SpecifiedZIndex())
       {
         changingProperties.Set(css::PropertyId::ZIndex);
-      }
-    }
-
-    static void ConservativelyCollectChangedAnimatablePropertiesForCaretColor(
-      const StyleRareInheritedData &a, const StyleRareInheritedData &b,
-      CSSPropertiesBitSet &changingProperties) noexcept
-    {
-      if (a.CaretColor != b.CaretColor || a.HasAutoCaretColor != b.HasAutoCaretColor)
-      {
-        changingProperties.Set(css::PropertyId::CaretColor);
       }
     }
   };

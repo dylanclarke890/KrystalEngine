@@ -26,24 +26,15 @@
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Text/Specified/HangingPunctuation.hpp"
-#include "Krystal.Web/Css/Text/Specified/HyphenateLimits.hpp"
-#include "Krystal.Web/Css/Text/Specified/TextAutospace.hpp"
-#include "Krystal.Web/Css/Text/Specified/TextIndent.hpp"
-#include "Krystal.Web/Css/Text/Specified/TextTransform.hpp"
-#include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/KeywordDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumerDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserResult.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::parse_property
 {
-  bool ConsumeTextWrapShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
-                                PropertyParserResult &result) noexcept
+  bool ConsumeTextWrapShorthand(TokenRange &tokens, PropertyParserState &, const PropertyShorthand &,
+                                ShorthandResult &result) noexcept
   {
     Maybe<Property> mode;
     Maybe<Property> style;
@@ -64,11 +55,6 @@ namespace krys::web::css::parse_property
       return false;
     }
 
-    if (!tokens.IsAtEnd())
-    {
-      return false;
-    }
-
     // Fill in default values if one was missing from the multi-value syntax.
     if (!mode)
     {
@@ -80,21 +66,21 @@ namespace krys::web::css::parse_property
       style = PropertyParsing::CreateKeywordProperty(PropertyId::TextWrapStyle, ValueId::Auto);
     }
 
-    result.AddPropertyForCurrentShorthand(state, PropertyId::TextWrapMode, krys::move(mode));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::TextWrapStyle, krys::move(style));
+    result.Add(PropertyId::TextWrapMode, krys::move(mode));
+    result.Add(PropertyId::TextWrapStyle, krys::move(style));
 
     return true;
   }
 
-  bool ConsumeWhiteSpaceShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
-                                  PropertyParserResult &result) noexcept
+  bool ConsumeWhiteSpaceShorthand(TokenRange &tokens, PropertyParserState &, const PropertyShorthand &,
+                                  ShorthandResult &result) noexcept
   {
     Maybe<Property> whiteSpaceCollapse;
     Maybe<Property> textWrapMode;
 
     // Single value syntax.
     auto singleValueKeyword =
-      ConsumeIdentRaw<ValueId::Normal, ValueId::Pre, ValueId::PreLine, ValueId::PreWrap>(tokens);
+      ConsumeIdent<ValueId::Normal, ValueId::Pre, ValueId::PreLine, ValueId::PreWrap>(tokens);
 
     if (singleValueKeyword)
     {
@@ -155,11 +141,6 @@ namespace krys::web::css::parse_property
       }
     }
 
-    if (!tokens.IsAtEnd())
-    {
-      return false;
-    }
-
     // Fill in default values if one was missing from the multi-value syntax.
     if (!whiteSpaceCollapse)
     {
@@ -172,140 +153,9 @@ namespace krys::web::css::parse_property
       textWrapMode = PropertyParsing::CreateKeywordProperty(PropertyId::TextWrapMode, ValueId::Wrap);
     }
 
-    result.AddPropertyForCurrentShorthand(state, PropertyId::WhiteSpaceCollapse,
-                                          krys::move(whiteSpaceCollapse));
-    result.AddPropertyForCurrentShorthand(state, PropertyId::TextWrapMode, krys::move(textWrapMode));
+    result.Add(PropertyId::WhiteSpaceCollapse, krys::move(whiteSpaceCollapse));
+    result.Add(PropertyId::TextWrapMode, krys::move(textWrapMode));
 
     return true;
-  }
-
-  Maybe<css::specified::TextTransform> ConsumeTextTransform(TokenRange &tokens,
-                                                            PropertyParserState &state) noexcept
-  {
-    using css::specified::TextTransform;
-    if (auto keyword = MetaConsumer<keywords::None, keywords::MathAuto>::Consume(tokens, state))
-    {
-      return krys::SwitchOn(*keyword,
-                            [](auto keyword) -> Maybe<TextTransform> { return TextTransform {keyword}; });
-    }
-
-    css::specified::TextTransformKeywords combination;
-    if (!ConsumeAnyOrder(tokens, state, combination.Case, combination.FullWidth, combination.FullSizeKana))
-    {
-      return null;
-    }
-    return TextTransform {krys::move(combination)};
-  }
-
-  Maybe<css::specified::HangingPunctuation> ConsumeHangingPunctuation(TokenRange &tokens,
-                                                                      PropertyParserState &state) noexcept
-  {
-    using css::specified::HangingPunctuation;
-    if (ConsumeIdentRaw<ValueId::None>(tokens))
-    {
-      return HangingPunctuation {keywords::None {}};
-    }
-
-    css::specified::HangingPunctuationKeywords combination;
-    if (!ConsumeAnyOrder(tokens, state, combination.First, combination.End, combination.Last))
-    {
-      return null;
-    }
-    return HangingPunctuation {krys::move(combination)};
-  }
-
-  Maybe<css::specified::TextAutospace> ConsumeTextAutospace(TokenRange &tokens,
-                                                            PropertyParserState &state) noexcept
-  {
-    using css::specified::TextAutospace;
-    if (auto keyword =
-          MetaConsumer<keywords::Normal, keywords::Auto, keywords::NoAutospace>::Consume(tokens, state))
-    {
-      return krys::SwitchOn(*keyword,
-                            [](auto keyword) -> Maybe<TextAutospace> { return TextAutospace {keyword}; });
-    }
-
-    css::specified::TextAutospaceKeywords combination;
-    if (!ConsumeAnyOrder(tokens, state, combination.IdeographAlpha, combination.IdeographNumeric))
-    {
-      return null;
-    }
-    return TextAutospace {krys::move(combination)};
-  }
-}
-
-namespace krys::web::css::parse_property
-{
-  Maybe<css::specified::TextIndent> ConsumeTextIndent(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    using css::specified::TextIndent;
-    using css::specified::TextIndentLength;
-
-    Maybe<TextIndentLength> length;
-    Maybe<keywords::Hanging> hanging;
-    Maybe<keywords::EachLine> eachLine;
-    while (!tokens.IsAtEnd())
-    {
-      if (!hanging && ConsumeIdentRaw<ValueId::Hanging>(tokens))
-      {
-        hanging = keywords::Hanging {};
-        continue;
-      }
-      if (!eachLine && ConsumeIdentRaw<ValueId::EachLine>(tokens))
-      {
-        eachLine = keywords::EachLine {};
-        continue;
-      }
-      if (!length)
-      {
-        length = MetaConsumer<TextIndentLength>::Consume(tokens, state);
-        if (length)
-        {
-          continue;
-        }
-      }
-      break;
-    }
-
-    if (!length)
-    {
-      return null;
-    }
-    if (!hanging && !eachLine)
-    {
-      return TextIndent {krys::move(*length)};
-    }
-    return TextIndent {SpaceSeparatedTuple {krys::move(*length), hanging, eachLine}};
-  }
-
-  Maybe<css::specified::HyphenateLimitChars> ConsumeHyphenateLimitChars(TokenRange &tokens,
-                                                                        PropertyParserState &state) noexcept
-  {
-    using css::specified::HyphenateLimitChars;
-    using Edge = css::specified::HyphenateLimitEdge;
-
-    auto consumeEdge = [&]() -> Maybe<Edge>
-    {
-      return MetaConsumer<keywords::Auto, css::specified::Integer<NonNegative, short>>::Consume(
-        tokens, state, {}, {}, [](auto value) { return Edge {krys::move(value)}; });
-    };
-
-    auto word = consumeEdge();
-    if (!word)
-    {
-      return null;
-    }
-    auto before = consumeEdge();
-    if (!before)
-    {
-      return HyphenateLimitChars {krys::move(*word)};
-    }
-    auto after = consumeEdge();
-    if (!after)
-    {
-      return HyphenateLimitChars {SpaceSeparatedTuple {krys::move(*word), krys::move(*before)}};
-    }
-    return HyphenateLimitChars {
-      SpaceSeparatedTuple {krys::move(*word), krys::move(*before), krys::move(*after)}};
   }
 }

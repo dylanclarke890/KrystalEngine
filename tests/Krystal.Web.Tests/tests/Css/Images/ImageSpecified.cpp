@@ -3,7 +3,8 @@
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
+#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 
 namespace krys::web::css::tests
 {
@@ -30,10 +31,11 @@ namespace krys::web::css::tests
       auto method =
         Method {.Method = {ColourInterpolationMethod::OKLab {}, AlphaPremultiplication::Premultiplied},
                 .DefaultMethod = Method::Default::OKLab};
-      css::specified::LinearGradient::GradientLineType line = css::specified::Vertical {keywords::Bottom {}};
+      css::specified::LinearGradient::GradientLineType line =
+        css::specified::VerticalSide {keywords::Bottom {}};
       if (direction == ValueId::Top)
       {
-        line = css::specified::Vertical {keywords::Top {}};
+        line = css::specified::VerticalSide {keywords::Top {}};
       }
       return css::specified::Image {
         FunctionNotation<ValueId::LinearGradient, css::specified::LinearGradient> {

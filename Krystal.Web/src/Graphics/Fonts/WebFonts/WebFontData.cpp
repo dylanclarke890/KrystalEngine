@@ -137,8 +137,7 @@ namespace krys::web
       case Palettes:
       case Variations:       return true;
       case FeaturesGraphite:
-      case Incremental:
-      case Invalid:          return false;
+      case Incremental:      return false;
     }
 
     return false;

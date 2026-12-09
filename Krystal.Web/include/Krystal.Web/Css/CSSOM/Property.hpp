@@ -13,9 +13,10 @@
 #include "Krystal.Web/Css/CSSOM/IsImplicit.hpp"
 #include "Krystal.Web/Css/CSSOM/IsImportant.hpp"
 #include "Krystal.Web/Css/CSSOM/PropertyFlag.hpp"
+#include "Krystal.Web/Css/CSSOM/PropertyValueStorage.hpp"
+#include "Krystal.Web/Css/CSSOM/PropertyValueVTable.hpp"
+#include "Krystal.Web/Css/CSSOM/ValueNumber.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedStorage.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueNumber.hpp"
 #include <cstring>
 #include <memory>
 
@@ -61,9 +62,10 @@ namespace krys::web::css
       InternalAutoBase,
     };
 
-    /// @brief The object `SpecifiedStorage` makes of a specified value, a pointer to what stands in for one,
-    /// or a keyword.
-    alignas(SpecifiedStorage::PayloadAlignment) Array<std::byte, SpecifiedStorage::PayloadSize> _payload {};
+    /// @brief The object `PropertyValueStorage` makes of a specified value, a pointer to what stands in for
+    /// one, or a keyword.
+    alignas(
+      PropertyValueStorage::PayloadAlignment) Array<std::byte, PropertyValueStorage::PayloadSize> _payload {};
     Content _content {Content::None};
     PropertyId _id {PropertyId::Invalid};
     PropertyFlags _flags;
@@ -80,8 +82,8 @@ namespace krys::web::css
         : Property(id, Content::Specified, important)
     {
       static_assert(!IsSpecializationOf<T, std::optional>, "use Property::Create");
-      krys_debug_assert(&OperationsOfProperty(id) == &SpecifiedType<T>::Operations);
-      SpecifiedStorage::Construct<T>(_payload.data(), krys::move(value));
+      krys_debug_assert(IsSpecifiedTypeOf<T>(id));
+      PropertyValueStorage::Construct<T>(_payload.data(), krys::move(value));
     }
 
     Property(PropertyId id, GlobalKeyword keyword,
@@ -264,17 +266,16 @@ namespace krys::web::css
     template <typename T>
     KRYS_NODISCARD const T *TryGet() const noexcept KRYS_LIFETIME_BOUND
     {
-      return HasSpecified() && &Operations() == &SpecifiedType<T>::Operations
-               ? &SpecifiedStorage::Get<T>(_payload.data())
-               : nullptr;
+      return HasSpecified() && IsSpecifiedTypeOf<T>(_id) ? &PropertyValueStorage::Get<T>(_payload.data())
+                                                         : nullptr;
     }
 
     /// @pre There is a specified value and it's a @p T.
     template <typename T>
     KRYS_NODISCARD const T &Get() const noexcept KRYS_LIFETIME_BOUND
     {
-      krys_debug_assert(HasSpecified() && &Operations() == &SpecifiedType<T>::Operations);
-      return SpecifiedStorage::Get<T>(_payload.data());
+      krys_debug_assert(HasSpecified() && IsSpecifiedTypeOf<T>(_id));
+      return PropertyValueStorage::Get<T>(_payload.data());
     }
 
     /// @brief The keyword the value is, if it's only a keyword; otherwise `ValueId::Invalid`.
@@ -334,7 +335,7 @@ namespace krys::web::css
 
     /// @brief Adds the properties and environment the value needs to be computed, such as `font-size` for
     /// `em`.
-    void CollectComputedStyleDependencies(ComputedStyleDependencies &dependencies) const noexcept;
+    void CollectDependencies(ComputedStyleDependencies &dependencies) const noexcept;
 
     /// @brief Whether the value holds a URL that would resolve differently against another base URL.
     KRYS_NODISCARD bool MayDependOnBaseUrl() const noexcept;
@@ -345,12 +346,12 @@ namespace krys::web::css
       TraverseSubresources(const Func<bool(const CachedResource &)> &handler) const noexcept;
 
   private:
-    KRYS_NODISCARD const SpecifiedOperations &Operations() const noexcept
+    KRYS_NODISCARD const PropertyValueVTable &VTable() const noexcept
     {
-      return OperationsOfProperty(_id);
+      return VTableOfProperty(_id);
     }
 
-    /// @brief The payload, for `SpecifiedOperations`.
+    /// @brief The payload, for `PropertyValueVTable`.
     KRYS_NODISCARD const std::byte *Specified() const noexcept
     {
       return _payload.data();

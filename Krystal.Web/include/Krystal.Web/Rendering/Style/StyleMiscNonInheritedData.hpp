@@ -84,7 +84,7 @@ namespace krys::web
     css::computed::Animations Animations;
     css::computed::Transitions Transitions;
     css::computed::Content Content;
-    css::computed::BoxShadows BoxShadow;
+    css::computed::BoxShadow BoxShadow;
     css::computed::AspectRatio AspectRatio;
 
     css::computed::AlignContent AlignContent;
@@ -103,8 +103,8 @@ namespace krys::web
     unsigned HasExplicitlySetDirection : 1 {false};
     unsigned HasExplicitlySetWritingMode : 1 {false};
     unsigned TableLayout : 1;
-    unsigned Appearance : css::computed::AppearanceBitWidth;
-    unsigned UsedAppearance : css::computed::AppearanceBitWidth;
+    unsigned Appearance : css::AppearanceBitWidth;
+    unsigned UsedAppearance : css::AppearanceBitWidth;
     unsigned TextOverflow : 1; // Whether or not lines that spill out should be truncated with "..."
     unsigned UserDrag : 2;
     unsigned ObjectFit : 3;

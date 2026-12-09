@@ -151,7 +151,7 @@ namespace krys::web
     KeyframeEffectStack::ApplyKeyframeEffects(RenderStyle &targetStyle,
                                               AnimatableCSSPropertySet &affectedProperties,
                                               const RenderStyle *previousLastStyleChangeEventStyle,
-                                              const style::ResolutionContext &resolutionContext) noexcept
+                                              const css::StyleResolutionContext &resolutionContext) noexcept
   {
     EnumSet<AnimationImpact> impact;
 
@@ -352,7 +352,7 @@ namespace krys::web
     AnimatableCSSPropertySet acceleratedPropertiesOverriddenByCascade;
     for (const auto &animatedProperty : overriddenProperties)
     {
-      if (style::interpolation::IsAccelerated(animatedProperty, document.GetSettings()))
+      if (css::lerp::IsAccelerated(animatedProperty, document.GetSettings()))
       {
         acceleratedPropertiesOverriddenByCascade.insert(animatedProperty);
       }

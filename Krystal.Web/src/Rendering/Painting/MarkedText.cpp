@@ -167,7 +167,7 @@ namespace krys::web
       for (auto &highlightName : highlightRegistry->HighlightNames())
       {
         auto renderStyle = parentRenderer.GetUncachedPseudoStyle(
-          style::PseudoElementRequest(PseudoElementType::Highlight, highlightName), &parentStyle);
+          css::PseudoElementRequest(PseudoElementType::Highlight, highlightName), &parentStyle);
         if (!renderStyle)
         {
           continue;

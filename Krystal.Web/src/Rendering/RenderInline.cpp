@@ -205,9 +205,9 @@ namespace krys::web
   {
     KRYS_NODISCARD LayoutUnit ComputeMargin(const RenderInline *renderer,
                                             const css::computed::MarginEdge &margin,
-                                            const style::ZoomFactor &zoomFactor) noexcept
+                                            const css::ZoomFactor &zoomFactor) noexcept
     {
-      return style::EvaluateMinimum<LayoutUnit>(
+      return css::EvaluateMinimum<LayoutUnit>(
         margin,
         [&] { return std::max<LayoutUnit>(0_lu, renderer->ContainingBlock()->ContentBoxLogicalWidth()); },
         zoomFactor);
@@ -732,7 +732,7 @@ namespace krys::web
            || Style().WillChange().CanCreateStackingContext() || HasRunningAcceleratedAnimations();
   }
 
-  void RenderInline::StyleWillChange(style::Difference diff, const RenderStyle &newStyle) noexcept
+  void RenderInline::StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept
   {
     RenderBoxModelObject::StyleWillChange(diff, newStyle);
 

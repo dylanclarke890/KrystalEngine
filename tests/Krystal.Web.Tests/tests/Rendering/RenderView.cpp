@@ -4,7 +4,7 @@
 
 namespace krys::web::tests
 {
-  using style::tests::ResolverFixture;
+  using css::tests::ResolverFixture;
 
   TEST_CASE("RenderView: a new view's preferred widths need computing", "[Rendering][RenderView]")
   {

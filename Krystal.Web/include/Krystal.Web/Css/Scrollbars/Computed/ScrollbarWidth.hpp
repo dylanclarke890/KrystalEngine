@@ -25,46 +25,20 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Internals/KeywordMappings.hpp"
+#include "Krystal.Web/Css/Scrollbars/Generic/ScrollbarWidth.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToPlatform.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
-
-namespace krys::web::css::specified
-{
-  struct ScrollbarWidthKeyword;
-}
 
 namespace krys::web::css::computed
 {
-  /// @brief How thick a box's scrollbars are: the platform's default, a thinner variant, or none.
   // <'scrollbar-width'> = auto | thin | none
   // https://drafts.csswg.org/css-scrollbars-1/#propdef-scrollbar-width
-  enum class ScrollbarWidth : uint8
-  {
-    Auto,
-    Thin,
-    None,
-  };
-
-  consteval ScrollbarWidth MaxEnumValue(ScrollbarWidth) noexcept
-  {
-    return ScrollbarWidth::None;
-  }
+  using ScrollbarWidth = css::ScrollbarWidth;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  // MARK: - Conversion
-
-  template <>
-  struct SpecifiedConversion<css::computed::ScrollbarWidth>
-  {
-    KRYS_NODISCARD css::computed::ScrollbarWidth
-      operator()(BuilderState &, const css::specified::ScrollbarWidthKeyword &) noexcept;
-  };
-
-  // MARK: - Platform
-
   template <>
   struct ToPlatform<css::computed::ScrollbarWidth>
   {
@@ -79,13 +53,4 @@ namespace krys::web::style
       krys_unreachable();
     }
   };
-}
-
-namespace krys::web
-{
-#define KRYS_MAPPING_TYPE css::computed::ScrollbarWidth
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Auto) CASE(Thin) CASE(None)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
 }

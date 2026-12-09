@@ -5,19 +5,18 @@
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include <string>
 
 namespace krys::web::css::tests
 {
-  using parse_property::ConsumeColorScheme;
-  using parse_property::ParseUnresolvedColorScheme;
+  using parse_property::ParseColorScheme;
 
   namespace
   {
     std::string SerialisedColorScheme(utf8_stringview css)
     {
-      auto scheme = ParseUnresolvedColorScheme(css, ParserContext {ParserMode::HTMLStandard});
+      auto scheme = ParseColorScheme(css, ParserContext {ParserMode::HTMLStandard});
       if (!scheme)
       {
         return "<invalid>";
@@ -30,16 +29,16 @@ namespace krys::web::css::tests
 
   TEST_CASE("Colour scheme parsing", "[CSS][Properties][Consumers][ColorScheme]")
   {
-    auto normal = ParseUnresolvedColorScheme(u8"normal", ParserContext {ParserMode::HTMLStandard});
+    auto normal = ParseColorScheme(u8"normal", ParserContext {ParserMode::HTMLStandard});
     REQUIRE(normal);
     CHECK(normal->IsNormal());
     CHECK_FALSE(normal->Only);
 
-    auto schemes = ParseUnresolvedColorScheme(u8"  light dark  ", ParserContext {ParserMode::HTMLStandard});
+    auto schemes = ParseColorScheme(u8"  light dark  ", ParserContext {ParserMode::HTMLStandard});
     REQUIRE(schemes);
     REQUIRE(schemes->Schemes.size() == 2);
-    CHECK(schemes->Schemes.Value[0] == u8"light");
-    CHECK(schemes->Schemes.Value[1] == u8"dark");
+    CHECK(schemes->Schemes[0] == u8"light");
+    CHECK(schemes->Schemes[1] == u8"dark");
     CHECK_FALSE(schemes->Only);
 
     CHECK(SerialisedColorScheme(u8"normal") == "normal");

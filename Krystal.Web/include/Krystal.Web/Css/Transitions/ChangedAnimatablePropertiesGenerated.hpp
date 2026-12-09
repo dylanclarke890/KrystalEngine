@@ -5,7 +5,7 @@ namespace krys::web
   struct CSSPropertiesBitSet;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   class ComputedStyle;
 

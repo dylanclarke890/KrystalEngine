@@ -58,7 +58,7 @@ namespace krys::web::layout
     ComputedSizes _blockAxisSizes;
     StyleSelfAlignmentData _inlineAxisAlignment;
     StyleSelfAlignmentData _blockAxisAlignment;
-    style::ZoomFactor _usedZoom {1.0f, 1.0f};
+    css::ZoomFactor _usedZoom {1.0f, 1.0f};
     GridAreaLines _gridAreaLines;
 
   public:
@@ -66,7 +66,7 @@ namespace krys::web::layout
                    ComputedSizes inlineAxisSizes, ComputedSizes blockAxisSizes,
                    const StyleSelfAlignmentData &inlineAxisAlignment,
                    const StyleSelfAlignmentData &blockAxisAlignment,
-                   const style::ZoomFactor &usedZoom) noexcept;
+                   const css::ZoomFactor &usedZoom) noexcept;
 
     KRYS_NODISCARD const ComputedSizes &InlineAxisSizes() const noexcept
     {
@@ -129,7 +129,7 @@ namespace krys::web::layout
       return _gridAreaLines;
     }
 
-    KRYS_NODISCARD const style::ZoomFactor &UsedZoom() const noexcept
+    KRYS_NODISCARD const css::ZoomFactor &UsedZoom() const noexcept
     {
       return _usedZoom;
     }

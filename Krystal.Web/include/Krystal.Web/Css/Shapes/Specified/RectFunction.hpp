@@ -24,9 +24,14 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderRadius.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
 namespace krys::web::css::specified
@@ -37,7 +42,7 @@ namespace krys::web::css::specified
   {
     using Edge = Variant<LengthPercentage<>, keywords::Auto>;
 
-    SpaceSeparatedRectEdges<Edge> Edges;
+    SpaceSeparated<RectEdges<Edge>> Edges;
     css::specified::BorderRadius Radii;
 
     KRYS_NODISCARD bool operator==(const RectShape &) const noexcept = default;
@@ -59,10 +64,17 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct Serialiser<specified::RectShape>
+  struct Parse<specified::RectShape>
+  {
+    KRYS_NODISCARD Maybe<specified::RectShape> operator()(TokenRange &, PropertyParserState &,
+                                                          const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Serialise<specified::RectShape>
   {
     void operator()(StringBuilder &builder, const specified::RectShape &value) noexcept;
   };

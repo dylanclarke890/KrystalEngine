@@ -48,7 +48,7 @@ namespace krys::web
 
     void Layout() noexcept override;
 
-    void StyleDidChange(style::Difference, const RenderStyle *oldStyle) noexcept final;
+    void StyleDidChange(css::StyleDifference, const RenderStyle *oldStyle) noexcept final;
 
     KRYS_NODISCARD static float ComputeTextPaintingScale(const RenderElement &) noexcept;
 

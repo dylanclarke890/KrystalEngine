@@ -4,13 +4,13 @@
 #include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleSheetContents.hpp"
-#include "Krystal.Web/Css/Internals/Scope.hpp"
+#include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Html/Elements/HTMLStyleElement.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   inline const Colour Blue {Colour::blue};
 

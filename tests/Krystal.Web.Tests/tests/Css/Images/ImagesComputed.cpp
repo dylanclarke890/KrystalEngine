@@ -7,6 +7,8 @@
 #include "Krystal.Web/Css/Images/Computed/ImageOrientation.hpp"
 #include "Krystal.Web/Css/Images/Computed/ImageOrNone.hpp"
 #include "Krystal.Web/Css/Images/Computed/ObjectPosition.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
@@ -18,11 +20,8 @@
 #include "Krystal.Web/Rendering/Style/StyleGradientImage.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImageSet.hpp"
 #include "Krystal.Web/Rendering/Style/StyleInvalidImage.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSpecifiedConversion.hpp"
-#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using Catch::Approx;
   using css::PropertyId;
@@ -162,14 +161,13 @@ namespace krys::web::style::tests
         Convert<css::computed::ImageOrNone, PropertyId::ListStyleImage>(u8"url(https://example.com/a.png)");
       auto b =
         Convert<css::computed::ImageOrNone, PropertyId::ListStyleImage>(u8"url(https://example.com/b.png)");
-      CHECK(Blending<css::computed::ImageOrNone> {}.CanBlend(a, b));
-      CHECK_FALSE(Blending<css::computed::ImageOrNone> {}.CanBlend(
-        a, css::computed::ImageOrNone {css::keywords::None {}}));
-      CHECK((Blending<css::computed::ImageOrNone> {}.Blend(a, b, BlendingContext {0}) == a));
-      CHECK((Blending<css::computed::ImageOrNone> {}.Blend(a, b, BlendingContext {1}) == b));
+      CHECK(css::CanBlend(a, b));
+      CHECK_FALSE(css::CanBlend(a, css::computed::ImageOrNone {css::keywords::None {}}));
+      CHECK((css::Blend(a, b, css::lerp::Context {Style, Style, 0}) == a));
+      CHECK((css::Blend(a, b, css::lerp::Context {Style, Style, 1}) == b));
       // Cross-fading needs both images loaded; until then, the destination image is used.
-      CHECK((Blending<css::computed::ImageOrNone> {}.Blend(a, b, BlendingContext {0.25}) == b));
-      CHECK((Blending<css::computed::ImageOrNone> {}.Blend(a, b, BlendingContext {0.75}) == b));
+      CHECK((css::Blend(a, b, css::lerp::Context {Style, Style, 0.25}) == b));
+      CHECK((css::Blend(a, b, css::lerp::Context {Style, Style, 0.75}) == b));
     }
   }
 
@@ -181,7 +179,7 @@ namespace krys::web::style::tests
     SECTION("linear")
     {
       css::computed::LinearGradient linear {
-        SRGBInterpolation(), css::computed::Vertical {css::keywords::Bottom {}},
+        SRGBInterpolation(), css::computed::VerticalSide {css::keywords::Bottom {}},
         css::computed::GradientLinearColorStopList {{Stop(styleRed), Stop(styleBlue)}}};
       css::computed::Gradient gradient {
         css::FunctionNotation<css::ValueId::LinearGradient, css::computed::LinearGradient> {linear}};
@@ -203,7 +201,7 @@ namespace krys::web::style::tests
     {
       // Unpositioned stops are spread evenly between their neighbours, and stops never go backwards.
       css::computed::LinearGradient linear {
-        SRGBInterpolation(), css::computed::Vertical {css::keywords::Bottom {}},
+        SRGBInterpolation(), css::computed::VerticalSide {css::keywords::Bottom {}},
         css::computed::GradientLinearColorStopList {
           {Stop(styleRed), Stop(styleBlue), Stop(styleRed, 80.0f), Stop(styleBlue, 40.0f)}}};
       css::computed::Gradient gradient {
@@ -219,7 +217,7 @@ namespace krys::web::style::tests
     SECTION("repeating")
     {
       css::computed::LinearGradient linear {
-        SRGBInterpolation(), css::computed::Vertical {css::keywords::Bottom {}},
+        SRGBInterpolation(), css::computed::VerticalSide {css::keywords::Bottom {}},
         css::computed::GradientLinearColorStopList {{Stop(styleRed, 0.0f), Stop(styleBlue, 50.0f)}}};
       css::computed::Gradient gradient {
         css::FunctionNotation<css::ValueId::RepeatingLinearGradient, css::computed::LinearGradient> {linear}};
@@ -232,7 +230,7 @@ namespace krys::web::style::tests
     SECTION("current colour")
     {
       css::computed::LinearGradient linear {
-        SRGBInterpolation(), css::computed::Vertical {css::keywords::Bottom {}},
+        SRGBInterpolation(), css::computed::VerticalSide {css::keywords::Bottom {}},
         css::computed::GradientLinearColorStopList {
           {css::computed::GradientLinearColorStop {
              Markable<css::computed::Color> {css::computed::Color {css::keywords::Currentcolor {}}},

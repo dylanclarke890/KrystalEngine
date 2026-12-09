@@ -25,16 +25,12 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/FillStroke/Specified/StrokeLength.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/FillStroke/Specified/StrokeWidth.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 
 namespace krys::web::css::computed
 {
-  struct StrokeWidthLength
-      : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::NonNegative>>
-  {
-    using Base::Base;
-  };
+  using StrokeWidthLength = css::computed::LengthPercentage<css::NonNegative>;
 
   // <'stroke-width'> = <length-percentage [0,∞]> | <number [0,∞]>@(converted-to-px)
   // FIXME: The current spec has the grammar as <'stroke-width'> = <length-percentage [0,∞]>#.
@@ -51,11 +47,11 @@ namespace krys::web::css::computed
     {
     }
 
-    StrokeWidth(css::ValueLiteral<css::LengthUnit::Px> literal) noexcept : Value {literal}
+    StrokeWidth(css::UnitConstant<css::LengthUnit::Px> constant) noexcept : Value {constant}
     {
     }
 
-    StrokeWidth(css::ValueLiteral<css::PercentageUnit::Percentage> literal) noexcept : Value {literal}
+    StrokeWidth(css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept : Value {constant}
     {
     }
 
@@ -75,17 +71,14 @@ namespace krys::web::css::computed
   KRYS_DEFINE_TYPE_WRAPPER_GET(StrokeWidth, Value)
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::StrokeWidth>
+  struct ToComputed<computed::StrokeWidth>
   {
-    KRYS_NODISCARD css::computed::StrokeWidth operator()(BuilderState &,
-                                                         const css::specified::StrokeWidth &) noexcept;
+    KRYS_NODISCARD computed::StrokeWidth operator()(const specified::StrokeWidth &,
+                                                    const css::StyleBuilderState &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::StrokeWidthLength)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::StrokeWidth)

@@ -25,8 +25,8 @@
  */
 
 #include "Krystal.Web/Html/Forms/ShadowControlParts/DateTimeFieldElement.hpp"
-#include "Krystal.Web/Css/Internals/ResolvedStyle.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
+#include "Krystal.Web/Css/Resolution/ResolvedStyle.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
@@ -70,8 +70,8 @@ namespace krys::web::html
     (void)SetAttribute(u8"aria-valuetext", VisibleValue());
   }
 
-  Maybe<style::UnadjustedStyle>
-    DateTimeFieldElement::ResolveCustomStyle(const style::ResolutionContext &resolutionContext,
+  Maybe<css::UnadjustedStyle>
+    DateTimeFieldElement::ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
                                              const RenderStyle *shadowHostStyle) noexcept
   {
     auto elementStyle = ResolveStyle(resolutionContext);

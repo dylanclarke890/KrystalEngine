@@ -25,14 +25,16 @@
 #pragma once
 
 #include "Krystal.Web/Css/Position/Specified/InsetEdge.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
 namespace krys::web::css::computed
 {
   // <'top'>/<'right'>/<'bottom'>/<'left'> = auto | <length-percentage>
   // https://drafts.csswg.org/css-position/#insets
-  struct InsetEdge : css::computed::LengthWrapperBase<css::computed::LengthPercentage<css::AllUnzoomed>,
-                                                      css::keywords::Auto>
+  struct InsetEdge : css::computed::LengthPercentageOrKeyword<css::AllUnzoomed, css::keywords::Auto>
   {
     using Base::Base;
 
@@ -44,7 +46,7 @@ namespace krys::web::css::computed
 
   // <'inset'> = <'top'>{1,4}
   // https://drafts.csswg.org/css-position/#propdef-inset
-  using InsetBox = css::MinimallySerialisingSpaceSeparatedRectEdges<InsetEdge>;
+  using InsetBox = css::SpaceSeparated<css::Coalescing<RectEdges<InsetEdge>>>;
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::InsetEdge)

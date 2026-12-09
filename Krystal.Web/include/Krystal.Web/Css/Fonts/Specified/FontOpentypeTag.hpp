@@ -1,8 +1,12 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Text/FontTag.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
+#include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 
 namespace krys::web::css::specified
 {
@@ -16,16 +20,23 @@ namespace krys::web::css::specified
   };
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <>
-  struct Serialiser<specified::FontOpentypeTag>
+  struct Parse<specified::FontOpentypeTag>
+  {
+    KRYS_NODISCARD Maybe<specified::FontOpentypeTag> operator()(TokenRange &, PropertyParserState &,
+                                                                const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Serialise<specified::FontOpentypeTag>
   {
     void operator()(StringBuilder &builder, const specified::FontOpentypeTag &value) noexcept;
   };
 
   template <>
-  struct ComputedStyleDependenciesCollector<specified::FontOpentypeTag>
+  struct CollectDependencies<specified::FontOpentypeTag>
   {
     void operator()(ComputedStyleDependencies &, const specified::FontOpentypeTag &) noexcept
     {

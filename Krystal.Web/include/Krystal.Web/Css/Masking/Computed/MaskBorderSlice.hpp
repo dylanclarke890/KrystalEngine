@@ -25,7 +25,11 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/PrimitiveNumeric.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
 namespace krys::web::css::specified
 {
@@ -44,8 +48,8 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr MaskBorderSliceValue(css::ValueLiteral<css::NumberUnit::Number> literal) noexcept
-        : _value {Number {literal}}
+    constexpr MaskBorderSliceValue(css::UnitConstant<css::NumberUnit::Number> constant) noexcept
+        : _value {Number {constant}}
     {
     }
 
@@ -53,8 +57,8 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr MaskBorderSliceValue(css::ValueLiteral<css::PercentageUnit::Percentage> literal) noexcept
-        : _value {Percentage {literal}}
+    constexpr MaskBorderSliceValue(css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept
+        : _value {Percentage {constant}}
     {
     }
 
@@ -82,7 +86,7 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct style::Blending<MaskBorderSliceValue>;
+    friend struct css::traits::Blend<MaskBorderSliceValue>;
 
     Variant<Number, Percentage> _value {Number {0}};
   };
@@ -92,7 +96,7 @@ namespace krys::web::css::computed
   struct MaskBorderSlice
   {
     using Value = MaskBorderSliceValue;
-    using Edges = css::MinimallySerialisingSpaceSeparatedRectEdges<Value>;
+    using Edges = css::SpaceSeparated<css::Coalescing<RectEdges<Value>>>;
 
     Edges Values {Value::Number {0}};
     Maybe<css::keywords::Fill> Fill;
@@ -117,9 +121,9 @@ namespace krys::web::css::computed
     {
     }
 
-    MaskBorderSlice(css::ValueLiteral<css::NumberUnit::Number> literal,
+    MaskBorderSlice(css::UnitConstant<css::NumberUnit::Number> constant,
                     Maybe<css::keywords::Fill> fill = {}) noexcept
-        : Values {Value::Number {literal}}, Fill {fill}
+        : Values {Value::Number {constant}}, Fill {fill}
     {
     }
 
@@ -128,9 +132,9 @@ namespace krys::web::css::computed
     {
     }
 
-    MaskBorderSlice(css::ValueLiteral<css::PercentageUnit::Percentage> literal,
+    MaskBorderSlice(css::UnitConstant<css::PercentageUnit::Percentage> constant,
                     Maybe<css::keywords::Fill> fill = {}) noexcept
-        : Values {Value::Percentage {literal}}, Fill {fill}
+        : Values {Value::Percentage {constant}}, Fill {fill}
     {
     }
 
@@ -151,49 +155,50 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::MaskBorderSlice>
+  struct Serialise<computed::MaskBorderSlice> : SerialiseSeparated<ValueSeparator::Space>
   {
-    KRYS_NODISCARD css::computed::MaskBorderSlice
-      operator()(BuilderState &, const css::specified::BorderImageSlice &) noexcept;
-  };
-
-  // MARK: - Blending
-
-  template <>
-  struct Blending<css::computed::MaskBorderSliceValue>
-  {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::MaskBorderSliceValue &,
-                                        const css::computed::MaskBorderSliceValue &) noexcept;
-
-    KRYS_NODISCARD static bool
-      RequiresInterpolationForAccumulativeIteration(const css::computed::MaskBorderSliceValue &,
-                                                    const css::computed::MaskBorderSliceValue &) noexcept;
-
-    KRYS_NODISCARD static css::computed::MaskBorderSliceValue
-      Blend(const css::computed::MaskBorderSliceValue &, const css::computed::MaskBorderSliceValue &,
-            const BlendingContext &) noexcept;
   };
 
   template <>
-  struct Blending<css::computed::MaskBorderSlice>
+  struct ToComputed<computed::MaskBorderSlice>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::MaskBorderSlice &,
-                                        const css::computed::MaskBorderSlice &) noexcept;
+    KRYS_NODISCARD computed::MaskBorderSlice operator()(const specified::BorderImageSlice &,
+                                                        const css::StyleBuilderState &) noexcept;
+  };
+
+  template <>
+  struct Blend<computed::MaskBorderSliceValue>
+  {
+    KRYS_NODISCARD static bool CanBlend(const computed::MaskBorderSliceValue &,
+                                        const computed::MaskBorderSliceValue &) noexcept;
 
     KRYS_NODISCARD static bool
-      RequiresInterpolationForAccumulativeIteration(const css::computed::MaskBorderSlice &,
-                                                    const css::computed::MaskBorderSlice &) noexcept;
+      RequiresInterpolationForAccumulativeIteration(const computed::MaskBorderSliceValue &,
+                                                    const computed::MaskBorderSliceValue &) noexcept;
 
-    KRYS_NODISCARD static css::computed::MaskBorderSlice Blend(const css::computed::MaskBorderSlice &,
-                                                               const css::computed::MaskBorderSlice &,
-                                                               const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::MaskBorderSliceValue operator()(const computed::MaskBorderSliceValue &,
+                                                             const computed::MaskBorderSliceValue &,
+                                                             const BlendingContext &) noexcept;
+  };
+
+  template <>
+  struct Blend<computed::MaskBorderSlice>
+  {
+    KRYS_NODISCARD static bool CanBlend(const computed::MaskBorderSlice &,
+                                        const computed::MaskBorderSlice &) noexcept;
+
+    KRYS_NODISCARD static bool
+      RequiresInterpolationForAccumulativeIteration(const computed::MaskBorderSlice &,
+                                                    const computed::MaskBorderSlice &) noexcept;
+
+    KRYS_NODISCARD computed::MaskBorderSlice operator()(const computed::MaskBorderSlice &,
+                                                        const computed::MaskBorderSlice &,
+                                                        const BlendingContext &) noexcept;
   };
 }
 
-KRYS_DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::MaskBorderSlice, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::MaskBorderSlice, 2)
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::MaskBorderSliceValue)

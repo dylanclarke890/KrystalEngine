@@ -25,11 +25,10 @@
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Parsing/LengthPercentageDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Svg/SVGLengthContext.hpp"
@@ -159,9 +158,9 @@ namespace krys::web
       _value, [](const css::specified::Number<> &) -> SVGLengthType { return SVGLengthType::Number; },
       [](const css::specified::LengthPercentage<> &length) -> SVGLengthType
       {
-        if (auto raw = length.GetRaw())
+        if (auto literal = length.GetLiteral())
         {
-          return CssLengthUnitToSVGLengthType(raw->Unit);
+          return CssLengthUnitToSVGLengthType(literal->Unit);
         }
 
         return SVGLengthType::Unknown;
@@ -179,10 +178,10 @@ namespace krys::web
       _value, [](const css::specified::Number<> &) { return false; },
       [](const css::specified::LengthPercentage<> &length)
       {
-        if (auto raw = length.GetRaw())
+        if (auto literal = length.GetLiteral())
         {
           using Unit = css::LengthPercentageUnit;
-          switch (raw->Unit)
+          switch (literal->Unit)
           {
             case Unit::Percentage:
             case Unit::Em:
@@ -223,23 +222,23 @@ namespace krys::web
       _value,
       [](const css::specified::Number<> &number) -> float
       {
-        if (auto raw = number.GetRaw())
+        if (auto literal = number.GetLiteral())
         {
-          return static_cast<float>(raw->Value);
+          return static_cast<float>(literal->Value);
         }
 
         return 0.0f;
       },
       [](const css::specified::LengthPercentage<> &length) -> float
       {
-        if (auto raw = length.GetRaw())
+        if (auto literal = length.GetLiteral())
         {
-          if (raw->Unit == css::LengthPercentageUnit::Percentage)
+          if (literal->Unit == css::LengthPercentageUnit::Percentage)
           {
-            return static_cast<float>(raw->Value / 100.0f);
+            return static_cast<float>(literal->Value / 100.0f);
           }
 
-          return static_cast<float>(raw->Value);
+          return static_cast<float>(literal->Value);
         }
 
         return 0.0f;
@@ -254,9 +253,9 @@ namespace krys::web
     return krys::SwitchOn(_value,
                           [](const auto &value)
                           {
-                            if (auto raw = value.GetRaw())
+                            if (auto literal = value.GetLiteral())
                             {
-                              return ClampTo<float>(raw->Value);
+                              return ClampTo<float>(literal->Value);
                             }
 
                             return 0.f;
@@ -268,13 +267,13 @@ namespace krys::web
     return krys::SwitchOn(_value,
                           [](const auto &value)
                           {
-                            if (auto raw = value.GetRaw())
+                            if (auto literal = value.GetLiteral())
                             {
                               // FIXME: Handle calc() expressions and consider exponential notation for very
                               // large/small values
-                              float numericValue = ClampTo<float>(raw->Value);
+                              float numericValue = ClampTo<float>(literal->Value);
                               return css::FormatCSSNumberValue(
-                                css::SerialisableNumber {numericValue, css::UnitString(raw->Unit)});
+                                css::SerialisableNumber {numericValue, css::UnitString(literal->Unit)});
                             }
 
                             return DOMString();
@@ -292,18 +291,19 @@ namespace krys::web
       _value,
       [&](const css::specified::Number<> &number) -> ExceptionOr<float>
       {
-        if (auto raw = number.GetRaw())
+        if (auto literal = number.GetLiteral())
         {
-          return static_cast<float>(raw->Value);
+          return static_cast<float>(literal->Value);
         }
 
         return Exception {ExceptionCode::NotFoundError};
       },
       [&](const css::specified::LengthPercentage<> &length) -> ExceptionOr<float>
       {
-        if (auto raw = length.GetRaw())
+        if (auto literal = length.GetLiteral())
         {
-          return context.ResolveValueToUserUnits(static_cast<float>(raw->Value), raw->Unit, _lengthMode);
+          return context.ResolveValueToUserUnits(static_cast<float>(literal->Value), literal->Unit,
+                                                 _lengthMode);
         }
 
         return Exception {ExceptionCode::NotFoundError};
@@ -317,9 +317,9 @@ namespace krys::web
       [&](const css::specified::Number<> &) -> decltype(_value) { return css::specified::Number<>(value); },
       [&](const css::specified::LengthPercentage<> &current) -> decltype(_value)
       {
-        if (auto raw = current.GetRaw())
+        if (auto literal = current.GetLiteral())
         {
-          return css::specified::LengthPercentage<>(raw->Unit, value);
+          return css::specified::LengthPercentage<>(literal->Unit, value);
         }
 
         return css::specified::Number<>(value);
@@ -337,9 +337,9 @@ namespace krys::web
       },
       [&](const css::specified::LengthPercentage<> &current) -> ExceptionOr<void>
       {
-        if (auto raw = current.GetRaw())
+        if (auto literal = current.GetLiteral())
         {
-          auto resolvedValue = context.ResolveValueFromUserUnits(value, raw->Unit, _lengthMode);
+          auto resolvedValue = context.ResolveValueFromUserUnits(value, literal->Unit, _lengthMode);
           if (resolvedValue.HasException())
           {
             return resolvedValue.ReleaseException();
@@ -383,9 +383,9 @@ namespace krys::web
     // FIXME: Consider setting to a proper value
     auto isFloatOverflow = [](const auto &parsedValue)
     {
-      if (auto raw = parsedValue.GetRaw())
+      if (auto literal = parsedValue.GetLiteral())
       {
-        double value = raw->Value;
+        double value = literal->Value;
         return value > std::numeric_limits<float>::max() || value < -std::numeric_limits<float>::max();
       }
       return true;
@@ -399,7 +399,7 @@ namespace krys::web
     tokenizer.PumpTokenizer();
     auto tokenRange = tokenizer.Tokens();
 
-    if (auto number = css::MetaConsumer<css::specified::Number<>>::Consume(tokenRange, parserState))
+    if (auto number = css::Parse<css::specified::Number<>>(tokenRange, parserState))
     {
       if (!tokenRange.IsAtEnd())
       {
@@ -412,7 +412,7 @@ namespace krys::web
     }
 
     tokenRange = tokenizer.Tokens();
-    if (auto length = css::MetaConsumer<css::specified::LengthPercentage<>>::Consume(tokenRange, parserState))
+    if (auto length = css::Parse<css::specified::LengthPercentage<>>(tokenRange, parserState))
     {
       if (!tokenRange.IsAtEnd())
       {

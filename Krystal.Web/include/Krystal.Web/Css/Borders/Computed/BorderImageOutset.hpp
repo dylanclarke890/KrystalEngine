@@ -25,7 +25,10 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
 namespace krys::web::css::specified
 {
@@ -44,8 +47,8 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr BorderImageOutsetValue(css::ValueLiteral<css::LengthUnit::Px> literal) noexcept
-        : _value {Length {literal}}
+    constexpr BorderImageOutsetValue(css::UnitConstant<css::LengthUnit::Px> constant) noexcept
+        : _value {Length {constant}}
     {
     }
 
@@ -53,8 +56,8 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr BorderImageOutsetValue(css::ValueLiteral<css::NumberUnit::Number> literal) noexcept
-        : _value {Number {literal}}
+    constexpr BorderImageOutsetValue(css::UnitConstant<css::NumberUnit::Number> constant) noexcept
+        : _value {Number {constant}}
     {
     }
 
@@ -87,7 +90,7 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct style::Blending<BorderImageOutsetValue>;
+    friend struct css::traits::Blend<BorderImageOutsetValue>;
 
     Variant<Length, Number> _value {Number {0}};
   };
@@ -97,7 +100,7 @@ namespace krys::web::css::computed
   struct BorderImageOutset
   {
     using Value = BorderImageOutsetValue;
-    using Edges = css::MinimallySerialisingSpaceSeparatedRectEdges<Value>;
+    using Edges = css::SpaceSeparated<css::Coalescing<RectEdges<Value>>>;
 
     Edges Values {Value {Value::Number {0}}};
 
@@ -118,8 +121,8 @@ namespace krys::web::css::computed
     {
     }
 
-    BorderImageOutset(css::ValueLiteral<css::LengthUnit::Px> literal) noexcept
-        : Values {Value::Length {literal}}
+    BorderImageOutset(css::UnitConstant<css::LengthUnit::Px> constant) noexcept
+        : Values {Value::Length {constant}}
     {
     }
 
@@ -127,14 +130,14 @@ namespace krys::web::css::computed
     {
     }
 
-    BorderImageOutset(css::ValueLiteral<css::NumberUnit::Number> literal) noexcept
-        : Values {Value::Number {literal}}
+    BorderImageOutset(css::UnitConstant<css::NumberUnit::Number> constant) noexcept
+        : Values {Value::Number {constant}}
     {
     }
 
     KRYS_NODISCARD bool IsZero() const noexcept
     {
-      return Values.AllOf([](auto &edge) { return edge.IsZero(); });
+      return Values->AllOf([](auto &edge) { return edge.IsZero(); });
     }
 
     KRYS_NODISCARD bool operator==(const BorderImageOutset &) const noexcept = default;
@@ -143,47 +146,43 @@ namespace krys::web::css::computed
   KRYS_DEFINE_TYPE_WRAPPER_GET(BorderImageOutset, Values);
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::BorderImageOutset>
+  struct ToComputed<computed::BorderImageOutset>
   {
-    KRYS_NODISCARD css::computed::BorderImageOutset
-      operator()(BuilderState &, const css::specified::BorderImageOutset &) noexcept;
-  };
-
-  // MARK: - Blending
-
-  template <>
-  struct Blending<css::computed::BorderImageOutsetValue>
-  {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::BorderImageOutsetValue &,
-                                        const css::computed::BorderImageOutsetValue &) noexcept;
-
-    KRYS_NODISCARD static bool
-      RequiresInterpolationForAccumulativeIteration(const css::computed::BorderImageOutsetValue &,
-                                                    const css::computed::BorderImageOutsetValue &) noexcept;
-
-    KRYS_NODISCARD static css::computed::BorderImageOutsetValue
-      Blend(const css::computed::BorderImageOutsetValue &, const css::computed::BorderImageOutsetValue &,
-            const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::BorderImageOutset operator()(const specified::BorderImageOutset &,
+                                                          const css::StyleBuilderState &) noexcept;
   };
 
   template <>
-  struct Blending<css::computed::BorderImageOutset>
+  struct Blend<computed::BorderImageOutsetValue>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::BorderImageOutset &,
-                                        const css::computed::BorderImageOutset &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::BorderImageOutsetValue &,
+                                        const computed::BorderImageOutsetValue &) noexcept;
 
     KRYS_NODISCARD static bool
-      RequiresInterpolationForAccumulativeIteration(const css::computed::BorderImageOutset &,
-                                                    const css::computed::BorderImageOutset &) noexcept;
+      RequiresInterpolationForAccumulativeIteration(const computed::BorderImageOutsetValue &,
+                                                    const computed::BorderImageOutsetValue &) noexcept;
 
-    KRYS_NODISCARD static css::computed::BorderImageOutset Blend(const css::computed::BorderImageOutset &,
-                                                                 const css::computed::BorderImageOutset &,
-                                                                 const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::BorderImageOutsetValue operator()(const computed::BorderImageOutsetValue &,
+                                                               const computed::BorderImageOutsetValue &,
+                                                               const BlendingContext &) noexcept;
+  };
+
+  template <>
+  struct Blend<computed::BorderImageOutset>
+  {
+    KRYS_NODISCARD static bool CanBlend(const computed::BorderImageOutset &,
+                                        const computed::BorderImageOutset &) noexcept;
+
+    KRYS_NODISCARD static bool
+      RequiresInterpolationForAccumulativeIteration(const computed::BorderImageOutset &,
+                                                    const computed::BorderImageOutset &) noexcept;
+
+    KRYS_NODISCARD computed::BorderImageOutset operator()(const computed::BorderImageOutset &,
+                                                          const computed::BorderImageOutset &,
+                                                          const BlendingContext &) noexcept;
   };
 }
 

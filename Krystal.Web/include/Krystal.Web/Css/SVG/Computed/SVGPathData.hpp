@@ -87,36 +87,30 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::SVGPathData>
+  struct ToComputed<computed::SVGPathData>
   {
-    KRYS_NODISCARD css::computed::SVGPathData operator()(BuilderState &,
-                                                         const css::specified::SVGPathData &) noexcept;
+    KRYS_NODISCARD computed::SVGPathData operator()(const specified::SVGPathData &,
+                                                    const css::StyleBuilderState &) noexcept;
   };
 
-  // MARK: - Serialization
-
   template <>
-  struct Serialiser<css::computed::SVGPathData>
+  struct Serialise<computed::SVGPathData>
   {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::SVGPathData &) noexcept;
+    void operator()(StringBuilder &, const computed::SVGPathData &, const RenderStyle &) noexcept;
   };
 
-  // MARK: - Blending
-
   template <>
-  struct Blending<css::computed::SVGPathData>
+  struct Blend<computed::SVGPathData>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::SVGPathData &,
-                                        const css::computed::SVGPathData &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::SVGPathData &,
+                                        const computed::SVGPathData &) noexcept;
 
-    KRYS_NODISCARD static css::computed::SVGPathData Blend(const css::computed::SVGPathData &,
-                                                           const css::computed::SVGPathData &,
-                                                           const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::SVGPathData operator()(const computed::SVGPathData &,
+                                                    const computed::SVGPathData &,
+                                                    const BlendingContext &) noexcept;
   };
 }
 

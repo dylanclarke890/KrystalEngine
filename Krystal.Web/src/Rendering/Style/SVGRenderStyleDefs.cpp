@@ -33,7 +33,7 @@
 namespace krys::web
 {
   StyleFillData::StyleFillData() noexcept
-      : FillOpacity(style::ComputedStyle::InitialFillOpacity()), Fill(style::ComputedStyle::InitialFill())
+      : FillOpacity(css::ComputedStyle::InitialFillOpacity()), Fill(css::ComputedStyle::InitialFill())
   {
   }
 
@@ -53,10 +53,10 @@ namespace krys::web
   }
 
   StyleStrokeData::StyleStrokeData() noexcept
-      : StrokeOpacity(style::ComputedStyle::InitialStrokeOpacity()),
-        Stroke(style::ComputedStyle::InitialStroke()),
-        StrokeDashOffset(style::ComputedStyle::InitialStrokeDashOffset()),
-        StrokeDashArray(style::ComputedStyle::InitialStrokeDashArray())
+      : StrokeOpacity(css::ComputedStyle::InitialStrokeOpacity()),
+        Stroke(css::ComputedStyle::InitialStroke()),
+        StrokeDashOffset(css::ComputedStyle::InitialStrokeDashOffset()),
+        StrokeDashArray(css::ComputedStyle::InitialStrokeDashArray())
   {
   }
 
@@ -78,8 +78,8 @@ namespace krys::web
   }
 
   StyleStopData::StyleStopData() noexcept
-      : StopOpacity(style::ComputedStyle::InitialStopOpacity()),
-        StopColor(style::ComputedStyle::InitialStopColor())
+      : StopOpacity(css::ComputedStyle::InitialStopOpacity()),
+        StopColor(css::ComputedStyle::InitialStopColor())
   {
   }
 
@@ -99,10 +99,10 @@ namespace krys::web
   }
 
   StyleMiscData::StyleMiscData() noexcept
-      : FloodOpacity(style::ComputedStyle::InitialFloodOpacity()),
-        FloodColor(style::ComputedStyle::InitialFloodColor()),
-        LightingColor(style::ComputedStyle::InitialLightingColor()),
-        BaselineShift(style::ComputedStyle::InitialBaselineShift())
+      : FloodOpacity(css::ComputedStyle::InitialFloodOpacity()),
+        FloodColor(css::ComputedStyle::InitialFloodColor()),
+        LightingColor(css::ComputedStyle::InitialLightingColor()),
+        BaselineShift(css::ComputedStyle::InitialBaselineShift())
   {
   }
 
@@ -124,9 +124,8 @@ namespace krys::web
   }
 
   StyleInheritedResourceData::StyleInheritedResourceData() noexcept
-      : MarkerStart(style::ComputedStyle::InitialMarkerStart()),
-        MarkerMid(style::ComputedStyle::InitialMarkerMid()),
-        MarkerEnd(style::ComputedStyle::InitialMarkerEnd())
+      : MarkerStart(css::ComputedStyle::InitialMarkerStart()),
+        MarkerMid(css::ComputedStyle::InitialMarkerMid()), MarkerEnd(css::ComputedStyle::InitialMarkerEnd())
   {
   }
 
@@ -147,10 +146,10 @@ namespace krys::web
   }
 
   StyleLayoutData::StyleLayoutData() noexcept
-      : Cx(style::ComputedStyle::InitialCx()), Cy(style::ComputedStyle::InitialCy()),
-        R(style::ComputedStyle::InitialR()), Rx(style::ComputedStyle::InitialRx()),
-        Ry(style::ComputedStyle::InitialRy()), X(style::ComputedStyle::InitialX()),
-        Y(style::ComputedStyle::InitialY()), D(style::ComputedStyle::InitialD())
+      : Cx(css::ComputedStyle::InitialCx()), Cy(css::ComputedStyle::InitialCy()),
+        R(css::ComputedStyle::InitialR()), Rx(css::ComputedStyle::InitialRx()),
+        Ry(css::ComputedStyle::InitialRy()), X(css::ComputedStyle::InitialX()),
+        Y(css::ComputedStyle::InitialY()), D(css::ComputedStyle::InitialD())
   {
   }
 

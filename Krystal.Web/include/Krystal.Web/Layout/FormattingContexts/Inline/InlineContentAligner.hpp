@@ -27,6 +27,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
+#include "Krystal.Web/Css/Ruby/Computed/RubyAlign.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/Display/InlineDisplayContent.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLine.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLineTypes.hpp"
@@ -47,8 +48,8 @@ namespace krys::web::layout
       ApplyTextAlignJustify(Line::RunList &runs, InlineLayoutUnit spaceToDistribute,
                             size_t hangingTrailingWhitespaceLength) noexcept;
 
-    KRYS_NODISCARD static InlineLayoutUnit ApplyRubyAlign(RubyAlign rubyAlign, Line::RunList &runs,
-                                                          IndexRange range,
+    KRYS_NODISCARD static InlineLayoutUnit ApplyRubyAlign(css::computed::RubyAlign rubyAlign,
+                                                          Line::RunList &runs, IndexRange range,
                                                           InlineLayoutUnit spaceToDistribute) noexcept;
 
     enum class AdjustContentOnlyInsideRubyBase : bool

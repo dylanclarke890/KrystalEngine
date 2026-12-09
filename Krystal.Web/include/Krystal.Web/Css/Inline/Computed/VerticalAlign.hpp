@@ -25,14 +25,11 @@
 #pragma once
 
 #include "Krystal.Web/Css/Inline/Specified/VerticalAlign.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 
 namespace krys::web::css::computed
 {
-  struct VerticalAlignLength : css::computed::LengthWrapperBase<css::computed::LengthPercentage<>>
-  {
-    using Base::Base;
-  };
+  using VerticalAlignLength = css::computed::LengthPercentage<>;
 
   // <'vertical-align'> = baseline | sub | super | top | text-top | middle | bottom | text-bottom |
   // -webkit-baseline-middle | <length-percentage>
@@ -156,7 +153,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const VerticalAlign &) const noexcept = default;
 
   private:
-    friend struct style::Blending<VerticalAlign>;
+    friend struct css::traits::Blend<VerticalAlign>;
 
     Variant<css::keywords::Baseline, css::keywords::Sub, css::keywords::Super, css::keywords::Top,
             css::keywords::TextTop, css::keywords::Middle, css::keywords::Bottom, css::keywords::TextBottom,
@@ -165,34 +162,29 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::VerticalAlign>
+  struct ToComputed<computed::VerticalAlign>
   {
-    KRYS_NODISCARD css::computed::VerticalAlign operator()(BuilderState &,
-                                                           const css::specified::VerticalAlign &) noexcept;
+    KRYS_NODISCARD computed::VerticalAlign operator()(const specified::VerticalAlign &,
+                                                      const css::StyleBuilderState &) noexcept;
   };
 
-  // MARK: - Blending
-
   template <>
-  struct Blending<css::computed::VerticalAlign>
+  struct Blend<computed::VerticalAlign>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::VerticalAlign &,
-                                        const css::computed::VerticalAlign &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::VerticalAlign &,
+                                        const computed::VerticalAlign &) noexcept;
 
     KRYS_NODISCARD static bool
-      RequiresInterpolationForAccumulativeIteration(const css::computed::VerticalAlign &,
-                                                    const css::computed::VerticalAlign &) noexcept;
+      RequiresInterpolationForAccumulativeIteration(const computed::VerticalAlign &,
+                                                    const computed::VerticalAlign &) noexcept;
 
-    KRYS_NODISCARD css::computed::VerticalAlign Blend(const css::computed::VerticalAlign &,
-                                                      const css::computed::VerticalAlign &,
+    KRYS_NODISCARD computed::VerticalAlign operator()(const computed::VerticalAlign &,
+                                                      const computed::VerticalAlign &,
                                                       const BlendingContext &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::VerticalAlignLength)
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::VerticalAlign)

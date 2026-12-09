@@ -29,5 +29,5 @@
 
 namespace krys::web::css::computed
 {
-  using BackgroundLayers = style::CoordinatedValueList<BackgroundLayer>;
+  using BackgroundLayers = css::computed::CoordinatedValueList<BackgroundLayer>;
 }

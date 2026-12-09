@@ -24,28 +24,28 @@
 
 #include "Krystal.Web/Css/Motion/Specified/RayFunction.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  void Serialiser<specified::Ray>::operator()(StringBuilder &builder, const specified::Ray &value) noexcept
+  void Serialise<specified::Ray>::operator()(StringBuilder &builder, const specified::Ray &value) noexcept
   {
     // ray() = ray( <angle> && <ray-size>? && contain? && [at <position>]? )
     // https://drafts.csswg.org/motion-1/#ray-function
 
-    Serialise(builder, value.Angle);
+    css::Serialise(builder, value.Angle);
 
     if (!std::holds_alternative<keywords::ClosestSide>(value.Size))
     {
       builder.Append(u8' ');
-      Serialise(builder, value.Size);
+      css::Serialise(builder, value.Size);
     }
 
     if (value.Contain)
     {
       builder.Append(u8' ');
-      Serialise(builder, *value.Contain);
+      css::Serialise(builder, *value.Contain);
     }
 
     if (value.Position)
@@ -53,7 +53,7 @@ namespace krys::web::css
       builder.Append(u8' ');
       builder.Append(ToLower(ValueId::At));
       builder.Append(u8' ');
-      Serialise(builder, *value.Position);
+      css::Serialise(builder, *value.Position);
     }
   }
 }

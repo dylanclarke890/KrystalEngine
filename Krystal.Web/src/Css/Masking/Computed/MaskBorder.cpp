@@ -25,22 +25,19 @@
 
 #include "Krystal.Web/Css/Masking/Computed/MaskBorder.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Borders/Specified/BorderImage.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
-#include "Krystal.Web/Css/Images/Specified/Image.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesSerialisation.hpp"
-#include "Krystal.Web/Style/Values/Primitives/KeywordSerialisation.hpp"
-#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 
 namespace krys::web::css::computed
 {
   MaskBorder::MaskBorder() noexcept
-      : Source {style::ComputedStyle::InitialMaskBorderSource()},
-        Slice {style::ComputedStyle::InitialMaskBorderSlice()},
-        Width {style::ComputedStyle::InitialMaskBorderWidth()},
-        Outset {style::ComputedStyle::InitialMaskBorderOutset()},
-        Repeat {style::ComputedStyle::InitialMaskBorderRepeat()}
+      : Source {css::ComputedStyle::InitialMaskBorderSource()},
+        Slice {css::ComputedStyle::InitialMaskBorderSlice()},
+        Width {css::ComputedStyle::InitialMaskBorderWidth()},
+        Outset {css::ComputedStyle::InitialMaskBorderOutset()},
+        Repeat {css::ComputedStyle::InitialMaskBorderRepeat()}
   {
   }
 
@@ -52,28 +49,27 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Serialization
-  void Serialiser<css::computed::MaskBorder>::operator()(StringBuilder &builder, const RenderStyle &style,
-                                                         const css::computed::MaskBorder &value) noexcept
+  void Serialise<computed::MaskBorder>::operator()(StringBuilder &builder, const computed::MaskBorder &value,
+                                                   const RenderStyle &style) noexcept
   {
     if (value.Source.IsNone())
     {
-      Serialise(builder, style, value.Source);
+      css::Serialise(builder, value.Source, style);
       return;
     }
 
     // FIXME: Omit values that have their initial value.
 
-    Serialise(builder, style, value.Source);
+    css::Serialise(builder, value.Source, style);
     builder.Append(u8' ');
-    Serialise(builder, style, value.Slice);
+    css::Serialise(builder, value.Slice, style);
     builder.Append(u8" / ");
-    Serialise(builder, style, value.Width);
+    css::Serialise(builder, value.Width, style);
     builder.Append(u8" / ");
-    Serialise(builder, style, value.Outset);
+    css::Serialise(builder, value.Outset, style);
     builder.Append(u8' ');
-    Serialise(builder, style, value.Repeat);
+    css::Serialise(builder, value.Repeat, style);
   }
 }

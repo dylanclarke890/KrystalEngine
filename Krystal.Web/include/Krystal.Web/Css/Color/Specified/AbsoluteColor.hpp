@@ -31,9 +31,10 @@
 #include "Krystal.Web/Css/Color/ColorDescriptors.hpp"
 #include "Krystal.Web/Css/Color/PlatformColorResolutionState.hpp"
 #include "Krystal.Web/Css/Color/Specified/AbsoluteColorResolver.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 
 namespace krys::web::css::specified
 {
@@ -85,10 +86,10 @@ namespace krys::web::css::specified
   }
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
   template <typename D>
-  struct Serialiser<specified::AbsoluteColor<D>>
+  struct Serialise<specified::AbsoluteColor<D>>
   {
     void operator()(StringBuilder &builder, const specified::AbsoluteColor<D> &value) noexcept
     {
@@ -106,16 +107,16 @@ namespace krys::web::css
 
       const auto &[c1, c2, c3, alpha] = value.Components;
 
-      Serialise(builder, c1);
+      css::Serialise(builder, c1);
       builder.Append(u8' ');
-      Serialise(builder, c2);
+      css::Serialise(builder, c2);
       builder.Append(u8' ');
-      Serialise(builder, c3);
+      css::Serialise(builder, c3);
 
       if (alpha)
       {
         builder.Append(u8" / ");
-        Serialise(builder, *alpha);
+        css::Serialise(builder, *alpha);
       }
 
       builder.Append(u8')');
@@ -123,15 +124,15 @@ namespace krys::web::css
   };
 
   template <typename D>
-  struct ComputedStyleDependenciesCollector<specified::AbsoluteColor<D>>
+  struct CollectDependencies<specified::AbsoluteColor<D>>
   {
     void operator()(ComputedStyleDependencies &dependencies,
                     const specified::AbsoluteColor<D> &value) noexcept
     {
-      CollectComputedStyleDependencies(dependencies, std::get<0>(value.Components));
-      CollectComputedStyleDependencies(dependencies, std::get<1>(value.Components));
-      CollectComputedStyleDependencies(dependencies, std::get<2>(value.Components));
-      CollectComputedStyleDependencies(dependencies, std::get<3>(value.Components));
+      css::CollectDependencies(dependencies, std::get<0>(value.Components));
+      css::CollectDependencies(dependencies, std::get<1>(value.Components));
+      css::CollectDependencies(dependencies, std::get<2>(value.Components));
+      css::CollectDependencies(dependencies, std::get<3>(value.Components));
     }
   };
 }

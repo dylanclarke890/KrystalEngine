@@ -1,32 +1,37 @@
 ﻿#pragma once
 
-#include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Web/Css/Values/Internals/KeywordMappings.hpp"
-
-namespace krys::web::css::computed
-{
-  /// @brief Whether an element renders its contents: always, only when they're relevant to the user, or
-  /// never.
-  // <'content-visibility'> = visible | auto | hidden
-  // https://drafts.csswg.org/css-contain-2/#propdef-content-visibility
-  enum class ContentVisibility : uint8
-  {
-    Visible,
-    Auto,
-    Hidden,
-  };
-
-  consteval ContentVisibility MaxEnumValue(ContentVisibility) noexcept
-  {
-    return ContentVisibility::Hidden;
-  }
-}
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Web/Css/Contain/Generic/ContentVisibility.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 
 namespace krys::web
 {
-#define KRYS_MAPPING_TYPE css::computed::ContentVisibility
-#define KRYS_MAPPING_FOR_EACH(CASE) CASE(Visible) CASE(Auto) CASE(Hidden)
-  KRYS_DEFINE_TO_FROM_VALUE_ID_FUNCTIONS
-#undef KRYS_MAPPING_TYPE
-#undef KRYS_MAPPING_FOR_EACH
+  struct BlendingContext;
+}
+
+namespace krys::web::css::computed
+{
+  // <'content-visibility'> = visible | auto | hidden
+  // https://drafts.csswg.org/css-contain-2/#propdef-content-visibility
+  using ContentVisibility = css::ContentVisibility;
+}
+
+namespace krys::web::css::traits
+{
+  /// @brief Discrete, except that `hidden` holds only at its own end.
+  // https://drafts.csswg.org/css-contain-3/#content-visibility-animation
+  template <>
+  struct Blend<computed::ContentVisibility>
+  {
+    constexpr static bool HasOwnDiscreteSteps = true;
+
+    KRYS_NODISCARD static bool CanBlend(computed::ContentVisibility, computed::ContentVisibility) noexcept
+    {
+      return false;
+    }
+
+    KRYS_NODISCARD computed::ContentVisibility operator()(computed::ContentVisibility from,
+                                                          computed::ContentVisibility to,
+                                                          const BlendingContext &context) noexcept;
+  };
 }

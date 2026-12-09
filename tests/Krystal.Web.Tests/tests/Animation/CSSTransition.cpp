@@ -7,7 +7,7 @@
 #include "Krystal.Web/Animation/Events/CSSTransitionEvent.hpp"
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/Timelines/DocumentTimeline.hpp"
-#include "Krystal.Web/Css/Internals/Styleable.hpp"
+#include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 
 namespace krys::web::tests
@@ -53,7 +53,7 @@ namespace krys::web::tests
     REQUIRE(transition);
     CHECK(transition->Property() == AnimatableCSSProperty {css::PropertyId::Opacity});
     CHECK(transition->TransitionProperty() == u8"opacity");
-    CHECK(transition->OwningElement() == style::Styleable::FromElement(fixture.ById(u8"box")));
+    CHECK(transition->OwningElement() == css::Styleable::FromElement(fixture.ById(u8"box")));
     CHECK(transition->Timeline() == &fixture.Document->Timeline());
     REQUIRE(transition->GetKeyframeEffect());
     CHECK(transition->GetKeyframeEffect()->AnimationType() == WebAnimationType::CSSTransition);

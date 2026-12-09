@@ -27,19 +27,33 @@
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/ListHashSet.hpp"
+#include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Scoping/ScopeOrdinal.hpp"
-#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 #include <algorithm>
+
+namespace krys::web
+{
+  class Element;
+}
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
 
 namespace krys::web::css::specified
 {
   struct NameScope;
 }
 
-namespace krys::web::style
+namespace krys::web::css::computed
 {
   // <name-scope> = none | all | <dashed-ident>#
   // Used by:
@@ -60,20 +74,20 @@ namespace krys::web::style
     {
     }
 
-    NameScope(css::keywords::All, style::ScopeOrdinal scopeOrdinal) noexcept
+    NameScope(css::keywords::All, css::ScopeOrdinal scopeOrdinal) noexcept
         : Type {NameScope::Type::All}, ScopeOrdinal {scopeOrdinal}
     {
     }
 
-    NameScope(css::CommaSeparatedListHashSet<css::CustomIdentifier> &&names,
-              style::ScopeOrdinal scopeOrdinal) noexcept
+    NameScope(css::CommaSeparated<ListHashSet<css::CustomIdentifier>> &&names,
+              css::ScopeOrdinal scopeOrdinal) noexcept
         : Type {NameScope::Type::Ident}, Names {krys::move(names)}, ScopeOrdinal {scopeOrdinal}
     {
     }
 
     NameScope::Type Type {NameScope::Type::None};
-    css::CommaSeparatedListHashSet<css::CustomIdentifier> Names;
-    style::ScopeOrdinal ScopeOrdinal {style::ScopeOrdinal::Element};
+    css::CommaSeparated<ListHashSet<css::CustomIdentifier>> Names;
+    css::ScopeOrdinal ScopeOrdinal {css::ScopeOrdinal::Element};
 
     template <typename... F>
     constexpr decltype(auto) SwitchOn(F &&...f) const noexcept
@@ -104,14 +118,16 @@ namespace krys::web::style
              && (Names.empty() || std::ranges::equal(Names, other.Names));
     }
   };
+}
 
-  // MARK: - Conversion
-
+namespace krys::web::css::traits
+{
   template <>
-  struct SpecifiedConversion<NameScope>
+  struct ToComputed<css::computed::NameScope>
   {
-    KRYS_NODISCARD NameScope operator()(BuilderState &, const css::specified::NameScope &) noexcept;
+    KRYS_NODISCARD css::computed::NameScope operator()(const specified::NameScope &,
+                                                       const css::StyleBuilderState &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::style::NameScope)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::NameScope)

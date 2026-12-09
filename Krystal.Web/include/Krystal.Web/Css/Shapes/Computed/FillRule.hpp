@@ -24,9 +24,9 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Shapes/Specified/FillRule.hpp"
+#include "Krystal.Web/Css/Shapes/Generic/FillRule.hpp"
 
 namespace krys::web::css::computed
 {
-  using FillRule = css::specified::FillRule;
+  using FillRule = css::FillRule;
 }

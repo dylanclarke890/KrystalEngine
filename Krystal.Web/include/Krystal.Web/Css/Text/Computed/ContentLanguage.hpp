@@ -26,8 +26,12 @@
 #pragma once
 
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Css/Values/Specified/StringOrAuto.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Text/Specified/ContentLanguage.hpp"
+#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToPlatform.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::computed
 {
@@ -84,19 +88,17 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::ContentLanguage>
+  struct ToComputed<computed::ContentLanguage>
   {
-    KRYS_NODISCARD css::computed::ContentLanguage operator()(BuilderState &,
-                                                             const css::specified::StringOrAuto &) noexcept;
+    KRYS_NODISCARD computed::ContentLanguage operator()(const specified::ContentLanguage &) noexcept;
   };
+}
 
-  // MARK: - Platform
-
+namespace krys::web::css
+{
   template <>
   struct ToPlatform<css::computed::ContentLanguage>
   {

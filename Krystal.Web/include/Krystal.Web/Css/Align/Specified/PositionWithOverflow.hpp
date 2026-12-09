@@ -1,0 +1,78 @@
+﻿#pragma once
+
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Align/Generic/OverflowPosition.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include <cstddef>
+#include <type_traits>
+
+namespace krys::web::css::specified
+{
+  /// @brief `<overflow-position>? P`.
+  template <typename P>
+  struct PositionWithOverflow
+  {
+    using PositionType = P;
+
+    Maybe<OverflowPosition> Overflow;
+    P Position;
+
+    KRYS_NODISCARD bool operator==(const PositionWithOverflow &) const noexcept = default;
+  };
+
+  template <size_t I, typename P>
+  KRYS_NODISCARD const auto &get(const PositionWithOverflow<P> &value) noexcept
+  {
+    if constexpr (!I)
+    {
+      return value.Overflow;
+    }
+    else if constexpr (I == 1)
+    {
+      return value.Position;
+    }
+  }
+
+  template <typename T>
+  constexpr inline bool IsPositionWithOverflow = false;
+
+  template <typename P>
+  constexpr inline bool IsPositionWithOverflow<PositionWithOverflow<P>> = true;
+}
+
+namespace krys::web::css
+{
+  template <typename P>
+  constexpr inline bool TreatAsTupleLike<specified::PositionWithOverflow<P>> = true;
+}
+
+namespace std
+{
+  template <typename P>
+  struct tuple_size<krys::web::css::specified::PositionWithOverflow<P>> : integral_constant<size_t, 2uz>
+  {
+  };
+
+  template <size_t I, typename P>
+  struct tuple_element<I, krys::web::css::specified::PositionWithOverflow<P>>
+  {
+    using type = conditional_t<I == 0uz, krys::Maybe<krys::web::css::OverflowPosition>, P>;
+  };
+}
+
+namespace krys::web::css::traits
+{
+  template <typename P>
+  struct Parse<specified::PositionWithOverflow<P>> : ParseParts<specified::PositionWithOverflow<P>>
+  {
+  };
+
+  template <typename P>
+  struct Serialise<specified::PositionWithOverflow<P>> : SerialiseSeparated<ValueSeparator::Space>
+  {
+  };
+}

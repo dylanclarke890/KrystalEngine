@@ -32,24 +32,23 @@
 #include "Krystal.Web/Animation/WebAnimation.hpp"
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
 #include "Krystal.Web/Css/Animations/AnimationsParsing.hpp"
+#include "Krystal.Web/Css/Animations/KeyframeRule.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleProperties.hpp"
-#include "Krystal.Web/Css/CSSOM/Extractor/Extractor.hpp"
+#include "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/Css/CSSOM/ImmutableStyleProperties.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Easing/Computed/EasingFunction.hpp"
 #include "Krystal.Web/Css/Easing/EasingParsing.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontWeight.hpp"
-#include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
-#include "Krystal.Web/Css/Internals/PendingResources.hpp"
-#include "Krystal.Web/Css/Internals/Resolver.hpp"
-#include "Krystal.Web/Css/Internals/Rules/KeyframeRule.hpp"
-#include "Krystal.Web/Css/Internals/Scope.hpp"
-#include "Krystal.Web/Css/Internals/Styleable.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Pseudo/PropertyAllowlist.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementRequest.hpp"
+#include "Krystal.Web/Css/Resolution/PendingResources.hpp"
+#include "Krystal.Web/Css/Resolution/Styleable.hpp"
+#include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
+#include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRangeName.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
@@ -59,6 +58,7 @@
 #include "Krystal.Web/Css/TypedOM/CSSNumericFactory.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSUnitValue.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/Interpolation.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
 #include "Krystal.Web/Css/WillChange/Computed/WillChange.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
@@ -82,7 +82,7 @@ namespace krys::web
 {
   namespace
   {
-    void InvalidateElement(const Maybe<style::Styleable> &styleable) noexcept
+    void InvalidateElement(const Maybe<css::Styleable> &styleable) noexcept
     {
       if (!styleable)
       {
@@ -151,7 +151,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool IsTimelineRangeOffsetValid(const TimelineRangeOffset &timelineRangeOffset) noexcept
     {
-      if (style::ConvertRangeStringToSingleTimelineRangeName(timelineRangeOffset.RangeName)
+      if (css::ConvertRangeStringToSingleTimelineRangeName(timelineRangeOffset.RangeName)
           == css::computed::SingleAnimationRangeName::Normal)
       {
         return false;
@@ -191,14 +191,14 @@ namespace krys::web
       }
 
       auto [rangeValueId, value] = offsets[0];
-      auto rangeName = style::ConvertValueIdToSingleAnimationRangeName(rangeValueId);
+      auto rangeName = css::ConvertValueIdToSingleAnimationRangeName(rangeValueId);
       if (rangeName == css::computed::SingleAnimationRangeName::Normal)
       {
         return Variant<double, TimelineRangeOffset> {value};
       }
 
       return Variant<double, TimelineRangeOffset> {
-        TimelineRangeOffset {style::ConvertSingleAnimationRangeNameToRangeString(rangeName),
+        TimelineRangeOffset {css::ConvertSingleAnimationRangeNameToRangeString(rangeName),
                              CSSNumericFactory::Percent(value * 100)}};
     }
 
@@ -299,7 +299,7 @@ namespace krys::web
         auto &offset = keyframe.Offset;
         if (const auto *timelineRangeOffset = std::get_if<TimelineRangeOffset>(&offset))
         {
-          auto rangeName = style::ConvertRangeStringToSingleTimelineRangeName(timelineRangeOffset->RangeName);
+          auto rangeName = css::ConvertRangeStringToSingleTimelineRangeName(timelineRangeOffset->RangeName);
           auto *offsetUnitValue = DynamicDowncast<CSSUnitValue>(timelineRangeOffset->Offset.get());
           krys_debug_assert(offsetUnitValue && offsetUnitValue->UnitEnum() == css::UnitType::Percentage);
           keyframe.ComputedOffset =
@@ -440,7 +440,7 @@ namespace krys::web
         {
           animatableProperty = CSSOMStringAtom(inputProperty->first);
         }
-        if (style::interpolation::CanInterpolate(animatableProperty))
+        if (css::lerp::CanInterpolate(animatableProperty))
         {
           if (cssProperty != css::PropertyId::Custom && isDirectionAwareShorthand(cssProperty))
           {
@@ -860,7 +860,7 @@ namespace krys::web
     KRYS_NODISCARD TimelineRangeOffset
       TimelineRangeOffsetFromSpecifiedOffset(const BlendingKeyframe::KeyframeOffset &specifiedOffset) noexcept
     {
-      auto name = style::ConvertSingleAnimationRangeNameToRangeString(specifiedOffset.Name);
+      auto name = css::ConvertSingleAnimationRangeNameToRangeString(specifiedOffset.Name);
       return TimelineRangeOffset {name, CSSNumericFactory::Percent(specifiedOffset.Value * 100)};
     }
 
@@ -869,7 +869,7 @@ namespace krys::web
     {
       if (const auto *timelineRangeOffset = std::get_if<TimelineRangeOffset>(&keyframe.Offset))
       {
-        auto rangeName = style::ConvertRangeStringToSingleTimelineRangeName(timelineRangeOffset->RangeName);
+        auto rangeName = css::ConvertRangeStringToSingleTimelineRangeName(timelineRangeOffset->RangeName);
         auto *offsetUnitValue = DynamicDowncast<CSSUnitValue>(timelineRangeOffset->Offset.get());
         krys_debug_assert(offsetUnitValue && offsetUnitValue->UnitEnum() == css::UnitType::Percentage);
         return {rangeName, offsetUnitValue->Value() / 100};
@@ -999,13 +999,13 @@ namespace krys::web
 
   Ref<KeyframeEffect>
     KeyframeEffect::Create(const Element &target,
-                           const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
+                           const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
   {
     return AdoptRef(*new KeyframeEffect(const_cast<Element *>(&target), pseudoElementIdentifier));
   }
 
-  KeyframeEffect::KeyframeEffect(
-    Element *target, const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
+  KeyframeEffect::KeyframeEffect(Element *target,
+                                 const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
       : _target(ShareRefPtr(target)), _pseudoElementIdentifier(pseudoElementIdentifier)
   {
     if (_target)
@@ -1083,7 +1083,7 @@ namespace krys::web
             stringValue = property->CssText();
           }
         }
-        computedKeyframe.Easing = style::CssText(*TimingFunctionForKeyframeAtIndex(i));
+        computedKeyframe.Easing = css::CssText(*TimingFunctionForKeyframeAtIndex(i));
         computedKeyframes.push_back(krys::move(computedKeyframe));
       }
       return computedKeyframes;
@@ -1093,7 +1093,7 @@ namespace krys::web
     const auto *lastStyleChangeEventStyle = TargetStyleable()->LastStyleChangeEventStyle();
     const auto &elementStyle = lastStyleChangeEventStyle ? *lastStyleChangeEventStyle : CurrentStyle();
 
-    style::Extractor computedStyleExtractor {target.get(), _pseudoElementIdentifier};
+    css::ComputedStyleExtractor computedStyleExtractor {target.get(), _pseudoElementIdentifier};
 
     BlendingKeyframes computedBlendingKeyframes(_blendingKeyframes.Identifier());
     computedBlendingKeyframes.CopyKeyframes(_blendingKeyframes);
@@ -1117,8 +1117,8 @@ namespace krys::web
       }
 
       const auto &backingStyleAnimation = cssAnimation->BackingStyleAnimation();
-      auto *styleScope =
-        style::Scope::ForOrdinal(*_target, backingStyleAnimation.GetName().TryKeyframesName()->ScopeOrdinal);
+      auto *styleScope = css::StyleScope::ForOrdinal(
+        *_target, backingStyleAnimation.GetName().TryKeyframesName()->ScopeOrdinal);
       if (!styleScope)
       {
         return {};
@@ -1155,7 +1155,7 @@ namespace krys::web
         if (auto timingFunctionProperty =
               styleRuleKeyframe->Properties().GetProperty(css::PropertyId::AnimationTimingFunction))
         {
-          if (auto styleRuleTimingFunction = style::CreateTimingFunctionDeprecated(*timingFunctionProperty))
+          if (auto styleRuleTimingFunction = css::CreateTimingFunctionDeprecated(*timingFunctionProperty))
           {
             return krys::move(*styleRuleTimingFunction);
           }
@@ -1164,7 +1164,7 @@ namespace krys::web
       };
 
       const auto &specifiedOffset = keyframe.SpecifiedOffset();
-      css::KeyframeRule::Key key {style::ConvertSingleAnimationRangeNameToValueId(specifiedOffset.Name),
+      css::KeyframeRule::Key key {css::ConvertSingleAnimationRangeNameToValueId(specifiedOffset.Name),
                                   specifiedOffset.Value};
 
       for (const auto &keyframeRule : keyframeRules)
@@ -1191,13 +1191,13 @@ namespace krys::web
     auto styleProperties = css::MutableStyleProperties::Create();
     if (_animationType == WebAnimationType::CSSAnimation && _target->IsConnected())
     {
-      Maybe<style::PseudoElementRequest> pseudoElementRequest;
+      Maybe<css::PseudoElementRequest> pseudoElementRequest;
       if (_pseudoElementIdentifier)
       {
-        pseudoElementRequest = style::PseudoElementRequest(*_pseudoElementIdentifier);
+        pseudoElementRequest = css::PseudoElementRequest(*_pseudoElementIdentifier);
       }
       auto matchingRules = _target->StyleResolver().PseudoStyleRulesForElement(
-        target.get(), pseudoElementRequest, style::Resolver::AllCSSRules);
+        target.get(), pseudoElementRequest, css::StyleResolver::AllCSSRules);
       for (const auto &matchedRule : matchingRules)
       {
         (void)styleProperties->MergeAndOverrideOnConflict(matchedRule->Properties());
@@ -1242,7 +1242,7 @@ namespace krys::web
       // applies.
       computedKeyframe.Easing = Animation() && Is<CSSTransition>(*Animation())
                                   ? DOMString(u8"linear")
-                                  : style::CssText(*TimingFunctionForBlendingKeyframe(keyframe));
+                                  : css::CssText(*TimingFunctionForBlendingKeyframe(keyframe));
 
       if (auto compositeOperation = keyframe.CompositeOperation())
       {
@@ -1275,7 +1275,7 @@ namespace krys::web
         if (styleString.empty())
         {
           styleString = computedStyleExtractor.PropertyValueSerialisationInStyle(
-            style, cssPropertyId, nullptr, style::ExtractorState::PropertyValueType::Computed);
+            style, cssPropertyId, nullptr, css::ComputedStyleExtractorState::PropertyValueType::Computed);
         }
         computedKeyframe.StyleStrings.insert_or_assign(cssPropertyId, styleString);
       };
@@ -1479,7 +1479,7 @@ namespace krys::web
   }
 
   void KeyframeEffect::UpdateBlendingKeyframes(RenderStyle &elementStyle,
-                                               const style::ResolutionContext &resolutionContext) noexcept
+                                               const css::StyleResolutionContext &resolutionContext) noexcept
   {
     UpdateComputedKeyframeOffsetsIfNeeded();
 
@@ -1631,7 +1631,7 @@ namespace krys::web
     const auto &settings = Document()->GetSettings();
     for (const auto &property : _blendingKeyframes.Properties())
     {
-      if (!style::interpolation::IsAccelerated(property, settings))
+      if (!css::lerp::IsAccelerated(property, settings))
       {
         continue;
       }
@@ -1689,7 +1689,7 @@ namespace krys::web
 
   void KeyframeEffect::ComputeStyleOriginatedAnimationBlendingKeyframes(
     const RenderStyle *oldStyle, const RenderStyle &newStyle,
-    const style::ResolutionContext &resolutionContext) noexcept
+    const css::StyleResolutionContext &resolutionContext) noexcept
   {
     krys_debug_assert(Animation() && Is<StyleOriginatedAnimation>(*Animation()));
 
@@ -1705,7 +1705,7 @@ namespace krys::web
   }
 
   void KeyframeEffect::ComputeCSSAnimationBlendingKeyframes(
-    const RenderStyle &unanimatedStyle, const style::ResolutionContext &resolutionContext) noexcept
+    const RenderStyle &unanimatedStyle, const css::StyleResolutionContext &resolutionContext) noexcept
   {
     krys_debug_assert(Document());
 
@@ -1717,9 +1717,9 @@ namespace krys::web
     BlendingKeyframes blendingKeyframes(KeyframesIdentifier {backingStyleAnimationName->Name});
     if (_target)
     {
-      (void)style::Scope::ResolveTreeScopedReference(
+      (void)css::StyleScope::ResolveTreeScopedReference(
         *_target, *backingStyleAnimationName,
-        [&](const style::Scope &scope, const CSSOMStringAtom &)
+        [&](const css::StyleScope &scope, const CSSOMStringAtom &)
         {
           krys_debug_assert(scope.ResolverIfExists());
           return scope.ResolverIfExists()->KeyframeStylesForAnimation(
@@ -1732,7 +1732,7 @@ namespace krys::web
       {
         if (auto *style = const_cast<RenderStyle *>(keyframe.Style()))
         {
-          style::LoadPendingResources(*style, *Document());
+          css::LoadPendingResources(*style, *Document());
         }
       }
     }
@@ -1762,7 +1762,7 @@ namespace krys::web
     auto toStyle = RenderStyle::ClonePtr(newStyle);
     if (_target)
     {
-      style::LoadPendingResources(*toStyle, *Document());
+      css::LoadPendingResources(*toStyle, *Document());
     }
 
     BlendingKeyframes blendingKeyframes(_blendingKeyframes.Identifier());
@@ -1869,11 +1869,11 @@ namespace krys::web
     UpdateIsAssociatedWithProgressBasedTimeline();
   }
 
-  Maybe<style::Styleable> KeyframeEffect::TargetStyleable() const noexcept
+  Maybe<css::Styleable> KeyframeEffect::TargetStyleable() const noexcept
   {
     if (_target)
     {
-      return style::Styleable(*_target, _pseudoElementIdentifier);
+      return css::Styleable(*_target, _pseudoElementIdentifier);
     }
     return null;
   }
@@ -1935,8 +1935,7 @@ namespace krys::web
     return {};
   }
 
-  void
-    KeyframeEffect::DidChangeTargetStyleable(const Maybe<style::Styleable> &previousTargetStyleable) noexcept
+  void KeyframeEffect::DidChangeTargetStyleable(const Maybe<css::Styleable> &previousTargetStyleable) noexcept
   {
     auto newTargetStyleable = TargetStyleable();
 
@@ -1966,7 +1965,7 @@ namespace krys::web
   }
 
   EnumSet<AnimationImpact>
-    KeyframeEffect::Apply(RenderStyle &targetStyle, const style::ResolutionContext &resolutionContext,
+    KeyframeEffect::Apply(RenderStyle &targetStyle, const css::StyleResolutionContext &resolutionContext,
                           EndpointInclusiveActiveInterval endpointInclusiveActiveInterval) noexcept
   {
     EnumSet<AnimationImpact> impact;
@@ -2014,7 +2013,7 @@ namespace krys::web
     }
 
     if (_pseudoElementIdentifier && _pseudoElementIdentifier->Type == PseudoElementType::Marker
-        && !style::IsValidMarkerStyleProperty(property))
+        && !css::IsValidMarkerStyleProperty(property))
     {
       return false;
     }
@@ -2030,7 +2029,7 @@ namespace krys::web
     }
 
     krys_debug_assert(Document());
-    return style::interpolation::IsAccelerated(property, Document()->GetSettings())
+    return css::lerp::IsAccelerated(property, Document()->GetSettings())
            && _blendingKeyframes.Properties().contains(property);
   }
 
@@ -2069,7 +2068,7 @@ namespace krys::web
       for (const auto &property : _blendingKeyframes.Properties())
       {
         // If any animated property can be accelerated, then the animation should run accelerated.
-        if (style::interpolation::IsAccelerated(property, settings))
+        if (css::lerp::IsAccelerated(property, settings))
         {
           hasSomeAcceleratedProperties = true;
         }
@@ -2207,9 +2206,8 @@ namespace krys::web
     if (_animationType == WebAnimationType::CSSTransition)
     {
       krys_debug_assert(properties.size() == 1);
-      style::interpolation::Interpolate(*properties.begin(), targetStyle, *_blendingKeyframes[0].Style(),
-                                        *_blendingKeyframes[1].Style(), iterationProgress,
-                                        _compositeOperation, *this);
+      css::lerp::Interpolate(*properties.begin(), targetStyle, *_blendingKeyframes[0].Style(),
+                             *_blendingKeyframes[1].Style(), iterationProgress, _compositeOperation, *this);
       return;
     }
 
@@ -2260,13 +2258,13 @@ namespace krys::web
 
         if (blendingKeyframe->Offset() == startBlendingKeyframe->Offset())
         {
-          style::interpolation::Interpolate(property, startKeyframeStyle, targetStyle,
-                                            *blendingKeyframe->Style(), 1, compositeOperation, *this);
+          css::lerp::Interpolate(property, startKeyframeStyle, targetStyle, *blendingKeyframe->Style(), 1,
+                                 compositeOperation, *this);
         }
         else
         {
-          style::interpolation::Interpolate(property, endKeyframeStyle, targetStyle,
-                                            *blendingKeyframe->Style(), 1, compositeOperation, *this);
+          css::lerp::Interpolate(property, endKeyframeStyle, targetStyle, *blendingKeyframe->Style(), 1,
+                                 compositeOperation, *this);
         }
       };
 
@@ -2282,14 +2280,13 @@ namespace krys::web
 
         if (blendingKeyframe->Offset() == startBlendingKeyframe->Offset())
         {
-          style::interpolation::Interpolate(property, startKeyframeStyle, *endBlendingKeyframe->Style(),
-                                            startKeyframeStyle, 1, krys::CompositeOperation::Accumulate,
-                                            *this);
+          css::lerp::Interpolate(property, startKeyframeStyle, *endBlendingKeyframe->Style(),
+                                 startKeyframeStyle, 1, krys::CompositeOperation::Accumulate, *this);
         }
         else
         {
-          style::interpolation::Interpolate(property, endKeyframeStyle, *endBlendingKeyframe->Style(),
-                                            endKeyframeStyle, 1, krys::CompositeOperation::Accumulate, *this);
+          css::lerp::Interpolate(property, endKeyframeStyle, *endBlendingKeyframe->Style(), endKeyframeStyle,
+                                 1, krys::CompositeOperation::Accumulate, *this);
         }
       };
 
@@ -2297,16 +2294,16 @@ namespace krys::web
         [&](double intervalProgress, double currentIteration,
             web::IterationCompositeOperation iterationCompositeOperation)
       {
-        style::interpolation::Interpolate(property, targetStyle, startKeyframeStyle, endKeyframeStyle,
-                                          intervalProgress, krys::CompositeOperation::Replace,
-                                          iterationCompositeOperation, currentIteration, *this);
+        css::lerp::Interpolate(property, targetStyle, startKeyframeStyle, endKeyframeStyle, intervalProgress,
+                               krys::CompositeOperation::Replace, iterationCompositeOperation,
+                               currentIteration, *this);
       };
 
       KeyframeInterpolation::RequiresInterpolationForAccumulativeIterationCallback
         requiresInterpolationForAccumulativeIterationCallback = [&]()
       {
-        return style::interpolation::RequiresInterpolationForAccumulativeIteration(
-          property, startKeyframeStyle, endKeyframeStyle, *this);
+        return css::lerp::RequiresInterpolationForAccumulativeIteration(property, startKeyframeStyle,
+                                                                        endKeyframeStyle, *this);
       };
 
       InterpolateKeyframes(property, interval, iterationProgress, currentIteration, IterationDuration(),
@@ -2609,10 +2606,9 @@ namespace krys::web
                                   : AcceleratedAction::TransformChange);
   }
 
-  Maybe<KeyframeEffect::RecomputationReason>
-    KeyframeEffect::RecomputeKeyframesIfNecessary(const RenderStyle *previousUnanimatedStyle,
-                                                  const RenderStyle &unanimatedStyle,
-                                                  const style::ResolutionContext &resolutionContext) noexcept
+  Maybe<KeyframeEffect::RecomputationReason> KeyframeEffect::RecomputeKeyframesIfNecessary(
+    const RenderStyle *previousUnanimatedStyle, const RenderStyle &unanimatedStyle,
+    const css::StyleResolutionContext &resolutionContext) noexcept
   {
     if (_animationType == WebAnimationType::CSSTransition)
     {
@@ -3021,7 +3017,7 @@ namespace krys::web
     {
       auto keyframeBounds = bounds;
 
-      auto transform = style::TransformResolver::ComputeTransform(style, transformOperationData);
+      auto transform = css::TransformResolver::ComputeTransform(style, transformOperationData);
       if (!transform.IsAffine())
       {
         return false;
@@ -3348,7 +3344,7 @@ namespace krys::web
           // check them for any accelerated property.
           for (auto implicitProperty : implicitProperties)
           {
-            if (style::interpolation::IsAccelerated(implicitProperty, settings))
+            if (css::lerp::IsAccelerated(implicitProperty, settings))
             {
               return true;
             }
@@ -3384,14 +3380,14 @@ namespace krys::web
       // check them for any accelerated property.
       for (const auto &implicitProperty : implicitZeroProperties)
       {
-        if (style::interpolation::IsAccelerated(implicitProperty, settings))
+        if (css::lerp::IsAccelerated(implicitProperty, settings))
         {
           return true;
         }
       }
       for (const auto &implicitProperty : implicitOneProperties)
       {
-        if (style::interpolation::IsAccelerated(implicitProperty, settings))
+        if (css::lerp::IsAccelerated(implicitProperty, settings))
         {
           return true;
         }
@@ -3424,7 +3420,7 @@ namespace krys::web
             {
               for (const auto &property : keyframe.Properties())
               {
-                if (style::interpolation::IsAccelerated(property, settings))
+                if (css::lerp::IsAccelerated(property, settings))
                 {
                   return true;
                 }
@@ -3446,7 +3442,7 @@ namespace krys::web
         }
         for (const auto &property : *keyframe.Style)
         {
-          if (style::interpolation::IsAccelerated(property.Id(), settings))
+          if (css::lerp::IsAccelerated(property.Id(), settings))
           {
             return true;
           }
@@ -3618,7 +3614,7 @@ namespace krys::web
 
   bool KeyframeEffect::IsPropertyAdditiveOrCumulative(KeyframeInterpolation::Property property) const noexcept
   {
-    return style::interpolation::IsAdditiveOrCumulative(property);
+    return css::lerp::IsAdditiveOrCumulative(property);
   }
 
   RefPtr<const ViewTimeline> KeyframeEffect::ActiveViewTimeline() const noexcept

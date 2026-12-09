@@ -60,7 +60,8 @@ namespace krys::web
 
     KRYS_NODISCARD bool HasBorderRadius() const noexcept
     {
-      return Radii.AnyOf([](const auto &corner) { return !style::IsValueKnownEmpty(corner); });
+      return Radii.AnyOf([](const auto &corner)
+                         { return !corner->Width().IsKnownZero() && !corner->Height().IsKnownZero(); });
     }
 
     template <BoxSide side>
@@ -319,7 +320,8 @@ namespace krys::web
 
     RectEdges<BorderValue> Edges;
     css::computed::BorderRadius Radii {css::computed::BorderRadiusValue {0_css_px, 0_css_px}};
-    css::computed::CornerShape CornerShapes {css::computed::CornerShapeValue(css::keywords::Round {})};
+    RectCorners<css::computed::CornerShapeValue> CornerShapes {
+      css::computed::CornerShapeValue(css::keywords::Round {})};
     DataRef<StyleBorderImageData> BorderImage;
   };
 }

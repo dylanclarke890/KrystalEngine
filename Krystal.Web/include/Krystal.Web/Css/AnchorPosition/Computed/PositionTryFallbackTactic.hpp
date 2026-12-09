@@ -26,6 +26,8 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
+
 namespace krys::web::css::computed
 {
   // <try-tactic> = flip-block || flip-inline || flip-start || flip-x || flip-y
@@ -38,4 +40,15 @@ namespace krys::web::css::computed
     FlipX,
     FlipY,
   };
+
+  consteval auto EnumKeywords(PositionTryFallbackTactic) noexcept
+  {
+    return KeywordTable<PositionTryFallbackTactic>({
+      {PositionTryFallbackTactic::FlipBlock, ValueId::FlipBlock},
+      {PositionTryFallbackTactic::FlipInline, ValueId::FlipInline},
+      {PositionTryFallbackTactic::FlipStart, ValueId::FlipStart},
+      {PositionTryFallbackTactic::FlipX, ValueId::FlipX},
+      {PositionTryFallbackTactic::FlipY, ValueId::FlipY},
+    });
+  }
 }

@@ -27,7 +27,7 @@
 #include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Web/Css/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Color/PlatformColorResolutionState.hpp"
-#include "Krystal.Web/Css/Internals/ParserFastPaths.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ParserFastPaths.hpp"
 
 namespace krys::web::css::parse_property
 {

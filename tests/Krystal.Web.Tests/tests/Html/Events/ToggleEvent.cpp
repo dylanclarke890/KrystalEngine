@@ -11,7 +11,7 @@
 
 namespace krys::web::html::tests
 {
-  using style::tests::ResolverFixture;
+  using css::tests::ResolverFixture;
   using web::tests::Narrow;
 
   TEST_CASE("ToggleEvent and CommandEvent",

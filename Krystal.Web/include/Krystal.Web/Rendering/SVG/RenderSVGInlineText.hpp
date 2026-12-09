@@ -94,7 +94,7 @@ namespace krys::web
 
     KRYS_NODISCARD utf8_string OriginalText() const noexcept override;
 
-    void StyleDidChange(style::Difference, const RenderStyle *) noexcept override;
+    void StyleDidChange(css::StyleDifference, const RenderStyle *) noexcept override;
 
     KRYS_NODISCARD RectF ObjectBoundingBox() const noexcept override
     {

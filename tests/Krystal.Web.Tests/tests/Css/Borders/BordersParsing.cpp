@@ -2,71 +2,57 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderImage.hpp"
+#include "Krystal.Web/Css/Borders/Specified/BorderImageOutset.hpp"
+#include "Krystal.Web/Css/Borders/Specified/BorderImageRepeat.hpp"
+#include "Krystal.Web/Css/Borders/Specified/BorderImageSlice.hpp"
+#include "Krystal.Web/Css/Borders/Specified/BorderImageWidth.hpp"
+#include "Krystal.Web/Css/Borders/Specified/BoxShadow.hpp"
 
 namespace krys::web::css::parse_property::tests
 {
   using css::tests::ConsumeToText;
+  using css::tests::ParseToText;
 
-  TEST_CASE("parse_property(ConsumeBorderImageSlice)", "[CSS][Properties][Consumers]")
+  TEST_CASE("border-image-slice: parsing", "[CSS][Properties][Consumers]")
   {
-    auto slice = [](TokenRange &tokens, PropertyParserState &state)
-    {
-      return ConsumeBorderImageSlice(tokens, state);
-    };
+    CHECK(ParseToText<specified::BorderImageSlice>(u8"10") == "10");
+    CHECK(ParseToText<specified::BorderImageSlice>(u8"10% 20") == "10% 20");
+    CHECK(ParseToText<specified::BorderImageSlice>(u8"1 2 3 4 fill") == "1 2 3 4 fill");
+    CHECK(ParseToText<specified::BorderImageSlice>(u8"fill 5") == "5 fill");
 
-    CHECK(ConsumeToText(u8"10", slice) == "10");
-    CHECK(ConsumeToText(u8"10% 20", slice) == "10% 20");
-    CHECK(ConsumeToText(u8"1 2 3 4 fill", slice) == "1 2 3 4 fill");
-    CHECK(ConsumeToText(u8"fill 5", slice) == "5 fill");
-
-    CHECK(ConsumeToText(u8"-1", slice) == "<null>");
-    CHECK(ConsumeToText(u8"1 2 3 4 5", slice) == "<partial>");
+    CHECK(ParseToText<specified::BorderImageSlice>(u8"-1") == "<null>");
+    CHECK(ParseToText<specified::BorderImageSlice>(u8"1 2 3 4 5") == "<partial>");
   }
 
-  TEST_CASE("parse_property(ConsumeBorderImageWidth)", "[CSS][Properties][Consumers]")
+  TEST_CASE("border-image-width: parsing", "[CSS][Properties][Consumers]")
   {
-    auto width = [](TokenRange &tokens, PropertyParserState &state)
-    {
-      return ConsumeBorderImageWidth(tokens, state);
-    };
-
-    CHECK(ConsumeToText(u8"1", width) == "1");
-    CHECK(ConsumeToText(u8"auto", width) == "auto");
-    CHECK(ConsumeToText(u8"10px 20%", width) == "10px 20%");
-    CHECK(ConsumeToText(u8"1 2 3 4", width) == "1 2 3 4");
-    CHECK(ConsumeToText(u8"-1px", width) == "<null>");
+    CHECK(ParseToText<specified::BorderImageWidth>(u8"1") == "1");
+    CHECK(ParseToText<specified::BorderImageWidth>(u8"auto") == "auto");
+    CHECK(ParseToText<specified::BorderImageWidth>(u8"10px 20%") == "10px 20%");
+    CHECK(ParseToText<specified::BorderImageWidth>(u8"1 2 3 4") == "1 2 3 4");
+    CHECK(ParseToText<specified::BorderImageWidth>(u8"-1px") == "<null>");
   }
 
-  TEST_CASE("parse_property(ConsumeBorderImageOutset)", "[CSS][Properties][Consumers]")
+  TEST_CASE("border-image-outset: parsing", "[CSS][Properties][Consumers]")
   {
-    auto outset = [](TokenRange &tokens, PropertyParserState &state)
-    {
-      return ConsumeBorderImageOutset(tokens, state);
-    };
-
-    CHECK(ConsumeToText(u8"0", outset) == "0");
-    CHECK(ConsumeToText(u8"1px 2", outset) == "1px 2");
-    CHECK(ConsumeToText(u8"1 2 1 2", outset) == "1 2");
-    CHECK(ConsumeToText(u8"1 2 3 4", outset) == "1 2 3 4");
-    CHECK(ConsumeToText(u8"10%", outset) == "<null>");
-    CHECK(ConsumeToText(u8"-1px", outset) == "<null>");
+    CHECK(ParseToText<specified::BorderImageOutset>(u8"0") == "0");
+    CHECK(ParseToText<specified::BorderImageOutset>(u8"1px 2") == "1px 2");
+    CHECK(ParseToText<specified::BorderImageOutset>(u8"1 2 1 2") == "1 2");
+    CHECK(ParseToText<specified::BorderImageOutset>(u8"1 2 3 4") == "1 2 3 4");
+    CHECK(ParseToText<specified::BorderImageOutset>(u8"10%") == "<null>");
+    CHECK(ParseToText<specified::BorderImageOutset>(u8"-1px") == "<null>");
   }
 
-  TEST_CASE("parse_property(ConsumeBorderImageRepeat)", "[CSS][Properties][Consumers]")
+  TEST_CASE("border-image-repeat: parsing", "[CSS][Properties][Consumers]")
   {
-    auto repeat = [](TokenRange &tokens, PropertyParserState &state)
-    {
-      return ConsumeBorderImageRepeat(tokens, state);
-    };
-
-    CHECK(ConsumeToText(u8"round", repeat) == "round");
-    CHECK(ConsumeToText(u8"round space", repeat) == "round space");
-    CHECK(ConsumeToText(u8"stretch stretch", repeat) == "stretch");
-    CHECK(ConsumeToText(u8"auto", repeat) == "<null>");
-    CHECK(ConsumeToText(u8"round space repeat", repeat) == "<partial>");
+    CHECK(ParseToText<specified::BorderImageRepeat>(u8"round") == "round");
+    CHECK(ParseToText<specified::BorderImageRepeat>(u8"round space") == "round space");
+    CHECK(ParseToText<specified::BorderImageRepeat>(u8"stretch stretch") == "stretch");
+    CHECK(ParseToText<specified::BorderImageRepeat>(u8"auto") == "<null>");
+    CHECK(ParseToText<specified::BorderImageRepeat>(u8"round space repeat") == "<partial>");
   }
 
-  TEST_CASE("parse_property(ConsumeBorderImageComponents)", "[CSS][Properties][Consumers]")
+  TEST_CASE("ConsumeBorderImageComponents: parsing", "[CSS][Properties][Consumers]")
   {
     CHECK(ConsumeToText(u8"url(a.png) 10 round", ConsumeBorderImageComponents) == "url(\"a.png\") 10 round");
     CHECK(ConsumeToText(u8"url(a.png) 10 / 2px / 1px stretch", ConsumeBorderImageComponents)
@@ -80,16 +66,16 @@ namespace krys::web::css::parse_property::tests
     CHECK(ConsumeToText(u8"url(a.png) url(b.png)", ConsumeBorderImageComponents) == "<null>");
   }
 
-  TEST_CASE("parse_property(ConsumeBoxShadow)", "[CSS][Properties][Consumers]")
+  TEST_CASE("box-shadow: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"none", ConsumeBoxShadow) == "none");
-    CHECK(ConsumeToText(u8"1px 2px", ConsumeBoxShadow) == "1px 2px");
-    CHECK(ConsumeToText(u8"1px 2px 3px 4px red inset", ConsumeBoxShadow) == "red 1px 2px 3px 4px inset");
-    CHECK(ConsumeToText(u8"inset red 1px 2px", ConsumeBoxShadow) == "red 1px 2px inset");
-    CHECK(ConsumeToText(u8"1px 2px, 3px 4px blue", ConsumeBoxShadow) == "1px 2px, blue 3px 4px");
+    CHECK(ParseToText<specified::BoxShadow>(u8"none") == "none");
+    CHECK(ParseToText<specified::BoxShadow>(u8"1px 2px") == "1px 2px");
+    CHECK(ParseToText<specified::BoxShadow>(u8"1px 2px 3px 4px red inset") == "red 1px 2px 3px 4px inset");
+    CHECK(ParseToText<specified::BoxShadow>(u8"inset red 1px 2px") == "red 1px 2px inset");
+    CHECK(ParseToText<specified::BoxShadow>(u8"1px 2px, 3px 4px blue") == "1px 2px, blue 3px 4px");
 
-    CHECK(ConsumeToText(u8"1px", ConsumeBoxShadow) == "<null>");
-    CHECK(ConsumeToText(u8"1px 2px -3px", ConsumeBoxShadow) == "<null>");
-    CHECK(ConsumeToText(u8"red red 1px 2px", ConsumeBoxShadow) == "<null>");
+    CHECK(ParseToText<specified::BoxShadow>(u8"1px") == "<null>");
+    CHECK(ParseToText<specified::BoxShadow>(u8"1px 2px -3px") == "<null>");
+    CHECK(ParseToText<specified::BoxShadow>(u8"red red 1px 2px") == "<null>");
   }
 }

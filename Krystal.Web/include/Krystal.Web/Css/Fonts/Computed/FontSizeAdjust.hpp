@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypes.hpp"
+#include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSizeAdjust.hpp"
 
 namespace krys::web::css::specified
@@ -98,36 +98,31 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::FontSizeAdjust>
+  struct ToComputed<computed::FontSizeAdjust>
   {
-    KRYS_NODISCARD css::computed::FontSizeAdjust operator()(BuilderState &,
-                                                            const css::specified::FontSizeAdjust &) noexcept;
+    KRYS_NODISCARD computed::FontSizeAdjust operator()(const specified::FontSizeAdjust &,
+                                                       const css::StyleBuilderState &) noexcept;
   };
 
-  // MARK: - Serialization
+  template <>
+  struct Serialise<computed::FontSizeAdjust>
+  {
+    void operator()(StringBuilder &, const computed::FontSizeAdjust &, const RenderStyle &) noexcept;
+  };
 
   // NOTE: `FontSizeAdjust` is special-cased to allow resolution of `from-font`.
-  template <>
-  struct Serialiser<css::computed::FontSizeAdjust>
-  {
-    void operator()(StringBuilder &, const RenderStyle &, const css::computed::FontSizeAdjust &) noexcept;
-  };
-
-  // MARK: - Blending
 
   template <>
-  struct Blending<css::computed::FontSizeAdjust>
+  struct Blend<computed::FontSizeAdjust>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::FontSizeAdjust &,
-                                        const css::computed::FontSizeAdjust &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::FontSizeAdjust &,
+                                        const computed::FontSizeAdjust &) noexcept;
 
-    KRYS_NODISCARD css::computed::FontSizeAdjust Blend(const css::computed::FontSizeAdjust &,
-                                                       const css::computed::FontSizeAdjust &,
+    KRYS_NODISCARD computed::FontSizeAdjust operator()(const computed::FontSizeAdjust &,
+                                                       const computed::FontSizeAdjust &,
                                                        const BlendingContext &) noexcept;
   };
 }

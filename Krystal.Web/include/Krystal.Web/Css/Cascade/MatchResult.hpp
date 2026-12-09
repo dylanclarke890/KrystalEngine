@@ -30,14 +30,14 @@
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleProperties.hpp"
-#include "Krystal.Web/Css/Internals/Rules/RuleSet.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Pseudo/PropertyAllowlist.hpp"
+#include "Krystal.Web/Css/Resolution/Rules/RuleSet.hpp"
 #include "Krystal.Web/Css/Scoping/ScopeOrdinal.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorChecker.hpp"
 #include <algorithm>
 
-namespace krys::web::style
+namespace krys::web::css
 {
   enum class FromStyleAttribute : bool
   {
@@ -58,10 +58,10 @@ namespace krys::web::style
     Ref<const css::StyleProperties> Properties;
     PropertyAllowlist AllowlistType {PropertyAllowlist::None};
     ScopeOrdinal StyleScopeOrdinal {ScopeOrdinal::Element};
-    style::FromStyleAttribute FromStyleAttribute {style::FromStyleAttribute::No};
-    style::CascadeLayerPriority CascadeLayerPriority {RuleSet::CascadeLayerPriorityForUnlayered};
+    css::FromStyleAttribute FromStyleAttribute {css::FromStyleAttribute::No};
+    css::CascadeLayerPriority CascadeLayerPriority {RuleSet::CascadeLayerPriorityForUnlayered};
     EnumSet<UsedRuleType> UsedRuleTypes;
-    style::IsCacheable IsCacheable {style::IsCacheable::Yes};
+    css::IsCacheable IsCacheable {css::IsCacheable::Yes};
 
     KRYS_NODISCARD friend bool operator==(const MatchedProperties &a, const MatchedProperties &b) noexcept
     {
@@ -154,16 +154,16 @@ namespace krys::web::style
 namespace krys
 {
   template <>
-  struct FastHash<web::style::MatchedProperties>
+  struct FastHash<web::css::MatchedProperties>
   {
-    KRYS_NODISCARD size_t operator()(const web::style::MatchedProperties &matchedProperties) const noexcept
+    KRYS_NODISCARD size_t operator()(const web::css::MatchedProperties &matchedProperties) const noexcept
     {
       // Ignore non-cacheable properties when computing hash.
-      if (matchedProperties.IsCacheable == web::style::IsCacheable::Partially)
+      if (matchedProperties.IsCacheable == web::css::IsCacheable::Partially)
       {
         return 0;
       }
-      krys_debug_assert(matchedProperties.IsCacheable == web::style::IsCacheable::Yes);
+      krys_debug_assert(matchedProperties.IsCacheable == web::css::IsCacheable::Yes);
 
       return krys::CombineFastHashes(
         matchedProperties.Properties.get(), ToUnderlying(matchedProperties.AllowlistType),
@@ -175,9 +175,9 @@ namespace krys
   /// @brief Hashes the cacheable part of a match result; results with equal hashes are compared with
   /// `CacheablePropertiesEqual`.
   template <>
-  struct FastHash<web::style::MatchResult>
+  struct FastHash<web::css::MatchResult>
   {
-    KRYS_NODISCARD size_t operator()(const web::style::MatchResult &matchResult) const noexcept
+    KRYS_NODISCARD size_t operator()(const web::css::MatchResult &matchResult) const noexcept
     {
       krys_debug_assert(!matchResult.IsCompletelyNonCacheable);
 
@@ -193,7 +193,7 @@ namespace krys
         seed = krys::CombineFastHashes(seed, declarations->size());
         for (auto &matchedProperties : *declarations)
         {
-          seed = krys::CombineFastHashes(seed, FastHash<web::style::MatchedProperties> {}(matchedProperties));
+          seed = krys::CombineFastHashes(seed, FastHash<web::css::MatchedProperties> {}(matchedProperties));
         }
       }
       return seed;

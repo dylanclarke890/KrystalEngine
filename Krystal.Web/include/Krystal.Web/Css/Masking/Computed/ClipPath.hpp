@@ -26,15 +26,28 @@
 
 #pragma once
 
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Masking/Computed/PathOperationWrappers.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+
+namespace krys::web
+{
+  struct BlendingContext;
+}
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
 
 namespace krys::web::css::specified
 {
   struct ClipPath;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   struct OffsetPath;
 }
@@ -124,7 +137,7 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct style::Blending<ClipPath>;
+    friend struct css::traits::Blend<ClipPath>;
 
     friend CSSBoxType ReferenceBox(const ClipPath &) noexcept;
 
@@ -221,27 +234,21 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::ClipPath>
+  struct ToComputed<computed::ClipPath>
   {
-    KRYS_NODISCARD css::computed::ClipPath operator()(BuilderState &,
-                                                      const css::specified::ClipPath &) noexcept;
+    KRYS_NODISCARD computed::ClipPath operator()(const specified::ClipPath &,
+                                                 const css::StyleBuilderState &) noexcept;
   };
 
-  // MARK: - Blending
-
   template <>
-  struct Blending<css::computed::ClipPath>
+  struct Blend<computed::ClipPath>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::ClipPath &,
-                                        const css::computed::ClipPath &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::ClipPath &, const computed::ClipPath &) noexcept;
 
-    KRYS_NODISCARD css::computed::ClipPath Blend(const css::computed::ClipPath &,
-                                                 const css::computed::ClipPath &,
+    KRYS_NODISCARD computed::ClipPath operator()(const computed::ClipPath &, const computed::ClipPath &,
                                                  const BlendingContext &) noexcept;
   };
 }

@@ -25,28 +25,28 @@
 #include "Krystal.Web/Css/FilterEffects/Computed/BlurFunction.hpp"
 
 #include "Krystal.Paint/FilterFunction.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Css/FilterEffects/FilterFunctionDescriptor.hpp"
 #include "Krystal.Web/Css/FilterEffects/Specified/BlurFunction.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  KRYS_NODISCARD css::specified::Blur ToCSSBlur(const krys::FilterFunction &function,
-                                                const RenderStyle &style) noexcept
+  KRYS_NODISCARD css::specified::Blur ToSpecifiedBlur(const krys::FilterFunction &function,
+                                                      const RenderStyle &style) noexcept
   {
-    return {css::specified::Blur::Parameter {
-      ConvertToCSS(css::computed::Length<css::NonNegative> {static_cast<float>(function.Amount)}, style)}};
+    return {css::specified::Blur::Parameter {css::ToSpecified(
+      css::computed::Length<css::NonNegative> {static_cast<float>(function.Amount)}, style)}};
   }
 
   KRYS_NODISCARD css::computed::FilterValue CreateFilterValue(const css::specified::Blur &filter,
-                                                              const BuilderState &state) noexcept
+                                                              const StyleBuilderState &state) noexcept
   {
     float stdDeviation = 0;
     if (auto parameter = filter.Value)
     {
-      stdDeviation = ConvertToStyle(*parameter, state).ResolveZoom(style::ZoomNeeded {});
+      stdDeviation = css::ToComputed(*parameter, state).ResolveZoom(css::ZoomNeeded {});
     }
     else
     {

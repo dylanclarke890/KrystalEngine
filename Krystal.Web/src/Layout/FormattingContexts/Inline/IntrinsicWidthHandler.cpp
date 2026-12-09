@@ -57,7 +57,7 @@ namespace krys::web::layout
                                                      const InlineItemList &inlineItemList) noexcept
     {
       if (inlineItemList.size() != 1
-          || rootBox.Style().TextIndent() != style::ComputedStyle::InitialTextIndent())
+          || rootBox.Style().TextIndent() != css::ComputedStyle::InitialTextIndent())
       {
         return false;
       }

@@ -1,13 +1,22 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
-#include "Krystal.Web/Css/Values/Internals/Aggregates.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/Types.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
+#include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Attr.hpp"
+#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#include <tuple>
 
 namespace krys::web::css::specified
 {
@@ -16,13 +25,13 @@ namespace krys::web::css::specified
   /// @brief The default style (`decimal`) is left out.
   // FIXME: Hold symbols() once <counter-style> supports it.
   using CounterFunction =
-    FunctionNotation<ValueId::Counter, CommaSeparatedTuple<CustomIdentifier, Maybe<CustomIdentifier>>>;
+    FunctionNotation<ValueId::Counter, CommaSeparated<std::tuple<CustomIdentifier, Maybe<CustomIdentifier>>>>;
 
   // <counters()> = counters( <counter-name>, <string>, <counter-style>? )
   // https://drafts.csswg.org/css-lists-3/#funcdef-counters
   using CountersFunction =
     FunctionNotation<ValueId::Counters,
-                     CommaSeparatedTuple<CustomIdentifier, CSSOMStringAtom, Maybe<CustomIdentifier>>>;
+                     CommaSeparated<std::tuple<CustomIdentifier, CSSOMStringAtom, Maybe<CustomIdentifier>>>>;
 
   // FIXME: Support `contents`, <leader()> and <target>.
   using ContentItem =
@@ -35,8 +44,8 @@ namespace krys::web::css::specified
   /// @brief `<content-list> [ / <alt-content> ]?`.
   struct ContentList
   {
-    SpaceSeparatedList<ContentItem> Items;
-    Maybe<SpaceSeparatedList<ContentAltTextItem>> AltText;
+    SpaceSeparated<SmallList<ContentItem, 0>> Items;
+    Maybe<SpaceSeparated<SmallList<ContentAltTextItem, 0>>> AltText;
 
     KRYS_NODISCARD bool operator==(const ContentList &) const noexcept = default;
   };
@@ -66,11 +75,20 @@ namespace krys::web::css::specified
   KRYS_DEFINE_TYPE_WRAPPER_GET(Content, Value);
 }
 
-namespace krys::web::css
+namespace krys::web::css::traits
 {
-  // Instantiated in Content.cpp.
-  extern template struct SpecifiedType<specified::Content>;
+  template <>
+  struct Parse<specified::Content>
+  {
+    KRYS_NODISCARD Maybe<specified::Content> operator()(TokenRange &, PropertyParserState &,
+                                                        const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Serialise<specified::ContentList> : SerialiseSeparated<ValueSeparator::Slash>
+  {
+  };
 }
 
-KRYS_DEFINE_SLASH_SEPARATED_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ContentList, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ContentList, 2)
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::Content);

@@ -35,7 +35,7 @@ namespace krys::web
   struct PaintInfo;
   class Path;
 
-  namespace style
+  namespace css
   {
     struct BorderImage;
   }

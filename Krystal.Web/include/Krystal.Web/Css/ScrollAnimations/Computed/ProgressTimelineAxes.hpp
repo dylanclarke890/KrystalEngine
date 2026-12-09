@@ -24,8 +24,10 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Generic/ListOrDefault.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 namespace krys::web::css::computed
 {
@@ -33,7 +35,7 @@ namespace krys::web::css::computed
   using ProgressTimelineAxis = ScrollAxis;
 
   // <progress-timeline-axis-list> = <single-progress-timeline-axis>#
-  using ProgressTimelineAxisList = css::CommaSeparatedFixedList<ProgressTimelineAxis>;
+  using ProgressTimelineAxisList = css::CommaSeparated<FixedList<ProgressTimelineAxis>>;
 
   // Default value for <'scroll-timeline-axis'> and <'view-timeline-axis'> is 'block'.
   struct ProgressTimelineAxisDefaulter
@@ -63,5 +65,4 @@ namespace krys::web::css::computed
   };
 }
 
-KRYS_DEFINE_RANGE_LIKE_CONFORMANCE_FOR_LIST_OR_DEFAULT_DERIVED_TYPE(
-  krys::web::css::computed::ProgressTimelineAxes)
+KRYS_DEFINE_RANGE_LIKE_CONFORMANCE(krys::web::css::computed::ProgressTimelineAxes)

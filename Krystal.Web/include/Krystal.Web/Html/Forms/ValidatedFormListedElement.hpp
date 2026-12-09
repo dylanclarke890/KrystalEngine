@@ -39,7 +39,7 @@ namespace krys::web
   class ContainerNode;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   class PseudoClassChangeInvalidation;
 }
@@ -203,8 +203,7 @@ namespace krys::web::html
     /// @brief Called before the disabled state changes, for elements whose descendants' disabled state
     /// follows theirs: adds to @p invalidations the descendants' style invalidations, which end after the
     /// change.
-    virtual void WillChangeDisabledState(bool,
-                                         List<UniquePtr<style::PseudoClassChangeInvalidation>> &) noexcept
+    virtual void WillChangeDisabledState(bool, List<UniquePtr<css::PseudoClassChangeInvalidation>> &) noexcept
     {
     }
 

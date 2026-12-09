@@ -96,14 +96,14 @@ namespace krys::web::dom
   }
 
   ElementAnimationRareData *ElementRareData::AnimationRareData(
-    const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept
+    const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept
   {
     auto it = _animationRareData.find(pseudoElementIdentifier);
     return it == _animationRareData.end() ? nullptr : it->second.get();
   }
 
   ElementAnimationRareData &ElementRareData::EnsureAnimationRareData(
-    const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
+    const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
   {
     auto it = _animationRareData.find(pseudoElementIdentifier);
     if (it == _animationRareData.end())

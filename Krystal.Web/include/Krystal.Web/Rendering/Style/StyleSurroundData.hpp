@@ -51,11 +51,6 @@ namespace krys::web
     bool HasExplicitlySetBorderTopLeftRadius : 1 {false};
     bool HasExplicitlySetBorderTopRightRadius : 1 {false};
 
-    bool HasExplicitlySetPaddingBottom : 1 {false};
-    bool HasExplicitlySetPaddingLeft : 1 {false};
-    bool HasExplicitlySetPaddingRight : 1 {false};
-    bool HasExplicitlySetPaddingTop : 1 {false};
-
     css::computed::InsetBox Inset;
     css::computed::MarginBox Margin;
     css::computed::PaddingBox Padding;

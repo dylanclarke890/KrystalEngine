@@ -3,10 +3,10 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Css/Values/Internals/ToLengthConversionData.hpp"
-#include "Krystal.Web/Css/Values/Units.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
+#include "Krystal.Web/Css/Values/Units/LengthUnit.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using css::LengthUnit;
 
@@ -80,7 +80,7 @@ namespace krys::web::style::tests
     CHECK(conversionData.ElementForContainerUnitResolution() == nullptr);
     CHECK(conversionData.StyleBuilderState() == nullptr);
     CHECK(conversionData.Zoom() == 1.0f);
-    CHECK(conversionData.RangeZoomOption() == css::RangeZoomOptions::Default);
+    CHECK(conversionData.RangeZoomOption() == css::NumericRangeZoomOptions::Default);
     CHECK(conversionData.PropertyToCompute() == css::PropertyId::Invalid);
     CHECK_FALSE(conversionData.ComputingFontSize());
     CHECK_FALSE(conversionData.ComputingLineHeight());
@@ -95,14 +95,14 @@ namespace krys::web::style::tests
     CHECK(fontSize.PropertyToCompute() == css::PropertyId::FontSize);
     CHECK(fontSize.Zoom() == 1.0f);
 
-    auto adjusted = conversionData.CopyWithAdjustedZoom(1.5f, css::RangeZoomOptions::Unzoomed);
+    auto adjusted = conversionData.CopyWithAdjustedZoom(1.5f, css::NumericRangeZoomOptions::Unzoomed);
     CHECK(adjusted.Zoom() == 1.5f);
-    CHECK(adjusted.RangeZoomOption() == css::RangeZoomOptions::Unzoomed);
+    CHECK(adjusted.RangeZoomOption() == css::NumericRangeZoomOptions::Unzoomed);
     CHECK_FALSE(adjusted.ComputingFontSize());
 
     auto lineHeight = conversionData.CopyForLineHeight(3.0f);
     CHECK(lineHeight.ComputingLineHeight());
     CHECK(lineHeight.Zoom() == 3.0f);
-    CHECK(lineHeight.RangeZoomOption() == css::RangeZoomOptions::Unzoomed);
+    CHECK(lineHeight.RangeZoomOption() == css::NumericRangeZoomOptions::Unzoomed);
   }
 }

@@ -23,16 +23,17 @@
  */
 
 #include "Krystal.Web/Css/Shapes/Computed/PolygonFunction.hpp"
+#include "Krystal.Web/Css/Values/Computed/PointAndSizeEvaluation.hpp"
 
 #include "Krystal.Core/Containers/TinyLRUCache.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesBlending.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   // MARK: - Path Caching
   struct PolygonPathPolicy : TinyLRUCachePolicy<List<PointF>, web::Path>
@@ -55,7 +56,6 @@ namespace krys::web::style
     return cache->Get(points);
   }
 
-  // MARK: - Path
   web::Path PathComputation<css::computed::Polygon>::operator()(const css::computed::Polygon &value,
                                                                 const RectF &boundingBox) noexcept
   {
@@ -65,12 +65,11 @@ namespace krys::web::style
     points.reserve(value.Vertices.size());
     for (const auto &vertex : value.Vertices)
     {
-      points.push_back(Evaluate<PointF>(vertex, boundingSize, style::ZoomNeeded {}) + boundingLocation);
+      points.push_back(Evaluate<PointF>(vertex, boundingSize, css::ZoomNeeded {}) + boundingLocation);
     }
     return CachedPolygonPath(points);
   }
 
-  // MARK: - Wind Rule
   WindRule
     WindRuleComputation<css::computed::Polygon>::operator()(const css::computed::Polygon &value) noexcept
   {
@@ -78,21 +77,22 @@ namespace krys::web::style
              ? WindRule::NonZero
              : WindRule::EvenOdd;
   }
+}
 
-  // MARK: - Blending
-  bool Blending<css::computed::Polygon>::CanBlend(const css::computed::Polygon &a,
-                                                  const css::computed::Polygon &b) noexcept
+namespace krys::web::css::traits
+{
+  bool Blend<computed::Polygon>::CanBlend(const computed::Polygon &a, const computed::Polygon &b) noexcept
   {
-    return ComputeWindRule(a) == ComputeWindRule(b) && a.Vertices.size() == b.Vertices.size();
+    return css::ComputeWindRule(a) == css::ComputeWindRule(b) && a.Vertices.size() == b.Vertices.size();
   }
 
-  css::computed::Polygon Blending<css::computed::Polygon>::Blend(const css::computed::Polygon &a,
-                                                                 const css::computed::Polygon &b,
-                                                                 const BlendingContext &context) noexcept
+  computed::Polygon Blend<computed::Polygon>::operator()(const computed::Polygon &a,
+                                                         const computed::Polygon &b,
+                                                         const BlendingContext &context) noexcept
   {
     return {
       .FillRule = a.FillRule,
-      .Vertices = krys::web::style::Blend(a.Vertices, b.Vertices, context),
+      .Vertices = css::Blend(a.Vertices, b.Vertices, context),
     };
   }
 }

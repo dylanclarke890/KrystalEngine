@@ -26,18 +26,18 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
-#include "Krystal.Web/Css/Internals/Scope.hpp"
-#include "Krystal.Web/Css/Values/PropertyParser.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyParsing.hpp"
+#include "Krystal.Web/Css/Resolution/StyleScope.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  CustomPropertyRegistry::CustomPropertyRegistry(Scope &scope) noexcept
+  CustomPropertyRegistry::CustomPropertyRegistry(StyleScope &scope) noexcept
       : _scope(scope), _initialValuePrototypeStyle(RenderStyle::CreatePtr())
   {
   }
@@ -98,7 +98,7 @@ namespace krys::web::style
 
     auto &document = _scope.Document();
 
-    RefPtr<const CustomProperty> initialValue;
+    RefPtr<const css::computed::CustomProperty> initialValue;
     RefPtr<const css::VariableData> initialValueTokensForViewportUnits;
 
     if (descriptor.InitialValue)
@@ -123,7 +123,7 @@ namespace krys::web::style
       // "If the value of the syntax descriptor is the universal syntax definition, then the initial-value
       // descriptor is optional. If omitted, the initial value of the property is the guaranteed-invalid
       // value." https://drafts.css-houdini.org/css-properties-values-api/#initial-value-descriptor
-      initialValue = CustomProperty::CreateForGuaranteedInvalid(descriptor.Name);
+      initialValue = css::computed::CustomProperty::CreateForGuaranteedInvalid(descriptor.Name);
     }
     else
     {
@@ -174,7 +174,7 @@ namespace krys::web::style
         {
           if (property->InitialValue && !property->InitialValue->IsGuaranteedInvalid())
           {
-            Ref<const CustomProperty> initialValue = property->InitialValue;
+            Ref<const css::computed::CustomProperty> initialValue = property->InitialValue;
             _initialValuePrototypeStyle->SetCustomPropertyValue(krys::move(initialValue), property->Inherits);
           }
         }
@@ -222,11 +222,12 @@ namespace krys::web::style
                                                  const CSSOMStringAtom &propertyName,
                                                  const css::CustomPropertySyntax &syntax,
                                                  css::TokenRange tokenRange) noexcept
-    -> Expected<Pair<RefPtr<const CustomProperty>, ViewportUnitDependency>, ParseInitialValueError>
+    -> Expected<Pair<RefPtr<const css::computed::CustomProperty>, ViewportUnitDependency>,
+                ParseInitialValueError>
   {
     // FIXME: This parses twice.
-    auto dependencies = css::PropertyParser::CollectParsedCustomPropertyValueDependencies(
-      syntax, tokenRange, document.CssParserContext());
+    auto dependencies =
+      css::CollectCustomPropertyValueDependencies(syntax, tokenRange, document.CssParserContext());
     if (!dependencies.IsComputationallyIndependent())
     {
       return Unexpected<ParseInitialValueError> {ParseInitialValueError::NotComputationallyIndependent};
@@ -236,10 +237,10 @@ namespace krys::web::style
     // (no 'em' etc).
     auto placeholderStyle = RenderStyle::Create();
     auto dummyState =
-      CreateUnique<BuilderState>(placeholderStyle, BuilderContext {.Document = ShareRef(document)});
+      CreateUnique<StyleBuilderState>(placeholderStyle, StyleBuilderContext {.Document = ShareRef(document)});
 
-    auto initialValue = css::PropertyParser::ParseTypedCustomPropertyInitialValue(
-      propertyName, syntax, tokenRange, *dummyState, document.CssParserContext());
+    auto initialValue = css::ParseCustomPropertyInitialValue(propertyName, syntax, tokenRange, *dummyState,
+                                                             document.CssParserContext());
     if (!initialValue)
     {
       return Unexpected<ParseInitialValueError> {ParseInitialValueError::DidNotParse};

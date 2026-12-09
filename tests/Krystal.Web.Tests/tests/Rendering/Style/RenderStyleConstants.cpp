@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web/Text/UnicodeBidi.hpp"
+#include "Krystal.Web/Css/WritingModes/Computed/UnicodeBidi.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
 namespace krys::web::tests
@@ -44,11 +44,11 @@ namespace krys::web::tests
 
   TEST_CASE("UnicodeBidi", "[Core][UnicodeBidi]")
   {
-    CHECK(IsIsolated(UnicodeBidi::Plaintext));
-    CHECK(IsIsolated(UnicodeBidi::IsolateOverride));
-    CHECK_FALSE(IsIsolated(UnicodeBidi::Embed));
-    CHECK(IsOverride(UnicodeBidi::Override));
-    CHECK_FALSE(IsOverride(UnicodeBidi::Isolate));
+    CHECK(IsIsolated(css::computed::UnicodeBidi::Plaintext));
+    CHECK(IsIsolated(css::computed::UnicodeBidi::IsolateOverride));
+    CHECK_FALSE(IsIsolated(css::computed::UnicodeBidi::Embed));
+    CHECK(IsOverride(css::computed::UnicodeBidi::Override));
+    CHECK_FALSE(IsOverride(css::computed::UnicodeBidi::Isolate));
   }
 
   TEST_CASE("WritingMode: text orientation keeps the writing mode", "[Core][WritingMode]")

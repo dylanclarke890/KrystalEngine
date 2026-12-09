@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLInputElement.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
-#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
@@ -171,8 +171,8 @@ namespace krys::web
 
     _inputType->WillUpdateCheckedness(isChecked, wasCheckedByJavaScript);
 
-    style::PseudoClassChangeInvalidation checkedInvalidation(*this, css::SelectorPseudoClass::Checked,
-                                                             isChecked);
+    css::PseudoClassChangeInvalidation checkedInvalidation(*this, css::SelectorPseudoClass::Checked,
+                                                           isChecked);
 
     _isChecked = isChecked;
 
@@ -322,7 +322,7 @@ namespace krys::web
       return;
     }
 
-    style::PseudoClassChangeInvalidation indeterminateInvalidation(
+    css::PseudoClassChangeInvalidation indeterminateInvalidation(
       *this, css::SelectorPseudoClass::Indeterminate, newValue);
     _isIndeterminate = newValue;
 
@@ -1094,7 +1094,7 @@ namespace krys::web
       return;
     }
 
-    Maybe<style::PseudoClassChangeInvalidation> defaultInvalidation;
+    Maybe<css::PseudoClassChangeInvalidation> defaultInvalidation;
     if (_inputType->IsCheckable())
     {
       defaultInvalidation.emplace(*this, css::SelectorPseudoClass::Default, isDefaultChecked);
@@ -2017,14 +2017,14 @@ namespace krys::web
     }
     krys_debug_assert(_inputType->GetType() != newType->GetType());
 
-    style::PseudoClassChangeInvalidation defaultInvalidation(*this, css::SelectorPseudoClass::Default,
-                                                             style::PseudoClassChangeInvalidation::AnyValue);
+    css::PseudoClassChangeInvalidation defaultInvalidation(*this, css::SelectorPseudoClass::Default,
+                                                           css::PseudoClassChangeInvalidation::AnyValue);
 
     RemoveFromRadioButtonGroup();
 
     bool didSupportReadOnly = _inputType->SupportsReadOnly();
     bool willSupportReadOnly = newType->SupportsReadOnly();
-    Maybe<style::PseudoClassChangeInvalidation> readWriteInvalidation;
+    Maybe<css::PseudoClassChangeInvalidation> readWriteInvalidation;
 
     bool didStoreValue = _inputType->StoresValueSeparateFromAttribute();
     bool willStoreValue = newType->StoresValueSeparateFromAttribute();

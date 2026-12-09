@@ -26,24 +26,21 @@
 #include "Krystal.Web/Css/Animations/Computed/SingleAnimationTimeline.hpp"
 
 #include "Krystal.Web/Css/Animations/Specified/SingleAnimationTimeline.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueIdMappings.hpp"
-#include "Krystal.Web/Style/Values/SpecifiedConversion.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-  css::computed::SingleAnimationTimeline
-    SpecifiedConversion<css::computed::SingleAnimationTimeline>::operator()(
-      BuilderState &state, const css::specified::SingleAnimationTimeline &value) noexcept
+  computed::SingleAnimationTimeline
+    ToComputed<computed::SingleAnimationTimeline>::operator()(const specified::SingleAnimationTimeline &value,
+                                                              const css::StyleBuilderState &state) noexcept
   {
-    using Computed = css::computed::SingleAnimationTimeline;
+    using Computed = computed::SingleAnimationTimeline;
     return krys::SwitchOn(
-      value.Value, [](css::keywords::Auto keyword) -> Computed { return keyword; },
-      [](css::keywords::None keyword) -> Computed { return keyword; },
-      [](const css::CustomIdentifier &name) -> Computed { return css::CustomIdentifier {name}; },
-      [](const css::specified::ScrollFunction &scroll) -> Computed
-      { return ToComputedScrollFunction(scroll); }, [&](const css::specified::ViewFunction &view) -> Computed
-      { return ToComputedViewFunction(view, state); });
+      value.Value, [](keywords::Auto keyword) -> Computed { return keyword; },
+      [](keywords::None keyword) -> Computed { return keyword; }, [](const CustomIdentifier &name) -> Computed
+      { return CustomIdentifier {name}; }, [](const specified::ScrollFunction &scroll) -> Computed
+      { return css::ToComputedScrollFunction(scroll); }, [&](const specified::ViewFunction &view) -> Computed
+      { return css::ToComputedViewFunction(view, state); });
   }
 }

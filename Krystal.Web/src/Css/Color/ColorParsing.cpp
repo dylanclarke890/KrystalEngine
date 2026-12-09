@@ -27,6 +27,7 @@
 #include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Colour/ColourInterpolationMethod.hpp"
 #include "Krystal.Colour/ColourSerialisation.hpp"
+#include "Krystal.Web/Css/Color/ChannelKeywordParsing.hpp"
 #include "Krystal.Web/Css/Color/ColorDescriptors.hpp"
 #include "Krystal.Web/Css/Color/ColorInterpolationMethodParsing.hpp"
 #include "Krystal.Web/Css/Color/Convert/Normalise.hpp"
@@ -35,38 +36,26 @@
 #include "Krystal.Web/Css/Color/Specified/AbsoluteColorResolver.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/Color/Specified/ColorMix.hpp"
-#include "Krystal.Web/Css/Color/Specified/ColorOrAuto.hpp"
 #include "Krystal.Web/Css/Color/Specified/ContrastColor.hpp"
-#include "Krystal.Web/Css/Color/Specified/HexColor.hpp"
 #include "Krystal.Web/Css/Color/Specified/KeywordColor.hpp"
 #include "Krystal.Web/Css/Color/Specified/LightDarkColor.hpp"
-#include "Krystal.Web/Css/Color/Specified/OpacityValue.hpp"
 #include "Krystal.Web/Css/Color/Specified/RelativeColor.hpp"
 #include "Krystal.Web/Css/Color/Specified/ResolvedColor.hpp"
-#include "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimit.hpp"
-#include "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimitMix.hpp"
-#include "Krystal.Web/Css/CSSOM/Property.hpp"
-#include "Krystal.Web/Css/Internals/ParserFastPaths.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Internals/SpecifiedType.hpp"
-#include "Krystal.Web/Css/Values/Internals/ValueIdMappings.hpp"
-#include "Krystal.Web/Css/Values/Parsing/AngleDefinitions.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/KeywordDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/MetaConsumer.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/PercentageDefinitions.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ParserFastPaths.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SpecifiedDefinitions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/SymbolDefinitions.hpp"
-#include "Krystal.Web/Css/Values/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/AllowedSymbols.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesEvaluateCalc.hpp"
+#include "Krystal.Web/Css/Values/Specified/UnevaluatedCalc.hpp"
+#include "Krystal.Web/Css/Values/Traits/NoConversionDataRequiredTag.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include <string>
 
@@ -117,32 +106,22 @@ namespace krys::web::css::parse_property
 
     // MARK: - Generic component consumption
 
-    // Conveniences that invokes a Consumer operator for the component at `Index`.
-
-    template <typename... Ts>
-    using MetaConsumerWrapper = MetaConsumer<Ts...>;
-
     template <typename Descriptor, size_t Index>
     KRYS_NODISCARD Maybe<css::specified::AbsoluteColorComponent<Descriptor, Index>>
       ConsumeAbsoluteComponent(TokenRange &tokens, ColorParserState &state) noexcept
     {
-      using ComponentTypes = GetCSSColorParseTypeWithCalcComponentTypeList<Descriptor, Index>;
-      using Consumer = ApplyTypeList<ComponentTypes, MetaConsumerWrapper>;
-
-      return Consumer::Consume(tokens, state.PropertyParserState);
+      return Parse<css::specified::AbsoluteColorComponent<Descriptor, Index>>(tokens,
+                                                                              state.PropertyParserState);
     }
 
     template <typename Descriptor, size_t Index>
     KRYS_NODISCARD Maybe<css::specified::RelativeColorComponent<Descriptor, Index>>
       ConsumeRelativeComponent(TokenRange &tokens, ColorParserState &state,
-                               AllowedSymbols symbolsAllowed) noexcept
+                               const AllowedSymbols &symbolsAllowed) noexcept
     {
-      // Append `Symbol` to the TypeList to allow unadorned symbols from the symbol
-      // table to be consumed.
-      using ComponentTypes = GetCSSColorParseTypeWithCalcAndSymbolsComponentTypeList<Descriptor, Index>;
-      using Consumer = ApplyTypeList<ComponentTypes, MetaConsumerWrapper>;
-
-      return Consumer::Consume(tokens, state.PropertyParserState, krys::move(symbolsAllowed));
+      // These types include `ChannelKeyword`, so that a keyword can be a component on its own.
+      return Parse<css::specified::RelativeColorComponent<Descriptor, Index>>(
+        tokens, state.PropertyParserState, {.Symbols = &symbolsAllowed});
     }
 
     template <typename Descriptor>
@@ -201,6 +180,35 @@ namespace krys::web::css::parse_property
             std::get<3>(unresolved.Components))}};
     }
 
+    /// @brief @p channel, evaluated if it's a `calc()` that doesn't need an element, such as `calc(100 +
+    /// 50)`. Others, such as `calc(1em / 1px)`, are kept.
+    template <typename T>
+    KRYS_NODISCARD T EvaluateChannelIfPossible(const T &channel) noexcept
+    {
+      if constexpr (css::specified::Numeric<T>)
+      {
+        if (const auto calc = channel.GetCalc(); calc && !RequiresConversionData(*calc))
+        {
+          return typename T::Literal {T::UnitTraits::Canonical,
+                                      calc->Evaluate(T::Kind, NoConversionDataRequiredTag {})};
+        }
+      }
+      return channel;
+    }
+
+    template <typename... Ts>
+    KRYS_NODISCARD Variant<Ts...> EvaluateChannelIfPossible(const Variant<Ts...> &channel) noexcept
+    {
+      return krys::SwitchOn(channel, [](const auto &alternative) -> Variant<Ts...>
+                            { return EvaluateChannelIfPossible(alternative); });
+    }
+
+    template <typename T>
+    KRYS_NODISCARD Maybe<T> EvaluateChannelIfPossible(const Maybe<T> &channel) noexcept
+    {
+      return channel ? Maybe<T> {EvaluateChannelIfPossible(*channel)} : null;
+    }
+
     template <typename Descriptor>
     KRYS_NODISCARD css::specified::AbsoluteColor<typename Descriptor::Canonical>
       NormaliseNonCalcRequiringConversionDataComponents(
@@ -211,10 +219,10 @@ namespace krys::web::css::parse_property
       // Evaluated any calc values that don't require conversion data.
       auto partiallyResolved =
         css::specified::AbsoluteColor<Descriptor> {CSSColorParseTypeWithCalc<Descriptor> {
-          EvaluateCalcIfNoConversionDataRequired(std::get<0>(unresolved.Components), SymbolTable {}),
-          EvaluateCalcIfNoConversionDataRequired(std::get<1>(unresolved.Components), SymbolTable {}),
-          EvaluateCalcIfNoConversionDataRequired(std::get<2>(unresolved.Components), SymbolTable {}),
-          EvaluateCalcIfNoConversionDataRequired(std::get<3>(unresolved.Components), SymbolTable {})}};
+          EvaluateChannelIfPossible(std::get<0>(unresolved.Components)),
+          EvaluateChannelIfPossible(std::get<1>(unresolved.Components)),
+          EvaluateChannelIfPossible(std::get<2>(unresolved.Components)),
+          EvaluateChannelIfPossible(std::get<3>(unresolved.Components))}};
 
       return NormaliseNonCalcComponents(partiallyResolved, state);
     }
@@ -624,8 +632,8 @@ namespace krys::web::css::parse_property
     {
       // [ <color> && <percentage [0,100]>? ]
 
-      auto percentage = MetaConsumer<css::specified::ColorMix::Component::PercentageType>::Consume(
-        args, state.PropertyParserState);
+      auto percentage =
+        Parse<css::specified::ColorMix::Component::PercentageType>(args, state.PropertyParserState);
 
       auto originColor = ConsumeColor(args, state);
       if (!originColor)
@@ -635,8 +643,8 @@ namespace krys::web::css::parse_property
 
       if (!percentage)
       {
-        if (auto percent = MetaConsumer<css::specified::ColorMix::Component::PercentageType>::Consume(
-              args, state.PropertyParserState))
+        if (auto percent =
+              Parse<css::specified::ColorMix::Component::PercentageType>(args, state.PropertyParserState))
         {
           percentage = percent;
         }
@@ -944,8 +952,7 @@ namespace krys::web::css::parse_property
         return null;
       }
 
-      tokens.Discard();
-      tokens.DiscardWhitespace();
+      tokens.DiscardIncludingWhitespace();
       return *result;
     }
 
@@ -969,81 +976,10 @@ namespace krys::web::css::parse_property
 
       if (auto hexColor = ConsumeHexColor(tokens, state))
       {
-        return css::specified::Color {css::specified::HexColor {*hexColor}};
+        return css::specified::Color {css::specified::ResolvedColor {Colour {*hexColor}}};
       }
 
       return ConsumeAColorFunction(tokens, state);
-    }
-
-    // MARK: - <dynamic-range-limit-mix()> (unresolved)
-
-    KRYS_NODISCARD Maybe<css::specified::DynamicRangeLimitMixComponent>
-      ConsumeUnresolvedDynamicRangeLimitMixComponent(TokenRange &tokens, PropertyParserState &state) noexcept
-    {
-      // <dynamic-range-limit-mix-component> = <'dynamic-range-limit'> && <percentage [0,100]>
-
-      auto rangeCopy = tokens;
-
-      auto percentage =
-        MetaConsumer<css::specified::DynamicRangeLimitMixPercentage>::Consume(rangeCopy, state);
-      auto limit = ConsumeUnresolvedDynamicRangeLimit(rangeCopy, state);
-      if (!limit)
-      {
-        return null;
-      }
-
-      if (!percentage)
-      {
-        percentage = MetaConsumer<css::specified::DynamicRangeLimitMixPercentage>::Consume(rangeCopy, state);
-        if (!percentage)
-        {
-          return null;
-        }
-      }
-
-      tokens = rangeCopy;
-
-      return css::specified::DynamicRangeLimitMixComponent {krys::move(*limit), krys::move(*percentage)};
-    }
-
-    KRYS_NODISCARD Maybe<css::specified::DynamicRangeLimit>
-      ConsumeUnresolvedDynamicRangeLimitMix(TokenRange &tokens, PropertyParserState &state) noexcept
-    {
-      // dynamic-range-limit-mix() = dynamic-range-limit-mix( [ <'dynamic-range-limit'> && <percentage
-      // [0,100]>
-      // ]#{2,} )
-
-      krys_debug_assert(tokens.Peek().FunctionId() == ValueId::DynamicRangeLimitMix);
-
-      auto rangeCopy = tokens;
-      auto args = ConsumeFunction(rangeCopy);
-
-      css::specified::DynamicRangeLimitMixParameters::Container resultBuilder;
-
-      do
-      {
-        auto component = ConsumeUnresolvedDynamicRangeLimitMixComponent(args, state);
-        if (!component)
-        {
-          return null;
-        }
-        resultBuilder.push_back(krys::move(*component));
-      } while (ConsumeComma(args));
-
-      if (!args.IsAtEnd())
-      {
-        return null;
-      }
-
-      if (resultBuilder.size() < 2)
-      {
-        return null;
-      }
-
-      tokens = rangeCopy;
-      return css::specified::DynamicRangeLimit {
-        css::specified::DynamicRangeLimitMixFunction {css::specified::DynamicRangeLimitMixFunctionValue {
-          css::specified::DynamicRangeLimitMixParameters {krys::move(resultBuilder)}}}};
     }
   }
 
@@ -1089,43 +1025,12 @@ namespace krys::web::css::parse_property
 
   // MARK: - Color consuming entry points
 
-  Maybe<css::specified::Color> ConsumeUnresolvedColor(TokenRange &tokens,
-                                                      PropertyParserState &propertyParserState,
-                                                      const ColorParsingOptions &options) noexcept
+  Maybe<css::specified::Color> ConsumeColor(TokenRange &tokens, PropertyParserState &propertyParserState,
+                                            const ColorParsingOptions &options) noexcept
   {
     ColorParserState state {propertyParserState, options};
 
     return ConsumeColor(tokens, state);
-  }
-
-  // MARK: - Value consuming entry points
-
-  Maybe<css::specified::Color> ConsumeColor(TokenRange &tokens, PropertyParserState &state,
-                                            const ColorParsingOptions &options) noexcept
-  {
-    auto color = ConsumeUnresolvedColor(tokens, state, options);
-    if (!color)
-    {
-      return null;
-    }
-    // A hex colour serialises as the colour it is, `rgb()`.
-    if (auto hex = color->Hex())
-    {
-      return css::specified::Color {css::specified::ResolvedColor {Colour {hex->Value}}};
-    }
-    return color;
-  }
-
-  Maybe<css::specified::ColorOrAuto> ConsumeColorOrAuto(TokenRange &tokens,
-                                                        PropertyParserState &state) noexcept
-  {
-    using css::specified::ColorOrAuto;
-    if (ConsumeIdentRaw<ValueId::Auto>(tokens))
-    {
-      return keywords::Auto {};
-    }
-    auto color = ConsumeColor(tokens, state);
-    return color ? Maybe<ColorOrAuto> {krys::move(*color)} : null;
   }
 
   // MARK: - Raw consuming entry points
@@ -1158,7 +1063,7 @@ namespace krys::web::css::parse_property
     tokens.DiscardWhitespace();
 
     auto state = PropertyParserState {.Context = context};
-    auto result = ConsumeUnresolvedColor(tokens, state, options);
+    auto result = ConsumeColor(tokens, state, options);
 
     // Handle trailing whitespace.
     tokens.DiscardWhitespace();
@@ -1189,7 +1094,7 @@ namespace krys::web::css::parse_property
     tokens.DiscardWhitespace();
 
     auto state = PropertyParserState {.Context = context};
-    auto result = ConsumeUnresolvedColor(tokens, state, options);
+    auto result = ConsumeColor(tokens, state, options);
 
     // Handle trailing whitespace.
     tokens.DiscardWhitespace();
@@ -1201,81 +1106,13 @@ namespace krys::web::css::parse_property
 
     return result->GetAbsoluteColor();
   }
-
-  // MARK: - <'dynamic-range-limit'> (unresolved)
-
-  Maybe<css::specified::DynamicRangeLimit>
-    ConsumeUnresolvedDynamicRangeLimit(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    // <'dynamic-range-limit'> = standard | high | constrained | <dynamic-range-limit-mix()>
-    // https://drafts.csswg.org/css-color-hdr/#propdef-dynamic-range-limit
-
-    switch (tokens.Peek().ValueId())
-    {
-      case ValueId::Standard:
-      {
-        DiscardIdent(tokens);
-        return css::specified::DynamicRangeLimit {keywords::Standard {}};
-      }
-      case ValueId::Constrained:
-      {
-        DiscardIdent(tokens);
-        return css::specified::DynamicRangeLimit {keywords::Constrained {}};
-      }
-      case ValueId::NoLimit:
-      {
-        DiscardIdent(tokens);
-        return css::specified::DynamicRangeLimit {keywords::NoLimit {}};
-      }
-      default:
-      {
-        break;
-      }
-    }
-
-    if (tokens.Peek().FunctionId() == ValueId::DynamicRangeLimitMix)
-    {
-      if (auto mix = ConsumeUnresolvedDynamicRangeLimitMix(tokens, state))
-      {
-        return mix;
-      }
-    }
-
-    return null;
-  }
-
-  // MARK: - <'dynamic-range-limit'> (Value)
-
-  Maybe<css::specified::DynamicRangeLimit> ConsumeDynamicRangeLimit(TokenRange &tokens,
-                                                                    PropertyParserState &state) noexcept
-  {
-    auto dynamicRangeLimit = ConsumeUnresolvedDynamicRangeLimit(tokens, state);
-    if (!dynamicRangeLimit)
-    {
-      return {};
-    }
-    return krys::move(*dynamicRangeLimit);
-  }
 }
 
-namespace krys::web::css::parse_property
+namespace krys::web::css::traits
 {
-  Maybe<css::specified::OpacityValue> ConsumeOpacity(TokenRange &tokens, PropertyParserState &state) noexcept
+  Maybe<specified::Color> Parse<specified::Color>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                              const NumberParsingOptions &) noexcept
   {
-    using css::specified::Number;
-    using css::specified::OpacityValue;
-    using css::specified::Percentage;
-    auto opacity = MetaConsumer<Number<>, Percentage<>>::Consume(
-      tokens, state, {}, {},
-      [](Number<> number) -> OpacityValue { return OpacityValue {krys::move(number)}; },
-      [](Percentage<> percentage) -> Maybe<OpacityValue>
-      {
-        if (auto raw = percentage.GetRaw())
-        {
-          return OpacityValue {Number<> {raw->Value / 100.0}};
-        }
-        return OpacityValue {krys::move(percentage)};
-      });
-    return opacity;
+    return parse_property::ConsumeColor(tokens, state);
   }
 }

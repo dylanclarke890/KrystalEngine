@@ -24,37 +24,37 @@
 
 #include "Krystal.Web/Css/Text/Computed/TextTransform.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Text/Specified/TextTransform.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  css::computed::TextTransform SpecifiedConversion<css::computed::TextTransform>::operator()(
-    BuilderState &, const css::specified::TextTransform &value) noexcept
+  computed::TextTransform
+    ToComputed<computed::TextTransform>::operator()(const specified::TextTransform &value) noexcept
   {
-    using css::computed::TextTransformValue;
+    using computed::TextTransformValue;
     return krys::SwitchOn(
-      value.Value, [](css::keywords::None) -> css::computed::TextTransform { return css::keywords::None {}; },
-      [](css::keywords::MathAuto) -> css::computed::TextTransform { return {TextTransformValue::MathAuto}; },
-      [](const css::specified::TextTransformKeywords &combination) -> css::computed::TextTransform
+      value.Value, [](keywords::None) -> computed::TextTransform { return keywords::None {}; },
+      [](keywords::MathAuto) -> computed::TextTransform { return {TextTransformValue::MathAuto}; },
+      [](const specified::TextTransformKeywords &combination) -> computed::TextTransform
       {
-        css::computed::TextTransformValueEnumSet result;
+        computed::TextTransform::Set result;
         if (combination.Case)
         {
-          result.Value.Add(krys::SwitchOn(
-            *combination.Case, [](css::keywords::Capitalize) { return TextTransformValue::Capitalize; },
-            [](css::keywords::Uppercase) { return TextTransformValue::Uppercase; },
-            [](css::keywords::Lowercase) { return TextTransformValue::Lowercase; }));
+          result->Add(krys::SwitchOn(
+            *combination.Case, [](keywords::Capitalize) { return TextTransformValue::Capitalize; },
+            [](keywords::Uppercase) { return TextTransformValue::Uppercase; },
+            [](keywords::Lowercase) { return TextTransformValue::Lowercase; }));
         }
         if (combination.FullWidth)
         {
-          result.Value.Add(TextTransformValue::FullWidth);
+          result->Add(TextTransformValue::FullWidth);
         }
         if (combination.FullSizeKana)
         {
-          result.Value.Add(TextTransformValue::FullSizeKana);
+          result->Add(TextTransformValue::FullSizeKana);
         }
-        return krys::move(result);
+        return result;
       });
   }
 }

@@ -9,7 +9,7 @@
 
 namespace krys::web::mathml::tests
 {
-  using style::tests::ResolverFixture;
+  using css::tests::ResolverFixture;
 
   namespace
   {
@@ -136,7 +136,7 @@ namespace krys::web::mathml::tests
       u8"<semantics><mi id=shown>x</mi><annotation id=hidden>x</annotation></semantics>"
       u8"<maction><mi>x</mi><mi id=action>y</mi></maction>"
       u8"<msub><mi id=base>x</mi><mi id=script>2</mi></msub></math>",
-      style::tests::WithView::No};
+      css::tests::WithView::No};
 
     // <semantics> and <maction> show only their first child.
     CHECK(fixture.Resolve(fixture.ById(u8"shown")).Style->EffectiveDisplay() != css::computed::Display::None);

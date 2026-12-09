@@ -1,8 +1,9 @@
 ﻿#include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Easing/Specified/EasingFunction.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 
 namespace krys::web::css::tests
 {
@@ -118,6 +119,100 @@ namespace krys::web::css::tests
 
   TEST_CASE("EasingFunction(Dependencies)", "[CSS][Easing][EasingFunction]")
   {
-    CHECK(CollectComputedStyleDependencies(Linear()).Properties.empty());
+    CHECK(CollectDependencies(Linear()).Properties.empty());
+  }
+}
+
+namespace krys::web::css::tests
+{
+  TEST_CASE("easing-function keywords: parsing", "[CSS][Properties][Consumers]")
+  {
+    CHECK(ParseToText<specified::EasingFunction>(u8"linear") == "linear");
+    CHECK(ParseToText<specified::EasingFunction>(u8"ease") == "ease");
+    CHECK(ParseToText<specified::EasingFunction>(u8"ease-in") == "ease-in");
+    CHECK(ParseToText<specified::EasingFunction>(u8"ease-out") == "ease-out");
+    CHECK(ParseToText<specified::EasingFunction>(u8"ease-in-out") == "ease-in-out");
+
+    // step-start/step-end become steps().
+    CHECK(ParseToText<specified::EasingFunction>(u8"step-start") == "steps(1, start)");
+    CHECK(ParseToText<specified::EasingFunction>(u8"step-end") == "steps(1)");
+
+    CHECK(ParseToText<specified::EasingFunction>(u8"auto") == "<null>");
+    CHECK(ParseToText<specified::EasingFunction>(u8"5") == "<null>");
+  }
+
+  TEST_CASE("easing-function steps: parsing", "[CSS][Properties][Consumers]")
+  {
+    CHECK(ParseToText<specified::EasingFunction>(u8"steps(3)") == "steps(3)");
+    CHECK(ParseToText<specified::EasingFunction>(u8"steps(3, end)") == "steps(3)");
+    CHECK(ParseToText<specified::EasingFunction>(u8"steps(3, jump-end)") == "steps(3)");
+    CHECK(ParseToText<specified::EasingFunction>(u8"steps(3, start)") == "steps(3, start)");
+    CHECK(ParseToText<specified::EasingFunction>(u8"steps(3, jump-start)") == "steps(3, jump-start)");
+    CHECK(ParseToText<specified::EasingFunction>(u8"steps(3, jump-both)") == "steps(3, jump-both)");
+    CHECK(ParseToText<specified::EasingFunction>(u8"steps(2, jump-none)") == "steps(2, jump-none)");
+    CHECK(ParseToText<specified::EasingFunction>(u8"steps(calc(1 + 2))") == "steps(calc(3))");
+
+    // jump-none needs at least two steps; the others at least one.
+    CHECK(ParseToText<specified::EasingFunction>(u8"steps(1, jump-none)") == "<null>");
+    CHECK(ParseToText<specified::EasingFunction>(u8"steps(1, jump-start)") == "steps(1, jump-start)");
+    CHECK(ParseToText<specified::EasingFunction>(u8"steps(0)") == "<null>");
+    CHECK(ParseToText<specified::EasingFunction>(u8"steps(1.5)") == "<null>");
+    CHECK(ParseToText<specified::EasingFunction>(u8"steps(3, middle)") == "<null>");
+    CHECK(ParseToText<specified::EasingFunction>(u8"steps(3,)") == "<null>");
+    CHECK(ParseToText<specified::EasingFunction>(u8"steps(3, end, end)") == "<null>");
+  }
+
+  TEST_CASE("easing-function cubic-bezier: parsing", "[CSS][Properties][Consumers]")
+  {
+    CHECK(ParseToText<specified::EasingFunction>(u8"cubic-bezier(0.1, 0.7, 1, 0.1)")
+          == "cubic-bezier(0.1, 0.7, 1, 0.1)");
+    CHECK(ParseToText<specified::EasingFunction>(u8"cubic-bezier(0, -2, 1, 3)")
+          == "cubic-bezier(0, -2, 1, 3)");
+
+    // The x coordinates must be in [0,1].
+    CHECK(ParseToText<specified::EasingFunction>(u8"cubic-bezier(1.1, 0, 0, 0)") == "<null>");
+    CHECK(ParseToText<specified::EasingFunction>(u8"cubic-bezier(0, 0, -0.1, 0)") == "<null>");
+    CHECK(ParseToText<specified::EasingFunction>(u8"cubic-bezier(0, 0, 1)") == "<null>");
+    CHECK(ParseToText<specified::EasingFunction>(u8"cubic-bezier(0 0 1 1)") == "<null>");
+    CHECK(ParseToText<specified::EasingFunction>(u8"cubic-bezier(0, 0, 1, 1, 0)") == "<null>");
+  }
+
+  TEST_CASE("easing-function linear: parsing", "[CSS][Properties][Consumers]")
+  {
+    CHECK(ParseToText<specified::EasingFunction>(u8"linear(0, 1)") == "linear(0, 1)");
+    CHECK(ParseToText<specified::EasingFunction>(u8"linear(0, 0.5 25% 75%, 1)")
+          == "linear(0, 0.5 25% 75%, 1)");
+    CHECK(ParseToText<specified::EasingFunction>(u8"linear(0 0%, 1 100%)") == "linear(0 0%, 1 100%)");
+
+    // At least two stops, each with a number first.
+    CHECK(ParseToText<specified::EasingFunction>(u8"linear(0)") == "<null>");
+    CHECK(ParseToText<specified::EasingFunction>(u8"linear()") == "<null>");
+    CHECK(ParseToText<specified::EasingFunction>(u8"linear(0, 50% 1)") == "<null>");
+    CHECK(ParseToText<specified::EasingFunction>(u8"linear(0, 1 10% 20% 30%)") == "<null>");
+    CHECK(ParseToText<specified::EasingFunction>(u8"linear(0, 1,)") == "<null>");
+  }
+
+  TEST_CASE("easing-function: parsing", "[CSS][Properties][Consumers]")
+  {
+    ParserContext context {ParserMode::HTMLStandard};
+    PropertyParserState state {.Context = context};
+
+    Tokens tokens {u8"ease  steps(2, start) cubic-bezier(2, 0, 0, 0)"};
+    auto range = tokens.Tokenizer.Tokens();
+
+    auto ease = Parse<specified::EasingFunction>(range, state);
+    REQUIRE(ease);
+    CHECK(*ease == css::specified::EasingFunction {keywords::Ease {}});
+
+    auto steps = Parse<specified::EasingFunction>(range, state);
+    REQUIRE(steps);
+    CHECK(*steps
+          == css::specified::EasingFunction {css::specified::StepsEasingFunction {
+            .Parameters = {css::specified::StepsEasingParameters::Start {
+              css::specified::Integer<NumericRange {1, NumericRange::Inf}> {2}}}}});
+
+    // A failed function leaves the range untouched.
+    CHECK_FALSE(Parse<specified::EasingFunction>(range, state));
+    CHECK(range.Peek().FunctionId() == ValueId::CubicBezier);
   }
 }

@@ -25,32 +25,30 @@
 
 #include "Krystal.Web/Css/Fonts/Computed/FontVariantEastAsian.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontVariantEastAsian.hpp"
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-  css::computed::FontVariantEastAsian SpecifiedConversion<css::computed::FontVariantEastAsian>::operator()(
-    BuilderState &, const css::specified::FontVariantEastAsian &value) noexcept
+  computed::FontVariantEastAsian ToComputed<computed::FontVariantEastAsian>::operator()(
+    const specified::FontVariantEastAsian &value) noexcept
   {
-    using Computed = css::computed::FontVariantEastAsian;
+    using Computed = computed::FontVariantEastAsian;
     return krys::SwitchOn(
-      value.Value, [](css::keywords::Normal) -> Computed { return css::keywords::Normal {}; },
-      [](const css::specified::FontVariantEastAsianKeywords &eastAsian) -> Computed
+      value.Value, [](keywords::Normal) -> Computed { return keywords::Normal {}; },
+      [](const specified::FontVariantEastAsianKeywords &eastAsian) -> Computed
       {
         auto variant = FontVariantEastAsianVariant::Normal;
         if (eastAsian.EastAsianVariant)
         {
           variant = krys::SwitchOn(
-            *eastAsian.EastAsianVariant,
-            [](css::keywords::Jis78) { return FontVariantEastAsianVariant::Jis78; },
-            [](css::keywords::Jis83) { return FontVariantEastAsianVariant::Jis83; },
-            [](css::keywords::Jis90) { return FontVariantEastAsianVariant::Jis90; },
-            [](css::keywords::Jis04) { return FontVariantEastAsianVariant::Jis04; },
-            [](css::keywords::Simplified) { return FontVariantEastAsianVariant::Simplified; },
-            [](css::keywords::Traditional) { return FontVariantEastAsianVariant::Traditional; });
+            *eastAsian.EastAsianVariant, [](keywords::Jis78) { return FontVariantEastAsianVariant::Jis78; },
+            [](keywords::Jis83) { return FontVariantEastAsianVariant::Jis83; },
+            [](keywords::Jis90) { return FontVariantEastAsianVariant::Jis90; },
+            [](keywords::Jis04) { return FontVariantEastAsianVariant::Jis04; },
+            [](keywords::Simplified) { return FontVariantEastAsianVariant::Simplified; },
+            [](keywords::Traditional) { return FontVariantEastAsianVariant::Traditional; });
         }
         auto width = FontVariantEastAsianWidth::Normal;
         if (eastAsian.Width)

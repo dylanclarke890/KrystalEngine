@@ -41,13 +41,13 @@ namespace krys::web
   private:
     const RenderGrid *_firstAncestorSubgrid {nullptr};
     RenderGrid *_currentAncestorSubgrid {nullptr};
-    Maybe<style::GridTrackSizingDirection> _direction;
+    Maybe<css::GridTrackSizingDirection> _direction;
 
   public:
     AncestorSubgridIterator() noexcept = default;
 
     AncestorSubgridIterator(const RenderGrid *firstAncestorSubgrid,
-                            style::GridTrackSizingDirection direction) noexcept;
+                            css::GridTrackSizingDirection direction) noexcept;
 
     KRYS_NODISCARD RenderGrid &operator*() const noexcept;
 
@@ -61,9 +61,9 @@ namespace krys::web
 
   private:
     AncestorSubgridIterator(const RenderGrid *firstAncestorSubgrid, RenderGrid *currentAncestor,
-                            Maybe<style::GridTrackSizingDirection> direction) noexcept;
+                            Maybe<css::GridTrackSizingDirection> direction) noexcept;
   };
 
   KRYS_NODISCARD AncestorSubgridIterator
-    AncestorSubgridsOfGridItem(const RenderBox &gridItem, style::GridTrackSizingDirection direction) noexcept;
+    AncestorSubgridsOfGridItem(const RenderBox &gridItem, css::GridTrackSizingDirection direction) noexcept;
 }

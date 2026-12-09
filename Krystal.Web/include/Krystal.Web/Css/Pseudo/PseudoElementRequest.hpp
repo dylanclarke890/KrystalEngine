@@ -29,7 +29,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   /// @brief The pseudo-element whose rules are being collected.
   class PseudoElementRequest

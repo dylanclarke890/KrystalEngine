@@ -26,8 +26,8 @@
 #pragma once
 
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web/Css/CSSOM/Extractor/Extractor.hpp"
-#include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
+#include "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractor.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/Properties/SVGAttributeAnimator.hpp"
 #include <utility>
@@ -96,7 +96,7 @@ namespace krys::web
       // Don't include any properties resulting from CSS Transitions/Animations or SMIL animations, as we want
       // to retrieve the "base value".
       targetElement.SetUseOverrideComputedStyle(true);
-      auto serialization = style::Extractor(&targetElement).PropertyValueSerialisation(id);
+      auto serialization = css::ComputedStyleExtractor(&targetElement).PropertyValueSerialisation(id);
       targetElement.SetUseOverrideComputedStyle(false);
 
       return DOMString(serialization);

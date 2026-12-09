@@ -63,8 +63,7 @@ namespace krys::web
 
         // But always use the initial fill paint server.
         auto *colorResource = LegacyRenderSVGResource::SharedSolidPaintingResource();
-        colorResource->SetColor(
-          style::ComputedStyle::InitialFill().ColorDisregardingType().GetResolvedColor());
+        colorResource->SetColor(css::ComputedStyle::InitialFill().ColorDisregardingType().GetResolvedColor());
         return colorResource;
       }
 

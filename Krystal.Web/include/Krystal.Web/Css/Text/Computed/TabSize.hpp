@@ -26,8 +26,22 @@
 
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Text/Specified/TabSize.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthWrapper.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToPlatform.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+
+namespace krys::web
+{
+  struct BlendingContext;
+}
+
+namespace krys::web::css
+{
+  class StyleBuilderState;
+}
 
 namespace krys::web
 {
@@ -43,11 +57,12 @@ namespace krys::web::css::computed
     using Spaces = css::computed::Number<css::NonNegative, float>;
     using Length = css::computed::Length<css::NonNegative, float>;
 
-    constexpr TabSize(css::ValueLiteral<css::NumberUnit::Number> literal) noexcept : _value {Spaces {literal}}
+    constexpr TabSize(css::UnitConstant<css::NumberUnit::Number> constant) noexcept
+        : _value {Spaces {constant}}
     {
     }
 
-    constexpr TabSize(css::ValueLiteral<css::LengthUnit::Px> literal) noexcept : _value {Length {literal}}
+    constexpr TabSize(css::UnitConstant<css::LengthUnit::Px> constant) noexcept : _value {Length {constant}}
     {
     }
 
@@ -99,37 +114,33 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct style::Blending<TabSize>;
+    friend struct css::traits::Blend<TabSize>;
 
     Variant<Spaces, Length> _value;
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css::traits
 {
-  // MARK: - Conversion
-
   template <>
-  struct SpecifiedConversion<css::computed::TabSize>
+  struct ToComputed<computed::TabSize>
   {
-    KRYS_NODISCARD css::computed::TabSize operator()(BuilderState &,
-                                                     const css::specified::TabSize &) noexcept;
+    KRYS_NODISCARD computed::TabSize operator()(const specified::TabSize &,
+                                                const css::StyleBuilderState &) noexcept;
   };
 
-  // MARK: - Blending
-
   template <>
-  struct Blending<css::computed::TabSize>
+  struct Blend<computed::TabSize>
   {
-    KRYS_NODISCARD static bool CanBlend(const css::computed::TabSize &,
-                                        const css::computed::TabSize &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::TabSize &, const computed::TabSize &) noexcept;
 
-    KRYS_NODISCARD css::computed::TabSize
-      Blend(const css::computed::TabSize &, const css::computed::TabSize &, const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::TabSize operator()(const computed::TabSize &, const computed::TabSize &,
+                                                const BlendingContext &) noexcept;
   };
+}
 
-  // MARK: - Platform
-
+namespace krys::web::css
+{
   template <>
   struct ToPlatform<css::computed::TabSize>
   {

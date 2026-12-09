@@ -24,47 +24,33 @@
 
 #include "Krystal.Web/Css/Easing/Computed/CubicBezierEasingFunction.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumericTypesConversions.hpp"
-#include "Krystal.Web/Css/Values/Specified/NumericTypesComputedStyleDependencies.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Values/Specified/Number.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  css::specified::CubicBezierEasingFunction
-    ToCSSCubicBezierEasingFunction(const CubicBezierTimingFunction &function,
-                                   const RenderStyle &style) noexcept
-  {
-    return css::specified::CubicBezierEasingFunction {{{
-      css::specified::CubicBezierEasingParameters::Coordinate {
-        ConvertToCSS(css::computed::Number<css::ClosedUnitRange> {function.X1}, style),
-        ConvertToCSS(css::computed::Number<> {function.Y1}, style)},
-      css::specified::CubicBezierEasingParameters::Coordinate {
-        ConvertToCSS(css::computed::Number<css::ClosedUnitRange> {function.X2}, style),
-        ConvertToCSS(css::computed::Number<> {function.Y2}, style)},
-    }}};
-  }
-
-  TimingFunction CreateTimingFunction(const BuilderState &state,
+  TimingFunction CreateTimingFunction(const StyleBuilderState &state,
                                       const css::specified::CubicBezierEasingFunction &function) noexcept
   {
-    return CubicBezierTimingFunction {ConvertToStyle(get<0>(get<0>(function->Value)), state).Value,
-                                      ConvertToStyle(get<1>(get<0>(function->Value)), state).Value,
-                                      ConvertToStyle(get<0>(get<1>(function->Value)), state).Value,
-                                      ConvertToStyle(get<1>(get<1>(function->Value)), state).Value};
+    return CubicBezierTimingFunction {css::ToComputed(get<0>(get<0>(function->Value)), state).Value,
+                                      css::ToComputed(get<1>(get<0>(function->Value)), state).Value,
+                                      css::ToComputed(get<0>(get<1>(function->Value)), state).Value,
+                                      css::ToComputed(get<1>(get<1>(function->Value)), state).Value};
   }
 
   TimingFunction
     CreateTimingFunctionDeprecated(const css::specified::CubicBezierEasingFunction &function) noexcept
   {
-    if (!css::CollectComputedStyleDependencies(function).CanResolveDependenciesWithConversionData({}))
+    if (!css::CollectDependencies(function).CanResolveDependenciesWithConversionData({}))
     {
       return CubicBezierTimingFunction::Ease();
     }
 
     return CubicBezierTimingFunction {
-      ConvertToStyleNoConversionDataRequired(get<0>(get<0>(function->Value))).Value,
-      ConvertToStyleNoConversionDataRequired(get<1>(get<0>(function->Value))).Value,
-      ConvertToStyleNoConversionDataRequired(get<0>(get<1>(function->Value))).Value,
-      ConvertToStyleNoConversionDataRequired(get<1>(get<1>(function->Value))).Value};
+      css::ToComputed(get<0>(get<0>(function->Value)), css::NoConversionDataRequiredTag {}).Value,
+      css::ToComputed(get<1>(get<0>(function->Value)), css::NoConversionDataRequiredTag {}).Value,
+      css::ToComputed(get<0>(get<1>(function->Value)), css::NoConversionDataRequiredTag {}).Value,
+      css::ToComputed(get<1>(get<1>(function->Value)), css::NoConversionDataRequiredTag {}).Value};
   }
 }
