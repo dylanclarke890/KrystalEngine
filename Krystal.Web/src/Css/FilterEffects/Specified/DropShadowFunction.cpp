@@ -24,7 +24,6 @@
  */
 
 #include "Krystal.Web/Css/FilterEffects/Specified/DropShadowFunction.hpp"
-#include "Krystal.Web/Css/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
@@ -52,7 +51,7 @@ namespace krys::web::css::traits
         return false;
       }
 
-      auto maybeColor = parse_property::ConsumeColor(copy, state);
+      auto maybeColor = css::Parse<specified::Color>(copy, state);
       if (!maybeColor)
       {
         return false;

@@ -88,6 +88,8 @@ namespace krys::web::css::tests
     CHECK(ParseToText<specified::OffsetPath>(u8"border-box") == "border-box");
     CHECK(ParseToText<specified::OffsetPath>(u8"circle(5px) content-box") == "circle(5px) content-box");
     CHECK(ParseToText<specified::OffsetPath>(u8"path(\"M0 0 L10 10\")") == "path(\"M 0 0 L 10 10\")");
+    // A path() has no fill rule here.
+    CHECK(ParseToText<specified::OffsetPath>(u8"path(evenodd, \"M0 0 L10 10\")") == "<null>");
 
     // ray(): `closest-side` is the default size, so it's omitted.
     CHECK(ParseToText<specified::OffsetPath>(u8"ray(45deg)") == "ray(45deg)");

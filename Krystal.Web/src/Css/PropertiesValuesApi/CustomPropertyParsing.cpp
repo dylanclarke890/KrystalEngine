@@ -31,8 +31,8 @@
 #include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyParsing.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
+#include "Krystal.Web/Css/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/Images/Computed/ImageWrapper.hpp"
 #include "Krystal.Web/Css/Images/ImagesParsing.hpp"
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
@@ -147,7 +147,7 @@ namespace krys::web::css
           }
           case CustomPropertySyntax::Type::Color:
           {
-            return toComponent(parse_property::ConsumeColor(range, state));
+            return toComponent(Parse<specified::Color>(range, state));
           }
           case CustomPropertySyntax::Type::Image:
           {

@@ -234,7 +234,7 @@
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ColorOrAuto",
         "color-property": true,
-        "parser-function": "ConsumeColorOrAuto",
+        "parser-function": "Parse<css::specified::ColorOrAuto>",
         "parser-grammar": "auto | <color>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -346,7 +346,7 @@
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ColorOrAuto",
         "style-extractor-custom": true,
-        "parser-function": "ConsumeColorOrAuto",
+        "parser-function": "Parse<css::specified::ColorOrAuto>",
         "parser-grammar": "auto | <color>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -376,7 +376,7 @@
         "render-style-storage-path": ["_inheritedData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "Colour",
-        "parser-function": "ConsumeColor",
+        "parser-function": "Parse<css::specified::Color>",
         "parser-grammar": "<color>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -2201,7 +2201,7 @@
         "render-style-storage-path": ["_nonInheritedData", "BackgroundData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Color",
-        "parser-function": "ConsumeColor",
+        "parser-function": "Parse<css::specified::Color>",
         "parser-grammar": "<color>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -2548,7 +2548,7 @@
         "skip-style-builder": true,
         "color-property": true,
         "disables-native-appearance": true,
-        "parser-function": "ConsumeColor",
+        "parser-function": "Parse<css::specified::Color>",
         "parser-grammar": "<color>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -2637,7 +2637,7 @@
         "skip-style-builder": true,
         "color-property": true,
         "disables-native-appearance": true,
-        "parser-function": "ConsumeColor",
+        "parser-function": "Parse<css::specified::Color>",
         "parser-grammar": "<color>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -2760,7 +2760,7 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Color",
-        "parser-function": "ConsumeColor",
+        "parser-function": "Parse<css::specified::Color>",
         "parser-grammar": "<color>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -3193,7 +3193,7 @@
         "skip-style-builder": true,
         "color-property": true,
         "disables-native-appearance": true,
-        "parser-function": "ConsumeColor",
+        "parser-function": "Parse<css::specified::Color>",
         "parser-grammar": "<color>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -3282,7 +3282,7 @@
         "skip-style-builder": true,
         "color-property": true,
         "disables-native-appearance": true,
-        "parser-function": "ConsumeColor",
+        "parser-function": "Parse<css::specified::Color>",
         "parser-grammar": "<color>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -3405,7 +3405,7 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Color",
-        "parser-function": "ConsumeColor",
+        "parser-function": "Parse<css::specified::Color>",
         "parser-grammar": "<color>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -3540,7 +3540,7 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Color",
-        "parser-function": "ConsumeColor",
+        "parser-function": "Parse<css::specified::Color>",
         "parser-grammar": "<color>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -3735,7 +3735,7 @@
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Color",
-        "parser-function": "ConsumeColor",
+        "parser-function": "Parse<css::specified::Color>",
         "parser-grammar": "<color>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -4693,7 +4693,7 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::DynamicRangeLimit",
-        "parser-function": "ConsumeDynamicRangeLimit",
+        "parser-function": "Parse<css::specified::DynamicRangeLimit>",
         "parser-grammar": "<<values>> | <dynamic-range-limit-mix()>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for the strong value representation and recursive grammars."
@@ -4768,7 +4768,7 @@
         "render-style-storage-path": ["_svgStyle", "FillData"],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::Opacity",
-        "parser-function": "ConsumeOpacity",
+        "parser-function": "Parse<css::specified::OpacityValue>",
         "parser-grammar": "<number-or-percentage-resolved-to-number>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -4836,7 +4836,7 @@
         "render-style-storage-path": ["_svgStyle", "MiscData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Color",
-        "parser-function": "ConsumeColor",
+        "parser-function": "Parse<css::specified::Color>",
         "parser-grammar": "<color>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -4854,7 +4854,7 @@
         "render-style-storage-path": ["_svgStyle", "MiscData"],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::Opacity",
-        "parser-function": "ConsumeOpacity",
+        "parser-function": "Parse<css::specified::OpacityValue>",
         "parser-grammar": "<number-or-percentage-resolved-to-number>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -5228,7 +5228,7 @@
         "render-style-storage-path": ["_svgStyle", "MiscData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Color",
-        "parser-function": "ConsumeColor",
+        "parser-function": "Parse<css::specified::Color>",
         "parser-grammar": "<color>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -6713,7 +6713,7 @@
         "render-style-storage-path": ["_nonInheritedData", "MiscData"],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::Opacity",
-        "parser-function": "ConsumeOpacity",
+        "parser-function": "Parse<css::specified::OpacityValue>",
         "parser-grammar": "<number-or-percentage-resolved-to-number>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -6774,7 +6774,7 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Color",
-        "parser-function": "ConsumeColor",
+        "parser-function": "Parse<css::specified::Color>",
         "parser-grammar": "<color>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value.",
@@ -7653,7 +7653,7 @@
         "render-style-storage-path": ["_svgStyle", "StopData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Color",
-        "parser-function": "ConsumeColor",
+        "parser-function": "Parse<css::specified::Color>",
         "parser-grammar": "<color>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -7671,7 +7671,7 @@
         "render-style-storage-path": ["_svgStyle", "StopData"],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::Opacity",
-        "parser-function": "ConsumeOpacity",
+        "parser-function": "Parse<css::specified::OpacityValue>",
         "parser-grammar": "<number-or-percentage-resolved-to-number>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -7831,7 +7831,7 @@
         "render-style-storage-path": ["_svgStyle", "StrokeData"],
         "render-style-storage-kind": "value",
         "render-style-type": "css::computed::Opacity",
-        "parser-function": "ConsumeOpacity",
+        "parser-function": "Parse<css::specified::OpacityValue>",
         "parser-grammar": "<number-or-percentage-resolved-to-number>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -7857,7 +7857,7 @@
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Color",
         "color-property": true,
-        "parser-function": "ConsumeColor",
+        "parser-function": "Parse<css::specified::Color>",
         "parser-grammar": "<color>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -9148,7 +9148,7 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Color",
-        "parser-function": "ConsumeColor",
+        "parser-function": "Parse<css::specified::Color>",
         "parser-grammar": "<color>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -10423,7 +10423,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Color",
-        "parser-function": "ConsumeColor",
+        "parser-function": "Parse<css::specified::Color>",
         "parser-grammar": "<color>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -10561,7 +10561,7 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Color",
-        "parser-function": "ConsumeColor",
+        "parser-function": "Parse<css::specified::Color>",
         "parser-grammar": "<color>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."

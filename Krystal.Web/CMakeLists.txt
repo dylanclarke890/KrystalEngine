@@ -1696,6 +1696,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Color/Specified/ContrastColorResolver.cpp
   src/Css/Color/Specified/KeywordColor.cpp
   src/Css/Color/Specified/LightDarkColor.cpp
+  src/Css/Color/Specified/OpacityValue.cpp
   src/Css/Color/Specified/ResolvedColor.cpp
   src/Css/ColorAdjust/ColorAdjustParsing.cpp
   src/Css/ColorAdjust/Computed/ColorScheme.cpp

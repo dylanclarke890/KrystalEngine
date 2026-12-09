@@ -36,16 +36,11 @@
 #include "Krystal.Web/Css/Color/Specified/AbsoluteColorResolver.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/Color/Specified/ColorMix.hpp"
-#include "Krystal.Web/Css/Color/Specified/ColorOrAuto.hpp"
 #include "Krystal.Web/Css/Color/Specified/ContrastColor.hpp"
 #include "Krystal.Web/Css/Color/Specified/KeywordColor.hpp"
 #include "Krystal.Web/Css/Color/Specified/LightDarkColor.hpp"
-#include "Krystal.Web/Css/Color/Specified/OpacityValue.hpp"
 #include "Krystal.Web/Css/Color/Specified/RelativeColor.hpp"
 #include "Krystal.Web/Css/Color/Specified/ResolvedColor.hpp"
-#include "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimit.hpp"
-#include "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimitMix.hpp"
-#include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Internals/ParserFastPaths.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
@@ -986,76 +981,6 @@ namespace krys::web::css::parse_property
 
       return ConsumeAColorFunction(tokens, state);
     }
-
-    // MARK: - <dynamic-range-limit-mix()>
-
-    KRYS_NODISCARD Maybe<css::specified::DynamicRangeLimitMixComponent>
-      ConsumeDynamicRangeLimitMixComponent(TokenRange &tokens, PropertyParserState &state) noexcept
-    {
-      // <dynamic-range-limit-mix-component> = <'dynamic-range-limit'> && <percentage [0,100]>
-
-      auto rangeCopy = tokens;
-
-      auto percentage = Parse<css::specified::DynamicRangeLimitMixPercentage>(rangeCopy, state);
-      auto limit = ConsumeDynamicRangeLimit(rangeCopy, state);
-      if (!limit)
-      {
-        return null;
-      }
-
-      if (!percentage)
-      {
-        percentage = Parse<css::specified::DynamicRangeLimitMixPercentage>(rangeCopy, state);
-        if (!percentage)
-        {
-          return null;
-        }
-      }
-
-      tokens = rangeCopy;
-
-      return css::specified::DynamicRangeLimitMixComponent {krys::move(*limit), krys::move(*percentage)};
-    }
-
-    KRYS_NODISCARD Maybe<css::specified::DynamicRangeLimit>
-      ConsumeDynamicRangeLimitMix(TokenRange &tokens, PropertyParserState &state) noexcept
-    {
-      // dynamic-range-limit-mix() = dynamic-range-limit-mix( [ <'dynamic-range-limit'> && <percentage
-      // [0,100]>
-      // ]#{2,} )
-
-      krys_debug_assert(tokens.Peek().FunctionId() == ValueId::DynamicRangeLimitMix);
-
-      auto rangeCopy = tokens;
-      auto args = ConsumeFunction(rangeCopy);
-
-      css::specified::DynamicRangeLimitMixParameters::Container resultBuilder;
-
-      do
-      {
-        auto component = ConsumeDynamicRangeLimitMixComponent(args, state);
-        if (!component)
-        {
-          return null;
-        }
-        resultBuilder.push_back(krys::move(*component));
-      } while (ConsumeComma(args));
-
-      if (!args.IsAtEnd())
-      {
-        return null;
-      }
-
-      if (resultBuilder.size() < 2)
-      {
-        return null;
-      }
-
-      tokens = rangeCopy;
-      return css::specified::DynamicRangeLimit {
-        css::specified::DynamicRangeLimitMixFunction {css::specified::DynamicRangeLimitMixFunctionValue {
-          css::specified::DynamicRangeLimitMixParameters {krys::move(resultBuilder)}}}};
-    }
   }
 
   bool IsColorKeywordAllowed(ValueId id, const ParserContext &context) noexcept
@@ -1106,18 +1031,6 @@ namespace krys::web::css::parse_property
     ColorParserState state {propertyParserState, options};
 
     return ConsumeColor(tokens, state);
-  }
-
-  Maybe<css::specified::ColorOrAuto> ConsumeColorOrAuto(TokenRange &tokens,
-                                                        PropertyParserState &state) noexcept
-  {
-    using css::specified::ColorOrAuto;
-    if (ConsumeIdent<ValueId::Auto>(tokens))
-    {
-      return keywords::Auto {};
-    }
-    auto color = ConsumeColor(tokens, state);
-    return color ? Maybe<ColorOrAuto> {krys::move(*color)} : null;
   }
 
   // MARK: - Raw consuming entry points
@@ -1192,70 +1105,6 @@ namespace krys::web::css::parse_property
     }
 
     return result->GetAbsoluteColor();
-  }
-
-  // MARK: - <'dynamic-range-limit'>
-
-  Maybe<css::specified::DynamicRangeLimit> ConsumeDynamicRangeLimit(TokenRange &tokens,
-                                                                    PropertyParserState &state) noexcept
-  {
-    // <'dynamic-range-limit'> = standard | high | constrained | <dynamic-range-limit-mix()>
-    // https://drafts.csswg.org/css-color-hdr/#propdef-dynamic-range-limit
-
-    switch (tokens.Peek().ValueId())
-    {
-      case ValueId::Standard:
-      {
-        DiscardIdent(tokens);
-        return css::specified::DynamicRangeLimit {keywords::Standard {}};
-      }
-      case ValueId::Constrained:
-      {
-        DiscardIdent(tokens);
-        return css::specified::DynamicRangeLimit {keywords::Constrained {}};
-      }
-      case ValueId::NoLimit:
-      {
-        DiscardIdent(tokens);
-        return css::specified::DynamicRangeLimit {keywords::NoLimit {}};
-      }
-      default:
-      {
-        break;
-      }
-    }
-
-    if (tokens.Peek().FunctionId() == ValueId::DynamicRangeLimitMix)
-    {
-      if (auto mix = ConsumeDynamicRangeLimitMix(tokens, state))
-      {
-        return mix;
-      }
-    }
-
-    return null;
-  }
-}
-
-namespace krys::web::css::parse_property
-{
-  Maybe<css::specified::OpacityValue> ConsumeOpacity(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    using css::specified::Number;
-    using css::specified::OpacityValue;
-    using css::specified::Percentage;
-    auto opacity = Parse<OpacityValue>(tokens, state);
-    if (opacity)
-    {
-      if (auto percentage = opacity->TryGet<Percentage<>>())
-      {
-        if (auto literal = percentage->GetLiteral())
-        {
-          return OpacityValue {Number<> {literal->Value / 100.0}};
-        }
-      }
-    }
-    return opacity;
   }
 }
 

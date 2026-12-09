@@ -8,8 +8,6 @@
 #include "Krystal.Web/Css/Color/ColorParsingInlines.hpp"
 #include "Krystal.Web/Css/Color/PlatformColorResolutionState.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
-#include "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimit.hpp"
-#include "Krystal.Web/Css/ColorHDR/Specified/DynamicRangeLimitMix.hpp"
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
@@ -27,7 +25,6 @@ namespace krys::web::css::tests
   using parse_property::ConsumeColor;
   using parse_property::ConsumeColorInterpolationMethod;
   using parse_property::ConsumeColorRaw;
-  using parse_property::ConsumeDynamicRangeLimit;
   using parse_property::DeprecatedParseColorRawWithoutContext;
   using parse_property::IsColorKeywordAllowed;
   using parse_property::ParseColorRaw;
@@ -96,23 +93,6 @@ namespace krys::web::css::tests
     ParseOptions Quirks(PropertyId property)
     {
       return ParseOptions {.Context = ParserContext {ParserMode::HTMLQuirks}, .Property = property};
-    }
-
-    Maybe<css::specified::DynamicRangeLimit> ParseDynamicRangeLimit(utf8_stringview css,
-                                                                    const ParserContext &context)
-    {
-      InputStream input {css};
-      Tokenizer tokenizer {input};
-      tokenizer.PumpTokenizer();
-      auto tokens = tokenizer.Tokens();
-
-      PropertyParserState state {.Context = context};
-      auto result = ConsumeDynamicRangeLimit(tokens, state);
-      if (!tokens.IsAtEnd())
-      {
-        return null;
-      }
-      return result;
     }
   }
 
@@ -458,33 +438,6 @@ namespace krys::web::css::tests
     CHECK_FALSE(parse(u8"in hsl shorter"));
     CHECK_FALSE(parse(u8"in hsl hue"));
     CHECK_FALSE(parse(u8"in foo"));
-  }
-
-  TEST_CASE("Colour parsing(<'dynamic-range-limit'>)", "[CSS][Properties][Consumers][Color]")
-  {
-    ParserContext context {ParserMode::HTMLStandard};
-    CHECK(ParseDynamicRangeLimit(u8"standard", context)
-          == css::specified::DynamicRangeLimit {keywords::Standard {}});
-    CHECK(ParseDynamicRangeLimit(u8"no-limit", context)
-          == css::specified::DynamicRangeLimit {keywords::NoLimit {}});
-    CHECK_FALSE(ParseDynamicRangeLimit(u8"high", context));
-
-    ParserContext enabled {ParserMode::HTMLStandard};
-    CHECK(ParseDynamicRangeLimit(u8"constrained", enabled)
-          == css::specified::DynamicRangeLimit {keywords::Constrained {}});
-
-    auto mix = ParseDynamicRangeLimit(u8"dynamic-range-limit-mix(standard 25%, 75% no-limit)", enabled);
-    REQUIRE(mix);
-    CHECK(SerialiseToNarrow(*mix) == "dynamic-range-limit-mix(standard 25%, no-limit 75%)");
-
-    CHECK(ParseDynamicRangeLimit(
-      u8"dynamic-range-limit-mix(dynamic-range-limit-mix(standard 50%, constrained 50%) 10%, no-limit 90%)",
-      enabled));
-
-    // At least two components, each with a percentage.
-    CHECK_FALSE(ParseDynamicRangeLimit(u8"dynamic-range-limit-mix(standard 50%)", enabled));
-    CHECK_FALSE(ParseDynamicRangeLimit(u8"dynamic-range-limit-mix(standard, no-limit 50%)", enabled));
-    CHECK_FALSE(ParseDynamicRangeLimit(u8"dynamic-range-limit-mix(standard 101%, no-limit 50%)", enabled));
   }
 
   TEST_CASE("Colour parsing(Declarations)", "[CSS][Properties][Consumers][Color]")

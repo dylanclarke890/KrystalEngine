@@ -220,9 +220,11 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Color/ColorConversion.cpp
   tests/Css/Color/ColorParsing.cpp
   tests/Css/Color/ColorSpecified.cpp
+  tests/Css/Color/ColorValuesSpecified.cpp
   tests/Css/ColorAdjust/ColorAdjustComputed.cpp
   tests/Css/ColorAdjust/ColorAdjustParsing.cpp
   tests/Css/ColorHDR/ColorHDRComputed.cpp
+  tests/Css/ColorHDR/ColorHDRSpecified.cpp
   tests/Css/Conditional/ContainerQueryEvaluator.cpp
   tests/Css/Conditional/ContainerQueryParser.cpp
   tests/Css/Conditional/CSSContainerRule.cpp

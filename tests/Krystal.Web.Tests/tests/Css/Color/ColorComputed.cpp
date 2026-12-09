@@ -37,7 +37,7 @@ namespace krys::web::style::tests
       auto tokens = tokenizer.Tokens();
 
       css::PropertyParserState state {.Context = context};
-      auto result = css::parse_property::ConsumeColor(tokens, state);
+      auto result = css::Parse<css::specified::Color>(tokens, state);
       REQUIRE(result);
       REQUIRE(tokens.IsAtEnd());
       return krys::move(*result);

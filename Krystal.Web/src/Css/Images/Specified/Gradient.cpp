@@ -29,6 +29,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Color/ColorInterpolationMethodParsing.hpp"
 #include "Krystal.Web/Css/Color/ColorParsing.hpp"
+#include "Krystal.Web/Css/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordVariant.hpp"
@@ -345,7 +346,7 @@ namespace krys::web::css::parse_property
     bool previousStopWasColorHint = true;
     do
     {
-      TStop stop {ConsumeColor(tokens, state), consumeStopPosition(tokens)};
+      TStop stop {Parse<css::specified::Color>(tokens, state), consumeStopPosition(tokens)};
       if (!stop.Color && !stop.Position)
       {
         return null;

@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Borders/Specified/BoxShadow.hpp"
-#include "Krystal.Web/Css/Color/ColorParsing.hpp"
+#include "Krystal.Web/Css/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
@@ -74,7 +74,7 @@ namespace krys::web::css::traits
         continue;
       }
 
-      auto maybeColor = parse_property::ConsumeColor(rangeCopy, state);
+      auto maybeColor = css::Parse<specified::Color>(rangeCopy, state);
       if (maybeColor)
       {
         // If we just parsed a color but already had one, the given token range is

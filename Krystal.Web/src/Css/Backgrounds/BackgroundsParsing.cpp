@@ -31,7 +31,7 @@
 #include "Krystal.Web/Css/Backgrounds/Specified/BackgroundSize.hpp"
 #include "Krystal.Web/Css/Backgrounds/Specified/RepeatStyle.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
-#include "Krystal.Web/Css/Color/ColorParsing.hpp"
+#include "Krystal.Web/Css/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/Compositing/Specified/BackgroundBlendMode.hpp"
 #include "Krystal.Web/Css/Images/Specified/ImageOrNone.hpp"
 #include "Krystal.Web/Css/Masking/Specified/MaskClip.hpp"
@@ -103,7 +103,7 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::BackgroundColor:
         {
-          return Property::Create(property, ConsumeColor(tokens, state));
+          return Property::Create(property, Parse<css::specified::Color>(tokens, state));
         }
 
         // mask-*
