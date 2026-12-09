@@ -27,7 +27,6 @@
 #include "Krystal.Web/Css/ScrollAnimations/Specified/ScrollTimelineAxis.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
@@ -128,9 +127,9 @@ namespace krys::web::css::traits
     {
       return timelineOf(keywords::None {});
     }
-    if (auto name = parse_property::ConsumeDashedIdent(tokens))
+    if (auto name = css::Parse<DashedIdentifier>(tokens, state))
     {
-      return timelineOf(CustomIdentifier {CSSOMStringAtom {*name}});
+      return timelineOf(krys::move(*name));
     }
     return null;
   }

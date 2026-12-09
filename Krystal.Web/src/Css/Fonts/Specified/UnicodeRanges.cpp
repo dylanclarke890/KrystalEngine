@@ -25,7 +25,19 @@
 
 #include "Krystal.Web/Css/Fonts/Specified/UnicodeRanges.hpp"
 #include "Krystal.Core/Strings/HexNumber.hpp"
+#include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Fonts/GenericFontFamilyNames.hpp"
+#include "Krystal.Web/Css/Syntax/ParserMode.hpp"
+#include "Krystal.Web/Css/Syntax/Parsing/UnicodeRange.hpp"
+#include "Krystal.Web/Css/Syntax/Token.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#include "Krystal.Web/Graphics/Fonts/FontTaggedSettings.hpp"
 
 namespace krys::web::css::traits
 {
@@ -37,5 +49,15 @@ namespace krys::web::css::traits
     {
       builder.Append(u8'-', Hex(value.To, HexConversionMode::Lowercase));
     }
+  }
+}
+
+namespace krys::web::css::traits
+{
+  Maybe<specified::UnicodeRange>
+    Parse<specified::UnicodeRange>::operator()(TokenRange &tokens, PropertyParserState &,
+                                               const NumberParsingOptions &) noexcept
+  {
+    return parse_property::ConsumeUnicodeRangeToken(tokens);
   }
 }

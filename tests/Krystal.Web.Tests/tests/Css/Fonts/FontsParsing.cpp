@@ -3,12 +3,25 @@
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
 #include "Krystal.Web/Css/Fonts/FontTechnology.hpp"
 #include "Krystal.Web/Css/Fonts/GenericFontFamilyNames.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/FontFaceSources.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/FontFaceStyle.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/FontFaceWeight.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/FontFaceWidth.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/FontFamilies.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/FontFamilyName.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/FontFeatureSettings.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/FontPaletteFamilies.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontSizeAdjust.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/FontStyle.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/FontVariantAlternates.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/FontVariationSettings.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/UnicodeRanges.hpp"
 
 namespace krys::web::css::parse_property::tests
 {
   using css::tests::ConsumeToText;
   using css::tests::ContextWithBaseUrl;
+  using css::tests::ParseToText;
   using css::tests::Tokens;
 
   namespace
@@ -52,24 +65,24 @@ namespace krys::web::css::parse_property::tests
     }
   }
 
-  TEST_CASE("parse_property(ConsumeFontStyle)", "[CSS][Properties][Consumers]")
+  TEST_CASE("font-style: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"normal", ConsumeFontStyle) == "normal");
-    CHECK(ConsumeToText(u8"italic", ConsumeFontStyle) == "italic");
-    CHECK(ConsumeToText(u8"oblique", ConsumeFontStyle) == "oblique");
-    CHECK(ConsumeToText(u8"oblique 10deg", ConsumeFontStyle) == "oblique 10deg");
-    CHECK(ConsumeToText(u8"oblique -90deg", ConsumeFontStyle) == "oblique -90deg");
+    CHECK(ParseToText<specified::FontStyle>(u8"normal") == "normal");
+    CHECK(ParseToText<specified::FontStyle>(u8"italic") == "italic");
+    CHECK(ParseToText<specified::FontStyle>(u8"oblique") == "oblique");
+    CHECK(ParseToText<specified::FontStyle>(u8"oblique 10deg") == "oblique 10deg");
+    CHECK(ParseToText<specified::FontStyle>(u8"oblique -90deg") == "oblique -90deg");
     // Without a slope, it is normal.
-    CHECK(ConsumeToText(u8"oblique 0deg", ConsumeFontStyle) == "normal");
+    CHECK(ParseToText<specified::FontStyle>(u8"oblique 0deg") == "normal");
 
     // The angle is limited to [-90deg, 90deg], and only follows `oblique`.
-    CHECK(ConsumeToText(u8"oblique 91deg", ConsumeFontStyle) == "<partial>");
-    CHECK(ConsumeToText(u8"italic 10deg", ConsumeFontStyle) == "<partial>");
-    CHECK(ConsumeToText(u8"bold", ConsumeFontStyle) == "<null>");
-    CHECK(ConsumeToText(u8"10deg", ConsumeFontStyle) == "<null>");
+    CHECK(ParseToText<specified::FontStyle>(u8"oblique 91deg") == "<partial>");
+    CHECK(ParseToText<specified::FontStyle>(u8"italic 10deg") == "<partial>");
+    CHECK(ParseToText<specified::FontStyle>(u8"bold") == "<null>");
+    CHECK(ParseToText<specified::FontStyle>(u8"10deg") == "<null>");
   }
 
-  TEST_CASE("parse_property(GenericFontFamily)", "[CSS][Properties][Consumers]")
+  TEST_CASE("GenericFontFamily: parsing", "[CSS][Properties][Consumers]")
   {
     CHECK(GenericFontFamily(ValueId::Serif) == generic_font_family_names::SerifFamily());
     CHECK(GenericFontFamily(ValueId::SansSerif).View() == u8"-internal-sans-serif");
@@ -85,53 +98,53 @@ namespace krys::web::css::parse_property::tests
           == u8"-internal-standard");
   }
 
-  TEST_CASE("parse_property(ConsumeFontFaceFontFamily)", "[CSS][Properties][Consumers]")
+  TEST_CASE("font-face-font-family: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"Arial", ConsumeFontFaceFontFamily) == "Arial");
-    CHECK(ConsumeToText(u8"\"Times New Roman\"", ConsumeFontFaceFontFamily) == "\"Times New Roman\"");
-    CHECK(ConsumeToText(u8"Times   New Roman", ConsumeFontFaceFontFamily) == "\"Times New Roman\"");
+    CHECK(ParseToText<specified::FontFamilyName>(u8"Arial") == "Arial");
+    CHECK(ParseToText<specified::FontFamilyName>(u8"\"Times New Roman\"") == "\"Times New Roman\"");
+    CHECK(ParseToText<specified::FontFamilyName>(u8"Times   New Roman") == "\"Times New Roman\"");
 
     // An unquoted generic family or CSS-wide keyword isn't a <family-name> on its own...
-    CHECK(ConsumeToText(u8"serif", ConsumeFontFaceFontFamily) == "<null>");
-    CHECK(ConsumeToText(u8"inherit", ConsumeFontFaceFontFamily) == "<null>");
+    CHECK(ParseToText<specified::FontFamilyName>(u8"serif") == "<null>");
+    CHECK(ParseToText<specified::FontFamilyName>(u8"inherit") == "<null>");
     // ...but can be part of a longer one, or quoted.
-    CHECK(ConsumeToText(u8"serif x", ConsumeFontFaceFontFamily) == "\"serif x\"");
+    CHECK(ParseToText<specified::FontFamilyName>(u8"serif x") == "\"serif x\"");
     // A family name is only quoted when it isn't an identifier, so a quoted generic family loses its quotes.
-    CHECK(ConsumeToText(u8"\"serif\"", ConsumeFontFaceFontFamily) == "serif");
+    CHECK(ParseToText<specified::FontFamilyName>(u8"\"serif\"") == "serif");
 
-    CHECK(ConsumeToText(u8"10px", ConsumeFontFaceFontFamily) == "<null>");
+    CHECK(ParseToText<specified::FontFamilyName>(u8"10px") == "<null>");
   }
 
-  TEST_CASE("parse_property(ConsumeFontFamily)", "[CSS][Properties][Consumers]")
+  TEST_CASE("font-family: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"serif", ConsumeFontFamily) == "serif");
-    CHECK(ConsumeToText(u8"Arial, \"Times New Roman\", sans-serif", ConsumeFontFamily)
+    CHECK(ParseToText<specified::FontFamilies>(u8"serif") == "serif");
+    CHECK(ParseToText<specified::FontFamilies>(u8"Arial, \"Times New Roman\", sans-serif")
           == "Arial, \"Times New Roman\", sans-serif");
     // There are no prefixed generic families: these are family names.
-    CHECK(ConsumeToText(u8"-webkit-body, -webkit-pictograph, math", ConsumeFontFamily)
+    CHECK(ParseToText<specified::FontFamilies>(u8"-webkit-body, -webkit-pictograph, math")
           == "-webkit-body, -webkit-pictograph, math");
-    CHECK(ConsumeToText(u8"system-ui", ConsumeFontFamily) == "system-ui");
+    CHECK(ParseToText<specified::FontFamilies>(u8"system-ui") == "system-ui");
 
-    CHECK(ConsumeToText(u8"Arial,", ConsumeFontFamily) == "<null>");
-    CHECK(ConsumeToText(u8"Arial, 10px", ConsumeFontFamily) == "<null>");
-    CHECK(ConsumeToText(u8"initial", ConsumeFontFamily) == "<null>");
+    CHECK(ParseToText<specified::FontFamilies>(u8"Arial,") == "<null>");
+    CHECK(ParseToText<specified::FontFamilies>(u8"Arial, 10px") == "<null>");
+    CHECK(ParseToText<specified::FontFamilies>(u8"initial") == "<null>");
   }
 
-  TEST_CASE("parse_property(ConsumeFontSizeAdjust)", "[CSS][Properties][Consumers]")
+  TEST_CASE("font-size-adjust: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"none", ConsumeFontSizeAdjust) == "none");
-    CHECK(ConsumeToText(u8"from-font", ConsumeFontSizeAdjust) == "from-font");
-    CHECK(ConsumeToText(u8"0.5", ConsumeFontSizeAdjust) == "0.5");
-    CHECK(ConsumeToText(u8"ex-height 0.5", ConsumeFontSizeAdjust) == "0.5");
-    CHECK(ConsumeToText(u8"cap-height 0.5", ConsumeFontSizeAdjust) == "cap-height 0.5");
-    CHECK(ConsumeToText(u8"ic-width from-font", ConsumeFontSizeAdjust) == "ic-width from-font");
+    CHECK(ParseToText<specified::FontSizeAdjust>(u8"none") == "none");
+    CHECK(ParseToText<specified::FontSizeAdjust>(u8"from-font") == "from-font");
+    CHECK(ParseToText<specified::FontSizeAdjust>(u8"0.5") == "0.5");
+    CHECK(ParseToText<specified::FontSizeAdjust>(u8"ex-height 0.5") == "0.5");
+    CHECK(ParseToText<specified::FontSizeAdjust>(u8"cap-height 0.5") == "cap-height 0.5");
+    CHECK(ParseToText<specified::FontSizeAdjust>(u8"ic-width from-font") == "ic-width from-font");
 
-    CHECK(ConsumeToText(u8"-1", ConsumeFontSizeAdjust) == "<null>");
-    CHECK(ConsumeToText(u8"cap-height", ConsumeFontSizeAdjust) == "<null>");
-    CHECK(ConsumeToText(u8"0.5 cap-height", ConsumeFontSizeAdjust) == "<partial>");
+    CHECK(ParseToText<specified::FontSizeAdjust>(u8"-1") == "<null>");
+    CHECK(ParseToText<specified::FontSizeAdjust>(u8"cap-height") == "<null>");
+    CHECK(ParseToText<specified::FontSizeAdjust>(u8"0.5 cap-height") == "<partial>");
   }
 
-  TEST_CASE("parse_property(ConsumeUnresolvedFont)", "[CSS][Properties][Consumers]")
+  TEST_CASE("ConsumeUnresolvedFont: parsing", "[CSS][Properties][Consumers]")
   {
     SECTION("Size and family only")
     {
@@ -203,7 +216,7 @@ namespace krys::web::css::parse_property::tests
     }
   }
 
-  TEST_CASE("parse_property(ConsumeFontFormat)", "[CSS][Properties][Consumers]")
+  TEST_CASE("ConsumeFontFormat: parsing", "[CSS][Properties][Consumers]")
   {
     CHECK(ConsumeFormat(u8"format(woff2)") == CSSOMString {u8"woff2"});
     CHECK(ConsumeFormat(u8"format(embedded-opentype)") == CSSOMString {u8"embedded-opentype"});
@@ -217,7 +230,7 @@ namespace krys::web::css::parse_property::tests
     CHECK_FALSE(ConsumeFormat(u8"format()"));
   }
 
-  TEST_CASE("parse_property(ConsumeFontTech)", "[CSS][Properties][Consumers]")
+  TEST_CASE("ConsumeFontTech: parsing", "[CSS][Properties][Consumers]")
   {
     CHECK(ConsumeTech(u8"tech(variations)") == List<FontTechnology> {FontTechnology::Variations});
     CHECK(ConsumeTech(u8"tech(color-COLRv1, features-opentype, palettes)")
@@ -230,112 +243,114 @@ namespace krys::web::css::parse_property::tests
     CHECK(ConsumeTech(u8"tech(variations,)").empty());
   }
 
-  TEST_CASE("parse_property(ConsumeFontFaceSrc)", "[CSS][Properties][Consumers]")
+  TEST_CASE("font-face-src: parsing", "[CSS][Properties][Consumers]")
   {
     auto context = ContextWithBaseUrl();
 
-    CHECK(ConsumeToText(u8"url(a.woff2)", ConsumeFontFaceSrc, context) == "url(\"a.woff2\")");
-    CHECK(ConsumeToText(u8"url(a.woff2) format(woff2)", ConsumeFontFaceSrc, context)
+    CHECK(ParseToText<specified::FontFaceSources>(u8"url(a.woff2)", context) == "url(\"a.woff2\")");
+    CHECK(ParseToText<specified::FontFaceSources>(u8"url(a.woff2) format(woff2)", context)
           == "url(\"a.woff2\") format(\"woff2\")");
-    CHECK(ConsumeToText(u8"url(a.otf) format(\"opentype\") tech(variations, color-svg)", ConsumeFontFaceSrc,
-                        context)
+    CHECK(ParseToText<specified::FontFaceSources>(
+            u8"url(a.otf) format(\"opentype\") tech(variations, color-svg)", context)
           == "url(\"a.otf\") format(\"opentype\") tech(variations, color-svg)");
-    CHECK(ConsumeToText(u8"local(Foo  Bar), local(\"Baz\")", ConsumeFontFaceSrc, context)
+    CHECK(ParseToText<specified::FontFaceSources>(u8"local(Foo  Bar), local(\"Baz\")", context)
           == "local(\"Foo Bar\"), local(\"Baz\")");
 
     // Invalid components are dropped from the list.
-    CHECK(
-      ConsumeToText(u8"foo, url(a.woff) format(foo), local(serif), url(b.woff)", ConsumeFontFaceSrc, context)
-      == "url(\"b.woff\")");
-    CHECK(ConsumeToText(u8"url(a.woff) tech(), url(b.woff) bar", ConsumeFontFaceSrc, context) == "<null>");
-    CHECK(ConsumeToText(u8"local(a, b)", ConsumeFontFaceSrc, context) == "<null>");
+    CHECK(ParseToText<specified::FontFaceSources>(u8"foo, url(a.woff) format(foo), local(serif), url(b.woff)",
+                                                  context)
+          == "url(\"b.woff\")");
+    CHECK(ParseToText<specified::FontFaceSources>(u8"url(a.woff) tech(), url(b.woff) bar", context)
+          == "<null>");
+    CHECK(ParseToText<specified::FontFaceSources>(u8"local(a, b)", context) == "<null>");
   }
 
-  TEST_CASE("parse_property(ConsumeFontFaceFontStyle)", "[CSS][Properties][Consumers]")
+  TEST_CASE("font-face-font-style: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"normal", ConsumeFontFaceFontStyle) == "normal");
-    CHECK(ConsumeToText(u8"italic", ConsumeFontFaceFontStyle) == "italic");
-    CHECK(ConsumeToText(u8"oblique", ConsumeFontFaceFontStyle) == "oblique");
-    CHECK(ConsumeToText(u8"oblique 10deg", ConsumeFontFaceFontStyle) == "oblique 10deg");
-    CHECK(ConsumeToText(u8"oblique 10deg 20deg", ConsumeFontFaceFontStyle) == "oblique 10deg 20deg");
+    CHECK(ParseToText<specified::FontFaceStyle>(u8"normal") == "normal");
+    CHECK(ParseToText<specified::FontFaceStyle>(u8"italic") == "italic");
+    CHECK(ParseToText<specified::FontFaceStyle>(u8"oblique") == "oblique");
+    CHECK(ParseToText<specified::FontFaceStyle>(u8"oblique 10deg") == "oblique 10deg");
+    CHECK(ParseToText<specified::FontFaceStyle>(u8"oblique 10deg 20deg") == "oblique 10deg 20deg");
 
-    CHECK(ConsumeToText(u8"oblique 100deg", ConsumeFontFaceFontStyle) == "<null>");
-    CHECK(ConsumeToText(u8"oblique 10deg 100deg", ConsumeFontFaceFontStyle) == "<null>");
-    CHECK(ConsumeToText(u8"oblique 10deg 20deg 30deg", ConsumeFontFaceFontStyle) == "<partial>");
-    CHECK(ConsumeToText(u8"auto", ConsumeFontFaceFontStyle) == "<null>");
+    CHECK(ParseToText<specified::FontFaceStyle>(u8"oblique 100deg") == "<partial>");
+    CHECK(ParseToText<specified::FontFaceStyle>(u8"oblique 10deg 100deg") == "<partial>");
+    CHECK(ParseToText<specified::FontFaceStyle>(u8"oblique 10deg 20deg 30deg") == "<partial>");
+    CHECK(ParseToText<specified::FontFaceStyle>(u8"auto") == "<null>");
   }
 
-  TEST_CASE("parse_property(ConsumeFontFaceFontWeight)", "[CSS][Properties][Consumers]")
+  TEST_CASE("font-face-font-weight: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"normal", ConsumeFontFaceFontWeight) == "normal");
-    CHECK(ConsumeToText(u8"bold", ConsumeFontFaceFontWeight) == "bold");
-    CHECK(ConsumeToText(u8"350", ConsumeFontFaceFontWeight) == "350");
-    CHECK(ConsumeToText(u8"100 900", ConsumeFontFaceFontWeight) == "100 900");
-    CHECK(ConsumeToText(u8"400 400", ConsumeFontFaceFontWeight) == "400 400");
+    CHECK(ParseToText<specified::FontFaceWeight>(u8"normal") == "normal");
+    CHECK(ParseToText<specified::FontFaceWeight>(u8"bold") == "bold");
+    CHECK(ParseToText<specified::FontFaceWeight>(u8"350") == "350");
+    CHECK(ParseToText<specified::FontFaceWeight>(u8"100 900") == "100 900");
+    CHECK(ParseToText<specified::FontFaceWeight>(u8"400 400") == "400 400");
 
-    CHECK(ConsumeToText(u8"0", ConsumeFontFaceFontWeight) == "<null>");
-    CHECK(ConsumeToText(u8"lighter", ConsumeFontFaceFontWeight) == "<null>");
-    CHECK(ConsumeToText(u8"100 200 300", ConsumeFontFaceFontWeight) == "<partial>");
+    CHECK(ParseToText<specified::FontFaceWeight>(u8"0") == "<null>");
+    CHECK(ParseToText<specified::FontFaceWeight>(u8"lighter") == "<null>");
+    CHECK(ParseToText<specified::FontFaceWeight>(u8"100 200 300") == "<partial>");
   }
 
-  TEST_CASE("parse_property(ConsumeFontFaceFontWidth)", "[CSS][Properties][Consumers]")
+  TEST_CASE("font-face-font-width: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"semi-condensed", ConsumeFontFaceFontWidth) == "semi-condensed");
-    CHECK(ConsumeToText(u8"75%", ConsumeFontFaceFontWidth) == "75%");
-    CHECK(ConsumeToText(u8"50% 200%", ConsumeFontFaceFontWidth) == "50% 200%");
+    CHECK(ParseToText<specified::FontFaceWidth>(u8"semi-condensed") == "semi-condensed");
+    CHECK(ParseToText<specified::FontFaceWidth>(u8"75%") == "75%");
+    CHECK(ParseToText<specified::FontFaceWidth>(u8"50% 200%") == "50% 200%");
 
-    CHECK(ConsumeToText(u8"-5%", ConsumeFontFaceFontWidth) == "<null>");
-    CHECK(ConsumeToText(u8"50% condensed", ConsumeFontFaceFontWidth) == "<partial>");
+    CHECK(ParseToText<specified::FontFaceWidth>(u8"-5%") == "<null>");
+    CHECK(ParseToText<specified::FontFaceWidth>(u8"50% condensed") == "<partial>");
   }
 
-  TEST_CASE("parse_property(ConsumeFontFaceUnicodeRange)", "[CSS][Properties][Consumers]")
+  TEST_CASE("font-face-unicode-range: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"U+25", ConsumeFontFaceUnicodeRange) == "U+25");
-    CHECK(ConsumeToText(u8"U+0025-00FF, u+4??", ConsumeFontFaceUnicodeRange) == "U+25-ff, U+400-4ff");
-    CHECK(ConsumeToText(u8"U+0-10FFFF", ConsumeFontFaceUnicodeRange) == "U+0-10ffff");
+    CHECK(ParseToText<specified::UnicodeRanges>(u8"U+25") == "U+25");
+    CHECK(ParseToText<specified::UnicodeRanges>(u8"U+0025-00FF, u+4??") == "U+25-ff, U+400-4ff");
+    CHECK(ParseToText<specified::UnicodeRanges>(u8"U+0-10FFFF") == "U+0-10ffff");
 
-    CHECK(ConsumeToText(u8"U+25,", ConsumeFontFaceUnicodeRange) == "<null>");
-    CHECK(ConsumeToText(u8"25", ConsumeFontFaceUnicodeRange) == "<null>");
+    CHECK(ParseToText<specified::UnicodeRanges>(u8"U+25,") == "<null>");
+    CHECK(ParseToText<specified::UnicodeRanges>(u8"25") == "<null>");
   }
 
-  TEST_CASE("parse_property(ConsumeFontPaletteValuesFontFamily)", "[CSS][Properties][Consumers]")
+  TEST_CASE("font-palette-values-font-family: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"Arial, \"Times New Roman\"", ConsumeFontPaletteValuesFontFamily)
+    CHECK(ParseToText<specified::FontPaletteFamilies>(u8"Arial, \"Times New Roman\"")
           == "Arial, \"Times New Roman\"");
     // Generic families have no palettes.
-    CHECK(ConsumeToText(u8"Arial, serif", ConsumeFontPaletteValuesFontFamily) == "<null>");
+    CHECK(ParseToText<specified::FontPaletteFamilies>(u8"Arial, serif") == "<null>");
   }
 
-  TEST_CASE("parse_property(ConsumeFontFeatureSettings)", "[CSS][Properties][Consumers]")
+  TEST_CASE("font-feature-settings: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"normal", ConsumeFontFeatureSettings) == "normal");
-    CHECK(ConsumeToText(u8"\"liga\"", ConsumeFontFeatureSettings) == "\"liga\"");
-    CHECK(ConsumeToText(u8"\"liga\" 1, \"kern\" off", ConsumeFontFeatureSettings) == "\"liga\", \"kern\" 0");
-    CHECK(ConsumeToText(u8"\"liga\",", ConsumeFontFeatureSettings) == "<null>");
-    CHECK(ConsumeToText(u8"\"liga\" on", ConsumeFontFeatureSettings) == "\"liga\"");
-    CHECK(ConsumeToText(u8"\"liga\" off", ConsumeFontFeatureSettings) == "\"liga\" 0");
-    CHECK(ConsumeToText(u8"\"liga\" 0", ConsumeFontFeatureSettings) == "\"liga\" 0");
-    CHECK(ConsumeToText(u8"\"swsh\" 2", ConsumeFontFeatureSettings) == "\"swsh\" 2");
-    CHECK(ConsumeToText(u8"\"a b \"", ConsumeFontFeatureSettings) == "\"a b \"");
+    CHECK(ParseToText<specified::FontFeatureSettings>(u8"normal") == "normal");
+    CHECK(ParseToText<specified::FontFeatureSettings>(u8"\"liga\"") == "\"liga\"");
+    CHECK(ParseToText<specified::FontFeatureSettings>(u8"\"liga\" 1, \"kern\" off")
+          == "\"liga\", \"kern\" 0");
+    CHECK(ParseToText<specified::FontFeatureSettings>(u8"\"liga\",") == "<null>");
+    CHECK(ParseToText<specified::FontFeatureSettings>(u8"\"liga\" on") == "\"liga\"");
+    CHECK(ParseToText<specified::FontFeatureSettings>(u8"\"liga\" off") == "\"liga\" 0");
+    CHECK(ParseToText<specified::FontFeatureSettings>(u8"\"liga\" 0") == "\"liga\" 0");
+    CHECK(ParseToText<specified::FontFeatureSettings>(u8"\"swsh\" 2") == "\"swsh\" 2");
+    CHECK(ParseToText<specified::FontFeatureSettings>(u8"\"a b \"") == "\"a b \"");
 
-    CHECK(ConsumeToText(u8"\"lig\"", ConsumeFontFeatureSettings) == "<null>");
-    CHECK(ConsumeToText(u8"\"ligat\"", ConsumeFontFeatureSettings) == "<null>");
-    CHECK(ConsumeToText(u8"\"ligé\"", ConsumeFontFeatureSettings) == "<null>");
-    CHECK(ConsumeToText(u8"liga", ConsumeFontFeatureSettings) == "<null>");
-    CHECK(ConsumeToText(u8"\"liga\" -1", ConsumeFontFeatureSettings) == "<null>");
-    CHECK(ConsumeToText(u8"\"liga\" 1.5", ConsumeFontFeatureSettings) == "<null>");
+    CHECK(ParseToText<specified::FontFeatureSettings>(u8"\"lig\"") == "<null>");
+    CHECK(ParseToText<specified::FontFeatureSettings>(u8"\"ligat\"") == "<null>");
+    CHECK(ParseToText<specified::FontFeatureSettings>(u8"\"ligé\"") == "<null>");
+    CHECK(ParseToText<specified::FontFeatureSettings>(u8"liga") == "<null>");
+    CHECK(ParseToText<specified::FontFeatureSettings>(u8"\"liga\" -1") == "<partial>");
+    CHECK(ParseToText<specified::FontFeatureSettings>(u8"\"liga\" 1.5") == "<partial>");
   }
 
-  TEST_CASE("parse_property(ConsumeFontVariationSettings)", "[CSS][Properties][Consumers]")
+  TEST_CASE("font-variation-settings: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"\"wght\" 400", ConsumeFontVariationSettings) == "\"wght\" 400");
-    CHECK(ConsumeToText(u8"\"wdth\" -1.5", ConsumeFontVariationSettings) == "\"wdth\" -1.5");
+    CHECK(ParseToText<specified::FontVariationSettings>(u8"\"wght\" 400") == "\"wght\" 400");
+    CHECK(ParseToText<specified::FontVariationSettings>(u8"\"wdth\" -1.5") == "\"wdth\" -1.5");
 
-    CHECK(ConsumeToText(u8"\"wght\"", ConsumeFontVariationSettings) == "<null>");
-    CHECK(ConsumeToText(u8"\"wght\" on", ConsumeFontVariationSettings) == "<null>");
+    CHECK(ParseToText<specified::FontVariationSettings>(u8"\"wght\"") == "<null>");
+    CHECK(ParseToText<specified::FontVariationSettings>(u8"\"wght\" on") == "<null>");
   }
 
-  TEST_CASE("parse_property(ConsumeFontFeatureValuesPreludeFamilyNameList)", "[CSS][Properties][Consumers]")
+  TEST_CASE("ConsumeFontFeatureValuesPreludeFamilyNameList: parsing", "[CSS][Properties][Consumers]")
   {
     CHECK(ConsumePreludeNames(u8"Foo, \"Bar Baz\", Qux  Quux")
           == List<CSSOMStringAtom> {CSSOMStringAtom {u8"Foo"}, u8"Bar Baz", u8"Qux Quux"});
@@ -345,26 +360,26 @@ namespace krys::web::css::parse_property::tests
     CHECK(ConsumePreludeNames(u8"Foo,").empty());
   }
 
-  TEST_CASE("parse_property(IsSystemFontShorthand)", "[CSS][Properties][Consumers]")
+  TEST_CASE("IsSystemFontShorthand: parsing", "[CSS][Properties][Consumers]")
   {
     CHECK(IsSystemFontShorthand(ValueId::Caption));
     CHECK(IsSystemFontShorthand(ValueId::StatusBar));
     CHECK_FALSE(IsSystemFontShorthand(ValueId::Serif));
   }
 
-  TEST_CASE("parse_property(ConsumeFontVariantAlternates)", "[CSS][Properties][Consumers]")
+  TEST_CASE("font-variant-alternates: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeToText(u8"normal", ConsumeFontVariantAlternates) == "normal");
-    CHECK(ConsumeToText(u8"historical-forms", ConsumeFontVariantAlternates) == "historical-forms");
-    CHECK(ConsumeToText(u8"annotation(a) ornaments(b) swash(c) character-variant(d, e) styleset(f) "
-                        u8"historical-forms stylistic(g)",
-                        ConsumeFontVariantAlternates)
+    CHECK(ParseToText<specified::FontVariantAlternates>(u8"normal") == "normal");
+    CHECK(ParseToText<specified::FontVariantAlternates>(u8"historical-forms") == "historical-forms");
+    CHECK(ParseToText<specified::FontVariantAlternates>(
+            u8"annotation(a) ornaments(b) swash(c) character-variant(d, e) styleset(f) "
+            u8"historical-forms stylistic(g)")
           == "stylistic(g) historical-forms styleset(f) character-variant(d, e) swash(c) ornaments(b) "
              "annotation(a)");
 
-    CHECK(ConsumeToText(u8"swash()", ConsumeFontVariantAlternates) == "<null>");
-    CHECK(ConsumeToText(u8"swash(a, b)", ConsumeFontVariantAlternates) == "<null>");
-    CHECK(ConsumeToText(u8"styleset(a,)", ConsumeFontVariantAlternates) == "<null>");
-    CHECK(ConsumeToText(u8"swash(a) swash(b)", ConsumeFontVariantAlternates) == "<partial>");
+    CHECK(ParseToText<specified::FontVariantAlternates>(u8"swash()") == "<null>");
+    CHECK(ParseToText<specified::FontVariantAlternates>(u8"swash(a, b)") == "<null>");
+    CHECK(ParseToText<specified::FontVariantAlternates>(u8"styleset(a,)") == "<null>");
+    CHECK(ParseToText<specified::FontVariantAlternates>(u8"swash(a) swash(b)") == "<partial>");
   }
 }

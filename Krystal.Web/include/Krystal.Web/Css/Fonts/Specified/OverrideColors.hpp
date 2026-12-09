@@ -1,10 +1,14 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
 namespace krys::web::css::specified
@@ -45,6 +49,18 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::traits
 {
+  template <>
+  struct Parse<specified::OverrideColor>
+  {
+    KRYS_NODISCARD Maybe<specified::OverrideColor> operator()(TokenRange &, PropertyParserState &,
+                                                              const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Parse<specified::OverrideColors> : ParseParts<specified::OverrideColors>
+  {
+  };
+
   template <>
   struct Serialise<specified::OverrideColor> : SerialiseSeparated<ValueSeparator::Space>
   {

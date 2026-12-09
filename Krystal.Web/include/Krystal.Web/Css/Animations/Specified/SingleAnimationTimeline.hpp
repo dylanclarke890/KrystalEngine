@@ -6,7 +6,7 @@
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/ScrollTimelineAxis.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Generic/DashedIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
@@ -40,7 +40,7 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-animations-2/#typedef-single-animation-timeline
   struct SingleAnimationTimeline
   {
-    Variant<keywords::Auto, keywords::None, CustomIdentifier, ScrollFunction, ViewFunction> Value;
+    Variant<keywords::Auto, keywords::None, DashedIdentifier, ScrollFunction, ViewFunction> Value;
 
     KRYS_NODISCARD bool operator==(const SingleAnimationTimeline &) const noexcept = default;
   };

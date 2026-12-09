@@ -181,7 +181,7 @@ namespace krys::web
     {
       const auto *fontStyle = value.TryGet<css::specified::FontStyle>();
       const auto *oblique =
-        fontStyle ? std::get_if<css::specified::FontObliqueWithAngle>(fontStyle) : nullptr;
+        fontStyle ? std::get_if<css::specified::FontObliqueWithAngle>(&fontStyle->Value) : nullptr;
       if (!oblique)
       {
         return null;

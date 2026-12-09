@@ -11,6 +11,7 @@ namespace krys::web::css::specified
   // <'font-weight'> = auto | <font-weight-absolute>{1,2}
   // https://drafts.csswg.org/css-fonts-4/#descdef-font-face-font-weight
   // FIXME: Add `auto`, and keywords in a range.
+  /// @brief The longer ones are first, as they start with the others.
   using FontFaceWeight =
-    Variant<keywords::Normal, keywords::Bold, FontWeightNumber, SpaceSeparated<Array<FontWeightNumber, 2>>>;
+    Variant<keywords::Normal, keywords::Bold, SpaceSeparated<Array<FontWeightNumber, 2>>, FontWeightNumber>;
 }

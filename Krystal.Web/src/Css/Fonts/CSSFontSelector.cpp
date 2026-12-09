@@ -137,7 +137,7 @@ namespace krys::web::css
     void AppendSources(CSSFontFace &fontFace, const specified::FontFaceSources &sources, Document *document,
                        bool isInitiatingElementInUserAgentShadowTree) noexcept
     {
-      for (const auto &source : sources)
+      for (const auto &source : sources.Value)
       {
         krys::SwitchOn(
           source,

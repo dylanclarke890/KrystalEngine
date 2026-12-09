@@ -23,6 +23,7 @@
  */
 
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionArea.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Specified/PositionAreaKeywords.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
@@ -659,8 +660,8 @@ namespace krys::web::css::traits
     auto blockOrXAxisKeyword = style::KeywordForPositionAreaSpan(value.BlockOrXAxis());
     auto inlineOrYAxisKeyword = style::KeywordForPositionAreaSpan(value.InlineOrYAxis());
 
-    auto keywords = parse_property::MinimalPositionAreaKeywords(
-      blockOrXAxisKeyword, inlineOrYAxisKeyword, parse_property::PositionAreaValueType::Computed);
+    auto keywords = specified::MinimalPositionAreaKeywords(blockOrXAxisKeyword, inlineOrYAxisKeyword,
+                                                           specified::PositionAreaValueType::Computed);
     krys_debug_assert(keywords);
     css::Serialise(builder, *keywords);
   }

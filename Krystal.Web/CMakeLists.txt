@@ -1386,6 +1386,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Computed/UnevaluatedCalc.hpp
   include/Krystal.Web/Css/Values/Computed/Url.hpp
   include/Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp
+  include/Krystal.Web/Css/Values/Generic/DashedIdentifier.hpp
   include/Krystal.Web/Css/Values/Generic/EnumSetOrKeyword.hpp
   include/Krystal.Web/Css/Values/Generic/FunctionNotation.hpp
   include/Krystal.Web/Css/Values/Generic/Indirect.hpp
@@ -1544,6 +1545,8 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Align/Computed/Internals/SelfAlignment.cpp
   src/Css/Align/Specified/BaselinePosition.cpp
   src/Css/Align/Specified/JustifyItems.cpp
+  src/Css/AnchorPosition/Specified/PositionAreaKeywords.cpp
+  src/Css/AnchorPosition/Specified/PositionTryFallback.cpp
   src/Css/Animations/Specified/SingleAnimationName.cpp
   src/Css/Animations/Specified/SingleAnimationTimeline.cpp
   src/Css/Backgrounds/Specified/BackgroundSize.cpp
@@ -1567,6 +1570,12 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/FillStroke/Specified/StrokeDasharray.cpp
   src/Css/FilterEffects/Specified/DropShadowFunction.cpp
   src/Css/FilterEffects/Specified/Filter.cpp
+  src/Css/Fonts/Specified/FontFamilyName.cpp
+  src/Css/Fonts/Specified/FontFeatureSettings.cpp
+  src/Css/Fonts/Specified/FontSizeAdjust.cpp
+  src/Css/Fonts/Specified/FontStyle.cpp
+  src/Css/Fonts/Specified/OverrideColors.cpp
+  src/Css/Grid/Specified/GridLine.cpp
   src/Css/Inline/Specified/TextEdge.cpp
   src/Css/Inline/Specified/VerticalAlign.cpp
   src/Css/Internals/Change.cpp
@@ -1795,7 +1804,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Fonts/ResolveForFont.cpp
   src/Css/Fonts/SegmentedFontFace.cpp
   src/Css/Fonts/Specified/FontFaceSources.cpp
-  src/Css/Fonts/Specified/FontFamilies.cpp
   src/Css/Fonts/Specified/FontOpentypeTag.cpp
   src/Css/Fonts/Specified/UnicodeRanges.cpp
   src/Css/Grid/Computed/GridAutoFlow.cpp
@@ -1885,7 +1893,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/ScrollAnimations/Computed/ViewTimelineInsets.cpp
   src/Css/ScrollAnimations/ScrollAnimationsParsing.cpp
   src/Css/ScrollAnimations/Specified/SingleAnimationRange.cpp
-  src/Css/ScrollAnimations/Specified/SingleScrollTimelineName.cpp
   src/Css/ScrollAnimations/Specified/ViewTimelineInsetItem.cpp
   src/Css/Scrollbars/Computed/ScrollbarColor.cpp
   src/Css/ScrollSnap/Computed/ScrollMargin.cpp
@@ -2040,6 +2047,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/Computed/UnevaluatedCalc.cpp
   src/Css/Values/Computed/Url.cpp
   src/Css/Values/Generic/CustomIdentifier.cpp
+  src/Css/Values/Generic/DashedIdentifier.cpp
   src/Css/Values/Generic/PropertyIdentifier.cpp
   src/Css/Values/Generic/String.cpp
   src/Css/Values/Interpolation/Interpolation.cpp

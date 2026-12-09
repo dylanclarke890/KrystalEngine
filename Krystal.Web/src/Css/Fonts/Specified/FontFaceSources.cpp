@@ -25,10 +25,26 @@
 
 #include "Krystal.Web/Css/Fonts/Specified/FontFaceSources.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
+#include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
+#include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
+#include "Krystal.Web/Css/Fonts/GenericFontFamilyNames.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/FontFamilyName.hpp"
+#include "Krystal.Web/Css/Syntax/ParserMode.hpp"
+#include "Krystal.Web/Css/Syntax/Parsing/UnicodeRange.hpp"
+#include "Krystal.Web/Css/Syntax/Token.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Generic/String.hpp"
+#include "Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Url.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/Graphics/Fonts/FontTaggedSettings.hpp"
 #include "Krystal.Web/Graphics/Fonts/WebFonts/WebFontData.hpp"
 #include "Krystal.Web/Loader/Cache/CachedFont.hpp"
 #include "Krystal.Web/Loader/Cache/CachedFontLoadRequest.hpp"
@@ -139,5 +155,120 @@ namespace krys::web::css::traits
   {
     const auto *font = value.LoadedFont();
     return font && handler(*font);
+  }
+}
+
+namespace krys::web::css::parse_property
+{
+  KRYS_NODISCARD static Maybe<css::specified::FontFaceSrcUrl>
+    ConsumeFontFaceSrcUrl(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    // <font-src-uri>       = <url> [ format( <font-format> ) ]? [ tech( <font-tech># ) ]?
+
+    // <font-format>        = <string> | collection | embedded-opentype | opentype | svg | truetype |
+    //                        woff | woff2
+    // <font-tech>          = <font-features-tech> | <color-font-tech> | variations | palettes | incremental
+    // <font-features-tech> = features-opentype | features-aat | features-graphite
+    // <color-font-tech>    = color-COLRv0 | color-COLRv1 | color-SVG | color-sbix | color-CBDT
+
+    // https://drafts.csswg.org/css-fonts-4/#typedef-font-src
+
+    auto location = ConsumeUrl(tokens, state, {});
+    if (!location)
+    {
+      return null;
+    }
+
+    CSSOMString format;
+    List<FontTechnology> technologies;
+    if (tokens.Peek().FunctionId() == ValueId::Format)
+    {
+      auto consumedFormat = ConsumeFontFormat(tokens, state);
+      if (!consumedFormat)
+      {
+        return null;
+      }
+      format = krys::move(*consumedFormat);
+    }
+    if (tokens.Peek().FunctionId() == ValueId::Tech)
+    {
+      technologies = ConsumeFontTech(tokens, state);
+      if (technologies.empty())
+      {
+        return null;
+      }
+    }
+    if (!tokens.IsAtEnd())
+    {
+      return null;
+    }
+
+    return css::specified::FontFaceSrcUrl {krys::move(*location), krys::move(format),
+                                           krys::move(technologies)};
+  }
+
+  KRYS_NODISCARD static Maybe<css::specified::FontFaceSrcLocal>
+    ConsumeFontFaceSrcLocal(TokenRange &tokens, PropertyParserState &state) noexcept
+  {
+    // <font-src-local>     = local( <family-name> )
+    // https://drafts.csswg.org/css-fonts-4/#typedef-font-src
+
+    TokenRange args = ConsumeFunction(tokens);
+    auto familyName = Parse<css::specified::FontFamilyName>(args, state);
+    if (!familyName || !args.IsAtEnd() || !tokens.IsAtEnd())
+    {
+      return null;
+    }
+    return css::specified::FontFaceSrcLocal {krys::move(familyName->Value)};
+  }
+}
+
+namespace krys::web::css::traits
+{
+  Maybe<specified::FontFaceSources>
+    Parse<specified::FontFaceSources>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                  const NumberParsingOptions &) noexcept
+  {
+    auto start = tokens;
+    specified::FontFaceSources sources;
+    // Unsupported and invalid sources are dropped.
+    auto consumeSource = [&](TokenRange &tokens)
+    {
+      const Token &token = tokens.Peek();
+      if (token.Type() == TokenType::Url || token.FunctionId() == ValueId::Url)
+      {
+        if (auto url = parse_property::ConsumeFontFaceSrcUrl(tokens, state))
+        {
+          sources.Value->push_back(krys::move(*url));
+        }
+      }
+      else if (token.FunctionId() == ValueId::Local)
+      {
+        if (auto local = parse_property::ConsumeFontFaceSrcLocal(tokens, state))
+        {
+          sources.Value->push_back(krys::move(*local));
+        }
+      }
+    };
+    while (!tokens.IsAtEnd())
+    {
+      auto begin = tokens;
+      while (!tokens.IsAtEnd() && tokens.Peek().Type() != TokenType::Comma)
+      {
+        tokens.DiscardComponentValue();
+      }
+      auto subrange = begin.RangeUntil(tokens);
+      consumeSource(subrange);
+      if (!tokens.IsAtEnd())
+      {
+        tokens.DiscardIncludingWhitespace();
+      }
+    }
+    if (sources.Value.empty())
+    {
+      tokens = start;
+      return null;
+    }
+    return sources;
   }
 }

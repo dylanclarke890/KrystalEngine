@@ -1,5 +1,8 @@
 ﻿/*
- * Copyright (C) 2024 Apple Inc. All rights reserved.
+ * Copyright (C) 2016 The Chromium Authors. All rights reserved
+ * Copyright (C) 2021 Metrological Group B.V.
+ * Copyright (C) 2021 Igalia S.L.
+ * Copyright (C) 2023-2024 Apple Inc. All rights reserved.
  * Copyright (C) 2024 Samuel Weinig <sam@webkit.org>
  *
  * Redistribution and use in source and binary forms, with or without
@@ -23,29 +26,40 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/ScrollAnimations/Specified/SingleScrollTimelineName.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/OverrideColors.hpp"
+#include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Color/ColorParsing.hpp"
+#include "Krystal.Web/Css/Fonts/GenericFontFamilyNames.hpp"
+#include "Krystal.Web/Css/Syntax/ParserMode.hpp"
+#include "Krystal.Web/Css/Syntax/Parsing/UnicodeRange.hpp"
+#include "Krystal.Web/Css/Syntax/Token.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
+#include "Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#include "Krystal.Web/Graphics/Fonts/FontTaggedSettings.hpp"
 
 namespace krys::web::css::traits
 {
-  Maybe<specified::SingleScrollTimelineName>
-    Parse<specified::SingleScrollTimelineName>::operator()(TokenRange &tokens, PropertyParserState &,
-                                                           const NumberParsingOptions &) noexcept
+  Maybe<specified::OverrideColor>
+    Parse<specified::OverrideColor>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                const NumberParsingOptions &options) noexcept
   {
-    using specified::SingleScrollTimelineName;
-    if (parse_property::ConsumeIdent<ValueId::None>(tokens))
+    auto copy = tokens;
+    auto index = css::Parse<specified::Integer<NonNegative>>(copy, state, options);
+    if (!index)
     {
-      return SingleScrollTimelineName {keywords::None {}};
+      return null;
     }
-    if (auto name = parse_property::ConsumeDashedIdent(tokens))
+    auto color = parse_property::ConsumeColor(copy, state, {.AllowedColorTypes = {ColorType::Absolute}});
+    if (!color)
     {
-      return SingleScrollTimelineName {CustomIdentifier {CSSOMStringAtom {*name}}};
+      return null;
     }
-    return null;
+
+    tokens = copy;
+    return specified::OverrideColor {.Index = krys::move(*index), .Color = krys::move(*color)};
   }
 }

@@ -1342,7 +1342,7 @@ namespace krys::web::css
     KRYS_NODISCARD bool CanOmitTrailingGridAreaValue(const Property &value, const Property &trailing) noexcept
     {
       const auto *line = value.TryGet<css::specified::GridLine>();
-      if (line && krys::HoldsAlternative<CustomIdentifier>(*line))
+      if (line && krys::HoldsAlternative<CustomIdentifier>(line->Value))
       {
         return value.CssText() == trailing.CssText();
       }
@@ -1402,7 +1402,7 @@ namespace krys::web::css
       auto explicitTracksOf = [&](size_t index) -> const css::specified::GridTrackList *
       {
         const auto *list = GetLonghand(index).TryGet<css::specified::GridTemplateList>();
-        const auto *tracks = list ? std::get_if<css::specified::GridTrackList>(list) : nullptr;
+        const auto *tracks = list ? std::get_if<css::specified::GridTrackList>(&list->Value) : nullptr;
         bool isExplicit = tracks
                           && std::ranges::none_of(
                             *tracks, [](const css::specified::GridTrackListItem &item)

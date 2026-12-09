@@ -26,19 +26,7 @@
 
 #pragma once
 
-#include "Krystal.Core/Memory/RefPtr.hpp"
-#include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
-
-namespace krys::web::css::specified
-{
-  struct AnchorNames;
-  struct NameScope;
-  struct PositionAnchor;
-  struct PositionArea;
-  struct PositionAreaKeywords;
-  struct PositionVisibility;
-}
+#include "Krystal.Core/Attributes.hpp"
 
 namespace krys::web::css
 {
@@ -49,63 +37,10 @@ namespace krys::web::css
 
   namespace parse_property
   {
-    enum class PositionAreaValueType
-    {
-      Specified,
-      Computed,
-    };
-
-    // Take two keywords that make up a <position-area> and return the fewest keywords that
-    // serialize the position-area. The minimization done depends on
-    // the context where the value is used.
-    //
-    // For all contexts:
-    // * If one keyword is explicit about its axis, and the other keyword is span-all, only keep the first
-    // keyword.
-    // * If returning a pair of keywords, order the block/X axis keyword before the inline/Y axis keyword.
-    //
-    // For context where the computed value is used:
-    // * If one keyword is explicitly on the block/inline axis, and the other keyword is explicitly on the
-    // opposite axis or axisless, remove the explicit-ness. (e.g "block-start inline-end" becomes "start end")
-    //
-    // Returns null if the keywords aren't valid/compatible. Otherwise, one keyword or two depending on if
-    // the keywords can be collapsed.
-    KRYS_NODISCARD Maybe<css::specified::PositionAreaKeywords>
-      MinimalPositionAreaKeywords(ValueId dimension1, ValueId dimension2,
-                                  PositionAreaValueType context) noexcept;
-
-    /// @grammar <'position-area'>
-    /// @see https://drafts.csswg.org/css-anchor-position-1/#propdef-position-area
-    KRYS_NODISCARD Maybe<css::specified::PositionArea>
-      ConsumePositionArea(TokenRange &tokens, PropertyParserState &state) noexcept;
-
     /// @brief Parses the `position-try` shorthand into its longhands.
     // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-try
     KRYS_NODISCARD bool ConsumePositionTryShorthand(TokenRange &tokens, PropertyParserState &state,
                                                     const PropertyShorthand &shorthand,
                                                     ShorthandResult &result) noexcept;
-
-    // <'anchor-scope'> = <'timeline-scope'> = none | all | <dashed-ident>#
-    // https://drafts.csswg.org/css-anchor-position-1/#propdef-anchor-scope
-    KRYS_NODISCARD Maybe<css::specified::NameScope> ConsumeNameScope(TokenRange &tokens,
-                                                                     PropertyParserState &state) noexcept;
-
-    // <'anchor-name'> = none | <dashed-ident>#
-    // https://drafts.csswg.org/css-anchor-position-1/#propdef-anchor-name
-    KRYS_NODISCARD Maybe<css::specified::AnchorNames> ConsumeAnchorName(TokenRange &tokens,
-                                                                        PropertyParserState &state) noexcept;
-
-    // <'position-anchor'> = auto | <dashed-ident>
-    // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-anchor
-    KRYS_NODISCARD Maybe<css::specified::PositionAnchor>
-      ConsumePositionAnchor(TokenRange &tokens, PropertyParserState &state) noexcept;
   }
-}
-
-namespace krys::web::css::parse_property
-{
-  // <'position-visibility'> = always | [ anchors-valid || anchors-visible || no-overflow ]
-  // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-visibility
-  KRYS_NODISCARD Maybe<css::specified::PositionVisibility>
-    ConsumePositionVisibility(TokenRange &tokens, PropertyParserState &state) noexcept;
 }

@@ -1,15 +1,17 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionArea.hpp"
-#include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Generic/DashedIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Css/Values/Specified/ListItem.hpp"
 #include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
@@ -23,7 +25,7 @@ namespace krys::web::css::specified
   /// given.
   struct TryRuleAndTactics
   {
-    Maybe<CustomIdentifier> Rule;
+    Maybe<DashedIdentifier> Rule;
     Maybe<SpaceSeparated<SmallList<TryTactic, 0>>> Tactics;
 
     KRYS_NODISCARD bool operator==(const TryRuleAndTactics &) const noexcept = default;
@@ -57,6 +59,20 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::traits
 {
+  template <>
+  struct Parse<specified::TryRuleAndTactics>
+  {
+    KRYS_NODISCARD Maybe<specified::TryRuleAndTactics> operator()(TokenRange &, PropertyParserState &,
+                                                                  const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Parse<specified::PositionTryFallback>
+  {
+    KRYS_NODISCARD Maybe<specified::PositionTryFallback> operator()(TokenRange &, PropertyParserState &,
+                                                                    const NumberParsingOptions &) noexcept;
+  };
+
   template <>
   struct Serialise<specified::TryRuleAndTactics> : SerialiseSeparated<ValueSeparator::Space>
   {

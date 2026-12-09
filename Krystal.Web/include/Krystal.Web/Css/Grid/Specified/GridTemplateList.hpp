@@ -1,7 +1,9 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridTrackSizes.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
@@ -9,6 +11,7 @@
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
@@ -50,7 +53,14 @@ namespace krys::web::css::specified
   /// @brief `grid-template-columns`' and `grid-template-rows`' value.
   // none | <track-list> | <auto-track-list> | subgrid <line-name-list>?
   // https://drafts.csswg.org/css-grid-2/#propdef-grid-template-columns
-  using GridTemplateList = Variant<keywords::None, keywords::Subgrid, GridSubgrid, GridTrackList>;
+  struct GridTemplateList
+  {
+    Variant<keywords::None, keywords::Subgrid, GridSubgrid, GridTrackList> Value;
+
+    KRYS_FORWARD_VARIANT_FUNCTIONS(GridTemplateList, Value)
+
+    KRYS_NODISCARD bool operator==(const GridTemplateList &) const noexcept = default;
+  };
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::GridLineNames);
@@ -58,8 +68,24 @@ KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::G
 namespace krys::web::css::traits
 {
   template <>
+  struct Parse<specified::GridLineNames>
+  {
+    KRYS_NODISCARD Maybe<specified::GridLineNames> operator()(TokenRange &, PropertyParserState &,
+                                                              const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Parse<specified::GridTemplateList>
+  {
+    KRYS_NODISCARD Maybe<specified::GridTemplateList> operator()(TokenRange &, PropertyParserState &,
+                                                                 const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
   struct Serialise<specified::GridLineNames>
   {
     void operator()(StringBuilder &builder, const specified::GridLineNames &value) noexcept;
   };
 }
+
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::specified::GridTemplateList)

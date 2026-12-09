@@ -12,13 +12,13 @@ namespace krys::web::css::traits
   {
     return krys::SwitchOn(
       value.Value, [](keywords::None) -> computed::AnchorNames { return keywords::None {}; },
-      [&](const CommaSeparated<SmallList<CustomIdentifier, 0>> &names) -> computed::AnchorNames
+      [&](const CommaSeparated<SmallList<DashedIdentifier, 0>> &names) -> computed::AnchorNames
       {
         return computed::AnchorNameList(
           std::from_range,
           names
             | std::views::transform(
-              [&](const CustomIdentifier &name)
+              [&](const DashedIdentifier &name)
               { return css::computed::ScopedName {name.Value, state.StyleScopeOrdinal()}; }));
       });
   }
