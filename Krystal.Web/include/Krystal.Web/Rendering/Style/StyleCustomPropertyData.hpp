@@ -66,7 +66,7 @@ namespace krys::web::css
 
     KRYS_NODISCARD const css::computed::CustomProperty *Get(const CSSOMStringAtom &) const noexcept;
 
-    void Set(const CSSOMStringAtom &, Ref<const css::computed::CustomProperty> &&) noexcept;
+    void Set(const CSSOMStringAtom &, Ref<const css::computed::CustomProperty>) noexcept;
 
     KRYS_NODISCARD uint32 Size() const noexcept
     {

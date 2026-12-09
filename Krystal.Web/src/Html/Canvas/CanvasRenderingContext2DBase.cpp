@@ -978,7 +978,7 @@ namespace krys::web::html
   // 2. If the given value is a CanvasPattern object that is marked as not origin-clean, then set this's
   //    origin-clean flag to false. (Skipped: patterns are always origin-clean.)
   // 3. Set this's stroke style to the given value.
-  void CanvasRenderingContext2DBase::SetStrokeStyle(Ref<CanvasGradient> &&gradient) noexcept
+  void CanvasRenderingContext2DBase::SetStrokeStyle(Ref<CanvasGradient> gradient) noexcept
   {
     RealizeSaves();
     if (auto *c = EffectiveDrawingContext())
@@ -990,7 +990,7 @@ namespace krys::web::html
     state.UnparsedStrokeColor = {};
   }
 
-  void CanvasRenderingContext2DBase::SetStrokeStyle(Ref<CanvasPattern> &&pattern) noexcept
+  void CanvasRenderingContext2DBase::SetStrokeStyle(Ref<CanvasPattern> pattern) noexcept
   {
     RealizeSaves();
     if (auto *c = EffectiveDrawingContext())
@@ -1035,7 +1035,7 @@ namespace krys::web::html
   // 2. If the given value is a CanvasPattern object that is marked as not origin-clean, then set this's
   //    origin-clean flag to false. (Skipped: patterns are always origin-clean.)
   // 3. Set this's fill style to the given value.
-  void CanvasRenderingContext2DBase::SetFillStyle(Ref<CanvasGradient> &&gradient) noexcept
+  void CanvasRenderingContext2DBase::SetFillStyle(Ref<CanvasGradient> gradient) noexcept
   {
     RealizeSaves();
     if (auto *c = EffectiveDrawingContext())
@@ -1047,7 +1047,7 @@ namespace krys::web::html
     state.UnparsedFillColor = {};
   }
 
-  void CanvasRenderingContext2DBase::SetFillStyle(Ref<CanvasPattern> &&pattern) noexcept
+  void CanvasRenderingContext2DBase::SetFillStyle(Ref<CanvasPattern> pattern) noexcept
   {
     RealizeSaves();
     if (auto *c = EffectiveDrawingContext())
@@ -2658,7 +2658,7 @@ namespace krys::web::html
 
 #pragma region CanvasPathDrawingStyles Mixin
 
-  void CanvasRenderingContext2DBase::SetStrokeColorImpl(Colour &&color, DOMString unparsedColor) noexcept
+  void CanvasRenderingContext2DBase::SetStrokeColorImpl(Colour color, DOMString unparsedColor) noexcept
   {
     krys_debug_assert(color.IsValid());
     if (GetState().StrokeStyle.GetColor() == color)
@@ -2676,7 +2676,7 @@ namespace krys::web::html
     state.UnparsedStrokeColor = krys::move(unparsedColor);
   }
 
-  void CanvasRenderingContext2DBase::SetFillColorImpl(Colour &&color, DOMString unparsedColor) noexcept
+  void CanvasRenderingContext2DBase::SetFillColorImpl(Colour color, DOMString unparsedColor) noexcept
   {
     krys_debug_assert(color.IsValid());
     if (GetState().FillStyle.GetColor() == color)

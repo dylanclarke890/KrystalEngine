@@ -916,7 +916,6 @@
           "FontCascade"
         ],
         "render-style-storage-kind": "value",
-        "render-style-setter-takes-const-reference": true,
         "render-style-type": "css::computed::FontPalette",
         "parser-function": "Parse<css::specified::FontPalette>"
       },

@@ -479,7 +479,7 @@ namespace krys::web
     return _shadowRoot;
   }
 
-  void Element::SetCustomElementRegistry(RefPtr<html::CustomElementRegistry> &&registry) noexcept
+  void Element::SetCustomElementRegistry(RefPtr<html::CustomElementRegistry> registry) noexcept
   {
     _customElementRegistry = krys::move(registry);
   }
@@ -3230,7 +3230,7 @@ namespace krys::web
 
   void
     Element::SetAnimationsCreatedByMarkup(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier,
-                                          CSSAnimationCollection &&animations) noexcept
+                                          CSSAnimationCollection animations) noexcept
   {
     if (animations.empty() && !AnimationRareData(pseudoElementIdentifier))
     {

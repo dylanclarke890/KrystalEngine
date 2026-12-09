@@ -136,7 +136,7 @@ namespace krys::web
       return _triggeringAction;
     }
 
-    void SetTriggeringAction(NavigationAction &&action) noexcept
+    void SetTriggeringAction(NavigationAction action) noexcept
     {
       _triggeringAction = krys::move(action);
     }

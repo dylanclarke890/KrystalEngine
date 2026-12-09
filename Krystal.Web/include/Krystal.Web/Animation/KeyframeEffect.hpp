@@ -224,7 +224,7 @@ namespace krys::web
       return _target.get();
     }
 
-    void SetTarget(RefPtr<Element> &&newTarget) noexcept;
+    void SetTarget(RefPtr<Element> newTarget) noexcept;
 
     KRYS_NODISCARD bool TargetsPseudoElement() const noexcept;
 

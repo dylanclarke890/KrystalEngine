@@ -202,7 +202,7 @@ namespace krys::web
     }
 
     /// @see https://drafts.csswg.org/web-animations-1/#dom-animation-effect
-    virtual void SetEffect(RefPtr<AnimationEffect> &&newEffect) noexcept;
+    virtual void SetEffect(RefPtr<AnimationEffect> newEffect) noexcept;
 
     /// @see https://drafts.csswg.org/web-animations-1/#dom-animation-timeline
     KRYS_NODISCARD virtual AnimationTimeline *Timeline() const noexcept
@@ -211,7 +211,7 @@ namespace krys::web
     }
 
     /// @see https://drafts.csswg.org/web-animations-1/#dom-animation-timeline
-    virtual void SetTimeline(RefPtr<AnimationTimeline> &&timeline) noexcept;
+    virtual void SetTimeline(RefPtr<AnimationTimeline> timeline) noexcept;
 
     /// @see https://drafts.csswg.org/web-animations-1/#dom-animation-starttime
     KRYS_NODISCARD virtual Maybe<WebAnimationTime> StartTime() const noexcept
@@ -295,7 +295,7 @@ namespace krys::web
     }
 
     /// @see https://drafts.csswg.org/web-animations-2/#dom-animation-rangestart
-    virtual void SetRangeStart(TimelineRangeValue &&rangeStartValue) noexcept;
+    virtual void SetRangeStart(TimelineRangeValue rangeStartValue) noexcept;
 
     /// @see https://drafts.csswg.org/web-animations-2/#dom-animation-rangeend
     KRYS_NODISCARD TimelineRangeValue RangeEnd() const noexcept
@@ -304,7 +304,7 @@ namespace krys::web
     }
 
     /// @see https://drafts.csswg.org/web-animations-2/#dom-animation-rangeend
-    virtual void SetRangeEnd(TimelineRangeValue &&rangeEndValue) noexcept;
+    virtual void SetRangeEnd(TimelineRangeValue rangeEndValue) noexcept;
 
     /// @see https://drafts.csswg.org/web-animations-1/#dom-animation-playbackrate
     KRYS_NODISCARD double PlaybackRate() const noexcept
@@ -339,7 +339,7 @@ namespace krys::web
     // stop a CSS animation following its style.
 
     /// @see https://drafts.csswg.org/web-animations-1/#setting-the-associated-effect
-    void SetEffectWithoutOverridingStyle(RefPtr<AnimationEffect> &&newEffect) noexcept;
+    void SetEffectWithoutOverridingStyle(RefPtr<AnimationEffect> newEffect) noexcept;
 
     KRYS_NODISCARD KeyframeEffect *GetKeyframeEffect() const noexcept;
 
@@ -349,7 +349,7 @@ namespace krys::web
     }
 
     /// @see https://drafts.csswg.org/web-animations-1/#setting-the-timeline
-    virtual void SetTimelineWithoutOverridingStyle(RefPtr<AnimationTimeline> &&timeline) noexcept;
+    virtual void SetTimelineWithoutOverridingStyle(RefPtr<AnimationTimeline> timeline) noexcept;
 
     KRYS_NODISCARD Maybe<WebAnimationTime> StartTimeIgnoringPendingStyle() const noexcept
     {
@@ -400,9 +400,9 @@ namespace krys::web
     /// @see https://drafts.csswg.org/web-animations-1/#reverse-an-animation
     ExceptionOr<void> ReverseWithoutOverridingStyle() noexcept;
 
-    void SetRangeStartWithoutOverridingStyle(css::computed::SingleAnimationRangeStart &&rangeStart) noexcept;
+    void SetRangeStartWithoutOverridingStyle(css::computed::SingleAnimationRangeStart rangeStart) noexcept;
 
-    void SetRangeEndWithoutOverridingStyle(css::computed::SingleAnimationRangeEnd &&rangeEnd) noexcept;
+    void SetRangeEndWithoutOverridingStyle(css::computed::SingleAnimationRangeEnd rangeEnd) noexcept;
 
     /// @see https://drafts.csswg.org/web-animations-2/#the-overall-progress-of-an-animation
     KRYS_NODISCARD Maybe<double> OverallProgress() const noexcept;
@@ -553,10 +553,9 @@ namespace krys::web
     /// @see https://drafts.csswg.org/web-animations-1/#reset-an-animations-pending-tasks
     void ResetPendingTasks() noexcept;
 
-    void SetEffectInternal(RefPtr<AnimationEffect> &&newEffect,
-                           bool doNotRemoveFromTimeline = false) noexcept;
+    void SetEffectInternal(RefPtr<AnimationEffect> newEffect, bool doNotRemoveFromTimeline = false) noexcept;
 
-    void SetTimelineInternal(RefPtr<AnimationTimeline> &&timeline) noexcept;
+    void SetTimelineInternal(RefPtr<AnimationTimeline> timeline) noexcept;
 
     KRYS_NODISCARD bool ComputeRelevance() noexcept;
 

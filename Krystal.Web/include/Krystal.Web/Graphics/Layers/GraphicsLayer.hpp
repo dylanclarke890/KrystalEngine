@@ -235,7 +235,7 @@ namespace krys::web
       return _maskLayer.get();
     }
 
-    virtual void SetMaskLayer(RefPtr<GraphicsLayer> &&layer) noexcept;
+    virtual void SetMaskLayer(RefPtr<GraphicsLayer> layer) noexcept;
 
     void SetIsMaskLayer(bool isMask) noexcept
     {
@@ -569,10 +569,8 @@ namespace krys::web
 
     /// @brief Shows what @p delegate displays as the layer's contents, or removes them if it's null.
     // NOLINTNEXTLINE(cppcoreguidelines-rvalue-reference-param-not-moved): overrides take it.
-    virtual void SetContentsDisplayDelegate(RefPtr<GraphicsLayerContentsDisplayDelegate> &&,
-                                            ContentsLayerPurpose) noexcept
-    {
-    }
+    virtual void SetContentsDisplayDelegate(RefPtr<GraphicsLayerContentsDisplayDelegate>,
+                                            ContentsLayerPurpose) noexcept;
 
     KRYS_NODISCARD virtual bool UsesContentsLayer() const noexcept
     {

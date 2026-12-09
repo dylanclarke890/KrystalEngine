@@ -208,7 +208,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Cascade/StyleAdjuster.cpp
   tests/Css/Cascade/Builder/StyleBuilder.cpp
   tests/Css/Cascade/Builder/StyleBuilderCustom.cpp
-  tests/Css/Cascade/Builder/StyleBuilderGenerated.cpp
+  tests/Css/Cascade/Builder/StyleBuilderLonghands.cpp
   tests/Css/Cascade/Builder/StyleBuilderState.cpp
   tests/Css/Cascade/ComputedStyle/ComputedStyleInitial.cpp
   tests/Css/Cascade/CSSLayerBlockRule.cpp

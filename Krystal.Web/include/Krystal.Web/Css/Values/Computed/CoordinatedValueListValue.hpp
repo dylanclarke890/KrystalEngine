@@ -100,11 +100,11 @@ namespace krys::web::css
     {                                                                                                        \
       return Value.Get##uppercaseName();                                                                     \
     }                                                                                                        \
-    void Set(type &&lowercaseName) noexcept                                                                  \
+    void Set(type lowercaseName) noexcept                                                                    \
     {                                                                                                        \
       Value.Set##uppercaseName(krys::move(lowercaseName));                                                   \
     }                                                                                                        \
-    void Fill(type &&lowercaseName) noexcept                                                                 \
+    void Fill(type lowercaseName) noexcept                                                                   \
     {                                                                                                        \
       Value.Fill##uppercaseName(krys::move(lowercaseName));                                                  \
     }                                                                                                        \
@@ -221,11 +221,11 @@ namespace krys::web::css
     {                                                                                                        \
       return Value.Get##uppercaseName();                                                                     \
     }                                                                                                        \
-    void Set(type &&lowercaseName) noexcept                                                                  \
+    void Set(type lowercaseName) noexcept                                                                    \
     {                                                                                                        \
       Value.Set##uppercaseName(krys::move(lowercaseName));                                                   \
     }                                                                                                        \
-    void Fill(type &&lowercaseName) noexcept                                                                 \
+    void Fill(type lowercaseName) noexcept                                                                   \
     {                                                                                                        \
       Value.Fill##uppercaseName(krys::move(lowercaseName));                                                  \
     }                                                                                                        \
@@ -314,13 +314,13 @@ namespace krys::web::css
     Data()._##lowercaseName##State =                                                                         \
       static_cast<uint8>(::krys::web::css::CoordinatedValueListPropertyState::Unset);                        \
   }                                                                                                          \
-  void Set##uppercaseName(type &&lowercaseName) noexcept                                                     \
+  void Set##uppercaseName(type lowercaseName) noexcept                                                       \
   {                                                                                                          \
     Data()._##lowercaseName = krys::move(lowercaseName);                                                     \
     Data()._##lowercaseName##State =                                                                         \
       static_cast<uint8>(::krys::web::css::CoordinatedValueListPropertyState::Set);                          \
   }                                                                                                          \
-  void Fill##uppercaseName(type &&lowercaseName) noexcept                                                    \
+  void Fill##uppercaseName(type lowercaseName) noexcept                                                      \
   {                                                                                                          \
     Data()._##lowercaseName = krys::move(lowercaseName);                                                     \
     Data()._##lowercaseName##State =                                                                         \

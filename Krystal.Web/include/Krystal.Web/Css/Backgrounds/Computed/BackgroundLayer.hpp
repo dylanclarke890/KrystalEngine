@@ -245,7 +245,7 @@ namespace krys::web::css::computed
       return {_positionX, _positionY};
     }
 
-    void SetPosition(css::computed::Position &&position) noexcept
+    void SetPosition(css::computed::Position position) noexcept
     {
       SetPositionX(krys::move(position.X));
       SetPositionY(krys::move(position.Y));

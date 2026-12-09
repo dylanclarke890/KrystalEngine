@@ -209,7 +209,7 @@ namespace krys::web
     _loading = b;
   }
 
-  void CachedResource::SetResponse(net::ResourceResponse &&newResponse) noexcept
+  void CachedResource::SetResponse(net::ResourceResponse newResponse) noexcept
   {
     _response = krys::move(newResponse);
   }

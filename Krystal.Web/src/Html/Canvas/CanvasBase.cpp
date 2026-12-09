@@ -114,7 +114,7 @@ namespace krys::web::html
     _size = size;
   }
 
-  RefPtr<ImageBuffer> CanvasBase::SetImageBuffer(RefPtr<ImageBuffer> &&buffer) const noexcept
+  RefPtr<ImageBuffer> CanvasBase::SetImageBuffer(RefPtr<ImageBuffer> buffer) const noexcept
   {
     _contextStateSaver = nullptr;
     auto returnBuffer = std::exchange(_imageBuffer, krys::move(buffer));

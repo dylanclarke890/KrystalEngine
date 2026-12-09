@@ -74,7 +74,7 @@ namespace krys::web::layout
       _outOfFlowBoxes.push_back(ShareCheckedRef(outOfFlowBox));
     }
 
-    void SetOutOfFlowBoxes(OutOfFlowBoxList &&outOfFlowBoxes) noexcept
+    void SetOutOfFlowBoxes(OutOfFlowBoxList outOfFlowBoxes) noexcept
     {
       _outOfFlowBoxes = krys::move(outOfFlowBoxes);
     }

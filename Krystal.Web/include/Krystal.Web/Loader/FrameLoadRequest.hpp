@@ -137,7 +137,7 @@ namespace krys::web
       return _substituteData;
     }
 
-    void SetSubstituteData(SubstituteData &&substituteData) noexcept
+    void SetSubstituteData(SubstituteData substituteData) noexcept
     {
       _substituteData = krys::move(substituteData);
     }

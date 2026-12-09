@@ -101,7 +101,7 @@ namespace krys::boo
     return true;
   }
 
-  void CompositedLayer::SetMaskLayer(RefPtr<GraphicsLayer> &&layer) noexcept
+  void CompositedLayer::SetMaskLayer(RefPtr<GraphicsLayer> layer) noexcept
   {
     if (layer == MaskLayer())
     {
@@ -434,9 +434,8 @@ namespace krys::boo
     }
   }
 
-  void
-    CompositedLayer::SetContentsDisplayDelegate(RefPtr<web::GraphicsLayerContentsDisplayDelegate> &&delegate,
-                                                ContentsLayerPurpose) noexcept
+  void CompositedLayer::SetContentsDisplayDelegate(RefPtr<web::GraphicsLayerContentsDisplayDelegate> delegate,
+                                                   ContentsLayerPurpose) noexcept
   {
     // Krystal.Booey makes every delegate its layers are given.
     SetContents(delegate ? static_cast<PlatformLayerDisplayDelegate &>(*delegate).Contents() : nullptr);

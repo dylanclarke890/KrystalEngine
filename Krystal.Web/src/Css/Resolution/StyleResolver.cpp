@@ -451,7 +451,7 @@ namespace krys::web::css
     }
     collector.AddAuthorKeyframeRules(keyframe);
     StyleBuilder builder(*state.Style(), GetBuilderContext(state), collector.GetMatchResult());
-    builder.State().SetIsBuildingKeyframeStyle();
+    builder.SetIsBuildingKeyframeStyle();
     builder.ApplyAllProperties();
 
     StyleAdjuster adjuster(Document(), *state.ParentStyle(), nullptr,

@@ -78,7 +78,7 @@ namespace krys::web::html
 
     /// @brief Replaces the files with @p files (if not null); unless set by script, fires `input` and
     /// `change` if their paths changed, or else `cancel`.
-    void SetFiles(RefPtr<FileList> &&files, WasSetByJavaScript wasSetByJavaScript) noexcept;
+    void SetFiles(RefPtr<FileList> files, WasSetByJavaScript wasSetByJavaScript) noexcept;
 
     /// @brief Takes the files at @p paths as the user's choice: all of them if the input is `multiple`, else
     /// the first.

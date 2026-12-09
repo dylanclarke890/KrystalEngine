@@ -250,7 +250,7 @@ namespace krys::web::css
   }
 
   inline void
-    ComputedStyleBase::SetPseudoElementIdentifier(Maybe<PseudoElementIdentifier> &&identifier) noexcept
+    ComputedStyleBase::SetPseudoElementIdentifier(Maybe<PseudoElementIdentifier> identifier) noexcept
   {
     if (identifier)
     {
@@ -314,53 +314,53 @@ namespace krys::web::css
     return _nonInheritedData.Access().MiscData.Access().Mask.Access();
   }
 
-  inline void ComputedStyleBase::SetBackgroundLayers(css::computed::BackgroundLayers &&layers) noexcept
+  inline void ComputedStyleBase::SetBackgroundLayers(css::computed::BackgroundLayers layers) noexcept
   {
     KRYS_SET_NESTED(_nonInheritedData, BackgroundData, Background, krys::move(layers));
   }
 
-  inline void ComputedStyleBase::SetMaskLayers(css::computed::MaskLayers &&layers) noexcept
+  inline void ComputedStyleBase::SetMaskLayers(css::computed::MaskLayers layers) noexcept
   {
     KRYS_SET_NESTED(_nonInheritedData, MiscData, Mask, krys::move(layers));
   }
 
-  inline void ComputedStyleBase::SetMaskBorder(css::computed::MaskBorder &&image) noexcept
+  inline void ComputedStyleBase::SetMaskBorder(css::computed::MaskBorder image) noexcept
   {
     KRYS_SET_DOUBLY_NESTED(_nonInheritedData, RareData, MaskBorder, MaskBorder, krys::move(image));
   }
 
-  inline void ComputedStyleBase::SetBorderImage(css::computed::BorderImage &&image) noexcept
+  inline void ComputedStyleBase::SetBorderImage(css::computed::BorderImage image) noexcept
   {
     KRYS_SET_DOUBLY_NESTED(_nonInheritedData, SurroundData, Border.BorderImage, BorderImage,
                            krys::move(image));
   }
 
-  inline void ComputedStyleBase::SetPerspectiveOrigin(css::computed::PerspectiveOrigin &&origin) noexcept
+  inline void ComputedStyleBase::SetPerspectiveOrigin(css::computed::PerspectiveOrigin origin) noexcept
   {
     KRYS_SET_NESTED(_nonInheritedData, RareData, PerspectiveOrigin, krys::move(origin));
   }
 
-  inline void ComputedStyleBase::SetTransformOrigin(css::computed::TransformOrigin &&origin) noexcept
+  inline void ComputedStyleBase::SetTransformOrigin(css::computed::TransformOrigin origin) noexcept
   {
     KRYS_SET_DOUBLY_NESTED(_nonInheritedData, MiscData, Transform, Origin, krys::move(origin));
   }
 
-  inline void ComputedStyleBase::SetInsetBox(css::computed::InsetBox &&box) noexcept
+  inline void ComputedStyleBase::SetInsetBox(css::computed::InsetBox box) noexcept
   {
     KRYS_SET_NESTED(_nonInheritedData, SurroundData, Inset, krys::move(box));
   }
 
-  inline void ComputedStyleBase::SetMarginBox(css::computed::MarginBox &&box) noexcept
+  inline void ComputedStyleBase::SetMarginBox(css::computed::MarginBox box) noexcept
   {
     KRYS_SET_NESTED(_nonInheritedData, SurroundData, Margin, krys::move(box));
   }
 
-  inline void ComputedStyleBase::SetPaddingBox(css::computed::PaddingBox &&box) noexcept
+  inline void ComputedStyleBase::SetPaddingBox(css::computed::PaddingBox box) noexcept
   {
     KRYS_SET_NESTED(_nonInheritedData, SurroundData, Padding, krys::move(box));
   }
 
-  inline void ComputedStyleBase::SetBorderRadius(css::computed::BorderRadiusValue &&size) noexcept
+  inline void ComputedStyleBase::SetBorderRadius(css::computed::BorderRadiusValue size) noexcept
   {
     KRYS_SET_NESTED(_nonInheritedData, SurroundData, Border.TopLeftRadius(), size);
     KRYS_SET_NESTED(_nonInheritedData, SurroundData, Border.TopRightRadius(), size);
@@ -368,22 +368,22 @@ namespace krys::web::css
     KRYS_SET_NESTED(_nonInheritedData, SurroundData, Border.BottomRightRadius(), krys::move(size));
   }
 
-  void ComputedStyleBase::SetBorderTop(BorderValue &&value) noexcept
+  void ComputedStyleBase::SetBorderTop(BorderValue value) noexcept
   {
     KRYS_SET_NESTED(_nonInheritedData, SurroundData, Border.Edges.Top(), krys::move(value));
   }
 
-  void ComputedStyleBase::SetBorderRight(BorderValue &&value) noexcept
+  void ComputedStyleBase::SetBorderRight(BorderValue value) noexcept
   {
     KRYS_SET_NESTED(_nonInheritedData, SurroundData, Border.Edges.Right(), krys::move(value));
   }
 
-  void ComputedStyleBase::SetBorderBottom(BorderValue &&value) noexcept
+  void ComputedStyleBase::SetBorderBottom(BorderValue value) noexcept
   {
     KRYS_SET_NESTED(_nonInheritedData, SurroundData, Border.Edges.Bottom(), krys::move(value));
   }
 
-  void ComputedStyleBase::SetBorderLeft(BorderValue &&value) noexcept
+  void ComputedStyleBase::SetBorderLeft(BorderValue value) noexcept
   {
     KRYS_SET_NESTED(_nonInheritedData, SurroundData, Border.Edges.Left(), krys::move(value));
   }

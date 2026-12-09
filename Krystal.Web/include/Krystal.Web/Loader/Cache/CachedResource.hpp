@@ -259,7 +259,7 @@ namespace krys::web
     /// @brief Takes the load's response (which a type may inspect), and its setter.
     virtual void ResponseReceived(net::ResourceResponse &&) noexcept;
 
-    void SetResponse(net::ResourceResponse &&) noexcept;
+    void SetResponse(net::ResourceResponse) noexcept;
 
     /// @brief The load's response.
     KRYS_NODISCARD const net::ResourceResponse &Response() const noexcept

@@ -149,7 +149,7 @@ namespace krys::web::html
       return _closeWatcher.get();
     }
 
-    void SetCloseWatcher(RefPtr<html::CloseWatcher> &&closeWatcher) noexcept;
+    void SetCloseWatcher(RefPtr<html::CloseWatcher> closeWatcher) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/popover.html#popover-hiding
     KRYS_NODISCARD bool IsHidingPopover() const noexcept

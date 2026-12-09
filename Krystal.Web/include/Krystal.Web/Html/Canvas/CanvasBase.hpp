@@ -138,7 +138,7 @@ namespace krys::web::html
     }
 
     /// @brief Replaces the buffer (the canvas takes its size) and returns the old one.
-    RefPtr<ImageBuffer> SetImageBuffer(RefPtr<ImageBuffer> &&) const noexcept;
+    RefPtr<ImageBuffer> SetImageBuffer(RefPtr<ImageBuffer>) const noexcept;
 
   private:
     virtual void CreateImageBuffer() const noexcept

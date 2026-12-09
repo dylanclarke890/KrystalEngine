@@ -69,13 +69,6 @@ namespace krys::web::css
   static void ApplyValue##property(StyleBuilderState &,                                                      \
                                    const css::PropertySpecified<css::PropertyId::property> &) noexcept
 
-  /// @brief A copy of the parent's value, for the setters that take it over.
-  template <typename T>
-  KRYS_NODISCARD inline T ForwardInheritedValue(const T &value) noexcept
-  {
-    return value;
-  }
-
   /// @brief The initial @p width, such as `medium`, in an element's zoomed pixels.
   KRYS_NODISCARD inline css::computed::LineWidth ZoomedLineWidth(const css::computed::LineWidth &width,
                                                                  StyleBuilderState &builderState) noexcept
@@ -170,7 +163,7 @@ namespace krys::web::css
       {
         list.Append(typename ListType::value_type {});
       }
-      PropertyAccessor {list[i]}.Set(ForwardInheritedValue(ConstPropertyAccessor {parentList[i]}.Get()));
+      PropertyAccessor {list[i]}.Set(ConstPropertyAccessor {parentList[i]}.Get());
     }
 
     for (; i < list.ComputedLength(); ++i)
@@ -230,7 +223,7 @@ namespace krys::web::css
   inline void StyleBuilderCustom::ApplyInheritZoom(StyleBuilderState &builderState) noexcept
   {
     ResetUsedZoom(builderState);
-    builderState.SetZoom(ForwardInheritedValue(builderState.ParentStyle().Zoom()));
+    builderState.SetZoom(builderState.ParentStyle().Zoom());
   }
 
   inline void StyleBuilderCustom::ApplyValueZoom(StyleBuilderState &builderState,
@@ -283,8 +276,7 @@ namespace krys::web::css
 
   inline void StyleBuilderCustom::ApplyInheritWordSpacing(StyleBuilderState &builderState) noexcept
   {
-    builderState.Style().SetWordSpacing(
-      ForwardInheritedValue(builderState.ParentStyle().ComputedWordSpacing()));
+    builderState.Style().SetWordSpacing(builderState.ParentStyle().ComputedWordSpacing());
     builderState.SetFontDirty();
   }
 
@@ -304,8 +296,7 @@ namespace krys::web::css
 
   inline void StyleBuilderCustom::ApplyInheritLetterSpacing(StyleBuilderState &builderState) noexcept
   {
-    builderState.Style().SetLetterSpacing(
-      ForwardInheritedValue(builderState.ParentStyle().ComputedLetterSpacing()));
+    builderState.Style().SetLetterSpacing(builderState.ParentStyle().ComputedLetterSpacing());
     builderState.SetFontDirty();
   }
 
@@ -362,7 +353,7 @@ namespace krys::web::css
 
   inline void StyleBuilderCustom::ApplyInheritFontFamily(StyleBuilderState &builderState) noexcept
   {
-    builderState.SetFontDescriptionFamilies(ForwardInheritedValue(builderState.ParentStyle().FontFamily()));
+    builderState.SetFontDescriptionFamilies(builderState.ParentStyle().FontFamily());
   }
 
   inline void StyleBuilderCustom::SetFontFamilies(StyleBuilderState &builderState,
@@ -721,7 +712,7 @@ namespace krys::web::css
 
   inline void StyleBuilderCustom::ApplyInheritColor(StyleBuilderState &builderState) noexcept
   {
-    builderState.Style().SetColor(ForwardInheritedValue(builderState.ParentStyle().Color()));
+    builderState.Style().SetColor(builderState.ParentStyle().Color());
 
     builderState.Style().SetDisallowsFastPathInheritance();
     builderState.Style().SetHasExplicitlySetColor(builderState.IsAuthorOrigin());

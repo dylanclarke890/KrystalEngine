@@ -255,7 +255,7 @@ namespace krys::web
       return _mediaQueries;
     }
 
-    void SetMediaQueries(css::mq::MediaQueryList &&mediaQueries) noexcept;
+    void SetMediaQueries(css::mq::MediaQueryList mediaQueries) noexcept;
 
     void SetTitle(const CSSOMString &title) noexcept
     {

@@ -78,7 +78,7 @@ namespace krys::web::css
     return _style.GetFontDescription();
   }
 
-  inline void StyleBuilderState::SetFontDescription(FontCascadeDescription &&description) noexcept
+  inline void StyleBuilderState::SetFontDescription(FontCascadeDescription description) noexcept
   {
     _fontDirty |= _style.SetFontDescriptionWithoutUpdate(krys::move(description));
   }
@@ -155,9 +155,9 @@ namespace krys::web::css
   }
 
   inline void
-    StyleBuilderState::SetFontDescriptionFontPalette(const css::computed::FontPalette &fontPalette) noexcept
+    StyleBuilderState::SetFontDescriptionFontPalette(css::computed::FontPalette fontPalette) noexcept
   {
-    SetFontDescriptionMember([](auto &font) -> auto & { return font.Palette; }, fontPalette.Platform());
+    SetFontDescriptionMember([](auto &font) -> auto & { return font.Palette; }, fontPalette.TakePlatform());
   }
 
   inline void

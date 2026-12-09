@@ -155,7 +155,7 @@ namespace krys::web
       return item;
     }
 
-    ExceptionOr<void> SetItem(uint32 index, TItem &&newItem) noexcept
+    ExceptionOr<void> SetItem(uint32 index, TItem newItem) noexcept
     {
       auto result = ReplaceItem(krys::move(newItem), index);
       if (result.HasException())

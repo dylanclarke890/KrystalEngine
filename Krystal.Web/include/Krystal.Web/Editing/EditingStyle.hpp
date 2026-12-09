@@ -168,7 +168,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool IsEmpty() const noexcept;
 
-    void SetStyle(RefPtr<css::MutableStyleProperties> &&style) noexcept;
+    void SetStyle(RefPtr<css::MutableStyleProperties> style) noexcept;
 
     void OverrideWithStyle(const css::StyleProperties &style) noexcept;
 

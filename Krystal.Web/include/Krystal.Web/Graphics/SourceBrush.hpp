@@ -77,9 +77,9 @@ namespace krys::web
 
     KRYS_NODISCARD const AffineTransform &GradientSpaceTransform() const noexcept;
 
-    void SetGradient(Ref<web::Gradient> &&, const AffineTransform &spaceTransform = {}) noexcept;
+    void SetGradient(Ref<web::Gradient>, const AffineTransform &spaceTransform = {}) noexcept;
 
-    void SetPattern(Ref<web::Pattern> &&) noexcept;
+    void SetPattern(Ref<web::Pattern>) noexcept;
 
     KRYS_NODISCARD bool IsVisible() const noexcept
     {

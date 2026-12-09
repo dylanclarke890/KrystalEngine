@@ -83,7 +83,7 @@ namespace krys::web
     return nullImage;
   }
 
-  img::EncodedDataStatus Image::SetData(RefPtr<SharedBuffer> &&data, bool allDataReceived) noexcept
+  img::EncodedDataStatus Image::SetData(RefPtr<SharedBuffer> data, bool allDataReceived) noexcept
   {
     _encodedImageData = krys::move(data);
 

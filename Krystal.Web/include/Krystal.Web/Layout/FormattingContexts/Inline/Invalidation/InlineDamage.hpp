@@ -157,7 +157,7 @@ namespace krys::web::layout
       // Never reset _detachedLayoutBoxes. We need to keep those layout boxes around until after layout.
     }
 
-    void SetTrailingDisplayBoxes(TrailingDisplayBoxList &&trailingDisplayBoxes) noexcept
+    void SetTrailingDisplayBoxes(TrailingDisplayBoxList trailingDisplayBoxes) noexcept
     {
       _trailingDisplayBoxes = krys::move(trailingDisplayBoxes);
     }

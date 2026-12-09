@@ -37,8 +37,7 @@ namespace krys::web::html
     /// @brief Sets @p eventTarget's event handler @p name to @p value, or deactivates it if @p value is
     /// empty.
     /// @see https://html.spec.whatwg.org/multipage/webappapis.html#event-handler-idl-attributes
-    static void Set(EventTarget &eventTarget, const DOMStringAtom &name,
-                    EventHandlerCallback &&value) noexcept;
+    static void Set(EventTarget &eventTarget, const DOMStringAtom &name, EventHandlerCallback value) noexcept;
   };
 }
 
@@ -163,12 +162,12 @@ namespace krys::web::html
 
 /// @brief Declares the event handler IDL attribute `on<name>`: `On<Name>()` and `SetOn<Name>()`.
 #define KRYS_DECLARE_EVENT_HANDLER(Name, name)                                                               \
-  /** @see https://html.spec.whatwg.org/multipage/webappapis.html#event-handler-idl-attributes */                                     \
+  /** @see https://html.spec.whatwg.org/multipage/webappapis.html#event-handler-idl-attributes */            \
   KRYS_NODISCARD const ::krys::web::html::EventHandlerCallback *On##Name() const noexcept                    \
   {                                                                                                          \
     return ::krys::web::html::EventHandlerAlgorithms::Get(*this, ::krys::web::DOMStringAtom(name));          \
   }                                                                                                          \
-  /** @see https://html.spec.whatwg.org/multipage/webappapis.html#event-handler-idl-attributes */                                     \
+  /** @see https://html.spec.whatwg.org/multipage/webappapis.html#event-handler-idl-attributes */            \
   void SetOn##Name(::krys::web::html::EventHandlerCallback &&callback) noexcept                              \
   {                                                                                                          \
     ::krys::web::html::EventHandlerAlgorithms::Set(*this, ::krys::web::DOMStringAtom(name),                  \

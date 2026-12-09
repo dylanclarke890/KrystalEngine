@@ -333,7 +333,7 @@ namespace krys::web
     _resizeLayer = nullptr;
   }
 
-  void EventHandler::SetCapturingMouseEventsElement(RefPtr<Element> &&element) noexcept
+  void EventHandler::SetCapturingMouseEventsElement(RefPtr<Element> element) noexcept
   {
     _capturingMouseEventsElement = krys::move(element);
   }

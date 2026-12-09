@@ -55,12 +55,12 @@ namespace krys::web
     return nullptr;
   }
 
-  void SourceBrush::SetGradient(Ref<web::Gradient> &&gradient, const AffineTransform &spaceTransform) noexcept
+  void SourceBrush::SetGradient(Ref<web::Gradient> gradient, const AffineTransform &spaceTransform) noexcept
   {
     _patternGradient = SourceBrushLogicalGradient {krys::move(gradient), spaceTransform};
   }
 
-  void SourceBrush::SetPattern(Ref<web::Pattern> &&pattern) noexcept
+  void SourceBrush::SetPattern(Ref<web::Pattern> pattern) noexcept
   {
     _patternGradient.emplace<Ref<web::Pattern>>(krys::move(pattern));
   }

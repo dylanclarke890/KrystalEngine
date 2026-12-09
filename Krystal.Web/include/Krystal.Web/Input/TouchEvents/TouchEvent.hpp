@@ -87,17 +87,17 @@ namespace krys::web
       return _changedTouches.get();
     }
 
-    void SetTouches(RefPtr<TouchList> &&touches) noexcept
+    void SetTouches(RefPtr<TouchList> touches) noexcept
     {
       _touches = krys::move(touches);
     }
 
-    void SetTargetTouches(RefPtr<TouchList> &&targetTouches) noexcept
+    void SetTargetTouches(RefPtr<TouchList> targetTouches) noexcept
     {
       _targetTouches = krys::move(targetTouches);
     }
 
-    void SetChangedTouches(RefPtr<TouchList> &&changedTouches) noexcept
+    void SetChangedTouches(RefPtr<TouchList> changedTouches) noexcept
     {
       _changedTouches = krys::move(changedTouches);
     }

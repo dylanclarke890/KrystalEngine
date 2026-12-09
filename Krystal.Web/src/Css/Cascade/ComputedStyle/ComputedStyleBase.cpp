@@ -121,7 +121,7 @@ namespace krys::web::css
     return nullptr;
   }
 
-  void ComputedStyleBase::SetCustomPropertyValue(Ref<const css::computed::CustomProperty> &&value,
+  void ComputedStyleBase::SetCustomPropertyValue(Ref<const css::computed::CustomProperty> value,
                                                  bool isInherited) noexcept
   {
     auto &name = value->GetName();
@@ -227,7 +227,7 @@ namespace krys::web::css
     return cascade.MutableFontDescription();
   }
 
-  void ComputedStyleBase::SetFontDescription(FontCascadeDescription &&description) noexcept
+  void ComputedStyleBase::SetFontDescription(FontCascadeDescription description) noexcept
   {
     if (GetFontDescription() == description)
     {
@@ -242,7 +242,7 @@ namespace krys::web::css
     SetFontCascade(krys::move(newCascade));
   }
 
-  bool ComputedStyleBase::SetFontDescriptionWithoutUpdate(FontCascadeDescription &&description) noexcept
+  bool ComputedStyleBase::SetFontDescriptionWithoutUpdate(FontCascadeDescription description) noexcept
   {
     if (GetFontDescription() == description)
     {

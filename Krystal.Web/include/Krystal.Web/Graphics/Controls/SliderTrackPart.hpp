@@ -43,8 +43,9 @@ namespace krys::web
   public:
     KRYS_NODISCARD static Ref<SliderTrackPart> Create(krys::web::css::computed::Appearance) noexcept;
 
-    KRYS_NODISCARD static Ref<SliderTrackPart> Create(krys::web::css::computed::Appearance, const SizeI &thumbSize,
-                                                      const RectI &trackBounds, List<double> &&tickRatios,
+    KRYS_NODISCARD static Ref<SliderTrackPart> Create(krys::web::css::computed::Appearance,
+                                                      const SizeI &thumbSize, const RectI &trackBounds,
+                                                      List<double> &&tickRatios,
                                                       double thumbPosition) noexcept;
 
     KRYS_NODISCARD SizeI ThumbSize() const noexcept
@@ -72,7 +73,7 @@ namespace krys::web
       return _tickRatios;
     }
 
-    void SetTickRatios(List<double> &&tickRatios) noexcept
+    void SetTickRatios(List<double> tickRatios) noexcept
     {
       _tickRatios = krys::move(tickRatios);
     }

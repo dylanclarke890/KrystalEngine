@@ -57,7 +57,7 @@ namespace krys::web
     explicit CSSStyleSheetObservableArray(ContainerNode &treeScope) noexcept;
 
     /// @brief Replaces every sheet, if each of @p sheets can be adopted.
-    ExceptionOr<void> SetSheets(List<Ref<CSSStyleSheet>> &&sheets) noexcept;
+    ExceptionOr<void> SetSheets(List<Ref<CSSStyleSheet>> sheets) noexcept;
 
     KRYS_NODISCARD const List<Ref<CSSStyleSheet>> &Sheets() const noexcept
     {

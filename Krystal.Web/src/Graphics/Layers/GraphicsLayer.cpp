@@ -32,6 +32,7 @@
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterFunctions.hpp"
+#include "Krystal.Web/Graphics/Layers/GraphicsLayerContentsDisplayDelegate.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerFactory.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerKeyframeValueList.hpp"
 #include <format>
@@ -122,6 +123,11 @@ namespace krys::web
       layer->ClearClient();
       layer = nullptr;
     }
+  }
+
+  void GraphicsLayer::SetContentsDisplayDelegate(RefPtr<GraphicsLayerContentsDisplayDelegate>,
+                                                 ContentsLayerPurpose) noexcept
+  {
   }
 
   void GraphicsLayer::WillBeDestroyed() noexcept
@@ -408,7 +414,7 @@ namespace krys::web
     RemoveFromParentInternal();
   }
 
-  void GraphicsLayer::SetMaskLayer(RefPtr<GraphicsLayer> &&layer) noexcept
+  void GraphicsLayer::SetMaskLayer(RefPtr<GraphicsLayer> layer) noexcept
   {
     if (layer == _maskLayer)
     {

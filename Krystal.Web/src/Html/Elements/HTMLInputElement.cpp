@@ -236,7 +236,7 @@ namespace krys::web
     return nullptr;
   }
 
-  void HTMLInputElement::SetFiles(RefPtr<FileList> &&files,
+  void HTMLInputElement::SetFiles(RefPtr<FileList> files,
                                   html::WasSetByJavaScript wasSetByJavaScript) noexcept
   {
     if (_inputType->IsFileUpload())

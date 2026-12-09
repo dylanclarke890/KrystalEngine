@@ -109,6 +109,11 @@ namespace krys::web::css
     return null;
   }
 
+  void Styleable::SetAnimationsCreatedByMarkup(CSSAnimationCollection collection) const noexcept
+  {
+    Element.SetAnimationsCreatedByMarkup(PseudoElementIdentifier, krys::move(collection));
+  }
+
   bool Styleable::ComputeAnimationExtent(LayoutRect &bounds) const noexcept
   {
     const auto *animations = Animations();

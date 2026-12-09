@@ -570,7 +570,7 @@ namespace krys::web
 
       KRYS_NODISCARD Maybe<PseudoElementIdentifier> GetPseudoElementIdentifier() const noexcept;
 
-      void SetPseudoElementIdentifier(Maybe<PseudoElementIdentifier> &&) noexcept;
+      void SetPseudoElementIdentifier(Maybe<PseudoElementIdentifier>) noexcept;
 
       KRYS_NODISCARD inline bool HasAnyPublicPseudoStyles() const noexcept;
 
@@ -601,7 +601,7 @@ namespace krys::web
       KRYS_NODISCARD const css::computed::CustomProperty *
         CustomPropertyValue(const CSSOMStringAtom &) const noexcept;
 
-      void SetCustomPropertyValue(Ref<const css::computed::CustomProperty> &&, bool isInherited) noexcept;
+      void SetCustomPropertyValue(Ref<const css::computed::CustomProperty>, bool isInherited) noexcept;
 
       KRYS_NODISCARD bool CustomPropertyValueEqual(const ComputedStyleBase &,
                                                    const CSSOMStringAtom &) const noexcept;
@@ -646,13 +646,13 @@ namespace krys::web
 
       KRYS_NODISCARD FontCascadeDescription &MutableFontDescriptionWithoutUpdate() noexcept;
 
-      void SetFontDescription(FontCascadeDescription &&) noexcept;
+      void SetFontDescription(FontCascadeDescription) noexcept;
 
       /// @brief Sets the font description to a copy of it that @p update changed.
       template <typename TUpdate>
       void UpdateFontDescription(TUpdate update) noexcept;
 
-      KRYS_NODISCARD bool SetFontDescriptionWithoutUpdate(FontCascadeDescription &&) noexcept;
+      KRYS_NODISCARD bool SetFontDescriptionWithoutUpdate(FontCascadeDescription) noexcept;
 
       KRYS_NODISCARD const FontMetrics &MetricsOfPrimaryFont() const noexcept;
 
@@ -754,33 +754,33 @@ namespace krys::web
 
       KRYS_NODISCARD inline css::computed::LineWidthBox BorderWidth() const noexcept;
 
-      inline void SetBackgroundLayers(css::computed::BackgroundLayers &&) noexcept;
+      inline void SetBackgroundLayers(css::computed::BackgroundLayers) noexcept;
 
-      inline void SetBorderImage(css::computed::BorderImage &&) noexcept;
+      inline void SetBorderImage(css::computed::BorderImage) noexcept;
 
-      inline void SetBorderRadius(css::computed::BorderRadiusValue &&) noexcept;
+      inline void SetBorderRadius(css::computed::BorderRadiusValue) noexcept;
 
-      inline void SetBorderTop(BorderValue &&) noexcept;
+      inline void SetBorderTop(BorderValue) noexcept;
 
-      inline void SetBorderRight(BorderValue &&) noexcept;
+      inline void SetBorderRight(BorderValue) noexcept;
 
-      inline void SetBorderBottom(BorderValue &&) noexcept;
+      inline void SetBorderBottom(BorderValue) noexcept;
 
-      inline void SetBorderLeft(BorderValue &&) noexcept;
+      inline void SetBorderLeft(BorderValue) noexcept;
 
-      inline void SetInsetBox(css::computed::InsetBox &&) noexcept;
+      inline void SetInsetBox(css::computed::InsetBox) noexcept;
 
-      inline void SetMarginBox(css::computed::MarginBox &&) noexcept;
+      inline void SetMarginBox(css::computed::MarginBox) noexcept;
 
-      inline void SetMaskBorder(css::computed::MaskBorder &&) noexcept;
+      inline void SetMaskBorder(css::computed::MaskBorder) noexcept;
 
-      inline void SetMaskLayers(css::computed::MaskLayers &&) noexcept;
+      inline void SetMaskLayers(css::computed::MaskLayers) noexcept;
 
-      inline void SetPaddingBox(css::computed::PaddingBox &&) noexcept;
+      inline void SetPaddingBox(css::computed::PaddingBox) noexcept;
 
-      inline void SetPerspectiveOrigin(css::computed::PerspectiveOrigin &&) noexcept;
+      inline void SetPerspectiveOrigin(css::computed::PerspectiveOrigin) noexcept;
 
-      inline void SetTransformOrigin(css::computed::TransformOrigin &&) noexcept;
+      inline void SetTransformOrigin(css::computed::TransformOrigin) noexcept;
 
       // MARK: - Properties/descriptors that are not yet generated
 

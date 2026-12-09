@@ -125,7 +125,7 @@ namespace krys::web
       return _referenceTarget.get();
     }
 
-    void SetReferenceTarget(WeakPtr<SVGElement> &&element) noexcept
+    void SetReferenceTarget(WeakPtr<SVGElement> element) noexcept
     {
       _referenceTarget = krys::move(element);
     }

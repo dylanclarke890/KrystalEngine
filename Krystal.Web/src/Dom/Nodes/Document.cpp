@@ -3870,7 +3870,7 @@ namespace krys::web
     return *_cachedCSSParserContext;
   }
 
-  void Document::SetSettings(Ref<Settings> &&settings) noexcept
+  void Document::SetSettings(Ref<Settings> settings) noexcept
   {
     _settings = krys::move(settings);
     InvalidateCachedCSSParserContext();

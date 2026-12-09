@@ -791,7 +791,7 @@ namespace krys::web
     return null;
   }
 
-  void EditingStyle::SetStyle(RefPtr<css::MutableStyleProperties> &&style) noexcept
+  void EditingStyle::SetStyle(RefPtr<css::MutableStyleProperties> style) noexcept
   {
     _mutableStyle = krys::move(style);
     // FIXME: We should be able to figure out whether or not font is fixed width for mutable style.

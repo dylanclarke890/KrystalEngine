@@ -406,10 +406,10 @@ namespace krys::web::html
     void SetStrokeStyle(DOMString) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-strokestyle
-    void SetStrokeStyle(Ref<CanvasGradient> &&) noexcept;
+    void SetStrokeStyle(Ref<CanvasGradient>) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-strokestyle
-    void SetStrokeStyle(Ref<CanvasPattern> &&) noexcept;
+    void SetStrokeStyle(Ref<CanvasPattern>) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fillstyle
     KRYS_NODISCARD StyleVariant FillStyle() const noexcept;
@@ -418,10 +418,10 @@ namespace krys::web::html
     void SetFillStyle(DOMString) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fillstyle
-    void SetFillStyle(Ref<CanvasGradient> &&) noexcept;
+    void SetFillStyle(Ref<CanvasGradient>) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-fillstyle
-    void SetFillStyle(Ref<CanvasPattern> &&) noexcept;
+    void SetFillStyle(Ref<CanvasPattern>) noexcept;
 
     /// @brief A pattern of @p image repeated as @p repetition says; null if the image isn't ready yet.
     /// @see https://html.spec.whatwg.org/multipage/canvas.html#dom-context-2d-createpattern
@@ -884,9 +884,9 @@ namespace krys::web::html
 
     void RealizeSavesLoop() noexcept;
 
-    void SetStrokeColorImpl(Colour &&color, DOMString unparsedColor = {}) noexcept;
+    void SetStrokeColorImpl(Colour color, DOMString unparsedColor = {}) noexcept;
 
-    void SetFillColorImpl(Colour &&color, DOMString unparsedColor = {}) noexcept;
+    void SetFillColorImpl(Colour color, DOMString unparsedColor = {}) noexcept;
 
     void BeginCompositeLayer() noexcept;
 

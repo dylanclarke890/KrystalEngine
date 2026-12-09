@@ -4,7 +4,7 @@
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/RuleTestUtils.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilder.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderGenerated.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderLonghands.hpp"
 #include "Krystal.Web/Css/Cascade/MatchResult.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 
@@ -14,7 +14,7 @@ namespace krys::web::css::tests
 
   namespace
   {
-    /// @brief Applies property values through the generated builder, which calls the custom functions.
+    /// @brief Applies property values with ApplyLonghand, which calls the custom functions.
     struct BuilderCustomFixture : BuilderFixture
     {
       void Apply(PropertyId property, utf8_stringview value) noexcept
@@ -24,7 +24,7 @@ namespace krys::web::css::tests
 
       void Apply(const css::Property &property, ApplyValueType valueType) noexcept
       {
-        StyleBuilderGenerated::ApplyProperty(property.Id(), *State, property, valueType);
+        ApplyLonghand(property.Id(), *State, property, valueType);
       }
 
       void ApplyInitial(PropertyId property) noexcept

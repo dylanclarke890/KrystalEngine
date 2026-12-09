@@ -42,13 +42,13 @@ namespace krys::web::dom::tests
       REQUIRE_FALSE(parent.AppendChild(child).HasException());
     }
 
-    void SetAttribute(Element &element, const DOMStringAtom &name, DOMString &&value) noexcept
+    void SetAttribute(Element &element, const DOMStringAtom &name, DOMString value) noexcept
     {
       REQUIRE_FALSE(element.SetAttribute(name, krys::move(value)).HasException());
     }
 
     void SetAttributeNS(Element &element, const DOMStringAtom &namespaceURI,
-                        const DOMStringAtom &qualifiedName, DOMString &&value) noexcept
+                        const DOMStringAtom &qualifiedName, DOMString value) noexcept
     {
       REQUIRE_FALSE(element.SetAttributeNS(namespaceURI, qualifiedName, krys::move(value)).HasException());
     }

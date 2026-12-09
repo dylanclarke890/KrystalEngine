@@ -208,7 +208,7 @@ namespace krys::web
     }
 
     void SetClipRects(ClipRectsType clipRectsType, bool respectOverflowClip,
-                      RefPtr<ClipRects> &&clipRects) noexcept
+                      RefPtr<ClipRects> clipRects) noexcept
     {
       _clipRects[GetIndex(clipRectsType, respectOverflowClip)] = krys::move(clipRects);
     }

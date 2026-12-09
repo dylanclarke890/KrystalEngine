@@ -110,7 +110,7 @@ namespace krys::web
 
 #pragma region DocumentOrShadowRoot Mixin
 
-  void DocumentOrShadowRoot::SetCustomElementRegistry(RefPtr<html::CustomElementRegistry> &&registry) noexcept
+  void DocumentOrShadowRoot::SetCustomElementRegistry(RefPtr<html::CustomElementRegistry> registry) noexcept
   {
     _customElementRegistry = krys::move(registry);
   }
@@ -128,7 +128,7 @@ namespace krys::web
     return *_adoptedStyleSheets;
   }
 
-  ExceptionOr<void> DocumentOrShadowRoot::SetAdoptedStyleSheets(List<Ref<CSSStyleSheet>> &&sheets) noexcept
+  ExceptionOr<void> DocumentOrShadowRoot::SetAdoptedStyleSheets(List<Ref<CSSStyleSheet>> sheets) noexcept
   {
     if (!_adoptedStyleSheets && sheets.empty())
     {

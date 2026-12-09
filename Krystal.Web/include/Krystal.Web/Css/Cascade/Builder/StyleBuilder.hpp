@@ -92,6 +92,16 @@ namespace krys::web::css
 
     const UniquePtr<StyleBuilderState> _state;
 
+    // Custom properties applied, being applied, and found to be in a reference cycle.
+    HashSet<CSSOMStringAtom> _appliedCustomProperties;
+    HashSet<CSSOMStringAtom> _inProgressCustomProperties;
+    HashSet<CSSOMStringAtom> _inCycleCustomProperties;
+
+    // The properties being applied, which a registered custom property's value can't depend on.
+    std::bitset<css::TotalPropertyIdValues> _inProgressProperties;
+
+    bool _isBuildingKeyframeStyle {false};
+
   public:
     StyleBuilder(
       RenderStyle &, StyleBuilderContext &&, const MatchResult &,
@@ -126,6 +136,12 @@ namespace krys::web::css
       return *_state;
     }
 
+    /// @brief Builds a `@keyframes` keyframe's style, where `revert-layer` keeps the base style's value.
+    void SetIsBuildingKeyframeStyle() noexcept
+    {
+      _isBuildingKeyframeStyle = true;
+    }
+
     KRYS_NODISCARD HashSet<AnimatableCSSProperty> OverriddenAnimatedProperties() const noexcept
     {
       return _cascade.OverriddenAnimatedProperties();
@@ -157,6 +173,13 @@ namespace krys::web::css
 
     void ApplyCustomProperty(const CSSOMStringAtom &name, ResolvedCustomProperty &&) noexcept;
 
+    /// @brief How to apply CSS-wide @p keyword (none for a value) to a property that @p isInherited or not.
+    /// `revert` and `revert-layer` apply the property's value from their rollback cascade with
+    /// @p applyRollback, which returns false if it has none; nothing is left to apply if it had one.
+    template <typename TApplyRollback>
+    KRYS_NODISCARD Maybe<ApplyValueType> ValueTypeFor(Maybe<css::GlobalKeyword> keyword, bool isInherited,
+                                                      TApplyRollback applyRollback) noexcept;
+
     KRYS_NODISCARD const css::Property &ResolveInternalAutoBase(const css::Property &) noexcept;
 
     /// @brief The declaration of @p id that substituting the references of @p declaration gives.
@@ -170,8 +193,10 @@ namespace krys::web::css
 
     KRYS_NODISCARD const PropertyCascade *EnsureRollbackCascadeForRevertLayer() noexcept;
 
-    KRYS_NODISCARD static RollbackCascadeKey MakeRollbackCascadeKey(PropertyCascade::Origin,
-                                                                    ScopeOrdinal = ScopeOrdinal::Element,
-                                                                    CascadeLayerPriority = 0) noexcept;
+    /// @brief The rollback cascade with declarations up to @p maximumOrigin, and up to @p
+    /// maximumLayerPriority in @p scope if given, made the first time it's needed.
+    KRYS_NODISCARD const PropertyCascade *
+      EnsureRollbackCascade(PropertyCascade::Origin maximumOrigin, Maybe<ScopeOrdinal> scope = {},
+                            Maybe<CascadeLayerPriority> maximumLayerPriority = {}) noexcept;
   };
 }

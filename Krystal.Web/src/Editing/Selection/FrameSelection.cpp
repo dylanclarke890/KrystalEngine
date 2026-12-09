@@ -2545,7 +2545,7 @@ namespace krys::web
     return _typingStyle->Style()->MutableCopy();
   }
 
-  void FrameSelection::SetTypingStyle(RefPtr<EditingStyle> &&style) noexcept
+  void FrameSelection::SetTypingStyle(RefPtr<EditingStyle> style) noexcept
   {
     _typingStyle = krys::move(style);
   }

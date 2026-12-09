@@ -126,18 +126,13 @@ namespace krys::web::css
 
     const css::ToLengthConversionData _cssToLengthConversionData;
 
-    HashSet<CSSOMStringAtom> _appliedCustomProperties;
-    HashSet<CSSOMStringAtom> _inProgressCustomProperties;
-    HashSet<CSSOMStringAtom> _inCycleCustomProperties;
-    std::bitset<css::TotalPropertyIdValues> _inProgressProperties;
     std::bitset<css::TotalPropertyIdValues> _invalidAtComputedValueTimeProperties;
 
+    // The declaration being applied, which the builder sets.
     const PropertyCascade::Property *_currentProperty {nullptr};
 
     bool _fontDirty {false};
     List<CSSOMStringAtom> _registeredContentAttributes;
-
-    bool _isBuildingKeyframeStyle {false};
 
   public:
     explicit StyleBuilderState(RenderStyle &) noexcept;
@@ -223,11 +218,6 @@ namespace krys::web::css
       return _cssToLengthConversionData;
     }
 
-    void SetIsBuildingKeyframeStyle() noexcept
-    {
-      _isBuildingKeyframeStyle = true;
-    }
-
     KRYS_NODISCARD bool IsAuthorOrigin() const noexcept
     {
       return _currentProperty && _currentProperty->Origin == PropertyCascade::Origin::Author;
@@ -263,7 +253,7 @@ namespace krys::web::css
 
     // FIXME: Copying a FontCascadeDescription is really inefficient. Migrate all callers to
     // setFontDescriptionXXX() variants below, then remove these functions.
-    inline void SetFontDescription(FontCascadeDescription &&) noexcept;
+    inline void SetFontDescription(FontCascadeDescription) noexcept;
 
     void SetFontSize(FontCascadeDescription &, float size) noexcept;
 
@@ -277,7 +267,7 @@ namespace krys::web::css
 
     inline void SetFontDescriptionFeatureSettings(css::computed::FontFeatureSettings) noexcept;
 
-    inline void SetFontDescriptionFontPalette(const css::computed::FontPalette &) noexcept;
+    inline void SetFontDescriptionFontPalette(css::computed::FontPalette) noexcept;
 
     inline void SetFontDescriptionFontSizeAdjust(css::computed::FontSizeAdjust) noexcept;
 

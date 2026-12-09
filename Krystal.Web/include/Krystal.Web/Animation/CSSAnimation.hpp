@@ -122,17 +122,17 @@ namespace krys::web
     // The Web Animations interface: what it changes no longer follows the animation's style.
     KRYS_NODISCARD AnimationTimeline *Timeline() const noexcept final;
 
-    void SetTimeline(RefPtr<AnimationTimeline> &&timeline) noexcept final;
+    void SetTimeline(RefPtr<AnimationTimeline> timeline) noexcept final;
 
-    void SetRangeStart(TimelineRangeValue &&range) noexcept final;
+    void SetRangeStart(TimelineRangeValue range) noexcept final;
 
-    void SetRangeEnd(TimelineRangeValue &&range) noexcept final;
+    void SetRangeEnd(TimelineRangeValue range) noexcept final;
 
     ExceptionOr<void> Play() noexcept final;
 
     ExceptionOr<void> Pause() noexcept final;
 
-    void SetEffect(RefPtr<AnimationEffect> &&newEffect) noexcept final;
+    void SetEffect(RefPtr<AnimationEffect> newEffect) noexcept final;
 
     ExceptionOr<void> SetStartTime(const Maybe<WebAnimationTime> &startTime) noexcept final;
 

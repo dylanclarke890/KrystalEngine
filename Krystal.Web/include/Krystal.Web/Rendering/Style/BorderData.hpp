@@ -166,7 +166,7 @@ namespace krys::web
         return data.Edges[side].Color;
       }
 
-      static void Set(BorderData &data, css::computed::Color &&color) noexcept
+      static void Set(BorderData &data, css::computed::Color color) noexcept
       {
         data.Edges[side].Color = krys::move(color);
       }

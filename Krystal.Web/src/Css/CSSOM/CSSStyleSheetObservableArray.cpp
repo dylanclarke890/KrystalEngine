@@ -88,7 +88,7 @@ namespace krys::web
     return _sheets[index].get();
   }
 
-  ExceptionOr<void> CSSStyleSheetObservableArray::SetSheets(List<Ref<CSSStyleSheet>> &&sheets) noexcept
+  ExceptionOr<void> CSSStyleSheetObservableArray::SetSheets(List<Ref<CSSStyleSheet>> sheets) noexcept
   {
     for (auto &sheet : sheets)
     {
