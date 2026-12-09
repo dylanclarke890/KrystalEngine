@@ -1918,8 +1918,14 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Shapes/Computed/ShapeOutside.cpp
   src/Css/Shapes/Computed/XywhFunction.cpp
   src/Css/Shapes/ShapesParsing.cpp
+  src/Css/Shapes/Specified/CircleFunction.cpp
+  src/Css/Shapes/Specified/EllipseFunction.cpp
+  src/Css/Shapes/Specified/InsetFunction.cpp
   src/Css/Shapes/Specified/PathFunction.cpp
+  src/Css/Shapes/Specified/PolygonFunction.cpp
   src/Css/Shapes/Specified/RectFunction.cpp
+  src/Css/Shapes/Specified/ShapeFunction.cpp
+  src/Css/Shapes/Specified/ShapeOutside.cpp
   src/Css/Shapes/Specified/XywhFunction.cpp
   src/Css/Sizing/Computed/AspectRatio.cpp
   src/Css/Sizing/Computed/ContainIntrinsicSize.cpp

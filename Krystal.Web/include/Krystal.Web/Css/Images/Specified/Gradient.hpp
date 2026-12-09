@@ -28,6 +28,7 @@
 
 #include "Krystal.Colour/AlphaPremultiplication.hpp"
 #include "Krystal.Colour/ColourInterpolationMethod.hpp"
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
@@ -40,6 +41,7 @@
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include <tuple>
@@ -295,6 +297,27 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::traits
 {
+  template <>
+  struct Parse<specified::LinearGradient>
+  {
+    KRYS_NODISCARD Maybe<specified::LinearGradient> operator()(TokenRange &, PropertyParserState &,
+                                                               const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Parse<specified::RadialGradient>
+  {
+    KRYS_NODISCARD Maybe<specified::RadialGradient> operator()(TokenRange &, PropertyParserState &,
+                                                               const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Parse<specified::ConicGradient>
+  {
+    KRYS_NODISCARD Maybe<specified::ConicGradient> operator()(TokenRange &, PropertyParserState &,
+                                                              const NumberParsingOptions &) noexcept;
+  };
+
   template <>
   struct CollectDependencies<specified::GradientColorInterpolationMethod>
   {

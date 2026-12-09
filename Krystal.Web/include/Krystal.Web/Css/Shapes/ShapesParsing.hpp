@@ -25,15 +25,12 @@
 
 #pragma once
 
-#include "Krystal.Core/Containers/EnumSet.hpp"
-#include "Krystal.Core/Enum.hpp"
-#include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Shapes/Specified/BasicShape.hpp"
 
 namespace krys::web::css::specified
 {
-  struct ShapeOutside;
+  struct BorderRadius;
 }
 
 namespace krys::web::css
@@ -43,30 +40,9 @@ namespace krys::web::css
 
   namespace parse_property
   {
-    enum class PathParsingOption : uint8
-    {
-      RejectPathFillRule,
-      RejectPath,
-    };
-
-    consteval PathParsingOption MaxEnumValue(PathParsingOption) noexcept
-    {
-      return PathParsingOption::RejectPath;
-    }
-
-    // <basic-shape> = <circle()> | <ellipse() | <inset()> | <path()> | <polygon()> | <rect()> | <shape()> |
-    // <xywh()> https://drafts.csswg.org/css-shapes/#typedef-basic-shape
-    KRYS_NODISCARD Maybe<css::specified::BasicShape>
-      ConsumeBasicShape(TokenRange &tokens, PropertyParserState &state,
-                        EnumSet<PathParsingOption> pathParsingOptions) noexcept;
-
-    // <path()> = path( <'fill-rule'>? , <string> )
-    // https://drafts.csswg.org/css-shapes/#funcdef-basic-shape-path
-    KRYS_NODISCARD Maybe<css::specified::PathFunction> ConsumePathFunction(TokenRange &tokens) noexcept;
-
-    // <'shape-outside'> = none | [ <basic-shape> || <shape-box> ] | <image>
-    // https://drafts.csswg.org/css-shapes/#propdef-shape-outside
-    KRYS_NODISCARD Maybe<css::specified::ShapeOutside>
-      ConsumeShapeOutside(TokenRange &tokens, PropertyParserState &state) noexcept;
+    /// @brief The corners of a shape.
+    // [ round <'border-radius'> ]?
+    KRYS_NODISCARD Maybe<css::specified::BorderRadius> ConsumeRound(TokenRange &tokens,
+                                                                    PropertyParserState &state) noexcept;
   }
 }

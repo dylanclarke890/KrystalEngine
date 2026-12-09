@@ -24,11 +24,14 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
 namespace krys::web::css::specified
 {
@@ -63,6 +66,16 @@ namespace krys::web::css::specified
       return value.Position;
     }
   }
+}
+
+namespace krys::web::css::traits
+{
+  template <>
+  struct Parse<specified::Circle>
+  {
+    KRYS_NODISCARD Maybe<specified::Circle> operator()(TokenRange &, PropertyParserState &,
+                                                       const NumberParsingOptions &) noexcept;
+  };
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::Circle, 2)

@@ -25,7 +25,6 @@
 
 #include "Krystal.Web/Css/Masking/Specified/ClipPath.hpp"
 #include "Krystal.Web/Css/Borders/BordersParsing.hpp"
-#include "Krystal.Web/Css/Shapes/ShapesParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
@@ -54,7 +53,7 @@ namespace krys::web::css::traits
     Maybe<specified::GeometryBox> box;
     while (!tokens.IsAtEnd())
     {
-      if (!shape && (shape = parse_property::ConsumeBasicShape(tokens, state, {})))
+      if (!shape && (shape = css::Parse<specified::BasicShape>(tokens, state)))
       {
         continue;
       }

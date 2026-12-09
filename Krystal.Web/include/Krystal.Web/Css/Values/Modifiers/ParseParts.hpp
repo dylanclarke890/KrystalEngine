@@ -111,4 +111,26 @@ namespace krys::web::css::traits
       }
     }
   };
+
+  /// @brief Parses a @p TKeyword, which isn't part of the value, and then the parts of a @p T.
+  template <typename T, typename TKeyword>
+  struct ParseAfterKeyword
+  {
+    KRYS_NODISCARD Maybe<T> operator()(TokenRange &tokens, PropertyParserState &state,
+                                       const NumberParsingOptions &options) noexcept
+    {
+      auto rangeCopy = tokens;
+      if (!css::Parse<TKeyword>(rangeCopy, state, options))
+      {
+        return null;
+      }
+
+      auto value = ParseParts<T> {}(rangeCopy, state, options);
+      if (value)
+      {
+        tokens = rangeCopy;
+      }
+      return value;
+    }
+  };
 }

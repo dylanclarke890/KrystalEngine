@@ -56,13 +56,5 @@ namespace krys::web::css
 
     KRYS_NODISCARD Maybe<css::specified::PositionY> ConsumePositionY(TokenRange &tokens,
                                                                      PropertyParserState &state) noexcept;
-
-    /// @brief A position of `shape()`'s `<horizontal-line-command>`.
-    KRYS_NODISCARD Maybe<css::specified::TwoComponentPositionHorizontal>
-      ConsumeTwoComponentPositionHorizontal(TokenRange &tokens, PropertyParserState &state) noexcept;
-
-    /// @brief A position of `shape()`'s `<vertical-line-command>`.
-    KRYS_NODISCARD Maybe<css::specified::TwoComponentPositionVertical>
-      ConsumeTwoComponentPositionVertical(TokenRange &tokens, PropertyParserState &state) noexcept;
   }
 }

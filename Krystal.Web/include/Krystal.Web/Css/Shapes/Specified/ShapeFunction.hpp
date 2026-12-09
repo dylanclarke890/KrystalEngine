@@ -24,17 +24,21 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/FillRule.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
 #include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/Position.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 
 namespace krys::web::css::specified
 {
@@ -455,6 +459,125 @@ namespace krys::web::css::specified
       return value.Commands;
     }
   }
+}
+
+namespace krys::web::css::traits
+{
+  template <>
+  struct Parse<specified::ToPosition> : ParseAfterKeyword<specified::ToPosition, keywords::To>
+  {
+  };
+
+  template <>
+  struct Parse<specified::ByCoordinatePair> : ParseAfterKeyword<specified::ByCoordinatePair, keywords::By>
+  {
+  };
+
+  template <>
+  struct Parse<specified::RelativeControlPoint>
+  {
+    KRYS_NODISCARD Maybe<specified::RelativeControlPoint> operator()(TokenRange &, PropertyParserState &,
+                                                                     const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Parse<specified::AbsoluteControlPoint>
+  {
+    KRYS_NODISCARD Maybe<specified::AbsoluteControlPoint> operator()(TokenRange &, PropertyParserState &,
+                                                                     const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Parse<specified::MoveCommand> : ParseAfterKeyword<specified::MoveCommand, keywords::Move>
+  {
+  };
+
+  template <>
+  struct Parse<specified::LineCommand> : ParseAfterKeyword<specified::LineCommand, keywords::Line>
+  {
+  };
+
+  template <>
+  struct Parse<specified::HLineCommand::To> : ParseAfterKeyword<specified::HLineCommand::To, keywords::To>
+  {
+  };
+
+  template <>
+  struct Parse<specified::HLineCommand::By> : ParseAfterKeyword<specified::HLineCommand::By, keywords::By>
+  {
+  };
+
+  template <>
+  struct Parse<specified::HLineCommand> : ParseAfterKeyword<specified::HLineCommand, keywords::Hline>
+  {
+  };
+
+  template <>
+  struct Parse<specified::VLineCommand::To> : ParseAfterKeyword<specified::VLineCommand::To, keywords::To>
+  {
+  };
+
+  template <>
+  struct Parse<specified::VLineCommand::By> : ParseAfterKeyword<specified::VLineCommand::By, keywords::By>
+  {
+  };
+
+  template <>
+  struct Parse<specified::VLineCommand> : ParseAfterKeyword<specified::VLineCommand, keywords::Vline>
+  {
+  };
+
+  template <>
+  struct Parse<specified::CurveCommand::To>
+  {
+    KRYS_NODISCARD Maybe<specified::CurveCommand::To> operator()(TokenRange &, PropertyParserState &,
+                                                                 const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Parse<specified::CurveCommand::By>
+  {
+    KRYS_NODISCARD Maybe<specified::CurveCommand::By> operator()(TokenRange &, PropertyParserState &,
+                                                                 const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Parse<specified::CurveCommand> : ParseAfterKeyword<specified::CurveCommand, keywords::Curve>
+  {
+  };
+
+  template <>
+  struct Parse<specified::SmoothCommand::To>
+  {
+    KRYS_NODISCARD Maybe<specified::SmoothCommand::To> operator()(TokenRange &, PropertyParserState &,
+                                                                  const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Parse<specified::SmoothCommand::By>
+  {
+    KRYS_NODISCARD Maybe<specified::SmoothCommand::By> operator()(TokenRange &, PropertyParserState &,
+                                                                  const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Parse<specified::SmoothCommand> : ParseAfterKeyword<specified::SmoothCommand, keywords::Smooth>
+  {
+  };
+
+  template <>
+  struct Parse<specified::ArcCommand>
+  {
+    KRYS_NODISCARD Maybe<specified::ArcCommand> operator()(TokenRange &, PropertyParserState &,
+                                                           const NumberParsingOptions &) noexcept;
+  };
+
+  template <>
+  struct Parse<specified::Shape>
+  {
+    KRYS_NODISCARD Maybe<specified::Shape> operator()(TokenRange &, PropertyParserState &,
+                                                      const NumberParsingOptions &) noexcept;
+  };
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ToPosition, 1)

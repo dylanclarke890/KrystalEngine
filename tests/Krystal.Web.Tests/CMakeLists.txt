@@ -329,7 +329,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Shapes/PathFunctionSpecified.cpp
   tests/Css/Shapes/ShapeFunctionSpecified.cpp
   tests/Css/Shapes/ShapesComputed.cpp
-  tests/Css/Shapes/ShapesParsing.cpp
+  tests/Css/Shapes/ShapesSpecified.cpp
   tests/Css/Sizing/SizingComputed.cpp
   tests/Css/Speech/SpeechComputed.cpp
   tests/Css/SVG/SVGComputed.cpp

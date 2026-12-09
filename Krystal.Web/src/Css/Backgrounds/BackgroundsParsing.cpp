@@ -33,7 +33,6 @@
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Compositing/Specified/BackgroundBlendMode.hpp"
-#include "Krystal.Web/Css/Images/ImagesParsing.hpp"
 #include "Krystal.Web/Css/Images/Specified/ImageOrNone.hpp"
 #include "Krystal.Web/Css/Masking/Specified/MaskClip.hpp"
 #include "Krystal.Web/Css/Masking/Specified/MaskComposite.hpp"
@@ -84,7 +83,7 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::BackgroundImage:
         {
-          return CreateItemProperty(property, ConsumeImageOrNone(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::ImageOrNone>(tokens, state));
         }
         case PropertyId::BackgroundRepeat:
         {
@@ -123,7 +122,7 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::MaskImage:
         {
-          return CreateItemProperty(property, ConsumeImageOrNone(tokens, state));
+          return CreateItemProperty(property, Parse<css::specified::ImageOrNone>(tokens, state));
         }
         case PropertyId::MaskMode:
         {

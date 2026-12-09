@@ -24,10 +24,13 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/FillRule.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathByteStream.hpp"
 
@@ -74,6 +77,13 @@ namespace krys::web::css
 
 namespace krys::web::css::traits
 {
+  template <>
+  struct Parse<specified::Path>
+  {
+    KRYS_NODISCARD Maybe<specified::Path> operator()(TokenRange &, PropertyParserState &,
+                                                     const NumberParsingOptions &) noexcept;
+  };
+
   template <>
   struct Serialise<specified::Path>
   {

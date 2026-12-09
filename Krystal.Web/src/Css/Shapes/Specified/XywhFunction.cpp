@@ -24,7 +24,13 @@
 
 #include "Krystal.Web/Css/Shapes/Specified/XywhFunction.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Shapes/ShapesParsing.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::traits
 {
@@ -36,5 +42,33 @@ namespace krys::web::css::traits
     builder.Append(u8" ");
     css::Serialise(builder, value.Size);
     SerialiseRound(builder, value.Radii);
+  }
+}
+
+namespace krys::web::css::traits
+{
+  Maybe<specified::Xywh> Parse<specified::Xywh>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                            const NumberParsingOptions &options) noexcept
+  {
+    auto copy = tokens;
+    auto location = css::Parse<specified::Xywh::LocationType>(copy, state, options);
+    if (!location)
+    {
+      return null;
+    }
+    auto size = css::Parse<specified::Xywh::SizeType>(copy, state, options);
+    if (!size)
+    {
+      return null;
+    }
+    auto radii = parse_property::ConsumeRound(copy, state);
+    if (!radii)
+    {
+      return null;
+    }
+
+    tokens = copy;
+    return specified::Xywh {
+      .Location = krys::move(*location), .Size = krys::move(*size), .Radii = krys::move(*radii)};
   }
 }

@@ -25,8 +25,14 @@
 #include "Krystal.Web/Css/Shapes/Specified/PathFunction.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#include "Krystal.Web/Svg/Internals/SVGPathByteStream.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathUtilities.hpp"
 
 namespace krys::web::css
@@ -59,5 +65,34 @@ namespace krys::web::css::traits
   void CollectDependencies<specified::Path::PathData>::operator()(ComputedStyleDependencies &,
                                                                   const specified::Path::PathData &) noexcept
   {
+  }
+}
+
+namespace krys::web::css::traits
+{
+  Maybe<specified::Path> Parse<specified::Path>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                            const NumberParsingOptions &options) noexcept
+  {
+    auto copy = tokens;
+    auto fillRule = css::Parse<specified::FillRule>(copy, state, options);
+    if (fillRule && !parse_property::ConsumeComma(copy))
+    {
+      return null;
+    }
+
+    if (copy.Peek().Type() != TokenType::String)
+    {
+      return null;
+    }
+    SVGPathByteStream byteStream;
+    if (!svg::BuildSVGPathByteStreamFromString(copy.ConsumeIncludingWhitespace().IdentCodePoints(),
+                                               byteStream, svg::PathParsingMode::UnalteredParsing)
+        || byteStream.IsEmpty())
+    {
+      return null;
+    }
+
+    tokens = copy;
+    return specified::Path {.FillRule = krys::move(fillRule), .Data = {.ByteStream = krys::move(byteStream)}};
   }
 }

@@ -294,20 +294,6 @@ namespace krys::web::css::parse_property
     return ConsumeAxis<css::specified::PositionY, TwoComponentPositionVertical,
                        FourComponentPositionVertical>(tokens, state);
   }
-
-  Maybe<css::specified::TwoComponentPositionHorizontal>
-    ConsumeTwoComponentPositionHorizontal(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    auto offset = Parse<decltype(TwoComponentPositionHorizontal::Offset)>(tokens, state);
-    return offset ? Maybe<TwoComponentPositionHorizontal> {{krys::move(*offset)}} : null;
-  }
-
-  Maybe<css::specified::TwoComponentPositionVertical>
-    ConsumeTwoComponentPositionVertical(TokenRange &tokens, PropertyParserState &state) noexcept
-  {
-    auto offset = Parse<decltype(TwoComponentPositionVertical::Offset)>(tokens, state);
-    return offset ? Maybe<TwoComponentPositionVertical> {{krys::move(*offset)}} : null;
-  }
 }
 
 namespace krys::web::css::traits

@@ -26,7 +26,6 @@
 #include "Krystal.Web/Css/Motion/Specified/OffsetPath.hpp"
 #include "Krystal.Web/Css/Contain/Specified/Contain.hpp"
 #include "Krystal.Web/Css/Motion/Specified/RayFunction.hpp"
-#include "Krystal.Web/Css/Shapes/ShapesParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
@@ -146,20 +145,26 @@ namespace krys::web::css::traits
       return specified::OffsetPath {PathAndBox {.Path = PathAndBox::Kind {krys::move(*url)}}};
     }
 
+    auto copy = tokens;
     Maybe<PathAndBox::Kind> path;
     Maybe<specified::GeometryBox> box;
-    while (!tokens.IsAtEnd())
+    while (!copy.IsAtEnd())
     {
       if (!path)
       {
-        if (auto ray = parse_property::ConsumeRayFunction(tokens, state))
+        if (auto ray = parse_property::ConsumeRayFunction(copy, state))
         {
           path = PathAndBox::Kind {krys::move(*ray)};
           continue;
         }
-        if (auto shape = parse_property::ConsumeBasicShape(
-              tokens, state, parse_property::PathParsingOption::RejectPathFillRule))
+        if (auto shape = css::Parse<specified::BasicShape>(copy, state))
         {
+          // A path() has no fill rule here.
+          if (const auto *function = std::get_if<specified::PathFunction>(&*shape);
+              function && function->Parameters.FillRule)
+          {
+            return null;
+          }
           path = PathAndBox::Kind {krys::move(*shape)};
           continue;
         }
@@ -168,7 +173,7 @@ namespace krys::web::css::traits
       // being that the former does not contain "margin-box" as a valid term. However, the spec also has a few
       // examples using "margin-box", so there seems to be some abiguity to be resolved. See:
       // https://github.com/w3c/fxtf-drafts/issues/481.
-      if (!box && (box = css::Parse<specified::GeometryBox>(tokens, state)))
+      if (!box && (box = css::Parse<specified::GeometryBox>(copy, state)))
       {
         continue;
       }
@@ -179,6 +184,7 @@ namespace krys::web::css::traits
       return null;
     }
 
+    tokens = copy;
     // border-box is the default beside a path.
     if (path && box && HoldsAlternative<keywords::BorderBox>(*box))
     {

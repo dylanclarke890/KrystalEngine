@@ -89,27 +89,6 @@ namespace krys::web::css::parse_property
     return null;
   }
 
-  /// @brief Maps the next token's identifier with `mapping`, without consuming it.
-  /// @param mapping Takes a `ValueId` and returns a `Maybe` of the mapped value (`null` if unmapped).
-  template <Callable<ValueId> TMapping>
-  KRYS_NODISCARD auto PeekIdentUsingMapping(TokenRange &tokens, TMapping mapping) noexcept
-  {
-    return mapping(tokens.Peek().ValueId());
-  }
-
-  /// @brief Consumes the next token if `mapping` maps its identifier to a value.
-  /// @param mapping Takes a `ValueId` and returns a `Maybe` of the mapped value (`null` if unmapped).
-  template <Callable<ValueId> TMapping>
-  KRYS_NODISCARD auto ConsumeIdentUsingMapping(TokenRange &tokens, TMapping mapping) noexcept
-  {
-    auto value = mapping(tokens.Peek().ValueId());
-    if (value)
-    {
-      tokens.DiscardIncludingWhitespace();
-    }
-    return value;
-  }
-
 #pragma endregion
 
 #pragma region <custom-ident> - https://drafts.csswg.org/css-values/#custom-idents

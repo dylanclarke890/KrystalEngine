@@ -31,7 +31,6 @@
 #include "Krystal.Web/Css/Borders/Specified/BorderImageWidth.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderRadius.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
-#include "Krystal.Web/Css/Images/ImagesParsing.hpp"
 #include "Krystal.Web/Css/Images/Specified/ImageOrNone.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp"
@@ -146,7 +145,7 @@ namespace krys::web::css::parse_property
     {
       if (!components.Source)
       {
-        components.Source = ConsumeImageOrNone(tokens, state);
+        components.Source = Parse<css::specified::ImageOrNone>(tokens, state);
         if (components.Source)
         {
           continue;

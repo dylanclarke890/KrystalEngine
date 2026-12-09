@@ -28,11 +28,6 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 
-namespace krys::web::css::specified
-{
-  struct SVGPathData;
-}
-
 namespace krys::web::css
 {
   class PropertyShorthand;
@@ -42,11 +37,6 @@ namespace krys::web::css
 
   namespace parse_property
   {
-    // <'d'> = none | <path()>
-    // https://svgwg.org/svg2-draft/paths.html#TheDProperty
-    KRYS_NODISCARD Maybe<css::specified::SVGPathData> ConsumeD(TokenRange &tokens,
-                                                               PropertyParserState &state) noexcept;
-
     /// @brief Parses the `marker` shorthand into its longhands.
     // https://www.w3.org/TR/SVG/painting.html#MarkerProperty
     KRYS_NODISCARD bool ConsumeMarkerShorthand(TokenRange &tokens, PropertyParserState &state,

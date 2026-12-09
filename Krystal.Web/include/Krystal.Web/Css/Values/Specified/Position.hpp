@@ -31,6 +31,7 @@
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Core/TypeTraits.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/ParseParts.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/ListItem.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
@@ -205,6 +206,17 @@ namespace krys::web::css
 
 namespace krys::web::css::traits
 {
+  template <>
+  struct Parse<specified::TwoComponentPositionHorizontal>
+      : ParseParts<specified::TwoComponentPositionHorizontal>
+  {
+  };
+
+  template <>
+  struct Parse<specified::TwoComponentPositionVertical> : ParseParts<specified::TwoComponentPositionVertical>
+  {
+  };
+
   template <>
   struct Parse<specified::PositionY>
   {

@@ -33,25 +33,6 @@ namespace krys::web::css::parse_property::tests
     CHECK(range.IsAtEnd());
   }
 
-  TEST_CASE("parse_property(ConsumeIdentUsingMapping)", "[CSS][Properties][Consumers]")
-  {
-    Tokens tokens {u8"top left"};
-    auto range = tokens.Tokenizer.Tokens();
-    auto mapping = [](ValueId id) -> Maybe<int32>
-    {
-      if (id == ValueId::Top)
-      {
-        return 1;
-      }
-      return null;
-    };
-    CHECK(PeekIdentUsingMapping(range, mapping) == 1);
-    CHECK(ConsumeIdentUsingMapping(range, mapping) == 1);
-    CHECK(PeekIdentUsingMapping(range, mapping) == null);
-    CHECK(ConsumeIdentUsingMapping(range, mapping) == null);
-    CHECK(range.Peek().ValueId() == ValueId::Left);
-  }
-
   TEST_CASE("parse_property(ConsumeCustomIdent)", "[CSS][Properties][Consumers]")
   {
     Tokens tokens {u8"Foo inherit default Bar 5"};

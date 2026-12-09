@@ -92,23 +92,23 @@ namespace krys::web::css::parse_property::tests
     CHECK(ConsumeToText(u8"left", ConsumePositionY) == "<null>");
   }
 
-  TEST_CASE("parse_property(ConsumeTwoComponentPosition*Unresolved)", "[CSS][Properties][Consumers]")
+  TEST_CASE("<position>: parsing the halves", "[CSS][Properties][Consumers]")
   {
     ParserContext context {ParserMode::HTMLStandard};
     PropertyParserState state {.Context = context};
 
     Tokens tokens {u8"left 5px top bottom"};
     auto range = tokens.Tokenizer.Tokens();
-    CHECK(ConsumeTwoComponentPositionHorizontal(range, state)
+    CHECK(Parse<css::specified::TwoComponentPositionHorizontal>(range, state)
           == css::specified::TwoComponentPositionHorizontal {keywords::Left {}});
-    CHECK(ConsumeTwoComponentPositionHorizontal(range, state)
+    CHECK(Parse<css::specified::TwoComponentPositionHorizontal>(range, state)
           == css::specified::TwoComponentPositionHorizontal {
             css::specified::LengthPercentage<> {LengthPercentageLiteral<> {LengthPercentageUnit::Px, 5}}});
-    CHECK_FALSE(ConsumeTwoComponentPositionHorizontal(range, state));
+    CHECK_FALSE(Parse<css::specified::TwoComponentPositionHorizontal>(range, state));
 
-    CHECK(ConsumeTwoComponentPositionVertical(range, state)
+    CHECK(Parse<css::specified::TwoComponentPositionVertical>(range, state)
           == css::specified::TwoComponentPositionVertical {keywords::Top {}});
-    CHECK(ConsumeTwoComponentPositionVertical(range, state)
+    CHECK(Parse<css::specified::TwoComponentPositionVertical>(range, state)
           == css::specified::TwoComponentPositionVertical {keywords::Bottom {}});
     CHECK(range.IsAtEnd());
   }

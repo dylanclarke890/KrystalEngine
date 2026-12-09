@@ -26,29 +26,12 @@
 #include "Krystal.Web/Css/SVG/SVGParsing.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
-#include "Krystal.Web/Css/Shapes/ShapesParsing.hpp"
-#include "Krystal.Web/Css/SVG/Specified/SVGPathData.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Primitives.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
 
 namespace krys::web::css::parse_property
 {
-  Maybe<css::specified::SVGPathData> ConsumeD(TokenRange &tokens, PropertyParserState &) noexcept
-  {
-    if (ConsumeIdent<ValueId::None>(tokens))
-    {
-      return css::specified::SVGPathData {keywords::None {}};
-    }
-    if (auto path = ConsumePathFunction(tokens))
-    {
-      return css::specified::SVGPathData {krys::move(*path)};
-    }
-    return null;
-  }
-
   bool ConsumeMarkerShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
                               ShorthandResult &result) noexcept
   {

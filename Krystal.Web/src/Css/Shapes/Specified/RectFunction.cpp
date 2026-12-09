@@ -24,7 +24,13 @@
 
 #include "Krystal.Web/Css/Shapes/Specified/RectFunction.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/Css/Shapes/ShapesParsing.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::traits
 {
@@ -35,5 +41,28 @@ namespace krys::web::css::traits
 
     css::Serialise(builder, value.Edges);
     SerialiseRound(builder, value.Radii);
+  }
+}
+
+namespace krys::web::css::traits
+{
+  Maybe<specified::RectShape>
+    Parse<specified::RectShape>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                            const NumberParsingOptions &options) noexcept
+  {
+    auto copy = tokens;
+    auto edges = css::Parse<decltype(specified::RectShape::Edges)>(copy, state, options);
+    if (!edges)
+    {
+      return null;
+    }
+    auto radii = parse_property::ConsumeRound(copy, state);
+    if (!radii)
+    {
+      return null;
+    }
+
+    tokens = copy;
+    return specified::RectShape {.Edges = krys::move(*edges), .Radii = krys::move(*radii)};
   }
 }

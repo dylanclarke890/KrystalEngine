@@ -2230,7 +2230,7 @@
         "disables-native-appearance": true,
         "medium-priority": true,
         "separator": " ",
-        "parser-function": "ConsumeListOf<ConsumeImageOrNone>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::ImageOrNone, 0>>>",
         "parser-grammar": "<single-background-image>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -3094,7 +3094,7 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::BorderImageSource",
-        "parser-function": "ConsumeImageOrNone",
+        "parser-function": "Parse<css::specified::ImageOrNone>",
         "parser-grammar": "none | <image>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -4647,7 +4647,7 @@
         "render-style-storage-path": ["_svgStyle", "LayoutData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::SVGPathData",
-        "parser-function": "ConsumeD",
+        "parser-function": "Parse<css::specified::SVGPathData>",
         "parser-grammar": "none | <path()>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -5315,7 +5315,7 @@
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ImageOrNone",
-        "parser-function": "ConsumeImageOrNone",
+        "parser-function": "Parse<css::specified::ImageOrNone>",
         "parser-grammar": "<image> | none",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -5932,7 +5932,7 @@
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::MaskBorderSource",
-        "parser-function": "ConsumeImageOrNone",
+        "parser-function": "Parse<css::specified::ImageOrNone>",
         "parser-grammar": "none | <image>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -6035,7 +6035,7 @@
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
         "medium-priority": true,
-        "parser-function": "ConsumeListOf<ConsumeImageOrNone>",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::ImageOrNone, 0>>>",
         "parser-grammar": "<single-mask-image>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -11577,7 +11577,7 @@
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::ShapeOutside",
-        "parser-function": "ConsumeShapeOutside",
+        "parser-function": "Parse<css::specified::ShapeOutside>",
         "parser-grammar": "none | [ <basic-shape> || <shape-box> ] | <image>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for transforming parsed input to minimal form and the strong value representation."
