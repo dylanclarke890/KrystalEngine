@@ -26,7 +26,6 @@
 
 #include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::style
 {

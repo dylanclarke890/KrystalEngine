@@ -27,7 +27,7 @@
 
 #include "Krystal.Web/Css/Text/Specified/HyphenateLimitLines.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::computed
 {

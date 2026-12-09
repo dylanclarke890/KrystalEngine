@@ -25,8 +25,8 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
 #include <tuple>
 
 // Utilities and macros for implementing coordinating list property groups.

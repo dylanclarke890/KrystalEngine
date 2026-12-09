@@ -30,10 +30,12 @@
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/ColorAdjust/Specified/ColorScheme.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
 {

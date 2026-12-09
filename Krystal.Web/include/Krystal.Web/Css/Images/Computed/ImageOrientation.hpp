@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Css/Images/Generic/ImageOrientation.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToPlatform.hpp"
 
 namespace krys::img
 {

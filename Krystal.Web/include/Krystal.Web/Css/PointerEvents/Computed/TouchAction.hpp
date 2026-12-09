@@ -25,10 +25,15 @@
 #pragma once
 
 #include "Krystal.Core/Containers/EnumSet.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/PointerEvents/TouchAction.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Style/TouchAction.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToPlatform.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
 namespace krys::web::css::specified
 {

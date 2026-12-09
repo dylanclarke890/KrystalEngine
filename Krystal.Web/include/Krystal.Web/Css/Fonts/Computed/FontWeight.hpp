@@ -27,8 +27,20 @@
 
 #include "Krystal.Web/Css/Fonts/Specified/FontWeight.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontSelectionAlgorithm.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+
+namespace krys::web
+{
+  struct BlendingContext;
+}
+
+namespace krys::web::style
+{
+  class BuilderState;
+}
 
 namespace krys::web::css::computed
 {

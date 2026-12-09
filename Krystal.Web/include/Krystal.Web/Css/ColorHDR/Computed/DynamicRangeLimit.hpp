@@ -30,7 +30,25 @@
 #include "Krystal.Core/Types/CompactVariant.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/ColorHDR/Computed/DynamicRangeLimitMix.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToPlatform.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+
+namespace krys::web
+{
+  struct BlendingContext;
+}
+
+namespace krys::web::css
+{
+  class ToLengthConversionData;
+}
+
+namespace krys::web::style
+{
+  class BuilderState;
+}
 
 namespace krys::web::css::specified
 {

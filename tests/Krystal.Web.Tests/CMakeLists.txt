@@ -205,7 +205,9 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Box/BoxComputed.cpp
   tests/Css/Box/BoxSpecified.cpp
   tests/Css/Break/BreakComputed.cpp
+  tests/Css/Cascade/Adjuster.cpp
   tests/Css/Cascade/Builder/Builder.cpp
+  tests/Css/Cascade/Builder/BuilderCustom.cpp
   tests/Css/Cascade/Builder/BuilderGenerated.cpp
   tests/Css/Cascade/Builder/BuilderState.cpp
   tests/Css/Cascade/ComputedStyle/ComputedStyleInitial.cpp
@@ -889,8 +891,6 @@ set(KRYSTAL_WEB_TESTS_SELECTIONAPI_SOURCES
 )
 
 set(KRYSTAL_WEB_TESTS_STYLE_SOURCES
-  tests/Style/Builder/BuilderCustom.cpp
-  tests/Style/Adjuster.cpp
 )
 
 set(KRYSTAL_WEB_TESTS_SVG_HEADERS

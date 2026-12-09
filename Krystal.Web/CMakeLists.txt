@@ -593,7 +593,9 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Break/Computed/BreakInside.hpp
   include/Krystal.Web/Css/Break/Computed/Orphans.hpp
   include/Krystal.Web/Css/Break/Computed/Widows.hpp
+  include/Krystal.Web/Css/Cascade/Adjuster.hpp
   include/Krystal.Web/Css/Cascade/Builder/Builder.hpp
+  include/Krystal.Web/Css/Cascade/Builder/BuilderCustom.hpp
   include/Krystal.Web/Css/Cascade/Builder/BuilderGenerated.hpp
   include/Krystal.Web/Css/Cascade/Builder/BuilderState.hpp
   include/Krystal.Web/Css/Cascade/Builder/BuilderStateInlines.hpp
@@ -712,6 +714,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/CSSOM/CSSStyleSheetObservableArray.hpp
   include/Krystal.Web/Css/CSSOM/DOMCSSNamespace.hpp
   include/Krystal.Web/Css/CSSOM/Extractor/Extractor.hpp
+  include/Krystal.Web/Css/CSSOM/Extractor/ExtractorCustom.hpp
   include/Krystal.Web/Css/CSSOM/Extractor/ExtractorGenerated.hpp
   include/Krystal.Web/Css/CSSOM/Extractor/ExtractorState.hpp
   include/Krystal.Web/Css/CSSOM/ImmutableStyleProperties.hpp
@@ -996,6 +999,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Overscroll/Specified/OverscrollBehavior.hpp
   include/Krystal.Web/Css/PointerEvents/Computed/TouchAction.hpp
   include/Krystal.Web/Css/PointerEvents/Specified/TouchAction.hpp
+  include/Krystal.Web/Css/PointerEvents/TouchAction.hpp
   include/Krystal.Web/Css/Position/Computed/Inset.hpp
   include/Krystal.Web/Css/Position/Computed/Overlay.hpp
   include/Krystal.Web/Css/Position/Computed/PositionType.hpp
@@ -1499,6 +1503,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Traits/CollectDependencies.hpp
   include/Krystal.Web/Css/Values/Traits/ComputedStyleDependencies.hpp
   include/Krystal.Web/Css/Values/Traits/Conversions.hpp
+  include/Krystal.Web/Css/Values/Traits/Evaluation.hpp
   include/Krystal.Web/Css/Values/Traits/MayDependOnBaseUrlIn.hpp
   include/Krystal.Web/Css/Values/Traits/NoConversionDataRequiredTag.hpp
   include/Krystal.Web/Css/Values/Traits/OptionalLike.hpp
@@ -1506,6 +1511,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Traits/RangeLike.hpp
   include/Krystal.Web/Css/Values/Traits/Serialise.hpp
   include/Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp
+  include/Krystal.Web/Css/Values/Traits/ToPlatform.hpp
   include/Krystal.Web/Css/Values/Traits/TraverseSubresourcesIn.hpp
   include/Krystal.Web/Css/Values/Traits/TupleLike.hpp
   include/Krystal.Web/Css/Values/Traits/VariantLike.hpp
@@ -1694,6 +1700,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Break/BreakParsing.cpp
   src/Css/Break/Computed/Orphans.cpp
   src/Css/Break/Computed/Widows.cpp
+  src/Css/Cascade/Adjuster.cpp
   src/Css/Cascade/Builder/Builder.cpp
   src/Css/Cascade/Builder/BuilderState.cpp
   src/Css/Cascade/ComputedStyle/ComputedStyle.cpp
@@ -3664,6 +3671,7 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
   include/Krystal.Web/Rendering/Painting/GapRects.hpp
   include/Krystal.Web/Rendering/Painting/ImageQualityController.hpp
   include/Krystal.Web/Rendering/Painting/InlineBoxPainter.hpp
+  include/Krystal.Web/Rendering/Painting/InlineTextBoxStyle.hpp
   include/Krystal.Web/Rendering/Painting/MarkedText.hpp
   include/Krystal.Web/Rendering/Painting/NinePieceImagePainter.hpp
   include/Krystal.Web/Rendering/Painting/OutlinePainter.hpp
@@ -3917,6 +3925,7 @@ set(KRYSTAL_WEB_RENDERING_SOURCES
   src/Rendering/Painting/EllipsisBoxPainter.cpp
   src/Rendering/Painting/ImageQualityController.cpp
   src/Rendering/Painting/InlineBoxPainter.cpp
+  src/Rendering/Painting/InlineTextBoxStyle.cpp
   src/Rendering/Painting/MarkedText.cpp
   src/Rendering/Painting/NinePieceImagePainter.cpp
   src/Rendering/Painting/OutlinePainter.cpp
@@ -4086,19 +4095,11 @@ set(KRYSTAL_WEB_SELECTIONAPI_SOURCES
 )
 
 set(KRYSTAL_WEB_STYLE_HEADERS
-  include/Krystal.Web/Style/Adjuster.hpp
-  include/Krystal.Web/Style/Builder/BuilderCustom.hpp
-  include/Krystal.Web/Style/Extractor/ExtractorCustom.hpp
-  include/Krystal.Web/Style/InlineTextBoxStyle.hpp
-  include/Krystal.Web/Style/TouchAction.hpp
   include/Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp
   include/Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRangeName.hpp
-  include/Krystal.Web/Style/Values/Types.hpp
 )
 
 set(KRYSTAL_WEB_STYLE_SOURCES
-  src/Style/Adjuster.cpp
-  src/Style/InlineTextBoxStyle.cpp
   src/Css/ScrollAnimations/Computed/SingleAnimationRange.cpp
   src/Css/ScrollAnimations/Computed/SingleAnimationRangeName.cpp
 )

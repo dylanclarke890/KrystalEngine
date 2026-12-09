@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Memory/UniquePtr.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web.Tests/Css/RuleTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/StylePropertiesTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
@@ -11,11 +12,18 @@
 #include "Krystal.Web/Css/CSSOM/StyleProperties.hpp"
 #include "Krystal.Web/Css/Internals/Resolver.hpp"
 #include "Krystal.Web/Css/Properties/PropertySpecified.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
 #include <string>
+
+namespace krys::web
+{
+  class Element;
+  class RenderStyle;
+}
 
 namespace krys::web::style::tests
 {

@@ -24,7 +24,8 @@
 
 #pragma once
 
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Text/TextSpacing.hpp"
 
 namespace krys::web::css::computed

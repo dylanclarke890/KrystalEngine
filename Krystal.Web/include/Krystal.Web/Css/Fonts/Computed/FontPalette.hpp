@@ -26,8 +26,9 @@
 #pragma once
 
 #include "Krystal.Web/Css/Fonts/Specified/FontPalette.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontPalette.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
 {

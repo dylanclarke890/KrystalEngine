@@ -23,7 +23,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Style/InlineTextBoxStyle.hpp"
+#include "Krystal.Web/Rendering/Painting/InlineTextBoxStyle.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Html/Elements/HTMLAnchorElement.hpp"
 #include "Krystal.Web/Infra/TagName.hpp"

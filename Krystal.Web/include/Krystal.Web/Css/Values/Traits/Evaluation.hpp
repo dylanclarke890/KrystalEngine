@@ -24,78 +24,15 @@
 
 #pragma once
 
-#include "Krystal.Core/Numeric.hpp"
-#include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Core/Types/Markable.hpp"
-#include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Values/Generic/String.hpp"
-#include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
-#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
-#include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
-#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
-#include "Krystal.Web/Css/Values/Traits/MayDependOnBaseUrlIn.hpp"
-#include "Krystal.Web/Css/Values/Traits/OptionalLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/RangeLike.hpp"
-#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
-#include "Krystal.Web/Css/Values/Traits/TraverseSubresourcesIn.hpp"
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include <tuple>
 #include <utility>
 
-namespace krys
-{
-  enum class CompositeOperation : uint8;
-}
-
-namespace krys::web
-{
-  struct BlendingContext;
-  class Element;
-  class RenderStyle;
-}
-
-namespace krys::web::css
-{
-  class ToLengthConversionData;
-}
-
-namespace krys::web::css::lerp
-{
-  struct Context;
-}
-
 namespace krys::web::style
 {
-  class BuilderState;
-
-#pragma region ToPlatform
-
-  /// @brief All leaf types must implement the following:
-  ///
-  /// template<>
-  /// struct krys::web::style::ToPlatform<StyleType>
-  /// {
-  ///   PlatformType operator()(const StyleType&) noexcept;
-  /// };
-  template <typename StyleType>
-  struct ToPlatform;
-
-  struct ToPlatformInvoker
-  {
-    template <typename StyleType, typename... Rest>
-    KRYS_NODISCARD decltype(auto) operator()(const StyleType &value, Rest &&...rest) const noexcept
-    {
-      return ToPlatform<StyleType> {}(value, std::forward<Rest>(rest)...);
-    }
-  };
-
-  constexpr ToPlatformInvoker ConvertToPlatform {};
-
-#pragma endregion
-
-#pragma region Evaluation
-
   /// @brief Types that want to participate in evaluation overloading must specialize the following interface:
   ///
   /// template<>
@@ -178,6 +115,4 @@ namespace krys::web::style
       return Evaluate<Result>(get<0>(value), std::forward<Rest>(rest)...);
     }
   };
-
-#pragma endregion
 }

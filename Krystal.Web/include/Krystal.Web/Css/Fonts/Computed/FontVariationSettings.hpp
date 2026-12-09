@@ -28,8 +28,20 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontVariationSettings.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontTaggedSettings.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+
+namespace krys::web
+{
+  struct BlendingContext;
+}
+
+namespace krys::web::style
+{
+  class BuilderState;
+}
 
 namespace krys::web::css::computed
 {

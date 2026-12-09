@@ -25,10 +25,17 @@
 
 #pragma once
 
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Color/Specified/ColorOrAuto.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+
+namespace krys::web::css::lerp
+{
+  struct Context;
+}
 
 namespace krys::web::css::computed
 {

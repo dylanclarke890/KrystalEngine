@@ -26,11 +26,16 @@
 #pragma once
 
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontFamilyName.hpp"
 #include "Krystal.Web/Css/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontFamily.hpp"
+#include "Krystal.Web/Css/Values/Generic/String.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToPlatform.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include <iterator>
 
 namespace krys::web::css::computed

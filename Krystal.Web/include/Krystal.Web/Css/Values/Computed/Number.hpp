@@ -34,11 +34,19 @@
 #include "Krystal.Web/Css/Values/Computed/UnevaluatedCalc.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumericVariant.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Css/Viewport/ZoomPrimitives.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
 #include <algorithm>
 #include <cmath>
 #include <tuple>
+
+namespace krys::web
+{
+  class RenderStyle;
+}
 
 namespace krys::web::css::computed
 {

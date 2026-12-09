@@ -29,6 +29,7 @@
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Containers/FixedList.hpp"
+#include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Strings/StringAtom.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
@@ -37,8 +38,18 @@
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+
+namespace krys::web
+{
+  class RenderStyle;
+}
+
+namespace krys::web::style
+{
+  class BuilderState;
+}
 
 namespace krys::web
 {

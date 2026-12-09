@@ -5097,7 +5097,7 @@ class GenerateStyleBuilderGenerated:
                     "Krystal.Web/Css/Properties/PropertySpecified.hpp",
                     "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp",
                     "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp",
-                    "Krystal.Web/Style/Builder/BuilderCustom.hpp",
+                    "Krystal.Web/Css/Cascade/Builder/BuilderCustom.hpp",
                     "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp",
                     "Krystal.Web/Css/Cascade/Builder/BuilderStateInlines.hpp",
                     "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp",
@@ -5305,7 +5305,7 @@ class GenerateStyleExtractorGenerated:
                     "Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp",
                     "Krystal.Colour/ColourSerialisation.hpp",
                     "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp",
-                    "Krystal.Web/Style/Extractor/ExtractorCustom.hpp",
+                    "Krystal.Web/Css/CSSOM/Extractor/ExtractorCustom.hpp",
                     "Krystal.Web/Css/CSSOM/Extractor/ExtractorState.hpp",
                 ],
             )

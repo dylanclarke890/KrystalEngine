@@ -26,7 +26,13 @@
 
 #include "Krystal.Web/Css/Text/Specified/WordSpacing.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+
+namespace krys::web::style
+{
+  class BuilderState;
+}
 
 namespace krys::web::css::computed
 {

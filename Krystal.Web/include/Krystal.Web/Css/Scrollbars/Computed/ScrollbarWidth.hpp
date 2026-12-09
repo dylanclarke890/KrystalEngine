@@ -27,8 +27,8 @@
 
 #include "Krystal.Web/Css/Scrollbars/Generic/ScrollbarWidth.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
+#include "Krystal.Web/Css/Values/Traits/ToPlatform.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
 {

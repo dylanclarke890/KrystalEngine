@@ -25,12 +25,25 @@
 #pragma once
 
 #include "Krystal.Core/Containers/FixedList.hpp"
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/GeometryForward.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/TransformFunction.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+
+namespace krys::web::css::lerp
+{
+  struct Context;
+}
+
+namespace krys::web
+{
+  struct BlendingContext;
+}
 
 namespace krys
 {

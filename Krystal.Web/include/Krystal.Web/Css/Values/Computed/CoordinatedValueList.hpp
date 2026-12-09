@@ -29,8 +29,8 @@
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/Css/Values/Computed/CoordinatedValueListValue.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
 #include <algorithm>
 
 namespace krys::web::css::computed

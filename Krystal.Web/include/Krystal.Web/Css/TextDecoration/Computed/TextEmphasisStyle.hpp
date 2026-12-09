@@ -25,9 +25,16 @@
 #pragma once
 
 #include "Krystal.Web/Css/TextDecoration/Specified/TextEmphasisStyle.hpp"
+#include "Krystal.Web/Css/Values/Generic/String.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+
+namespace krys::web::style
+{
+  class BuilderState;
+}
 
 namespace krys::web::css::computed
 {

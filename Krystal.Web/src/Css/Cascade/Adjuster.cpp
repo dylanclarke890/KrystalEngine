@@ -27,7 +27,7 @@
  * Boston, MA 02110-1301, USA.
  */
 
-#include "Krystal.Web/Style/Adjuster.hpp"
+#include "Krystal.Web/Css/Cascade/Adjuster.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
 #include "Krystal.Web/Css/Internals/Update.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"

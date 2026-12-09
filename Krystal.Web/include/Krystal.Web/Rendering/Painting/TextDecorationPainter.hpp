@@ -28,9 +28,9 @@
 #include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Web/Css/TextDecoration/Computed/TextDecorationLine.hpp"
 #include "Krystal.Web/Css/TextDecoration/Computed/TextShadow.hpp"
+#include "Krystal.Web/Rendering/Painting/InlineTextBoxStyle.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintPhase.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
-#include "Krystal.Web/Style/InlineTextBoxStyle.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
 namespace krys::web

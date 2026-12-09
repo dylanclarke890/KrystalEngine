@@ -33,6 +33,7 @@
 #pragma once
 
 #include "Krystal.Core/Memory/UniquePtr.hpp"
+#include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
@@ -43,8 +44,27 @@
 #include "Krystal.Web/Css/Color/Computed/CurrentColor.hpp"
 #include "Krystal.Web/Css/Color/Computed/ResolvedColor.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
+#include "Krystal.Web/Css/Values/Generic/String.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
+#include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+
+namespace krys::web::css::lerp
+{
+  struct Context;
+}
+
+namespace krys::web::css
+{
+  class ToLengthConversionData;
+}
+
+namespace krys::web::style
+{
+  class BuilderState;
+}
 
 namespace krys::web
 {

@@ -33,6 +33,7 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/Animation/Keyframes/BlendingKeyframes.hpp"
 #include "Krystal.Web/Css/Animations/Computed/Animation.hpp"
+#include "Krystal.Web/Css/Cascade/Adjuster.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/Builder.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Cascade/ElementRuleCollector.hpp"
@@ -64,7 +65,6 @@
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
-#include "Krystal.Web/Style/Adjuster.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGSvgElement.hpp"
 

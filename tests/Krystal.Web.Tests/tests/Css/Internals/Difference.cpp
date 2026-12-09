@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/Css/Internals/Difference.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
+#include "Krystal.Web/Rendering/Painting/InlineTextBoxStyle.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Style/InlineTextBoxStyle.hpp"
 
 namespace krys::web::style::tests
 {
