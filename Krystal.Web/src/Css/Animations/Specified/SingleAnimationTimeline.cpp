@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Css/Animations/Specified/SingleAnimationTimeline.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/ScrollTimelineAxis.hpp"
-#include "Krystal.Web/Css/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Specified/SingleViewTimelineInset.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/AnyOrder.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
@@ -76,7 +76,7 @@ namespace krys::web::css::parse_property
 
     Maybe<css::specified::ScrollTimelineAxis> axis;
     (void)ConsumeAnyOrder(args, state, axis);
-    auto insets = Parse<css::specified::ViewTimelineInsetItem>(args, state);
+    auto insets = Parse<css::specified::SingleViewTimelineInset>(args, state);
     // The axis may come after the insets.
     (void)ConsumeAnyOrder(args, state, axis);
     if (!args.IsAtEnd())

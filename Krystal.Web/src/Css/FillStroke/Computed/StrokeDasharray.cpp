@@ -22,7 +22,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/FillStroke/Computed/SVGStrokeDasharray.hpp"
+#include "Krystal.Web/Css/FillStroke/Computed/StrokeDasharray.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
@@ -39,17 +39,17 @@
 
 namespace krys::web::css
 {
-  KRYS_NODISCARD static computed::SVGStrokeDasharrayValue
+  KRYS_NODISCARD static computed::StrokeDasharrayValue
     ConvertDash(const style::BuilderState &state, const specified::StrokeLength<NonNegative> &dash) noexcept
   {
-    using Length = computed::SVGStrokeDasharrayValueLength;
+    using Length = computed::StrokeDasharrayValueLength;
     return krys::SwitchOn(
       dash, [&](const specified::LengthPercentage<NonNegative> &length)
-      { return computed::SVGStrokeDasharrayValue {Length {ToComputed(length, state)}}; },
+      { return computed::StrokeDasharrayValue {Length {ToComputed(length, state)}}; },
       // A number is in pixels.
       [&](const specified::Number<NonNegative> &number)
       {
-        return computed::SVGStrokeDasharrayValue {
+        return computed::StrokeDasharrayValue {
           Length {Length::Fixed {static_cast<float>(ToComputed(number, state).Value)}}};
       });
   }
@@ -57,9 +57,9 @@ namespace krys::web::css
 
 namespace krys::web::css::traits
 {
-  computed::SVGStrokeDasharray
-    ToComputed<computed::SVGStrokeDasharray>::operator()(const specified::StrokeDasharray &value,
-                                                         const style::BuilderState &state) noexcept
+  computed::StrokeDasharray
+    ToComputed<computed::StrokeDasharray>::operator()(const specified::StrokeDasharray &value,
+                                                      const style::BuilderState &state) noexcept
   {
     using Dashes = CommaSeparated<SmallList<specified::StrokeLength<NonNegative>, 0>>;
     const auto *dashes = std::get_if<Dashes>(&value.Value);
@@ -67,15 +67,15 @@ namespace krys::web::css::traits
     {
       return keywords::None {};
     }
-    return computed::SVGStrokeDasharrayList {
+    return computed::StrokeDasharrayList {
       std::from_range,
       *dashes | std::views::transform([&](const auto &dash) { return ConvertDash(state, dash); })};
   }
 
-  computed::SVGStrokeDasharray
-    Blend<computed::SVGStrokeDasharray>::operator()(const computed::SVGStrokeDasharray &a,
-                                                    const computed::SVGStrokeDasharray &b,
-                                                    const BlendingContext &context) noexcept
+  computed::StrokeDasharray
+    Blend<computed::StrokeDasharray>::operator()(const computed::StrokeDasharray &a,
+                                                 const computed::StrokeDasharray &b,
+                                                 const BlendingContext &context) noexcept
   {
     auto aLength = a.size();
     auto bLength = b.size();
@@ -97,7 +97,7 @@ namespace krys::web::css::traits
       }
     }
 
-    return computed::SVGStrokeDasharrayList(
+    return computed::StrokeDasharrayList(
       std::from_range,
       std::views::iota(0uz, resultLength)
         | std::views::transform([&](auto i) { return css::Blend(a[i % aLength], b[i % bLength], context); }));

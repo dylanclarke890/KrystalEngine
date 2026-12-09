@@ -23,7 +23,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/SVG/Specified/SVGPaintOrder.hpp"
+#include "Krystal.Web/Css/SVG/Specified/PaintOrder.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
@@ -31,14 +31,14 @@
 
 namespace krys::web::css::traits
 {
-  Maybe<specified::SVGPaintOrder>
-    Parse<specified::SVGPaintOrder>::operator()(TokenRange &tokens, PropertyParserState &,
-                                                const NumberParsingOptions &) noexcept
+  Maybe<specified::PaintOrder> Parse<specified::PaintOrder>::operator()(TokenRange &tokens,
+                                                                        PropertyParserState &,
+                                                                        const NumberParsingOptions &) noexcept
   {
-    using specified::SVGPaintOrder;
+    using specified::PaintOrder;
     if (parse_property::ConsumeIdent<ValueId::Normal>(tokens))
     {
-      return SVGPaintOrder {keywords::Normal {}};
+      return PaintOrder {keywords::Normal {}};
     }
 
     auto copy = tokens;
@@ -76,13 +76,13 @@ namespace krys::web::css::traits
     };
 
     // The second is kept only when it isn't the one that follows the first by default.
-    specified::SVGPaintOrderKeywords paintOrder {.First = keyword(order[0])};
+    specified::PaintOrderKeywords paintOrder {.First = keyword(order[0])};
     if (order.size() > 1uz
         && (order[0] == ValueId::Markers ? order[1] == ValueId::Stroke : order[1] == ValueId::Markers))
     {
       paintOrder.Second = keyword(order[1]);
     }
     tokens = copy;
-    return SVGPaintOrder {krys::move(paintOrder)};
+    return PaintOrder {krys::move(paintOrder)};
   }
 }

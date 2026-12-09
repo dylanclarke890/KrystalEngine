@@ -141,7 +141,7 @@ namespace krys::web::style
     return GetFontDescription().SpecifiedSize;
   }
 
-  inline css::computed::FontFamilies ComputedStyleProperties::FontFamily() const noexcept
+  inline css::computed::FontFamily ComputedStyleProperties::FontFamily() const noexcept
   {
     return {List<CSSOMStringAtom> {GetFontDescription().Families}, GetFontDescription().IsSpecifiedFont};
   }

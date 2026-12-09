@@ -36,7 +36,7 @@
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Css/Fonts/ResolveForFont.hpp"
-#include "Krystal.Web/Css/Fonts/Specified/FontFamilies.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/FontFamily.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontSize.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontStyle.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontWeight.hpp"
@@ -1722,7 +1722,7 @@ namespace krys::web
   {
     KRYS_NODISCARD DOMString LoneFontFamilyName(const css::Property &value) noexcept
     {
-      const auto *families = value.TryGet<css::specified::FontFamilies>();
+      const auto *families = value.TryGet<css::specified::FontFamily>();
       if (!families || families->size() != 1)
       {
         return {};

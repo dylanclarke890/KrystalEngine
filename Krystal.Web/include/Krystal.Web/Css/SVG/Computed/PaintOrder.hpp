@@ -30,7 +30,7 @@
 
 namespace krys::web::css::specified
 {
-  struct SVGPaintOrder;
+  struct PaintOrder;
 }
 
 namespace krys::web::css::computed
@@ -46,38 +46,38 @@ namespace krys::web::css::computed
   // https://svgwg.org/svg2-draft/painting.html#PaintOrderProperty
   // NOTE: A `css::SpaceSeparated<EnumSet<T>>` cannot be used here as the order of the
   // values is relevant to the interpretation and serialization.
-  struct SVGPaintOrder
+  struct PaintOrder
   {
     using value_type = std::span<const PaintType, 3>::value_type;
     using iterator = std::span<const PaintType, 3>::iterator;
 
-    constexpr SVGPaintOrder(css::keywords::Normal) noexcept
+    constexpr PaintOrder(css::keywords::Normal) noexcept
     {
     }
 
-    constexpr SVGPaintOrder(css::keywords::Fill) noexcept : _type {Type::FillStrokeMarkers}
+    constexpr PaintOrder(css::keywords::Fill) noexcept : _type {Type::FillStrokeMarkers}
     {
     }
 
-    constexpr SVGPaintOrder(css::keywords::Fill, css::keywords::Markers) noexcept
+    constexpr PaintOrder(css::keywords::Fill, css::keywords::Markers) noexcept
         : _type {Type::FillMarkersStroke}
     {
     }
 
-    constexpr SVGPaintOrder(css::keywords::Stroke) noexcept : _type {Type::StrokeFillMarkers}
+    constexpr PaintOrder(css::keywords::Stroke) noexcept : _type {Type::StrokeFillMarkers}
     {
     }
 
-    constexpr SVGPaintOrder(css::keywords::Stroke, css::keywords::Markers) noexcept
+    constexpr PaintOrder(css::keywords::Stroke, css::keywords::Markers) noexcept
         : _type {Type::StrokeMarkersFill}
     {
     }
 
-    constexpr SVGPaintOrder(css::keywords::Markers) noexcept : _type {Type::MarkersFillStroke}
+    constexpr PaintOrder(css::keywords::Markers) noexcept : _type {Type::MarkersFillStroke}
     {
     }
 
-    constexpr SVGPaintOrder(css::keywords::Markers, css::keywords::Stroke) noexcept
+    constexpr PaintOrder(css::keywords::Markers, css::keywords::Stroke) noexcept
         : _type {Type::MarkersStrokeFill}
     {
     }
@@ -120,7 +120,7 @@ namespace krys::web::css::computed
       return PaintTypes().end();
     }
 
-    KRYS_NODISCARD constexpr bool operator==(const SVGPaintOrder &) const noexcept = default;
+    KRYS_NODISCARD constexpr bool operator==(const PaintOrder &) const noexcept = default;
 
     // NOTE: The Type is exposed only to allow efficient storage using a bitfield.
     enum class Type : uint8
@@ -134,7 +134,7 @@ namespace krys::web::css::computed
       MarkersStrokeFill,
     };
 
-    constexpr SVGPaintOrder(Type type) noexcept : _type {type}
+    constexpr PaintOrder(Type type) noexcept : _type {type}
     {
     }
 
@@ -143,9 +143,9 @@ namespace krys::web::css::computed
       return _type;
     }
 
-    KRYS_NODISCARD constexpr static SVGPaintOrder FromRaw(std::underlying_type_t<Type> rawValue) noexcept
+    KRYS_NODISCARD constexpr static PaintOrder FromRaw(std::underlying_type_t<Type> rawValue) noexcept
     {
-      return SVGPaintOrder {static_cast<Type>(rawValue)};
+      return PaintOrder {static_cast<Type>(rawValue)};
     }
 
     KRYS_NODISCARD constexpr uint8 ToRaw() const noexcept
@@ -161,10 +161,10 @@ namespace krys::web::css::computed
 namespace krys::web::css::traits
 {
   template <>
-  struct ToComputed<computed::SVGPaintOrder>
+  struct ToComputed<computed::PaintOrder>
   {
-    KRYS_NODISCARD computed::SVGPaintOrder operator()(const specified::SVGPaintOrder &) noexcept;
+    KRYS_NODISCARD computed::PaintOrder operator()(const specified::PaintOrder &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SVGPaintOrder)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::PaintOrder)

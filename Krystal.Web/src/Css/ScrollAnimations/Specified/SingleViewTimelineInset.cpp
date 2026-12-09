@@ -1,4 +1,5 @@
 ﻿/*
+ * Copyright (C) 2024 Apple Inc. All rights reserved.
  * Copyright (C) 2024 Samuel Weinig <sam@webkit.org>
  *
  * Redistribution and use in source and binary forms, with or without
@@ -22,16 +23,31 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#pragma once
+#include "Krystal.Web/Css/ScrollAnimations/Specified/SingleViewTimelineInset.hpp"
+#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
+#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
+#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
-#include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Web/Css/TextDecoration/Specified/TextShadow.hpp"
-#include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
-#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-
-namespace krys::web::css::specified
+namespace krys::web::css::traits
 {
-  // <`text-shadow`> = none | <text-shadow>#
-  // https://drafts.csswg.org/css-text-decor-3/#propdef-text-shadow
-  using TextShadowProperty = ListOrNone<CommaSeparated<SmallList<TextShadow, 0>>>;
+  Maybe<specified::SingleViewTimelineInset>
+    Parse<specified::SingleViewTimelineInset>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                          const NumberParsingOptions &) noexcept
+  {
+    auto start = css::Parse<keywords::Auto, specified::LengthPercentage<>>(tokens, state);
+    if (!start)
+    {
+      return null;
+    }
+
+    specified::SingleViewTimelineInset item {.Start = krys::move(*start)};
+    if (auto end = css::Parse<keywords::Auto, specified::LengthPercentage<>>(tokens, state);
+        end && *end != item.Start)
+    {
+      item.End = krys::move(*end);
+    }
+    return item;
+  }
 }

@@ -16,22 +16,21 @@
 
 namespace krys::web::css::specified
 {
-  // <single-view-timeline-inset> = auto | <length-percentage>
-  using ViewTimelineInset = Variant<keywords::Auto, LengthPercentage<>>;
-
-  // <single-view-timeline-inset-item> = <single-view-timeline-inset>{1,2}
+  // <single-view-timeline-inset> = [ auto | <length-percentage> ]{1,2}
   // https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline-inset
   /// @brief The start inset, and the end inset when it differs (the start's when left out).
-  struct ViewTimelineInsetItem
+  struct SingleViewTimelineInset
   {
-    ViewTimelineInset Start;
-    Maybe<ViewTimelineInset> End;
+    using Inset = Variant<keywords::Auto, LengthPercentage<>>;
 
-    KRYS_NODISCARD bool operator==(const ViewTimelineInsetItem &) const noexcept = default;
+    Inset Start;
+    Maybe<Inset> End;
+
+    KRYS_NODISCARD bool operator==(const SingleViewTimelineInset &) const noexcept = default;
   };
 
   template <size_t I>
-  KRYS_NODISCARD const auto &get(const ViewTimelineInsetItem &value) noexcept
+  KRYS_NODISCARD const auto &get(const SingleViewTimelineInset &value) noexcept
   {
     if constexpr (!I)
     {
@@ -47,14 +46,14 @@ namespace krys::web::css::specified
 namespace krys::web::css::traits
 {
   template <>
-  struct Parse<specified::ViewTimelineInsetItem>
+  struct Parse<specified::SingleViewTimelineInset>
   {
-    KRYS_NODISCARD Maybe<specified::ViewTimelineInsetItem> operator()(TokenRange &, PropertyParserState &,
-                                                                      const NumberParsingOptions &) noexcept;
+    KRYS_NODISCARD Maybe<specified::SingleViewTimelineInset>
+      operator()(TokenRange &, PropertyParserState &, const NumberParsingOptions &) noexcept;
   };
 
   template <>
-  struct Serialise<specified::ViewTimelineInsetItem> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::SingleViewTimelineInset> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 }
@@ -62,7 +61,7 @@ namespace krys::web::css::traits
 namespace krys::web::css
 {
   template <>
-  constexpr inline bool IsListItem<specified::ViewTimelineInsetItem> = true;
+  constexpr inline bool IsListItem<specified::SingleViewTimelineInset> = true;
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::ViewTimelineInsetItem, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::SingleViewTimelineInset, 2)

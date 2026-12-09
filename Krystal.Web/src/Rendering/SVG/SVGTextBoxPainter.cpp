@@ -596,7 +596,7 @@ namespace krys::web
 
     GraphicsContext *usedContext = &context;
 
-    auto draw = [&](const css::computed::TextShadow *shadow, bool lastShadowInIteration) -> bool
+    auto draw = [&](const css::computed::SingleTextShadow *shadow, bool lastShadowInIteration) -> bool
     {
       if (!AcquireLegacyPaintingResource(usedContext, scalingFactor,
                                          const_cast<RenderBoxModelObject &>(ParentRenderer()), style))

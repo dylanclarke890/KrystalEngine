@@ -184,7 +184,7 @@ namespace krys::web
   }
 
   TextDecorationPainter::TextDecorationPainter(GraphicsContext &context, const FontCascade &font,
-                                               const css::computed::TextShadows &shadow, bool isPrinting,
+                                               const css::computed::TextShadow &shadow, bool isPrinting,
                                                WritingMode writingMode) noexcept
       : _context(context), _isPrinting(isPrinting), _writingMode(writingMode), _shadow(shadow), _font(font)
   {
@@ -294,7 +294,7 @@ namespace krys::web
       overlineRect.Move(0.f, decorationGeometry.OverlineOffset);
     }
 
-    auto draw = [&](const css::computed::TextShadow *shadow)
+    auto draw = [&](const css::computed::SingleTextShadow *shadow)
     {
       if (decorationType.HasUnderline() && !underlineRect.IsEmpty())
       {

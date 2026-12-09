@@ -102,10 +102,10 @@ namespace krys::web
     KRYS_NODISCARD float ValueForLength(const css::computed::SVGRadiusComponent &, style::ZoomNeeded,
                                         SVGLengthMode = SVGLengthMode::Other) noexcept;
 
-    KRYS_NODISCARD float ValueForLength(const css::computed::SVGStrokeDasharrayValue &, style::ZoomNeeded,
+    KRYS_NODISCARD float ValueForLength(const css::computed::StrokeDasharrayValue &, style::ZoomNeeded,
                                         SVGLengthMode = SVGLengthMode::Other) noexcept;
 
-    KRYS_NODISCARD float ValueForLength(const css::computed::SVGStrokeDashoffset &, style::ZoomNeeded,
+    KRYS_NODISCARD float ValueForLength(const css::computed::StrokeDashoffset &, style::ZoomNeeded,
                                         SVGLengthMode = SVGLengthMode::Other) noexcept;
 
     KRYS_NODISCARD float ValueForLength(const css::computed::StrokeWidth &, style::ZoomNeeded,

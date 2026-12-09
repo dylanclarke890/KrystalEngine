@@ -26,9 +26,11 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
+#include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
 #include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
@@ -39,17 +41,17 @@ namespace krys::web::css::specified
 {
   // <text-shadow> = <color>? && [<length>{2} <length [0,∞]>?]
   // https://drafts.csswg.org/css-text-decor-3/#propdef-text-shadow
-  struct TextShadow
+  struct SingleTextShadow
   {
     Markable<web::css::specified::Color> Color;
     SpaceSeparated<XAndY<Length<AllUnzoomed>>> Location;
     Markable<Length<NonNegativeUnzoomed>> Blur;
 
-    KRYS_NODISCARD bool operator==(const TextShadow &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const SingleTextShadow &) const noexcept = default;
   };
 
   template <size_t I>
-  KRYS_NODISCARD const auto &get(const TextShadow &value) noexcept
+  KRYS_NODISCARD const auto &get(const SingleTextShadow &value) noexcept
   {
     if constexpr (!I)
     {
@@ -64,21 +66,25 @@ namespace krys::web::css::specified
       return value.Blur;
     }
   }
+
+  // <`text-shadow`> = none | <text-shadow>#
+  // https://drafts.csswg.org/css-text-decor-3/#propdef-text-shadow
+  using TextShadow = ListOrNone<CommaSeparated<SmallList<SingleTextShadow, 0>>>;
 }
 
 namespace krys::web::css::traits
 {
   template <>
-  struct Parse<specified::TextShadow>
+  struct Parse<specified::SingleTextShadow>
   {
-    KRYS_NODISCARD Maybe<specified::TextShadow> operator()(TokenRange &, PropertyParserState &,
-                                                           const NumberParsingOptions &) noexcept;
+    KRYS_NODISCARD Maybe<specified::SingleTextShadow> operator()(TokenRange &, PropertyParserState &,
+                                                                 const NumberParsingOptions &) noexcept;
   };
 
   template <>
-  struct Serialise<specified::TextShadow> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::SingleTextShadow> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::TextShadow, 3)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::SingleTextShadow, 3)

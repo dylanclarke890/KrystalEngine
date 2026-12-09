@@ -28,7 +28,7 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontFamilyName.hpp"
 #include "Krystal.Web/Css/Fonts/GenericFontFamilyNames.hpp"
-#include "Krystal.Web/Css/Fonts/Specified/FontFamilies.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/FontFamily.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/SerialiseSeparated.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 #include <iterator>
@@ -92,26 +92,26 @@ namespace krys::web::css::computed
 
   // <'font-family'> = [ <family-name> | <generic-family> ]#
   // https://drafts.csswg.org/css-fonts-4/#propdef-font-family
-  struct FontFamilies
+  struct FontFamily
   {
   private:
     List<CSSOMStringAtom> _families;
     FontFamilyKind _firstFontKind {FontFamilyKind::Generic};
 
   public:
-    FontFamilies(List<CSSOMStringAtom> &&families, FontFamilyKind firstFontKind) noexcept
+    FontFamily(List<CSSOMStringAtom> &&families, FontFamilyKind firstFontKind) noexcept
         : _families {krys::move(families)}, _firstFontKind {firstFontKind}
     {
     }
 
-    FontFamilies(List<CSSOMStringAtom> &&families, bool isSpecifiedFont) noexcept
-        : FontFamilies {krys::move(families),
-                        isSpecifiedFont ? FontFamilyKind::Specified : FontFamilyKind::Generic}
+    FontFamily(List<CSSOMStringAtom> &&families, bool isSpecifiedFont) noexcept
+        : FontFamily {krys::move(families),
+                      isSpecifiedFont ? FontFamilyKind::Specified : FontFamilyKind::Generic}
     {
     }
 
-    FontFamilies(CSSOMStringAtom family, FontFamilyKind firstFontKind) noexcept
-        : FontFamilies {List<CSSOMStringAtom> {krys::move(family)}, firstFontKind}
+    FontFamily(CSSOMStringAtom family, FontFamilyKind firstFontKind) noexcept
+        : FontFamily {List<CSSOMStringAtom> {krys::move(family)}, firstFontKind}
     {
     }
 
@@ -204,23 +204,23 @@ namespace krys::web::css::computed
       return _firstFontKind == FontFamilyKind::Specified;
     }
 
-    KRYS_NODISCARD bool operator==(const FontFamilies &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const FontFamily &) const noexcept = default;
   };
 }
 
 namespace krys::web::css::traits
 {
   template <>
-  struct Serialise<computed::FontFamilies> : SerialiseSeparated<ValueSeparator::Comma>
+  struct Serialise<computed::FontFamily> : SerialiseSeparated<ValueSeparator::Comma>
   {
   };
 
   template <>
-  struct ToComputed<computed::FontFamilies>
+  struct ToComputed<computed::FontFamily>
   {
-    KRYS_NODISCARD computed::FontFamilies operator()(const specified::FontFamilies &) noexcept;
+    KRYS_NODISCARD computed::FontFamily operator()(const specified::FontFamily &) noexcept;
   };
 }
 
-KRYS_DEFINE_RANGE_LIKE_CONFORMANCE(krys::web::css::computed::FontFamilies)
+KRYS_DEFINE_RANGE_LIKE_CONFORMANCE(krys::web::css::computed::FontFamily)
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SingleFontFamily)

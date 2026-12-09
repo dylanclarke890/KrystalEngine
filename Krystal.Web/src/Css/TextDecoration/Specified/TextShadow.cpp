@@ -33,9 +33,9 @@
 
 namespace krys::web::css::traits
 {
-  Maybe<specified::TextShadow> Parse<specified::TextShadow>::operator()(TokenRange &tokens,
-                                                                        PropertyParserState &state,
-                                                                        const NumberParsingOptions &) noexcept
+  Maybe<specified::SingleTextShadow>
+    Parse<specified::SingleTextShadow>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                   const NumberParsingOptions &) noexcept
   {
     // FIXME: CSS Text Decoration 4 has updated text-shadow to use the complete box-shadow grammar:
     // <shadow> = <color>? && [<length>{2} <length [0,∞]>? <length>?] && inset?
@@ -106,7 +106,7 @@ namespace krys::web::css::traits
 
     tokens = rangeCopy;
 
-    return specified::TextShadow {
+    return specified::SingleTextShadow {
       .Color = krys::move(color), .Location = {krys::move(*x), krys::move(*y)}, .Blur = krys::move(blur)};
   }
 }

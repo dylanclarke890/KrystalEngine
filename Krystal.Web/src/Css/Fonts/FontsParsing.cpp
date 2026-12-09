@@ -32,7 +32,7 @@
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontFaceSources.hpp"
-#include "Krystal.Web/Css/Fonts/Specified/FontFamilies.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/FontFamily.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontSize.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontStyle.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontVariantAlternates.hpp"

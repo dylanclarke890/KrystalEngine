@@ -33,9 +33,9 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Color/Computed/Opacity.hpp"
-#include "Krystal.Web/Css/FillStroke/Computed/SVGStrokeDasharray.hpp"
-#include "Krystal.Web/Css/FillStroke/Computed/SVGStrokeDashoffset.hpp"
-#include "Krystal.Web/Css/Inline/Computed/SVGBaselineShift.hpp"
+#include "Krystal.Web/Css/FillStroke/Computed/StrokeDasharray.hpp"
+#include "Krystal.Web/Css/FillStroke/Computed/StrokeDashoffset.hpp"
+#include "Krystal.Web/Css/Inline/Computed/BaselineShift.hpp"
 #include "Krystal.Web/Css/SVG/Computed/SVGCenterCoordinateComponent.hpp"
 #include "Krystal.Web/Css/SVG/Computed/SVGCoordinateComponent.hpp"
 #include "Krystal.Web/Css/SVG/Computed/SVGMarkerResource.hpp"
@@ -83,8 +83,8 @@ namespace krys::web
 
     css::computed::Opacity StrokeOpacity;
     css::computed::SVGPaint Stroke;
-    css::computed::SVGStrokeDashoffset StrokeDashOffset;
-    css::computed::SVGStrokeDasharray StrokeDashArray;
+    css::computed::StrokeDashoffset StrokeDashOffset;
+    css::computed::StrokeDasharray StrokeDashArray;
 
   private:
     StyleStrokeData() noexcept;
@@ -130,7 +130,7 @@ namespace krys::web
     css::computed::Color FloodColor;
     css::computed::Color LightingColor;
 
-    css::computed::SVGBaselineShift BaselineShift;
+    css::computed::BaselineShift BaselineShift;
 
   private:
     StyleMiscData() noexcept;

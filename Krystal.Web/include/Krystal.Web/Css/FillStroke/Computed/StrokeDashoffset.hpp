@@ -29,34 +29,33 @@
 
 namespace krys::web::css::computed
 {
-  using SVGStrokeDashoffsetLength = css::computed::LengthPercentage<>;
+  using StrokeDashoffsetLength = css::computed::LengthPercentage<>;
 
   // <'stroke-dashoffset'> = <length-percentage> | <number>@(converted-to-px)
   // NOTE: Unitless numbers come from SVG 2's definition; fill-stroke-3 takes only <length-percentage>.
   // https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-dashoffset
-  struct SVGStrokeDashoffset
+  struct StrokeDashoffset
   {
-    using Fixed = SVGStrokeDashoffsetLength::Fixed;
-    using Percentage = SVGStrokeDashoffsetLength::Percentage;
-    using Calc = SVGStrokeDashoffsetLength::Calc;
+    using Fixed = StrokeDashoffsetLength::Fixed;
+    using Percentage = StrokeDashoffsetLength::Percentage;
+    using Calc = StrokeDashoffsetLength::Calc;
 
-    SVGStrokeDashoffsetLength Value;
+    StrokeDashoffsetLength Value;
 
-    SVGStrokeDashoffset(SVGStrokeDashoffsetLength &&length) noexcept : Value {krys::move(length)}
+    StrokeDashoffset(StrokeDashoffsetLength &&length) noexcept : Value {krys::move(length)}
     {
     }
 
-    SVGStrokeDashoffset(css::UnitConstant<css::NumberUnit::Number> constant) noexcept
+    StrokeDashoffset(css::UnitConstant<css::NumberUnit::Number> constant) noexcept
         : Value {Fixed {static_cast<float>(constant.Value)}}
     {
     }
 
-    SVGStrokeDashoffset(css::UnitConstant<css::LengthUnit::Px> constant) noexcept : Value {constant}
+    StrokeDashoffset(css::UnitConstant<css::LengthUnit::Px> constant) noexcept : Value {constant}
     {
     }
 
-    SVGStrokeDashoffset(css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept
-        : Value {constant}
+    StrokeDashoffset(css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept : Value {constant}
     {
     }
 
@@ -66,20 +65,20 @@ namespace krys::web::css::computed
       return krys::SwitchOn(Value, std::forward<F>(f)...);
     }
 
-    KRYS_NODISCARD bool operator==(const SVGStrokeDashoffset &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const StrokeDashoffset &) const noexcept = default;
   };
 
-  KRYS_DEFINE_TYPE_WRAPPER_GET(SVGStrokeDashoffset, Value);
+  KRYS_DEFINE_TYPE_WRAPPER_GET(StrokeDashoffset, Value);
 }
 
 namespace krys::web::css::traits
 {
   template <>
-  struct ToComputed<computed::SVGStrokeDashoffset>
+  struct ToComputed<computed::StrokeDashoffset>
   {
-    KRYS_NODISCARD computed::SVGStrokeDashoffset operator()(const specified::StrokeDashoffset &,
-                                                            const style::BuilderState &) noexcept;
+    KRYS_NODISCARD computed::StrokeDashoffset operator()(const specified::StrokeDashoffset &,
+                                                         const style::BuilderState &) noexcept;
   };
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::SVGStrokeDashoffset)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::StrokeDashoffset)

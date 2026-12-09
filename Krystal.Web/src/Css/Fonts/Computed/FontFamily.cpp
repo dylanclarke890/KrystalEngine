@@ -28,14 +28,13 @@
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/GenericFontFamilyNames.hpp"
-#include "Krystal.Web/Css/Fonts/Specified/FontFamilies.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/FontFamily.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 
 namespace krys::web::css::traits
 {
-  computed::FontFamilies
-    ToComputed<computed::FontFamilies>::operator()(const specified::FontFamilies &value) noexcept
+  computed::FontFamily
+    ToComputed<computed::FontFamily>::operator()(const specified::FontFamily &value) noexcept
   {
     using Kind = computed::FontFamilyKind;
     Maybe<Kind> firstFontKind;

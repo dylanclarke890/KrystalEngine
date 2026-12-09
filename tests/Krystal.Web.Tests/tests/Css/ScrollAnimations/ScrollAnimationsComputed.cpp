@@ -4,7 +4,7 @@
 #include "Krystal.Web/Css/ScrollAnimations/Computed/ProgressTimelineName.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRangeName.hpp"
-#include "Krystal.Web/Css/ScrollAnimations/Computed/ViewTimelineInsets.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Computed/ViewTimelineInset.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
@@ -21,22 +21,22 @@ namespace krys::web::style::tests
     CHECK(name.Value.Value == u8"--a");
     CHECK(Serialised(name) == "--a");
 
-    auto single = Convert<css::computed::ViewTimelineInsets, PropertyId::ViewTimelineInset>(u8"10px 20%");
+    auto single = Convert<css::computed::ViewTimelineInset, PropertyId::ViewTimelineInset>(u8"10px 20%");
     const auto &inset = *single.begin();
     CHECK(inset.Start() != inset.End());
     CHECK(Serialised(single) == "10px 20%");
     // The pair serialises minimally.
-    CHECK(Serialised(Convert<css::computed::ViewTimelineInsets, PropertyId::ViewTimelineInset>(u8"auto auto"))
+    CHECK(Serialised(Convert<css::computed::ViewTimelineInset, PropertyId::ViewTimelineInset>(u8"auto auto"))
           == "auto");
 
     auto insets =
-      Convert<css::computed::ViewTimelineInsets, PropertyId::ViewTimelineInset>(u8"auto, 5px 10px");
+      Convert<css::computed::ViewTimelineInset, PropertyId::ViewTimelineInset>(u8"auto, 5px 10px");
     CHECK(Serialised(insets) == "auto, 5px 10px");
-    CHECK(Serialised(css::computed::ViewTimelineInsets {css::keywords::Auto {}}) == "auto");
+    CHECK(Serialised(css::computed::ViewTimelineInset {css::keywords::Auto {}}) == "auto");
 
     // One value is for both edges.
     auto calculated =
-      Convert<css::computed::ViewTimelineInsets, PropertyId::ViewTimelineInset>(u8"calc(10px + 20%)");
+      Convert<css::computed::ViewTimelineInset, PropertyId::ViewTimelineInset>(u8"calc(10px + 20%)");
     CHECK((*calculated.begin()).Start().IsCalculated());
     CHECK((*calculated.begin()).Start() == (*calculated.begin()).End());
     CHECK(Serialised(css::computed::ProgressTimelineAxes {css::keywords::Block {}}) == "block");

@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/Contain/Specified/ContainerNames.hpp"
+﻿#include "Krystal.Web/Css/Contain/Specified/ContainerName.hpp"
 #include "Krystal.Web/Css/Contain/ContainParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
@@ -6,15 +6,15 @@
 
 namespace krys::web::css::traits
 {
-  Maybe<specified::ContainerNames>
-    Parse<specified::ContainerNames>::operator()(TokenRange &tokens, PropertyParserState &,
-                                                 const NumberParsingOptions &) noexcept
+  Maybe<specified::ContainerName>
+    Parse<specified::ContainerName>::operator()(TokenRange &tokens, PropertyParserState &,
+                                                const NumberParsingOptions &) noexcept
   {
-    using specified::ContainerNames;
+    using specified::ContainerName;
 
     if (parse_property::ConsumeIdent<ValueId::None>(tokens))
     {
-      return ContainerNames {keywords::None {}};
+      return ContainerName {keywords::None {}};
     }
 
     SpaceSeparated<SmallList<CustomIdentifier, 0>> names;
@@ -26,6 +26,6 @@ namespace krys::web::css::traits
     {
       return null;
     }
-    return ContainerNames {krys::move(names)};
+    return ContainerName {krys::move(names)};
   }
 }

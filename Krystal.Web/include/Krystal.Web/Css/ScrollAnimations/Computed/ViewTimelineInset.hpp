@@ -26,8 +26,8 @@
 
 #include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Web/Css/ScrollAnimations/Computed/ViewTimelineInsetItem.hpp"
-#include "Krystal.Web/Css/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Computed/SingleViewTimelineInset.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Specified/SingleViewTimelineInset.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrDefault.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
@@ -36,25 +36,25 @@
 
 namespace krys::web::css::computed
 {
-  // <view-timeline-inset-list> = <single-view-timeline-inset-item>#
-  using ViewTimelineInsetList = css::CommaSeparated<FixedList<ViewTimelineInsetItem>>;
+  // <view-timeline-inset-list> = <single-view-timeline-inset>#
+  using ViewTimelineInsetList = css::CommaSeparated<FixedList<SingleViewTimelineInset>>;
 
   // Default value for <'view-timeline-inset'> is 'auto'.
   struct ViewTimelineInsetDefaulter
   {
-    KRYS_NODISCARD const ViewTimelineInsetItem &operator()() const noexcept;
+    KRYS_NODISCARD const SingleViewTimelineInset &operator()() const noexcept;
 
     KRYS_NODISCARD bool operator==(const ViewTimelineInsetDefaulter &) const noexcept = default;
   };
 
   // <'view-timeline-inset'> = <view-timeline-inset-list>
   // https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline-inset
-  struct ViewTimelineInsets : css::ListOrDefault<ViewTimelineInsetList, ViewTimelineInsetDefaulter>
+  struct ViewTimelineInset : css::ListOrDefault<ViewTimelineInsetList, ViewTimelineInsetDefaulter>
   {
     using css::ListOrDefault<ViewTimelineInsetList, ViewTimelineInsetDefaulter>::ListOrDefault;
 
     // Special constructor for use constructing initial 'auto' value.
-    ViewTimelineInsets(css::keywords::Auto) noexcept
+    ViewTimelineInset(css::keywords::Auto) noexcept
         : css::ListOrDefault<ViewTimelineInsetList, ViewTimelineInsetDefaulter> {DefaultValue}
     {
     }
@@ -64,12 +64,12 @@ namespace krys::web::css::computed
 namespace krys::web::css::traits
 {
   template <>
-  struct ToComputed<computed::ViewTimelineInsets>
+  struct ToComputed<computed::ViewTimelineInset>
   {
-    KRYS_NODISCARD computed::ViewTimelineInsets
-      operator()(const CommaSeparated<SmallList<specified::ViewTimelineInsetItem, 0>> &,
+    KRYS_NODISCARD computed::ViewTimelineInset
+      operator()(const CommaSeparated<SmallList<specified::SingleViewTimelineInset, 0>> &,
                  const style::BuilderState &) noexcept;
   };
 }
 
-KRYS_DEFINE_RANGE_LIKE_CONFORMANCE(krys::web::css::computed::ViewTimelineInsets)
+KRYS_DEFINE_RANGE_LIKE_CONFORMANCE(krys::web::css::computed::ViewTimelineInset)

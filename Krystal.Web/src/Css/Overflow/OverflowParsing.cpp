@@ -27,7 +27,7 @@
 #include "Krystal.Web/Css/Overflow/OverflowParsing.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Overflow/Specified/BlockEllipsis.hpp"
-#include "Krystal.Web/Css/Overflow/Specified/MaximumLines.hpp"
+#include "Krystal.Web/Css/Overflow/Specified/MaxLines.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
@@ -79,7 +79,7 @@ namespace krys::web::css::parse_property
     if (tokens.Peek().ValueId() == ValueId::None)
     {
       // Sets max-lines to none, continue to auto, and block-ellipsis to none.
-      result.Add(PropertyId::MaxLines, css::specified::MaximumLines {keywords::None {}});
+      result.Add(PropertyId::MaxLines, css::specified::MaxLines {keywords::None {}});
       result.Add(PropertyId::Continue,
                  PropertyParsing::CreateKeywordProperty(PropertyId::Continue, ValueId::Auto));
       result.Add(PropertyId::BlockEllipsis, css::specified::BlockEllipsis {keywords::None {}});
@@ -89,12 +89,12 @@ namespace krys::web::css::parse_property
       return true;
     }
 
-    Maybe<css::specified::MaximumLines> maxLines;
+    Maybe<css::specified::MaxLines> maxLines;
     Maybe<css::specified::BlockEllipsis> blockEllipsis;
 
     for (size_t propertiesParsed = 0uz; propertiesParsed < 2uz && !tokens.IsAtEnd(); ++propertiesParsed)
     {
-      if (!maxLines && (maxLines = Parse<css::specified::MaximumLines>(tokens, state)))
+      if (!maxLines && (maxLines = Parse<css::specified::MaxLines>(tokens, state)))
       {
         continue;
       }
@@ -115,7 +115,7 @@ namespace krys::web::css::parse_property
 
     if (!maxLines)
     {
-      maxLines = css::specified::MaximumLines {keywords::None {}};
+      maxLines = css::specified::MaxLines {keywords::None {}};
     }
 
     result.Add(PropertyId::MaxLines, krys::move(maxLines));

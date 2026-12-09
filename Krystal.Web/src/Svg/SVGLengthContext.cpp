@@ -23,9 +23,9 @@
 
 #include "Krystal.Web/Svg/SVGLengthContext.hpp"
 #include "Krystal.Maths/Extras.hpp"
+#include "Krystal.Web/Css/FillStroke/Computed/StrokeDasharray.hpp"
+#include "Krystal.Web/Css/FillStroke/Computed/StrokeDashoffset.hpp"
 #include "Krystal.Web/Css/FillStroke/Computed/StrokeWidth.hpp"
-#include "Krystal.Web/Css/FillStroke/Computed/SVGStrokeDasharray.hpp"
-#include "Krystal.Web/Css/FillStroke/Computed/SVGStrokeDashoffset.hpp"
 #include "Krystal.Web/Css/Sizing/Computed/PreferredSize.hpp"
 #include "Krystal.Web/Css/SVG/Computed/SVGCenterCoordinateComponent.hpp"
 #include "Krystal.Web/Css/SVG/Computed/SVGCoordinateComponent.hpp"
@@ -208,13 +208,13 @@ namespace krys::web
     return ValueForSizeType(size, zoomNeeded, lengthMode);
   }
 
-  float SVGLengthContext::ValueForLength(const css::computed::SVGStrokeDasharrayValue &size,
+  float SVGLengthContext::ValueForLength(const css::computed::StrokeDasharrayValue &size,
                                          style::ZoomNeeded zoomNeeded, SVGLengthMode lengthMode) noexcept
   {
     return ValueForSizeType(size, zoomNeeded, lengthMode);
   }
 
-  float SVGLengthContext::ValueForLength(const css::computed::SVGStrokeDashoffset &size,
+  float SVGLengthContext::ValueForLength(const css::computed::StrokeDashoffset &size,
                                          style::ZoomNeeded zoomNeeded, SVGLengthMode lengthMode) noexcept
   {
     return ValueForSizeType(size, zoomNeeded, lengthMode);

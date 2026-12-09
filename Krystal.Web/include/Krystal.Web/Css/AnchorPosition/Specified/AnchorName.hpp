@@ -13,22 +13,22 @@ namespace krys::web::css::specified
 {
   // <'anchor-name'> = none | <dashed-ident>#
   // https://drafts.csswg.org/css-anchor-position-1/#propdef-anchor-name
-  struct AnchorNames
+  struct AnchorName
   {
     Variant<keywords::None, CommaSeparated<SmallList<DashedIdentifier, 0>>> Value;
 
-    KRYS_NODISCARD bool operator==(const AnchorNames &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const AnchorName &) const noexcept = default;
   };
 
-  KRYS_DEFINE_TYPE_WRAPPER_GET(AnchorNames, Value);
+  KRYS_DEFINE_TYPE_WRAPPER_GET(AnchorName, Value);
 }
 
 namespace krys::web::css::traits
 {
   template <>
-  struct Parse<specified::AnchorNames> : ParseParts<specified::AnchorNames>
+  struct Parse<specified::AnchorName> : ParseParts<specified::AnchorName>
   {
   };
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::AnchorNames);
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::AnchorName);

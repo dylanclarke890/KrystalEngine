@@ -29,7 +29,6 @@
 #include "Krystal.Web/Css/Borders/Computed/Shadow.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/TextDecoration/Specified/TextShadow.hpp"
-#include "Krystal.Web/Css/TextDecoration/Specified/TextShadowProperty.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
@@ -37,17 +36,17 @@
 
 namespace krys::web::css::computed
 {
-  struct TextShadow
+  struct SingleTextShadow
   {
     css::computed::Color Color;
     css::SpaceSeparated<css::XAndY<css::computed::Length<css::AllUnzoomed>>> Location;
     css::computed::Length<css::NonNegativeUnzoomed> Blur;
 
-    KRYS_NODISCARD bool operator==(const TextShadow &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const SingleTextShadow &) const noexcept = default;
   };
 
   template <size_t I>
-  const auto &get(const TextShadow &value)
+  const auto &get(const SingleTextShadow &value)
   {
     if constexpr (!I)
     {
@@ -64,25 +63,26 @@ namespace krys::web::css::computed
   }
 
   // <text-shadow-list> = <single-text-shadow>#
-  using TextShadowList = css::computed::ShadowList<TextShadow>;
+  using TextShadowList = css::computed::ShadowList<SingleTextShadow>;
 
   // <'text-shadow'> = none | <text-list>
   // https://www.w3.org/TR/css-text-decor-3/#propdef-text-shadow
-  using TextShadows = css::computed::Shadows<TextShadow>;
+  using TextShadow = css::computed::Shadows<SingleTextShadow>;
 
   // MARK: - Shadow-specific Interfaces
 
-  KRYS_NODISCARD constexpr css::computed::ShadowStyle GetShadowStyle(const TextShadow &) noexcept
+  KRYS_NODISCARD constexpr css::computed::ShadowStyle GetShadowStyle(const SingleTextShadow &) noexcept
   {
     return css::computed::ShadowStyle::Normal;
   }
 
-  KRYS_NODISCARD constexpr bool IsInset(const TextShadow &) noexcept
+  KRYS_NODISCARD constexpr bool IsInset(const SingleTextShadow &) noexcept
   {
     return false;
   }
 
-  KRYS_NODISCARD constexpr LayoutUnit PaintingSpread(const TextShadow &, const style::ZoomFactor &) noexcept
+  KRYS_NODISCARD constexpr LayoutUnit PaintingSpread(const SingleTextShadow &,
+                                                     const style::ZoomFactor &) noexcept
   {
     return LayoutUnit();
   }
@@ -91,8 +91,15 @@ namespace krys::web::css::computed
 namespace krys::web::css::traits
 {
   template <>
-  struct Serialise<computed::TextShadow> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<computed::SingleTextShadow> : SerialiseSeparated<ValueSeparator::Space>
   {
+  };
+
+  template <>
+  struct ToComputed<computed::SingleTextShadow>
+  {
+    KRYS_NODISCARD computed::SingleTextShadow operator()(const specified::SingleTextShadow &,
+                                                         const style::BuilderState &) noexcept;
   };
 
   template <>
@@ -103,43 +110,36 @@ namespace krys::web::css::traits
   };
 
   template <>
-  struct ToComputed<computed::TextShadows>
-  {
-    KRYS_NODISCARD computed::TextShadows operator()(const specified::TextShadowProperty &,
-                                                    const style::BuilderState &) noexcept;
-  };
-
-  template <>
   struct Serialise<computed::TextShadowList>
   {
     void operator()(StringBuilder &, const computed::TextShadowList &, const RenderStyle &) noexcept;
   };
 
   template <>
-  struct Blend<computed::TextShadow>
+  struct Blend<computed::SingleTextShadow>
   {
-    KRYS_NODISCARD computed::TextShadow operator()(const computed::TextShadow &, const computed::TextShadow &,
-                                                   const css::lerp::Context &) noexcept;
+    KRYS_NODISCARD computed::SingleTextShadow operator()(const computed::SingleTextShadow &,
+                                                         const computed::SingleTextShadow &,
+                                                         const css::lerp::Context &) noexcept;
   };
 
   template <>
-  struct Blend<computed::TextShadows>
+  struct Blend<computed::TextShadow>
   {
-    KRYS_NODISCARD static bool CanBlend(const computed::TextShadows &, const computed::TextShadows &,
+    KRYS_NODISCARD static bool CanBlend(const computed::TextShadow &, const computed::TextShadow &,
                                         const BlendingContext &) noexcept;
 
     KRYS_NODISCARD static constexpr bool
-      RequiresInterpolationForAccumulativeIteration(const computed::TextShadows &,
-                                                    const computed::TextShadows &) noexcept
+      RequiresInterpolationForAccumulativeIteration(const computed::TextShadow &,
+                                                    const computed::TextShadow &) noexcept
     {
       return true;
     }
 
-    KRYS_NODISCARD computed::TextShadows operator()(const computed::TextShadows &,
-                                                    const computed::TextShadows &,
-                                                    const css::lerp::Context &) noexcept;
+    KRYS_NODISCARD computed::TextShadow operator()(const computed::TextShadow &, const computed::TextShadow &,
+                                                   const css::lerp::Context &) noexcept;
   };
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::TextShadow, 3)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TextShadows)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::SingleTextShadow, 3)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TextShadow)

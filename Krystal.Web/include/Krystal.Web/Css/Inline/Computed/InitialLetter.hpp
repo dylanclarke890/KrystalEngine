@@ -39,19 +39,19 @@ namespace krys::web::css::computed
   // <'-webkit-initial-letter'> = normal | <number [0,∞]>{1,2}@(default=previous)
   // NOTE: There is a standard `initial-letter` property with a different grammar that is not yet implemented.
   // https://drafts.csswg.org/css-inline/#propdef-initial-letter
-  struct WebkitInitialLetter
+  struct InitialLetter
   {
-    constexpr WebkitInitialLetter(css::keywords::Normal) noexcept
+    constexpr InitialLetter(css::keywords::Normal) noexcept
     {
     }
 
-    constexpr WebkitInitialLetter(css::computed::Number<css::NonNegative, float> height) noexcept
+    constexpr InitialLetter(css::computed::Number<css::NonNegative, float> height) noexcept
         : _value {height, height}
     {
     }
 
-    constexpr WebkitInitialLetter(css::computed::Number<css::NonNegative, float> height,
-                                  css::computed::Number<css::NonNegative, float> drop) noexcept
+    constexpr InitialLetter(css::computed::Number<css::NonNegative, float> height,
+                            css::computed::Number<css::NonNegative, float> drop) noexcept
         : _value {height, drop}
     {
     }
@@ -83,7 +83,7 @@ namespace krys::web::css::computed
       return visitor(_value);
     }
 
-    KRYS_NODISCARD bool operator==(const WebkitInitialLetter &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const InitialLetter &) const noexcept = default;
 
   private:
     css::SpaceSeparated<css::Coalescing<Array<css::computed::Number<css::NonNegative, float>, 2>>> _value {0,
@@ -94,11 +94,11 @@ namespace krys::web::css::computed
 namespace krys::web::css::traits
 {
   template <>
-  struct ToComputed<computed::WebkitInitialLetter>
+  struct ToComputed<computed::InitialLetter>
   {
-    KRYS_NODISCARD computed::WebkitInitialLetter operator()(const specified::InitialLetter &,
-                                                            const style::BuilderState &) noexcept;
+    KRYS_NODISCARD computed::InitialLetter operator()(const specified::InitialLetter &,
+                                                      const style::BuilderState &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::WebkitInitialLetter)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::InitialLetter)

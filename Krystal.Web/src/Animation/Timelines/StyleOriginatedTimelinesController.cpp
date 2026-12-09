@@ -350,7 +350,7 @@ namespace krys::web
 
   void StyleOriginatedTimelinesController::RegisterNamedViewTimeline(
     const CSSOMStringAtom &name, const style::Styleable &subject, ScrollAxis axis,
-    const css::computed::ViewTimelineInsetItem &insets) noexcept
+    const css::computed::SingleViewTimelineInset &insets) noexcept
   {
     auto &timelines = TimelinesForName(name);
 

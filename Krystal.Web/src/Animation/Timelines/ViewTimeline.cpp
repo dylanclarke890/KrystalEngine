@@ -29,7 +29,7 @@
 #include "Krystal.Web/Animation/Timelines/AnimationTimelinesController.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/ScrollAnimationsParsing.hpp"
-#include "Krystal.Web/Css/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Specified/SingleViewTimelineInset.hpp"
 #include "Krystal.Web/Css/ScrollSnap/Computed/ScrollPadding.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSNumericFactory.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSUnitValue.hpp"
@@ -71,7 +71,7 @@ namespace krys::web
   }
 
   Ref<ViewTimeline> ViewTimeline::Create(const CSSOMStringAtom &name, ScrollAxis axis,
-                                         const css::computed::ViewTimelineInsetItem &insets) noexcept
+                                         const css::computed::SingleViewTimelineInset &insets) noexcept
   {
     return AdoptRef(*new ViewTimeline(name, axis, insets));
   }
@@ -82,14 +82,14 @@ namespace krys::web
   }
 
   ViewTimeline::ViewTimeline(const CSSOMStringAtom &name, ScrollAxis axis,
-                             css::computed::ViewTimelineInsetItem insets) noexcept
+                             css::computed::SingleViewTimelineInset insets) noexcept
       : ScrollTimeline(name, axis), _insets(krys::move(insets))
   {
   }
 
   auto ViewTimeline::ValidateSpecifiedInsets(const ViewTimelineInsetValue &inset,
                                              const web::Document &document) noexcept
-    -> ExceptionOr<css::specified::ViewTimelineInsetItem>
+    -> ExceptionOr<css::specified::SingleViewTimelineInset>
   {
     // https://drafts.csswg.org/scroll-animations-1/#dom-viewtimeline-viewtimeline
 
@@ -113,7 +113,7 @@ namespace krys::web
       return krys::move(*consumedInset);
     }
 
-    using Inset = css::specified::ViewTimelineInset;
+    using Inset = css::specified::SingleViewTimelineInset::Inset;
 
     auto insetForKeyword = [](const Ref<CSSKeywordValue> &keywordValue) -> ExceptionOr<Inset>
     {
@@ -168,7 +168,7 @@ namespace krys::web
     {
       return startInsetOrException.ReleaseException();
     }
-    css::specified::ViewTimelineInsetItem insets {.Start = startInsetOrException.ReleaseValue()};
+    css::specified::SingleViewTimelineInset insets {.Start = startInsetOrException.ReleaseValue()};
 
     if (numberOfInsets == 1)
     {
@@ -444,8 +444,8 @@ namespace krys::web
 
       if (_specifiedInsets)
       {
-        using Length = css::computed::ViewTimelineInsetItem::Length;
-        auto computedInset = [](const css::specified::ViewTimelineInset &inset)
+        using Length = css::computed::SingleViewTimelineInset::Length;
+        auto computedInset = [](const css::specified::SingleViewTimelineInset::Inset &inset)
         {
           return krys::SwitchOn(
             inset, [](css::keywords::Auto) { return Length {css::keywords::Auto {}}; },

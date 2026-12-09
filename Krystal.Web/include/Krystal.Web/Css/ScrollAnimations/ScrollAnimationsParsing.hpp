@@ -32,7 +32,7 @@
 namespace krys::web::css::specified
 {
   struct SingleAnimationRange;
-  struct ViewTimelineInsetItem;
+  struct SingleViewTimelineInset;
 }
 
 namespace krys::web::css::computed
@@ -54,7 +54,7 @@ namespace krys::web::css
   {
     KRYS_NODISCARD bool IsAnimationRangeKeyword(ValueId id) noexcept;
 
-    KRYS_NODISCARD Maybe<css::specified::ViewTimelineInsetItem>
+    KRYS_NODISCARD Maybe<css::specified::SingleViewTimelineInset>
       ParseSingleViewTimelineInsetItem(const CSSOMString &input, const ParserContext &context) noexcept;
 
     KRYS_NODISCARD Maybe<css::specified::SingleAnimationRange>

@@ -63,7 +63,7 @@ namespace krys::web::css::specified::calc
 namespace krys::web::css::computed
 {
   struct ContentLanguage;
-  struct FontFamilies;
+  struct FontFamily;
   struct FontFeatureSettings;
   struct FontPalette;
   struct FontSizeAdjust;
@@ -273,7 +273,7 @@ namespace krys::web::style
 
     inline void SetFontDescriptionFontSize(float) noexcept;
 
-    inline void SetFontDescriptionFamilies(css::computed::FontFamilies) noexcept;
+    inline void SetFontDescriptionFamilies(css::computed::FontFamily) noexcept;
 
     inline void SetFontDescriptionFeatureSettings(css::computed::FontFeatureSettings) noexcept;
 

@@ -113,7 +113,7 @@ namespace krys::web::style
   private:
     static void ResetUsedZoom(BuilderState &) noexcept;
 
-    static void SetFontFamilies(BuilderState &, css::computed::FontFamilies) noexcept;
+    static void SetFontFamilies(BuilderState &, css::computed::FontFamily) noexcept;
 
     using CounterList = List<CounterDirective> CounterDirectiveLists::*;
 
@@ -353,7 +353,7 @@ namespace krys::web::style
 
     if (!initialDesc.FirstFamily().View().empty())
     {
-      builderState.SetFontDescriptionFamilies(css::computed::FontFamilies {
+      builderState.SetFontDescriptionFamilies(css::computed::FontFamily {
         List<CSSOMStringAtom> {initialDesc.Families}, fontDescription.IsSpecifiedFont});
     }
   }
@@ -364,7 +364,7 @@ namespace krys::web::style
   }
 
   inline void BuilderCustom::SetFontFamilies(BuilderState &builderState,
-                                             css::computed::FontFamilies families) noexcept
+                                             css::computed::FontFamily families) noexcept
   {
     auto &fontDescription = builderState.GetFontDescription();
 
@@ -385,9 +385,9 @@ namespace krys::web::style
   }
 
   inline void BuilderCustom::ApplyValueFontFamily(BuilderState &builderState,
-                                                  const css::specified::FontFamilies &value) noexcept
+                                                  const css::specified::FontFamily &value) noexcept
   {
-    SetFontFamilies(builderState, css::ToComputed<css::computed::FontFamilies>(value, builderState));
+    SetFontFamilies(builderState, css::ToComputed<css::computed::FontFamily>(value, builderState));
   }
 
   inline bool BuilderCustom::ApplySystemFont(css::PropertyId id, BuilderState &builderState,

@@ -104,7 +104,7 @@
 #include "Krystal.Web/Css/TextDecoration/Computed/TextDecorationStyle.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/BackfaceVisibility.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/TransformBox.hpp"
-#include "Krystal.Web/Css/Transforms/Computed/TransformStyle3D.hpp"
+#include "Krystal.Web/Css/Transforms/Computed/TransformStyle.hpp"
 #include "Krystal.Web/Css/Transitions/Computed/TransitionBehavior.hpp"
 #include "Krystal.Web/Css/UI/Computed/Appearance.hpp"
 #include "Krystal.Web/Css/UI/Computed/CursorType.hpp"
@@ -118,7 +118,7 @@
 #include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/WritingModes/Computed/TextCombine.hpp"
+#include "Krystal.Web/Css/WritingModes/Computed/TextCombineUpright.hpp"
 #include "Krystal.Web/Css/WritingModes/Computed/UnicodeBidi.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
@@ -190,11 +190,12 @@ namespace krys::web
     struct AlignContent;
     struct AlignItems;
     struct AlignSelf;
-    struct AnchorNames;
+    struct AnchorName;
     struct Animation;
     struct AspectRatio;
     struct BackgroundLayer;
     struct BackgroundSize;
+    struct BaselineShift;
     struct BlockEllipsis;
     struct BlockStepSize;
     struct BorderImage;
@@ -204,7 +205,6 @@ namespace krys::web
     struct BorderImageSource;
     struct BorderImageWidth;
     struct BorderRadius;
-    struct BoxShadow;
     struct Clip;
     struct ClipPath;
     struct Color;
@@ -213,16 +213,16 @@ namespace krys::web
     struct ColumnCount;
     struct ColumnWidth;
     struct Contain;
-    struct ContentLanguage;
+    struct ContainerName;
     struct ContainIntrinsicSize;
-    struct ContainerNames;
     struct Content;
+    struct ContentLanguage;
     struct CornerShapeValue;
     struct Cursor;
     struct DynamicRangeLimit;
     struct Filter;
     struct FlexBasis;
-    struct FontFamilies;
+    struct FontFamily;
     struct FontFeatureSettings;
     struct FontPalette;
     struct FontSizeAdjust;
@@ -244,6 +244,7 @@ namespace krys::web
     struct HyphenateLimitChars;
     struct HyphenateLimitLines;
     struct ImageOrNone;
+    struct InitialLetter;
     struct InsetEdge;
     struct ItemTolerance;
     struct JustifyContent;
@@ -264,8 +265,8 @@ namespace krys::web
     struct MaskBorderWidth;
     struct MaskLayer;
     struct MathDepth;
-    struct MaximumLines;
     struct MaximumSize;
+    struct MaxLines;
     struct MinimumSize;
     struct NameScope;
     struct OffsetAnchor;
@@ -274,6 +275,7 @@ namespace krys::web
     struct OffsetRotate;
     struct Opacity;
     struct Orphans;
+    struct PaintOrder;
     struct Perspective;
     struct Position;
     struct PositionAnchor;
@@ -288,27 +290,27 @@ namespace krys::web
     struct Quotes;
     struct RepeatStyle;
     struct Rotate;
-    struct SVGBaselineShift;
-    struct SVGMarkerResource;
-    struct SVGPaint;
-    struct SVGPaintOrder;
-    struct SVGPathData;
-    struct SVGRadiusComponent;
-    struct SVGStrokeDasharray;
-    struct SVGStrokeDashoffset;
     struct Scale;
     struct ScopedName;
+    struct ScrollbarColor;
+    struct ScrollbarGutter;
     struct ScrollMarginEdge;
     struct ScrollPaddingEdge;
     struct ScrollSnapAlign;
     struct ScrollSnapType;
     struct ScrollTimelines;
-    struct ScrollbarColor;
-    struct ScrollbarGutter;
     struct ShapeOutside;
+    struct SingleBoxShadow;
+    struct SingleTextShadow;
     struct SpeakAs;
+    struct StrokeDasharray;
+    struct StrokeDashoffset;
     struct StrokeMiterlimit;
     struct StrokeWidth;
+    struct SVGMarkerResource;
+    struct SVGPaint;
+    struct SVGPathData;
+    struct SVGRadiusComponent;
     struct TabSize;
     struct TextAutospace;
     struct TextBoxEdge;
@@ -317,7 +319,6 @@ namespace krys::web
     struct TextEmphasisPosition;
     struct TextEmphasisStyle;
     struct TextIndent;
-    struct TextShadow;
     struct TextSpacingTrim;
     struct TextTransform;
     struct TextUnderlineOffset;
@@ -328,9 +329,8 @@ namespace krys::web
     struct Transition;
     struct Translate;
     struct VerticalAlign;
-    struct ViewTimelineInsets;
+    struct ViewTimelineInset;
     struct ViewTimelines;
-    struct WebkitInitialLetter;
     struct Widows;
     struct WillChange;
     struct WordSpacing;
@@ -357,7 +357,7 @@ namespace krys::web
       SpaceSeparated<Coalescing<WidthAndHeight<css::computed::LengthPercentage<NonNegative>>>>;
     using BorderSpacing =
       SpaceSeparated<Coalescing<WidthAndHeight<css::computed::Length<NonNegativeUnzoomed>>>>;
-    using BoxShadows = css::computed::Shadows<BoxShadow>;
+    using BoxShadow = css::computed::Shadows<SingleBoxShadow>;
     using FlexGrow = css::computed::Number<NonNegative, float>;
     using FlexShrink = css::computed::Number<NonNegative, float>;
     using InsetBox = SpaceSeparated<Coalescing<RectEdges<InsetEdge>>>;
@@ -373,7 +373,7 @@ namespace krys::web
     using ScrollMarginBox = SpaceSeparated<Coalescing<RectEdges<ScrollMarginEdge>>>;
     using ScrollPaddingBox = SpaceSeparated<Coalescing<RectEdges<ScrollPaddingEdge>>>;
     using ShapeImageThreshold = css::computed::Number<ClosedUnitRangeClampBoth, float>;
-    using TextShadows = css::computed::Shadows<TextShadow>;
+    using TextShadow = css::computed::Shadows<SingleTextShadow>;
     using TransformOriginX = css::computed::PositionX;
     using TransformOriginXY = css::computed::Position;
     using TransformOriginY = css::computed::PositionY;

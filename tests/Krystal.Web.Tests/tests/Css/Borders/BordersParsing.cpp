@@ -6,7 +6,7 @@
 #include "Krystal.Web/Css/Borders/Specified/BorderImageRepeat.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderImageSlice.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BorderImageWidth.hpp"
-#include "Krystal.Web/Css/Borders/Specified/BoxShadowProperty.hpp"
+#include "Krystal.Web/Css/Borders/Specified/BoxShadow.hpp"
 
 namespace krys::web::css::parse_property::tests
 {
@@ -68,15 +68,14 @@ namespace krys::web::css::parse_property::tests
 
   TEST_CASE("box-shadow: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(ParseToText<specified::BoxShadowProperty>(u8"none") == "none");
-    CHECK(ParseToText<specified::BoxShadowProperty>(u8"1px 2px") == "1px 2px");
-    CHECK(ParseToText<specified::BoxShadowProperty>(u8"1px 2px 3px 4px red inset")
-          == "red 1px 2px 3px 4px inset");
-    CHECK(ParseToText<specified::BoxShadowProperty>(u8"inset red 1px 2px") == "red 1px 2px inset");
-    CHECK(ParseToText<specified::BoxShadowProperty>(u8"1px 2px, 3px 4px blue") == "1px 2px, blue 3px 4px");
+    CHECK(ParseToText<specified::BoxShadow>(u8"none") == "none");
+    CHECK(ParseToText<specified::BoxShadow>(u8"1px 2px") == "1px 2px");
+    CHECK(ParseToText<specified::BoxShadow>(u8"1px 2px 3px 4px red inset") == "red 1px 2px 3px 4px inset");
+    CHECK(ParseToText<specified::BoxShadow>(u8"inset red 1px 2px") == "red 1px 2px inset");
+    CHECK(ParseToText<specified::BoxShadow>(u8"1px 2px, 3px 4px blue") == "1px 2px, blue 3px 4px");
 
-    CHECK(ParseToText<specified::BoxShadowProperty>(u8"1px") == "<null>");
-    CHECK(ParseToText<specified::BoxShadowProperty>(u8"1px 2px -3px") == "<null>");
-    CHECK(ParseToText<specified::BoxShadowProperty>(u8"red red 1px 2px") == "<null>");
+    CHECK(ParseToText<specified::BoxShadow>(u8"1px") == "<null>");
+    CHECK(ParseToText<specified::BoxShadow>(u8"1px 2px -3px") == "<null>");
+    CHECK(ParseToText<specified::BoxShadow>(u8"red red 1px 2px") == "<null>");
   }
 }

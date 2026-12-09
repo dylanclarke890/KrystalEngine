@@ -7,7 +7,7 @@
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeEnd.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeStart.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleScrollTimelineName.hpp"
-#include "Krystal.Web/Css/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Specified/SingleViewTimelineInset.hpp"
 
 namespace krys::web::css::parse_property::tests
 {
@@ -45,11 +45,11 @@ namespace krys::web::css::parse_property::tests
 
   TEST_CASE("single-view-timeline-inset-item: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(ParseToText<specified::ViewTimelineInsetItem>(u8"auto") == "auto");
-    CHECK(ParseToText<specified::ViewTimelineInsetItem>(u8"10px") == "10px");
-    CHECK(ParseToText<specified::ViewTimelineInsetItem>(u8"10px 10px") == "10px");
-    CHECK(ParseToText<specified::ViewTimelineInsetItem>(u8"10% auto") == "10% auto");
-    CHECK(ParseToText<specified::ViewTimelineInsetItem>(u8"red") == "<null>");
+    CHECK(ParseToText<specified::SingleViewTimelineInset>(u8"auto") == "auto");
+    CHECK(ParseToText<specified::SingleViewTimelineInset>(u8"10px") == "10px");
+    CHECK(ParseToText<specified::SingleViewTimelineInset>(u8"10px 10px") == "10px");
+    CHECK(ParseToText<specified::SingleViewTimelineInset>(u8"10% auto") == "10% auto");
+    CHECK(ParseToText<specified::SingleViewTimelineInset>(u8"red") == "<null>");
 
     ParserContext context {ParserMode::HTMLStandard};
     auto value = ParseSingleViewTimelineInsetItem(CSSOMString(u8" 10px 20% "), context);

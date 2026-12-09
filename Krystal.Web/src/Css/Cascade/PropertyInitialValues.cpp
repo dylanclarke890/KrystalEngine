@@ -35,7 +35,7 @@
 #include "Krystal.Web/Css/Masking/Specified/MaskSize.hpp"
 #include "Krystal.Web/Css/Motion/Specified/OffsetRotate.hpp"
 #include "Krystal.Web/Css/Properties/InitialValues.hpp"
-#include "Krystal.Web/Css/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Specified/SingleViewTimelineInset.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 namespace krys::web::css
@@ -76,8 +76,8 @@ namespace krys::web::css
       }
       case PropertyId::ViewTimelineInset:
       {
-        if (IsEqualTo(property, CommaSeparated<SmallList<css::specified::ViewTimelineInsetItem, 0>> {
-                                  css::specified::ViewTimelineInsetItem {.Start = keywords::Auto {}}}))
+        if (IsEqualTo(property, CommaSeparated<SmallList<css::specified::SingleViewTimelineInset, 0>> {
+                                  css::specified::SingleViewTimelineInset {.Start = keywords::Auto {}}}))
         {
           return true;
         }

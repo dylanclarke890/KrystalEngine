@@ -11,5 +11,5 @@ namespace krys::web::css::specified
 {
   // <'max-lines'> = none | <integer [1,∞]>
   // https://drafts.csswg.org/css-overflow-4/#propdef-max-lines
-  using MaximumLines = NumericVariant<Integer<Positive>, keywords::None>;
+  using MaxLines = NumericVariant<Integer<Positive>, keywords::None>;
 }

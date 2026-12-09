@@ -47,7 +47,7 @@
 #include "Krystal.Web/Css/PointerEvents/Computed/TouchAction.hpp"
 #include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarColor.hpp"
 #include "Krystal.Web/Css/Speech/Computed/SpeakAs.hpp"
-#include "Krystal.Web/Css/SVG/Computed/SVGPaintOrder.hpp"
+#include "Krystal.Web/Css/SVG/Computed/PaintOrder.hpp"
 #include "Krystal.Web/Css/Text/Computed/HangingPunctuation.hpp"
 #include "Krystal.Web/Css/Text/Computed/HyphenateCharacter.hpp"
 #include "Krystal.Web/Css/Text/Computed/HyphenateLimitChars.hpp"
@@ -115,7 +115,7 @@ namespace krys::web
 
     css::computed::ImageOrNone ListStyleImage;
     css::computed::DynamicRangeLimit DynamicRangeLimit;
-    css::computed::TextShadows TextShadow;
+    css::computed::TextShadow TextShadow;
     css::computed::HyphenateCharacter HyphenateCharacter;
     DataRef<style::CustomPropertyData> CustomProperties;
     EnumSet<EventListenerRegionType> EventListenerRegionTypes;

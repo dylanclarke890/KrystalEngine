@@ -8,22 +8,22 @@ namespace krys::web::css
   /// @brief Whether text is combined into the space of one character in vertical text.
   // <'text-combine-upright'> = none | all
   // https://www.w3.org/TR/css-writing-modes-3/#propdef-text-combine-upright
-  enum class TextCombine : bool
+  enum class TextCombineUpright : bool
   {
     None,
     All,
   };
 
-  consteval TextCombine MaxEnumValue(TextCombine) noexcept
+  consteval TextCombineUpright MaxEnumValue(TextCombineUpright) noexcept
   {
-    return TextCombine::All;
+    return TextCombineUpright::All;
   }
 
-  consteval auto EnumKeywords(TextCombine) noexcept
+  consteval auto EnumKeywords(TextCombineUpright) noexcept
   {
-    return KeywordTable<TextCombine>({
-      {TextCombine::None, ValueId::None},
-      {TextCombine::All, ValueId::All},
+    return KeywordTable<TextCombineUpright>({
+      {TextCombineUpright::None, ValueId::None},
+      {TextCombineUpright::All, ValueId::All},
     });
   }
 }

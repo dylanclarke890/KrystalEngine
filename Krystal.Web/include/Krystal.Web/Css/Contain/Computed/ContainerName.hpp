@@ -32,21 +32,17 @@
 
 namespace krys::web::css::specified
 {
-  struct ContainerNames;
+  struct ContainerName;
 }
 
 namespace krys::web::css::computed
 {
-  // <single-container-name> = <custom-ident excluding=none,and,or,not>
-  // https://www.w3.org/TR/css-contain-3/#valdef-container-name-custom-ident
-  using ContainerName = css::computed::ScopedName;
-
   // <container-name-list> = <single-container-name>+
-  using ContainerNameList = SpaceSeparated<FixedList<ContainerName>>;
+  using ContainerNameList = SpaceSeparated<FixedList<ScopedName>>;
 
   // <'container-name'> = none | <container-name-list>
   // https://www.w3.org/TR/css-contain-3/#propdef-container-name
-  struct ContainerNames : ListOrNone<ContainerNameList>
+  struct ContainerName : ListOrNone<ContainerNameList>
   {
     using ListOrNone<ContainerNameList>::ListOrNone;
   };
@@ -55,11 +51,11 @@ namespace krys::web::css::computed
 namespace krys::web::css::traits
 {
   template <>
-  struct ToComputed<computed::ContainerNames>
+  struct ToComputed<computed::ContainerName>
   {
-    KRYS_NODISCARD computed::ContainerNames operator()(const specified::ContainerNames &,
-                                                       const style::BuilderState &) noexcept;
+    KRYS_NODISCARD computed::ContainerName operator()(const specified::ContainerName &,
+                                                      const style::BuilderState &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ContainerNames)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ContainerName)

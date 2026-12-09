@@ -34,9 +34,9 @@
 
 namespace krys::web::css::traits
 {
-  Maybe<specified::BoxShadow> Parse<specified::BoxShadow>::operator()(TokenRange &tokens,
-                                                                      PropertyParserState &state,
-                                                                      const NumberParsingOptions &) noexcept
+  Maybe<specified::SingleBoxShadow>
+    Parse<specified::SingleBoxShadow>::operator()(TokenRange &tokens, PropertyParserState &state,
+                                                  const NumberParsingOptions &) noexcept
   {
     auto rangeCopy = tokens;
 
@@ -136,10 +136,10 @@ namespace krys::web::css::traits
 
     tokens = rangeCopy;
 
-    return specified::BoxShadow {.Color = krys::move(color),
-                                 .Location = {krys::move(*x), krys::move(*y)},
-                                 .Blur = krys::move(blur),
-                                 .Spread = krys::move(spread),
-                                 .Inset = krys::move(inset)};
+    return specified::SingleBoxShadow {.Color = krys::move(color),
+                                       .Location = {krys::move(*x), krys::move(*y)},
+                                       .Blur = krys::move(blur),
+                                       .Spread = krys::move(spread),
+                                       .Inset = krys::move(inset)};
   }
 }

@@ -112,7 +112,7 @@ namespace krys::web
 
   inline bool RenderStyle::Preserves3D() const noexcept
   {
-    return UsedTransformStyle3D() == css::computed::TransformStyle3D::Preserve3D;
+    return UsedTransformStyle3D() == css::computed::TransformStyle::Preserve3D;
   }
 
   inline bool RenderStyle::AffectsTransform() const noexcept
@@ -188,9 +188,9 @@ namespace krys::web
     return EffectiveInert() ? css::computed::PointerEvents::None : PointerEvents();
   }
 
-  inline css::computed::TransformStyle3D RenderStyle::UsedTransformStyle3D() const noexcept
+  inline css::computed::TransformStyle RenderStyle::UsedTransformStyle3D() const noexcept
   {
-    return TransformStyleForcedToFlat() ? css::computed::TransformStyle3D::Flat : TransformStyle3D();
+    return TransformStyleForcedToFlat() ? css::computed::TransformStyle::Flat : TransformStyle3D();
   }
 
   inline float RenderStyle::UsedPerspective() const noexcept
@@ -594,7 +594,7 @@ namespace krys::web
 
   inline bool RenderStyle::HasTextCombine() const noexcept
   {
-    return TextCombine() != css::computed::TextCombine::None;
+    return TextCombine() != css::computed::TextCombineUpright::None;
   }
 
   inline bool RenderStyle::HasTextShadow() const noexcept
@@ -610,7 +610,7 @@ namespace krys::web
   inline bool RenderStyle::HasTransformRelatedProperty() const noexcept
   {
     return HasTransform() || HasRotate() || HasScale() || HasTranslate()
-           || TransformStyle3D() == css::computed::TransformStyle3D::Preserve3D || HasPerspective();
+           || TransformStyle3D() == css::computed::TransformStyle::Preserve3D || HasPerspective();
   }
 
   inline bool RenderStyle::HasTransitions() const noexcept

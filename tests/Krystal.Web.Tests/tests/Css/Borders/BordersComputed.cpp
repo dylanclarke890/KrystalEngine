@@ -34,15 +34,15 @@ namespace krys::web::style::tests
 
   TEST_CASE_METHOD(BuilderFixture, "Style box-shadow", "[Style][Values][Borders]")
   {
-    CHECK(Convert<css::computed::BoxShadows, PropertyId::BoxShadow>(u8"none").IsNone());
+    CHECK(Convert<css::computed::BoxShadow, PropertyId::BoxShadow>(u8"none").IsNone());
 
     auto shadows =
-      Convert<css::computed::BoxShadows, PropertyId::BoxShadow>(u8"1px 2px 3px 4px red, inset 0 0 5px blue");
+      Convert<css::computed::BoxShadow, PropertyId::BoxShadow>(u8"1px 2px 3px 4px red, inset 0 0 5px blue");
     REQUIRE_FALSE(shadows.IsNone());
     CHECK(Serialised(shadows) == "rgb(255, 0, 0) 1px 2px 3px 4px, rgb(0, 0, 255) 0px 0px 5px 0px inset");
 
     // An unspecified colour is the current colour, which the computed value resolves against `color`.
-    CHECK(Serialised(Convert<css::computed::BoxShadows, PropertyId::BoxShadow>(u8"1px 1px"))
+    CHECK(Serialised(Convert<css::computed::BoxShadow, PropertyId::BoxShadow>(u8"1px 1px"))
           == "rgb(0, 0, 0) 1px 1px 0px 0px");
 
     // Painting extents: the outset shadow reaches beyond the box by its offset, blur and spread.
@@ -52,15 +52,15 @@ namespace krys::web::style::tests
 
     SECTION("blending")
     {
-      auto from = Convert<css::computed::BoxShadows, PropertyId::BoxShadow>(u8"0 0 0 0 black");
-      auto to = Convert<css::computed::BoxShadows, PropertyId::BoxShadow>(u8"10px 20px 4px 2px black");
+      auto from = Convert<css::computed::BoxShadow, PropertyId::BoxShadow>(u8"0 0 0 0 black");
+      auto to = Convert<css::computed::BoxShadow, PropertyId::BoxShadow>(u8"10px 20px 4px 2px black");
       CHECK(css::CanBlend(from, to, BlendingContext {}));
       CHECK(Serialised(css::Blend(from, to, css::lerp::Context {Style, Style, 0.5}))
             == "rgb(0, 0, 0) 5px 10px 2px 1px");
       // Inset and outset shadows don't blend.
-      CHECK_FALSE(
-        css::CanBlend(from, Convert<css::computed::BoxShadows, PropertyId::BoxShadow>(u8"inset 0 0 black"),
-                      BlendingContext {}));
+      CHECK_FALSE(css::CanBlend(from,
+                                Convert<css::computed::BoxShadow, PropertyId::BoxShadow>(u8"inset 0 0 black"),
+                                BlendingContext {}));
     }
   }
 

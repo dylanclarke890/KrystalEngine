@@ -1,7 +1,7 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
+#include "Krystal.Web/Css/SVG/Computed/PaintOrder.hpp"
 #include "Krystal.Web/Css/SVG/Computed/SVGPaint.hpp"
-#include "Krystal.Web/Css/SVG/Computed/SVGPaintOrder.hpp"
 #include "Krystal.Web/Css/SVG/Computed/SVGPathData.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
@@ -61,8 +61,8 @@ namespace krys::web::style::tests
 
   TEST_CASE_METHOD(BuilderFixture, "Style SVG paint order", "[Style][Values][SVG]")
   {
-    CHECK(Convert<css::computed::SVGPaintOrder, PropertyId::PaintOrder>(u8"normal").IsNormal());
-    auto order = Convert<css::computed::SVGPaintOrder, PropertyId::PaintOrder>(u8"markers stroke");
+    CHECK(Convert<css::computed::PaintOrder, PropertyId::PaintOrder>(u8"normal").IsNormal());
+    auto order = Convert<css::computed::PaintOrder, PropertyId::PaintOrder>(u8"markers stroke");
     CHECK(Serialised(order) == "markers stroke");
     auto types = order.PaintTypes();
     CHECK(types[0] == css::computed::PaintType::Markers);

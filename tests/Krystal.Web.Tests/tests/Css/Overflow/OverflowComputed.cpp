@@ -1,7 +1,7 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web/Css/Overflow/Computed/BlockEllipsis.hpp"
-#include "Krystal.Web/Css/Overflow/Computed/MaximumLines.hpp"
+#include "Krystal.Web/Css/Overflow/Computed/MaxLines.hpp"
 #include "Krystal.Web/Css/Overflow/Computed/ScrollbarGutter.hpp"
 #include "Krystal.Web/Css/Overflow/Computed/ScrollBehavior.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
@@ -19,9 +19,9 @@ namespace krys::web::style::tests
     auto string = Convert<css::computed::BlockEllipsis, PropertyId::BlockEllipsis>(u8"\"...\"");
     CHECK(string.IsString());
     CHECK(Serialised(string) == "\"...\"");
-    CHECK(Convert<css::computed::MaximumLines, PropertyId::MaxLines>(u8"none").IsNone());
-    CHECK(Convert<css::computed::MaximumLines, PropertyId::MaxLines>(u8"3")
-          == css::computed::MaximumLines {css::computed::MaximumLines::Value {3}});
+    CHECK(Convert<css::computed::MaxLines, PropertyId::MaxLines>(u8"none").IsNone());
+    CHECK(Convert<css::computed::MaxLines, PropertyId::MaxLines>(u8"3")
+          == css::computed::MaxLines {css::computed::MaxLines::Value {3}});
   }
 
   TEST_CASE_METHOD(BuilderFixture, "Style scroll-behavior and scrollbar-gutter", "[Style][Values][Overflow]")

@@ -1,8 +1,8 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
+#include "Krystal.Web/Css/Inline/Computed/BaselineShift.hpp"
 #include "Krystal.Web/Css/Inline/Computed/LineFitEdge.hpp"
 #include "Krystal.Web/Css/Inline/Computed/LineHeight.hpp"
-#include "Krystal.Web/Css/Inline/Computed/SVGBaselineShift.hpp"
 #include "Krystal.Web/Css/Inline/Computed/TextBoxEdge.hpp"
 #include "Krystal.Web/Css/Inline/Computed/VerticalAlign.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
@@ -61,9 +61,8 @@ namespace krys::web::style::tests
   TEST_CASE_METHOD(BuilderFixture, "Style baseline-shift", "[Style][Values][Inline]")
   {
     CHECK(Serialised(style::ComputedStyle::InitialBaselineShift()) == "0px");
-    CHECK(Convert<css::computed::SVGBaselineShift, PropertyId::BaselineShift>(u8"sub").IsSub());
-    CHECK(Convert<css::computed::SVGBaselineShift, PropertyId::BaselineShift>(u8"super").IsSuper());
-    CHECK(Serialised(Convert<css::computed::SVGBaselineShift, PropertyId::BaselineShift>(u8"10px"))
-          == "10px");
+    CHECK(Convert<css::computed::BaselineShift, PropertyId::BaselineShift>(u8"sub").IsSub());
+    CHECK(Convert<css::computed::BaselineShift, PropertyId::BaselineShift>(u8"super").IsSuper());
+    CHECK(Serialised(Convert<css::computed::BaselineShift, PropertyId::BaselineShift>(u8"10px")) == "10px");
   }
 }

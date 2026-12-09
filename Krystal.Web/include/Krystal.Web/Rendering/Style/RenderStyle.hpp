@@ -266,7 +266,7 @@ namespace krys::web
 
     KRYS_NODISCARD css::computed::Contain UsedContain() const noexcept;
 
-    KRYS_NODISCARD inline css::computed::TransformStyle3D UsedTransformStyle3D() const noexcept;
+    KRYS_NODISCARD inline css::computed::TransformStyle UsedTransformStyle3D() const noexcept;
 
     KRYS_NODISCARD inline float UsedPerspective() const noexcept;
 

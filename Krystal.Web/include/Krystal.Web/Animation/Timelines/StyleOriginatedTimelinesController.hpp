@@ -42,7 +42,7 @@ namespace krys::web
 
   namespace style
   {
-    struct ViewTimelineInsetItem;
+    struct SingleViewTimelineInset;
   }
 
   /// @brief A document's style-originated timelines: the named scroll and view timelines elements declare,
@@ -84,7 +84,7 @@ namespace krys::web
 
     void RegisterNamedViewTimeline(const CSSOMStringAtom &name, const style::Styleable &subject,
                                    ScrollAxis axis,
-                                   const css::computed::ViewTimelineInsetItem &insets) noexcept;
+                                   const css::computed::SingleViewTimelineInset &insets) noexcept;
 
     void UnregisterNamedTimeline(const CSSOMStringAtom &name, const style::Styleable &styleable) noexcept;
 

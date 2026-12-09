@@ -125,11 +125,11 @@ namespace krys::web::style::tests
     SECTION("text-shadow")
     {
       auto shadows =
-        Convert<css::computed::TextShadows, PropertyId::TextShadow>(u8"1px 2px 3px red, 0 0 blue");
+        Convert<css::computed::TextShadow, PropertyId::TextShadow>(u8"1px 2px 3px red, 0 0 blue");
       CHECK(Serialised(shadows) == "rgb(255, 0, 0) 1px 2px 3px, rgb(0, 0, 255) 0px 0px 0px");
 
-      auto from = Convert<css::computed::TextShadows, PropertyId::TextShadow>(u8"0 0 0 black");
-      auto to = Convert<css::computed::TextShadows, PropertyId::TextShadow>(u8"4px 8px 2px black");
+      auto from = Convert<css::computed::TextShadow, PropertyId::TextShadow>(u8"0 0 0 black");
+      auto to = Convert<css::computed::TextShadow, PropertyId::TextShadow>(u8"4px 8px 2px black");
       CHECK(Serialised(css::Blend(from, to, css::lerp::Context {Style, Style, 0.5}))
             == "rgb(0, 0, 0) 2px 4px 1px");
     }

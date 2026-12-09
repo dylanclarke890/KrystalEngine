@@ -25,7 +25,6 @@
 
 #include "Krystal.Web/Css/ScrollAnimations/ScrollAnimationsParsing.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Web/Css/Animations/Specified/SingleAnimationTimeline.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/ScrollTimelineAxis.hpp"
@@ -33,7 +32,7 @@
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeEnd.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeStart.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleScrollTimelineName.hpp"
-#include "Krystal.Web/Css/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Specified/SingleViewTimelineInset.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
@@ -61,7 +60,7 @@ namespace krys::web::css::parse_property
     }
   }
 
-  Maybe<css::specified::ViewTimelineInsetItem>
+  Maybe<css::specified::SingleViewTimelineInset>
     ParseSingleViewTimelineInsetItem(const CSSOMString &input, const ParserContext &context) noexcept
   {
     auto inputStream = InputStream(input);
@@ -73,7 +72,7 @@ namespace krys::web::css::parse_property
     tokens.DiscardWhitespace();
 
     auto state = PropertyParserState {.Context = context};
-    auto result = Parse<css::specified::ViewTimelineInsetItem>(tokens, state);
+    auto result = Parse<css::specified::SingleViewTimelineInset>(tokens, state);
 
     // Handle trailing whitespace.
     tokens.DiscardWhitespace();
@@ -172,11 +171,11 @@ namespace krys::web::css::parse_property
   {
     CommaSeparated<SmallList<css::specified::SingleScrollTimelineName, 0>> namesList;
     CommaSeparated<SmallList<css::specified::ScrollTimelineAxis, 0>> axesList;
-    CommaSeparated<SmallList<css::specified::ViewTimelineInsetItem, 0>> insetsList;
+    CommaSeparated<SmallList<css::specified::SingleViewTimelineInset, 0>> insetsList;
 
     auto DefaultInsets = []
     {
-      return css::specified::ViewTimelineInsetItem {.Start = keywords::Auto {}};
+      return css::specified::SingleViewTimelineInset {.Start = keywords::Auto {}};
     };
 
     do
@@ -195,7 +194,7 @@ namespace krys::web::css::parse_property
       if (tokens.Peek().Type() != TokenType::Comma && !tokens.IsAtEnd())
       {
         auto axis = Parse<css::specified::ScrollTimelineAxis>(tokens, state);
-        auto insets = Parse<css::specified::ViewTimelineInsetItem>(tokens, state);
+        auto insets = Parse<css::specified::SingleViewTimelineInset>(tokens, state);
 
         // Since the order of view-timeline-axis and view-timeline-inset is not guaranteed, let's try
         // view-timeline-axis again.

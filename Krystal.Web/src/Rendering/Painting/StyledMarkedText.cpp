@@ -159,7 +159,7 @@ namespace krys::web
     markedStyle.TextDecorationStyles = TextDecorationPainter::StylesForRenderer(
       renderer, lineStyle.TextDecorationLineInEffect(), isFirstLine, paintInfo.PaintBehavior);
     markedStyle.TextStyles = ComputeTextPaintStyle(renderer, lineStyle, paintInfo);
-    markedStyle.TextShadow = paintInfo.ForceTextColor() ? css::computed::TextShadows {css::keywords::None {}}
+    markedStyle.TextShadow = paintInfo.ForceTextColor() ? css::computed::TextShadow {css::keywords::None {}}
                                                         : lineStyle.TextShadow();
     return markedStyle;
   }

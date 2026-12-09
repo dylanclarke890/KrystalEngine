@@ -132,7 +132,7 @@ namespace krys::web::style
     }
   }
 
-  inline void BuilderState::SetFontDescriptionFamilies(css::computed::FontFamilies families) noexcept
+  inline void BuilderState::SetFontDescriptionFamilies(css::computed::FontFamily families) noexcept
   {
     if (_style.GetFontDescription().Families == families.ToPlatform()
         && _style.GetFontDescription().IsSpecifiedFont == families.IsSpecifiedFont())

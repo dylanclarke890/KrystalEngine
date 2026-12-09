@@ -23,7 +23,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Inline/Computed/WebKitInitialLetter.hpp"
+#include "Krystal.Web/Css/Inline/Computed/InitialLetter.hpp"
 
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Inline/Specified/InitialLetter.hpp"
@@ -31,13 +31,13 @@
 
 namespace krys::web::css::traits
 {
-  computed::WebkitInitialLetter
-    ToComputed<computed::WebkitInitialLetter>::operator()(const specified::InitialLetter &value,
-                                                          const style::BuilderState &state) noexcept
+  computed::InitialLetter
+    ToComputed<computed::InitialLetter>::operator()(const specified::InitialLetter &value,
+                                                    const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(
-      value.Value, [](keywords::Normal) -> computed::WebkitInitialLetter { return keywords::Normal {}; },
-      [&](const auto &sizeAndSink) -> computed::WebkitInitialLetter
+      value.Value, [](keywords::Normal) -> computed::InitialLetter { return keywords::Normal {}; },
+      [&](const auto &sizeAndSink) -> computed::InitialLetter
       {
         using Number = computed::Number<NonNegative, float>;
         return {css::ToComputed<Number>(get<0>(sizeAndSink), state),

@@ -24,11 +24,38 @@
 
 #pragma once
 
+#include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
+#include "Krystal.Web/Css/Values/Generic/ListOrNone.hpp"
+#include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/Style/Values/Types.hpp"
+
+namespace krys::web::css::specified
+{
+  struct AnchorName;
+}
 
 namespace krys::web::css::computed
 {
-  // <single-anchor-name> = <custom-ident excluding=none>
-  // https://drafts.csswg.org/css-anchor-position-1/#valdef-anchor-name-dashed-ident
-  using AnchorName = css::computed::ScopedName;
+  // <anchor-name-list> = <single-anchor-name>#
+  using AnchorNameList = css::CommaSeparated<FixedList<ScopedName>>;
+
+  // <'anchor-name'> = none | <anchor-name-list>
+  // https://drafts.csswg.org/css-anchor-position-1/#propdef-anchor-name
+  struct AnchorName : css::ListOrNone<AnchorNameList>
+  {
+    using css::ListOrNone<AnchorNameList>::ListOrNone;
+  };
 }
+
+namespace krys::web::css::traits
+{
+  template <>
+  struct ToComputed<computed::AnchorName>
+  {
+    KRYS_NODISCARD computed::AnchorName operator()(const specified::AnchorName &,
+                                                   const style::BuilderState &) noexcept;
+  };
+}
+
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::AnchorName)

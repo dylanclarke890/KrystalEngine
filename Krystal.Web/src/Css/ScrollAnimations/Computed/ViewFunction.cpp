@@ -40,7 +40,7 @@ namespace krys::web::style
     return css::computed::ViewFunction {css::computed::ViewFunctionParameters {
       .Axis = axis ? css::ToComputed<ScrollAxis>(*axis) : ScrollAxis::Block,
       .Insets = insets ? ToComputedInsetItem(*insets, state)
-                       : css::computed::ViewTimelineInsetItem {css::keywords::Auto {}},
+                       : css::computed::SingleViewTimelineInset {css::keywords::Auto {}},
     }};
   }
 }

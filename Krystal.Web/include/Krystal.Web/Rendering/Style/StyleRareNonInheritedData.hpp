@@ -28,7 +28,7 @@
 #include "Krystal.Core/Memory/DataRef.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
 #include "Krystal.Web/Css/Align/Computed/GapGutter.hpp"
-#include "Krystal.Web/Css/AnchorPosition/Computed/AnchorNames.hpp"
+#include "Krystal.Web/Css/AnchorPosition/Computed/AnchorName.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/NameScope.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionAnchor.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionArea.hpp"
@@ -39,7 +39,7 @@
 #include "Krystal.Web/Css/Contain/Computed/Contain.hpp"
 #include "Krystal.Web/Css/Contain/Computed/ContainerName.hpp"
 #include "Krystal.Web/Css/Grid/Computed/ItemTolerance.hpp"
-#include "Krystal.Web/Css/Inline/Computed/WebKitInitialLetter.hpp"
+#include "Krystal.Web/Css/Inline/Computed/InitialLetter.hpp"
 #include "Krystal.Web/Css/Masking/Computed/Clip.hpp"
 #include "Krystal.Web/Css/Masking/Computed/ClipPath.hpp"
 #include "Krystal.Web/Css/Masking/Computed/MaskBorder.hpp"
@@ -48,7 +48,7 @@
 #include "Krystal.Web/Css/Motion/Computed/OffsetPath.hpp"
 #include "Krystal.Web/Css/Motion/Computed/OffsetPosition.hpp"
 #include "Krystal.Web/Css/Motion/Computed/OffsetRotate.hpp"
-#include "Krystal.Web/Css/Overflow/Computed/MaximumLines.hpp"
+#include "Krystal.Web/Css/Overflow/Computed/MaxLines.hpp"
 #include "Krystal.Web/Css/Overflow/Computed/ScrollbarGutter.hpp"
 #include "Krystal.Web/Css/Overflow/Computed/ScrollBehavior.hpp"
 #include "Krystal.Web/Css/PointerEvents/Computed/TouchAction.hpp"
@@ -58,7 +58,7 @@
 #include "Krystal.Web/Css/ScrollAnimations/Computed/ProgressTimelineAxes.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/ProgressTimelineName.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/ScrollTimelines.hpp"
-#include "Krystal.Web/Css/ScrollAnimations/Computed/ViewTimelineInsets.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Computed/ViewTimelineInset.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/ViewTimelines.hpp"
 #include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarWidth.hpp"
 #include "Krystal.Web/Css/ScrollSnap/Computed/ScrollMargin.hpp"
@@ -126,11 +126,11 @@ namespace krys::web
 
     css::computed::Zoom Zoom;
 
-    css::computed::MaximumLines MaxLines;
+    css::computed::MaxLines MaxLines;
 
     css::computed::TouchAction TouchAction;
 
-    css::computed::WebkitInitialLetter InitialLetter;
+    css::computed::InitialLetter InitialLetter;
 
     DataRef<StyleBackdropFilterData> BackdropFilter;
     DataRef<StyleGridData> Grid;
@@ -162,7 +162,7 @@ namespace krys::web
     css::computed::Scale Scale;
     css::computed::Translate Translate;
 
-    css::computed::ContainerNames ContainerNames;
+    css::computed::ContainerName ContainerNames;
 
     css::computed::GapGutter ColumnGap;
     css::computed::GapGutter RowGap;
@@ -183,7 +183,7 @@ namespace krys::web
     css::computed::ProgressTimelineNames ScrollTimelineNames;
 
     css::computed::ViewTimelines ViewTimelines;
-    css::computed::ViewTimelineInsets ViewTimelineInsets;
+    css::computed::ViewTimelineInset ViewTimelineInsets;
     css::computed::ProgressTimelineAxes ViewTimelineAxes;
     css::computed::ProgressTimelineNames ViewTimelineNames;
 
@@ -196,7 +196,7 @@ namespace krys::web
 
     CSSOMStringAtom PseudoElementNameArgument;
 
-    css::computed::AnchorNames AnchorNames;
+    css::computed::AnchorName AnchorNames;
     css::computed::NameScope AnchorScope;
     css::computed::PositionAnchor PositionAnchor;
     css::computed::PositionArea PositionArea;

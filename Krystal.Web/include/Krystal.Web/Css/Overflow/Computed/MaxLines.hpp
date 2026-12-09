@@ -16,33 +16,33 @@
  * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE INC. OR
  * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
  * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+ * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
  * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
  * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/FillStroke/Computed/SVGStrokeDashoffset.hpp"
+#pragma once
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/FillStroke/Specified/StrokeDashoffset.hpp"
-#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
+#include "Krystal.Web/Css/Overflow/Specified/MaxLines.hpp"
+#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
+#include "Krystal.Web/Style/Values/Types.hpp"
 
-namespace krys::web::css::traits
+namespace krys::web::css::computed
 {
-  computed::SVGStrokeDashoffset
-    ToComputed<computed::SVGStrokeDashoffset>::operator()(const specified::StrokeDashoffset &value,
-                                                          const style::BuilderState &state) noexcept
+  // <'max-lines`> = none | <integer [1,∞]>
+  // https://www.w3.org/TR/css-overflow-4/#propdef-max-lines.
+  struct MaxLines : css::ValueOrKeyword<css::computed::Integer<css::Positive>, css::keywords::None>
   {
-    return krys::SwitchOn(
-      value, [&](const specified::LengthPercentage<All> &length) -> computed::SVGStrokeDashoffset
-      { return computed::SVGStrokeDashoffsetLength {css::ToComputed(length, state)}; },
-      // A number is in pixels.
-      [&](const specified::Number<All> &number) -> computed::SVGStrokeDashoffset
-      {
-        return computed::SVGStrokeDashoffsetLength {computed::SVGStrokeDashoffsetLength::Fixed {
-          static_cast<float>(css::ToComputed(number, state).Value)}};
-      });
-  }
+    using Base::Base;
+    using Specified = css::specified::MaxLines;
+
+    KRYS_NODISCARD constexpr bool IsNone() const noexcept
+    {
+      return IsKeyword();
+    }
+  };
 }
+
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::MaxLines)

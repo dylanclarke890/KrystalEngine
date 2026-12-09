@@ -5,7 +5,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/ScrollTimelineAxis.hpp"
-#include "Krystal.Web/Css/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Specified/SingleViewTimelineInset.hpp"
 #include "Krystal.Web/Css/Values/Generic/DashedIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
@@ -34,7 +34,7 @@ namespace krys::web::css::specified
   /// @brief The default axis (`block`) and insets (`auto`) are left out.
   using ViewFunction =
     FunctionNotation<ValueId::View,
-                     SpaceSeparated<std::tuple<Maybe<ScrollTimelineAxis>, Maybe<ViewTimelineInsetItem>>>>;
+                     SpaceSeparated<std::tuple<Maybe<ScrollTimelineAxis>, Maybe<SingleViewTimelineInset>>>>;
 
   // <single-animation-timeline> = auto | none | <dashed-ident> | <scroll()> | <view()>
   // https://drafts.csswg.org/css-animations-2/#typedef-single-animation-timeline

@@ -16,33 +16,33 @@
  * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE INC. OR
  * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
  * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
- * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
  * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
  * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#pragma once
+#include "Krystal.Web/Css/FillStroke/Computed/StrokeDashoffset.hpp"
 
-#include "Krystal.Web/Css/Overflow/Specified/MaximumLines.hpp"
-#include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
-#include "Krystal.Web/Style/Values/Types.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/FillStroke/Specified/StrokeDashoffset.hpp"
+#include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 
-namespace krys::web::css::computed
+namespace krys::web::css::traits
 {
-  // <'max-lines`> = none | <integer [1,∞]>
-  // https://www.w3.org/TR/css-overflow-4/#propdef-max-lines.
-  struct MaximumLines : css::ValueOrKeyword<css::computed::Integer<css::Positive>, css::keywords::None>
+  computed::StrokeDashoffset
+    ToComputed<computed::StrokeDashoffset>::operator()(const specified::StrokeDashoffset &value,
+                                                       const style::BuilderState &state) noexcept
   {
-    using Base::Base;
-    using Specified = css::specified::MaximumLines;
-
-    KRYS_NODISCARD constexpr bool IsNone() const noexcept
-    {
-      return IsKeyword();
-    }
-  };
+    return krys::SwitchOn(
+      value, [&](const specified::LengthPercentage<All> &length) -> computed::StrokeDashoffset
+      { return computed::StrokeDashoffsetLength {css::ToComputed(length, state)}; },
+      // A number is in pixels.
+      [&](const specified::Number<All> &number) -> computed::StrokeDashoffset
+      {
+        return computed::StrokeDashoffsetLength {
+          computed::StrokeDashoffsetLength::Fixed {static_cast<float>(css::ToComputed(number, state).Value)}};
+      });
+  }
 }
-
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::MaximumLines)

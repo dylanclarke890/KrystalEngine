@@ -84,7 +84,7 @@ namespace krys::web
     css::computed::Animations Animations;
     css::computed::Transitions Transitions;
     css::computed::Content Content;
-    css::computed::BoxShadows BoxShadow;
+    css::computed::BoxShadow BoxShadow;
     css::computed::AspectRatio AspectRatio;
 
     css::computed::AlignContent AlignContent;

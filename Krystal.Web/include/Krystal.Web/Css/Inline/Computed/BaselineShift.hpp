@@ -29,28 +29,28 @@
 
 namespace krys::web::css::computed
 {
-  using SVGBaselineShiftLength = css::computed::LengthPercentage<>;
+  using BaselineShiftLength = css::computed::LengthPercentage<>;
 
   // <'baseline-shift'> = <length-percentage> | sub | super | top | center | bottom
   // https://drafts.csswg.org/css-inline-3/#propdef-baseline-shift
   // FIXME: Support `top`, `center` and `bottom`.
-  struct SVGBaselineShift
+  struct BaselineShift
   {
-    using Length = SVGBaselineShiftLength;
+    using Length = BaselineShiftLength;
 
-    SVGBaselineShift(css::keywords::Sub keyword) noexcept : _value {keyword}
+    BaselineShift(css::keywords::Sub keyword) noexcept : _value {keyword}
     {
     }
 
-    SVGBaselineShift(css::keywords::Super keyword) noexcept : _value {keyword}
+    BaselineShift(css::keywords::Super keyword) noexcept : _value {keyword}
     {
     }
 
-    SVGBaselineShift(Length &&length) noexcept : _value {krys::move(length)}
+    BaselineShift(Length &&length) noexcept : _value {krys::move(length)}
     {
     }
 
-    SVGBaselineShift(css::UnitConstant<css::LengthUnit::Px> constant) noexcept : _value {Length {constant}}
+    BaselineShift(css::UnitConstant<css::LengthUnit::Px> constant) noexcept : _value {Length {constant}}
     {
     }
 
@@ -80,38 +80,38 @@ namespace krys::web::css::computed
       return krys::SwitchOn(_value, std::forward<F>(f)...);
     }
 
-    KRYS_NODISCARD bool operator==(const SVGBaselineShift &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const BaselineShift &) const noexcept = default;
 
   private:
-    friend struct css::traits::Blend<SVGBaselineShift>;
+    friend struct css::traits::Blend<BaselineShift>;
 
-    Variant<css::keywords::Sub, css::keywords::Super, SVGBaselineShiftLength> _value;
+    Variant<css::keywords::Sub, css::keywords::Super, BaselineShiftLength> _value;
   };
 }
 
 namespace krys::web::css::traits
 {
   template <>
-  struct ToComputed<computed::SVGBaselineShift>
+  struct ToComputed<computed::BaselineShift>
   {
-    KRYS_NODISCARD computed::SVGBaselineShift operator()(const specified::BaselineShift &,
-                                                         const style::BuilderState &) noexcept;
+    KRYS_NODISCARD computed::BaselineShift operator()(const specified::BaselineShift &,
+                                                      const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Blend<computed::SVGBaselineShift>
+  struct Blend<computed::BaselineShift>
   {
-    KRYS_NODISCARD static bool CanBlend(const computed::SVGBaselineShift &,
-                                        const computed::SVGBaselineShift &) noexcept;
+    KRYS_NODISCARD static bool CanBlend(const computed::BaselineShift &,
+                                        const computed::BaselineShift &) noexcept;
 
     KRYS_NODISCARD static bool
-      RequiresInterpolationForAccumulativeIteration(const computed::SVGBaselineShift &,
-                                                    const computed::SVGBaselineShift &) noexcept;
+      RequiresInterpolationForAccumulativeIteration(const computed::BaselineShift &,
+                                                    const computed::BaselineShift &) noexcept;
 
-    KRYS_NODISCARD computed::SVGBaselineShift operator()(const computed::SVGBaselineShift &,
-                                                         const computed::SVGBaselineShift &,
-                                                         const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::BaselineShift operator()(const computed::BaselineShift &,
+                                                      const computed::BaselineShift &,
+                                                      const BlendingContext &) noexcept;
   };
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SVGBaselineShift)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::BaselineShift)

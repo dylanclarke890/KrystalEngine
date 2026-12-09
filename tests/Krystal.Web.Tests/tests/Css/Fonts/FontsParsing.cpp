@@ -7,7 +7,7 @@
 #include "Krystal.Web/Css/Fonts/Specified/FontFaceStyle.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontFaceWeight.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontFaceWidth.hpp"
-#include "Krystal.Web/Css/Fonts/Specified/FontFamilies.hpp"
+#include "Krystal.Web/Css/Fonts/Specified/FontFamily.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontFamilyName.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontFeatureSettings.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontPaletteFamilies.hpp"
@@ -117,17 +117,17 @@ namespace krys::web::css::parse_property::tests
 
   TEST_CASE("font-family: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(ParseToText<specified::FontFamilies>(u8"serif") == "serif");
-    CHECK(ParseToText<specified::FontFamilies>(u8"Arial, \"Times New Roman\", sans-serif")
+    CHECK(ParseToText<specified::FontFamily>(u8"serif") == "serif");
+    CHECK(ParseToText<specified::FontFamily>(u8"Arial, \"Times New Roman\", sans-serif")
           == "Arial, \"Times New Roman\", sans-serif");
     // There are no prefixed generic families: these are family names.
-    CHECK(ParseToText<specified::FontFamilies>(u8"-webkit-body, -webkit-pictograph, math")
+    CHECK(ParseToText<specified::FontFamily>(u8"-webkit-body, -webkit-pictograph, math")
           == "-webkit-body, -webkit-pictograph, math");
-    CHECK(ParseToText<specified::FontFamilies>(u8"system-ui") == "system-ui");
+    CHECK(ParseToText<specified::FontFamily>(u8"system-ui") == "system-ui");
 
-    CHECK(ParseToText<specified::FontFamilies>(u8"Arial,") == "<null>");
-    CHECK(ParseToText<specified::FontFamilies>(u8"Arial, 10px") == "<null>");
-    CHECK(ParseToText<specified::FontFamilies>(u8"initial") == "<null>");
+    CHECK(ParseToText<specified::FontFamily>(u8"Arial,") == "<null>");
+    CHECK(ParseToText<specified::FontFamily>(u8"Arial, 10px") == "<null>");
+    CHECK(ParseToText<specified::FontFamily>(u8"initial") == "<null>");
   }
 
   TEST_CASE("font-size-adjust: parsing", "[CSS][Properties][Consumers]")

@@ -27,7 +27,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
 #include "Krystal.Web/Css/Animations/Specified/SingleAnimationTimeline.hpp"
-#include "Krystal.Web/Css/ScrollAnimations/Computed/ViewTimelineInsets.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Computed/ViewTimelineInset.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
@@ -37,7 +37,7 @@ namespace krys::web::css::computed
   struct ViewFunctionParameters
   {
     ScrollAxis Axis;
-    ViewTimelineInsetItem Insets;
+    SingleViewTimelineInset Insets;
 
     KRYS_NODISCARD bool operator==(const ViewFunctionParameters &) const noexcept = default;
   };

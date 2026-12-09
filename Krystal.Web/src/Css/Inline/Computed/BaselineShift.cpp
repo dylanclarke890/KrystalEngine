@@ -22,7 +22,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Inline/Computed/SVGBaselineShift.hpp"
+#include "Krystal.Web/Css/Inline/Computed/BaselineShift.hpp"
 
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
 #include "Krystal.Web/Css/Inline/Specified/BaselineShift.hpp"
@@ -34,12 +34,12 @@
 
 namespace krys::web::css::traits
 {
-  computed::SVGBaselineShift
-    ToComputed<computed::SVGBaselineShift>::operator()(const specified::BaselineShift &value,
-                                                       const style::BuilderState &state) noexcept
+  computed::BaselineShift
+    ToComputed<computed::BaselineShift>::operator()(const specified::BaselineShift &value,
+                                                    const style::BuilderState &state) noexcept
   {
     return krys::SwitchOn(value,
-                          [&](const auto &value) -> computed::SVGBaselineShift
+                          [&](const auto &value) -> computed::BaselineShift
                           {
                             if constexpr (specified::PrimitiveKeyword<remove_cvref_t<decltype(value)>>)
                             {
@@ -47,20 +47,20 @@ namespace krys::web::css::traits
                             }
                             else
                             {
-                              return computed::SVGBaselineShiftLength {
+                              return computed::BaselineShiftLength {
                                 css::ToComputed(specified::LengthPercentage<> {value}, state)};
                             }
                           });
   }
 
-  bool Blend<computed::SVGBaselineShift>::CanBlend(const computed::SVGBaselineShift &a,
-                                                   const computed::SVGBaselineShift &b) noexcept
+  bool Blend<computed::BaselineShift>::CanBlend(const computed::BaselineShift &a,
+                                                const computed::BaselineShift &b) noexcept
   {
     return a._value.index() == b._value.index();
   }
 
-  bool Blend<computed::SVGBaselineShift>::RequiresInterpolationForAccumulativeIteration(
-    const computed::SVGBaselineShift &a, const computed::SVGBaselineShift &b) noexcept
+  bool Blend<computed::BaselineShift>::RequiresInterpolationForAccumulativeIteration(
+    const computed::BaselineShift &a, const computed::BaselineShift &b) noexcept
   {
     if (a._value.index() != b._value.index())
     {
@@ -73,10 +73,9 @@ namespace krys::web::css::traits
     return css::RequiresInterpolationForAccumulativeIteration(*a.TryLength(), *b.TryLength());
   }
 
-  computed::SVGBaselineShift
-    Blend<computed::SVGBaselineShift>::operator()(const computed::SVGBaselineShift &a,
-                                                  const computed::SVGBaselineShift &b,
-                                                  const BlendingContext &context) noexcept
+  computed::BaselineShift Blend<computed::BaselineShift>::operator()(const computed::BaselineShift &a,
+                                                                     const computed::BaselineShift &b,
+                                                                     const BlendingContext &context) noexcept
   {
     if (!a.IsLength() || !b.IsLength())
     {

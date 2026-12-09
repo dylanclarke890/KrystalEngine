@@ -57,13 +57,13 @@ namespace krys::web
     const RenderStyle &_renderStyle;
     TextPaintStyle _style;
     StringAtom _emphasisMark;
-    const css::computed::TextShadows &_shadow;
+    const css::computed::TextShadow &_shadow;
     float _emphasisMarkOffset {0};
     const RenderCombineText *_combinedText;
 
   public:
     TextPainter(GraphicsContext &context, const FontCascade &font, const RenderStyle &renderStyle,
-                TextPaintStyle textPaintStyle, const css::computed::TextShadows &shadow,
+                TextPaintStyle textPaintStyle, const css::computed::TextShadow &shadow,
                 StringAtom emphasisMark, float emphasisMarkOffset,
                 const RenderCombineText *combinedText = nullptr) noexcept;
 
@@ -78,7 +78,7 @@ namespace krys::web
                                   const StringAtom &emphasisMark, float emphasisMarkOffset,
                                   const PointF &textOrigin, uint32 startOffset, uint32 endOffset) noexcept;
 
-    void PaintTextWithShadows(const css::computed::TextShadows *shadows, const FontCascade &font,
+    void PaintTextWithShadows(const css::computed::TextShadow *shadows, const FontCascade &font,
                               const TextRun &textRun, const RectF &boxRect, const PointF &textOrigin,
                               uint32 startOffset, uint32 endOffset, const StringAtom &emphasisMark,
                               float emphasisMarkOffset, bool stroked) noexcept;
@@ -86,7 +86,7 @@ namespace krys::web
     void PaintTextAndEmphasisMarksIfNeeded(const TextRun &textRun, const RectF &boxRect,
                                            const PointF &textOrigin, uint32 startOffset, uint32 endOffset,
                                            const TextPaintStyle &paintStyle,
-                                           const css::computed::TextShadows &shadow) noexcept;
+                                           const css::computed::TextShadow &shadow) noexcept;
   };
 
   /// @brief Sets a context up to draw one shadow of some text for as long as it lives: the shadow alone
@@ -99,7 +99,7 @@ namespace krys::web
   private:
     SizeF _extraOffset;
     GraphicsContext &_context;
-    const css::computed::TextShadow *_shadow;
+    const css::computed::SingleTextShadow *_shadow;
     bool _onlyDrawsShadow : 1;
     bool _avoidDrawingShadow : 1;
     bool _nothingToDraw : 1;
@@ -107,9 +107,9 @@ namespace krys::web
 
   public:
     ShadowApplier(const RenderStyle &renderStyle, GraphicsContext &context,
-                  const css::computed::TextShadow *shadow, const RectF &textRect, bool isLastShadowIteration,
-                  bool lastShadowIterationShouldDrawText = true, bool opaque = false,
-                  bool ignoreWritingMode = false) noexcept;
+                  const css::computed::SingleTextShadow *shadow, const RectF &textRect,
+                  bool isLastShadowIteration, bool lastShadowIterationShouldDrawText = true,
+                  bool opaque = false, bool ignoreWritingMode = false) noexcept;
 
     ~ShadowApplier() noexcept;
 

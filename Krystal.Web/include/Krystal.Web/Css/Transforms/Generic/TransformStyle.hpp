@@ -1,6 +1,5 @@
 ﻿/*
- * Copyright (C) 2024 Apple Inc. All rights reserved.
- * Copyright (C) 2024 Samuel Weinig <sam@webkit.org>
+ * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,31 +22,32 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
-#include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Traits/Parse.hpp"
-#include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
+#pragma once
 
-namespace krys::web::css::traits
+#include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
+
+namespace krys::web::css
 {
-  Maybe<specified::ViewTimelineInsetItem>
-    Parse<specified::ViewTimelineInsetItem>::operator()(TokenRange &tokens, PropertyParserState &state,
-                                                        const NumberParsingOptions &) noexcept
+  /// @brief Whether an element's children share its 3D space or are flattened into it.
+  // <'transform-style'> = flat | preserve-3d
+  // https://drafts.csswg.org/css-transforms-2/#propdef-transform-style
+  enum class TransformStyle : uint8
   {
-    auto start = css::Parse<keywords::Auto, specified::LengthPercentage<>>(tokens, state);
-    if (!start)
-    {
-      return null;
-    }
+    Flat,
+    Preserve3D,
+  };
 
-    specified::ViewTimelineInsetItem item {.Start = krys::move(*start)};
-    if (auto end = css::Parse<keywords::Auto, specified::LengthPercentage<>>(tokens, state);
-        end && *end != item.Start)
-    {
-      item.End = krys::move(*end);
-    }
-    return item;
+  consteval TransformStyle MaxEnumValue(TransformStyle) noexcept
+  {
+    return TransformStyle::Preserve3D;
+  }
+
+  consteval auto EnumKeywords(TransformStyle) noexcept
+  {
+    return KeywordTable<TransformStyle>({
+      {TransformStyle::Flat, ValueId::Flat},
+      {TransformStyle::Preserve3D, ValueId::Preserve3d},
+    });
   }
 }

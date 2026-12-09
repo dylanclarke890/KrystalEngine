@@ -27,7 +27,7 @@
 
 #include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Web/Css/SVG/Computed/SVGPaintOrder.hpp"
+#include "Krystal.Web/Css/SVG/Computed/PaintOrder.hpp"
 #include "Krystal.Web/Css/TextDecoration/Computed/TextShadow.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
@@ -47,7 +47,7 @@ namespace krys::web
     Colour EmphasisMarkColor;
     float StrokeWidth {0};
     bool HasExplicitlySetFillColor {false};
-    css::computed::SVGPaintOrder PaintOrder {css::keywords::Normal {}};
+    css::computed::PaintOrder PaintOrder {css::keywords::Normal {}};
     LineJoin Join {LineJoin::Miter};
     LineCap Cap {LineCap::Butt};
     float MiterLimit {DefaultMiterLimit};
@@ -72,7 +72,7 @@ namespace krys::web
   /// colours, stroke and (into @p selectionShadow) shadow.
   KRYS_NODISCARD TextPaintStyle ComputeTextSelectionPaintStyle(
     const TextPaintStyle &textPaintStyle, const RenderText &renderer, const RenderStyle &lineStyle,
-    const PaintInfo &paintInfo, css::computed::TextShadows &selectionShadow) noexcept;
+    const PaintInfo &paintInfo, css::computed::TextShadow &selectionShadow) noexcept;
 
   enum FillColorType
   {

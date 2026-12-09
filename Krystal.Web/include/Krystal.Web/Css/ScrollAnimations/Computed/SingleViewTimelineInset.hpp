@@ -27,7 +27,7 @@
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Web/Css/ScrollAnimations/Specified/ViewTimelineInsetItem.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/Specified/SingleViewTimelineInset.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 #include "Krystal.Web/Css/Values/Generic/ListOrDefault.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
@@ -36,8 +36,8 @@
 
 namespace krys::web::css::computed
 {
-  // <single-view-timeline-inset-item> = [ [ auto | <length-percentage> ]{1,2} ]
-  struct ViewTimelineInsetItem
+  // <single-view-timeline-inset> = [ [ auto | <length-percentage> ]{1,2} ]
+  struct SingleViewTimelineInset
   {
     struct Length : css::computed::LengthPercentageOrKeyword<css::All, css::keywords::Auto>
     {
@@ -51,15 +51,15 @@ namespace krys::web::css::computed
 
     css::SpaceSeparated<css::Coalescing<Array<Length, 2>>> Value;
 
-    ViewTimelineInsetItem(css::keywords::Auto keyword) noexcept : Value {Length {keyword}, Length {keyword}}
+    SingleViewTimelineInset(css::keywords::Auto keyword) noexcept : Value {Length {keyword}, Length {keyword}}
     {
     }
 
-    ViewTimelineInsetItem(const Length &length) noexcept : Value {length, length}
+    SingleViewTimelineInset(const Length &length) noexcept : Value {length, length}
     {
     }
 
-    ViewTimelineInsetItem(Length &&first, Length &&second) noexcept
+    SingleViewTimelineInset(Length &&first, Length &&second) noexcept
         : Value {krys::move(first), krys::move(second)}
     {
     }
@@ -74,31 +74,32 @@ namespace krys::web::css::computed
       return css::get<1>(Value);
     }
 
-    KRYS_NODISCARD bool operator==(const ViewTimelineInsetItem &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const SingleViewTimelineInset &) const noexcept = default;
   };
 
-  KRYS_DEFINE_TYPE_WRAPPER_GET(ViewTimelineInsetItem, Value);
+  KRYS_DEFINE_TYPE_WRAPPER_GET(SingleViewTimelineInset, Value);
 }
 
 namespace krys::web::css::traits
 {
   template <>
-  struct ToComputed<computed::ViewTimelineInsetItem>
+  struct ToComputed<computed::SingleViewTimelineInset>
   {
-    KRYS_NODISCARD computed::ViewTimelineInsetItem operator()(const specified::ViewTimelineInsetItem &,
-                                                              const style::BuilderState &) noexcept;
+    KRYS_NODISCARD computed::SingleViewTimelineInset operator()(const specified::SingleViewTimelineInset &,
+                                                                const style::BuilderState &) noexcept;
   };
 }
 
 namespace krys::web::style
 {
-  KRYS_NODISCARD css::computed::ViewTimelineInsetItem
-    ToComputedInsetItem(const css::specified::ViewTimelineInsetItem &item,
+  KRYS_NODISCARD css::computed::SingleViewTimelineInset
+    ToComputedInsetItem(const css::specified::SingleViewTimelineInset &item,
                         const BuilderState &state) noexcept;
 
-  KRYS_NODISCARD css::specified::ViewTimelineInsetItem
-    ToSpecifiedInsetItem(const css::computed::ViewTimelineInsetItem &item, const RenderStyle &style) noexcept;
+  KRYS_NODISCARD css::specified::SingleViewTimelineInset
+    ToSpecifiedInsetItem(const css::computed::SingleViewTimelineInset &item,
+                         const RenderStyle &style) noexcept;
 }
 
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::ViewTimelineInsetItem::Length)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::ViewTimelineInsetItem)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SingleViewTimelineInset::Length)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::SingleViewTimelineInset)

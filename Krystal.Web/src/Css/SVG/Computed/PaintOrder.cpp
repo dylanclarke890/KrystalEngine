@@ -22,14 +22,14 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/SVG/Computed/SVGPaintOrder.hpp"
+#include "Krystal.Web/Css/SVG/Computed/PaintOrder.hpp"
 
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/SVG/Specified/SVGPaintOrder.hpp"
+#include "Krystal.Web/Css/SVG/Specified/PaintOrder.hpp"
 
 namespace krys::web::css::computed
 {
-  std::span<const PaintType, 3> SVGPaintOrder::PaintTypes() const noexcept
+  std::span<const PaintType, 3> PaintOrder::PaintTypes() const noexcept
   {
     constexpr static std::array fillStrokeMarkers {PaintType::Fill, PaintType::Stroke, PaintType::Markers};
     constexpr static std::array fillMarkersStroke {PaintType::Fill, PaintType::Markers, PaintType::Stroke};
@@ -54,13 +54,13 @@ namespace krys::web::css::computed
 
 namespace krys::web::css::traits
 {
-  computed::SVGPaintOrder
-    ToComputed<computed::SVGPaintOrder>::operator()(const specified::SVGPaintOrder &value) noexcept
+  computed::PaintOrder
+    ToComputed<computed::PaintOrder>::operator()(const specified::PaintOrder &value) noexcept
   {
-    using Computed = computed::SVGPaintOrder;
+    using Computed = computed::PaintOrder;
     return krys::SwitchOn(
       value.Value, [](keywords::Normal) -> Computed { return keywords::Normal {}; },
-      [](const specified::SVGPaintOrderKeywords &order) -> Computed
+      [](const specified::PaintOrderKeywords &order) -> Computed
       {
         if (!order.Second)
         {

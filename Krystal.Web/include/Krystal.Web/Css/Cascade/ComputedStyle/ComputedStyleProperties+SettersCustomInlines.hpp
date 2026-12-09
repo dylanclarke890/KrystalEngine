@@ -201,7 +201,7 @@ namespace krys::web::style
     UpdateFontDescription([&](FontCascadeDescription &font) { font.OpticalSizing = opticalSizing; });
   }
 
-  inline void ComputedStyleProperties::SetFontFamily(css::computed::FontFamilies families) noexcept
+  inline void ComputedStyleProperties::SetFontFamily(css::computed::FontFamily families) noexcept
   {
     UpdateFontDescription([&](FontCascadeDescription &font) { font.Families = families.TakePlatform(); });
   }

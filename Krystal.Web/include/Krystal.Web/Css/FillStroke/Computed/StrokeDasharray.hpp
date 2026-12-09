@@ -33,25 +33,25 @@
 namespace krys::web::css::computed
 {
   // <dasharray-value> = [ <length-percentage [0,∞]> | <number [0,∞]>@(converted-to-px) ]
-  using SVGStrokeDasharrayValueLength = css::computed::LengthPercentage<css::NonNegative>;
+  using StrokeDasharrayValueLength = css::computed::LengthPercentage<css::NonNegative>;
 
-  struct SVGStrokeDasharrayValue
+  struct StrokeDasharrayValue
   {
-    using Fixed = SVGStrokeDasharrayValueLength::Fixed;
-    using Percentage = SVGStrokeDasharrayValueLength::Percentage;
-    using Calc = SVGStrokeDasharrayValueLength::Calc;
+    using Fixed = StrokeDasharrayValueLength::Fixed;
+    using Percentage = StrokeDasharrayValueLength::Percentage;
+    using Calc = StrokeDasharrayValueLength::Calc;
 
-    SVGStrokeDasharrayValueLength Value;
+    StrokeDasharrayValueLength Value;
 
-    SVGStrokeDasharrayValue(SVGStrokeDasharrayValueLength &&length) noexcept : Value {krys::move(length)}
+    StrokeDasharrayValue(StrokeDasharrayValueLength &&length) noexcept : Value {krys::move(length)}
     {
     }
 
-    SVGStrokeDasharrayValue(css::UnitConstant<css::LengthUnit::Px> constant) noexcept : Value {constant}
+    StrokeDasharrayValue(css::UnitConstant<css::LengthUnit::Px> constant) noexcept : Value {constant}
     {
     }
 
-    SVGStrokeDasharrayValue(css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept
+    StrokeDasharrayValue(css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept
         : Value {constant}
     {
     }
@@ -62,40 +62,40 @@ namespace krys::web::css::computed
       return krys::SwitchOn(Value, std::forward<F>(f)...);
     }
 
-    KRYS_NODISCARD bool operator==(const SVGStrokeDasharrayValue &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const StrokeDasharrayValue &) const noexcept = default;
   };
 
-  KRYS_DEFINE_TYPE_WRAPPER_GET(SVGStrokeDasharrayValue, Value);
+  KRYS_DEFINE_TYPE_WRAPPER_GET(StrokeDasharrayValue, Value);
 
   // <dasharray> = [ <dasharray-value>+ ]#
-  using SVGStrokeDasharrayList = css::CommaSeparated<FixedList<SVGStrokeDasharrayValue>>;
+  using StrokeDasharrayList = css::CommaSeparated<FixedList<StrokeDasharrayValue>>;
 
   // <'stroke-dasharray'> = none | <dasharray>
   // NOTE: Unitless numbers come from SVG 2's definition; fill-stroke-3 takes only <length-percentage>.
   // https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-dasharray
-  struct SVGStrokeDasharray : css::ListOrNone<SVGStrokeDasharrayList>
+  struct StrokeDasharray : css::ListOrNone<StrokeDasharrayList>
   {
-    using css::ListOrNone<SVGStrokeDasharrayList>::ListOrNone;
+    using css::ListOrNone<StrokeDasharrayList>::ListOrNone;
   };
 }
 
 namespace krys::web::css::traits
 {
   template <>
-  struct ToComputed<computed::SVGStrokeDasharray>
+  struct ToComputed<computed::StrokeDasharray>
   {
-    KRYS_NODISCARD computed::SVGStrokeDasharray operator()(const specified::StrokeDasharray &,
-                                                           const style::BuilderState &) noexcept;
+    KRYS_NODISCARD computed::StrokeDasharray operator()(const specified::StrokeDasharray &,
+                                                        const style::BuilderState &) noexcept;
   };
 
   template <>
-  struct Blend<computed::SVGStrokeDasharray>
+  struct Blend<computed::StrokeDasharray>
   {
-    KRYS_NODISCARD computed::SVGStrokeDasharray operator()(const computed::SVGStrokeDasharray &,
-                                                           const computed::SVGStrokeDasharray &,
-                                                           const BlendingContext &) noexcept;
+    KRYS_NODISCARD computed::StrokeDasharray operator()(const computed::StrokeDasharray &,
+                                                        const computed::StrokeDasharray &,
+                                                        const BlendingContext &) noexcept;
   };
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::SVGStrokeDasharrayValue)
-KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SVGStrokeDasharray)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::computed::StrokeDasharrayValue)
+KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::StrokeDasharray)

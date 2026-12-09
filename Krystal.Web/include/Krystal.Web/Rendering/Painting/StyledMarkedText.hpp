@@ -45,7 +45,7 @@ namespace krys::web
       Colour BackgroundColor;
       TextPaintStyle TextStyles;
       TextDecorationPainter::Styles TextDecorationStyles;
-      css::computed::TextShadows TextShadow {css::keywords::None {}};
+      css::computed::TextShadow TextShadow {css::keywords::None {}};
       float Alpha {1};
     };
 

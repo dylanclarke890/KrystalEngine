@@ -43,10 +43,9 @@ namespace krys::web::style::tests
     CHECK(Style.LineHeight().IsNormal());
   }
 
-  TEST_CASE_METHOD(BuilderFixture, "Style FontFamilies", "[Style][Values][Fonts]")
+  TEST_CASE_METHOD(BuilderFixture, "Style FontFamily", "[Style][Values][Fonts]")
   {
-    auto families =
-      Convert<css::computed::FontFamilies, PropertyId::FontFamily>(u8"\"Foo Bar\", serif, Arial");
+    auto families = Convert<css::computed::FontFamily, PropertyId::FontFamily>(u8"\"Foo Bar\", serif, Arial");
     REQUIRE(families.size() == 3);
     CHECK(families.IsSpecifiedFont());
     CHECK(families.First().Value == u8"Foo Bar");
@@ -54,7 +53,7 @@ namespace krys::web::style::tests
     CHECK(families.Last().Value == u8"Arial");
     CHECK(Serialised(families) == "\"Foo Bar\", serif, Arial");
 
-    auto generic = Convert<css::computed::FontFamilies, PropertyId::FontFamily>(u8"monospace, Courier");
+    auto generic = Convert<css::computed::FontFamily, PropertyId::FontFamily>(u8"monospace, Courier");
     CHECK(generic.FirstFontKind() == css::computed::FontFamilyKind::Generic);
     CHECK(generic.First().Value == css::generic_font_family_names::MonospaceFamily());
     CHECK(Serialised(generic) == "monospace, Courier");
@@ -62,7 +61,7 @@ namespace krys::web::style::tests
     CHECK_FALSE(IsInvalid());
 
     CHECK(families
-          == Convert<css::computed::FontFamilies, PropertyId::FontFamily>(u8"\"Foo Bar\", serif, Arial"));
+          == Convert<css::computed::FontFamily, PropertyId::FontFamily>(u8"\"Foo Bar\", serif, Arial"));
     CHECK_FALSE(families == generic);
   }
 

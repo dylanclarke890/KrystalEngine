@@ -49,7 +49,7 @@ namespace krys::web
     GraphicsContext &_context;
     bool _isPrinting {false};
     WritingMode _writingMode;
-    const css::computed::TextShadows &_shadow;
+    const css::computed::TextShadow &_shadow;
     const FontCascade &_font;
 
   public:
@@ -91,7 +91,7 @@ namespace krys::web
     };
 
     TextDecorationPainter(GraphicsContext &context, const FontCascade &font,
-                          const css::computed::TextShadows &shadow, bool isPrinting,
+                          const css::computed::TextShadow &shadow, bool isPrinting,
                           WritingMode writingMode) noexcept;
 
     /// @brief Paints the underlines and overlines of @p textRun (and the shadows of all its decorations).

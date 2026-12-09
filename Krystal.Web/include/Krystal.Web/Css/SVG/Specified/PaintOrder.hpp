@@ -16,16 +16,16 @@ namespace krys::web::css::specified
 
   /// @brief The first of the order, and the second when it isn't the one that follows the first by default;
   /// the rest follow in the default order (fill, stroke, markers).
-  struct SVGPaintOrderKeywords
+  struct PaintOrderKeywords
   {
     PaintOrderKeyword First;
     Maybe<PaintOrderKeyword> Second;
 
-    KRYS_NODISCARD bool operator==(const SVGPaintOrderKeywords &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const PaintOrderKeywords &) const noexcept = default;
   };
 
   template <size_t I>
-  KRYS_NODISCARD const auto &get(const SVGPaintOrderKeywords &value) noexcept
+  KRYS_NODISCARD const auto &get(const PaintOrderKeywords &value) noexcept
   {
     if constexpr (I == 0)
     {
@@ -39,30 +39,30 @@ namespace krys::web::css::specified
 
   // <'paint-order'> = normal | [ fill || stroke || markers ]
   // https://svgwg.org/svg2-draft/painting.html#PaintOrderProperty
-  struct SVGPaintOrder
+  struct PaintOrder
   {
-    Variant<keywords::Normal, SVGPaintOrderKeywords> Value;
+    Variant<keywords::Normal, PaintOrderKeywords> Value;
 
-    KRYS_NODISCARD bool operator==(const SVGPaintOrder &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const PaintOrder &) const noexcept = default;
   };
 
-  KRYS_DEFINE_TYPE_WRAPPER_GET(SVGPaintOrder, Value);
+  KRYS_DEFINE_TYPE_WRAPPER_GET(PaintOrder, Value);
 }
 
 namespace krys::web::css::traits
 {
   template <>
-  struct Parse<specified::SVGPaintOrder>
+  struct Parse<specified::PaintOrder>
   {
-    KRYS_NODISCARD Maybe<specified::SVGPaintOrder> operator()(TokenRange &, PropertyParserState &,
-                                                              const NumberParsingOptions &) noexcept;
+    KRYS_NODISCARD Maybe<specified::PaintOrder> operator()(TokenRange &, PropertyParserState &,
+                                                           const NumberParsingOptions &) noexcept;
   };
 
   template <>
-  struct Serialise<specified::SVGPaintOrderKeywords> : SerialiseSeparated<ValueSeparator::Space>
+  struct Serialise<specified::PaintOrderKeywords> : SerialiseSeparated<ValueSeparator::Space>
   {
   };
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::SVGPaintOrderKeywords, 2)
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::SVGPaintOrder);
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::specified::PaintOrderKeywords, 2)
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::PaintOrder);

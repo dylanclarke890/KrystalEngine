@@ -587,8 +587,8 @@
           "FontData",
           "FontCascade"
         ],
-        "render-style-type": "css::computed::FontFamilies",
-        "parser-function": "Parse<css::specified::FontFamilies>",
+        "render-style-type": "css::computed::FontFamily",
+        "parser-function": "Parse<css::specified::FontFamily>",
         "parser-grammar": "[ <family-name> | <generic-family> ]#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -2395,7 +2395,7 @@
       "codegen-properties": {
         "render-style-storage-path": ["_svgStyle", "MiscData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "css::computed::SVGBaselineShift",
+        "render-style-type": "css::computed::BaselineShift",
         "parser-function": "Parse<css::specified::BaselineShift>",
         "parser-grammar": "sub | super | <length-percentage>",
         "parser-grammar-unused": true,
@@ -3933,8 +3933,8 @@
       "codegen-properties": {
         "render-style-storage-path": ["_nonInheritedData", "MiscData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "css::computed::BoxShadows",
-        "parser-function": "Parse<css::specified::BoxShadowProperty>",
+        "render-style-type": "css::computed::BoxShadow",
+        "parser-function": "Parse<css::specified::BoxShadow>",
         "parser-grammar": "none | <shadow>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for the strong value representation."
@@ -6384,8 +6384,8 @@
         "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "value",
-        "render-style-type": "css::computed::MaximumLines",
-        "parser-function": "Parse<css::specified::MaximumLines>",
+        "render-style-type": "css::computed::MaxLines",
+        "parser-function": "Parse<css::specified::MaxLines>",
         "parser-grammar": "none | <integer [1,inf]>",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -7396,8 +7396,8 @@
         "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "raw",
-        "render-style-type": "css::computed::SVGPaintOrder",
-        "parser-function": "Parse<css::specified::SVGPaintOrder>",
+        "render-style-type": "css::computed::PaintOrder",
+        "parser-function": "Parse<css::specified::PaintOrder>",
         "parser-grammar": "normal | [ fill || stroke || markers ]",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for transforming parsed input to minimal form."
@@ -7729,7 +7729,7 @@
         "render-style-name-for-methods": "StrokeDashArray",
         "render-style-storage-path": ["_svgStyle", "StrokeData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "css::computed::SVGStrokeDasharray",
+        "render-style-type": "css::computed::StrokeDasharray",
         "parser-function": "Parse<css::specified::StrokeDasharray>",
         "parser-function-allows-number-or-integer-input": true,
         "parser-grammar": "none | [ [ <length-percentage [0,inf] unitless-zero=forbidden> | <number [0,inf]> ]+ ]#",
@@ -7750,7 +7750,7 @@
         "render-style-name-for-methods": "StrokeDashOffset",
         "render-style-storage-path": ["_svgStyle", "StrokeData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "css::computed::SVGStrokeDashoffset",
+        "render-style-type": "css::computed::StrokeDashoffset",
         "parser-function": "Parse<css::specified::StrokeDashoffset>",
         "parser-grammar": "<length-percentage> | <number>",
         "parser-grammar-unused": true,
@@ -8131,8 +8131,8 @@
       "codegen-properties": {
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "css::computed::TextShadows",
-        "parser-function": "Parse<css::specified::TextShadowProperty>",
+        "render-style-type": "css::computed::TextShadow",
+        "parser-function": "Parse<css::specified::TextShadow>",
         "parser-grammar": "none | [ <color>? && [ <length>{2} <length [0,inf]>? ] ]#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Needs support for the strong value representation.",
@@ -8943,8 +8943,8 @@
         "render-style-name-for-methods": "ContainerNames",
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "css::computed::ContainerNames",
-        "parser-function": "Parse<css::specified::ContainerNames>",
+        "render-style-type": "css::computed::ContainerName",
+        "parser-function": "Parse<css::specified::ContainerName>",
         "parser-grammar": "none | <custom-ident excluding=none,and,or,not>+",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
@@ -10133,7 +10133,7 @@
         "render-style-initial-constexpr": true,
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "css::computed::WebkitInitialLetter",
+        "render-style-type": "css::computed::InitialLetter",
         "parser-function": "Parse<css::specified::InitialLetter>",
         "parser-grammar": "normal | <number [0,inf]>{1,2}",
         "parser-grammar-unused": true,
@@ -10338,8 +10338,8 @@
         "render-style-name-for-methods": "TextCombine",
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "css::computed::TextCombine",
-        "specified-type": "css::specified::TextCombine",
+        "render-style-type": "css::computed::TextCombineUpright",
+        "specified-type": "css::specified::TextCombineUpright",
         "parser-grammar": "<<values>>"
       },
       "specification": {
@@ -10775,8 +10775,8 @@
         "render-style-name-for-methods": "TransformStyle3D",
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "enum",
-        "render-style-type": "css::computed::TransformStyle3D",
-        "specified-type": "css::specified::TransformStyle3D",
+        "render-style-type": "css::computed::TransformStyle",
+        "specified-type": "css::specified::TransformStyle",
         "parser-grammar": "<<values>>"
       },
       "specification": {
@@ -11686,9 +11686,9 @@
         "render-style-name-for-methods": "ViewTimelineInsets",
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "css::computed::ViewTimelineInsets",
-        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::ViewTimelineInsetItem, 0>>>",
-        "parser-grammar": "<single-view-timeline-inset-item>#",
+        "render-style-type": "css::computed::ViewTimelineInset",
+        "parser-function": "Parse<CommaSeparated<SmallList<css::specified::SingleViewTimelineInset, 0>>>",
+        "parser-grammar": "<single-view-timeline-inset>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."
       },
@@ -11724,8 +11724,8 @@
         "render-style-name-for-methods": "AnchorNames",
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "reference",
-        "render-style-type": "css::computed::AnchorNames",
-        "parser-function": "Parse<css::specified::AnchorNames>",
+        "render-style-type": "css::computed::AnchorName",
+        "parser-function": "Parse<css::specified::AnchorName>",
         "parser-grammar": "none | <dashed-ident>#",
         "parser-grammar-unused": true,
         "parser-grammar-unused-reason": "Parses into the strongly typed value."

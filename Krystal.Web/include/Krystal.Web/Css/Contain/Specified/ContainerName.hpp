@@ -15,24 +15,24 @@ namespace krys::web::css::specified
 {
   // <'container-name'> = none | <custom-ident>+
   // https://drafts.csswg.org/css-conditional-5/#propdef-container-name
-  struct ContainerNames
+  struct ContainerName
   {
     Variant<keywords::None, SpaceSeparated<SmallList<CustomIdentifier, 0>>> Value;
 
-    KRYS_NODISCARD bool operator==(const ContainerNames &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const ContainerName &) const noexcept = default;
   };
 
-  KRYS_DEFINE_TYPE_WRAPPER_GET(ContainerNames, Value);
+  KRYS_DEFINE_TYPE_WRAPPER_GET(ContainerName, Value);
 }
 
 namespace krys::web::css::traits
 {
   template <>
-  struct Parse<specified::ContainerNames>
+  struct Parse<specified::ContainerName>
   {
-    KRYS_NODISCARD Maybe<specified::ContainerNames> operator()(TokenRange &, PropertyParserState &,
-                                                               const NumberParsingOptions &) noexcept;
+    KRYS_NODISCARD Maybe<specified::ContainerName> operator()(TokenRange &, PropertyParserState &,
+                                                              const NumberParsingOptions &) noexcept;
   };
 }
 
-KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::ContainerNames);
+KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE_FOR_TYPE_WRAPPER(krys::web::css::specified::ContainerName);
