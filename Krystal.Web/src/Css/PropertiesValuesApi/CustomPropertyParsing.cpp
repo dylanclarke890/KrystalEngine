@@ -218,15 +218,15 @@ namespace krys::web::css
                         style::BuilderState &builderState) noexcept
     {
       auto resolveSyntaxValue =
-        [&](const CustomPropertyComponent &value) -> Maybe<css::computed::CustomProperty::Value>
+        [&](const CustomPropertyComponent &value) -> Maybe<css::computed::CustomPropertyValue>
       {
         return krys::SwitchOn(
-          value, [](const CustomIdentifier &identifier) -> Maybe<css::computed::CustomProperty::Value>
+          value, [](const CustomIdentifier &identifier) -> Maybe<css::computed::CustomPropertyValue>
           { return identifier; },
-          [](const CSSOMString &string) -> Maybe<css::computed::CustomProperty::Value> { return string; },
-          [&](const css::specified::Integer<> &integer) -> Maybe<css::computed::CustomProperty::Value>
+          [](const CSSOMString &string) -> Maybe<css::computed::CustomPropertyValue> { return string; },
+          [&](const css::specified::Integer<> &integer) -> Maybe<css::computed::CustomPropertyValue>
           { return css::computed::Number<> {static_cast<double>(ToComputed(integer, builderState).Value)}; },
-          [&](const css::specified::Image &image) -> Maybe<css::computed::CustomProperty::Value>
+          [&](const css::specified::Image &image) -> Maybe<css::computed::CustomPropertyValue>
           {
             auto styleImage = builderState.CreateStyleImage(image);
             if (!styleImage)
@@ -236,22 +236,21 @@ namespace krys::web::css
             Ref<StyleImage> created = krys::move(styleImage);
             return css::computed::ImageWrapper {krys::move(created)};
           },
-          [](const css::specified::TransformList &) -> Maybe<css::computed::CustomProperty::Value>
+          [](const css::specified::TransformList &) -> Maybe<css::computed::CustomPropertyValue>
           { return null; },
-          [&](const css::specified::Color &color) -> Maybe<css::computed::CustomProperty::Value>
+          [&](const css::specified::Color &color) -> Maybe<css::computed::CustomPropertyValue>
           { return ToComputed<css::computed::Color>(color, builderState); },
-          [&](const css::specified::Url &url) -> Maybe<css::computed::CustomProperty::Value>
+          [&](const css::specified::Url &url) -> Maybe<css::computed::CustomPropertyValue>
           { return ToComputed<css::computed::Url>(url, builderState); },
-          [&](
-            const css::specified::TransformFunction &function) -> Maybe<css::computed::CustomProperty::Value>
+          [&](const css::specified::TransformFunction &function) -> Maybe<css::computed::CustomPropertyValue>
           { return ToComputed<css::computed::TransformFunction>(function, builderState); },
-          [&](const auto &typed) -> Maybe<css::computed::CustomProperty::Value>
+          [&](const auto &typed) -> Maybe<css::computed::CustomPropertyValue>
           { return ToComputed(typed, builderState); });
       };
 
       if (const auto *transformList = std::get_if<css::specified::TransformList>(&components.Values[0]))
       {
-        auto syntaxValueList = css::computed::CustomProperty::ValueList {{}, ValueSeparator::Space};
+        auto syntaxValueList = css::computed::CustomPropertyValueList {{}, ValueSeparator::Space};
         for (const auto &function : *transformList)
         {
           syntaxValueList.Values.push_back(
@@ -262,7 +261,7 @@ namespace krys::web::css
 
       if (components.Multiplier != CustomPropertySyntax::Multiplier::Single)
       {
-        auto syntaxValueList = css::computed::CustomProperty::ValueList {
+        auto syntaxValueList = css::computed::CustomPropertyValueList {
           {},
           components.Multiplier == CustomPropertySyntax::Multiplier::CommaList ? ValueSeparator::Comma
                                                                                : ValueSeparator::Space};

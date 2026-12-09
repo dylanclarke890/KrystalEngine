@@ -2122,6 +2122,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/Traits/ComputedStyleDependencies.cpp
   src/Css/Values/Traits/ToLengthConversionData.cpp
   src/Css/Variables/Computed/CustomProperty.cpp
+  src/Css/Variables/Computed/CustomPropertyBlending.cpp
   src/Css/Variables/PendingSubstitution.cpp
   src/Css/Variables/Specified/CustomProperty.cpp
   src/Css/Variables/VariableData.cpp

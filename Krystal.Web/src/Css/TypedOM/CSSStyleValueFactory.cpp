@@ -354,10 +354,9 @@ namespace krys::web
     {
       return property.PropertyValueSerialisation(style);
     };
-    auto reify = [&](const css::computed::CustomProperty::Value &value) -> RefPtr<CSSStyleValue>
+    auto reify = [&](const css::computed::CustomPropertyValue &value) -> RefPtr<CSSStyleValue>
     {
-      return krys::SwitchOn(
-        value,
+      return value.SwitchOn(
         [&]<css::computed::Numeric TNumeric>(const TNumeric &numeric) -> RefPtr<CSSStyleValue>
         {
           auto number = css::TypedNumber(css::ToSpecified(numeric, style));
@@ -378,8 +377,8 @@ namespace krys::web
       [](const css::computed::CustomProperty::GuaranteedInvalid &) -> RefPtr<CSSStyleValue>
       { return nullptr; }, [](const Ref<css::VariableData> &data) -> RefPtr<CSSStyleValue>
       { return CSSUnparsedValue::Create(data->TokenRange()); },
-      [&](const css::computed::CustomProperty::Value &value) { return reify(value); },
-      [&](const css::computed::CustomProperty::ValueList &list) -> RefPtr<CSSStyleValue>
+      [&](const css::computed::CustomPropertyValue &value) { return reify(value); },
+      [&](const css::computed::CustomPropertyValueList &list) -> RefPtr<CSSStyleValue>
       {
         return list.Values.size() == 1uz ? reify(list.Values[0])
                                          : RefPtr<CSSStyleValue> {CSSStyleValue::Create(textOf())};

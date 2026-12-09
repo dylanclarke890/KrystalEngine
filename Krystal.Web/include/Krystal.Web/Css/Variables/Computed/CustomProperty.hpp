@@ -24,10 +24,12 @@
 
 #pragma once
 
+#include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Core/TypeTraits.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Images/Computed/ImageWrapper.hpp"
@@ -37,6 +39,7 @@
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/ValueSeparator.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
 #include "Krystal.Web/Css/Variables/VariableData.hpp"
 
 namespace krys::web
@@ -46,6 +49,37 @@ namespace krys::web
 
 namespace krys::web::css::computed
 {
+  /// @brief A registered custom property's value: one of the types its syntax allows.
+  struct CustomPropertyValue
+  {
+    using Kind =
+      Variant<css::computed::LengthPercentage<>, css::computed::Length<>, css::computed::Number<>,
+              css::computed::Percentage<>, css::computed::Angle<>, css::computed::Time<>,
+              css::computed::Resolution<>, css::computed::ImageWrapper, css::computed::Color,
+              css::computed::Url, css::CustomIdentifier, CSSOMString, css::computed::TransformFunction>;
+
+    Kind Value;
+
+    template <typename T>
+    requires(!SameType<remove_cvref_t<T>, CustomPropertyValue> && Constructible<Kind, T>)
+    CustomPropertyValue(T &&value) noexcept : Value {std::forward<T>(value)}
+    {
+    }
+
+    KRYS_FORWARD_VARIANT_FUNCTIONS(CustomPropertyValue, Value)
+
+    KRYS_NODISCARD bool operator==(const CustomPropertyValue &) const noexcept = default;
+  };
+
+  /// @brief A registered custom property's values, for a syntax that has a list of them.
+  struct CustomPropertyValueList
+  {
+    List<CustomPropertyValue> Values;
+    css::ValueSeparator Separator;
+
+    KRYS_NODISCARD bool operator==(const CustomPropertyValueList &) const noexcept = default;
+  };
+
   /// @brief The computed value of a custom property: its tokens, or a typed value when it's registered.
   class CustomProperty final : public RefCounted<CustomProperty>
   {
@@ -56,21 +90,8 @@ namespace krys::web::css::computed
       KRYS_NODISCARD constexpr bool operator==(const GuaranteedInvalid &) const noexcept = default;
     };
 
-    using Value =
-      Variant<css::computed::LengthPercentage<>, css::computed::Length<>, css::computed::Number<>,
-              css::computed::Percentage<>, css::computed::Angle<>, css::computed::Time<>,
-              css::computed::Resolution<>, css::computed::ImageWrapper, css::computed::Color,
-              css::computed::Url, css::CustomIdentifier, CSSOMString, css::computed::TransformFunction>;
-
-    struct ValueList
-    {
-      List<Value> Values;
-      css::ValueSeparator Separator;
-
-      KRYS_NODISCARD bool operator==(const ValueList &) const noexcept = default;
-    };
-
-    using Kind = Variant<GuaranteedInvalid, Ref<css::VariableData>, Value, ValueList>;
+    using Kind =
+      Variant<GuaranteedInvalid, Ref<css::VariableData>, CustomPropertyValue, CustomPropertyValueList>;
 
   private:
     const CSSOMStringAtom _name;
@@ -85,10 +106,10 @@ namespace krys::web::css::computed
                                                                           Ref<css::VariableData> &&) noexcept;
 
     KRYS_NODISCARD static Ref<const CustomProperty> CreateForValue(const CSSOMStringAtom &name,
-                                                                   Value &&) noexcept;
+                                                                   CustomPropertyValue &&) noexcept;
 
     KRYS_NODISCARD static Ref<const CustomProperty> CreateForValueList(const CSSOMStringAtom &name,
-                                                                       ValueList &&) noexcept;
+                                                                       CustomPropertyValueList &&) noexcept;
 
     KRYS_NODISCARD const CSSOMStringAtom &GetName() const noexcept
     {
@@ -144,15 +165,18 @@ namespace krys::web::css::computed
   }
 
   inline Ref<const CustomProperty> CustomProperty::CreateForValue(const CSSOMStringAtom &name,
-                                                                  Value &&value) noexcept
+                                                                  CustomPropertyValue &&value) noexcept
   {
-    return AdoptRef(*new CustomProperty(name, Kind {std::in_place_type<Value>, krys::move(value)}));
+    return AdoptRef(
+      *new CustomProperty(name, Kind {std::in_place_type<CustomPropertyValue>, krys::move(value)}));
   }
 
-  inline Ref<const CustomProperty> CustomProperty::CreateForValueList(const CSSOMStringAtom &name,
-                                                                      ValueList &&valueList) noexcept
+  inline Ref<const CustomProperty>
+    CustomProperty::CreateForValueList(const CSSOMStringAtom &name,
+                                       CustomPropertyValueList &&valueList) noexcept
   {
-    return AdoptRef(*new CustomProperty(name, Kind {std::in_place_type<ValueList>, krys::move(valueList)}));
+    return AdoptRef(
+      *new CustomProperty(name, Kind {std::in_place_type<CustomPropertyValueList>, krys::move(valueList)}));
   }
 
   inline bool CustomProperty::IsGuaranteedInvalid() const noexcept
@@ -167,16 +191,60 @@ namespace krys::web::css::computed
 
   inline bool CustomProperty::IsValue() const noexcept
   {
-    return std::holds_alternative<Value>(_value);
+    return std::holds_alternative<CustomPropertyValue>(_value);
   }
 
   inline bool CustomProperty::IsValueList() const noexcept
   {
-    return std::holds_alternative<ValueList>(_value);
+    return std::holds_alternative<CustomPropertyValueList>(_value);
   }
 
   inline bool CustomProperty::IsAnimatable() const noexcept
   {
-    return std::holds_alternative<Value>(_value) || std::holds_alternative<ValueList>(_value);
+    return std::holds_alternative<CustomPropertyValue>(_value)
+           || std::holds_alternative<CustomPropertyValueList>(_value);
   }
+}
+
+namespace krys::web::css::lerp
+{
+  struct Context;
+}
+
+namespace krys::web::css::traits
+{
+  /// @brief Values of the same type blend if the type does: numbers, transform functions, and colours unless
+  /// both are `currentcolor`. The rest are discrete.
+  // https://drafts.css-houdini.org/css-properties-values-api-1/#animation-behavior-of-custom-properties
+  template <>
+  struct Blend<computed::CustomPropertyValue>
+  {
+    KRYS_NODISCARD static bool CanBlend(const computed::CustomPropertyValue &from,
+                                        const computed::CustomPropertyValue &to) noexcept;
+
+    KRYS_NODISCARD static bool
+      RequiresInterpolationForAccumulativeIteration(const computed::CustomPropertyValue &from,
+                                                    const computed::CustomPropertyValue &to) noexcept;
+
+    KRYS_NODISCARD computed::CustomPropertyValue operator()(const computed::CustomPropertyValue &from,
+                                                            const computed::CustomPropertyValue &to,
+                                                            const lerp::Context &context) noexcept;
+  };
+
+  /// @brief Lists blend item by item, so they need the same length, except lists of transform functions,
+  /// which blend as a `transform` does.
+  template <>
+  struct Blend<computed::CustomPropertyValueList>
+  {
+    KRYS_NODISCARD static bool CanBlend(const computed::CustomPropertyValueList &from,
+                                        const computed::CustomPropertyValueList &to) noexcept;
+
+    KRYS_NODISCARD static bool
+      RequiresInterpolationForAccumulativeIteration(const computed::CustomPropertyValueList &from,
+                                                    const computed::CustomPropertyValueList &to) noexcept;
+
+    KRYS_NODISCARD computed::CustomPropertyValueList operator()(const computed::CustomPropertyValueList &from,
+                                                                const computed::CustomPropertyValueList &to,
+                                                                const lerp::Context &context) noexcept;
+  };
 }
