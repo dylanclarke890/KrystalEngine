@@ -294,22 +294,22 @@ namespace krys::web::style
 
   // MARK: - Aggregates
 
-  inline css::computed::Animations &ComputedStyleBase::EnsureAnimations()
+  inline css::computed::Animations &ComputedStyleBase::EnsureAnimations() noexcept
   {
     return _nonInheritedData.Access().MiscData.Access().Animations.Access();
   }
 
-  inline css::computed::Transitions &ComputedStyleBase::EnsureTransitions()
+  inline css::computed::Transitions &ComputedStyleBase::EnsureTransitions() noexcept
   {
     return _nonInheritedData.Access().MiscData.Access().Transitions.Access();
   }
 
-  inline css::computed::BackgroundLayers &ComputedStyleBase::EnsureBackgroundLayers()
+  inline css::computed::BackgroundLayers &ComputedStyleBase::EnsureBackgroundLayers() noexcept
   {
     return _nonInheritedData.Access().BackgroundData.Access().Background.Access();
   }
 
-  inline css::computed::MaskLayers &ComputedStyleBase::EnsureMaskLayers()
+  inline css::computed::MaskLayers &ComputedStyleBase::EnsureMaskLayers() noexcept
   {
     return _nonInheritedData.Access().MiscData.Access().Mask.Access();
   }

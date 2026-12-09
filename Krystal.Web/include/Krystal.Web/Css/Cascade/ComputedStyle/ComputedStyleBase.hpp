@@ -147,8 +147,6 @@ namespace krys::web
   class LayoutUnit;
   class RenderElement;
   class RenderStyle;
-  class RenderStyleBase;
-  class RenderStyleProperties;
   class ScrollTimeline;
   class StyleInheritedData;
   class StyleNonInheritedData;
@@ -568,7 +566,7 @@ namespace krys::web
 
       KRYS_NODISCARD inline Maybe<PseudoElementType> GetPseudoElementType() const noexcept;
 
-      const CSSOMStringAtom &PseudoElementNameArgument() const;
+      const CSSOMStringAtom &PseudoElementNameArgument() const noexcept;
 
       KRYS_NODISCARD Maybe<PseudoElementIdentifier> GetPseudoElementIdentifier() const noexcept;
 
@@ -596,9 +594,9 @@ namespace krys::web
 
       // MARK: - Custom properties
 
-      inline const CustomPropertyData &InheritedCustomProperties() const;
+      inline const CustomPropertyData &InheritedCustomProperties() const noexcept;
 
-      inline const CustomPropertyData &NonInheritedCustomProperties() const;
+      inline const CustomPropertyData &NonInheritedCustomProperties() const noexcept;
 
       KRYS_NODISCARD const css::computed::CustomProperty *
         CustomPropertyValue(const CSSOMStringAtom &) const noexcept;
@@ -638,7 +636,7 @@ namespace krys::web
 
       // MARK: - Fonts
 
-      inline const FontCascade &GetFontCascade() const;
+      inline const FontCascade &GetFontCascade() const noexcept;
 
       KRYS_NODISCARD FontCascade &MutableFontCascadeWithoutUpdate() noexcept;
 
@@ -700,59 +698,59 @@ namespace krys::web
 
       // MARK: Aggregates
 
-      inline css::computed::Animations &EnsureAnimations();
+      inline css::computed::Animations &EnsureAnimations() noexcept;
 
-      inline css::computed::BackgroundLayers &EnsureBackgroundLayers();
+      inline css::computed::BackgroundLayers &EnsureBackgroundLayers() noexcept;
 
-      inline css::computed::MaskLayers &EnsureMaskLayers();
+      inline css::computed::MaskLayers &EnsureMaskLayers() noexcept;
 
-      inline css::computed::Transitions &EnsureTransitions();
+      inline css::computed::Transitions &EnsureTransitions() noexcept;
 
-      inline const BorderData &Border() const;
+      inline const BorderData &Border() const noexcept;
 
-      inline const BorderValue &BorderBottom() const;
+      inline const BorderValue &BorderBottom() const noexcept;
 
-      inline const BorderValue &BorderLeft() const;
+      inline const BorderValue &BorderLeft() const noexcept;
 
-      inline const BorderValue &BorderRight() const;
+      inline const BorderValue &BorderRight() const noexcept;
 
-      inline const BorderValue &BorderTop() const;
+      inline const BorderValue &BorderTop() const noexcept;
 
-      inline const BorderValue &ColumnRule() const;
+      inline const BorderValue &ColumnRule() const noexcept;
 
-      inline const OutlineValue &Outline() const;
+      inline const OutlineValue &Outline() const noexcept;
 
-      inline const css::computed::Animations &Animations() const;
+      inline const css::computed::Animations &Animations() const noexcept;
 
-      inline const css::computed::BackgroundLayers &BackgroundLayers() const;
+      inline const css::computed::BackgroundLayers &BackgroundLayers() const noexcept;
 
-      inline const css::computed::BorderImage &BorderImage() const;
+      inline const css::computed::BorderImage &BorderImage() const noexcept;
 
-      inline const css::computed::BorderRadius &BorderRadii() const;
+      inline const css::computed::BorderRadius &BorderRadii() const noexcept;
 
-      inline const css::computed::InsetBox &GetInsetBox() const;
+      inline const css::computed::InsetBox &GetInsetBox() const noexcept;
 
-      inline const css::computed::MarginBox &GetMarginBox() const;
+      inline const css::computed::MarginBox &GetMarginBox() const noexcept;
 
-      inline const css::computed::MaskBorder &MaskBorder() const;
+      inline const css::computed::MaskBorder &MaskBorder() const noexcept;
 
-      inline const css::computed::MaskLayers &MaskLayers() const;
+      inline const css::computed::MaskLayers &MaskLayers() const noexcept;
 
-      inline const css::computed::PaddingBox &GetPaddingBox() const;
+      inline const css::computed::PaddingBox &GetPaddingBox() const noexcept;
 
-      inline const css::computed::PerspectiveOrigin &PerspectiveOrigin() const;
+      inline const css::computed::PerspectiveOrigin &PerspectiveOrigin() const noexcept;
 
-      inline const css::computed::ScrollMarginBox &GetScrollMarginBox() const;
+      inline const css::computed::ScrollMarginBox &GetScrollMarginBox() const noexcept;
 
-      inline const css::computed::ScrollPaddingBox &GetScrollPaddingBox() const;
+      inline const css::computed::ScrollPaddingBox &GetScrollPaddingBox() const noexcept;
 
-      inline const css::computed::ScrollTimelines &GetScrollTimelines() const;
+      inline const css::computed::ScrollTimelines &GetScrollTimelines() const noexcept;
 
-      inline const css::computed::TransformOrigin &TransformOrigin() const;
+      inline const css::computed::TransformOrigin &TransformOrigin() const noexcept;
 
-      inline const css::computed::Transitions &Transitions() const;
+      inline const css::computed::Transitions &Transitions() const noexcept;
 
-      inline const css::computed::ViewTimelines &GetViewTimelines() const;
+      inline const css::computed::ViewTimelines &GetViewTimelines() const noexcept;
 
       KRYS_NODISCARD inline css::computed::LineWidthBox BorderWidth() const noexcept;
 
@@ -904,8 +902,6 @@ namespace krys::web
     protected:
       friend class ChangedAnimatablePropertiesFunctions;
       friend class web::RenderStyle;
-      friend class web::RenderStyleBase;
-      friend class web::RenderStyleProperties;
 
       ComputedStyleBase(ComputedStyleBase &&) noexcept;
 

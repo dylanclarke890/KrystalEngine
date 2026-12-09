@@ -30,7 +30,7 @@
 
 namespace krys::web::style
 {
-  class ComputedStyle final : public ComputedStyleProperties
+  class ComputedStyle : public ComputedStyleProperties
   {
   public:
     void InheritFrom(const ComputedStyle &) noexcept;
@@ -127,9 +127,7 @@ namespace krys::web::style
 
     KRYS_NODISCARD constexpr static css::computed::ZIndex InitialUsedZIndex() noexcept;
 
-  private:
-    friend class web::RenderStyleBase;
-
+  protected:
     ComputedStyle(ComputedStyle &&) noexcept;
 
     ComputedStyle &operator=(ComputedStyle &&) noexcept;

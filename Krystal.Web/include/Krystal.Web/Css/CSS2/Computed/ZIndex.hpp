@@ -30,7 +30,6 @@
 namespace krys::web
 {
   class RenderStyle;
-  class RenderStyleProperties;
   class StyleBoxData;
 }
 
@@ -103,7 +102,6 @@ namespace krys::web::css::computed
     friend class style::ComputedStyleBase;
     friend class style::ComputedStyleProperties;
     friend class web::RenderStyle;
-    friend class web::RenderStyleProperties;
     friend class web::StyleBoxData;
 
     constexpr ZIndex(bool isAuto, Value value) noexcept : _isAuto {isAuto}, _value {value}

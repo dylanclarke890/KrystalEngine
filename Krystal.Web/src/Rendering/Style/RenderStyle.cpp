@@ -29,6 +29,7 @@
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+ConstructionInlines.hpp"
 #include "Krystal.Web/Css/Color/Specified/KeywordColor.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Internals/Resolver.hpp"
@@ -43,7 +44,6 @@
 #include "Krystal.Web/Rendering/MotionPath.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleBase+ConstructionInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Rendering/Style/StyleInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleSelfAlignmentData.hpp"
@@ -57,17 +57,16 @@ namespace krys::web
 
   RenderStyle &RenderStyle::operator=(RenderStyle &&) noexcept = default;
 
-  RenderStyle::RenderStyle(CreateDefaultStyleTag tag) noexcept : RenderStyleProperties {tag}
+  RenderStyle::RenderStyle(CreateDefaultStyleTag tag) noexcept : style::ComputedStyle {tag}
   {
   }
 
   RenderStyle::RenderStyle(const RenderStyle &other, CloneTag tag) noexcept
-      : RenderStyleProperties {other, tag}
+      : style::ComputedStyle {other, tag}
   {
   }
 
-  RenderStyle::RenderStyle(RenderStyle &a, RenderStyle &&b) noexcept
-      : RenderStyleProperties {a, krys::move(b)}
+  RenderStyle::RenderStyle(RenderStyle &a, RenderStyle &&b) noexcept : style::ComputedStyle {a, krys::move(b)}
   {
   }
 
@@ -137,12 +136,12 @@ namespace krys::web
 
   void RenderStyle::CopyPseudoElementsFrom(const RenderStyle &other) noexcept
   {
-    if (!other._computedStyle._cachedPseudoStyles)
+    if (!other._cachedPseudoStyles)
     {
       return;
     }
 
-    for (auto &[key, pseudoElementStyle] : other._computedStyle._cachedPseudoStyles->Styles)
+    for (auto &[key, pseudoElementStyle] : other._cachedPseudoStyles->Styles)
     {
       if (!pseudoElementStyle)
       {
@@ -164,21 +163,14 @@ namespace krys::web
       return false;
     }
 
-    if (_computedStyle._nonInheritedData->BoxData.get()
-        != other->_computedStyle._nonInheritedData->BoxData.get())
+    if (_nonInheritedData->BoxData.get() != other->_nonInheritedData->BoxData.get())
     {
-      if (_computedStyle._nonInheritedData->BoxData->Width
-            != other->_computedStyle._nonInheritedData->BoxData->Width
-          || _computedStyle._nonInheritedData->BoxData->MinWidth
-               != other->_computedStyle._nonInheritedData->BoxData->MinWidth
-          || _computedStyle._nonInheritedData->BoxData->MaxWidth
-               != other->_computedStyle._nonInheritedData->BoxData->MaxWidth
-          || _computedStyle._nonInheritedData->BoxData->Height
-               != other->_computedStyle._nonInheritedData->BoxData->Height
-          || _computedStyle._nonInheritedData->BoxData->MinHeight
-               != other->_computedStyle._nonInheritedData->BoxData->MinHeight
-          || _computedStyle._nonInheritedData->BoxData->MaxHeight
-               != other->_computedStyle._nonInheritedData->BoxData->MaxHeight)
+      if (_nonInheritedData->BoxData->Width != other->_nonInheritedData->BoxData->Width
+          || _nonInheritedData->BoxData->MinWidth != other->_nonInheritedData->BoxData->MinWidth
+          || _nonInheritedData->BoxData->MaxWidth != other->_nonInheritedData->BoxData->MaxWidth
+          || _nonInheritedData->BoxData->Height != other->_nonInheritedData->BoxData->Height
+          || _nonInheritedData->BoxData->MinHeight != other->_nonInheritedData->BoxData->MinHeight
+          || _nonInheritedData->BoxData->MaxHeight != other->_nonInheritedData->BoxData->MaxHeight)
       {
         return true;
       }
@@ -194,19 +186,15 @@ namespace krys::web
       return true;
     }
 
-    if (_computedStyle._nonInheritedData->SurroundData.get()
-        && other->_computedStyle._nonInheritedData->SurroundData.get()
-        && _computedStyle._nonInheritedData->SurroundData
-             != other->_computedStyle._nonInheritedData->SurroundData)
+    if (_nonInheritedData->SurroundData.get() && other->_nonInheritedData->SurroundData.get()
+        && _nonInheritedData->SurroundData != other->_nonInheritedData->SurroundData)
     {
-      if (_computedStyle._nonInheritedData->SurroundData->Margin
-          != other->_computedStyle._nonInheritedData->SurroundData->Margin)
+      if (_nonInheritedData->SurroundData->Margin != other->_nonInheritedData->SurroundData->Margin)
       {
         return true;
       }
 
-      if (_computedStyle._nonInheritedData->SurroundData->Padding
-          != other->_computedStyle._nonInheritedData->SurroundData->Padding)
+      if (_nonInheritedData->SurroundData->Padding != other->_nonInheritedData->SurroundData->Padding)
       {
         return true;
       }
@@ -214,8 +202,7 @@ namespace krys::web
 
     if (Position() != css::computed::PositionType::Static)
     {
-      if (_computedStyle._nonInheritedData->SurroundData->Inset
-          != other->_computedStyle._nonInheritedData->SurroundData->Inset)
+      if (_nonInheritedData->SurroundData->Inset != other->_nonInheritedData->SurroundData->Inset)
       {
         return true;
       }

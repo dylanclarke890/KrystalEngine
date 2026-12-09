@@ -39,7 +39,7 @@ namespace krys::web::style
   {
     // Check property values on RenderStyle for changes.
     ChangedAnimatablePropertiesGenerated::ConservativelyCollectChangedAnimatableProperties(
-      a.ComputedStyle(), b.ComputedStyle(), changingProperties);
+      a, b, changingProperties);
 
     // Also, check some non-property and/or derived values on RenderStyle for changes.
 

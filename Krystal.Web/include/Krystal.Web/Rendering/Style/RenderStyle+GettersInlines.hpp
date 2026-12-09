@@ -25,79 +25,13 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestRequest.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
-#define KRYS_RENDER_STYLE_PROPERTIES_GETTERS_INLINES_INCLUDE_TRAP 1
-#include "Krystal.Web/Rendering/Style/RenderStyleProperties+GettersInlines.hpp"
-#undef KRYS_RENDER_STYLE_PROPERTIES_GETTERS_INLINES_INCLUDE_TRAP
-
 namespace krys::web
 {
-  // MARK: - Comparisons
-
-  inline bool RenderStyle::operator==(const RenderStyle &other) const noexcept
-  {
-    return _computedStyle == other._computedStyle;
-  }
-
-  inline bool RenderStyle::InheritedEqual(const RenderStyle &other) const noexcept
-  {
-    return _computedStyle.InheritedEqual(other._computedStyle);
-  }
-
-  inline bool RenderStyle::NonInheritedEqual(const RenderStyle &other) const noexcept
-  {
-    return _computedStyle.NonInheritedEqual(other._computedStyle);
-  }
-
-  inline bool RenderStyle::FastPathInheritedEqual(const RenderStyle &other) const noexcept
-  {
-    return _computedStyle.FastPathInheritedEqual(other._computedStyle);
-  }
-
-  inline bool RenderStyle::NonFastPathInheritedEqual(const RenderStyle &other) const noexcept
-  {
-    return _computedStyle.NonFastPathInheritedEqual(other._computedStyle);
-  }
-
-  inline bool
-    RenderStyle::DescendantAffectingNonInheritedPropertiesEqual(const RenderStyle &other) const noexcept
-  {
-    return _computedStyle.DescendantAffectingNonInheritedPropertiesEqual(other._computedStyle);
-  }
-
-  inline bool RenderStyle::BorderAndBackgroundEqual(const RenderStyle &other) const noexcept
-  {
-    return _computedStyle.BorderAndBackgroundEqual(other._computedStyle);
-  }
-
-  inline bool RenderStyle::ContainerTypeAndNamesEqual(const RenderStyle &other) const noexcept
-  {
-    return _computedStyle.ContainerTypeAndNamesEqual(other._computedStyle);
-  }
-
-  inline bool RenderStyle::ColumnSpanEqual(const RenderStyle &other) const noexcept
-  {
-    return _computedStyle.ColumnSpanEqual(other._computedStyle);
-  }
-
-  inline bool RenderStyle::ScrollPaddingEqual(const RenderStyle &other) const noexcept
-  {
-    return _computedStyle.ScrollPaddingEqual(other._computedStyle);
-  }
-
-  inline bool RenderStyle::FontCascadeEqual(const RenderStyle &other) const noexcept
-  {
-    return _computedStyle.FontCascadeEqual(other._computedStyle);
-  }
-
-  inline bool RenderStyle::ScrollSnapDataEquivalent(const RenderStyle &other) const noexcept
-  {
-    return _computedStyle.ScrollSnapDataEquivalent(other._computedStyle);
-  }
-
   // MARK: Derived values
 
   inline bool RenderStyle::CollapseWhiteSpace() const noexcept
@@ -164,16 +98,6 @@ namespace krys::web
   {
     return HasExplicitlySetBorderBottomLeftRadius() || HasExplicitlySetBorderBottomRightRadius()
            || HasExplicitlySetBorderTopLeftRadius() || HasExplicitlySetBorderTopRightRadius();
-  }
-
-  inline float RenderStyle::ComputedLineHeight() const noexcept
-  {
-    return _computedStyle.ComputedLineHeight();
-  }
-
-  inline float RenderStyle::ComputeLineHeight(const css::computed::LineHeight &lineHeight) const noexcept
-  {
-    return _computedStyle.ComputeLineHeight(lineHeight);
   }
 
   // MARK: Derived used values
@@ -787,8 +711,6 @@ namespace krys::web
   {
     return UsedContentVisibility() != css::computed::ContentVisibility::Visible;
   }
-
-  // MARK: - Logical getters
 
   // MARK: logical inset value aliases
 

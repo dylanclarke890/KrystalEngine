@@ -27,10 +27,10 @@
 #pragma once
 
 #include "Krystal.Maths/Geometry/GeometryForward.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Color/ColorOptions.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintPhase.hpp"
-#include "Krystal.Web/Rendering/Style/RenderStyleProperties.hpp"
 
 namespace krys::web::style
 {
@@ -41,7 +41,9 @@ namespace krys::web
 {
   class RenderElement;
 
-  class RenderStyle final : public RenderStyleProperties
+  /// @brief A computed style, with the values that rendering works out from it.
+  // FIXME: The used values belong with the render tree, and the rest with ComputedStyle.
+  class RenderStyle final : public style::ComputedStyle
   {
   public:
     RenderStyle(RenderStyle &&) noexcept;
@@ -83,97 +85,13 @@ namespace krys::web
     /// @return The logical left/right clear of the renderer (block-relative).
     KRYS_NODISCARD static UsedClear GetUsedClear(const RenderElement &renderer) noexcept;
 
-    void InheritFrom(const RenderStyle &) noexcept;
-
-    void InheritIgnoringCustomPropertiesFrom(const RenderStyle &) noexcept;
-
-    void InheritUnicodeBidiFrom(const RenderStyle &) noexcept;
-
-    void InheritColumnPropertiesFrom(const RenderStyle &) noexcept;
-
-    void FastPathInheritFrom(const RenderStyle &) noexcept;
-
-    void CopyNonInheritedFrom(const RenderStyle &) noexcept;
-
-    void CopyContentFrom(const RenderStyle &) noexcept;
-
     void CopyPseudoElementsFrom(const RenderStyle &) noexcept;
-
-    void CopyPseudoElementBitsFrom(const RenderStyle &) noexcept;
 
     // MARK: - Specific style change queries
 
     KRYS_NODISCARD bool ScrollAnchoringSuppressionStyleDidChange(const RenderStyle *) const noexcept;
 
     KRYS_NODISCARD bool OutOfFlowPositionStyleDidChange(const RenderStyle *) const noexcept;
-
-    // MARK: - Comparisons
-
-    bool operator==(const RenderStyle &) const noexcept;
-
-    KRYS_NODISCARD bool InheritedEqual(const RenderStyle &) const noexcept;
-
-    KRYS_NODISCARD bool NonInheritedEqual(const RenderStyle &) const noexcept;
-
-    KRYS_NODISCARD bool FastPathInheritedEqual(const RenderStyle &) const noexcept;
-
-    KRYS_NODISCARD bool NonFastPathInheritedEqual(const RenderStyle &) const noexcept;
-
-    KRYS_NODISCARD bool DescendantAffectingNonInheritedPropertiesEqual(const RenderStyle &) const noexcept;
-
-    KRYS_NODISCARD bool BorderAndBackgroundEqual(const RenderStyle &) const noexcept;
-
-    KRYS_NODISCARD bool ContainerTypeAndNamesEqual(const RenderStyle &) const noexcept;
-
-    KRYS_NODISCARD bool ColumnSpanEqual(const RenderStyle &) const noexcept;
-
-    KRYS_NODISCARD bool ScrollPaddingEqual(const RenderStyle &) const noexcept;
-
-    KRYS_NODISCARD bool FontCascadeEqual(const RenderStyle &) const noexcept;
-
-    KRYS_NODISCARD bool ScrollSnapDataEquivalent(const RenderStyle &) const noexcept;
-
-    // MARK: - Style adjustment utilities
-
-    inline void SetPageScaleTransform(float) noexcept;
-
-    inline void AddToTextDecorationLineInEffect(css::computed::TextDecorationLine) noexcept;
-
-    inline void ContainIntrinsicWidthAddAuto() noexcept;
-
-    inline void ContainIntrinsicHeightAddAuto() noexcept;
-
-    inline void SetGridAutoFlowDirection(css::computed::GridAutoFlow::Direction) noexcept;
-
-    void AdjustAnimations() noexcept;
-
-    void AdjustTransitions() noexcept;
-
-    void AdjustBackgroundLayers() noexcept;
-
-    void AdjustMaskLayers() noexcept;
-
-    void AdjustScrollTimelines() noexcept;
-
-    void AdjustViewTimelines() noexcept;
-
-    inline void ResetBorder() noexcept;
-
-    inline void ResetBorderExceptRadius() noexcept;
-
-    inline void ResetBorderTop() noexcept;
-
-    inline void ResetBorderRight() noexcept;
-
-    inline void ResetBorderBottom() noexcept;
-
-    inline void ResetBorderLeft() noexcept;
-
-    inline void ResetBorderRadius() noexcept;
-
-    inline void ResetMargin() noexcept;
-
-    inline void ResetPadding() noexcept;
 
     // MARK: - Logical Values
 
@@ -228,10 +146,6 @@ namespace krys::web
     KRYS_NODISCARD inline const css::computed::GapGutter &Gap(style::GridTrackSizingDirection) const noexcept;
 
     // MARK: - Derived Values
-
-    KRYS_NODISCARD inline float ComputedLineHeight() const noexcept;
-
-    KRYS_NODISCARD inline float ComputeLineHeight(const css::computed::LineHeight &) const noexcept;
 
     KRYS_NODISCARD LayoutBoxExtent ImageOutsets(const css::computed::BorderImage &) const noexcept;
 
