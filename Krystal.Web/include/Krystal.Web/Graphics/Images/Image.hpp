@@ -198,7 +198,7 @@ namespace krys::web
     }
 
     /// @brief Replaces the encoded data and tells the image it changed.
-    img::EncodedDataStatus SetData(RefPtr<SharedBuffer> &&data, bool allDataReceived) noexcept;
+    img::EncodedDataStatus SetData(RefPtr<SharedBuffer> data, bool allDataReceived) noexcept;
 
     virtual img::EncodedDataStatus DataChanged(bool /*allDataReceived*/) noexcept
     {

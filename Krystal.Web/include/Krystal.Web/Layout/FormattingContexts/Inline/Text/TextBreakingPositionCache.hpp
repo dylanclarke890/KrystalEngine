@@ -71,7 +71,7 @@ namespace krys::web::layout
 
     TextBreakingPositionCache() noexcept = default;
 
-    void Set(const Key &key, List &&breakingPositionList) noexcept;
+    void Set(const Key &key, List breakingPositionList) noexcept;
 
     KRYS_NODISCARD const List *Get(const Key &key) const noexcept;
 

@@ -79,7 +79,7 @@ namespace krys::web::tests
         ContentsNeedsDisplayRects.push_back(rect);
       }
 
-      void SetContentsDisplayDelegate(RefPtr<GraphicsLayerContentsDisplayDelegate> &&delegate,
+      void SetContentsDisplayDelegate(RefPtr<GraphicsLayerContentsDisplayDelegate> delegate,
                                       ContentsLayerPurpose purpose) noexcept final
       {
         Delegate = krys::move(delegate);

@@ -126,7 +126,7 @@ namespace krys::web
     }
 
     /// @see https://dom.spec.whatwg.org/#dom-documentorshadowroot-customelementregistry
-    void SetCustomElementRegistry(RefPtr<html::CustomElementRegistry> &&registry) noexcept;
+    void SetCustomElementRegistry(RefPtr<html::CustomElementRegistry> registry) noexcept;
 
 #pragma endregion
 
@@ -139,7 +139,7 @@ namespace krys::web
     /// @brief Replaces the adopted style sheets.
     /// @return A `NotAllowedError` if a sheet wasn't constructed, or was constructed for another document.
     /// @see https://drafts.csswg.org/cssom/#dom-documentorshadowroot-adoptedstylesheets
-    ExceptionOr<void> SetAdoptedStyleSheets(List<Ref<CSSStyleSheet>> &&sheets) noexcept;
+    ExceptionOr<void> SetAdoptedStyleSheets(List<Ref<CSSStyleSheet>> sheets) noexcept;
 
 #pragma endregion
 

@@ -80,7 +80,7 @@ namespace krys::boo
 
     bool ReplaceChild(GraphicsLayer *oldChild, Ref<GraphicsLayer> &&newChild) noexcept override;
 
-    void SetMaskLayer(RefPtr<GraphicsLayer> &&layer) noexcept override;
+    void SetMaskLayer(RefPtr<GraphicsLayer> layer) noexcept override;
 
     void SetPosition(const PointF &position) noexcept override;
 
@@ -135,7 +135,7 @@ namespace krys::boo
 
     void SetContentsToSolidColor(const Colour &colour) noexcept override;
 
-    void SetContentsDisplayDelegate(RefPtr<web::GraphicsLayerContentsDisplayDelegate> &&delegate,
+    void SetContentsDisplayDelegate(RefPtr<web::GraphicsLayerContentsDisplayDelegate> delegate,
                                     ContentsLayerPurpose purpose) noexcept override;
 
     KRYS_NODISCARD bool UsesContentsLayer() const noexcept override

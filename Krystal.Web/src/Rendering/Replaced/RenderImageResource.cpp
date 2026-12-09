@@ -52,7 +52,7 @@ namespace krys::web
     SetCachedImage(nullptr);
   }
 
-  void RenderImageResource::SetCachedImage(CachedResourceHandle<CachedImage> &&newImage) noexcept
+  void RenderImageResource::SetCachedImage(CachedResourceHandle<CachedImage> newImage) noexcept
   {
     if (_cachedImage == newImage)
     {

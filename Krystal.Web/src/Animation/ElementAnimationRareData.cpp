@@ -49,7 +49,7 @@ namespace krys::web
     return *_keyframeEffectStack;
   }
 
-  void ElementAnimationRareData::SetAnimationsCreatedByMarkup(CSSAnimationCollection &&animations) noexcept
+  void ElementAnimationRareData::SetAnimationsCreatedByMarkup(CSSAnimationCollection animations) noexcept
   {
     if (_keyframeEffectStack)
     {

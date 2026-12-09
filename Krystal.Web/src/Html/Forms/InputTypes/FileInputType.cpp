@@ -318,7 +318,7 @@ namespace krys::web::html
     return true;
   }
 
-  void FileInputType::SetFiles(RefPtr<FileList> &&files, WasSetByJavaScript wasSetByJavaScript) noexcept
+  void FileInputType::SetFiles(RefPtr<FileList> files, WasSetByJavaScript wasSetByJavaScript) noexcept
   {
     if (!files)
     {

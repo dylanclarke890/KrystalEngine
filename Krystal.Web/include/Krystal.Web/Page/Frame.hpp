@@ -176,7 +176,7 @@ namespace krys::web
 
     /// @brief Replaces the frame's view. The document's render tree is destroyed with the old view and
     /// created with the new one.
-    void SetView(RefPtr<FrameView> &&view) noexcept;
+    void SetView(RefPtr<FrameView> view) noexcept;
 
     /// @brief Gives the frame a new view of @p viewportSize, laid out at @p fixedLayoutSize if
     /// @p useFixedLayout.

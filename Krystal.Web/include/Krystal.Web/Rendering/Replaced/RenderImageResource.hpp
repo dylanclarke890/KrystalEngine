@@ -63,7 +63,7 @@ namespace krys::web
 
     virtual void Shutdown() noexcept;
 
-    void SetCachedImage(CachedResourceHandle<CachedImage> &&newImage) noexcept;
+    void SetCachedImage(CachedResourceHandle<CachedImage> newImage) noexcept;
 
     KRYS_NODISCARD CachedImage *GetCachedImage() const noexcept
     {

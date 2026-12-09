@@ -54,7 +54,7 @@ namespace krys::web
     return Downcast<css::MediaRule>(GetGroupRule()).MediaQueries();
   }
 
-  void CSSMediaRule::SetMediaQueries(css::mq::MediaQueryList &&queries) noexcept
+  void CSSMediaRule::SetMediaQueries(css::mq::MediaQueryList queries) noexcept
   {
     Downcast<css::MediaRule>(GetGroupRule()).SetMediaQueries(krys::move(queries));
   }

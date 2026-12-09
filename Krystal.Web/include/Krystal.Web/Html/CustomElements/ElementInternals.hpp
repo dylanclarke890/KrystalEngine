@@ -95,8 +95,8 @@ namespace krys::web::html
     /// @brief Sets the value the element submits with its form, and the state it restores (by default its
     /// value).
     /// @see https://html.spec.whatwg.org/multipage/custom-elements.html#dom-elementinternals-setformvalue
-    ExceptionOr<void> SetFormValue(CustomElementFormValue &&value,
-                                   Maybe<CustomElementFormValue> &&state = null) noexcept;
+    ExceptionOr<void> SetFormValue(CustomElementFormValue value,
+                                   Maybe<CustomElementFormValue> state = null) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#dom-elementinternals-form
     KRYS_NODISCARD ExceptionOr<RefPtr<web::Element>> Form() const noexcept;

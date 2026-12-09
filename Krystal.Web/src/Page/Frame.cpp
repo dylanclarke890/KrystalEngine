@@ -140,7 +140,7 @@ namespace krys::web
     return _document ? _document->Window() : nullptr;
   }
 
-  void Frame::SetView(RefPtr<FrameView> &&view) noexcept
+  void Frame::SetView(RefPtr<FrameView> view) noexcept
   {
     if (_view)
     {

@@ -63,7 +63,7 @@ namespace krys::web
     /// owning element.
     void CancelFromStyle(WebAnimation::Silently silently = WebAnimation::Silently::No) noexcept;
 
-    void SetTimelineWithoutOverridingStyle(RefPtr<AnimationTimeline> &&newTimeline) noexcept final;
+    void SetTimelineWithoutOverridingStyle(RefPtr<AnimationTimeline> newTimeline) noexcept final;
 
     void Cancel(WebAnimation::Silently silently = WebAnimation::Silently::No) noexcept final;
 

@@ -520,7 +520,7 @@ namespace krys::web
     return _styleScope.get();
   }
 
-  void CSSStyleSheet::SetMediaQueries(css::mq::MediaQueryList &&mediaQueries) noexcept
+  void CSSStyleSheet::SetMediaQueries(css::mq::MediaQueryList mediaQueries) noexcept
   {
     _mediaQueries = krys::move(mediaQueries);
   }

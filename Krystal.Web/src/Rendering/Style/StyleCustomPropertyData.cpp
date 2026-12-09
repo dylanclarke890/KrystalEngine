@@ -90,7 +90,7 @@ namespace krys::web::css
   }
 
   void CustomPropertyData::Set(const CSSOMStringAtom &name,
-                               Ref<const css::computed::CustomProperty> &&value) noexcept
+                               Ref<const css::computed::CustomProperty> value) noexcept
   {
 #if KRYS_DEBUG
     krys_debug_assert(!_hasChildren);

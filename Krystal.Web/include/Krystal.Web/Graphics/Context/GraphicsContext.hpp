@@ -152,13 +152,13 @@ namespace krys::web
       DidUpdateSingleState(_state, GraphicsContextState::ToIndex(GraphicsContextState::Change::FillBrush));
     }
 
-    void SetFillGradient(Ref<Gradient> &&gradient, const AffineTransform &spaceTransform = {}) noexcept
+    void SetFillGradient(Ref<Gradient> gradient, const AffineTransform &spaceTransform = {}) noexcept
     {
       _state.SetFillGradient(krys::move(gradient), spaceTransform);
       DidUpdateSingleState(_state, GraphicsContextState::ToIndex(GraphicsContextState::Change::FillBrush));
     }
 
-    void SetFillPattern(Ref<Pattern> &&pattern) noexcept
+    void SetFillPattern(Ref<Pattern> pattern) noexcept
     {
       _state.SetFillPattern(krys::move(pattern));
       DidUpdateSingleState(_state, GraphicsContextState::ToIndex(GraphicsContextState::Change::FillBrush));
@@ -212,13 +212,13 @@ namespace krys::web
       DidUpdateSingleState(_state, GraphicsContextState::ToIndex(GraphicsContextState::Change::StrokeBrush));
     }
 
-    void SetStrokeGradient(Ref<Gradient> &&gradient, const AffineTransform &spaceTransform = {}) noexcept
+    void SetStrokeGradient(Ref<Gradient> gradient, const AffineTransform &spaceTransform = {}) noexcept
     {
       _state.SetStrokeGradient(krys::move(gradient), spaceTransform);
       DidUpdateSingleState(_state, GraphicsContextState::ToIndex(GraphicsContextState::Change::StrokeBrush));
     }
 
-    void SetStrokePattern(Ref<Pattern> &&pattern) noexcept
+    void SetStrokePattern(Ref<Pattern> pattern) noexcept
     {
       _state.SetStrokePattern(krys::move(pattern));
       DidUpdateSingleState(_state, GraphicsContextState::ToIndex(GraphicsContextState::Change::StrokeBrush));

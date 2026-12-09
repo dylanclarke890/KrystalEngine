@@ -139,7 +139,7 @@ namespace krys::web
     return _effects;
   }
 
-  void KeyframeEffectStack::SetCSSAnimationList(Maybe<css::computed::Animations> &&cssAnimationList) noexcept
+  void KeyframeEffectStack::SetCSSAnimationList(Maybe<css::computed::Animations> cssAnimationList) noexcept
   {
     _cssAnimationList = krys::move(cssAnimationList);
     // Since the list of animation names has changed, the sorting order of the animation effects may have

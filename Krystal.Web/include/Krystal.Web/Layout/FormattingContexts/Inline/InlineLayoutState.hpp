@@ -185,8 +185,7 @@ namespace krys::web::layout
     }
 
     // Integration codepath
-    void
-      SetNestedListMarkerOffsets(HashMap<const ElementBox *, LayoutUnit> &&nestedListMarkerOffsets) noexcept
+    void SetNestedListMarkerOffsets(HashMap<const ElementBox *, LayoutUnit> nestedListMarkerOffsets) noexcept
     {
       _nestedListMarkerOffsets = krys::move(nestedListMarkerOffsets);
     }

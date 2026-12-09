@@ -157,17 +157,17 @@ namespace krys::web
     _id = krys::move(id);
   }
 
-  void WebAnimation::SetEffect(RefPtr<AnimationEffect> &&newEffect) noexcept
+  void WebAnimation::SetEffect(RefPtr<AnimationEffect> newEffect) noexcept
   {
     SetEffectWithoutOverridingStyle(krys::move(newEffect));
   }
 
-  void WebAnimation::SetTimeline(RefPtr<AnimationTimeline> &&timeline) noexcept
+  void WebAnimation::SetTimeline(RefPtr<AnimationTimeline> timeline) noexcept
   {
     SetTimelineWithoutOverridingStyle(krys::move(timeline));
   }
 
-  void WebAnimation::SetEffectWithoutOverridingStyle(RefPtr<AnimationEffect> &&newEffect) noexcept
+  void WebAnimation::SetEffectWithoutOverridingStyle(RefPtr<AnimationEffect> newEffect) noexcept
   {
     // 3.4.3. Setting the target effect of an animation
     // https://drafts.csswg.org/web-animations-1/#setting-the-target-effect
@@ -220,7 +220,7 @@ namespace krys::web
     InvalidateEffect();
   }
 
-  void WebAnimation::SetEffectInternal(RefPtr<AnimationEffect> &&newEffect,
+  void WebAnimation::SetEffectInternal(RefPtr<AnimationEffect> newEffect,
                                        bool doNotRemoveFromTimeline) noexcept
   {
     if (_effect == newEffect)
@@ -261,7 +261,7 @@ namespace krys::web
     return DynamicDowncast<KeyframeEffect>(_effect.get());
   }
 
-  void WebAnimation::SetTimelineWithoutOverridingStyle(RefPtr<AnimationTimeline> &&timeline) noexcept
+  void WebAnimation::SetTimelineWithoutOverridingStyle(RefPtr<AnimationTimeline> timeline) noexcept
   {
     // 3.4.1. Setting the timeline of an animation
     // https://drafts.csswg.org/web-animations-1/#setting-the-timeline
@@ -390,7 +390,7 @@ namespace krys::web
     InvalidateEffect();
   }
 
-  void WebAnimation::SetTimelineInternal(RefPtr<AnimationTimeline> &&timeline) noexcept
+  void WebAnimation::SetTimelineInternal(RefPtr<AnimationTimeline> timeline) noexcept
   {
     if (_timeline == timeline)
     {
@@ -2327,7 +2327,7 @@ namespace krys::web
     return std::min(std::max(*currentTime / endTime, 0.0), 1.0);
   }
 
-  void WebAnimation::SetRangeStart(TimelineRangeValue &&rangeStartValue) noexcept
+  void WebAnimation::SetRangeStart(TimelineRangeValue rangeStartValue) noexcept
   {
     RefPtr keyframeEffect = ShareRefPtr(GetKeyframeEffect());
     if (!keyframeEffect)
@@ -2350,7 +2350,7 @@ namespace krys::web
     }
   }
 
-  void WebAnimation::SetRangeEnd(TimelineRangeValue &&rangeEndValue) noexcept
+  void WebAnimation::SetRangeEnd(TimelineRangeValue rangeEndValue) noexcept
   {
     RefPtr keyframeEffect = ShareRefPtr(GetKeyframeEffect());
     if (!keyframeEffect)
@@ -2373,7 +2373,7 @@ namespace krys::web
   }
 
   void WebAnimation::SetRangeStartWithoutOverridingStyle(
-    css::computed::SingleAnimationRangeStart &&rangeStart) noexcept
+    css::computed::SingleAnimationRangeStart rangeStart) noexcept
   {
     if (_timelineRange.Start == rangeStart)
     {
@@ -2387,8 +2387,8 @@ namespace krys::web
     }
   }
 
-  void WebAnimation::SetRangeEndWithoutOverridingStyle(
-    css::computed::SingleAnimationRangeEnd &&rangeEnd) noexcept
+  void
+    WebAnimation::SetRangeEndWithoutOverridingStyle(css::computed::SingleAnimationRangeEnd rangeEnd) noexcept
   {
     if (_timelineRange.End == rangeEnd)
     {

@@ -66,7 +66,7 @@ namespace krys::web::layout
     }
   }
 
-  void TextBreakingPositionCache::Set(const Key &key, List &&breakingPositionList) noexcept
+  void TextBreakingPositionCache::Set(const Key &key, List breakingPositionList) noexcept
   {
     krys_debug_assert(!_breakingPositionMap.contains(key));
 

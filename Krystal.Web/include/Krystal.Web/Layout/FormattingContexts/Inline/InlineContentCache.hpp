@@ -163,7 +163,7 @@ namespace krys::web::layout
       return _inlineItems;
     }
 
-    void SetMaximumIntrinsicWidthLineContent(LineLayoutResult &&lineContent) noexcept
+    void SetMaximumIntrinsicWidthLineContent(LineLayoutResult lineContent) noexcept
     {
       _maximumIntrinsicWidthLineContent = krys::move(lineContent);
     }
@@ -210,7 +210,7 @@ namespace krys::web::layout
       return _textSpacingContext.InlineBoxBoundarySpacings;
     }
 
-    void SetInlineBoxBoundaryTextSpacings(InlineBoxBoundaryTextSpacings &&spacings) noexcept
+    void SetInlineBoxBoundaryTextSpacings(InlineBoxBoundaryTextSpacings spacings) noexcept
     {
       _textSpacingContext.InlineBoxBoundarySpacings = krys::move(spacings);
     }
@@ -220,7 +220,7 @@ namespace krys::web::layout
       return _textSpacingContext.TrimmableSpacings;
     }
 
-    void SetTrimmableTextSpacings(TrimmableTextSpacings &&spacings) noexcept
+    void SetTrimmableTextSpacings(TrimmableTextSpacings spacings) noexcept
     {
       _textSpacingContext.TrimmableSpacings = krys::move(spacings);
     }

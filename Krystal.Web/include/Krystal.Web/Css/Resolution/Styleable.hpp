@@ -170,10 +170,7 @@ namespace krys::web::css
       return Element.AnimationsCreatedByMarkup(PseudoElementIdentifier);
     }
 
-    void SetAnimationsCreatedByMarkup(CSSAnimationCollection &&collection) const noexcept
-    {
-      Element.SetAnimationsCreatedByMarkup(PseudoElementIdentifier, krys::move(collection));
-    }
+    void SetAnimationsCreatedByMarkup(CSSAnimationCollection collection) const noexcept;
 
     void KeyframesRuleDidChange() const noexcept
     {

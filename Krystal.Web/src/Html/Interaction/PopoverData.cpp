@@ -32,7 +32,7 @@ namespace krys::web::html
 {
   PopoverData::~PopoverData() noexcept = default;
 
-  void PopoverData::SetCloseWatcher(RefPtr<html::CloseWatcher> &&closeWatcher) noexcept
+  void PopoverData::SetCloseWatcher(RefPtr<html::CloseWatcher> closeWatcher) noexcept
   {
     _closeWatcher = krys::move(closeWatcher);
   }

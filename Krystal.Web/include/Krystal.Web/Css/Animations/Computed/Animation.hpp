@@ -264,7 +264,7 @@ namespace krys::web::css::computed
       return {GetRangeStart(), GetRangeEnd()};
     }
 
-    void SetRange(SingleAnimationRange &&range) noexcept
+    void SetRange(SingleAnimationRange range) noexcept
     {
       SetRangeStart(krys::move(range.Start));
       SetRangeEnd(krys::move(range.End));

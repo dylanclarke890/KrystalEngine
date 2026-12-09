@@ -82,7 +82,7 @@ namespace krys::web
 
     /// @brief Sets the target to dispatch the event at, once it's dispatched from the pending animation event
     /// queue.
-    void SetTarget(RefPtr<EventTarget> &&target) noexcept
+    void SetTarget(RefPtr<EventTarget> target) noexcept
     {
       _target = krys::move(target);
     }

@@ -389,7 +389,7 @@ namespace krys::web::css
       LastSuccessfulPositionOptionIndexFor(const Styleable &styleable) const noexcept;
 
     void SetLastSuccessfulPositionOptionIndexMap(
-      HashMap<AnchorPositionedKey, size_t, AnchorPositionedKeyHash> &&map) noexcept;
+      HashMap<AnchorPositionedKey, size_t, AnchorPositionedKeyHash> map) noexcept;
 
     void ForgetLastSuccessfulPositionOptionIndex(const Styleable &styleable) noexcept;
 

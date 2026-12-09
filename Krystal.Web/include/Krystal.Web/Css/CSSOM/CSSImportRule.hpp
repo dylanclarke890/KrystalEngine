@@ -76,7 +76,7 @@ namespace krys::web
 
     KRYS_NODISCARD const css::mq::MediaQueryList &MediaQueries() const noexcept;
 
-    void SetMediaQueries(css::mq::MediaQueryList &&queries) noexcept;
+    void SetMediaQueries(css::mq::MediaQueryList queries) noexcept;
   };
 }
 

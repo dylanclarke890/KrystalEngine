@@ -160,13 +160,13 @@ namespace krys::web
       SetProperty(Change::FillBrush, &GraphicsContextState::_fillBrush, SourceBrush {color});
     }
 
-    void SetFillGradient(Ref<Gradient> &&gradient, const AffineTransform &spaceTransform) noexcept
+    void SetFillGradient(Ref<Gradient> gradient, const AffineTransform &spaceTransform) noexcept
     {
       _fillBrush.SetGradient(krys::move(gradient), spaceTransform);
       _changeFlags.Add(Change::FillBrush);
     }
 
-    void SetFillPattern(Ref<Pattern> &&pattern) noexcept
+    void SetFillPattern(Ref<Pattern> pattern) noexcept
     {
       _fillBrush.SetPattern(krys::move(pattern));
       _changeFlags.Add(Change::FillBrush);
@@ -202,13 +202,13 @@ namespace krys::web
       SetProperty(Change::StrokeBrush, &GraphicsContextState::_strokeBrush, SourceBrush {color});
     }
 
-    void SetStrokeGradient(Ref<Gradient> &&gradient, const AffineTransform &spaceTransform) noexcept
+    void SetStrokeGradient(Ref<Gradient> gradient, const AffineTransform &spaceTransform) noexcept
     {
       _strokeBrush.SetGradient(krys::move(gradient), spaceTransform);
       _changeFlags.Add(Change::StrokeBrush);
     }
 
-    void SetStrokePattern(Ref<Pattern> &&pattern) noexcept
+    void SetStrokePattern(Ref<Pattern> pattern) noexcept
     {
       _strokeBrush.SetPattern(krys::move(pattern));
       _changeFlags.Add(Change::StrokeBrush);

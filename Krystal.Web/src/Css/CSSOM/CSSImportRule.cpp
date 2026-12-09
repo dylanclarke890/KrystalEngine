@@ -131,7 +131,7 @@ namespace krys::web
     return _rule->MediaQueries();
   }
 
-  void CSSImportRule::SetMediaQueries(css::mq::MediaQueryList &&queries) noexcept
+  void CSSImportRule::SetMediaQueries(css::mq::MediaQueryList queries) noexcept
   {
     _rule->SetMediaQueries(krys::move(queries));
   }

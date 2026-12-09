@@ -146,7 +146,7 @@ namespace krys::web
     /// @brief Replaces a file input's files (other types ignore it); unless set by script, fires `input` and
     /// `change` if their paths changed, or else `cancel`.
     /// @see https://html.spec.whatwg.org/multipage/input.html#dom-input-files
-    void SetFiles(RefPtr<FileList> &&files,
+    void SetFiles(RefPtr<FileList> files,
                   html::WasSetByJavaScript wasSetByJavaScript = html::WasSetByJavaScript::No) noexcept;
 
     /// @see https://html.spec.whatwg.org/#dom-input-formaction

@@ -91,7 +91,7 @@ namespace krys::web::html
     KRYS_NODISCARD bool IsEnumeratable() const noexcept final;
 
     /// @see https://html.spec.whatwg.org/multipage/custom-elements.html#dom-elementinternals-setformvalue
-    void SetFormValue(CustomElementFormValue &&submissionValue, Maybe<CustomElementFormValue> state) noexcept;
+    void SetFormValue(CustomElementFormValue submissionValue, Maybe<CustomElementFormValue> state) noexcept;
 
     /// @see https://html.spec.whatwg.org/multipage/custom-elements.html#dom-elementinternals-setvalidity
     ExceptionOr<void> SetValidity(ValidityStateFlags flags, const DOMString &message,

@@ -78,7 +78,7 @@ namespace krys::web::css
     return _style.GetFontDescription();
   }
 
-  inline void StyleBuilderState::SetFontDescription(FontCascadeDescription &&description) noexcept
+  inline void StyleBuilderState::SetFontDescription(FontCascadeDescription description) noexcept
   {
     _fontDirty |= _style.SetFontDescriptionWithoutUpdate(krys::move(description));
   }

@@ -82,7 +82,7 @@ namespace krys::web
       return _scrollbar.get();
     }
 
-    void SetScrollbar(RefPtr<Scrollbar> &&scrollbar) noexcept
+    void SetScrollbar(RefPtr<Scrollbar> scrollbar) noexcept
     {
       _scrollbar = krys::move(scrollbar);
     }

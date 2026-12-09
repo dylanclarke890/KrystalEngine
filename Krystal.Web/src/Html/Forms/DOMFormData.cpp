@@ -165,7 +165,7 @@ namespace krys::web::html
     return newFormData;
   }
 
-  void DOMFormData::Set(DOMStringView name, Item &&item) noexcept
+  void DOMFormData::Set(DOMStringView name, Item item) noexcept
   {
     // Replace the first item with a matching name, and remove the rest.
     auto first = std::ranges::find_if(_items, [&](const Item &existing) { return existing.Name == name; });

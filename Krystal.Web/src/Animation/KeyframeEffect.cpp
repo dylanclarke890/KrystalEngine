@@ -1883,7 +1883,7 @@ namespace krys::web
     return _target && _pseudoElementIdentifier;
   }
 
-  void KeyframeEffect::SetTarget(RefPtr<Element> &&newTarget) noexcept
+  void KeyframeEffect::SetTarget(RefPtr<Element> newTarget) noexcept
   {
     if (_target == newTarget)
     {

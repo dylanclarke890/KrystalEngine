@@ -258,19 +258,19 @@ namespace krys::web
     return StyleOriginatedAnimation::Timeline();
   }
 
-  void CSSAnimation::SetTimeline(RefPtr<AnimationTimeline> &&timeline) noexcept
+  void CSSAnimation::SetTimeline(RefPtr<AnimationTimeline> timeline) noexcept
   {
     _overriddenProperties.Add(Property::Timeline);
     StyleOriginatedAnimation::SetTimeline(krys::move(timeline));
   }
 
-  void CSSAnimation::SetRangeStart(TimelineRangeValue &&range) noexcept
+  void CSSAnimation::SetRangeStart(TimelineRangeValue range) noexcept
   {
     _overriddenProperties.Add(Property::RangeStart);
     StyleOriginatedAnimation::SetRangeStart(krys::move(range));
   }
 
-  void CSSAnimation::SetRangeEnd(TimelineRangeValue &&range) noexcept
+  void CSSAnimation::SetRangeEnd(TimelineRangeValue range) noexcept
   {
     _overriddenProperties.Add(Property::RangeEnd);
     StyleOriginatedAnimation::SetRangeEnd(krys::move(range));
@@ -306,7 +306,7 @@ namespace krys::web
     return retVal;
   }
 
-  void CSSAnimation::SetEffect(RefPtr<AnimationEffect> &&newEffect) noexcept
+  void CSSAnimation::SetEffect(RefPtr<AnimationEffect> newEffect) noexcept
   {
     // https://drafts.csswg.org/css-animations-2/#animations
 

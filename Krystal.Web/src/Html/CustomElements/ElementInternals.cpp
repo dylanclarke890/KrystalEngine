@@ -77,8 +77,8 @@ namespace krys::web::html
   // 1. Let element be this's target element.
   // 2. If element is not a form-associated custom element, then throw a "NotSupportedError" DOMException.
   // (And so for the other form members.)
-  ExceptionOr<void> ElementInternals::SetFormValue(CustomElementFormValue &&value,
-                                                   Maybe<CustomElementFormValue> &&state) noexcept
+  ExceptionOr<void> ElementInternals::SetFormValue(CustomElementFormValue value,
+                                                   Maybe<CustomElementFormValue> state) noexcept
   {
     if (auto *element = ElementAsFormAssociatedCustom())
     {

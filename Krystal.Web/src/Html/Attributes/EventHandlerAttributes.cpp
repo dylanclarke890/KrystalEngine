@@ -59,7 +59,7 @@ namespace krys::web::html
   }
 
   void EventHandlerAlgorithms::Set(EventTarget &eventTarget, const DOMStringAtom &name,
-                                   EventHandlerCallback &&value) noexcept
+                                   EventHandlerCallback value) noexcept
   {
     // Let eventTarget be the result of determining the target of an event handler; if it's null, return.
     if (auto *target = DetermineTarget(eventTarget, name))

@@ -85,7 +85,7 @@ namespace krys::web
       return _cssAnimationList;
     }
 
-    void SetCSSAnimationList(Maybe<css::computed::Animations> &&cssAnimationList) noexcept;
+    void SetCSSAnimationList(Maybe<css::computed::Animations> cssAnimationList) noexcept;
 
     KRYS_NODISCARD bool ContainsProperty(css::PropertyId property) const noexcept;
 

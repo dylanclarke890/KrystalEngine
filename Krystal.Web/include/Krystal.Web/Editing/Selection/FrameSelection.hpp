@@ -478,7 +478,7 @@ namespace krys::web
 
     KRYS_NODISCARD RefPtr<css::MutableStyleProperties> CopyTypingStyle() const noexcept;
 
-    void SetTypingStyle(RefPtr<EditingStyle> &&style) noexcept;
+    void SetTypingStyle(RefPtr<EditingStyle> style) noexcept;
 
     void ClearTypingStyle() noexcept;
 

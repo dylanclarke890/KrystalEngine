@@ -152,7 +152,7 @@ namespace krys::web
 
     /// @brief Sets the data a page wrote in types of its own (PasteboardCustomData), serialised as one
     /// buffer.
-    void SetCustomData(Ref<SharedBuffer> &&buffer) noexcept
+    void SetCustomData(Ref<SharedBuffer> buffer) noexcept
     {
       _customData = krys::move(buffer);
     }

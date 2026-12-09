@@ -114,6 +114,6 @@ namespace krys::web::html
     KRYS_NODISCARD Ref<DOMFormData> Clone() const noexcept;
 
   private:
-    void Set(DOMStringView name, Item &&item) noexcept;
+    void Set(DOMStringView name, Item item) noexcept;
   };
 }

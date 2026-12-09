@@ -80,7 +80,7 @@ namespace krys::web
       return _animationsCreatedByMarkup;
     }
 
-    void SetAnimationsCreatedByMarkup(CSSAnimationCollection &&animations) noexcept;
+    void SetAnimationsCreatedByMarkup(CSSAnimationCollection animations) noexcept;
 
     KRYS_NODISCARD AnimatableCSSPropertyToTransitionMap &CompletedTransitionsByProperty() noexcept
     {

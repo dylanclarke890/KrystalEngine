@@ -118,7 +118,7 @@ namespace krys::web::html
   }
 
   // https://html.spec.whatwg.org/multipage/custom-elements.html#dom-elementinternals-setformvalue
-  void FormAssociatedCustomElement::SetFormValue(CustomElementFormValue &&submissionValue,
+  void FormAssociatedCustomElement::SetFormValue(CustomElementFormValue submissionValue,
                                                  Maybe<CustomElementFormValue> state) noexcept
   {
     krys_debug_assert(_element.IsPrecustomizedOrDefinedCustomElement());

@@ -1431,7 +1431,7 @@ namespace krys::web::css
   }
 
   void StyleScope::SetLastSuccessfulPositionOptionIndexMap(
-    HashMap<AnchorPositionedKey, size_t, AnchorPositionedKeyHash> &&map) noexcept
+    HashMap<AnchorPositionedKey, size_t, AnchorPositionedKeyHash> map) noexcept
   {
     _lastSuccessfulPositionOptionIndexes = krys::move(map);
   }

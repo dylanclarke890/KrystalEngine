@@ -192,7 +192,7 @@ namespace krys::web
   }
 
   void StyleOriginatedAnimation::SetTimelineWithoutOverridingStyle(
-    RefPtr<AnimationTimeline> &&newTimeline) noexcept
+    RefPtr<AnimationTimeline> newTimeline) noexcept
   {
     if (TimelineIgnoringPendingStyle() && !newTimeline)
     {

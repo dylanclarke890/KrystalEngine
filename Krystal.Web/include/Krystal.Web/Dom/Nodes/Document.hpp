@@ -1834,7 +1834,7 @@ namespace krys::web
 
     /// @brief Gives the document @p settings, and resolves its style again with them. Style sheets that were
     /// already parsed aren't parsed again.
-    void SetSettings(Ref<Settings> &&settings) noexcept;
+    void SetSettings(Ref<Settings> settings) noexcept;
 
     /// @brief The locale form controls in @p locale (a language tag, from a `lang` attribute) use: the user
     /// interface's, unless @p locale is given and `Settings::LangAttributeAwareFormControlUIEnabled` is on.

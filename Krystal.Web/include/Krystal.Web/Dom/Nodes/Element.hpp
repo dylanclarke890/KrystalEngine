@@ -349,7 +349,7 @@ namespace krys::web
     }
 
     /// @see https://dom.spec.whatwg.org/#dom-element-customelementregistry
-    void SetCustomElementRegistry(RefPtr<html::CustomElementRegistry> &&registry) noexcept;
+    void SetCustomElementRegistry(RefPtr<html::CustomElementRegistry> registry) noexcept;
 
     /// @see https://dom.spec.whatwg.org/#dom-element-closest
     KRYS_NODISCARD ExceptionOr<RefPtr<Element>> Closest(DOMStringView selectors) noexcept;
@@ -1457,7 +1457,7 @@ namespace krys::web
       AnimationsCreatedByMarkup(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept;
 
     void SetAnimationsCreatedByMarkup(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier,
-                                      CSSAnimationCollection &&animations) noexcept;
+                                      CSSAnimationCollection animations) noexcept;
 
     /// @brief Called when the element's CSS animations change, or a `@keyframes` rule they use; the latter
     /// leaves a keyframes update pending until style next resolves.

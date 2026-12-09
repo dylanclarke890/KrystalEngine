@@ -318,7 +318,7 @@ namespace krys::web
     void ResizeLayerDestroyed() noexcept;
 
     /// @brief Sends mouse events to @p element, wherever the mouse is, until it's cleared.
-    void SetCapturingMouseEventsElement(RefPtr<Element> &&element) noexcept;
+    void SetCapturingMouseEventsElement(RefPtr<Element> element) noexcept;
 
     /// @brief Called when @p element captures the mouse's pointer (`setPointerCapture()`), or null when the
     /// capture is released: mouse events, and the click, go to it.

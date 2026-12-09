@@ -253,7 +253,7 @@ namespace krys::web::css
 
     // FIXME: Copying a FontCascadeDescription is really inefficient. Migrate all callers to
     // setFontDescriptionXXX() variants below, then remove these functions.
-    inline void SetFontDescription(FontCascadeDescription &&) noexcept;
+    inline void SetFontDescription(FontCascadeDescription) noexcept;
 
     void SetFontSize(FontCascadeDescription &, float size) noexcept;
 
