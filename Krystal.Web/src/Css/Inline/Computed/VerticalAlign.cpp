@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Css/Inline/Computed/VerticalAlign.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Inline/Specified/VerticalAlign.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
@@ -37,7 +37,7 @@ namespace krys::web::css::traits
 {
   computed::VerticalAlign
     ToComputed<computed::VerticalAlign>::operator()(const specified::VerticalAlign &value,
-                                                    const style::BuilderState &state) noexcept
+                                                    const css::StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(value,
                           [&](const auto &value) -> computed::VerticalAlign

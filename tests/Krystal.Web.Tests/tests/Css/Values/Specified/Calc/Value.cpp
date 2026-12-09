@@ -89,8 +89,8 @@ namespace krys::web::css::specified::calc::tests
              Type::CreateAngle());
     auto calculation = angle->CreateCalculationValue(NoConversionDataRequiredTag {});
     CHECK(calculation->GetKind() == css::NumericKind::AnglePercentage);
-    CHECK(calculation->Evaluate(360.0, style::ZoomNeeded {}) == 190.0);
-    CHECK(calculation->Evaluate(0.0, style::ZoomNeeded {}) == 10.0);
+    CHECK(calculation->Evaluate(360.0, css::ZoomNeeded {}) == 190.0);
+    CHECK(calculation->Evaluate(0.0, css::ZoomNeeded {}) == 10.0);
 
     // calc(10px + 50%) as a <length-percentage>: an absolute length needs no conversion data either.
     auto length =
@@ -98,6 +98,6 @@ namespace krys::web::css::specified::calc::tests
              CreateChild(Add(Num(10.0, UnitType::px), Num(50.0, UnitType::Percentage)), Type::CreateLength()),
              Type::CreateLength());
     auto lengthCalculation = length->CreateCalculationValue(NoConversionDataRequiredTag {});
-    CHECK(lengthCalculation->Evaluate(200.0, style::ZoomNeeded {}) == 110.0);
+    CHECK(lengthCalculation->Evaluate(200.0, css::ZoomNeeded {}) == 110.0);
   }
 }

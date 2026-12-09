@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Css/Grid/Computed/GridTrackSize.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
@@ -37,7 +37,7 @@ namespace krys::web::css::traits
 {
   computed::GridTrackSize
     ToComputed<computed::GridTrackSize>::operator()(const specified::GridTrackSize &value,
-                                                    const style::BuilderState &state) noexcept
+                                                    const css::StyleBuilderState &state) noexcept
   {
     using computed::GridTrackBreadth;
     using computed::GridTrackSize;

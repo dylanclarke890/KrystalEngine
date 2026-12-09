@@ -26,22 +26,21 @@
 #include "Krystal.Web/Css/Animations/Computed/SingleAnimationTimeline.hpp"
 
 #include "Krystal.Web/Css/Animations/Specified/SingleAnimationTimeline.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 
 namespace krys::web::css::traits
 {
   computed::SingleAnimationTimeline
     ToComputed<computed::SingleAnimationTimeline>::operator()(const specified::SingleAnimationTimeline &value,
-                                                              const style::BuilderState &state) noexcept
+                                                              const css::StyleBuilderState &state) noexcept
   {
     using Computed = computed::SingleAnimationTimeline;
     return krys::SwitchOn(
       value.Value, [](keywords::Auto keyword) -> Computed { return keyword; },
       [](keywords::None keyword) -> Computed { return keyword; }, [](const CustomIdentifier &name) -> Computed
       { return CustomIdentifier {name}; }, [](const specified::ScrollFunction &scroll) -> Computed
-      { return style::ToComputedScrollFunction(scroll); },
-      [&](const specified::ViewFunction &view) -> Computed
-      { return style::ToComputedViewFunction(view, state); });
+      { return css::ToComputedScrollFunction(scroll); }, [&](const specified::ViewFunction &view) -> Computed
+      { return css::ToComputedViewFunction(view, state); });
   }
 }

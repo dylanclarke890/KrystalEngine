@@ -71,7 +71,7 @@ namespace krys::web
     // Returns true if we are over a widget (and not in the border/padding area of a RenderWidget for
     // example).
     bool _isOverWidget {false};
-    Maybe<style::PseudoElementIdentifier> _pseudoElementIdentifier;
+    Maybe<css::PseudoElementIdentifier> _pseudoElementIdentifier;
 
     mutable UniquePtr<NodeSet> _listBasedTestResult;
 
@@ -134,12 +134,12 @@ namespace krys::web
       _isOverWidget = isOverWidget;
     }
 
-    KRYS_NODISCARD Maybe<style::PseudoElementIdentifier> GetPseudoElementIdentifier() const noexcept
+    KRYS_NODISCARD Maybe<css::PseudoElementIdentifier> GetPseudoElementIdentifier() const noexcept
     {
       return _pseudoElementIdentifier;
     }
 
-    void SetPseudoElementIdentifier(Maybe<style::PseudoElementIdentifier> pseudoElementIdentifier) noexcept
+    void SetPseudoElementIdentifier(Maybe<css::PseudoElementIdentifier> pseudoElementIdentifier) noexcept
     {
       _pseudoElementIdentifier = krys::move(pseudoElementIdentifier);
     }

@@ -41,9 +41,9 @@
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Variables/VariableData.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class Builder;
+  class StyleBuilder;
 }
 
 namespace krys::web::css
@@ -92,13 +92,13 @@ namespace krys::web::css
 
     KRYS_NODISCARD CSSOMString CssText() const noexcept;
 
-    KRYS_NODISCARD RefPtr<VariableData> ResolveVariableReferences(style::Builder &builder) const noexcept;
+    KRYS_NODISCARD RefPtr<VariableData> ResolveVariableReferences(css::StyleBuilder &builder) const noexcept;
 
     KRYS_NODISCARD const ParserContext &Context() const noexcept;
 
     /// @brief The declaration of @p propertyId that substituting the references gives, or null if it's
     /// invalid. It's valid until the references are next resolved.
-    KRYS_NODISCARD const Property *ResolveProperty(style::Builder &builder,
+    KRYS_NODISCARD const Property *ResolveProperty(css::StyleBuilder &builder,
                                                    css::PropertyId propertyId) const noexcept;
 
     KRYS_NODISCARD const VariableData &Data() const noexcept
@@ -108,28 +108,29 @@ namespace krys::web::css
 
     template <typename TCacheFunction>
     KRYS_NODISCARD bool
-      ResolveAndCacheValue(style::Builder &builder,
+      ResolveAndCacheValue(css::StyleBuilder &builder,
                            KRYS_NOESCAPE const TCacheFunction &cacheFunction) const noexcept;
 
   private:
     KRYS_NODISCARD Maybe<List<Token>> ResolveTokenRange(css::TokenRange range,
-                                                        style::Builder &builder) const noexcept;
+                                                        css::StyleBuilder &builder) const noexcept;
 
     KRYS_NODISCARD bool ResolveVariableReference(css::TokenRange range, css::ValueId functionId,
-                                                 List<Token> &tokens, style::Builder &builder) const noexcept;
+                                                 List<Token> &tokens,
+                                                 css::StyleBuilder &builder) const noexcept;
 
     KRYS_NODISCARD Pair<FallbackResult, List<Token>>
       ResolveVariableFallback(const CSSOMStringAtom &variableName, css::TokenRange range,
-                              css::ValueId functionId, style::Builder &builder) const noexcept;
+                              css::ValueId functionId, css::StyleBuilder &builder) const noexcept;
 
     void CacheSimpleReference() noexcept;
 
-    KRYS_NODISCARD RefPtr<VariableData> TryResolveSimpleReference(style::Builder &builder) const noexcept;
+    KRYS_NODISCARD RefPtr<VariableData> TryResolveSimpleReference(css::StyleBuilder &builder) const noexcept;
   };
 
   template <typename TCacheFunction>
   bool
-    VariableReference::ResolveAndCacheValue(style::Builder &builder,
+    VariableReference::ResolveAndCacheValue(css::StyleBuilder &builder,
                                             KRYS_NOESCAPE const TCacheFunction &cacheFunction) const noexcept
   {
     if (auto data = TryResolveSimpleReference(builder))

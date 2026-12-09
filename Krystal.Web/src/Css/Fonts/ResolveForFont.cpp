@@ -48,7 +48,7 @@
 #include "Krystal.Web/Page/Settings.hpp"
 #include <algorithm>
 
-namespace krys::web::style
+namespace krys::web::css
 {
   static FontSelectionValue
     FontWeightFromUnresolvedFontWeight(const css::parse_property::UnresolvedFontWeight &unresolvedWeight,
@@ -182,7 +182,7 @@ namespace krys::web::style
                                                document.GetSettings().Values),
                     .Keyword = ident};
 
-          // As the style builder resolves them (BuilderCustom::LargerFontSize and SmallerFontSize).
+          // As the style builder resolves them (StyleBuilderCustom::LargerFontSize and SmallerFontSize).
           case css::ValueId::Larger:  return {.Size = parentSize * 1.2f, .Keyword = css::ValueId::Invalid};
 
           case css::ValueId::Smaller: return {.Size = parentSize / 1.2f, .Keyword = css::ValueId::Invalid};
@@ -290,7 +290,7 @@ namespace krys::web::style
     // Map the font property longhands into the style.
     float parentSize = fontDescription.SpecifiedSize;
 
-    // Font family applied in the same way as BuilderCustom::ApplyValueFontFamily
+    // Font family applied in the same way as StyleBuilderCustom::ApplyValueFontFamily
     // Before mapping in a new font-family property, we should reset the generic family.
     bool oldFamilyUsedFixedDefaultSize = fontDescription.UseFixedDefaultSize();
 

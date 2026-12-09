@@ -151,7 +151,7 @@ namespace krys::web
     KeyframeEffectStack::ApplyKeyframeEffects(RenderStyle &targetStyle,
                                               AnimatableCSSPropertySet &affectedProperties,
                                               const RenderStyle *previousLastStyleChangeEventStyle,
-                                              const style::ResolutionContext &resolutionContext) noexcept
+                                              const css::StyleResolutionContext &resolutionContext) noexcept
   {
     EnumSet<AnimationImpact> impact;
 

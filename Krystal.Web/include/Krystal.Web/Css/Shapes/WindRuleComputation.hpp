@@ -27,12 +27,12 @@
 #include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   // All types that want to expose a generated WindRule must specialize WindRuleComputation the following
   // member function:
   //
-  //    template<> struct krys::web::style::WindRuleComputation<StyleType> {
+  //    template<> struct krys::web::css::WindRuleComputation<StyleType> {
   //        WindRule operator()(const StyleType&);
   //    };
 
@@ -56,7 +56,7 @@ namespace krys::web::style
   {
     KRYS_NODISCARD WindRule operator()(const css::FunctionNotation<Name, StyleType> &value) noexcept
     {
-      return krys::web::style::ComputeWindRule(value.Parameters);
+      return krys::web::css::ComputeWindRule(value.Parameters);
     }
   };
 }

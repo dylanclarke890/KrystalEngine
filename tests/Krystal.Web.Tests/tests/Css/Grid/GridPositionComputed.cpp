@@ -3,7 +3,7 @@
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include <tuple>
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   namespace
   {

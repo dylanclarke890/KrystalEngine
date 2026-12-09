@@ -2,8 +2,8 @@
 #include "Krystal.Web/Css/Cascade/CSSScopeRule.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleRule.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
+#include "Krystal.Web/Css/CSSOM/Rule.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleSheetContents.hpp"
-#include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 

@@ -30,7 +30,7 @@
 
 #include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyParsing.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
 #include "Krystal.Web/Css/Images/Computed/ImageWrapper.hpp"
@@ -215,7 +215,7 @@ namespace krys::web::css
     /// @return The computed value, or null if an image couldn't be created.
     KRYS_NODISCARD RefPtr<const css::computed::CustomProperty>
       ComputeComponents(const CSSOMStringAtom &name, const CustomPropertyComponents &components,
-                        style::BuilderState &builderState) noexcept
+                        css::StyleBuilderState &builderState) noexcept
     {
       auto resolveSyntaxValue =
         [&](const CustomPropertyComponent &value) -> Maybe<css::computed::CustomPropertyValue>
@@ -289,7 +289,7 @@ namespace krys::web::css
 
   Maybe<Variant<Ref<const css::computed::CustomProperty>, GlobalKeyword>>
     ParseCustomPropertyValue(const CSSOMStringAtom &name, const CustomPropertySyntax &syntax,
-                             TokenRange tokens, style::BuilderState &state,
+                             TokenRange tokens, css::StyleBuilderState &state,
                              const ParserContext &context) noexcept
   {
     if (syntax.IsUniversal())
@@ -315,7 +315,7 @@ namespace krys::web::css
 
   RefPtr<const css::computed::CustomProperty>
     ParseCustomPropertyInitialValue(const CSSOMStringAtom &name, const CustomPropertySyntax &syntax,
-                                    TokenRange tokens, style::BuilderState &state,
+                                    TokenRange tokens, css::StyleBuilderState &state,
                                     const ParserContext &context) noexcept
   {
     if (syntax.IsUniversal())

@@ -26,7 +26,7 @@
 #include "Krystal.Web/Css/Borders/Computed/BorderImageSlice.hpp"
 
 #include "Krystal.Web/Css/Borders/Specified/BorderImageSlice.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
@@ -35,7 +35,7 @@ namespace krys::web::css::traits
 {
   computed::BorderImageSlice
     ToComputed<computed::BorderImageSlice>::operator()(const specified::BorderImageSlice &slice,
-                                                       const style::BuilderState &state) noexcept
+                                                       const css::StyleBuilderState &state) noexcept
   {
     auto convert = [&](const specified::BorderImageSliceValue &edge) -> computed::BorderImageSliceValue
     {

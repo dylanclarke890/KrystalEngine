@@ -99,7 +99,7 @@ namespace krys::web
     void SetSelectionState(HighlightState state) noexcept override;
 
     void ApplyTransform(TransformationMatrix &transform, const RenderStyle &style, const RectF &boundingBox,
-                        EnumSet<style::TransformResolverOption> options) const noexcept override;
+                        EnumSet<css::TransformResolverOption> options) const noexcept override;
 
     using RenderLayerModelObject::ApplyTransform;
 
@@ -356,7 +356,7 @@ namespace krys::web
 
     void WillBeDestroyed() noexcept override;
 
-    void StyleWillChange(style::Difference diff, const RenderStyle &newStyle) noexcept override;
+    void StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept override;
 
     void UpdateFromStyle() noexcept override;
 
@@ -371,18 +371,18 @@ namespace krys::web
       {
         containerWidth = ContainingBlockLogicalWidthForContent();
       }
-      return style::EvaluateMinimum<LayoutUnit>(value, containerWidth, style::ZoomNeeded {});
+      return css::EvaluateMinimum<LayoutUnit>(value, containerWidth, css::ZoomNeeded {});
     }
 
     KRYS_NODISCARD LayoutUnit ResolveLengthPercentageUsingContainerLogicalWidth(
-      const auto &value, const style::ZoomFactor &zoomFactor) const noexcept
+      const auto &value, const css::ZoomFactor &zoomFactor) const noexcept
     {
       LayoutUnit containerWidth;
       if (value.IsPercentOrCalculated())
       {
         containerWidth = ContainingBlockLogicalWidthForContent();
       }
-      return style::EvaluateMinimum<LayoutUnit>(value, containerWidth, zoomFactor);
+      return css::EvaluateMinimum<LayoutUnit>(value, containerWidth, zoomFactor);
     }
 
   private:

@@ -8,7 +8,7 @@
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using css::PropertyId;
 

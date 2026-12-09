@@ -29,9 +29,9 @@
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
 #include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class BuilderState;
+  class StyleBuilderState;
 }
 
 namespace krys::web::css::computed
@@ -71,6 +71,6 @@ namespace krys::web::css::traits
   struct ToComputed<computed::TextAlignLast>
   {
     KRYS_NODISCARD computed::TextAlignLast operator()(const specified::TextAlignLast &,
-                                                      const style::BuilderState &) noexcept;
+                                                      const css::StyleBuilderState &) noexcept;
   };
 }

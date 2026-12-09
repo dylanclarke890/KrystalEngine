@@ -150,8 +150,8 @@ namespace krys::web::css::specified::calc
       .ConversionData = conversionData,
       .SymbolTable = symbolTable,
     };
-    return ClampToPermittedRange(style::ComputeNonCalcLengthDouble(EvaluateDouble(_tree, options).value_or(0),
-                                                                   LengthUnit::Px, conversionData));
+    return ClampToPermittedRange(css::ComputeNonCalcLengthDouble(EvaluateDouble(_tree, options).value_or(0),
+                                                                 LengthUnit::Px, conversionData));
   }
 
   Ref<css::computed::calc::Value>

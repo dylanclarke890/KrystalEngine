@@ -7,7 +7,7 @@
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include <algorithm>
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   struct TestSize
       : css::computed::LengthPercentageOrKeyword<css::All, css::keywords::Auto, css::keywords::MinContent>
@@ -24,13 +24,13 @@ namespace krys::web::style::tests
 namespace krys::web::css
 {
   template <>
-  constexpr inline bool TreatAsVariantLike<style::tests::TestSize> = true;
+  constexpr inline bool TreatAsVariantLike<css::tests::TestSize> = true;
 
   template <>
-  constexpr inline bool TreatAsVariantLike<style::tests::QuirkyTestSize> = true;
+  constexpr inline bool TreatAsVariantLike<css::tests::QuirkyTestSize> = true;
 }
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using namespace css::literals;
 

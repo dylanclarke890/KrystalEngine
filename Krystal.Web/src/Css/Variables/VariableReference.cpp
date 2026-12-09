@@ -28,11 +28,11 @@
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "Krystal.Web/Css/Variables/VariableReference.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/Builder.hpp"
-#include "Krystal.Web/Css/Internals/Scope.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilder.hpp"
 #include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyParsing.hpp"
 #include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyRegistry.hpp"
 #include "Krystal.Web/Css/PropertiesValuesApi/RegisteredCustomProperty.hpp"
+#include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParser.hpp"
 #include "Krystal.Web/Css/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -77,7 +77,7 @@ namespace krys::web::css
 
   auto VariableReference::ResolveVariableFallback(const CSSOMStringAtom &variableName, css::TokenRange range,
                                                   css::ValueId functionId,
-                                                  style::Builder &builder) const noexcept
+                                                  css::StyleBuilder &builder) const noexcept
     -> Pair<FallbackResult, List<Token>>
   {
     krys_debug_assert(range.IsAtEnd() || range.Peek().Type() == TokenType::Comma);
@@ -121,7 +121,7 @@ namespace krys::web::css
   {
     KRYS_NODISCARD const css::computed::CustomProperty *
       PropertyValueForVariableName(const CSSOMStringAtom &variableName, css::ValueId functionId,
-                                   style::Builder &builder) noexcept
+                                   css::StyleBuilder &builder) noexcept
     {
       if (functionId == css::ValueId::Env)
       {
@@ -139,7 +139,7 @@ namespace krys::web::css
 
   bool VariableReference::ResolveVariableReference(css::TokenRange range, css::ValueId functionId,
                                                    List<Token> &tokens,
-                                                   style::Builder &builder) const noexcept
+                                                   css::StyleBuilder &builder) const noexcept
   {
     krys_debug_assert(functionId == css::ValueId::Var || functionId == css::ValueId::Env);
 
@@ -182,7 +182,7 @@ namespace krys::web::css
   }
 
   Maybe<List<Token>> VariableReference::ResolveTokenRange(css::TokenRange range,
-                                                          style::Builder &builder) const noexcept
+                                                          css::StyleBuilder &builder) const noexcept
   {
     List<Token> tokens;
     bool success = true;
@@ -244,7 +244,7 @@ namespace krys::web::css
     _simpleReference = SimpleReference {variableName, functionId};
   }
 
-  RefPtr<VariableData> VariableReference::TryResolveSimpleReference(style::Builder &builder) const noexcept
+  RefPtr<VariableData> VariableReference::TryResolveSimpleReference(css::StyleBuilder &builder) const noexcept
   {
     if (!_simpleReference)
     {
@@ -263,7 +263,7 @@ namespace krys::web::css
     return std::get<Ref<VariableData>>(property->GetValue());
   }
 
-  RefPtr<VariableData> VariableReference::ResolveVariableReferences(style::Builder &builder) const noexcept
+  RefPtr<VariableData> VariableReference::ResolveVariableReferences(css::StyleBuilder &builder) const noexcept
   {
     if (auto data = TryResolveSimpleReference(builder))
     {
@@ -279,7 +279,7 @@ namespace krys::web::css
     return VariableData::Create(css::TokenRange(*resolvedTokens), Context());
   }
 
-  const Property *VariableReference::ResolveProperty(style::Builder &builder,
+  const Property *VariableReference::ResolveProperty(css::StyleBuilder &builder,
                                                      css::PropertyId propertyId) const noexcept
   {
     if (!ResolveAndCacheValue(builder,

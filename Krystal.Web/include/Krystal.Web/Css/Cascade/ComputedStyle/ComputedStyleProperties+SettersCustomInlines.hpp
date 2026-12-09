@@ -65,7 +65,7 @@
                                group.Access().grandparent.Access().parent.Access(), variable1, value1,       \
                                variable2, value2)
 
-namespace krys::web::style
+namespace krys::web::css
 {
   // FIXME: - Below are property setters that are not yet generated
 

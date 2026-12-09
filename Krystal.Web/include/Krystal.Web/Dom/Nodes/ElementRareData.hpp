@@ -56,9 +56,9 @@ namespace krys::web::dom
     /// @brief Hashes a pseudo-element, or the element itself (null).
     struct PseudoElementIdentifierHash
     {
-      KRYS_NODISCARD size_t operator()(const Maybe<style::PseudoElementIdentifier> &identifier) const noexcept
+      KRYS_NODISCARD size_t operator()(const Maybe<css::PseudoElementIdentifier> &identifier) const noexcept
       {
-        return identifier ? FastHash<style::PseudoElementIdentifier> {}(*identifier) + 1 : 0;
+        return identifier ? FastHash<css::PseudoElementIdentifier> {}(*identifier) + 1 : 0;
       }
     };
 
@@ -69,10 +69,10 @@ namespace krys::web::dom
     UniquePtr<RenderStyle> _displayContentsOrNoneStyle;
     RefPtr<PseudoElement> _beforePseudoElement;
     RefPtr<PseudoElement> _afterPseudoElement;
-    HashMap<Maybe<style::PseudoElementIdentifier>, Ref<css::specified::calc::RandomCachingKeyMap>,
+    HashMap<Maybe<css::PseudoElementIdentifier>, Ref<css::specified::calc::RandomCachingKeyMap>,
             PseudoElementIdentifierHash>
       _randomCachingKeyMaps;
-    HashMap<Maybe<style::PseudoElementIdentifier>, UniquePtr<ElementAnimationRareData>,
+    HashMap<Maybe<css::PseudoElementIdentifier>, UniquePtr<ElementAnimationRareData>,
             PseudoElementIdentifierHash>
       _animationRareData;
     UniquePtr<html::CustomElementReactionQueue> _customElementReactionQueue;
@@ -295,7 +295,7 @@ namespace krys::web::dom
 
     /// @brief The `random()` base values of the element (or one of its pseudo-elements).
     KRYS_NODISCARD Ref<css::specified::calc::RandomCachingKeyMap>
-      EnsureRandomCachingKeyMap(const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
+      EnsureRandomCachingKeyMap(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
     {
       auto it = _randomCachingKeyMaps.find(pseudoElementIdentifier);
       if (it == _randomCachingKeyMaps.end())
@@ -320,10 +320,10 @@ namespace krys::web::dom
 
     /// @brief The animation state of the element (or one of its pseudo-elements), if it has any.
     KRYS_NODISCARD ElementAnimationRareData *
-      AnimationRareData(const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept;
+      AnimationRareData(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept;
 
     /// @brief The animation state of the element (or one of its pseudo-elements), made if it has none.
     KRYS_NODISCARD ElementAnimationRareData &
-      EnsureAnimationRareData(const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept;
+      EnsureAnimationRareData(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept;
   };
 }

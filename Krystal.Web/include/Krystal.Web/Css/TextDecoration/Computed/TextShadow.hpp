@@ -82,7 +82,7 @@ namespace krys::web::css::computed
   }
 
   KRYS_NODISCARD constexpr LayoutUnit PaintingSpread(const SingleTextShadow &,
-                                                     const style::ZoomFactor &) noexcept
+                                                     const css::ZoomFactor &) noexcept
   {
     return LayoutUnit();
   }
@@ -99,14 +99,14 @@ namespace krys::web::css::traits
   struct ToComputed<computed::SingleTextShadow>
   {
     KRYS_NODISCARD computed::SingleTextShadow operator()(const specified::SingleTextShadow &,
-                                                         const style::BuilderState &) noexcept;
+                                                         const css::StyleBuilderState &) noexcept;
   };
 
   template <>
   struct ToComputed<computed::TextShadow>
   {
     KRYS_NODISCARD computed::TextShadow operator()(const specified::TextShadow &,
-                                                   const style::BuilderState &) noexcept;
+                                                   const css::StyleBuilderState &) noexcept;
   };
 
   template <>

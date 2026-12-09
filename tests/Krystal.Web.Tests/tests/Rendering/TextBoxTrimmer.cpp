@@ -5,7 +5,7 @@
 
 namespace krys::web::tests
 {
-  using style::tests::ResolverFixture;
+  using css::tests::ResolverFixture;
 
   TEST_CASE("TextBoxTrimmer: trimming the first and last formatted lines", "[Rendering][TextBoxTrimmer]")
   {

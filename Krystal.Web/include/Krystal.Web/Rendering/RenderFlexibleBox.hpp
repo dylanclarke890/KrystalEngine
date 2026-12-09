@@ -185,7 +185,7 @@ namespace krys::web
 
     KRYS_NODISCARD Maybe<LayoutUnit> LastLineBaseline() const noexcept override;
 
-    void StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
 
     KRYS_NODISCARD bool IsHorizontalFlow() const noexcept;
 

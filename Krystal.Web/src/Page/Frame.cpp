@@ -5,9 +5,9 @@
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/Animation/Timelines/AnimationTimelinesController.hpp"
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
-#include "Krystal.Web/Css/Internals/Resolver.hpp"
-#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/MediaQueries/MediaQuery.hpp"
+#include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
+#include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
@@ -535,7 +535,7 @@ namespace krys::web
                       {
                         if (auto *renderView = document.GetRenderView())
                         {
-                          style::AnchorPositionEvaluator::UpdateScrollAdjustments(*renderView);
+                          css::AnchorPositionEvaluator::UpdateScrollAdjustments(*renderView);
                         }
                       });
 

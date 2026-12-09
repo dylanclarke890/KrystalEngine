@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Css/CSSOM/StyleSheetContents.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/RuleTestUtils.hpp"
-#include "Krystal.Web/Css/Internals/Rules/ImportRule.hpp"
+#include "Krystal.Web/Css/Cascade/ImportRule.hpp"
 #include "Krystal.Web/Css/MediaQueries/MediaQueryParser.hpp"
 
 namespace krys::web::css::tests

@@ -8,7 +8,7 @@
 #include "Krystal.Web/Css/CSSOM/CSSStyleProperties.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleRule.hpp"
 #include "Krystal.Web/Css/CSSOM/MediaList.hpp"
-#include "Krystal.Web/Css/Internals/Rules/StyleSheetContentsCache.hpp"
+#include "Krystal.Web/Css/Resolution/Rules/StyleSheetContentsCache.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 
@@ -245,7 +245,7 @@ namespace krys::web::css::tests
 
   TEST_CASE("CSSStyleSheet: constructed sheets", "[CSS][CSSOM][CSSStyleSheet]")
   {
-    style::StyleSheetContentsCache::Singleton().Clear();
+    css::StyleSheetContentsCache::Singleton().Clear();
     auto document = CreateRef<Document>();
 
     SECTION("defaults")
@@ -328,7 +328,7 @@ namespace krys::web::css::tests
   TEST_CASE("CSSStyleSheet: replaceSync shares cached contents, copied on write",
             "[CSS][CSSOM][CSSStyleSheet]")
   {
-    style::StyleSheetContentsCache::Singleton().Clear();
+    css::StyleSheetContentsCache::Singleton().Clear();
     auto document = CreateRef<Document>();
 
     auto first = ConstructedSheet(*document);

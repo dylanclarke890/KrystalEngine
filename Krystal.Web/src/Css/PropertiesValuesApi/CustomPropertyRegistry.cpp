@@ -26,18 +26,18 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
-#include "Krystal.Web/Css/Internals/Scope.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyParsing.hpp"
+#include "Krystal.Web/Css/Resolution/StyleScope.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  CustomPropertyRegistry::CustomPropertyRegistry(Scope &scope) noexcept
+  CustomPropertyRegistry::CustomPropertyRegistry(StyleScope &scope) noexcept
       : _scope(scope), _initialValuePrototypeStyle(RenderStyle::CreatePtr())
   {
   }
@@ -237,7 +237,7 @@ namespace krys::web::style
     // (no 'em' etc).
     auto placeholderStyle = RenderStyle::Create();
     auto dummyState =
-      CreateUnique<BuilderState>(placeholderStyle, BuilderContext {.Document = ShareRef(document)});
+      CreateUnique<StyleBuilderState>(placeholderStyle, StyleBuilderContext {.Document = ShareRef(document)});
 
     auto initialValue = css::ParseCustomPropertyInitialValue(propertyName, syntax, tokenRange, *dummyState,
                                                              document.CssParserContext());

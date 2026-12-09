@@ -66,7 +66,7 @@
                                group.Access().grandparent.Access().parent.Access(), variable1, value1,       \
                                variable2, value2)
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <typename T, typename U>
   KRYS_NODISCARD inline bool CompareEqual(const T &a, const U &b) noexcept

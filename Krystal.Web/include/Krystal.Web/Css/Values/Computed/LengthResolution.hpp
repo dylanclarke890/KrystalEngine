@@ -46,7 +46,7 @@ namespace krys::web::css
   enum class PropertyId : uint16;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   /// @brief The range of lengths style keeps: two inside `LayoutUnit`'s, so that rounding a length, or a
   /// round trip through `float`, can't take it outside.

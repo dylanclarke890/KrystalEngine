@@ -36,7 +36,7 @@ namespace krys::web
   class RenderStyle;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   /// @brief Used to resolve a `css::specified::Color` to a `css::computed::Color` during style building.
   struct ColorResolutionState

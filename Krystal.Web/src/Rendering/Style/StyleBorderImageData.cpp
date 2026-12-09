@@ -36,9 +36,9 @@ namespace krys::web
 
   StyleBorderImageData::StyleBorderImageData() noexcept
       : BorderImage {
-          style::ComputedStyle::InitialBorderImageSource(), style::ComputedStyle::InitialBorderImageSlice(),
-          style::ComputedStyle::InitialBorderImageWidth(), style::ComputedStyle::InitialBorderImageOutset(),
-          style::ComputedStyle::InitialBorderImageRepeat()}
+          css::ComputedStyle::InitialBorderImageSource(), css::ComputedStyle::InitialBorderImageSlice(),
+          css::ComputedStyle::InitialBorderImageWidth(), css::ComputedStyle::InitialBorderImageOutset(),
+          css::ComputedStyle::InitialBorderImageRepeat()}
   {
   }
 

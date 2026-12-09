@@ -11,7 +11,7 @@
 
 namespace krys::web::tests
 {
-  using style::tests::ResolverFixture;
+  using css::tests::ResolverFixture;
 
   TEST_CASE("Settings: defaults and documents", "[Page][Settings]")
   {

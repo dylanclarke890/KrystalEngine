@@ -55,7 +55,7 @@ namespace krys::web::css::traits
     void operator()(StringBuilder &builder, const computed::Length<R, V> &value,
                     const RenderStyle &style) noexcept
     {
-      css::Serialise(builder, LengthLiteral<R> {value.Unit, style::UnzoomedLength(value, style)});
+      css::Serialise(builder, LengthLiteral<R> {value.Unit, css::UnzoomedLength(value, style)});
     }
   };
 

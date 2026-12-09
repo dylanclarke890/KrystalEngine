@@ -258,7 +258,7 @@ namespace krys::web
     }
   }
 
-  void RenderListBox::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
+  void RenderListBox::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
   {
     RenderBlockFlow::StyleDidChange(diff, oldStyle);
 
@@ -312,7 +312,7 @@ namespace krys::web
     if (logicalWidth.IsCalculated())
     {
       minLogicalWidth =
-        std::max(0_lu, style::Evaluate<LayoutUnit>(logicalWidth, 0_lu, Style().UsedZoomForLength()));
+        std::max(0_lu, css::Evaluate<LayoutUnit>(logicalWidth, 0_lu, Style().UsedZoomForLength()));
     }
     else if (!logicalWidth.IsPercent())
     {

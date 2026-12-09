@@ -46,25 +46,24 @@ namespace krys::web::tests
       CHECK(none.Width() == LayoutUnit {});
 
       CollapsedBorderValue cell {solid, Colour {Colour::black}, BorderPrecedence::Cell,
-                                 style::ZoomFactor {1, 1}};
+                                 css::ZoomFactor {1, 1}};
       CHECK(cell.Exists());
       CHECK(cell.Style() == css::computed::BorderStyle::Solid);
       CHECK(cell.Width() == LayoutUnit {3});
       CHECK(cell.Precedence() == BorderPrecedence::Cell);
       CHECK_FALSE(cell.IsTransparent());
 
-      CollapsedBorderValue row {solid, Colour {Colour::white}, BorderPrecedence::Row,
-                                style::ZoomFactor {1, 1}};
+      CollapsedBorderValue row {solid, Colour {Colour::white}, BorderPrecedence::Row, css::ZoomFactor {1, 1}};
       CHECK_FALSE(cell.IsSameIgnoringColor(row));
       CollapsedBorderValue otherCell {solid, Colour {Colour::white}, BorderPrecedence::Cell,
-                                      style::ZoomFactor {1, 1}};
+                                      css::ZoomFactor {1, 1}};
       CHECK(cell.IsSameIgnoringColor(otherCell));
 
       // Hidden borders have no width.
-      CHECK(CollapsedBorderValue {hidden, Colour {Colour::black}, BorderPrecedence::Cell,
-                                  style::ZoomFactor {1, 1}}
-              .Width()
-            == LayoutUnit {});
+      CHECK(
+        CollapsedBorderValue {hidden, Colour {Colour::black}, BorderPrecedence::Cell, css::ZoomFactor {1, 1}}
+          .Width()
+        == LayoutUnit {});
 
       CHECK(CollapsedBorderValue::AdjustedCollapsedBorderWidth(3, 1, false) == LayoutUnit {1});
       CHECK(CollapsedBorderValue::AdjustedCollapsedBorderWidth(3, 1, true) == LayoutUnit {2});
@@ -117,14 +116,12 @@ namespace krys::web::tests
     WritingMode vertical {StyleWritingMode::VerticalLr, text::TextDirection::LTR, TextOrientation::Mixed};
 
     using css::computed::PositionTryOrder;
-    CHECK(style::BoxAxisForPositionTryOrder(PositionTryOrder::MostWidth, horizontal)
-          == LogicalBoxAxis::Inline);
-    CHECK(style::BoxAxisForPositionTryOrder(PositionTryOrder::MostWidth, vertical) == LogicalBoxAxis::Block);
-    CHECK(style::BoxAxisForPositionTryOrder(PositionTryOrder::MostHeight, horizontal)
+    CHECK(css::BoxAxisForPositionTryOrder(PositionTryOrder::MostWidth, horizontal) == LogicalBoxAxis::Inline);
+    CHECK(css::BoxAxisForPositionTryOrder(PositionTryOrder::MostWidth, vertical) == LogicalBoxAxis::Block);
+    CHECK(css::BoxAxisForPositionTryOrder(PositionTryOrder::MostHeight, horizontal) == LogicalBoxAxis::Block);
+    CHECK(css::BoxAxisForPositionTryOrder(PositionTryOrder::MostBlockSize, vertical)
           == LogicalBoxAxis::Block);
-    CHECK(style::BoxAxisForPositionTryOrder(PositionTryOrder::MostBlockSize, vertical)
-          == LogicalBoxAxis::Block);
-    CHECK(style::BoxAxisForPositionTryOrder(PositionTryOrder::MostInlineSize, vertical)
+    CHECK(css::BoxAxisForPositionTryOrder(PositionTryOrder::MostInlineSize, vertical)
           == LogicalBoxAxis::Inline);
   }
 }

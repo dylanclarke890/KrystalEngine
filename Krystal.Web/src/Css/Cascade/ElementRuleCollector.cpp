@@ -30,21 +30,21 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Web/Css/Animations/KeyframeRule.hpp"
 #include "Krystal.Web/Css/Cascade/DeclarationOrigin.hpp"
 #include "Krystal.Web/Css/Conditional/ContainerQueryEvaluator.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/CSSOM/ImmutableStyleProperties.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
+#include "Krystal.Web/Css/CSSOM/Rule.hpp"
 #include "Krystal.Web/Css/CSSOM/StylePropertiesInlines.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleSheetContents.hpp"
-#include "Krystal.Web/Css/Internals/Resolver.hpp"
-#include "Krystal.Web/Css/Internals/Rules/KeyframeRule.hpp"
-#include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
-#include "Krystal.Web/Css/Internals/Rules/ScopeRuleSets.hpp"
-#include "Krystal.Web/Css/Internals/Rules/SelectorMatchingState.hpp"
-#include "Krystal.Web/Css/Internals/Rules/UserAgentStyle.hpp"
-#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/MediaQueries/MediaQueryEvaluator.hpp"
+#include "Krystal.Web/Css/Resolution/Rules/ScopeRuleSets.hpp"
+#include "Krystal.Web/Css/Resolution/Rules/SelectorMatchingState.hpp"
+#include "Krystal.Web/Css/Resolution/Rules/UserAgentStyle.hpp"
+#include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
+#include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Css/Selectors/Selector.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorList.hpp"
@@ -63,7 +63,7 @@
 #include "Krystal.Web/Text/WritingMode.hpp"
 #include <algorithm>
 
-namespace krys::web::style
+namespace krys::web::css
 {
   namespace
   {
@@ -92,11 +92,11 @@ namespace krys::web::style
 
   struct MatchRequest
   {
-    const style::RuleSet &RuleSet;
+    const css::RuleSet &RuleSet;
     ScopeOrdinal StyleScopeOrdinal;
     bool MatchingPartPseudoElementRules {false};
 
-    explicit MatchRequest(const style::RuleSet &ruleSet,
+    explicit MatchRequest(const css::RuleSet &ruleSet,
                           ScopeOrdinal styleScopeOrdinal = ScopeOrdinal::Element) noexcept
         : RuleSet(ruleSet), StyleScopeOrdinal(styleScopeOrdinal)
     {
@@ -414,7 +414,7 @@ namespace krys::web::style
 
     // Look up user agent parts also from the host scope style as they are web-exposed.
     auto *hostRules =
-      Scope::ForNode(*shadowRoot->Host()).GetResolver().RuleSets().StyleForDeclarationOrigin(origin);
+      StyleScope::ForNode(*shadowRoot->Host()).GetResolver().RuleSets().StyleForDeclarationOrigin(origin);
     if (!hostRules)
     {
       return;
@@ -464,7 +464,7 @@ namespace krys::web::style
 
     for (; slot; slot = dom::SlotAlgorithms::GetAssignedSlot(*slot), ++styleScopeOrdinal)
     {
-      auto &styleScope = Scope::ForNode(*slot);
+      auto &styleScope = StyleScope::ForNode(*slot);
       if (!styleScope.GetResolver().RuleSets().IsAuthorStyleDefined())
       {
         continue;
@@ -516,7 +516,7 @@ namespace krys::web::style
 
     for (; element; element = dom::TreeTraversal::ShadowHost(*element), --styleScopeOrdinal)
     {
-      auto &styleScope = Scope::ForNode(const_cast<web::Element &>(*element));
+      auto &styleScope = StyleScope::ForNode(const_cast<web::Element &>(*element));
       if (!styleScope.GetResolver().RuleSets().IsAuthorStyleDefined())
       {
         continue;

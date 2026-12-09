@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Css/FilterEffects/FilterEffectsParsing.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Css/FilterEffects/Specified/Filter.hpp"
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
@@ -69,8 +69,8 @@ namespace krys::web::css::parse_property
     }
 
     // A builder state can't live on the stack.
-    auto builderState =
-      CreateUnique<style::BuilderState>(style, style::BuilderContext {.Document = ShareRefPtr(&document)});
+    auto builderState = CreateUnique<css::StyleBuilderState>(
+      style, css::StyleBuilderContext {.Document = ShareRefPtr(&document)});
     return ToComputed<css::computed::Filter>(*filter, *builderState);
   }
 }

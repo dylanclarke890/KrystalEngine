@@ -25,8 +25,8 @@
 #include "Krystal.Web/Css/CSSOM/PropertySetCSSDescriptors.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 
 namespace krys::web

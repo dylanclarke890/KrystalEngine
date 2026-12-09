@@ -85,7 +85,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::StrokeDasharray>
   {
     KRYS_NODISCARD computed::StrokeDasharray operator()(const specified::StrokeDasharray &,
-                                                        const style::BuilderState &) noexcept;
+                                                        const css::StyleBuilderState &) noexcept;
   };
 
   template <>

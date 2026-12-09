@@ -86,7 +86,7 @@ namespace krys::web
     {
       // Note: objectBoundingBox is an emptyRect for elements like pattern or clipPath.
       // See the "Object bounding box units" section of http://dev.w3.org/csswg/css3-transforms/
-      auto transform = style::TransformResolver::ComputeTransform(
+      auto transform = css::TransformResolver::ComputeTransform(
         *style, TransformOperationData(renderer->TransformReferenceBoxRect(), renderer));
 
       // Flatten any 3D transform.
@@ -97,7 +97,7 @@ namespace krys::web
     if (!hasSpecifiedTransform && style && !Transform().IsEmpty())
     {
       auto t =
-        style::TransformResolver::ComputeTransformOrigin(*style, renderer->TransformReferenceBoxRect()).XY();
+        css::TransformResolver::ComputeTransformOrigin(*style, renderer->TransformReferenceBoxRect()).XY();
       matrix.Translate(t);
       matrix *= Transform().Concatenate();
       matrix.Translate(-t.X(), -t.Y());

@@ -29,7 +29,7 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontSizeAdjust.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
@@ -50,7 +50,7 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   constexpr auto DefaultMetric = css::computed::FontSizeAdjust::Metric::ExHeight;
 }
@@ -66,7 +66,7 @@ namespace krys::web::css
     {
       if (!metric)
       {
-        return style::DefaultMetric;
+        return css::DefaultMetric;
       }
       return krys::SwitchOn(
         *metric, [](keywords::ExHeight) { return FontSizeAdjustMetric::ExHeight; },
@@ -96,7 +96,7 @@ namespace krys::web::css::traits
 {
   computed::FontSizeAdjust
     ToComputed<computed::FontSizeAdjust>::operator()(const specified::FontSizeAdjust &value,
-                                                     const style::BuilderState &state) noexcept
+                                                     const css::StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value.Value, [](keywords::None) -> computed::FontSizeAdjust { return keywords::None {}; },
@@ -136,7 +136,7 @@ namespace krys::web::css::traits
       return;
     }
 
-    if (metric == style::DefaultMetric)
+    if (metric == css::DefaultMetric)
     {
       css::Serialise(builder, computed::FontSizeAdjust::Number {*metricValue}, style);
       return;

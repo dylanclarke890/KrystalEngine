@@ -263,7 +263,7 @@ namespace krys::web
     }
   }
 
-  void RenderMathMLBlock::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
+  void RenderMathMLBlock::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
   {
     RenderBlock::StyleDidChange(diff, oldStyle);
 

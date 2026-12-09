@@ -26,7 +26,7 @@
 #include "Krystal.Core/Utils/Apply.hpp"
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Executor.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/RandomCachingKey.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
@@ -341,8 +341,8 @@ namespace krys::web::css::specified::calc
                                                         .ScopeOrdinal = builderState->StyleScopeOrdinal()};
     }
 
-    auto result = style::AnchorPositionEvaluator::EvaluateSize(*builderState, anchorSizeScopedName,
-                                                               anchorSize->Dimension);
+    auto result =
+      css::AnchorPositionEvaluator::EvaluateSize(*builderState, anchorSizeScopedName, anchorSize->Dimension);
 
     if (!result && anchorSize->Fallback)
     {
@@ -406,9 +406,9 @@ namespace krys::web::css::specified::calc
     auto builderState = options.ConversionData->StyleBuilderState();
 
     auto side = krys::SwitchOn(
-      anchor.Side, [&](const Child &percentage) -> style::AnchorPositionEvaluator::Side
+      anchor.Side, [&](const Child &percentage) -> css::AnchorPositionEvaluator::Side
       { return Evaluate(percentage, options).value_or(0) / 100; },
-      [&](ValueId sideId) -> style::AnchorPositionEvaluator::Side { return sideId; });
+      [&](ValueId sideId) -> css::AnchorPositionEvaluator::Side { return sideId; });
 
     Maybe<css::computed::ScopedName> anchorScopedName;
     if (anchor.ElementName != null)
@@ -417,6 +417,6 @@ namespace krys::web::css::specified::calc
                                                     .ScopeOrdinal = builderState->StyleScopeOrdinal()};
     }
 
-    return style::AnchorPositionEvaluator::Evaluate(*builderState, anchorScopedName, side);
+    return css::AnchorPositionEvaluator::Evaluate(*builderState, anchorScopedName, side);
   }
 }

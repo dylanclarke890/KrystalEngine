@@ -32,11 +32,11 @@ namespace krys::web
 {
   class RenderStyle;
 
-  namespace style
+  namespace css
   {
-    class BuilderState;
+    class StyleBuilderState;
 
-    KRYS_NODISCARD TimingFunction CreateTimingFunction(const BuilderState &,
+    KRYS_NODISCARD TimingFunction CreateTimingFunction(const StyleBuilderState &,
                                                        const css::specified::StepsEasingFunction &) noexcept;
 
     KRYS_NODISCARD TimingFunction

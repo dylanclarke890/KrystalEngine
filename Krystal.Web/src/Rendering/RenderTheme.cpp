@@ -743,7 +743,7 @@ namespace krys::web
       style.UsedZoom(),
       style.UsedAccentColor(renderObject.StyleColorOptions()),
       style.ColorResolvingCurrentColor(css::PropertyId::Color),
-      style::Evaluate<FloatBoxExtent>(style.BorderWidth(), style::ZoomNeeded {}),
+      css::Evaluate<FloatBoxExtent>(style.BorderWidth(), css::ZoomNeeded {}),
     };
   }
 
@@ -911,7 +911,7 @@ namespace krys::web
     }
   }
 
-  Colour RenderTheme::ActiveSelectionBackgroundColor(style::ColorOptions options) const noexcept
+  Colour RenderTheme::ActiveSelectionBackgroundColor(css::ColorOptions options) const noexcept
   {
     auto &cache = GetColorCache(options);
     if (!cache.ActiveSelectionBackgroundColor.IsValid())
@@ -922,7 +922,7 @@ namespace krys::web
     return cache.ActiveSelectionBackgroundColor;
   }
 
-  Colour RenderTheme::InactiveSelectionBackgroundColor(style::ColorOptions options) const noexcept
+  Colour RenderTheme::InactiveSelectionBackgroundColor(css::ColorOptions options) const noexcept
   {
     auto &cache = GetColorCache(options);
     if (!cache.InactiveSelectionBackgroundColor.IsValid())
@@ -987,13 +987,12 @@ namespace krys::web
     }
   }
 
-  Colour RenderTheme::TransformSelectionBackgroundColor(const Colour &color,
-                                                        style::ColorOptions) const noexcept
+  Colour RenderTheme::TransformSelectionBackgroundColor(const Colour &color, css::ColorOptions) const noexcept
   {
     return BlendWithWhite(color);
   }
 
-  Colour RenderTheme::ActiveSelectionForegroundColor(style::ColorOptions options) const noexcept
+  Colour RenderTheme::ActiveSelectionForegroundColor(css::ColorOptions options) const noexcept
   {
     auto &cache = GetColorCache(options);
     if (!cache.ActiveSelectionForegroundColor.IsValid() && SupportsSelectionForegroundColors(options))
@@ -1003,7 +1002,7 @@ namespace krys::web
     return cache.ActiveSelectionForegroundColor;
   }
 
-  Colour RenderTheme::InactiveSelectionForegroundColor(style::ColorOptions options) const noexcept
+  Colour RenderTheme::InactiveSelectionForegroundColor(css::ColorOptions options) const noexcept
   {
     auto &cache = GetColorCache(options);
     if (!cache.InactiveSelectionForegroundColor.IsValid() && SupportsSelectionForegroundColors(options))
@@ -1013,7 +1012,7 @@ namespace krys::web
     return cache.InactiveSelectionForegroundColor;
   }
 
-  Colour RenderTheme::ActiveListBoxSelectionBackgroundColor(style::ColorOptions options) const noexcept
+  Colour RenderTheme::ActiveListBoxSelectionBackgroundColor(css::ColorOptions options) const noexcept
   {
     auto &cache = GetColorCache(options);
     if (!cache.ActiveListBoxSelectionBackgroundColor.IsValid())
@@ -1023,7 +1022,7 @@ namespace krys::web
     return cache.ActiveListBoxSelectionBackgroundColor;
   }
 
-  Colour RenderTheme::InactiveListBoxSelectionBackgroundColor(style::ColorOptions options) const noexcept
+  Colour RenderTheme::InactiveListBoxSelectionBackgroundColor(css::ColorOptions options) const noexcept
   {
     auto &cache = GetColorCache(options);
     if (!cache.InactiveListBoxSelectionBackgroundColor.IsValid())
@@ -1034,7 +1033,7 @@ namespace krys::web
     return cache.InactiveListBoxSelectionBackgroundColor;
   }
 
-  Colour RenderTheme::ActiveListBoxSelectionForegroundColor(style::ColorOptions options) const noexcept
+  Colour RenderTheme::ActiveListBoxSelectionForegroundColor(css::ColorOptions options) const noexcept
   {
     auto &cache = GetColorCache(options);
     if (!cache.ActiveListBoxSelectionForegroundColor.IsValid()
@@ -1045,7 +1044,7 @@ namespace krys::web
     return cache.ActiveListBoxSelectionForegroundColor;
   }
 
-  Colour RenderTheme::InactiveListBoxSelectionForegroundColor(style::ColorOptions options) const noexcept
+  Colour RenderTheme::InactiveListBoxSelectionForegroundColor(css::ColorOptions options) const noexcept
   {
     auto &cache = GetColorCache(options);
     if (!cache.InactiveListBoxSelectionForegroundColor.IsValid()
@@ -1057,51 +1056,49 @@ namespace krys::web
     return cache.InactiveListBoxSelectionForegroundColor;
   }
 
-  Colour RenderTheme::PlatformActiveSelectionBackgroundColor(style::ColorOptions) const noexcept
+  Colour RenderTheme::PlatformActiveSelectionBackgroundColor(css::ColorOptions) const noexcept
   {
     // Use a blue color by default if the platform theme doesn't define anything.
     return Colour::blue;
   }
 
-  Colour RenderTheme::PlatformActiveSelectionForegroundColor(style::ColorOptions) const noexcept
+  Colour RenderTheme::PlatformActiveSelectionForegroundColor(css::ColorOptions) const noexcept
   {
     // Use a white color by default if the platform theme doesn't define anything.
     return Colour::white;
   }
 
-  Colour RenderTheme::PlatformInactiveSelectionBackgroundColor(style::ColorOptions) const noexcept
+  Colour RenderTheme::PlatformInactiveSelectionBackgroundColor(css::ColorOptions) const noexcept
   {
     // Use a grey color by default if the platform theme doesn't define anything.
     // This color matches Firefox's inactive color.
     return SRGBA<uint8> {176, 176, 176};
   }
 
-  Colour RenderTheme::PlatformInactiveSelectionForegroundColor(style::ColorOptions) const noexcept
+  Colour RenderTheme::PlatformInactiveSelectionForegroundColor(css::ColorOptions) const noexcept
   {
     // Use a black color by default.
     return Colour::black;
   }
 
-  Colour
-    RenderTheme::PlatformActiveListBoxSelectionBackgroundColor(style::ColorOptions options) const noexcept
+  Colour RenderTheme::PlatformActiveListBoxSelectionBackgroundColor(css::ColorOptions options) const noexcept
   {
     return PlatformActiveSelectionBackgroundColor(options);
   }
 
-  Colour
-    RenderTheme::PlatformActiveListBoxSelectionForegroundColor(style::ColorOptions options) const noexcept
+  Colour RenderTheme::PlatformActiveListBoxSelectionForegroundColor(css::ColorOptions options) const noexcept
   {
     return PlatformActiveSelectionForegroundColor(options);
   }
 
   Colour
-    RenderTheme::PlatformInactiveListBoxSelectionBackgroundColor(style::ColorOptions options) const noexcept
+    RenderTheme::PlatformInactiveListBoxSelectionBackgroundColor(css::ColorOptions options) const noexcept
   {
     return PlatformInactiveSelectionBackgroundColor(options);
   }
 
   Colour
-    RenderTheme::PlatformInactiveListBoxSelectionForegroundColor(style::ColorOptions options) const noexcept
+    RenderTheme::PlatformInactiveListBoxSelectionForegroundColor(css::ColorOptions options) const noexcept
   {
     return PlatformInactiveSelectionForegroundColor(options);
   }
@@ -1352,7 +1349,7 @@ namespace krys::web
     // overrides work.
     KRYS_NODISCARD bool ShouldOverrideMinimumSize(const css::computed::MinimumSize &override,
                                                   const css::computed::MinimumSize &original,
-                                                  style::ZoomFactor usedZoomForLength) noexcept
+                                                  css::ZoomFactor usedZoomForLength) noexcept
     {
       if (auto fixedOverride = override.TryFixed())
       {
@@ -1405,8 +1402,8 @@ namespace krys::web
                                                borderBox->Bottom()};
     }
 
-    if (style::Evaluate<float>(borderBox->Top(), style::ZoomNeeded {})
-        != style::Evaluate<int32>(style.BorderTopWidth(), style::ZoomNeeded {}))
+    if (css::Evaluate<float>(borderBox->Top(), css::ZoomNeeded {})
+        != css::Evaluate<int32>(style.BorderTopWidth(), css::ZoomNeeded {}))
     {
       if (!borderBox->Top().IsZero())
       {
@@ -1417,8 +1414,8 @@ namespace krys::web
         style.ResetBorderTop();
       }
     }
-    if (style::Evaluate<float>(borderBox->Right(), style::ZoomNeeded {})
-        != style::Evaluate<int32>(style.BorderRightWidth(), style::ZoomNeeded {}))
+    if (css::Evaluate<float>(borderBox->Right(), css::ZoomNeeded {})
+        != css::Evaluate<int32>(style.BorderRightWidth(), css::ZoomNeeded {}))
     {
       if (!borderBox->Right().IsZero())
       {
@@ -1429,8 +1426,8 @@ namespace krys::web
         style.ResetBorderRight();
       }
     }
-    if (style::Evaluate<float>(borderBox->Bottom(), style::ZoomNeeded {})
-        != style::Evaluate<int32>(style.BorderBottomWidth(), style::ZoomNeeded {}))
+    if (css::Evaluate<float>(borderBox->Bottom(), css::ZoomNeeded {})
+        != css::Evaluate<int32>(style.BorderBottomWidth(), css::ZoomNeeded {}))
     {
       style.SetBorderBottomWidth(borderBox->Bottom());
       if (!borderBox->Bottom().IsZero())
@@ -1442,8 +1439,8 @@ namespace krys::web
         style.ResetBorderBottom();
       }
     }
-    if (style::Evaluate<float>(borderBox->Left(), style::ZoomNeeded {})
-        != style::Evaluate<int32>(style.BorderLeftWidth(), style::ZoomNeeded {}))
+    if (css::Evaluate<float>(borderBox->Left(), css::ZoomNeeded {})
+        != css::Evaluate<int32>(style.BorderLeftWidth(), css::ZoomNeeded {}))
     {
       style.SetBorderLeftWidth(borderBox->Left());
       if (!borderBox->Left().IsZero())
@@ -1505,7 +1502,7 @@ namespace krys::web
     {
       // If overriding the specified font with the theme font, also override the line height with the standard
       // line height.
-      style.SetLineHeight(style::ComputedStyle::InitialLineHeight());
+      style.SetLineHeight(css::ComputedStyle::InitialLineHeight());
       style.SetFontDescription(krys::move(controlFont.value()));
     }
   }
@@ -1643,7 +1640,7 @@ namespace krys::web
     Frame::UpdateStyleForAllFramesAfterGlobalChangeInEnvironment();
   }
 
-  RenderTheme::ColorCache &RenderTheme::GetColorCache(style::ColorOptions options) const noexcept
+  RenderTheme::ColorCache &RenderTheme::GetColorCache(css::ColorOptions options) const noexcept
   {
     return _colorCacheMap[options.ToRaw()];
   }
@@ -1661,9 +1658,9 @@ namespace krys::web
     }
   }
 
-  Colour RenderTheme::SystemColor(ValueId cssValueId, style::ColorOptions options) const noexcept
+  Colour RenderTheme::SystemColor(ValueId cssValueId, css::ColorOptions options) const noexcept
   {
-    auto useDarkAppearance = options.contains(style::ColorOption::UseDarkAppearance);
+    auto useDarkAppearance = options.contains(css::ColorOption::UseDarkAppearance);
 
     // NOLINTBEGIN(bugprone-branch-clone): one documented case per system colour.
     // NOLINTBEGIN(bugprone-branch-clone): one documented case per system colour.
@@ -1870,7 +1867,7 @@ namespace krys::web
     // NOLINTEND(bugprone-branch-clone)
   }
 
-  Colour RenderTheme::TextSearchHighlightColor(style::ColorOptions options) const noexcept
+  Colour RenderTheme::TextSearchHighlightColor(css::ColorOptions options) const noexcept
   {
     auto &cache = GetColorCache(options);
     if (!cache.TextSearchHighlightColor.IsValid())
@@ -1880,12 +1877,12 @@ namespace krys::web
     return cache.TextSearchHighlightColor;
   }
 
-  Colour RenderTheme::PlatformTextSearchHighlightColor(style::ColorOptions) const noexcept
+  Colour RenderTheme::PlatformTextSearchHighlightColor(css::ColorOptions) const noexcept
   {
     return Colour::yellow;
   }
 
-  Colour RenderTheme::AnnotationHighlightBackgroundColor(style::ColorOptions options) const noexcept
+  Colour RenderTheme::AnnotationHighlightBackgroundColor(css::ColorOptions options) const noexcept
   {
     auto &cache = GetColorCache(options);
     if (!cache.AnnotationHighlightBackgroundColor.IsValid())
@@ -1896,12 +1893,12 @@ namespace krys::web
     return cache.AnnotationHighlightBackgroundColor;
   }
 
-  Colour RenderTheme::PlatformAnnotationHighlightBackgroundColor(style::ColorOptions) const noexcept
+  Colour RenderTheme::PlatformAnnotationHighlightBackgroundColor(css::ColorOptions) const noexcept
   {
     return Colour::yellow;
   }
 
-  Colour RenderTheme::AnnotationHighlightForegroundColor(style::ColorOptions options) const noexcept
+  Colour RenderTheme::AnnotationHighlightForegroundColor(css::ColorOptions options) const noexcept
   {
     auto &cache = GetColorCache(options);
     if (!cache.AnnotationHighlightForegroundColor.IsValid())
@@ -1935,7 +1932,7 @@ namespace krys::web
     return ConvertColour<SRGBA<float>>(hsla);
   }
 
-  Colour RenderTheme::SpellingMarkerColor(style::ColorOptions options) const noexcept
+  Colour RenderTheme::SpellingMarkerColor(css::ColorOptions options) const noexcept
   {
     auto &cache = GetColorCache(options);
     if (!cache.SpellingMarkerColor.IsValid())
@@ -1945,12 +1942,12 @@ namespace krys::web
     return cache.SpellingMarkerColor;
   }
 
-  Colour RenderTheme::PlatformSpellingMarkerColor(style::ColorOptions) const noexcept
+  Colour RenderTheme::PlatformSpellingMarkerColor(css::ColorOptions) const noexcept
   {
     return Colour::red;
   }
 
-  Colour RenderTheme::DictationAlternativesMarkerColor(style::ColorOptions options) const noexcept
+  Colour RenderTheme::DictationAlternativesMarkerColor(css::ColorOptions options) const noexcept
   {
     auto &cache = GetColorCache(options);
     if (!cache.DictationAlternativesMarkerColor.IsValid())
@@ -1960,7 +1957,7 @@ namespace krys::web
     return cache.DictationAlternativesMarkerColor;
   }
 
-  Colour RenderTheme::PlatformDictationAlternativesMarkerColor(style::ColorOptions) const noexcept
+  Colour RenderTheme::PlatformDictationAlternativesMarkerColor(css::ColorOptions) const noexcept
   {
     return Colour::green;
   }
@@ -1976,12 +1973,12 @@ namespace krys::web
     return cache.AutocorrectionReplacementMarkerColor;
   }
 
-  Colour RenderTheme::PlatformAutocorrectionReplacementMarkerColor(style::ColorOptions) const noexcept
+  Colour RenderTheme::PlatformAutocorrectionReplacementMarkerColor(css::ColorOptions) const noexcept
   {
     return Colour::green;
   }
 
-  Colour RenderTheme::GrammarMarkerColor(style::ColorOptions options) const noexcept
+  Colour RenderTheme::GrammarMarkerColor(css::ColorOptions options) const noexcept
   {
     auto &cache = GetColorCache(options);
     if (!cache.GrammarMarkerColor.IsValid())
@@ -1991,7 +1988,7 @@ namespace krys::web
     return cache.GrammarMarkerColor;
   }
 
-  Colour RenderTheme::PlatformGrammarMarkerColor(style::ColorOptions) const noexcept
+  Colour RenderTheme::PlatformGrammarMarkerColor(css::ColorOptions) const noexcept
   {
     return Colour::green;
   }
@@ -2051,7 +2048,7 @@ namespace krys::web
     return StringTruncator::CenterTruncate(string, static_cast<float>(width), font);
   }
 
-  Colour RenderTheme::FocusRingColor(style::ColorOptions options) const noexcept
+  Colour RenderTheme::FocusRingColor(css::ColorOptions options) const noexcept
   {
     auto &cache = GetColorCache(options);
     if (!cache.SystemFocusRingColor.IsValid())

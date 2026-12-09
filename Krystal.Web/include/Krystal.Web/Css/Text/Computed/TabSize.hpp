@@ -38,9 +38,9 @@ namespace krys::web
   struct BlendingContext;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class BuilderState;
+  class StyleBuilderState;
 }
 
 namespace krys::web
@@ -126,7 +126,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::TabSize>
   {
     KRYS_NODISCARD computed::TabSize operator()(const specified::TabSize &,
-                                                const style::BuilderState &) noexcept;
+                                                const css::StyleBuilderState &) noexcept;
   };
 
   template <>
@@ -139,7 +139,7 @@ namespace krys::web::css::traits
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
   struct ToPlatform<css::computed::TabSize>

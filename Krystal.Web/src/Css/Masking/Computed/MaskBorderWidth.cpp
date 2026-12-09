@@ -26,7 +26,7 @@
 #include "Krystal.Web/Css/Masking/Computed/MaskBorderWidth.hpp"
 
 #include "Krystal.Web/Css/Borders/Specified/BorderImageWidth.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
@@ -37,7 +37,7 @@ namespace krys::web::css::traits
 {
   computed::MaskBorderWidth
     ToComputed<computed::MaskBorderWidth>::operator()(const specified::BorderImageWidth &width,
-                                                      const style::BuilderState &state) noexcept
+                                                      const css::StyleBuilderState &state) noexcept
   {
     auto convert = [&](const specified::BorderImageWidthValue &edge) -> computed::MaskBorderWidthValue
     {

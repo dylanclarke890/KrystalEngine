@@ -28,8 +28,8 @@
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
+#include "Krystal.Web/Css/CSSOM/Rule.hpp"
 #include "Krystal.Web/Css/CSSOM/StylePropertiesInlines.hpp"
-#include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Css/Variables/VariableReference.hpp"
 

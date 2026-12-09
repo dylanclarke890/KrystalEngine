@@ -6,7 +6,7 @@
 // ids that never form coordinated lists (`color`, `z-index`, `visibility`), so the accessor specialisations
 // can't clash with real layers.
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
 #define KRYS_FOR_EACH_TEST_LAYER_REFERENCE(macro)                                                            \
   macro(tests::TestLayer, Color, int, image, Image) macro(tests::TestLayer, ZIndex, int, size, Size)
@@ -103,13 +103,13 @@ namespace krys::web::style::tests
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   KRYS_FOR_EACH_TEST_LAYER_REFERENCE(KRYS_DECLARE_COORDINATED_VALUE_LIST_PROPERTY_ACCESSOR_REFERENCE)
   KRYS_FOR_EACH_TEST_LAYER_ENUM(KRYS_DECLARE_COORDINATED_VALUE_LIST_PROPERTY_ACCESSOR_ENUM)
 }
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
 #undef KRYS_FOR_EACH_TEST_LAYER_REFERENCE
 #undef KRYS_FOR_EACH_TEST_LAYER_ENUM

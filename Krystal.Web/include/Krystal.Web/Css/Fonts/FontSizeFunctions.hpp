@@ -37,7 +37,7 @@ namespace krys::web
   struct SettingsValues;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   enum class MinimumFontSizeRule : uint8
   {

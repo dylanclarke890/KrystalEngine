@@ -214,7 +214,7 @@ namespace krys::web
     if (hasSelection && shouldPaintSelectionHighlight)
     {
       selectionStyle =
-        parentRenderer.GetCachedPseudoStyle(style::PseudoElementIdentifier {PseudoElementType::Selection});
+        parentRenderer.GetCachedPseudoStyle(css::PseudoElementIdentifier {PseudoElementType::Selection});
       if (selectionStyle)
       {
         if (!hasFill)

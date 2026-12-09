@@ -31,9 +31,9 @@
 #include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class BuilderState;
+  class StyleBuilderState;
 }
 
 namespace krys::web::css::specified
@@ -74,7 +74,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::EasingFunction>
   {
     KRYS_NODISCARD computed::EasingFunction operator()(const specified::EasingFunction &,
-                                                       const style::BuilderState &) noexcept;
+                                                       const css::StyleBuilderState &) noexcept;
   };
 
   template <>
@@ -84,7 +84,7 @@ namespace krys::web::css::traits
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   // MARK: - Deprecated Conversions
 

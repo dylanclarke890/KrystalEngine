@@ -74,7 +74,7 @@ namespace krys::web
     }
 
   protected:
-    void StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
 
     /// @brief The default rule thickness, for fonts without a MATH table.
     /// @see https://w3c.github.io/mathml-core/#dfn-default-rule-thickness

@@ -82,7 +82,7 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::Path>
   {
-    KRYS_NODISCARD computed::Path operator()(const specified::Path &, const style::BuilderState &,
+    KRYS_NODISCARD computed::Path operator()(const specified::Path &, const css::StyleBuilderState &,
                                              Maybe<float> zoom = 1.0f) noexcept;
   };
 
@@ -109,7 +109,7 @@ namespace krys::web::css::traits
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
   struct PathComputation<css::computed::Path>

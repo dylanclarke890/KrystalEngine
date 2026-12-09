@@ -30,7 +30,7 @@
 
 namespace krys::web
 {
-  using style::GridTrackSizingDirection;
+  using css::GridTrackSizingDirection;
 
   Grid::Grid(RenderGrid &grid) noexcept : _orderIterator(grid)
   {

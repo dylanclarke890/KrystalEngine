@@ -48,7 +48,7 @@ namespace krys::web::css::traits
   {
     using Specified = decltype(detail_length_percentage::SpecifiedOf(std::declval<const T *>()));
 
-    KRYS_NODISCARD T operator()(const Specified &value, const style::BuilderState &state) noexcept
+    KRYS_NODISCARD T operator()(const Specified &value, const css::StyleBuilderState &state) noexcept
     {
       return krys::SwitchOn(
         value, [](const specified::PrimitiveKeyword auto &keyword) -> T { return T {keyword}; },

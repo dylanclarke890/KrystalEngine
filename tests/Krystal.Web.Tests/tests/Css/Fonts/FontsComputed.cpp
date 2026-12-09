@@ -1,7 +1,7 @@
 ﻿#include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontFamily.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontFeatureSettings.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontPalette.hpp"
@@ -22,7 +22,7 @@
 #include "Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using css::PropertyId;
 

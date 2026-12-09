@@ -32,9 +32,9 @@
 #include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class BuilderState;
+  class StyleBuilderState;
 }
 
 namespace krys::web::css::specified
@@ -218,18 +218,18 @@ namespace krys::web::css::traits
   struct ToComputed<computed::SingleAnimationRangeStart>
   {
     KRYS_NODISCARD computed::SingleAnimationRangeStart operator()(const specified::SingleAnimationRange &,
-                                                                  const style::BuilderState &) noexcept;
+                                                                  const css::StyleBuilderState &) noexcept;
   };
 
   template <>
   struct ToComputed<computed::SingleAnimationRangeEnd>
   {
     KRYS_NODISCARD computed::SingleAnimationRangeEnd operator()(const specified::SingleAnimationRange &,
-                                                                const style::BuilderState &) noexcept;
+                                                                const css::StyleBuilderState &) noexcept;
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   /// @brief Converts the range edge @p value where there's no element to resolve it against; null if it needs
   /// one.

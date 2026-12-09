@@ -52,7 +52,7 @@ namespace krys::web
   // Do not add any code in below destructor. Add it to willBeDestroyed() instead.
   RenderTableCol::~RenderTableCol() noexcept = default;
 
-  void RenderTableCol::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
+  void RenderTableCol::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
   {
     RenderBox::StyleDidChange(diff, oldStyle);
     auto *table = Table();

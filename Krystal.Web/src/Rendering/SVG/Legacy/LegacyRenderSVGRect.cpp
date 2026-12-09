@@ -67,8 +67,8 @@ namespace krys::web
       return;
     }
 
-    if (lengthContext.ValueForLength(style.Rx(), style::ZoomNeeded {}, SVGLengthMode::Width) > 0
-        || lengthContext.ValueForLength(style.Ry(), style::ZoomNeeded {}, SVGLengthMode::Height) > 0)
+    if (lengthContext.ValueForLength(style.Rx(), css::ZoomNeeded {}, SVGLengthMode::Width) > 0
+        || lengthContext.ValueForLength(style.Ry(), css::ZoomNeeded {}, SVGLengthMode::Height) > 0)
     {
       _shapeType = ShapeType::RoundedRectangle;
     }
@@ -85,8 +85,8 @@ namespace krys::web
     }
 
     _fillBoundingBox =
-      RectF(PointF(lengthContext.ValueForLength(style.X(), style::ZoomNeeded {}, SVGLengthMode::Width),
-                   lengthContext.ValueForLength(style.Y(), style::ZoomNeeded {}, SVGLengthMode::Height)),
+      RectF(PointF(lengthContext.ValueForLength(style.X(), css::ZoomNeeded {}, SVGLengthMode::Width),
+                   lengthContext.ValueForLength(style.Y(), css::ZoomNeeded {}, SVGLengthMode::Height)),
             boundingBoxSize);
 
     auto strokeBoundingBox = _fillBoundingBox;

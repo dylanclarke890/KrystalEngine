@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Css/Masking/Computed/Clip.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Masking/Specified/Clip.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
@@ -60,7 +60,7 @@ namespace krys::web::css::traits
   };
 
   computed::Clip ToComputed<computed::Clip>::operator()(const specified::Clip &value,
-                                                        const style::BuilderState &state) noexcept
+                                                        const css::StyleBuilderState &state) noexcept
   {
     auto convertEdge = [&](const specified::ClipEdge &edge) -> computed::ClipEdge
     {

@@ -32,8 +32,8 @@
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleBase+ConstructionInlines.hpp"
-#include "Krystal.Web/Css/Internals/Resolver.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
+#include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/Css/Text/Computed/TextTransform.hpp"
 #include "Krystal.Web/Css/TextDecoration/Computed/TextDecorationLine.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
@@ -47,7 +47,7 @@
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
 #include <algorithm>
 
-namespace krys::web::style
+namespace krys::web::css
 {
   void ComputedStyle::InheritFrom(const ComputedStyle &inheritParent) noexcept
   {

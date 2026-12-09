@@ -212,6 +212,6 @@ namespace krys::web::html
     auto &style = renderer->Style();
     // The default is truncated to whole pixels.
     return static_cast<float>(static_cast<uint32>(ClampTo<float>(
-      style::ComputeNonCalcLengthDouble(100.0, css::LengthUnit::Vw, {style, &style, nullptr, renderer}))));
+      css::ComputeNonCalcLengthDouble(100.0, css::LengthUnit::Vw, {style, &style, nullptr, renderer}))));
   }
 }

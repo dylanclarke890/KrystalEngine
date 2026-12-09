@@ -40,7 +40,8 @@ namespace krys::web::css::traits
   template <ValueOrKeywordDerived T>
   struct ToComputed<T>
   {
-    KRYS_NODISCARD T operator()(const typename T::Specified &value, const style::BuilderState &state) noexcept
+    KRYS_NODISCARD T operator()(const typename T::Specified &value,
+                                const css::StyleBuilderState &state) noexcept
     {
       return krys::SwitchOn(
         value, [](typename T::Keyword keyword) -> T { return keyword; },
@@ -63,7 +64,7 @@ namespace krys::web::css::traits
   {
     template <typename TValue>
     KRYS_NODISCARD T operator()(const CommaSeparated<SmallList<TValue, 0>> &value,
-                                style::BuilderState &state) noexcept
+                                css::StyleBuilderState &state) noexcept
     {
       if (value.size() == 1uz && krys::HoldsAlternative<keywords::None>(value[0].Value))
       {
@@ -78,7 +79,7 @@ namespace krys::web::css::traits
   {
     template <typename TValue>
     KRYS_NODISCARD T operator()(const CommaSeparated<SmallList<TValue, 0>> &value,
-                                style::BuilderState &state) noexcept
+                                css::StyleBuilderState &state) noexcept
     {
       return css::ToComputed<typename T::List>(value, state);
     }

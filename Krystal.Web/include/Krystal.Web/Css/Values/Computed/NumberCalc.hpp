@@ -30,7 +30,7 @@
 #include "Krystal.Web/Css/Values/Computed/Calc/Value.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   // MARK: - Conversion to `calc::Child`.
 

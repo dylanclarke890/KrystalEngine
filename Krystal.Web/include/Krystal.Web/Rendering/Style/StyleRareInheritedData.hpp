@@ -117,7 +117,7 @@ namespace krys::web
     css::computed::DynamicRangeLimit DynamicRangeLimit;
     css::computed::TextShadow TextShadow;
     css::computed::HyphenateCharacter HyphenateCharacter;
-    DataRef<style::CustomPropertyData> CustomProperties;
+    DataRef<css::CustomPropertyData> CustomProperties;
     EnumSet<EventListenerRegionType> EventListenerRegionTypes;
     css::computed::StrokeWidth StrokeWidth;
     css::computed::TextUnderlineOffset TextUnderlineOffset;

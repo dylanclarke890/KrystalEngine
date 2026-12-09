@@ -943,7 +943,7 @@ namespace krys::web::html
     }
 
     double pixels =
-      style::ComputeUnzoomedNonCalcLengthDouble(length->Value, length->Unit, property, &fontCascade);
+      css::ComputeUnzoomedNonCalcLengthDouble(length->Value, length->Unit, property, &fontCascade);
 
     StringBuilder serialised;
     css::Serialise(serialised, *length);

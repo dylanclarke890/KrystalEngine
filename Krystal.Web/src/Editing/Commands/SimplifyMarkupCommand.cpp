@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Editing/Commands/SimplifyMarkupCommand.hpp"
-#include "Krystal.Web/Css/Internals/Difference.hpp"
+#include "Krystal.Web/Css/Resolution/StyleDifference.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
@@ -106,8 +106,8 @@ namespace krys::web
           break;
         }
 
-        if (style::GetDifference(*currentNode->GetRenderStyle(), *startingStyle)
-            == style::DifferenceResult::Equal)
+        if (css::GetDifference(*currentNode->GetRenderStyle(), *startingStyle)
+            == css::StyleDifferenceResult::Equal)
         {
           topNodeWithStartingStyle = currentNode;
         }

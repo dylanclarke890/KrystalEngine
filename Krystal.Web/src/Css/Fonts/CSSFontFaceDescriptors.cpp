@@ -24,8 +24,8 @@
 
 #include "Krystal.Web/Css/Fonts/CSSFontFaceDescriptors.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
+#include "Krystal.Web/Css/CSSOM/Rule.hpp"
 #include "Krystal.Web/Css/Fonts/CSSFontFaceRule.hpp"
-#include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
 #include "Krystal.Web/Css/Properties/Descriptors.hpp"
 #include "Krystal.Web/Css/Syntax/Parser.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"

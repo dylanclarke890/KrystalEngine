@@ -3,6 +3,7 @@
 #include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Colour/ColourInterpolationMethod.hpp"
 #include "Krystal.Colour/ColourSerialisation.hpp"
+#include "Krystal.Web.Tests/Css/ColorTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Color/ColorInterpolationMethodParsing.hpp"
 #include "Krystal.Web/Css/Color/ColorParsingInlines.hpp"
@@ -77,17 +78,11 @@ namespace krys::web::css::tests
       return CreateColor(color, state);
     }
 
-    /// @brief The colour as 8-bit sRGB, converting out-of-line colours.
-    SRGBA<uint8> Bytes(const Colour &color)
-    {
-      return color.ToColourTypeLossy<SRGBA<uint8>>();
-    }
-
     SRGBA<uint8> Bytes(utf8_stringview css, const ParseOptions &options = {})
     {
       auto color = Parse(css, options);
       REQUIRE(color);
-      return Bytes(Resolve(*color));
+      return tests::Bytes(Resolve(*color));
     }
 
     ParseOptions Quirks(PropertyId property)

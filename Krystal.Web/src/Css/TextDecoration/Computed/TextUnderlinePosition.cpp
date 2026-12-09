@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Css/TextDecoration/Computed/TextUnderlinePosition.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/TextDecoration/Specified/TextUnderlinePosition.hpp"
 
 namespace krys::web::css::traits

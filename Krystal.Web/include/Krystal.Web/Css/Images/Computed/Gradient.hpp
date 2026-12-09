@@ -272,7 +272,7 @@ namespace krys::web::css::computed
     css::FunctionNotation<css::ValueId::RepeatingConicGradient, ConicGradient>>;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   // Creates a platform gradient from the style representation.
   KRYS_NODISCARD Ref<web::Gradient> CreatePlatformGradient(const css::computed::Gradient &, const SizeF &,

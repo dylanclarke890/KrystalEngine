@@ -2,7 +2,7 @@
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using namespace css::literals;
 

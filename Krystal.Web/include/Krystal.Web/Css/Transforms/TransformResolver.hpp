@@ -39,7 +39,7 @@ namespace krys::web
   struct TransformOperationData;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   enum class TransformResolverOption : uint8
   {

@@ -58,13 +58,13 @@ namespace krys::web::css::lerp
   class StyleTypeWrapper : public WrapperBase
   {
   private:
-    TGetter (web::style::ComputedStyleProperties::*_getter)() const noexcept;
-    void (web::style::ComputedStyleProperties::*_setter)(TSetter) noexcept;
+    TGetter (web::css::ComputedStyleProperties::*_getter)() const noexcept;
+    void (web::css::ComputedStyleProperties::*_setter)(TSetter) noexcept;
 
   public:
     StyleTypeWrapper(css::PropertyId property,
-                     TGetter (web::style::ComputedStyleProperties::*getter)() const noexcept,
-                     void (web::style::ComputedStyleProperties::*setter)(TSetter) noexcept) noexcept
+                     TGetter (web::css::ComputedStyleProperties::*getter)() const noexcept,
+                     void (web::css::ComputedStyleProperties::*setter)(TSetter) noexcept) noexcept
         : WrapperBase(property), _getter(getter), _setter(setter)
     {
     }
@@ -132,13 +132,13 @@ namespace krys::web::css::lerp
   class DiscreteWrapper : public WrapperBase
   {
   private:
-    TGetter (web::style::ComputedStyleProperties::*_getter)() const noexcept;
-    void (web::style::ComputedStyleProperties::*_setter)(TSetter) noexcept;
+    TGetter (web::css::ComputedStyleProperties::*_getter)() const noexcept;
+    void (web::css::ComputedStyleProperties::*_setter)(TSetter) noexcept;
 
   public:
     DiscreteWrapper(css::PropertyId property,
-                    TGetter (web::style::ComputedStyleProperties::*getter)() const noexcept,
-                    void (web::style::ComputedStyleProperties::*setter)(TSetter) noexcept) noexcept
+                    TGetter (web::css::ComputedStyleProperties::*getter)() const noexcept,
+                    void (web::css::ComputedStyleProperties::*setter)(TSetter) noexcept) noexcept
         : WrapperBase(property), _getter(getter), _setter(setter)
     {
     }
@@ -234,13 +234,13 @@ namespace krys::web::css::lerp
   class ColorWrapper final : public WrapperBase
   {
   private:
-    const Colour &(web::style::ComputedStyleProperties::*_getter)() const noexcept;
-    void (web::style::ComputedStyleProperties::*_setter)(Colour &&) noexcept;
+    const Colour &(web::css::ComputedStyleProperties::*_getter)() const noexcept;
+    void (web::css::ComputedStyleProperties::*_setter)(Colour &&) noexcept;
 
   public:
     ColorWrapper(css::PropertyId property,
-                 const Colour &(web::style::ComputedStyleProperties::*getter)() const noexcept,
-                 void (web::style::ComputedStyleProperties::*setter)(Colour &&) noexcept) noexcept
+                 const Colour &(web::css::ComputedStyleProperties::*getter)() const noexcept,
+                 void (web::css::ComputedStyleProperties::*setter)(Colour &&) noexcept) noexcept
         : WrapperBase(property), _getter(getter), _setter(setter)
     {
     }
@@ -310,12 +310,12 @@ namespace krys::web::css::lerp
   {
   private:
     using ListValue = typename TList::value_type;
-    using Accessor = style::CoordinatedValueListPropertyAccessor<propertyId>;
-    using ConstAccessor = style::CoordinatedValueListPropertyConstAccessor<propertyId>;
+    using Accessor = css::CoordinatedValueListPropertyAccessor<propertyId>;
+    using ConstAccessor = css::CoordinatedValueListPropertyConstAccessor<propertyId>;
     using Value = typename ConstAccessor::Type;
 
-    using ListGetter = const TList &(web::style::ComputedStyleBase::*)() const noexcept;
-    using ListAccessor = TList &(web::style::ComputedStyleBase::*)() noexcept;
+    using ListGetter = const TList &(web::css::ComputedStyleBase::*)() const noexcept;
+    using ListAccessor = TList &(web::css::ComputedStyleBase::*)() noexcept;
 
     /// @brief Whether the property decides how many of the list's items are used.
     constexpr static bool IsBaseProperty = propertyId == ListValue::BaseProperty.value;

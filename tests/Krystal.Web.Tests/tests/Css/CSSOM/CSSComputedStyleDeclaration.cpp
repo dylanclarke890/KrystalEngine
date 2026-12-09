@@ -16,7 +16,7 @@ namespace krys::web::css::tests
 
   TEST_CASE("CSSComputedStyleDeclaration: getComputedStyle", "[CSS][CSSOM]")
   {
-    style::tests::ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
+    css::tests::ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       #a { color: rgb(0, 0, 255); margin: 1px 2px; --x: 3 }
       #a::before { content: "b"; color: rgb(255, 0, 0) }
     </style><div id=a></div>)"};
@@ -75,7 +75,7 @@ namespace krys::web::css::tests
   TEST_CASE("CSSComputedStyleDeclaration: property names and order",
             "[CSS][CSSOM][cssom-1:dom-window-getcomputedstyle]")
   {
-    style::tests::ResolverFixture fixture {
+    css::tests::ResolverFixture fixture {
       u8"<!DOCTYPE html><style>#a { color: rgb(0, 0, 255); --x: 3 }</style><div id=a></div>"};
     auto style = fixture.Document->Window()->GetComputedStyle(fixture.ById(u8"a"));
 
@@ -96,7 +96,7 @@ namespace krys::web::css::tests
   TEST_CASE("CSSComputedStyleDeclaration: a disconnected element has no declarations",
             "[CSS][CSSOM][cssom-1:dom-window-getcomputedstyle]")
   {
-    style::tests::ResolverFixture fixture {u8"<!DOCTYPE html><div id=a style=color:red></div>"};
+    css::tests::ResolverFixture fixture {u8"<!DOCTYPE html><div id=a style=color:red></div>"};
     auto &a = fixture.ById(u8"a");
     auto style = fixture.Document->Window()->GetComputedStyle(a);
     CHECK(style->Length() > 0);

@@ -25,7 +25,7 @@
 #include "Krystal.Web/Css/Sizing/Computed/AspectRatio.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Sizing/Specified/AspectRatio.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
@@ -35,7 +35,7 @@ namespace krys::web::css::traits
 {
   computed::AspectRatio
     ToComputed<computed::AspectRatio>::operator()(const specified::AspectRatio &aspectRatio,
-                                                  const style::BuilderState &state) noexcept
+                                                  const css::StyleBuilderState &state) noexcept
   {
     if (!aspectRatio.Ratio)
     {

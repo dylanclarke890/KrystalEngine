@@ -456,7 +456,7 @@ namespace krys::web::tests
 
   /// @brief A document in a page whose editor client is a `TestEditorClient`, with a system clipboard
   /// that records writes, and the Krystal.Web client given, if any.
-  struct EditorFixture : style::tests::ResolverFixture
+  struct EditorFixture : css::tests::ResolverFixture
   {
     TestEditorClient *Client {nullptr};
     RecordingSystemClipboard Pasteboard;
@@ -464,7 +464,7 @@ namespace krys::web::tests
     explicit EditorFixture(utf8_stringview markup, UniquePtr<WebClient> webClient = nullptr) noexcept
         : ResolverFixture(u8"<!DOCTYPE html><style>body{margin:0;font:10px/20px sans-serif}</style>"
                             + utf8_string(markup),
-                          style::tests::WithView::No)
+                          css::tests::WithView::No)
     {
       auto client = CreateUnique<TestEditorClient>();
       Client = client.get();

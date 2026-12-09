@@ -48,7 +48,7 @@ namespace krys::web::css::tests
   TEST_CASE("StylePropertyMap: inline style (attributeStyleMap)",
             "[CSS][TypedOM][css-typed-om:inline-stylepropertymap-objects]")
   {
-    style::tests::ResolverFixture fixture {utf8_string(StyleMapMarkup)};
+    css::tests::ResolverFixture fixture {utf8_string(StyleMapMarkup)};
     auto &element = Downcast<StyledElement>(fixture.ById(u8"a"));
     auto &map = element.AttributeStyleMap();
     CHECK(&map == &element.AttributeStyleMap());
@@ -237,7 +237,7 @@ namespace krys::web::css::tests
   TEST_CASE("StylePropertyMap: computed style (computedStyleMap)",
             "[CSS][TypedOM][css-typed-om:computed-stylepropertymapreadonly-objects]")
   {
-    style::tests::ResolverFixture fixture {utf8_string(StyleMapMarkup)};
+    css::tests::ResolverFixture fixture {utf8_string(StyleMapMarkup)};
     auto &element = fixture.ById(u8"a");
     auto &map = element.ComputedStyleMap();
     CHECK(&map == &element.ComputedStyleMap());
@@ -263,7 +263,7 @@ namespace krys::web::css::tests
   TEST_CASE("StylePropertyMap: registered custom properties in computed style",
             "[CSS][TypedOM][css-typed-om:computed-stylepropertymapreadonly-objects]")
   {
-    style::tests::ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
+    css::tests::ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       @property --length { syntax: "<length>"; inherits: false; initial-value: 0px }
       @property --lengths { syntax: "<length>#"; inherits: false; initial-value: 0px }
       @property --ident { syntax: "<custom-ident>"; inherits: false; initial-value: a }
@@ -294,7 +294,7 @@ namespace krys::web::css::tests
   TEST_CASE("StylePropertyMap: style rule (styleMap)",
             "[CSS][TypedOM][css-typed-om:declared-stylepropertymap-objects]")
   {
-    style::tests::ResolverFixture fixture {utf8_string(StyleMapMarkup)};
+    css::tests::ResolverFixture fixture {utf8_string(StyleMapMarkup)};
     auto &sheet = Downcast<CSSStyleSheet>(*fixture.Document->StyleSheets().Item(0));
     auto &rule = RuleAt<CSSStyleRule>(sheet, 0);
     auto &map = rule.StyleMap();

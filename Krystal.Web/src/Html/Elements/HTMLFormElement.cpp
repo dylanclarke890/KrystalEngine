@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLFormElement.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
-#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Dom/Collections/DOMTokenList.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
@@ -696,7 +696,7 @@ namespace krys::web
       return;
     }
 
-    Maybe<style::PseudoClassChangeInvalidation> styleInvalidation;
+    Maybe<css::PseudoClassChangeInvalidation> styleInvalidation;
     if (!MatchesInvalidPseudoClass())
     {
       styleInvalidation.emplace(*this, std::initializer_list<Pair<css::SelectorPseudoClass, bool>> {
@@ -721,7 +721,7 @@ namespace krys::web
     position = std::ranges::find_if(_invalidFormControls,
                                     [&](auto &control) { return control.get() == &formControlElement; });
 
-    Maybe<style::PseudoClassChangeInvalidation> styleInvalidation;
+    Maybe<css::PseudoClassChangeInvalidation> styleInvalidation;
     if (_invalidFormControls.size() == 1)
     {
       styleInvalidation.emplace(*this, std::initializer_list<Pair<css::SelectorPseudoClass, bool>> {

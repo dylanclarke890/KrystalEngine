@@ -36,9 +36,9 @@ namespace krys::web
   class RenderStyle;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class BuilderState;
+  class StyleBuilderState;
 }
 
 namespace krys::web::css
@@ -53,7 +53,7 @@ namespace krys::web::css
     /// template <>
     /// struct ToComputed<computed::X>
     /// {
-    ///   computed::X operator()(const specified::X &, const style::BuilderState &) noexcept;
+    ///   computed::X operator()(const specified::X &, const css::StyleBuilderState &) noexcept;
     /// };
     ///
     /// The state is left out if it isn't needed.
@@ -93,7 +93,7 @@ namespace krys::web::css
   }
 
   /// @brief The @p T that the specified @p value computes to.
-  /// @param context The `BuilderState`; where there isn't one, a `ToLengthConversionData`, or a
+  /// @param context The `StyleBuilderState`; where there isn't one, a `ToLengthConversionData`, or a
   /// `NoConversionDataRequiredTag` for values that don't depend on anything.
   // The context is for every member, so it's never forwarded.
   // NOLINTBEGIN(cppcoreguidelines-missing-std-forward)

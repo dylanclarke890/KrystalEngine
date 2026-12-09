@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Editing/Commands/ApplyStyleCommand.hpp"
 #include "Krystal.Core/Move.hpp"
-#include "Krystal.Web/Css/CSSOM/Extractor/Extractor.hpp"
+#include "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Dom/Nodes/ContainerNode.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -104,7 +104,7 @@ namespace krys::web
 
     KRYS_NODISCARD ValueId ComputedUnicodeBidi(web::Node *node) noexcept
     {
-      auto unicodeBidi = style::Extractor(node).GetProperty(PropertyId::UnicodeBidi);
+      auto unicodeBidi = css::ComputedStyleExtractor(node).GetProperty(PropertyId::UnicodeBidi);
       return unicodeBidi ? unicodeBidi->SerialisedValueId() : ValueId::Invalid;
     }
 

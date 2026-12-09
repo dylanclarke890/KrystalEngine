@@ -31,7 +31,6 @@
 #include "Krystal.Web/Css/Color/Specified/ColorMixResolver.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
 
 namespace krys::web::css::computed
 {
@@ -159,7 +158,7 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   css::computed::Color ToComputedColor(const css::specified::ColorMix &unresolved,
                                        ColorResolutionState &state) noexcept

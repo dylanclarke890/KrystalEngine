@@ -2,10 +2,10 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
-#include "Krystal.Web/Css/Internals/Rules/RuleFeature.hpp"
-#include "Krystal.Web/Css/Internals/Rules/SelectorMatchingState.hpp"
-#include "Krystal.Web/Css/Internals/Scope.hpp"
+#include "Krystal.Web/Css/CSSOM/Rule.hpp"
+#include "Krystal.Web/Css/Resolution/Rules/RuleFeature.hpp"
+#include "Krystal.Web/Css/Resolution/Rules/SelectorMatchingState.hpp"
+#include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorList.hpp"
 #include "Krystal.Web/Dom/Nodes/Attr.hpp"
@@ -38,7 +38,7 @@ namespace krys::web::css
     /// @brief The rightmost simple selector of the compound being checked.
     const Selector *FirstSelectorOfTheFragment;
     /// @brief The pseudo-element asked for, until a combinator is crossed.
-    Maybe<style::PseudoElementIdentifier> RequestedPseudoElement;
+    Maybe<css::PseudoElementIdentifier> RequestedPseudoElement;
     /// @brief Whether `Element` is the one being matched, not an ancestor or sibling reached through a
     /// combinator.
     bool IsMatchElement {true};
@@ -61,7 +61,7 @@ namespace krys::web::css
     bool IsNegation {false};
 
     LocalContext(const Selector &selector, const web::Element &element,
-                 Maybe<style::PseudoElementIdentifier> requestedPseudoElement) noexcept
+                 Maybe<css::PseudoElementIdentifier> requestedPseudoElement) noexcept
         : CurrentSelector(&selector), Element(&element), FirstSelectorOfTheFragment(&selector),
           RequestedPseudoElement(krys::move(requestedPseudoElement))
     {
@@ -447,18 +447,18 @@ namespace krys::web::css
     /// @brief Records that @p element's style depends on others' in the way @p type says, when resolving
     /// style. Runs of `AffectsNextSibling` on consecutive siblings are merged into one, counted.
     void AddStyleRelation(SelectorChecker::CheckingContext &checkingContext, const Element &element,
-                          style::Relation::Type type, uint32 value = 1) noexcept
+                          css::StyleRelation::Type type, uint32 value = 1) noexcept
     {
-      krys_debug_assert(value == 1 || type == style::Relation::NthChildIndex
-                        || type == style::Relation::AffectedByEmpty);
+      krys_debug_assert(value == 1 || type == css::StyleRelation::NthChildIndex
+                        || type == css::StyleRelation::AffectedByEmpty);
       if (checkingContext.ResolvingMode != SelectorChecker::Mode::ResolvingStyle)
       {
         return;
       }
-      if (type == style::Relation::AffectsNextSibling && !checkingContext.StyleRelations.empty())
+      if (type == css::StyleRelation::AffectsNextSibling && !checkingContext.StyleRelations.empty())
       {
         auto &last = checkingContext.StyleRelations.back();
-        if (last.RelationType == style::Relation::AffectsNextSibling
+        if (last.RelationType == css::StyleRelation::AffectsNextSibling
             && last.Element == dom::TreeTraversal::NextElementSibling(element))
         {
           ++last.Value;
@@ -480,7 +480,7 @@ namespace krys::web::css
   {
     const auto &requestedPseudoElement = checkingContext.RequestedPseudoElement();
     LocalContext context(selector, element, requestedPseudoElement);
-    if (checkingContext.StyleScopeOrdinal == style::ScopeOrdinal::Shadow)
+    if (checkingContext.StyleScopeOrdinal == css::ScopeOrdinal::Shadow)
     {
       // A rule from the element's own shadow tree sees it as a featureless host.
       krys_debug_assert(dom::TreeTraversal::GetShadowRoot(element));
@@ -659,14 +659,14 @@ namespace krys::web::css
       case SelectorRelation::NextSibling:
       {
         AddStyleRelation(checkingContext, *context.Element,
-                         context.IsMatchElement ? style::Relation::AffectedByPreviousSibling
-                                                : style::Relation::DescendantsAffectedByPreviousSibling);
+                         context.IsMatchElement ? css::StyleRelation::AffectedByPreviousSibling
+                                                : css::StyleRelation::DescendantsAffectedByPreviousSibling);
         auto *previousElement = dom::TreeTraversal::PreviousElementSibling(*context.Element);
         if (!previousElement)
         {
           return MatchResult::Fails(MatchOutcome::SelectorFailsAllSiblings);
         }
-        AddStyleRelation(checkingContext, *previousElement, style::Relation::AffectsNextSibling);
+        AddStyleRelation(checkingContext, *previousElement, css::StyleRelation::AffectsNextSibling);
         nextContext.Element = previousElement;
         return MatchResult::UpdateWithMatchType(matchLeft(), matchType);
       }
@@ -674,14 +674,14 @@ namespace krys::web::css
       case SelectorRelation::SubsequentSibling:
       {
         AddStyleRelation(checkingContext, *context.Element,
-                         context.IsMatchElement ? style::Relation::AffectedByPreviousSibling
-                                                : style::Relation::DescendantsAffectedByPreviousSibling);
+                         context.IsMatchElement ? css::StyleRelation::AffectedByPreviousSibling
+                                                : css::StyleRelation::DescendantsAffectedByPreviousSibling);
         // Try each previous sibling in turn, until one matches or none can.
         for (nextContext.Element = dom::TreeTraversal::PreviousElementSibling(*context.Element);
              nextContext.Element;
              nextContext.Element = dom::TreeTraversal::PreviousElementSibling(*nextContext.Element))
         {
-          AddStyleRelation(checkingContext, *nextContext.Element, style::Relation::AffectsNextSibling);
+          AddStyleRelation(checkingContext, *nextContext.Element, css::StyleRelation::AffectsNextSibling);
           if (auto result = matchLeft();
               isFinal(result) || result.Outcome == MatchOutcome::SelectorFailsAllSiblings)
           {
@@ -716,16 +716,16 @@ namespace krys::web::css
         }
         else if (relation == SelectorRelation::ShadowPartDescendant)
         {
-          next = checkingContext.StyleScopeOrdinal == style::ScopeOrdinal::Element
+          next = checkingContext.StyleScopeOrdinal == css::ScopeOrdinal::Element
                    ? dom::TreeTraversal::ShadowHost(*context.Element)
-                   : style::HostForScopeOrdinal(*context.Element, checkingContext.StyleScopeOrdinal);
+                   : css::HostForScopeOrdinal(*context.Element, checkingContext.StyleScopeOrdinal);
           // ::part() rules from the element's own scope can only match if they apply to :host.
           nextContext.MustMatchHostPseudoClass =
-            checkingContext.StyleScopeOrdinal == style::ScopeOrdinal::Element;
+            checkingContext.StyleScopeOrdinal == css::ScopeOrdinal::Element;
         }
         else
         {
-          next = style::AssignedSlotForScopeOrdinal(*context.Element, checkingContext.StyleScopeOrdinal);
+          next = css::AssignedSlotForScopeOrdinal(*context.Element, checkingContext.StyleScopeOrdinal);
         }
         if (!next)
         {
@@ -763,7 +763,7 @@ namespace krys::web::css
   {
     /// @brief Records @p type on @p element's parent, if it's an element.
     void AddParentStyleRelation(SelectorChecker::CheckingContext &checkingContext, const Element &element,
-                                style::Relation::Type type) noexcept
+                                css::StyleRelation::Type type) noexcept
     {
       if (auto *parentElement = DynamicDowncast<Element>(element.ParentNode()))
       {
@@ -781,15 +781,15 @@ namespace krys::web::css
       {
         AddParentStyleRelation(checkingContext, *context.Element,
                                context.IsSubjectOrAdjacentElement
-                                 ? style::Relation::ChildrenAffectedByBackwardPositionalRules
-                                 : style::Relation::DescendantsAffectedByBackwardPositionalRules);
+                                 ? css::StyleRelation::ChildrenAffectedByBackwardPositionalRules
+                                 : css::StyleRelation::DescendantsAffectedByBackwardPositionalRules);
       }
       else
       {
         AddParentStyleRelation(checkingContext, *context.Element,
                                context.IsSubjectOrAdjacentElement
-                                 ? style::Relation::ChildrenAffectedByForwardPositionalRules
-                                 : style::Relation::DescendantsAffectedByForwardPositionalRules);
+                                 ? css::StyleRelation::ChildrenAffectedByForwardPositionalRules
+                                 : css::StyleRelation::DescendantsAffectedByForwardPositionalRules);
       }
     }
 
@@ -815,7 +815,7 @@ namespace krys::web::css
           break;
         }
       }
-      AddStyleRelation(checkingContext, element, style::Relation::AffectedByEmpty, empty);
+      AddStyleRelation(checkingContext, element, css::StyleRelation::AffectedByEmpty, empty);
       return empty;
     }
 
@@ -823,12 +823,12 @@ namespace krys::web::css
     KRYS_NODISCARD bool MatchesFirstChild(SelectorChecker::CheckingContext &checkingContext,
                                           const Element &element) noexcept
     {
-      AddParentStyleRelation(checkingContext, element, style::Relation::ChildrenAffectedByFirstChildRules);
+      AddParentStyleRelation(checkingContext, element, css::StyleRelation::ChildrenAffectedByFirstChildRules);
       if (!IsFirstChildElement(element))
       {
         return false;
       }
-      AddStyleRelation(checkingContext, element, style::Relation::FirstChild);
+      AddStyleRelation(checkingContext, element, css::StyleRelation::FirstChild);
       return true;
     }
 
@@ -836,12 +836,12 @@ namespace krys::web::css
     KRYS_NODISCARD bool MatchesLastChild(SelectorChecker::CheckingContext &checkingContext,
                                          const Element &element) noexcept
     {
-      AddParentStyleRelation(checkingContext, element, style::Relation::ChildrenAffectedByLastChildRules);
+      AddParentStyleRelation(checkingContext, element, css::StyleRelation::ChildrenAffectedByLastChildRules);
       if (ParentIsParsingChildren(element) || !IsLastChildElement(element))
       {
         return false;
       }
-      AddStyleRelation(checkingContext, element, style::Relation::LastChild);
+      AddStyleRelation(checkingContext, element, css::StyleRelation::LastChild);
       return true;
     }
 
@@ -849,17 +849,17 @@ namespace krys::web::css
     KRYS_NODISCARD bool MatchesOnlyChild(SelectorChecker::CheckingContext &checkingContext,
                                          const Element &element) noexcept
     {
-      AddParentStyleRelation(checkingContext, element, style::Relation::ChildrenAffectedByFirstChildRules);
-      AddParentStyleRelation(checkingContext, element, style::Relation::ChildrenAffectedByLastChildRules);
+      AddParentStyleRelation(checkingContext, element, css::StyleRelation::ChildrenAffectedByFirstChildRules);
+      AddParentStyleRelation(checkingContext, element, css::StyleRelation::ChildrenAffectedByLastChildRules);
       const bool firstChild = IsFirstChildElement(element);
       const bool onlyChild = firstChild && IsLastChildElement(element) && !ParentIsParsingChildren(element);
       if (firstChild)
       {
-        AddStyleRelation(checkingContext, element, style::Relation::FirstChild);
+        AddStyleRelation(checkingContext, element, css::StyleRelation::FirstChild);
       }
       if (onlyChild)
       {
-        AddStyleRelation(checkingContext, element, style::Relation::LastChild);
+        AddStyleRelation(checkingContext, element, css::StyleRelation::LastChild);
       }
       return onlyChild;
     }
@@ -951,11 +951,11 @@ namespace krys::web::css
                            const Element &element) noexcept
     {
       auto names = PartNames(element);
-      if (checkingContext.StyleScopeOrdinal == style::ScopeOrdinal::Element)
+      if (checkingContext.StyleScopeOrdinal == css::ScopeOrdinal::Element)
       {
         return names;
       }
-      const auto *ruleScopeHost = style::HostForScopeOrdinal(element, checkingContext.StyleScopeOrdinal);
+      const auto *ruleScopeHost = css::HostForScopeOrdinal(element, checkingContext.StyleScopeOrdinal);
       List<CSSOMStringAtom> translated;
       for (const auto &name : names)
       {
@@ -1146,7 +1146,7 @@ namespace krys::web::css
         else
         {
           position += CountElementsBefore(element);
-          AddStyleRelation(checkingContext, element, style::Relation::NthChildIndex,
+          AddStyleRelation(checkingContext, element, css::StyleRelation::NthChildIndex,
                            static_cast<uint32>(position));
         }
         return selector.MatchNth(position);
@@ -1165,7 +1165,7 @@ namespace krys::web::css
               return false;
             }
             AddStyleRelation(checkingContext, *parentElement,
-                             style::Relation::ChildrenAffectedByBackwardPositionalRules);
+                             css::StyleRelation::ChildrenAffectedByBackwardPositionalRules);
           }
           else
           {
@@ -1428,18 +1428,18 @@ namespace krys::web::css
 
     // Which elements the relative selector can reach from the anchor: children, descendants, following
     // siblings, or their descendants.
-    const auto matchElement = style::ComputeHasPseudoClassMatchElement(hasSelector);
+    const auto matchElement = css::ComputeHasPseudoClassMatchElement(hasSelector);
     switch (matchElement)
     {
-      case style::MatchElement::HasChild:
-      case style::MatchElement::HasDescendant:
+      case css::MatchElement::HasChild:
+      case css::MatchElement::HasDescendant:
         if (!dom::TreeTraversal::FirstElementChild(element))
         {
           return false;
         }
         break;
-      case style::MatchElement::HasSibling:
-      case style::MatchElement::HasSiblingDescendant:
+      case css::MatchElement::HasSibling:
+      case css::MatchElement::HasSiblingDescendant:
         if (!dom::TreeTraversal::NextElementSibling(element))
         {
           return false;
@@ -1455,17 +1455,17 @@ namespace krys::web::css
                     : nullptr;
     const auto cachedMatch = [&](const Element &cachedElement)
     {
-      auto it = cache->find(style::MakeHasPseudoClassCacheKey(cachedElement, hasSelector));
-      return it == cache->end() ? style::HasPseudoClassMatch::None : it->second;
+      auto it = cache->find(css::MakeHasPseudoClassCacheKey(cachedElement, hasSelector));
+      return it == cache->end() ? css::HasPseudoClassMatch::None : it->second;
     };
     if (cache)
     {
       switch (cachedMatch(element))
       {
-        case style::HasPseudoClassMatch::Matches:      return true;
-        case style::HasPseudoClassMatch::Fails:
-        case style::HasPseudoClassMatch::FailsSubtree: return false;
-        case style::HasPseudoClassMatch::None:         break;
+        case css::HasPseudoClassMatch::Matches:      return true;
+        case css::HasPseudoClassMatch::Fails:
+        case css::HasPseudoClassMatch::FailsSubtree: return false;
+        case css::HasPseudoClassMatch::None:         break;
       }
     }
 
@@ -1473,15 +1473,15 @@ namespace krys::web::css
     // only when the element is checked a second time with another selector; the first check only notes it.
     if (checkingContext.SelectorMatchingState)
     {
-      if (auto type = style::HasSelectorFilter::TypeForMatchElement(matchElement))
+      if (auto type = css::HasSelectorFilter::TypeForMatchElement(matchElement))
       {
         auto &filters = checkingContext.SelectorMatchingState->HasPseudoClassSelectorFilters;
-        auto [it, isNewEntry] = filters.try_emplace(style::MakeHasPseudoClassFilterKey(element, *type));
+        auto [it, isNewEntry] = filters.try_emplace(css::MakeHasPseudoClassFilterKey(element, *type));
         if (!isNewEntry)
         {
           if (!it->second)
           {
-            it->second = CreateUnique<style::HasSelectorFilter>(element, *type);
+            it->second = CreateUnique<css::HasSelectorFilter>(element, *type);
           }
           if (it->second->Reject(hasSelector))
           {
@@ -1525,7 +1525,7 @@ namespace krys::web::css
         }
         // Skip a subtree the cache says the selector can't match in.
         if (cache && dom::TreeTraversal::FirstElementChild(*descendant)
-            && cachedMatch(*descendant) == style::HasPseudoClassMatch::FailsSubtree)
+            && cachedMatch(*descendant) == css::HasPseudoClassMatch::FailsSubtree)
         {
           node = dom::TreeTraversal::NextSkippingChildren(*descendant, &root);
           continue;
@@ -1552,7 +1552,7 @@ namespace krys::web::css
       switch (matchElement)
       {
         // :has(> a)
-        case style::MatchElement::HasChild:
+        case css::MatchElement::HasChild:
           for (const auto *child = dom::TreeTraversal::FirstElementChild(element); child;
                child = dom::TreeTraversal::NextElementSibling(*child))
           {
@@ -1563,14 +1563,14 @@ namespace krys::web::css
           }
           return false;
         // :has(a)
-        case style::MatchElement::HasDescendant:
+        case css::MatchElement::HasDescendant:
           // An ancestor whose subtree failed rules this element's out too.
           if (cache)
           {
             for (const auto *ancestor = element.ParentElement(); ancestor;
                  ancestor = ancestor->ParentElement())
             {
-              if (cachedMatch(*ancestor) == style::HasPseudoClassMatch::FailsSubtree)
+              if (cachedMatch(*ancestor) == css::HasPseudoClassMatch::FailsSubtree)
               {
                 return false;
               }
@@ -1579,20 +1579,20 @@ namespace krys::web::css
           return checkDescendants(element);
         // :has(+ a) and :has(~ a).
         // FIXME: `+` only needs the next sibling, but every following one is checked.
-        case style::MatchElement::HasSibling:           return anyFollowingSibling(checkRelative);
+        case css::MatchElement::HasSibling:           return anyFollowingSibling(checkRelative);
         // :has(+ a b) and :has(~ a b).
         // FIXME: `+` only needs the next sibling's descendants, but every following sibling's are checked.
-        case style::MatchElement::HasSiblingDescendant: return anyFollowingSibling(checkDescendants);
-        default:                                        krys_debug_assert(false); return false;
+        case css::MatchElement::HasSiblingDescendant: return anyFollowingSibling(checkDescendants);
+        default:                                      krys_debug_assert(false); return false;
       }
     }();
 
     if (cache)
     {
-      auto cacheResult = result               ? style::HasPseudoClassMatch::Matches
-                         : matchedInsideScope ? style::HasPseudoClassMatch::Fails
-                                              : style::HasPseudoClassMatch::FailsSubtree;
-      cache->try_emplace(style::MakeHasPseudoClassCacheKey(element, hasSelector), cacheResult);
+      auto cacheResult = result               ? css::HasPseudoClassMatch::Matches
+                         : matchedInsideScope ? css::HasPseudoClassMatch::Fails
+                                              : css::HasPseudoClassMatch::FailsSubtree;
+      cache->try_emplace(css::MakeHasPseudoClassCacheKey(element, hasSelector), cacheResult);
     }
 
     // Pass the relative selector's style relations on: the first- and last-child ones as they are, the
@@ -1601,25 +1601,25 @@ namespace krys::web::css
     {
       switch (relation.RelationType)
       {
-        case style::Relation::ChildrenAffectedByForwardPositionalRules:
-        case style::Relation::ChildrenAffectedByBackwardPositionalRules:
+        case css::StyleRelation::ChildrenAffectedByForwardPositionalRules:
+        case css::StyleRelation::ChildrenAffectedByBackwardPositionalRules:
           checkingContext.StyleRelations.emplace_back(
-            *relation.Element, style::Relation::AffectedByHasWithPositionalPseudoClass);
+            *relation.Element, css::StyleRelation::AffectedByHasWithPositionalPseudoClass);
           break;
-        case style::Relation::ChildrenAffectedByFirstChildRules:
-        case style::Relation::ChildrenAffectedByLastChildRules:
+        case css::StyleRelation::ChildrenAffectedByFirstChildRules:
+        case css::StyleRelation::ChildrenAffectedByLastChildRules:
           checkingContext.StyleRelations.push_back(relation);
           break;
-        case style::Relation::AffectedByEmpty:
-        case style::Relation::AffectedByPreviousSibling:
-        case style::Relation::DescendantsAffectedByPreviousSibling:
-        case style::Relation::AffectsNextSibling:
-        case style::Relation::DescendantsAffectedByForwardPositionalRules:
-        case style::Relation::DescendantsAffectedByBackwardPositionalRules:
-        case style::Relation::FirstChild:
-        case style::Relation::LastChild:
-        case style::Relation::NthChildIndex:                                break;
-        case style::Relation::AffectedByHasWithPositionalPseudoClass:       krys_debug_assert(false); break;
+        case css::StyleRelation::AffectedByEmpty:
+        case css::StyleRelation::AffectedByPreviousSibling:
+        case css::StyleRelation::DescendantsAffectedByPreviousSibling:
+        case css::StyleRelation::AffectsNextSibling:
+        case css::StyleRelation::DescendantsAffectedByForwardPositionalRules:
+        case css::StyleRelation::DescendantsAffectedByBackwardPositionalRules:
+        case css::StyleRelation::FirstChild:
+        case css::StyleRelation::LastChild:
+        case css::StyleRelation::NthChildIndex:                                break;
+        case css::StyleRelation::AffectedByHasWithPositionalPseudoClass:       krys_debug_assert(false); break;
       }
     }
     return result;

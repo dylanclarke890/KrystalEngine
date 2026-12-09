@@ -25,14 +25,15 @@
 #include "Krystal.Web/Css/MathML/Computed/MathDepth.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/MathML/Specified/MathDepth.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 
 namespace krys::web::css::traits
 {
-  computed::MathDepth ToComputed<computed::MathDepth>::operator()(const specified::MathDepth &value,
-                                                                  const style::BuilderState &state) noexcept
+  computed::MathDepth
+    ToComputed<computed::MathDepth>::operator()(const specified::MathDepth &value,
+                                                const css::StyleBuilderState &state) noexcept
   {
     auto parentDepth = state.ParentStyle().MathDepth().Value;
     return krys::SwitchOn(

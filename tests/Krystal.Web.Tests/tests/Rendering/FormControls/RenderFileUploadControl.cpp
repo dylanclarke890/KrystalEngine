@@ -17,7 +17,7 @@
 
 namespace krys::web::layout::tests
 {
-  using style::tests::ResolverFixture;
+  using css::tests::ResolverFixture;
   using web::tests::Narrow;
 
   namespace

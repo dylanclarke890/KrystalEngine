@@ -73,7 +73,7 @@ namespace krys::web::css::traits
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   KRYS_NODISCARD PointF ResolvePosition(const css::computed::Circle &value, SizeF boxSize) noexcept;
 

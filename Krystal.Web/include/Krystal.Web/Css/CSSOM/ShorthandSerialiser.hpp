@@ -29,9 +29,9 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class Extractor;
+  class ComputedStyleExtractor;
 }
 
 namespace krys::web::css
@@ -47,6 +47,6 @@ namespace krys::web::css
 
   /// @brief Serialises the shorthand `shorthandId` from the computed values of its longhands.
   /// @return The serialisation, or an empty string if a longhand has no computed value.
-  KRYS_NODISCARD CSSOMString SerialiseShorthandValue(const style::Extractor &extractor,
+  KRYS_NODISCARD CSSOMString SerialiseShorthandValue(const css::ComputedStyleExtractor &extractor,
                                                      PropertyId shorthandId) noexcept;
 }

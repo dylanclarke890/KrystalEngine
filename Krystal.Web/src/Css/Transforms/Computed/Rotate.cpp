@@ -26,7 +26,7 @@
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include <tuple>
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/Rotate.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
@@ -42,7 +42,7 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   using namespace css::literals;
 
@@ -60,7 +60,7 @@ namespace krys::web::style
 namespace krys::web::css::traits
 {
   computed::Rotate ToComputed<computed::Rotate>::operator()(const specified::Rotate &value,
-                                                            const style::BuilderState &state) noexcept
+                                                            const css::StyleBuilderState &state) noexcept
   {
     using computed::Rotate;
     using Type = computed::TransformFunctionType;
@@ -117,6 +117,6 @@ namespace krys::web::css::traits
                         computed::Rotate {normalised(toFunction)}, context);
     }
 
-    return style::BlendTransformFunctions(&fromFunction, toFunction, context);
+    return css::BlendTransformFunctions(&fromFunction, toFunction, context);
   }
 }

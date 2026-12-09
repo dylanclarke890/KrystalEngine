@@ -56,7 +56,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::MarginEdge>
   {
     KRYS_NODISCARD computed::MarginEdge operator()(const specified::MarginEdge &,
-                                                   const style::BuilderState &) noexcept;
+                                                   const css::StyleBuilderState &) noexcept;
   };
 }
 

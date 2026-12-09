@@ -27,13 +27,13 @@
 #include "Krystal.Web/Css/Values/Generic/XAndY.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 
 namespace krys::web::css
 {
-  computed::Inset ToComputedInset(const specified::Xywh &value, const style::BuilderState &state) noexcept
+  computed::Inset ToComputedInset(const specified::Xywh &value, const css::StyleBuilderState &state) noexcept
   {
     auto location = ToComputed<SpaceSeparated<XAndY<computed::LengthPercentage<>>>>(value.Location, state);
     auto size =
@@ -42,8 +42,8 @@ namespace krys::web::css
     return {.Insets =
               {
                 location->y(),
-                style::ReflectSum(location->x(), size->Width()),
-                style::ReflectSum(location->y(), size->Height()),
+                css::ReflectSum(location->x(), size->Width()),
+                css::ReflectSum(location->y(), size->Height()),
                 location->x(),
               },
             .Radii = ToComputed<computed::BorderRadius>(value.Radii, state)};

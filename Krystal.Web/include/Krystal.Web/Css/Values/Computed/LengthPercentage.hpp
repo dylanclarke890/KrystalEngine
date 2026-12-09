@@ -113,7 +113,7 @@ namespace krys::web::css::traits
   struct Blend<T>;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   /// @brief @p percentage of @p length. Dividing last keeps results that a double can hold exact.
   KRYS_NODISCARD constexpr double PercentageOf(double percentage, double length) noexcept

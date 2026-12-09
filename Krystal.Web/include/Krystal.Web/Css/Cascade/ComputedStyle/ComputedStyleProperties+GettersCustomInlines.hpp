@@ -74,7 +74,7 @@
 #include "Krystal.Web/Rendering/Style/StyleTransformData.hpp"
 #include "Krystal.Web/Rendering/Style/SVGRenderStyle.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   // FIXME: Support generating properties that have their storage spread out
 

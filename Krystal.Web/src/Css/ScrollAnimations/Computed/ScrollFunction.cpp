@@ -25,9 +25,9 @@
 #include "Krystal.Web/Css/ScrollAnimations/Computed/ScrollFunction.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   css::computed::ScrollFunction ToComputedScrollFunction(const css::specified::ScrollFunction &value) noexcept
   {

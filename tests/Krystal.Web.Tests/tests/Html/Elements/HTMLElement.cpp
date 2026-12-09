@@ -93,7 +93,7 @@ namespace krys::web::html::tests
     "[HTML][HTMLElement][html:dom-innertext][html:get-the-text-steps][html:rendered-text-collection-steps]"
     "[html:dom-outertext]")
   {
-    style::tests::ResolverFixture fixture {
+    css::tests::ResolverFixture fixture {
       u8"<!DOCTYPE html><div id=d>a<br>b<span style=display:none>hidden</span>   c</div>"
       u8"<div id=p><p>One</p><p>Two</p></div><div id=n style=display:none>x  <b>y</b></div>"};
 
@@ -208,7 +208,7 @@ namespace krys::web::html::tests
             "[HTML][HTMLElement][html:attr-contenteditable][html:attr-contenteditable-inherit-state]"
             "[html:dom-contenteditable][html:dom-iscontenteditable]")
   {
-    style::tests::ResolverFixture fixture {u8"<!DOCTYPE html><div id=d><span id=s></span></div>"};
+    css::tests::ResolverFixture fixture {u8"<!DOCTYPE html><div id=d><span id=s></span></div>"};
     Element *div = &fixture.ById(u8"d");
     Element *span = &fixture.ById(u8"s");
     auto &element = Downcast<HTMLElement>(*div);

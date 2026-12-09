@@ -8,14 +8,14 @@
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
-#include "Krystal.Web/Css/Internals/Change.hpp"
-#include "Krystal.Web/Css/Internals/Invalidation/ChildChangeInvalidation.hpp"
-#include "Krystal.Web/Css/Internals/Invalidation/Invalidator.hpp"
-#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
-#include "Krystal.Web/Css/Internals/ResolvedStyle.hpp"
-#include "Krystal.Web/Css/Internals/Resolver.hpp"
-#include "Krystal.Web/Css/Internals/Scope.hpp"
-#include "Krystal.Web/Css/Internals/TreeResolver.hpp"
+#include "Krystal.Web/Css/Resolution/Invalidation/ChildChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Resolution/Invalidation/StyleInvalidator.hpp"
+#include "Krystal.Web/Css/Resolution/ResolvedStyle.hpp"
+#include "Krystal.Web/Css/Resolution/StyleChange.hpp"
+#include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
+#include "Krystal.Web/Css/Resolution/StyleScope.hpp"
+#include "Krystal.Web/Css/Resolution/StyleTreeResolver.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Css/TypedOM/ComputedStylePropertyMapReadOnly.hpp"
 #include "Krystal.Web/Css/TypedOM/StylePropertyMap.hpp"
@@ -2162,9 +2162,9 @@ namespace krys::web
 
   void Element::SetCustomElementState(dom::CustomElementState state) noexcept
   {
-    style::PseudoClassChangeInvalidation styleInvalidation(
-      *this, css::SelectorPseudoClass::Defined,
-      state == dom::CustomElementState::Custom || state == dom::CustomElementState::Uncustomized);
+    css::PseudoClassChangeInvalidation styleInvalidation(*this, css::SelectorPseudoClass::Defined,
+                                                         state == dom::CustomElementState::Custom
+                                                           || state == dom::CustomElementState::Uncustomized);
     _customElementState = state;
     // Whether it's a listed element can depend on it.
     InvalidateLiveCollectionCachesInAncestors();
@@ -2280,15 +2280,15 @@ namespace krys::web
 #pragma region Style
 
   const RenderStyle &
-    Element::ResolvePseudoElementStyle(const style::PseudoElementIdentifier &pseudoElementIdentifier) noexcept
+    Element::ResolvePseudoElementStyle(const css::PseudoElementIdentifier &pseudoElementIdentifier) noexcept
   {
     auto *parentStyle = ExistingComputedStyle();
     krys_debug_assert(parentStyle);
     krys_debug_assert(!parentStyle->GetCachedPseudoStyle(pseudoElementIdentifier));
 
     auto document = ShareRef(NodeDocument());
-    style::PostResolutionCallbackDisabler disabler(*document,
-                                                   style::PostResolutionCallbackDisabler::DrainCallbacks::No);
+    css::PostResolutionCallbackDisabler disabler(*document,
+                                                 css::PostResolutionCallbackDisabler::DrainCallbacks::No);
 
     auto style =
       document->StyleForElementIgnoringPendingStylesheets(*this, parentStyle, pseudoElementIdentifier);
@@ -2306,7 +2306,7 @@ namespace krys::web
   }
 
   const RenderStyle *
-    Element::ComputedStyle(const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
+    Element::ComputedStyle(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
   {
     if (!IsConnected())
     {
@@ -2418,8 +2418,8 @@ namespace krys::web
 
     auto *computedStyle = ancestorWithValidStyle ? ancestorWithValidStyle->ExistingComputedStyle() : nullptr;
 
-    style::PostResolutionCallbackDisabler disabler(*document,
-                                                   style::PostResolutionCallbackDisabler::DrainCallbacks::No);
+    css::PostResolutionCallbackDisabler disabler(*document,
+                                                 css::PostResolutionCallbackDisabler::DrainCallbacks::No);
 
     // From the furthest ancestor down, each style resolved and cached for the next to inherit from.
     for (auto &element : elementsRequiringComputedStyle | std::views::reverse)
@@ -2438,8 +2438,8 @@ namespace krys::web
       auto &rareData = element->EnsureElementRareData();
       if (auto *existing = rareData.ComputedStyle())
       {
-        auto changes = style::DetermineChanges(*existing, *style);
-        changes.Remove(style::Change::NonInherited);
+        auto changes = css::DetermineChanges(*existing, *style);
+        changes.Remove(css::StyleChange::NonInherited);
         if (!changes.empty())
         {
           for (auto &child : dom::ComposedTreeChildren(*element))
@@ -2488,7 +2488,7 @@ namespace krys::web
   }
 
   const RenderStyle *Element::RenderOrDisplayContentsStyle(
-    const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept
+    const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept
   {
     if (pseudoElementIdentifier)
     {
@@ -2615,12 +2615,12 @@ namespace krys::web
            && style.Display() != css::computed::Display::Contents;
   }
 
-  void Element::WillRecalcStyle(EnumSet<style::Change>) noexcept
+  void Element::WillRecalcStyle(EnumSet<css::StyleChange>) noexcept
   {
     krys_debug_assert(HasCustomStyleResolveCallbacks());
   }
 
-  void Element::DidRecalcStyle(EnumSet<style::Change>) noexcept
+  void Element::DidRecalcStyle(EnumSet<css::StyleChange>) noexcept
   {
     krys_debug_assert(HasCustomStyleResolveCallbacks());
   }
@@ -2677,14 +2677,14 @@ namespace krys::web
            != Editability::ReadOnly;
   }
 
-  Maybe<style::UnadjustedStyle> Element::ResolveCustomStyle(const style::ResolutionContext &,
-                                                            const RenderStyle *) noexcept
+  Maybe<css::UnadjustedStyle> Element::ResolveCustomStyle(const css::StyleResolutionContext &,
+                                                          const RenderStyle *) noexcept
   {
     krys_debug_assert(HasCustomStyleResolveCallbacks());
     return null;
   }
 
-  style::UnadjustedStyle Element::ResolveStyle(const style::ResolutionContext &resolutionContext) noexcept
+  css::UnadjustedStyle Element::ResolveStyle(const css::StyleResolutionContext &resolutionContext) noexcept
   {
     return StyleResolver().UnadjustedStyleForElement(*this, resolutionContext);
   }
@@ -2845,7 +2845,7 @@ namespace krys::web
   }
 
   RefPtr<PseudoElement>
-    Element::PseudoElementIfExists(const style::PseudoElementIdentifier &pseudoElementIdentifier) noexcept
+    Element::PseudoElementIfExists(const css::PseudoElementIdentifier &pseudoElementIdentifier) noexcept
   {
     if (pseudoElementIdentifier.Type == PseudoElementType::Before)
     {
@@ -2858,8 +2858,8 @@ namespace krys::web
     return nullptr;
   }
 
-  RefPtr<const PseudoElement> Element::PseudoElementIfExists(
-    const style::PseudoElementIdentifier &pseudoElementIdentifier) const noexcept
+  RefPtr<const PseudoElement>
+    Element::PseudoElementIfExists(const css::PseudoElementIdentifier &pseudoElementIdentifier) const noexcept
   {
     return const_cast<Element &>(*this).PseudoElementIfExists(pseudoElementIdentifier);
   }
@@ -2904,7 +2904,7 @@ namespace krys::web
         return;
       }
       auto *parent = element.ParentElement();
-      if (parent && parent->StyleValidity() >= style::Validity::SubtreeInvalid)
+      if (parent && parent->StyleValidity() >= css::StyleValidity::SubtreeInvalid)
       {
         return;
       }
@@ -2915,46 +2915,46 @@ namespace krys::web
 
   void Element::InvalidateStyle() noexcept
   {
-    Node::InvalidateStyle(style::Validity::ElementInvalid);
+    Node::InvalidateStyle(css::StyleValidity::ElementInvalid);
     InvalidateSiblingsIfNeeded(*this);
   }
 
   void Element::InvalidateStyleAndLayerComposition() noexcept
   {
-    Node::InvalidateStyle(style::Validity::ElementInvalid, style::InvalidationMode::RecompositeLayer);
+    Node::InvalidateStyle(css::StyleValidity::ElementInvalid, css::InvalidationMode::RecompositeLayer);
     InvalidateSiblingsIfNeeded(*this);
   }
 
   void Element::InvalidateStyleForSubtree() noexcept
   {
-    Node::InvalidateStyle(style::Validity::SubtreeInvalid);
+    Node::InvalidateStyle(css::StyleValidity::SubtreeInvalid);
     InvalidateSiblingsIfNeeded(*this);
   }
 
   void Element::InvalidateStyleAndRenderersForSubtree() noexcept
   {
-    Node::InvalidateStyle(style::Validity::SubtreeInvalid, style::InvalidationMode::RebuildRenderer);
+    Node::InvalidateStyle(css::StyleValidity::SubtreeInvalid, css::InvalidationMode::RebuildRenderer);
   }
 
   void Element::InvalidateRenderer() noexcept
   {
-    Node::InvalidateStyle(style::Validity::Valid, style::InvalidationMode::RebuildRenderer);
+    Node::InvalidateStyle(css::StyleValidity::Valid, css::InvalidationMode::RebuildRenderer);
   }
 
   void Element::InvalidateStyleInternal() noexcept
   {
-    Node::InvalidateStyle(style::Validity::ElementInvalid);
+    Node::InvalidateStyle(css::StyleValidity::ElementInvalid);
   }
 
   void Element::InvalidateStyleForSubtreeInternal() noexcept
   {
-    Node::InvalidateStyle(style::Validity::SubtreeInvalid);
+    Node::InvalidateStyle(css::StyleValidity::SubtreeInvalid);
   }
 
   void Element::InvalidateForQueryContainerSizeChange() noexcept
   {
     // The whole subtree, as any of it may query the container.
-    Node::InvalidateStyle(style::Validity::SubtreeInvalid);
+    Node::InvalidateStyle(css::StyleValidity::SubtreeInvalid);
     _nodeFlags.Add(dom::NodeFlag::NeedsUpdateQueryContainerDependentStyle);
   }
 
@@ -2966,7 +2966,7 @@ namespace krys::web
 
   void Element::InvalidateForAnchorRectChange() noexcept
   {
-    Node::InvalidateStyle(style::Validity::ElementInvalid);
+    Node::InvalidateStyle(css::StyleValidity::ElementInvalid);
   }
 
   void Element::InvalidateForResumingAnchorPositionedElementResolution() noexcept
@@ -2983,13 +2983,13 @@ namespace krys::web
     }
     // With :has() in use, a change can restyle elements outside the subtree, so an invalid subtree isn't
     // enough to know nothing else needs resolving.
-    if (StyleValidity() >= style::Validity::SubtreeInvalid
-        && !style::Scope::ForNode(*this).UsesHasPseudoClass())
+    if (StyleValidity() >= css::StyleValidity::SubtreeInvalid
+        && !css::StyleScope::ForNode(*this).UsesHasPseudoClass())
     {
       return false;
     }
     auto *documentElement = dom::TreeQueries::DocumentElement(NodeDocument());
-    if (documentElement && documentElement->StyleValidity() >= style::Validity::SubtreeInvalid)
+    if (documentElement && documentElement->StyleValidity() >= css::StyleValidity::SubtreeInvalid)
     {
       return false;
     }
@@ -3001,7 +3001,7 @@ namespace krys::web
     return true;
   }
 
-  style::Resolver &Element::StyleResolver() noexcept
+  css::StyleResolver &Element::StyleResolver() noexcept
   {
     if (auto *shadowRoot = dom::TreeTraversal::ContainingShadowRoot(*this))
     {
@@ -3054,19 +3054,19 @@ namespace krys::web
   }
 
   ElementAnimationRareData *Element::AnimationRareData(
-    const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept
+    const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept
   {
     return GetElementRareData() ? GetElementRareData()->AnimationRareData(pseudoElementIdentifier) : nullptr;
   }
 
   ElementAnimationRareData &Element::EnsureAnimationRareData(
-    const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
+    const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
   {
     return EnsureElementRareData().EnsureAnimationRareData(pseudoElementIdentifier);
   }
 
   KeyframeEffectStack *Element::GetKeyframeEffectStack(
-    const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept
+    const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept
   {
     if (auto *animationData = AnimationRareData(pseudoElementIdentifier))
     {
@@ -3076,13 +3076,13 @@ namespace krys::web
   }
 
   KeyframeEffectStack &Element::EnsureKeyframeEffectStack(
-    const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
+    const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
   {
     return EnsureAnimationRareData(pseudoElementIdentifier).EnsureKeyframeEffectStack();
   }
 
   bool Element::HasKeyframeEffects(
-    const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept
+    const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept
   {
     if (auto *animationData = AnimationRareData(pseudoElementIdentifier))
     {
@@ -3095,7 +3095,7 @@ namespace krys::web
   }
 
   const AnimationCollection *
-    Element::Animations(const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept
+    Element::Animations(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept
   {
     if (auto *animationData = AnimationRareData(pseudoElementIdentifier))
     {
@@ -3105,13 +3105,13 @@ namespace krys::web
   }
 
   AnimationCollection &
-    Element::EnsureAnimations(const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
+    Element::EnsureAnimations(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
   {
     return EnsureAnimationRareData(pseudoElementIdentifier).Animations();
   }
 
   bool Element::HasCompletedTransitionForProperty(
-    const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier,
+    const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier,
     const AnimatableCSSProperty &property) const noexcept
   {
     if (auto *animationData = AnimationRareData(pseudoElementIdentifier))
@@ -3122,7 +3122,7 @@ namespace krys::web
   }
 
   bool Element::HasRunningTransitionForProperty(
-    const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier,
+    const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier,
     const AnimatableCSSProperty &property) const noexcept
   {
     if (auto *animationData = AnimationRareData(pseudoElementIdentifier))
@@ -3133,7 +3133,7 @@ namespace krys::web
   }
 
   bool Element::HasRunningTransitions(
-    const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept
+    const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept
   {
     if (auto *animationData = AnimationRareData(pseudoElementIdentifier))
     {
@@ -3143,7 +3143,7 @@ namespace krys::web
   }
 
   const AnimatableCSSPropertyToTransitionMap *Element::CompletedTransitionsByProperty(
-    const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept
+    const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept
   {
     if (auto *animationData = AnimationRareData(pseudoElementIdentifier))
     {
@@ -3153,7 +3153,7 @@ namespace krys::web
   }
 
   const AnimatableCSSPropertyToTransitionMap *Element::RunningTransitionsByProperty(
-    const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept
+    const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept
   {
     if (auto *animationData = AnimationRareData(pseudoElementIdentifier))
     {
@@ -3163,19 +3163,19 @@ namespace krys::web
   }
 
   AnimatableCSSPropertyToTransitionMap &Element::EnsureCompletedTransitionsByProperty(
-    const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
+    const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
   {
     return EnsureAnimationRareData(pseudoElementIdentifier).CompletedTransitionsByProperty();
   }
 
   AnimatableCSSPropertyToTransitionMap &Element::EnsureRunningTransitionsByProperty(
-    const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
+    const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
   {
     return EnsureAnimationRareData(pseudoElementIdentifier).RunningTransitionsByProperty();
   }
 
   const RenderStyle *Element::LastStyleChangeEventStyle(
-    const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept
+    const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept
   {
     if (auto *animationData = AnimationRareData(pseudoElementIdentifier))
     {
@@ -3184,9 +3184,9 @@ namespace krys::web
     return nullptr;
   }
 
-  void Element::SetLastStyleChangeEventStyle(
-    const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier,
-    UniquePtr<const RenderStyle> &&style) noexcept
+  void
+    Element::SetLastStyleChangeEventStyle(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier,
+                                          UniquePtr<const RenderStyle> &&style) noexcept
   {
     if (auto *animationData = AnimationRareData(pseudoElementIdentifier))
     {
@@ -3199,7 +3199,7 @@ namespace krys::web
   }
 
   bool Element::HasPropertiesOverridenAfterAnimation(
-    const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept
+    const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept
   {
     if (auto *animationData = AnimationRareData(pseudoElementIdentifier))
     {
@@ -3209,7 +3209,7 @@ namespace krys::web
   }
 
   void Element::SetHasPropertiesOverridenAfterAnimation(
-    const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier, bool value) noexcept
+    const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier, bool value) noexcept
   {
     if (auto *animationData = AnimationRareData(pseudoElementIdentifier))
     {
@@ -3223,14 +3223,14 @@ namespace krys::web
   }
 
   CSSAnimationCollection &Element::AnimationsCreatedByMarkup(
-    const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
+    const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
   {
     return EnsureAnimationRareData(pseudoElementIdentifier).AnimationsCreatedByMarkup();
   }
 
-  void Element::SetAnimationsCreatedByMarkup(
-    const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier,
-    CSSAnimationCollection &&animations) noexcept
+  void
+    Element::SetAnimationsCreatedByMarkup(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier,
+                                          CSSAnimationCollection &&animations) noexcept
   {
     if (animations.empty() && !AnimationRareData(pseudoElementIdentifier))
     {
@@ -3240,19 +3240,19 @@ namespace krys::web
   }
 
   void Element::CSSAnimationsDidUpdate(
-    const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
+    const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
   {
     EnsureAnimationRareData(pseudoElementIdentifier).CSSAnimationsDidUpdate();
   }
 
   void Element::KeyframesRuleDidChange(
-    const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
+    const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
   {
     EnsureAnimationRareData(pseudoElementIdentifier).KeyframesRuleDidChange();
   }
 
   bool Element::HasPendingKeyframesUpdate(
-    const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept
+    const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept
   {
     auto *data = AnimationRareData(pseudoElementIdentifier);
     return data && data->HasPendingKeyframesUpdate();
@@ -3260,7 +3260,7 @@ namespace krys::web
 
   void Element::InvalidateStyleForAnimation() noexcept
   {
-    Node::InvalidateStyle(style::Validity::AnimationInvalid);
+    Node::InvalidateStyle(css::StyleValidity::AnimationInvalid);
   }
 
 #pragma endregion
@@ -3648,7 +3648,7 @@ namespace krys::web
     {
       if (auto *backdrop = renderer->BackdropRenderer())
       {
-        if (auto styleable = style::Styleable::FromRenderer(*backdrop))
+        if (auto styleable = css::Styleable::FromRenderer(*backdrop))
         {
           styleable->CancelStyleOriginatedAnimations();
         }
@@ -4194,15 +4194,15 @@ namespace krys::web
     return NodeDocument().UserActionElements().HasFocusWithin(*this);
   }
 
-  void Element::SetActive(bool value, style::InvalidationScope invalidationScope) noexcept
+  void Element::SetActive(bool value, css::InvalidationScope invalidationScope) noexcept
   {
     if (value == Active())
     {
       return;
     }
     {
-      style::PseudoClassChangeInvalidation styleInvalidation(*this, css::SelectorPseudoClass::Active, value,
-                                                             invalidationScope);
+      css::PseudoClassChangeInvalidation styleInvalidation(*this, css::SelectorPseudoClass::Active, value,
+                                                           invalidationScope);
       NodeDocument().UserActionElements().SetActive(*this, value);
     }
 
@@ -4218,15 +4218,15 @@ namespace krys::web
     }
   }
 
-  void Element::SetHovered(bool value, style::InvalidationScope invalidationScope, HitTestRequest) noexcept
+  void Element::SetHovered(bool value, css::InvalidationScope invalidationScope, HitTestRequest) noexcept
   {
     if (value == Hovered())
     {
       return;
     }
     {
-      style::PseudoClassChangeInvalidation styleInvalidation(*this, css::SelectorPseudoClass::Hover, value,
-                                                             invalidationScope);
+      css::PseudoClassChangeInvalidation styleInvalidation(*this, css::SelectorPseudoClass::Hover, value,
+                                                           invalidationScope);
       NodeDocument().UserActionElements().SetHovered(*this, value);
     }
 
@@ -4293,7 +4293,7 @@ namespace krys::web
       return;
     }
 
-    style::PseudoClassChangeInvalidation focusStyleInvalidation(
+    css::PseudoClassChangeInvalidation focusStyleInvalidation(
       *this, {{css::SelectorPseudoClass::Focus, value}, {css::SelectorPseudoClass::FocusVisible, value}});
     NodeDocument().UserActionElements().SetFocused(*this, value);
 
@@ -4336,8 +4336,8 @@ namespace krys::web
       return;
     }
     {
-      style::PseudoClassChangeInvalidation styleInvalidation(*this, css::SelectorPseudoClass::FocusWithin,
-                                                             value);
+      css::PseudoClassChangeInvalidation styleInvalidation(*this, css::SelectorPseudoClass::FocusWithin,
+                                                           value);
       NodeDocument().UserActionElements().SetHasFocusWithin(*this, value);
     }
   }
@@ -4638,9 +4638,8 @@ namespace krys::web
     EnsureElementRareData().SetContentRelevancy(contentRelevancy);
   }
 
-  double
-    Element::LookupCSSRandomBaseValue(const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier,
-                                      const css::specified::calc::RandomCachingKey &key) const noexcept
+  double Element::LookupCSSRandomBaseValue(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier,
+                                           const css::specified::calc::RandomCachingKey &key) const noexcept
   {
     return const_cast<Element *>(this)
       ->EnsureElementRareData()
@@ -4706,7 +4705,7 @@ namespace krys::web
   void Element::FinishParsingChildren() noexcept
   {
     _nodeFlags.Remove(dom::NodeFlag::IsParsingChildren);
-    style::ChildChangeInvalidation::InvalidateAfterFinishedParsingChildren(*this);
+    css::ChildChangeInvalidation::InvalidateAfterFinishedParsingChildren(*this);
   }
 
 #pragma endregion
@@ -4839,7 +4838,7 @@ namespace krys::web
       if (auto *shadowRoot = dom::TreeTraversal::GetShadowRoot(*this))
       {
         shadowRoot->InvalidatePartMappings();
-        style::Invalidator::InvalidateShadowParts(*shadowRoot);
+        css::StyleInvalidator::InvalidateShadowParts(*shadowRoot);
       }
     }
   }

@@ -68,7 +68,7 @@
 #include "Krystal.Web/Rendering/Style/StyleSurroundData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleTransformData.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   // MARK: - ComputedStyleBase::NonInheritedFlags
 

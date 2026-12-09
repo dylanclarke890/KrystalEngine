@@ -187,14 +187,14 @@ namespace krys::web::css::traits
 
       if (fromFunction && toFunction)
       {
-        return style::BlendTransformFunctions(fromFunction, *toFunction, context);
+        return css::BlendTransformFunctions(fromFunction, *toFunction, context);
       }
       if (!fromFunction)
       {
         // From the identity is to the identity, backwards.
-        return style::BlendTransformFunctionToIdentity(*toFunction, BlendingContext {1 - context.Progress});
+        return css::BlendTransformFunctionToIdentity(*toFunction, BlendingContext {1 - context.Progress});
       }
-      return style::BlendTransformFunctionToIdentity(*fromFunction, context);
+      return css::BlendTransformFunctionToIdentity(*fromFunction, context);
     };
 
     if (shouldFallBackToDiscrete)

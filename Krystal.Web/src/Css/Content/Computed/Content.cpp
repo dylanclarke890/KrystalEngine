@@ -27,15 +27,14 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Content/Specified/Content.hpp"
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
-#include "Krystal.Web/Dom/Nodes/Element.hpp"
 
 namespace krys::web::css::traits
 {
   computed::Content ToComputed<computed::Content>::operator()(const specified::Content &value,
-                                                              style::BuilderState &state) noexcept
+                                                              css::StyleBuilderState &state) noexcept
   {
     using Computed = computed::Content;
 

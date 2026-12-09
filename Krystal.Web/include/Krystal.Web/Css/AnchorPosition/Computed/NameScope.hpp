@@ -43,9 +43,9 @@ namespace krys::web
   class Element;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class BuilderState;
+  class StyleBuilderState;
 }
 
 namespace krys::web::css::specified
@@ -74,20 +74,20 @@ namespace krys::web::css::computed
     {
     }
 
-    NameScope(css::keywords::All, style::ScopeOrdinal scopeOrdinal) noexcept
+    NameScope(css::keywords::All, css::ScopeOrdinal scopeOrdinal) noexcept
         : Type {NameScope::Type::All}, ScopeOrdinal {scopeOrdinal}
     {
     }
 
     NameScope(css::CommaSeparated<ListHashSet<css::CustomIdentifier>> &&names,
-              style::ScopeOrdinal scopeOrdinal) noexcept
+              css::ScopeOrdinal scopeOrdinal) noexcept
         : Type {NameScope::Type::Ident}, Names {krys::move(names)}, ScopeOrdinal {scopeOrdinal}
     {
     }
 
     NameScope::Type Type {NameScope::Type::None};
     css::CommaSeparated<ListHashSet<css::CustomIdentifier>> Names;
-    style::ScopeOrdinal ScopeOrdinal {style::ScopeOrdinal::Element};
+    css::ScopeOrdinal ScopeOrdinal {css::ScopeOrdinal::Element};
 
     template <typename... F>
     constexpr decltype(auto) SwitchOn(F &&...f) const noexcept
@@ -126,7 +126,7 @@ namespace krys::web::css::traits
   struct ToComputed<css::computed::NameScope>
   {
     KRYS_NODISCARD css::computed::NameScope operator()(const specified::NameScope &,
-                                                       const style::BuilderState &) noexcept;
+                                                       const css::StyleBuilderState &) noexcept;
   };
 }
 

@@ -12,7 +12,7 @@
 
 namespace krys::web::tests
 {
-  using style::tests::ResolverFixture;
+  using css::tests::ResolverFixture;
 
   TEST_CASE("LegacyRenderSVGResourceGradient: the render tree",
             "[Rendering][SVG][LegacyRenderSVGResourceGradient]")

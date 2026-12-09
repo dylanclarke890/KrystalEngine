@@ -93,7 +93,7 @@ namespace krys::web::css::computed
   }
 
   KRYS_NODISCARD inline LayoutUnit PaintingSpread(const SingleBoxShadow &shadow,
-                                                  const style::ZoomFactor &zoomFactor) noexcept
+                                                  const css::ZoomFactor &zoomFactor) noexcept
   {
     return LayoutUnit {shadow.Spread.ResolveZoom(zoomFactor)};
   }
@@ -110,14 +110,14 @@ namespace krys::web::css::traits
   struct ToComputed<computed::SingleBoxShadow>
   {
     KRYS_NODISCARD computed::SingleBoxShadow operator()(const specified::SingleBoxShadow &,
-                                                        const style::BuilderState &) noexcept;
+                                                        const css::StyleBuilderState &) noexcept;
   };
 
   template <>
   struct ToComputed<computed::BoxShadow>
   {
     KRYS_NODISCARD computed::BoxShadow operator()(const specified::BoxShadow &,
-                                                  const style::BuilderState &) noexcept;
+                                                  const css::StyleBuilderState &) noexcept;
   };
 
   template <>

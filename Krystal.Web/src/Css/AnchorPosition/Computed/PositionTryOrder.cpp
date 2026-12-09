@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionTryOrder.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   LogicalBoxAxis BoxAxisForPositionTryOrder(css::computed::PositionTryOrder order,
                                             WritingMode writingMode) noexcept

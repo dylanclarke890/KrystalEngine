@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Css/Fonts/Computed/FontStyle.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontStyle.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
@@ -34,8 +34,9 @@
 
 namespace krys::web::css::traits
 {
-  computed::FontStyle ToComputed<computed::FontStyle>::operator()(const specified::FontStyle &value,
-                                                                  const style::BuilderState &state) noexcept
+  computed::FontStyle
+    ToComputed<computed::FontStyle>::operator()(const specified::FontStyle &value,
+                                                const css::StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [&](const specified::FontObliqueWithAngle &oblique) -> computed::FontStyle

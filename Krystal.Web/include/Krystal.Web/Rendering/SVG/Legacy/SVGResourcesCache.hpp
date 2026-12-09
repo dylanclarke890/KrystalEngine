@@ -22,7 +22,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
-#include "Krystal.Web/Css/Internals/Difference.hpp"
+#include "Krystal.Web/Css/Resolution/StyleDifference.hpp"
 
 namespace krys::web
 {
@@ -61,7 +61,7 @@ namespace krys::web
     static void ClientLayoutChanged(RenderElement &) noexcept;
 
     // Called from all SVG renderers styleDidChange() methods.
-    static void ClientStyleChanged(RenderElement &, style::Difference, const RenderStyle *oldStyle,
+    static void ClientStyleChanged(RenderElement &, css::StyleDifference, const RenderStyle *oldStyle,
                                    const RenderStyle &newStyle) noexcept;
 
     // Called from LegacyRenderSVGResourceContainer::willBeDestroyed().

@@ -34,9 +34,9 @@
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
 #include "Krystal.Web/Css/Animations/Computed/Animations.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  struct ResolutionContext;
+  struct StyleResolutionContext;
 }
 
 namespace krys::web
@@ -95,10 +95,10 @@ namespace krys::web
 
     /// @brief Applies the effects to @p targetStyle in composite order, collecting the properties they
     /// animate.
-    EnumSet<AnimationImpact> ApplyKeyframeEffects(RenderStyle &targetStyle,
-                                                  AnimatableCSSPropertySet &affectedProperties,
-                                                  const RenderStyle *previousLastStyleChangeEventStyle,
-                                                  const style::ResolutionContext &resolutionContext) noexcept;
+    EnumSet<AnimationImpact>
+      ApplyKeyframeEffects(RenderStyle &targetStyle, AnimatableCSSPropertySet &affectedProperties,
+                           const RenderStyle *previousLastStyleChangeEventStyle,
+                           const css::StyleResolutionContext &resolutionContext) noexcept;
 
     /// @brief The properties that CSS transitions animate and no other effect currently in effect does.
     KRYS_NODISCARD AnimatableCSSPropertySet PropertiesAnimatedOnlyByTransitions() noexcept;

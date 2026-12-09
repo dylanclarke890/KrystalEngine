@@ -361,7 +361,7 @@ namespace krys::web
       }
     }
 
-    if (style::Evaluate<float>(Style().OutlineWidth(), style::ZoomNeeded {}))
+    if (css::Evaluate<float>(Style().OutlineWidth(), css::ZoomNeeded {}))
     {
       PaintOutline(childPaintInfo, LayoutRect(RectI(boundingBox)));
     }
@@ -574,7 +574,7 @@ namespace krys::web
   float LegacyRenderSVGShape::StrokeWidth() const noexcept
   {
     SVGLengthContext lengthContext(&GraphicsElement());
-    auto strokeWidth = lengthContext.ValueForLength(Style().StrokeWidth(), style::ZoomNeeded {});
+    auto strokeWidth = lengthContext.ValueForLength(Style().StrokeWidth(), css::ZoomNeeded {});
     return std::isnan(strokeWidth) ? 0 : strokeWidth;
   }
 

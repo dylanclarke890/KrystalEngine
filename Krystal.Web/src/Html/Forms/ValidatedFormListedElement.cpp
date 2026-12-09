@@ -29,7 +29,7 @@
 
 #include "Krystal.Web/Html/Forms/ValidatedFormListedElement.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
-#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -291,11 +291,11 @@ namespace krys::web::html
     bool newDisabledState = disabled || disabledByAncestorFieldset;
     bool changingDisabledState = newDisabledState != IsDisabled();
 
-    Maybe<style::PseudoClassChangeInvalidation> styleInvalidation;
+    Maybe<css::PseudoClassChangeInvalidation> styleInvalidation;
     // Disabled controls are barred from constraint validation, which :in-range and :out-of-range need.
-    Maybe<style::PseudoClassChangeInvalidation> inRangeInvalidation;
-    Maybe<style::PseudoClassChangeInvalidation> outOfRangeInvalidation;
-    List<UniquePtr<style::PseudoClassChangeInvalidation>> descendantStyleInvalidations;
+    Maybe<css::PseudoClassChangeInvalidation> inRangeInvalidation;
+    Maybe<css::PseudoClassChangeInvalidation> outOfRangeInvalidation;
+    List<UniquePtr<css::PseudoClassChangeInvalidation>> descendantStyleInvalidations;
     if (changingDisabledState)
     {
       styleInvalidation.emplace(AsHTMLElement(), std::initializer_list<Pair<PseudoClass, bool>> {
@@ -303,9 +303,9 @@ namespace krys::web::html
                                                    {PseudoClass::Enabled, !newDisabledState},
                                                  });
       inRangeInvalidation.emplace(AsHTMLElement(), PseudoClass::InRange,
-                                  style::PseudoClassChangeInvalidation::AnyValue);
+                                  css::PseudoClassChangeInvalidation::AnyValue);
       outOfRangeInvalidation.emplace(AsHTMLElement(), PseudoClass::OutOfRange,
-                                     style::PseudoClassChangeInvalidation::AnyValue);
+                                     css::PseudoClassChangeInvalidation::AnyValue);
       WillChangeDisabledState(newDisabledState, descendantStyleInvalidations);
     }
 
@@ -331,7 +331,7 @@ namespace krys::web::html
     if (newIsValid != _isValid)
     {
       auto &element = AsHTMLElement();
-      style::PseudoClassChangeInvalidation styleInvalidation(
+      css::PseudoClassChangeInvalidation styleInvalidation(
         element, {
                    {PseudoClass::Valid, newIsValid},
                    {PseudoClass::Invalid, !newIsValid},
@@ -415,16 +415,16 @@ namespace krys::web::html
     if (_hasReadOnlyAttribute != newHasReadOnlyAttribute)
     {
       bool newMatchesReadWrite = SupportsReadOnly() && !newHasReadOnlyAttribute;
-      style::PseudoClassChangeInvalidation readWriteInvalidation(
+      css::PseudoClassChangeInvalidation readWriteInvalidation(
         AsHTMLElement(), {
                            {PseudoClass::ReadWrite, newMatchesReadWrite},
                            {PseudoClass::ReadOnly, !newMatchesReadWrite},
                          });
       // Read-only controls are barred from constraint validation, which :in-range and :out-of-range need.
-      style::PseudoClassChangeInvalidation inRangeInvalidation(
-        AsHTMLElement(), PseudoClass::InRange, style::PseudoClassChangeInvalidation::AnyValue);
-      style::PseudoClassChangeInvalidation outOfRangeInvalidation(
-        AsHTMLElement(), PseudoClass::OutOfRange, style::PseudoClassChangeInvalidation::AnyValue);
+      css::PseudoClassChangeInvalidation inRangeInvalidation(AsHTMLElement(), PseudoClass::InRange,
+                                                             css::PseudoClassChangeInvalidation::AnyValue);
+      css::PseudoClassChangeInvalidation outOfRangeInvalidation(AsHTMLElement(), PseudoClass::OutOfRange,
+                                                                css::PseudoClassChangeInvalidation::AnyValue);
       _hasReadOnlyAttribute = newHasReadOnlyAttribute;
       ReadOnlyStateChanged();
     }
@@ -638,7 +638,7 @@ namespace krys::web::html
       return;
     }
 
-    style::PseudoClassChangeInvalidation styleInvalidation(
+    css::PseudoClassChangeInvalidation styleInvalidation(
       AsHTMLElement(), {
                          {PseudoClass::UserValid, interactedWith && MatchesValidPseudoClass()},
                          {PseudoClass::UserInvalid, interactedWith && MatchesInvalidPseudoClass()},

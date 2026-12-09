@@ -26,7 +26,7 @@
 #include "Krystal.Web/Css/FilterEffects/Specified/Filter.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/BlurFunction.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/BrightnessFunction.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/ContrastFunction.hpp"
@@ -40,13 +40,12 @@
 #include "Krystal.Web/Css/FilterEffects/Computed/SepiaFunction.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterFunctions.hpp"
 #include <algorithm>
 #include <ranges>
 
-namespace krys::web::style
+namespace krys::web::css
 {
   namespace
   {
@@ -102,7 +101,7 @@ namespace krys::web::css::computed
   {
     return krys::SwitchOn(
       Value, [](const krys::FilterFunction &function) { return krys::IsIdentity(function); },
-      [](const DropShadowFilter &shadow) { return krys::IsIdentity(style::ShadowFunctionOf(shadow)); },
+      [](const DropShadowFilter &shadow) { return krys::IsIdentity(css::ShadowFunctionOf(shadow)); },
       [](const FilterReference &) { return false; });
   }
 
@@ -122,7 +121,7 @@ namespace krys::web::css::computed
   {
     return krys::SwitchOn(
       Value, [](const krys::FilterFunction &function) { return web::Outsets(function); },
-      [](const DropShadowFilter &shadow) { return web::Outsets(style::ShadowFunctionOf(shadow)); },
+      [](const DropShadowFilter &shadow) { return web::Outsets(css::ShadowFunctionOf(shadow)); },
       [](const FilterReference &) { return IntOutsets {}; });
   }
 
@@ -234,30 +233,29 @@ namespace krys::web::css::traits
         {
           case Kind::Grayscale:
             return specified::FilterData {
-              specified::GrayscaleFunction {style::ToSpecifiedGrayscale(function, style)}};
+              specified::GrayscaleFunction {css::ToSpecifiedGrayscale(function, style)}};
           case Kind::Sepia:
-            return specified::FilterData {
-              specified::SepiaFunction {style::ToSpecifiedSepia(function, style)}};
+            return specified::FilterData {specified::SepiaFunction {css::ToSpecifiedSepia(function, style)}};
           case Kind::Saturate:
             return specified::FilterData {
-              specified::SaturateFunction {style::ToSpecifiedSaturate(function, style)}};
+              specified::SaturateFunction {css::ToSpecifiedSaturate(function, style)}};
           case Kind::HueRotate:
             return specified::FilterData {
-              specified::HueRotateFunction {style::ToSpecifiedHueRotate(function, style)}};
+              specified::HueRotateFunction {css::ToSpecifiedHueRotate(function, style)}};
           case Kind::Invert:
             return specified::FilterData {
-              specified::InvertFunction {style::ToSpecifiedInvert(function, style)}};
+              specified::InvertFunction {css::ToSpecifiedInvert(function, style)}};
           case Kind::Opacity:
             return specified::FilterData {
-              specified::OpacityFunction {style::ToSpecifiedOpacity(function, style)}};
+              specified::OpacityFunction {css::ToSpecifiedOpacity(function, style)}};
           case Kind::Brightness:
             return specified::FilterData {
-              specified::BrightnessFunction {style::ToSpecifiedBrightness(function, style)}};
+              specified::BrightnessFunction {css::ToSpecifiedBrightness(function, style)}};
           case Kind::Contrast:
             return specified::FilterData {
-              specified::ContrastFunction {style::ToSpecifiedContrast(function, style)}};
+              specified::ContrastFunction {css::ToSpecifiedContrast(function, style)}};
           case Kind::Blur:
-            return specified::FilterData {specified::BlurFunction {style::ToSpecifiedBlur(function, style)}};
+            return specified::FilterData {specified::BlurFunction {css::ToSpecifiedBlur(function, style)}};
           case Kind::DropShadow: break;
         }
         krys_unreachable();
@@ -265,21 +263,21 @@ namespace krys::web::css::traits
       [&](const computed::DropShadowFilter &shadow) -> specified::FilterData
       {
         return specified::FilterData {
-          specified::DropShadowFunction {style::ToSpecifiedDropShadow(shadow, style)}};
+          specified::DropShadowFunction {css::ToSpecifiedDropShadow(shadow, style)}};
       },
       [&](const computed::FilterReference &reference) -> specified::FilterData
       {
         return specified::FilterData {
-          specified::FilterReference {style::ToSpecifiedFilterReference(reference, style)}};
+          specified::FilterReference {css::ToSpecifiedFilterReference(reference, style)}};
       });
   }
 
   computed::FilterValue
     ToComputed<computed::FilterValue>::operator()(const specified::FilterData &value,
-                                                  const style::BuilderState &state) noexcept
+                                                  const css::StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(value, [&](const auto &function) -> computed::FilterValue
-                          { return style::CreateFilterValue(function, state); });
+                          { return css::CreateFilterValue(function, state); });
   }
 
   specified::Filter ToSpecified<specified::Filter>::operator()(const computed::Filter &value,
@@ -298,7 +296,7 @@ namespace krys::web::css::traits
   }
 
   computed::Filter ToComputed<computed::Filter>::operator()(const specified::Filter &value,
-                                                            const style::BuilderState &state) noexcept
+                                                            const css::StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [&](keywords::None keyword) -> computed::Filter { return keyword; },

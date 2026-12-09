@@ -31,16 +31,16 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Css/Internals/Difference.hpp"
+#include "Krystal.Web/Css/Resolution/StyleDifference.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include "Krystal.Web/Rendering/Updating/RenderTreePosition.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  struct ElementUpdate;
+  struct ElementStyleUpdate;
   class PostResolutionCallbackDisabler;
-  struct TextUpdate;
-  class Update;
+  class StyleUpdate;
+  struct TextStyleUpdate;
 }
 
 namespace krys::web
@@ -66,7 +66,7 @@ namespace krys::web
     struct Parent
     {
       web::Element *Element {nullptr};
-      const style::ElementUpdate *Update {nullptr};
+      const css::ElementStyleUpdate *Update {nullptr};
       Maybe<RenderTreePosition> Position;
 
       bool DidCreateOrDestroyChildRenderer {false};
@@ -75,7 +75,7 @@ namespace krys::web
 
       explicit Parent(ContainerNode &root) noexcept;
 
-      Parent(web::Element &element, const style::ElementUpdate *update) noexcept;
+      Parent(web::Element &element, const css::ElementStyleUpdate *update) noexcept;
     };
 
     enum class TeardownType : uint8
@@ -88,7 +88,7 @@ namespace krys::web
 
   private:
     Ref<Document> _document;
-    UniquePtr<style::Update> _styleUpdate;
+    UniquePtr<css::StyleUpdate> _styleUpdate;
     List<Parent> _parentStack;
     UniquePtr<GeneratedContent> _generatedContent;
     // Null for a document without a render view.
@@ -100,11 +100,11 @@ namespace krys::web
     static void CreateContentRenderers(RenderTreeBuilder &builder, RenderElement &pseudoRenderer,
                                        const RenderStyle &style) noexcept;
 
-    RenderTreeUpdater(Document &document, style::PostResolutionCallbackDisabler &) noexcept;
+    RenderTreeUpdater(Document &document, css::PostResolutionCallbackDisabler &) noexcept;
 
     ~RenderTreeUpdater() noexcept;
 
-    void Commit(UniquePtr<style::Update> styleUpdate) noexcept;
+    void Commit(UniquePtr<css::StyleUpdate> styleUpdate) noexcept;
 
     static void TearDownRenderers(web::Element &root) noexcept;
 
@@ -121,17 +121,17 @@ namespace krys::web
 
     static void UpdateSVGRenderer(web::Element &element) noexcept;
 
-    void UpdateElementRenderer(web::Element &element, const style::ElementUpdate &elementUpdate) noexcept;
+    void UpdateElementRenderer(web::Element &element, const css::ElementStyleUpdate &elementUpdate) noexcept;
 
     void UpdateRendererStyle(RenderElement &renderer, RenderStyle &&newStyle,
-                             style::DifferenceResult minimalStyleDifference) noexcept;
+                             css::StyleDifferenceResult minimalStyleDifference) noexcept;
 
     void CreateRenderer(web::Element &element, RenderStyle &&style) noexcept;
 
-    void UpdateTextRenderer(Text &text, const style::TextUpdate *textUpdate,
+    void UpdateTextRenderer(Text &text, const css::TextStyleUpdate *textUpdate,
                             const ContainerNode *root) noexcept;
 
-    void CreateTextRenderer(Text &textNode, const style::TextUpdate *textUpdate) noexcept;
+    void CreateTextRenderer(Text &textNode, const css::TextStyleUpdate *textUpdate) noexcept;
 
     KRYS_NODISCARD bool TextRendererIsNeeded(const Text &textNode) noexcept;
 
@@ -153,11 +153,11 @@ namespace krys::web
       return *_generatedContent;
     }
 
-    void UpdateBeforeDescendants(web::Element &element, const style::ElementUpdate *update) noexcept;
+    void UpdateBeforeDescendants(web::Element &element, const css::ElementStyleUpdate *update) noexcept;
 
-    void UpdateAfterDescendants(web::Element &element, const style::ElementUpdate *update) noexcept;
+    void UpdateAfterDescendants(web::Element &element, const css::ElementStyleUpdate *update) noexcept;
 
-    void PushParent(web::Element &element, const style::ElementUpdate *update) noexcept;
+    void PushParent(web::Element &element, const css::ElementStyleUpdate *update) noexcept;
 
     void PopParent() noexcept;
 

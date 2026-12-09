@@ -4601,7 +4601,7 @@ class GenerateDescriptors:
                     "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp",
                     "Krystal.Web/Css/Values/Traits/Parse.hpp",
                     "Krystal.Web/Css/Properties/DescriptorId.hpp",
-                    "Krystal.Web/Css/Internals/Rules/RuleType.hpp",
+                    "Krystal.Web/Css/CSSOM/RuleType.hpp",
                 ],
             )
             with writer.namespace(namespace="krys::web::css::specified"):
@@ -4858,7 +4858,7 @@ class GeneratePropertyShorthandFunctions:
                     to.write("return {};")
 
 
-# Generates `Css/Cascade/Builder/BuilderGenerated.cpp`.
+# Generates `Css/Cascade/Builder/StyleBuilderGenerated.cpp`.
 class GenerateStyleBuilderGenerated:
     def __init__(self, generation_context: GenerationContext):
         self.generation_context = generation_context
@@ -4874,7 +4874,7 @@ class GenerateStyleBuilderGenerated:
     def generate(self):
         self.generate_style_builder_generated_cpp()
 
-    # MARK: - Helper generator functions for BuilderGenerated.cpp
+    # MARK: - Helper generator functions for StyleBuilderGenerated.cpp
 
     def _converted_value(self, property, additional_parameters=[]):
         parameters = ["value", "builderState"] + additional_parameters
@@ -4884,7 +4884,7 @@ class GenerateStyleBuilderGenerated:
         return f"ForwardInheritedValue(builderState.ParentStyle().{property.codegen_properties.render_style_getter}())"
 
     def _initial_value(self, property):
-        value = f"style::ComputedStyle::{property.codegen_properties.render_style_initial}()"
+        value = f"css::ComputedStyle::{property.codegen_properties.render_style_initial}()"
         if property.codegen_properties.style_builder_initial_zoomed:
             return f"ZoomedLineWidth({value}, builderState)"
         return value
@@ -4921,7 +4921,7 @@ class GenerateStyleBuilderGenerated:
     # Property setter dispatch.
 
     def _generate_style_builder_generated_cpp_initial_value_setter(self, to: Writer, property):
-        to.write(f"static void ApplyInitial{property.id_without_prefix}(BuilderState &builderState) noexcept")
+        to.write(f"static void ApplyInitial{property.id_without_prefix}(StyleBuilderState &builderState) noexcept")
         to.write("{")
 
         with to.indent():
@@ -4942,7 +4942,7 @@ class GenerateStyleBuilderGenerated:
         to.write("}")
 
     def _generate_style_builder_generated_cpp_inherit_value_setter(self, to: Writer, property):
-        to.write(f"static void ApplyInherit{property.id_without_prefix}(BuilderState &builderState) noexcept")
+        to.write(f"static void ApplyInherit{property.id_without_prefix}(StyleBuilderState &builderState) noexcept")
         to.write("{")
 
         with to.indent():
@@ -4969,7 +4969,7 @@ class GenerateStyleBuilderGenerated:
 
     def _generate_style_builder_generated_cpp_value_setter(self, to: Writer, property):
         to.write(
-            f"static void ApplyValue{property.id_without_prefix}(BuilderState &builderState, const css::PropertySpecified<css::{property.id}> &value) noexcept"
+            f"static void ApplyValue{property.id_without_prefix}(StyleBuilderState &builderState, const css::PropertySpecified<css::{property.id}> &value) noexcept"
         )
         to.write("{")
 
@@ -5023,14 +5023,14 @@ class GenerateStyleBuilderGenerated:
 
     def _generate_style_builder_generated_cpp_builder_generated_apply(self, *, to: Writer):
         to.write(
-            "void BuilderGenerated::ApplyProperty(css::PropertyId id, BuilderState &builderState, const css::Property &property, ApplyValueType valueType) noexcept"
+            "void StyleBuilderGenerated::ApplyProperty(css::PropertyId id, StyleBuilderState &builderState, const css::Property &property, ApplyValueType valueType) noexcept"
         )
         to.write("{")
 
         with to.indent():
             to.write("if (valueType == ApplyValueType::Value && property.IsSystemFont())")
             with to.block():
-                to.write("if (BuilderCustom::ApplySystemFont(id, builderState, property.ValueId()))")
+                to.write("if (StyleBuilderCustom::ApplySystemFont(id, builderState, property.ValueId()))")
                 with to.block():
                     to.write("return;")
                 to.write("valueType = ApplyValueType::Initial;")
@@ -5048,7 +5048,7 @@ class GenerateStyleBuilderGenerated:
 
                 def scope_for_function(property, function):
                     if function in property.codegen_properties.style_builder_custom:
-                        return "BuilderCustom"
+                        return "StyleBuilderCustom"
                     return "BuilderFunctions"
 
                 for property in self.properties_and_descriptors.style_properties.all:
@@ -5087,32 +5087,32 @@ class GenerateStyleBuilderGenerated:
         to.write("}")
 
     def generate_style_builder_generated_cpp(self):
-        with open(self.generation_context.output_cpp_path("Css/Cascade/Builder/BuilderGenerated.cpp"), "w") as output_file:
+        with open(self.generation_context.output_cpp_path("Css/Cascade/Builder/StyleBuilderGenerated.cpp"), "w") as output_file:
             writer = Writer(output_file)
             writer.cpp_prelude(
                 generator_name=GENERATOR_NAME,
-                for_header="Krystal.Web/Css/Cascade/Builder/BuilderGenerated.hpp",
+                for_header="Krystal.Web/Css/Cascade/Builder/StyleBuilderGenerated.hpp",
                 headers=[
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
                     "Krystal.Web/Css/Properties/PropertySpecified.hpp",
                     "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp",
                     "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp",
-                    "Krystal.Web/Css/Cascade/Builder/BuilderCustom.hpp",
-                    "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp",
-                    "Krystal.Web/Css/Cascade/Builder/BuilderStateInlines.hpp",
+                    "Krystal.Web/Css/Cascade/Builder/StyleBuilderCustom.hpp",
+                    "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp",
+                    "Krystal.Web/Css/Cascade/Builder/StyleBuilderStateInlines.hpp",
                     "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp",
                 ],
             )
 
             # One case per property, so neighbouring cases often share a body.
             writer.write("// NOLINTBEGIN(bugprone-branch-clone)")
-            with writer.namespace(namespace="krys::web::style"):
+            with writer.namespace(namespace="krys::web::css"):
                 self._generate_style_builder_generated_cpp_builder_functions_class(to=writer)
                 self._generate_style_builder_generated_cpp_builder_generated_apply(to=writer)
             writer.write("// NOLINTEND(bugprone-branch-clone)")
 
 
-# Generates `Css/CSSOM/Extractor/ExtractorGenerated.cpp`.
+# Generates `Css/CSSOM/Extractor/ComputedStyleExtractorGenerated.cpp`.
 class GenerateStyleExtractorGenerated:
     def __init__(self, generation_context: GenerationContext):
         self.generation_context = generation_context
@@ -5128,7 +5128,7 @@ class GenerateStyleExtractorGenerated:
     def style_properties(self):
         return self.generation_context.properties_and_descriptors.style_properties
 
-    # MARK: - Helper generator functions for ExtractorGenerated.cpp
+    # MARK: - Helper generator functions for ComputedStyleExtractorGenerated.cpp
 
     @staticmethod
     def wrap_in_serialiser(property, value):
@@ -5170,7 +5170,7 @@ class GenerateStyleExtractorGenerated:
         pattern = property.codegen_properties.shorthand_style_extractor_pattern
         self._write_function(
             to,
-            f"static void Extract{property.id_without_prefix}ShorthandSerialisation(ExtractorState &extractorState, StringBuilder &builder) noexcept",
+            f"static void Extract{property.id_without_prefix}ShorthandSerialisation(ComputedStyleExtractorState &extractorState, StringBuilder &builder) noexcept",
             lambda: to.write(
                 f"Extract{pattern}ShorthandSerialisation(extractorState, builder, css::{property.id_without_prefix}Shorthand());"
             ),
@@ -5189,7 +5189,7 @@ class GenerateStyleExtractorGenerated:
 
         self._write_function(
             to,
-            f"static void Extract{property.id_without_prefix}Serialisation(ExtractorState &extractorState, StringBuilder &builder) noexcept",
+            f"static void Extract{property.id_without_prefix}Serialisation(ComputedStyleExtractorState &extractorState, StringBuilder &builder) noexcept",
             body,
         )
 
@@ -5220,9 +5220,9 @@ class GenerateStyleExtractorGenerated:
     @staticmethod
     def _scope_for_function(property):
         if property.codegen_properties.style_extractor_custom:
-            return "ExtractorCustom"
+            return "ComputedStyleExtractorCustom"
         if property.codegen_properties.longhands and not property.codegen_properties.shorthand_style_extractor_pattern:
-            return "ExtractorCustom"
+            return "ComputedStyleExtractorCustom"
         return "ExtractorFunctions"
 
     def _generate_dispatch(self, *, to: Writer, signature: str, skipped: str, logical: list[str], shorthand, longhand, after: list[str]):
@@ -5275,7 +5275,7 @@ class GenerateStyleExtractorGenerated:
     def _generate_style_extractor_generated_cpp_extractor_generated_extract_serialisation(self, *, to: Writer):
         self._generate_dispatch(
             to=to,
-            signature="void ExtractorGenerated::ExtractValueSerialisation(ExtractorState &extractorState, StringBuilder &builder, css::PropertyId id) noexcept",
+            signature="void ComputedStyleExtractorGenerated::ExtractValueSerialisation(ComputedStyleExtractorState &extractorState, StringBuilder &builder, css::PropertyId id) noexcept",
             skipped="return;",
             logical=[
                 "ExtractValueSerialisation(extractorState, builder, css::ResolveDirectionAwareProperty(id, extractorState.Style.GetWritingMode()));",
@@ -5293,26 +5293,26 @@ class GenerateStyleExtractorGenerated:
         )
 
     def generate_style_extractor_generated_cpp(self):
-        with open(self.generation_context.output_cpp_path("Css/CSSOM/Extractor/ExtractorGenerated.cpp"), "w") as output_file:
+        with open(self.generation_context.output_cpp_path("Css/CSSOM/Extractor/ComputedStyleExtractorGenerated.cpp"), "w") as output_file:
             writer = Writer(output_file)
 
             writer.cpp_prelude(
                 generator_name=GENERATOR_NAME,
-                for_header="Krystal.Web/Css/CSSOM/Extractor/ExtractorGenerated.hpp",
+                for_header="Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractorGenerated.hpp",
                 headers=[
                     "Krystal.Web/Css/CSSOM/Property.hpp",
                     "Krystal.Web/Css/Properties/PropertyId.hpp",
                     "Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp",
                     "Krystal.Colour/ColourSerialisation.hpp",
                     "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp",
-                    "Krystal.Web/Css/CSSOM/Extractor/ExtractorCustom.hpp",
-                    "Krystal.Web/Css/CSSOM/Extractor/ExtractorState.hpp",
+                    "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractorCustom.hpp",
+                    "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractorState.hpp",
                 ],
             )
 
             # One case per property, so neighbouring cases often share a body.
             writer.write("// NOLINTBEGIN(bugprone-branch-clone)")
-            with writer.namespace(namespace="krys::web::style"):
+            with writer.namespace(namespace="krys::web::css"):
                 self._generate_style_extractor_generated_cpp_extractor_functions_class(to=writer)
                 self._generate_style_extractor_generated_cpp_extractor_generated_extract_serialisation(to=writer)
             writer.write("// NOLINTEND(bugprone-branch-clone)")
@@ -5449,7 +5449,7 @@ class GenerateStyleInterpolationWrapperMap:
             if property.codegen_properties.coordinated_value_list_property and property_wrapper_type is not None:
                 list_type = property.type_name_for_coordinated_value_list
                 if "::" not in list_type:
-                    list_type = f"style::{list_type}"
+                    list_type = f"css::{list_type}"
                 property_wrapper_parameters = [
                     f"&{style_type}::{property.method_name_for_get_coordinated_value_list}",
                     f"&{style_type}::{property.method_name_for_ensure_coordinated_value_list}",
@@ -5846,7 +5846,7 @@ class GenerateStyleComputedStyleProperties:
                 generator_name=GENERATOR_NAME,
                 headers=["Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleBase.hpp"],
             )
-            with writer.namespace(namespace="krys::web::style"):
+            with writer.namespace(namespace="krys::web::css"):
                 writer.write(f"class ComputedStyleProperties : public ComputedStyleBase {{")
                 writer.write(f"public:")
 
@@ -6173,7 +6173,7 @@ class GenerateStyleComputedStyleProperties:
                 headers=["Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties+GettersCustomInlines.hpp"],
             )
 
-            with writer.namespace(namespace="krys::web::style"):
+            with writer.namespace(namespace="krys::web::css"):
                 self._generate_getters_inlines_property_function_definitions(to=writer)
                 self._generate_getters_inlines_logical_property_function_definitions(to=writer)
 
@@ -6515,7 +6515,7 @@ class GenerateStyleComputedStyleProperties:
                 ],
             )
 
-            with writer.namespace(namespace="krys::web::style"):
+            with writer.namespace(namespace="krys::web::css"):
                 self._generate_setters_inlines_property_function_definitions(to=writer)
                 self._generate_setters_inlines_logical_property_function_definitions(to=writer)
 
@@ -6593,7 +6593,7 @@ class GenerateStyleComputedStyleProperties:
             )
 
             with writer.namespace(
-                namespace="krys::web::style",
+                namespace="krys::web::css",
             ):
                 self._generate_initial_inlines_property_function_definitions(to=writer)
 
@@ -6827,7 +6827,7 @@ class GenerateStyleChangedAnimatablePropertiesGenerated:
                     "Krystal.Web/Css/Transitions/ChangedAnimatablePropertiesCustom.hpp",
                 ],
             )
-            with writer.namespace(namespace="krys::web::style"):
+            with writer.namespace(namespace="krys::web::css"):
                 self._generate_conservatively_collect_changed_animatable_properties(to=writer)
 
 

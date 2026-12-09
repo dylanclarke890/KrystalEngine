@@ -10,9 +10,9 @@
 
 namespace krys::web::tests
 {
+  using css::ColorOption;
+  using css::ColorOptions;
   using css::ValueId;
-  using style::ColorOption;
-  using style::ColorOptions;
 
   namespace
   {

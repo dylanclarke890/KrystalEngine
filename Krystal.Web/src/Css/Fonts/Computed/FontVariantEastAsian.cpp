@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Css/Fonts/Computed/FontVariantEastAsian.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontVariantEastAsian.hpp"
 

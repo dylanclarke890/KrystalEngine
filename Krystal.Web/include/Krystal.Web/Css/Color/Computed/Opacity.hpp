@@ -30,9 +30,9 @@
 #include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class BuilderState;
+  class StyleBuilderState;
 }
 
 namespace krys::web::css::computed
@@ -86,7 +86,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::Opacity>
   {
     KRYS_NODISCARD computed::Opacity operator()(const specified::OpacityValue &,
-                                                const style::BuilderState &) noexcept;
+                                                const css::StyleBuilderState &) noexcept;
   };
 }
 

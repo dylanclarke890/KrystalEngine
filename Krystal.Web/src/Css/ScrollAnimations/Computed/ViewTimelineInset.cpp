@@ -27,7 +27,7 @@
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleViewTimelineInset.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
@@ -41,13 +41,13 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   namespace
   {
     KRYS_NODISCARD css::computed::SingleViewTimelineInset::Length
       ComputedViewTimelineInset(const css::specified::SingleViewTimelineInset::Inset &inset,
-                                const BuilderState &state) noexcept
+                                const StyleBuilderState &state) noexcept
     {
       return krys::SwitchOn(
         inset, [](css::keywords::Auto) -> css::computed::SingleViewTimelineInset::Length
@@ -71,7 +71,7 @@ namespace krys::web::style
 
   css::computed::SingleViewTimelineInset
     ToComputedInsetItem(const css::specified::SingleViewTimelineInset &item,
-                        const BuilderState &state) noexcept
+                        const StyleBuilderState &state) noexcept
   {
     auto start = ComputedViewTimelineInset(item.Start, state);
     if (!item.End)
@@ -99,18 +99,17 @@ namespace krys::web::css::traits
 {
   computed::SingleViewTimelineInset
     ToComputed<computed::SingleViewTimelineInset>::operator()(const specified::SingleViewTimelineInset &value,
-                                                              const style::BuilderState &state) noexcept
+                                                              const css::StyleBuilderState &state) noexcept
   {
-    return style::ToComputedInsetItem(value, state);
+    return css::ToComputedInsetItem(value, state);
   }
 
   computed::ViewTimelineInset ToComputed<computed::ViewTimelineInset>::operator()(
     const CommaSeparated<SmallList<specified::SingleViewTimelineInset, 0>> &value,
-    const style::BuilderState &state) noexcept
+    const css::StyleBuilderState &state) noexcept
   {
     return computed::ViewTimelineInsetList(
       std::from_range,
-      value
-        | std::views::transform([&](const auto &item) { return style::ToComputedInsetItem(item, state); }));
+      value | std::views::transform([&](const auto &item) { return css::ToComputedInsetItem(item, state); }));
   }
 }

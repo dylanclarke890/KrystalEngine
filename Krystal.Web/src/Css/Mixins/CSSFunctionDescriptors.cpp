@@ -25,10 +25,10 @@
 
 #include "Krystal.Web/Css/Mixins/CSSFunctionDescriptors.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleProperties.hpp"
-#include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
-#include "Krystal.Web/Css/Internals/Rules/FunctionRule.hpp"
 #include "Krystal.Web/Css/Mixins/CSSFunctionDeclarations.hpp"
+#include "Krystal.Web/Css/Mixins/FunctionRule.hpp"
 #include "Krystal.Web/Css/Properties/Descriptors.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 
 namespace krys::web

@@ -30,7 +30,7 @@
 #include "Krystal.Core/Numeric.hpp"
 #include <functional>
 
-namespace krys::web::style
+namespace krys::web::css
 {
   /// @brief Identifies a style scope (a document's or a shadow root's) uniquely while the process runs.
   class ScopeIdentifier
@@ -59,9 +59,9 @@ namespace krys::web::style
 namespace krys
 {
   template <>
-  struct FastHash<web::style::ScopeIdentifier>
+  struct FastHash<web::css::ScopeIdentifier>
   {
-    KRYS_NODISCARD size_t operator()(web::style::ScopeIdentifier identifier) const noexcept
+    KRYS_NODISCARD size_t operator()(web::css::ScopeIdentifier identifier) const noexcept
     {
       return FastHash<uint64> {}(identifier.ToUInt64());
     }

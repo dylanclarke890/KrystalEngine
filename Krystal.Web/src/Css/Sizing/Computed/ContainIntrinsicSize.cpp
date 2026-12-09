@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Css/Sizing/Computed/ContainIntrinsicSize.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Sizing/Specified/ContainIntrinsicSize.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
@@ -33,7 +33,7 @@ namespace krys::web::css::traits
 {
   computed::ContainIntrinsicSize
     ToComputed<computed::ContainIntrinsicSize>::operator()(const specified::ContainIntrinsicSize &value,
-                                                           const style::BuilderState &state) noexcept
+                                                           const css::StyleBuilderState &state) noexcept
   {
     using Computed = computed::ContainIntrinsicSize;
 

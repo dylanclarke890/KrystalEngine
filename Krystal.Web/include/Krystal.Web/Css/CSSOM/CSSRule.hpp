@@ -7,7 +7,7 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Css/Internals/Rules/RuleType.hpp"
+#include "Krystal.Web/Css/CSSOM/RuleType.hpp"
 #include "Krystal.Web/Css/Syntax/ParserEnum.hpp"
 
 namespace krys::web

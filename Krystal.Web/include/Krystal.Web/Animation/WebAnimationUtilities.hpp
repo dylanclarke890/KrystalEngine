@@ -68,11 +68,11 @@ namespace krys::web
                                                              const AnimationEventBase &b) noexcept;
 
   KRYS_NODISCARD CSSOMString PseudoElementIdentifierAsString(
-    const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept;
+    const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept;
 
   /// @return Whether @p pseudoElement parsed, and the pseudo-element it identifies if it did.
   /// @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-pseudoelement
-  KRYS_NODISCARD Pair<bool, Maybe<style::PseudoElementIdentifier>>
+  KRYS_NODISCARD Pair<bool, Maybe<css::PseudoElementIdentifier>>
     PseudoElementIdentifierFromString(const CSSOMString &pseudoElement, const Document *document) noexcept;
 
   /// @brief The name of an animatable property: the property's name, or the custom property's name.

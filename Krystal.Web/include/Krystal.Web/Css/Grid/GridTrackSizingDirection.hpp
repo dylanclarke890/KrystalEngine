@@ -26,7 +26,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   enum class GridTrackSizingDirection : bool
   {

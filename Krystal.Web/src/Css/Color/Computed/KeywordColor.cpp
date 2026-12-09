@@ -31,7 +31,7 @@
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   css::computed::Color ToComputedColor(const css::specified::KeywordColor &unresolved,
                                        ColorResolutionState &state) noexcept

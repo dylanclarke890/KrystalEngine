@@ -33,7 +33,7 @@
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Traits/Evaluation.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   /// @brief Evaluates an `XAndY` against a reference box, in the box's units.
   template <typename T, typename U>

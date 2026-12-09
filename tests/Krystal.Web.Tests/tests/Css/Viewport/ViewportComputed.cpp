@@ -4,7 +4,7 @@
 #include "Krystal.Web.Tests/Rendering/RenderTestUtils.hpp"
 #include "Krystal.Web/Css/Viewport/Computed/Zoom.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using namespace css::literals;
 

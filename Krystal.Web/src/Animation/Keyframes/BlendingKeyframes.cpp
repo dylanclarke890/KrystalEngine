@@ -3,11 +3,11 @@
 #include "Krystal.Web/Animation/CSSAnimation.hpp"
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
+#include "Krystal.Web/Css/Animations/KeyframeRule.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleProperties.hpp"
 #include "Krystal.Web/Css/CSSOM/StylePropertiesInlines.hpp"
-#include "Krystal.Web/Css/Internals/Resolver.hpp"
-#include "Krystal.Web/Css/Internals/Rules/KeyframeRule.hpp"
+#include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/Interpolation.hpp"
 #include "Krystal.Web/Css/Values/Traits/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
@@ -437,8 +437,8 @@ namespace krys::web
           _usesRelativeFontWeight = true;
         }
 
-        if (style::AnchorPositionEvaluator::PropertyAllowsAnchorFunction(propertyId)
-            || style::AnchorPositionEvaluator::PropertyAllowsAnchorSizeFunction(propertyId))
+        if (css::AnchorPositionEvaluator::PropertyAllowsAnchorFunction(propertyId)
+            || css::AnchorPositionEvaluator::PropertyAllowsAnchorSizeFunction(propertyId))
         {
           css::ComputedStyleDependencies dependencies;
           property.CollectDependencies(dependencies);

@@ -97,7 +97,8 @@ namespace krys::web
     _layer->InsertOnlyThisLayer();
   }
 
-  void RenderLayerModelObject::StyleWillChange(style::Difference diff, const RenderStyle &newStyle) noexcept
+  void RenderLayerModelObject::StyleWillChange(css::StyleDifference diff,
+                                               const RenderStyle &newStyle) noexcept
   {
     s_wasFloating = IsFloating();
     s_hadLayer = HasLayer();
@@ -118,7 +119,7 @@ namespace krys::web
     {
       Layer()->EstablishesTopLayerWillChange();
     }
-    if (diff == style::DifferenceResult::RepaintLayer && Parent() && oldStyle
+    if (diff == css::StyleDifferenceResult::RepaintLayer && Parent() && oldStyle
         && oldStyle->Clip() != newStyle.Clip())
     {
       Layer()->ClearClipRectsIncludingDescendants();
@@ -133,7 +134,7 @@ namespace krys::web
     RenderElement::StyleWillChange(diff, newStyle);
   }
 
-  void RenderLayerModelObject::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
+  void RenderLayerModelObject::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
   {
     UpdateFromStyle();
     RenderElement::StyleDidChange(diff, oldStyle);
@@ -287,7 +288,7 @@ namespace krys::web
                                               const RectF &boundingBox) const noexcept
   {
     // FIXME: Shouldn't this be using Style::TransformResolver::individualTransformOperations?
-    ApplyTransform(transform, style, boundingBox, style::TransformResolver::AllTransformOperations);
+    ApplyTransform(transform, style, boundingBox, css::TransformResolver::AllTransformOperations);
   }
 
   // Every renderer is pixel snapped: there are no layer-aware SVG renderers.

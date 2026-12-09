@@ -72,7 +72,7 @@ namespace krys::web::tests
     CHECK(fixture.ColorOf(u8"dark") == Blue);
     CHECK(fixture.ColorOf(u8"light") == Red);
     CHECK_FALSE(document.UseDarkAppearance(nullptr));
-    CHECK(document.StyleColorOptions(nullptr) == style::ColorOptions {});
+    CHECK(document.StyleColorOptions(nullptr) == css::ColorOptions {});
 
     fixture.SetHostDark(true);
     CHECK(document.Frame()->UseDarkAppearance());
@@ -81,7 +81,7 @@ namespace krys::web::tests
     CHECK(fixture.ColorOf(u8"dark") == Blue);
     CHECK(fixture.ColorOf(u8"light") == Red);
     CHECK(document.StyleColorOptions(fixture.ById(u8"both").GetRenderStyle())
-          == style::ColorOption::UseDarkAppearance);
+          == css::ColorOption::UseDarkAppearance);
 
     fixture.SetHostDark(false);
     CHECK(fixture.ColorOf(u8"both") == Red);

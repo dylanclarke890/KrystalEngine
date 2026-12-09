@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Css/CSSOM/CSSComputedStyleDeclaration.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
@@ -9,7 +9,7 @@
 namespace krys::web
 {
   CSSComputedStyleDeclaration::CSSComputedStyleDeclaration(
-    Element &element, const Maybe<style::PseudoElementIdentifier> &pseudoElement, bool hasNoTarget) noexcept
+    Element &element, const Maybe<css::PseudoElementIdentifier> &pseudoElement, bool hasNoTarget) noexcept
       : _element(ShareRef(element)), _pseudoElementIdentifier(pseudoElement), _hasNoTarget(hasNoTarget)
   {
   }
@@ -18,7 +18,7 @@ namespace krys::web
 
   Ref<CSSComputedStyleDeclaration>
     CSSComputedStyleDeclaration::Create(Element &element,
-                                        const Maybe<style::PseudoElementIdentifier> &pseudoElement) noexcept
+                                        const Maybe<css::PseudoElementIdentifier> &pseudoElement) noexcept
   {
     return AdoptRef(*new CSSComputedStyleDeclaration(element, pseudoElement, false));
   }
@@ -41,9 +41,9 @@ namespace krys::web
     return _element->NodeDocument().ExposedComputedCSSPropertyIds();
   }
 
-  style::Extractor CSSComputedStyleDeclaration::GetExtractor() const noexcept
+  css::ComputedStyleExtractor CSSComputedStyleDeclaration::GetExtractor() const noexcept
   {
-    return style::Extractor(_element.get(), _pseudoElementIdentifier);
+    return css::ComputedStyleExtractor(_element.get(), _pseudoElementIdentifier);
   }
 
   CSSOMString CSSComputedStyleDeclaration::GetPropertyValue(css::PropertyId property) const noexcept
@@ -72,7 +72,7 @@ namespace krys::web
     {
       return 0;
     }
-    style::Extractor::UpdateStyleIfNeededForProperty(*_element, css::PropertyId::Custom);
+    css::ComputedStyleExtractor::UpdateStyleIfNeededForProperty(*_element, css::PropertyId::Custom);
     const auto *style = _element->ComputedStyle(_pseudoElementIdentifier);
     if (!style)
     {

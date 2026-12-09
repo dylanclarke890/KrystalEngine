@@ -49,9 +49,9 @@ namespace krys::web
     bool AccessKeyAction(bool sendMouseEvents) noexcept override;
 
     void SetActive(bool down,
-                   style::InvalidationScope invalidationScope = style::InvalidationScope::All) noexcept final;
+                   css::InvalidationScope invalidationScope = css::InvalidationScope::All) noexcept final;
 
-    void SetHovered(bool over, style::InvalidationScope invalidationScope = style::InvalidationScope::All,
+    void SetHovered(bool over, css::InvalidationScope invalidationScope = css::InvalidationScope::All,
                     HitTestRequest request = {}) noexcept final;
 
     void DefaultEventHandler(Event &event) noexcept final;

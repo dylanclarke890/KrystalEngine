@@ -98,7 +98,7 @@ namespace krys::web
     /// @brief A shadow's offset turned into the line's coordinates under @p writingMode.
     KRYS_NODISCARD static SizeF RotateShadowOffset(
       const css::SpaceSeparated<css::XAndY<css::computed::Length<css::AllUnzoomed>>> &offset,
-      WritingMode writingMode, const style::ZoomFactor &zoomFactor) noexcept;
+      WritingMode writingMode, const css::ZoomFactor &zoomFactor) noexcept;
 
   protected:
     KRYS_NODISCARD const inline_iterator::InlineContentBoxPath &TextBox() const noexcept

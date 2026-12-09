@@ -75,7 +75,7 @@ namespace krys::web::css::traits
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   KRYS_NODISCARD PointF ResolvePosition(const css::computed::Ellipse &value, SizeF boxSize) noexcept;
 

@@ -2,7 +2,7 @@
 #include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
-#include "Krystal.Web/Css/Internals/ParserFastPaths.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ParserFastPaths.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include <algorithm>
 

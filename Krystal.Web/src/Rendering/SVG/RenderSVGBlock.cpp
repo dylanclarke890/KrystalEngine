@@ -81,9 +81,9 @@ namespace krys::web
     RenderBlockFlow::WillBeDestroyed();
   }
 
-  void RenderSVGBlock::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
+  void RenderSVGBlock::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
   {
-    if (diff == style::DifferenceResult::Layout)
+    if (diff == css::StyleDifferenceResult::Layout)
     {
       InvalidateCachedBoundaries();
     }

@@ -27,7 +27,7 @@
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Backgrounds/Specified/BackgroundSize.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
@@ -41,7 +41,7 @@ namespace krys::web::css
   {
     KRYS_NODISCARD computed::BackgroundSizeLength
       ComputedBackgroundSizeLength(const specified::BackgroundSizeLength &length,
-                                   const style::BuilderState &state) noexcept
+                                   const css::StyleBuilderState &state) noexcept
     {
       return krys::SwitchOn(
         length, [](keywords::Auto) -> computed::BackgroundSizeLength { return keywords::Auto {}; },
@@ -67,7 +67,7 @@ namespace krys::web::css::traits
 {
   computed::BackgroundSize
     ToComputed<computed::BackgroundSize>::operator()(const specified::BackgroundSize &value,
-                                                     const style::BuilderState &state) noexcept
+                                                     const css::StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value.Value, [](keywords::Cover) -> computed::BackgroundSize { return keywords::Cover {}; },

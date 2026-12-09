@@ -77,7 +77,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::StrokeDashoffset>
   {
     KRYS_NODISCARD computed::StrokeDashoffset operator()(const specified::StrokeDashoffset &,
-                                                         const style::BuilderState &) noexcept;
+                                                         const css::StyleBuilderState &) noexcept;
   };
 }
 

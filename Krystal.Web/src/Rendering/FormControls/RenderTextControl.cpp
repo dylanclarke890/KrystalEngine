@@ -52,7 +52,7 @@ namespace krys::web
     return TextFormControlElement().InnerTextElement();
   }
 
-  void RenderTextControl::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
+  void RenderTextControl::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
   {
     RenderBlockFlow::StyleDidChange(diff, oldStyle);
     auto innerText = InnerTextElement();
@@ -72,7 +72,8 @@ namespace krys::web
       {
         innerTextRenderer->SetStyle(krys::move(newInnerTextStyle));
       }
-      else if (diff == style::DifferenceResult::RepaintIfText || diff == style::DifferenceResult::Repaint)
+      else if (diff == css::StyleDifferenceResult::RepaintIfText
+               || diff == css::StyleDifferenceResult::Repaint)
       {
         // Repaint is expected to be propagated down to the shadow tree when non-inherited style property
         // changes (e.g. text-decoration-color) since that's where the value actually takes effect.
@@ -86,7 +87,7 @@ namespace krys::web
   {
     // FIXME: We should get the size of the scrollbar from the RenderTheme instead.
     return ScrollbarTheme::Theme().ScrollbarThickness(
-      style::ToPlatform<css::computed::ScrollbarWidth> {}(Style().ScrollbarWidth()),
+      css::ToPlatform<css::computed::ScrollbarWidth> {}(Style().ScrollbarWidth()),
       OverlayScrollbarSizeRelevancy::IgnoreOverlayScrollbarSize);
   }
 
@@ -222,7 +223,7 @@ namespace krys::web
     if (logicalWidth.IsCalculated())
     {
       minLogicalWidth =
-        std::max(0_lu, style::Evaluate<LayoutUnit>(logicalWidth, 0_lu, Style().UsedZoomForLength()));
+        std::max(0_lu, css::Evaluate<LayoutUnit>(logicalWidth, 0_lu, Style().UsedZoomForLength()));
     }
     else if (!logicalWidth.IsPercent())
     {

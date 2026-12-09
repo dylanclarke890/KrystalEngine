@@ -28,7 +28,7 @@
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   /// @brief Converts @p value where there's no element to resolve it against; null if it needs one.
   // FIXME: Resolve against the element instead: build the conversion data from its renderer's style, the
@@ -45,7 +45,7 @@ namespace krys::web::style
     if (literal->Unit == css::LengthPercentageUnit::Px)
     {
       return T {typename T::Fixed {css::ClampToRange<T::Fixed::Range, float>(
-        literal->Value, style::MinValueForCssLength, style::MaxValueForCssLength)}};
+        literal->Value, css::MinValueForCssLength, css::MaxValueForCssLength)}};
     }
     if (literal->Unit == css::LengthPercentageUnit::Percentage)
     {

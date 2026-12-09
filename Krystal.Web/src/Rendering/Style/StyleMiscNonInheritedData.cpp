@@ -35,27 +35,27 @@
 namespace krys::web
 {
   StyleMiscNonInheritedData::StyleMiscNonInheritedData() noexcept
-      : Opacity(style::ComputedStyle::InitialOpacity()), FlexibleBox(StyleFlexibleBoxData::Create()),
+      : Opacity(css::ComputedStyle::InitialOpacity()), FlexibleBox(StyleFlexibleBoxData::Create()),
         MultiCol(StyleMultiColData::Create()), Filter(StyleFilterData::Create()),
         Transform(StyleTransformData::Create()), Mask(css::keywords::None {}),
         Animations(css::keywords::None {}), Transitions(css::keywords::All {}),
-        Content(style::ComputedStyle::InitialContent()), BoxShadow(style::ComputedStyle::InitialBoxShadow()),
-        AspectRatio(style::ComputedStyle::InitialAspectRatio()),
-        AlignContent(style::ComputedStyle::InitialAlignContent()),
-        AlignItems(style::ComputedStyle::InitialAlignItems()),
-        AlignSelf(style::ComputedStyle::InitialAlignSelf()),
-        JustifyContent(style::ComputedStyle::InitialJustifyContent()),
-        JustifyItems(style::ComputedStyle::InitialJustifyItems()),
-        JustifySelf(style::ComputedStyle::InitialJustifySelf()),
-        ObjectPosition(style::ComputedStyle::InitialObjectPosition()),
-        Order(style::ComputedStyle::InitialOrder()),
-        TableLayout(static_cast<unsigned>(style::ComputedStyle::InitialTableLayout())),
-        Appearance(static_cast<unsigned>(style::ComputedStyle::InitialAppearance())),
-        UsedAppearance(static_cast<unsigned>(style::ComputedStyle::InitialAppearance())),
-        TextOverflow(static_cast<unsigned>(style::ComputedStyle::InitialTextOverflow())),
-        UserDrag(static_cast<unsigned>(style::ComputedStyle::InitialUserDrag())),
-        ObjectFit(static_cast<unsigned>(style::ComputedStyle::InitialObjectFit())),
-        Resize(static_cast<unsigned>(style::ComputedStyle::InitialResize()))
+        Content(css::ComputedStyle::InitialContent()), BoxShadow(css::ComputedStyle::InitialBoxShadow()),
+        AspectRatio(css::ComputedStyle::InitialAspectRatio()),
+        AlignContent(css::ComputedStyle::InitialAlignContent()),
+        AlignItems(css::ComputedStyle::InitialAlignItems()),
+        AlignSelf(css::ComputedStyle::InitialAlignSelf()),
+        JustifyContent(css::ComputedStyle::InitialJustifyContent()),
+        JustifyItems(css::ComputedStyle::InitialJustifyItems()),
+        JustifySelf(css::ComputedStyle::InitialJustifySelf()),
+        ObjectPosition(css::ComputedStyle::InitialObjectPosition()),
+        Order(css::ComputedStyle::InitialOrder()),
+        TableLayout(static_cast<unsigned>(css::ComputedStyle::InitialTableLayout())),
+        Appearance(static_cast<unsigned>(css::ComputedStyle::InitialAppearance())),
+        UsedAppearance(static_cast<unsigned>(css::ComputedStyle::InitialAppearance())),
+        TextOverflow(static_cast<unsigned>(css::ComputedStyle::InitialTextOverflow())),
+        UserDrag(static_cast<unsigned>(css::ComputedStyle::InitialUserDrag())),
+        ObjectFit(static_cast<unsigned>(css::ComputedStyle::InitialObjectFit())),
+        Resize(static_cast<unsigned>(css::ComputedStyle::InitialResize()))
   {
   }
 

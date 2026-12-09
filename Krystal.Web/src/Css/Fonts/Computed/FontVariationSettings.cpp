@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Css/Fonts/Computed/FontVariationSettings.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontOpentypeTag.hpp"
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontVariationSettings.hpp"
@@ -38,7 +38,7 @@ namespace krys::web::css::traits
 {
   computed::FontVariationSettings
     ToComputed<computed::FontVariationSettings>::operator()(const specified::FontVariationSettings &value,
-                                                            const style::BuilderState &state) noexcept
+                                                            const css::StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [](keywords::Normal keyword) -> computed::FontVariationSettings { return keyword; },

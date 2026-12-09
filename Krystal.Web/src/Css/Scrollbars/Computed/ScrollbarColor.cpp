@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarColor.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Scrollbars/Specified/ScrollbarColor.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
@@ -36,7 +36,7 @@ namespace krys::web::css::traits
 {
   computed::ScrollbarColor
     ToComputed<computed::ScrollbarColor>::operator()(const specified::ScrollbarColor &value,
-                                                     const style::BuilderState &state) noexcept
+                                                     const css::StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value.Value, [](keywords::Auto) -> computed::ScrollbarColor { return keywords::Auto {}; },

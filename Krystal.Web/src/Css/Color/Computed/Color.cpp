@@ -34,7 +34,7 @@
 #include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Color/ColorResolutionState.hpp"
 #include "Krystal.Web/Css/Color/Computed/AbsoluteColor.hpp"
 #include "Krystal.Web/Css/Color/Computed/ColorMix.hpp"
@@ -42,11 +42,9 @@
 #include "Krystal.Web/Css/Color/Computed/KeywordColor.hpp"
 #include "Krystal.Web/Css/Color/Computed/LightDarkColor.hpp"
 #include "Krystal.Web/Css/Color/Computed/RelativeColor.hpp"
-#include "Krystal.Web/Css/Color/Specified/KeywordColor.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
@@ -299,7 +297,7 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   css::computed::Color ToComputedColor(const css::specified::Color &value,
                                        ColorResolutionState &state) noexcept
@@ -320,7 +318,7 @@ namespace krys::web::style
   }
 
   css::computed::Color ToComputedColor(const css::specified::Color &value,
-                                       const BuilderState &builderState) noexcept
+                                       const StyleBuilderState &builderState) noexcept
   {
     return ToComputedColor(value, ShareRef(builderState.GetDocument()), builderState.Style(),
                            builderState.CssToLengthConversionData());
@@ -336,9 +334,9 @@ namespace krys::web::css::traits
   }
 
   computed::Color ToComputed<computed::Color>::operator()(const specified::Color &value,
-                                                          const style::BuilderState &builderState) noexcept
+                                                          const css::StyleBuilderState &builderState) noexcept
   {
-    return style::ToComputedColor(value, builderState);
+    return css::ToComputedColor(value, builderState);
   }
 
   void Serialise<computed::Color>::operator()(StringBuilder &builder, const computed::Color &value,

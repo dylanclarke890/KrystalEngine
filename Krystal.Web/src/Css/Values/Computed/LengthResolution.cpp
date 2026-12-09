@@ -23,7 +23,7 @@
  */
 
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Conditional/ContainerQueryEvaluator.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
@@ -33,7 +33,6 @@
 #include "Krystal.Web/Css/Values/Units/UnitRatios.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitTraits.hpp"
 #include "Krystal.Web/Css/Viewport/ZoomPrimitives.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
@@ -44,7 +43,7 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include <algorithm>
 
-namespace krys::web::style
+namespace krys::web::css
 {
   static double AdjustValueForPageZoom(double dimension,
                                        const css::ToLengthConversionData &conversionData) noexcept

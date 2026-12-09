@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
 #include "catch2/catch_test_macros.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   TEST_CASE("ScopeOrdinal", "[Style][ScopeOrdinal]")
   {

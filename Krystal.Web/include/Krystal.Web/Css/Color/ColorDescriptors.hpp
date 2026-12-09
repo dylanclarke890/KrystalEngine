@@ -106,19 +106,19 @@ namespace krys::web::css
   // MARK: Style resolved parse type (components are Variants with Style namespaced primitives)
 
   // e.g. for GetStyleColorParseTypeComponentTypeList<ColorRGBFunction<SRGB<float>>, 2> ->
-  // TypeList<style::Percentage, style::Number, keywords::None>
+  // TypeList<css::Percentage, css::Number, keywords::None>
   template <typename Descriptor, size_t Index>
   using GetStyleColorParseTypeComponentTypeList =
     TransformTypeList<typename GetComponent<Descriptor, Index>::ResultTypeList, ComputedNumericMapping>;
 
   /// @brief e.g. for GetStyleColorParseTypeComponentResult<ColorRGBFunction<SRGB<float>>, 2>
-  /// -> Variant<style::Percentage, style::Number, keywords::None>
+  /// -> Variant<css::Percentage, css::Number, keywords::None>
   template <typename Descriptor, size_t Index>
   using GetStyleColorParseTypeComponentResult =
     ApplyTypeList<GetStyleColorParseTypeComponentTypeList<Descriptor, Index>, VariantOrSingle>;
 
   /// @brief e.g. for StyleColorParseType<ColorRGBFunction<T>> ->
-  /// std::tuple<Variant<style::Percentage, style::Number, keywords::None>, ...>
+  /// std::tuple<Variant<css::Percentage, css::Number, keywords::None>, ...>
   template <typename Descriptor>
   using StyleColorParseType = std::tuple<GetStyleColorParseTypeComponentResult<Descriptor, 0>,
                                          GetStyleColorParseTypeComponentResult<Descriptor, 1>,

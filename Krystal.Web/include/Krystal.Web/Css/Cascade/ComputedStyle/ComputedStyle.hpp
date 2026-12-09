@@ -28,7 +28,7 @@
 
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   class ComputedStyle : public ComputedStyleProperties
   {

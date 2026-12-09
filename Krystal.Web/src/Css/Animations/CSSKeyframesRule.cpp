@@ -26,10 +26,10 @@
 #include "Krystal.Web/Css/Animations/CSSKeyframesRule.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Web/Css/Animations/CSSKeyframeRule.hpp"
+#include "Krystal.Web/Css/Animations/KeyframeRule.hpp"
+#include "Krystal.Web/Css/Animations/KeyframesRule.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSRuleList.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
-#include "Krystal.Web/Css/Internals/Rules/KeyframeRule.hpp"
-#include "Krystal.Web/Css/Internals/Rules/KeyframesRule.hpp"
 #include "Krystal.Web/Css/Syntax/Parser.hpp"
 
 namespace krys::web

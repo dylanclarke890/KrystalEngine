@@ -60,14 +60,14 @@ namespace krys::web
     void DrawFocusRing(GraphicsContext &context, const Path &path, const RenderStyle &style,
                        const Colour &color) noexcept
     {
-      context.DrawFocusRing(path, style::Evaluate<float>(style.OutlineWidth(), style::ZoomNeeded {}), color);
+      context.DrawFocusRing(path, css::Evaluate<float>(style.OutlineWidth(), css::ZoomNeeded {}), color);
     }
 
     void DrawFocusRing(GraphicsContext &context, const List<RectF> &rects, const RenderStyle &style,
                        const Colour &color) noexcept
     {
-      context.DrawFocusRing(rects, style::Evaluate<float>(style.OutlineOffset(), style::ZoomNeeded {}),
-                            style::Evaluate<float>(style.OutlineWidth(), style::ZoomNeeded {}), color);
+      context.DrawFocusRing(rects, css::Evaluate<float>(style.OutlineOffset(), css::ZoomNeeded {}),
+                            css::Evaluate<float>(style.OutlineWidth(), css::ZoomNeeded {}), color);
     }
 
     void AppendIfNotEmpty(List<LayoutRect> &rects, LayoutRect rect) noexcept
@@ -113,8 +113,8 @@ namespace krys::web
       return;
     }
 
-    auto outlineWidth = style::Evaluate<LayoutUnit>(styleToUse.OutlineWidth(), style::ZoomNeeded {});
-    auto outlineOffset = style::Evaluate<LayoutUnit>(styleToUse.OutlineOffset(), style::ZoomNeeded {});
+    auto outlineWidth = css::Evaluate<LayoutUnit>(styleToUse.OutlineWidth(), css::ZoomNeeded {});
+    auto outlineOffset = css::Evaluate<LayoutUnit>(styleToUse.OutlineOffset(), css::ZoomNeeded {});
 
     auto outerRect = paintRect;
     outerRect.Inflate(outlineOffset + outlineWidth);
@@ -226,8 +226,8 @@ namespace krys::web
 
     const auto &styleToUse = renderer.Style();
 
-    auto outlineOffset = style::Evaluate<float>(styleToUse.OutlineOffset(), style::ZoomNeeded {});
-    auto outlineWidth = style::Evaluate<float>(styleToUse.OutlineWidth(), style::ZoomNeeded {});
+    auto outlineOffset = css::Evaluate<float>(styleToUse.OutlineOffset(), css::ZoomNeeded {});
+    auto outlineWidth = css::Evaluate<float>(styleToUse.OutlineWidth(), css::ZoomNeeded {});
 
     auto deviceScaleFactor = DeviceScaleFactor(renderer);
 
@@ -281,7 +281,7 @@ namespace krys::web
     krys_debug_assert(style.OutlineStyle() == css::computed::OutlineStyle::Auto);
 
     auto deviceScaleFactor = DeviceScaleFactor(renderer);
-    auto outlineOffset = style::Evaluate<float>(style.OutlineOffset(), style::ZoomNeeded {});
+    auto outlineOffset = css::Evaluate<float>(style.OutlineOffset(), css::ZoomNeeded {});
 
     List<RectF> pixelSnappedFocusRingRects;
     for (auto rect : focusRingRects)
@@ -705,7 +705,7 @@ namespace krys::web
     auto roundedRect = [&radii, outlineOffset, deviceScaleFactor](const RectF &rect)
     {
       auto adjustedRadii = AdjustedRadiiForHuggingCurve(
-        style::Evaluate<RoundedRect::Radii>(radii, rect.Size(), style::ZoomNeeded {}), outlineOffset);
+        css::Evaluate<RoundedRect::Radii>(radii, rect.Size(), css::ZoomNeeded {}), outlineOffset);
       adjustedRadii.Scale(CalcBorderRadiiConstraintScaleFor(rect, adjustedRadii));
 
       LayoutRoundedRect layoutRoundedRect(
@@ -744,10 +744,8 @@ namespace krys::web
     auto firstLineRect = isLeftToRight ? rects.at(0) : rects.at(rects.size() - 1);
     auto lastLineRect = isLeftToRight ? rects.at(rects.size() - 1) : rects.at(0);
     // Adjust radius so that it matches the box border.
-    auto firstLineRadii =
-      style::Evaluate<RoundedRect::Radii>(radii, firstLineRect.Size(), style::ZoomNeeded {});
-    auto lastLineRadii =
-      style::Evaluate<RoundedRect::Radii>(radii, lastLineRect.Size(), style::ZoomNeeded {});
+    auto firstLineRadii = css::Evaluate<RoundedRect::Radii>(radii, firstLineRect.Size(), css::ZoomNeeded {});
+    auto lastLineRadii = css::Evaluate<RoundedRect::Radii>(radii, lastLineRect.Size(), css::ZoomNeeded {});
     firstLineRadii.Scale(CalcBorderRadiiConstraintScaleFor(firstLineRect, firstLineRadii));
     lastLineRadii.Scale(CalcBorderRadiiConstraintScaleFor(lastLineRect, lastLineRadii));
 

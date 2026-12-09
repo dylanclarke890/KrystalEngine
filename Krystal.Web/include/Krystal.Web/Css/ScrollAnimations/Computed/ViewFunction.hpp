@@ -35,9 +35,9 @@ namespace krys::web
   class RenderStyle;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class BuilderState;
+  class StyleBuilderState;
 }
 
 namespace krys::web::css::computed
@@ -64,8 +64,8 @@ namespace krys::web::css::traits
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   KRYS_NODISCARD css::computed::ViewFunction ToComputedViewFunction(const css::specified::ViewFunction &value,
-                                                                    const BuilderState &state) noexcept;
+                                                                    const StyleBuilderState &state) noexcept;
 }

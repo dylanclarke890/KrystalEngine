@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Css/Speech/Computed/SpeakAs.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Speech/Specified/SpeakAs.hpp"
 
 namespace krys::web::css::traits

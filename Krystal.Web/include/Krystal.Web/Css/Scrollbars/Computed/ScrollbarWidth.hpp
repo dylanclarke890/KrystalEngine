@@ -37,7 +37,7 @@ namespace krys::web::css::computed
   using ScrollbarWidth = css::ScrollbarWidth;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
   struct ToPlatform<css::computed::ScrollbarWidth>

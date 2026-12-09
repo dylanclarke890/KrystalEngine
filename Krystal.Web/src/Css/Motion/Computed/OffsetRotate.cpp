@@ -28,7 +28,7 @@
 
 #include "Krystal.Web/Css/Motion/Specified/OffsetRotate.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 
@@ -41,7 +41,7 @@ namespace krys::web::css::traits
 {
   computed::OffsetRotate
     ToComputed<computed::OffsetRotate>::operator()(const specified::OffsetRotate &rotate,
-                                                   const style::BuilderState &state) noexcept
+                                                   const css::StyleBuilderState &state) noexcept
   {
     auto angleInDegrees = 0.0f;
     if (rotate.Angle)

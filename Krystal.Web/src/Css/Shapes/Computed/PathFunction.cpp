@@ -31,14 +31,14 @@
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathUtilities.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   // MARK: - Path Caching
   struct SVGPathTransformedByteStream
@@ -112,7 +112,7 @@ namespace krys::web::css::traits
   }
 
   computed::Path ToComputed<computed::Path>::operator()(const specified::Path &value,
-                                                        const style::BuilderState &state,
+                                                        const css::StyleBuilderState &state,
                                                         Maybe<float> zoom) noexcept
   {
     return {.FillRule = css::ToComputed<Maybe<computed::FillRule>>(value.FillRule, state),
@@ -124,7 +124,7 @@ namespace krys::web::css::traits
                                              const RenderStyle &,
                                              computed::PathConversion conversion) noexcept
   {
-    const bool isEvenOdd = style::ComputeWindRule(value) == WindRule::EvenOdd;
+    const bool isEvenOdd = css::ComputeWindRule(value) == WindRule::EvenOdd;
     if (conversion == computed::PathConversion::ForceAbsolute)
     {
       if (auto absolute = svg::ConvertSVGPathByteStreamToAbsoluteCoordinates(value.Data.ByteStream))
@@ -138,7 +138,7 @@ namespace krys::web::css::traits
 
   bool Blend<computed::Path>::CanBlend(const computed::Path &a, const computed::Path &b) noexcept
   {
-    return style::ComputeWindRule(a) == style::ComputeWindRule(b)
+    return css::ComputeWindRule(a) == css::ComputeWindRule(b)
            && svg::CanBlendSVGPathByteStreams(a.Data.ByteStream, b.Data.ByteStream);
   }
 

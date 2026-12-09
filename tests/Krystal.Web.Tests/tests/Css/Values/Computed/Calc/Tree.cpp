@@ -23,7 +23,7 @@ namespace krys::web::css::computed::calc::tests
     double Evaluate(Child &&root, double percentResolutionLength, float zoom = 1.0f)
     {
       return calc::Evaluate(Tree {.Root = krys::move(root)}, percentResolutionLength,
-                            style::ZoomFactor {zoom, 1.0f});
+                            css::ZoomFactor {zoom, 1.0f});
     }
   }
 
@@ -107,7 +107,7 @@ namespace krys::web::css::computed::calc::tests
                    0.0)
           == 5.0);
 
-    CHECK(calc::Evaluate(Tree {.Root = CreateDimension(4.0)}, 0.0, style::ZoomNeeded {}) == 4.0);
+    CHECK(calc::Evaluate(Tree {.Root = CreateDimension(4.0)}, 0.0, css::ZoomNeeded {}) == 4.0);
   }
 
   TEST_CASE("Style calc Value", "[Style][Calc][Value]")
@@ -116,15 +116,15 @@ namespace krys::web::css::computed::calc::tests
                                Tree {.Root = Subtract(CreatePercentage(100.0), CreateDimension(20.0))});
     CHECK(value->GetKind() == css::NumericKind::LengthPercentage);
     CHECK(value->GetRange() == css::NonNegative);
-    CHECK(value->Evaluate(50.0, style::ZoomNeeded {}) == 30.0);
+    CHECK(value->Evaluate(50.0, css::ZoomNeeded {}) == 30.0);
 
     // Results are clamped to the range.
-    CHECK(value->Evaluate(10.0, style::ZoomNeeded {}) == 0.0);
+    CHECK(value->Evaluate(10.0, css::ZoomNeeded {}) == 0.0);
 
     // NaN evaluates to 0.
     auto nan = Value::Create(css::NumericKind::LengthPercentage, css::All,
                              Tree {.Root = CreateDimension(Limits<double>::quiet_NaN())});
-    CHECK(nan->Evaluate(0.0, style::ZoomFactor {1.0f, 1.0f}) == 0.0);
+    CHECK(nan->Evaluate(0.0, css::ZoomFactor {1.0f, 1.0f}) == 0.0);
 
     auto copy = Value::Create(value->GetKind(), value->GetRange(), value->CopyTree());
     CHECK(*copy == *value);

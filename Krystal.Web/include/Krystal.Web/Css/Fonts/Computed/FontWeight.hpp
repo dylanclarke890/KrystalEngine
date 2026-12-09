@@ -37,9 +37,9 @@ namespace krys::web
   struct BlendingContext;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class BuilderState;
+  class StyleBuilderState;
 }
 
 namespace krys::web::css::computed
@@ -115,7 +115,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::FontWeight>
   {
     KRYS_NODISCARD computed::FontWeight operator()(const specified::FontWeight &,
-                                                   const style::BuilderState &) noexcept;
+                                                   const css::StyleBuilderState &) noexcept;
   };
 
   template <>

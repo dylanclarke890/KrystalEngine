@@ -31,7 +31,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Borders/ShadowInterpolation.hpp"
 #include "Krystal.Web/Css/Borders/Specified/BoxShadow.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
@@ -84,7 +84,7 @@ namespace krys::web::css::traits
 {
   computed::SingleBoxShadow
     ToComputed<computed::SingleBoxShadow>::operator()(const specified::SingleBoxShadow &value,
-                                                      const style::BuilderState &state) noexcept
+                                                      const css::StyleBuilderState &state) noexcept
   {
     return {
       .Color = value.Color ? css::ToComputed<computed::Color>(*value.Color, state)
@@ -97,8 +97,9 @@ namespace krys::web::css::traits
     };
   }
 
-  computed::BoxShadow ToComputed<computed::BoxShadow>::operator()(const specified::BoxShadow &value,
-                                                                  const style::BuilderState &state) noexcept
+  computed::BoxShadow
+    ToComputed<computed::BoxShadow>::operator()(const specified::BoxShadow &value,
+                                                const css::StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [&](const keywords::None &) -> computed::BoxShadow { return keywords::None {}; },

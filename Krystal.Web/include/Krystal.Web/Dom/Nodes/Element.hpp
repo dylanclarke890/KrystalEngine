@@ -42,13 +42,13 @@ namespace krys::web::css::specified::calc
   struct RandomCachingKey;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   struct PseudoElementIdentifier;
-  struct ResolutionContext;
-  class Resolver;
+  struct StyleResolutionContext;
+  class StyleResolver;
   struct UnadjustedStyle;
-  enum class Change : uint8;
+  enum class StyleChange : uint8;
 }
 
 namespace krys::web::html
@@ -1004,7 +1004,7 @@ namespace krys::web
     /// @brief The computed style of the element or one of its pseudo-elements, resolved if it isn't known.
     /// Null if the element isn't connected.
     KRYS_NODISCARD const RenderStyle *
-      ComputedStyle(const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept override;
+      ComputedStyle(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept override;
 
     /// @brief Resolves the computed style of the element and of its composed tree ancestors whose styles are
     /// unknown or out of date, outside style resolution.
@@ -1021,7 +1021,7 @@ namespace krys::web
 
     /// @brief The same, for the element or one of its pseudo-elements.
     KRYS_NODISCARD const RenderStyle *RenderOrDisplayContentsStyle(
-      const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept;
+      const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept;
 
     /// @brief Drops the computed styles of the element and its descendants.
     void ResetComputedStyle() noexcept;
@@ -1099,9 +1099,9 @@ namespace krys::web
     }
 
     /// @brief Called around the element's style resolution, for elements with custom style resolve callbacks.
-    virtual void WillRecalcStyle(EnumSet<style::Change>) noexcept;
+    virtual void WillRecalcStyle(EnumSet<css::StyleChange>) noexcept;
 
-    virtual void DidRecalcStyle(EnumSet<style::Change>) noexcept;
+    virtual void DidRecalcStyle(EnumSet<css::StyleChange>) noexcept;
 
     /// @brief Whether the element is a text field: a text area, or an input whose type is text-like.
     KRYS_NODISCARD virtual bool IsTextField() const noexcept
@@ -1138,13 +1138,13 @@ namespace krys::web
     /// @brief The element's style, for elements with custom style resolve callbacks (user agent shadow tree
     /// elements that style themselves from their host); nothing to resolve it from the style sheets.
     /// @param shadowHostStyle The style of the shadow host of the element's tree, or null outside one.
-    KRYS_NODISCARD virtual Maybe<style::UnadjustedStyle>
-      ResolveCustomStyle(const style::ResolutionContext &resolutionContext,
+    KRYS_NODISCARD virtual Maybe<css::UnadjustedStyle>
+      ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
                          const RenderStyle *shadowHostStyle) noexcept;
 
     /// @brief The element's style resolved from the style sheets, without adjusting it.
-    KRYS_NODISCARD style::UnadjustedStyle
-      ResolveStyle(const style::ResolutionContext &resolutionContext) noexcept;
+    KRYS_NODISCARD css::UnadjustedStyle
+      ResolveStyle(const css::StyleResolutionContext &resolutionContext) noexcept;
 
     /// @brief The URL of the image the element shows: its `src` attribute, or null if it has none.
     KRYS_NODISCARD virtual Maybe<DOMString> ImageSourceUrl() const noexcept;
@@ -1200,10 +1200,10 @@ namespace krys::web
 
     /// @brief The pseudo-element @p pseudoElementIdentifier if it's a `::before` or `::after` that exists.
     KRYS_NODISCARD RefPtr<PseudoElement>
-      PseudoElementIfExists(const style::PseudoElementIdentifier &pseudoElementIdentifier) noexcept;
+      PseudoElementIfExists(const css::PseudoElementIdentifier &pseudoElementIdentifier) noexcept;
 
     KRYS_NODISCARD RefPtr<const PseudoElement>
-      PseudoElementIfExists(const style::PseudoElementIdentifier &pseudoElementIdentifier) const noexcept;
+      PseudoElementIfExists(const css::PseudoElementIdentifier &pseudoElementIdentifier) const noexcept;
 
     /// @brief Destroys the element's `::before` or `::after` pseudo-element, if it has one.
     void ClearBeforePseudoElement() noexcept;
@@ -1245,7 +1245,7 @@ namespace krys::web
     KRYS_NODISCARD bool NeedsStyleInvalidation() const noexcept;
 
     /// @brief The style resolver of the element's tree: its shadow root's, or its document's.
-    KRYS_NODISCARD style::Resolver &StyleResolver() noexcept;
+    KRYS_NODISCARD css::StyleResolver &StyleResolver() noexcept;
 
     /// @brief Whether styles that depend on the element as a query container are to be updated.
     KRYS_NODISCARD bool NeedsUpdateQueryContainerDependentStyle() const noexcept
@@ -1389,86 +1389,84 @@ namespace krys::web
     /// @brief The animation state of the element (or a pseudo-element), if it has any; the `Ensure` form
     /// creates it.
     KRYS_NODISCARD ElementAnimationRareData *
-      AnimationRareData(const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept;
+      AnimationRareData(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept;
 
     KRYS_NODISCARD ElementAnimationRareData &
-      EnsureAnimationRareData(const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept;
+      EnsureAnimationRareData(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept;
 
     /// @brief The keyframe effects targeting the element (or a pseudo-element), in composite order.
     KRYS_NODISCARD web::KeyframeEffectStack *GetKeyframeEffectStack(
-      const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept;
+      const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept;
 
-    KRYS_NODISCARD web::KeyframeEffectStack &EnsureKeyframeEffectStack(
-      const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept;
+    KRYS_NODISCARD web::KeyframeEffectStack &
+      EnsureKeyframeEffectStack(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept;
 
     KRYS_NODISCARD bool
-      HasKeyframeEffects(const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept;
+      HasKeyframeEffects(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept;
 
     /// @brief The animations whose effects target the element (or a pseudo-element).
     KRYS_NODISCARD const AnimationCollection *
-      Animations(const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept;
+      Animations(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept;
 
     KRYS_NODISCARD AnimationCollection &
-      EnsureAnimations(const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept;
+      EnsureAnimations(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept;
 
     /// @brief The element's CSS transitions by property, completed and running.
     /// @see https://drafts.csswg.org/css-transitions-1/#completed-transitions
     KRYS_NODISCARD bool
-      HasCompletedTransitionForProperty(const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier,
+      HasCompletedTransitionForProperty(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier,
                                         const AnimatableCSSProperty &property) const noexcept;
 
     KRYS_NODISCARD bool
-      HasRunningTransitionForProperty(const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier,
+      HasRunningTransitionForProperty(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier,
                                       const AnimatableCSSProperty &property) const noexcept;
 
     KRYS_NODISCARD bool HasRunningTransitions(
-      const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept;
+      const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept;
 
     KRYS_NODISCARD const AnimatableCSSPropertyToTransitionMap *CompletedTransitionsByProperty(
-      const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept;
+      const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept;
 
     KRYS_NODISCARD const AnimatableCSSPropertyToTransitionMap *RunningTransitionsByProperty(
-      const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept;
+      const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept;
 
     KRYS_NODISCARD AnimatableCSSPropertyToTransitionMap &EnsureCompletedTransitionsByProperty(
-      const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept;
+      const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept;
 
     KRYS_NODISCARD AnimatableCSSPropertyToTransitionMap &EnsureRunningTransitionsByProperty(
-      const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept;
+      const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept;
 
     /// @brief The style at the element's last style change event, which transitions start from.
     /// @see https://drafts.csswg.org/css-transitions-1/#style-change-event
     KRYS_NODISCARD const RenderStyle *LastStyleChangeEventStyle(
-      const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept;
+      const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept;
 
-    void SetLastStyleChangeEventStyle(const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier,
+    void SetLastStyleChangeEventStyle(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier,
                                       UniquePtr<const RenderStyle> &&style) noexcept;
 
     /// @brief Whether the cascade overrode a property the element's animations set, so an animation-only
     /// update resolves its style again rather than reusing the last style change event's.
     KRYS_NODISCARD bool HasPropertiesOverridenAfterAnimation(
-      const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept;
+      const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept;
 
     void SetHasPropertiesOverridenAfterAnimation(
-      const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier, bool value) noexcept;
+      const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier, bool value) noexcept;
 
     /// @brief The element's CSS animations, in `animation-name` order.
-    KRYS_NODISCARD CSSAnimationCollection &AnimationsCreatedByMarkup(
-      const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept;
+    KRYS_NODISCARD CSSAnimationCollection &
+      AnimationsCreatedByMarkup(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept;
 
-    void SetAnimationsCreatedByMarkup(const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier,
+    void SetAnimationsCreatedByMarkup(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier,
                                       CSSAnimationCollection &&animations) noexcept;
 
     /// @brief Called when the element's CSS animations change, or a `@keyframes` rule they use; the latter
     /// leaves a keyframes update pending until style next resolves.
-    void
-      CSSAnimationsDidUpdate(const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept;
+    void CSSAnimationsDidUpdate(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept;
 
-    void
-      KeyframesRuleDidChange(const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept;
+    void KeyframesRuleDidChange(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept;
 
     KRYS_NODISCARD bool HasPendingKeyframesUpdate(
-      const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept;
+      const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) const noexcept;
 
     /// @brief Invalidates the element's style because one of its animations changed.
     void InvalidateStyleForAnimation() noexcept;
@@ -1767,12 +1765,11 @@ namespace krys::web
     }
 
     /// @brief Sets the element's user action state, restyling what depends on it.
-    virtual void
-      SetActive(bool value,
-                style::InvalidationScope invalidationScope = style::InvalidationScope::All) noexcept;
+    virtual void SetActive(bool value,
+                           css::InvalidationScope invalidationScope = css::InvalidationScope::All) noexcept;
 
     virtual void SetHovered(bool value,
-                            style::InvalidationScope invalidationScope = style::InvalidationScope::All,
+                            css::InvalidationScope invalidationScope = css::InvalidationScope::All,
                             HitTestRequest request = {}) noexcept;
 
     /// @brief Sets the element's focus, and the focus within of its ancestors in the composed tree.
@@ -1921,7 +1918,7 @@ namespace krys::web
     /// @brief The base value of a `random()` of the element (or of one of its pseudo-elements) that isn't
     /// shared between elements.
     KRYS_NODISCARD double
-      LookupCSSRandomBaseValue(const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier,
+      LookupCSSRandomBaseValue(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier,
                                const css::specified::calc::RandomCachingKey &key) const noexcept;
 
     /// @brief Whether the element or a pseudo-element has `random()` base values.
@@ -1962,7 +1959,7 @@ namespace krys::web
     /// @brief Resolves the style of a pseudo-element the element has no renderer for, caching it on the
     /// element's style.
     KRYS_NODISCARD const RenderStyle &
-      ResolvePseudoElementStyle(const style::PseudoElementIdentifier &pseudoElementIdentifier) noexcept;
+      ResolvePseudoElementStyle(const css::PseudoElementIdentifier &pseudoElementIdentifier) noexcept;
 
   protected:
     /// @brief Sets an attribute in the null namespace to `value` without running the attribute change steps

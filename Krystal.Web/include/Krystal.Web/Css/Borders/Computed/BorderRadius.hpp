@@ -92,11 +92,11 @@ namespace krys::web::css::traits
   struct ToComputed<computed::BorderRadius>
   {
     KRYS_NODISCARD computed::BorderRadius operator()(const specified::BorderRadius &,
-                                                     const style::BuilderState &) noexcept;
+                                                     const css::StyleBuilderState &) noexcept;
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
   struct Evaluation<css::computed::BorderRadius, RoundedRect::Radii>

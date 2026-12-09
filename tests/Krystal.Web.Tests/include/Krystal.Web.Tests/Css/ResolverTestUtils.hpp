@@ -3,9 +3,9 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
-#include "Krystal.Web/Css/Internals/ResolvedStyle.hpp"
-#include "Krystal.Web/Css/Internals/Resolver.hpp"
-#include "Krystal.Web/Css/Internals/Scope.hpp"
+#include "Krystal.Web/Css/Resolution/ResolvedStyle.hpp"
+#include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
+#include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Keywords/PlatformKeywords.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
@@ -23,7 +23,7 @@ namespace krys::web
   class RenderStyle;
 }
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   /// @brief Whether a fixture's document is shown in a frame with a view, so it has a render tree.
   enum class WithView : bool
@@ -61,7 +61,7 @@ namespace krys::web::style::tests
       return document;
     }
 
-    KRYS_NODISCARD Resolver &GetResolver() noexcept
+    KRYS_NODISCARD StyleResolver &GetResolver() noexcept
     {
       return Document->StyleScope().GetResolver();
     }

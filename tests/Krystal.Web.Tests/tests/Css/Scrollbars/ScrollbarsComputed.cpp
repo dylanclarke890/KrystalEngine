@@ -4,7 +4,7 @@
 #include "Krystal.Web/Css/Scrollbars/Computed/ScrollbarWidth.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using css::PropertyId;
 

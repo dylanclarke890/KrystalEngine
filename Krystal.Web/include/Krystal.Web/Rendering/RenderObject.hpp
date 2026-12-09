@@ -1559,7 +1559,7 @@ namespace krys::web
     KRYS_NODISCARD bool UseDarkAppearance() const noexcept;
 
     /// @brief The options its system colours are resolved with.
-    KRYS_NODISCARD style::ColorOptions StyleColorOptions() const noexcept;
+    KRYS_NODISCARD css::ColorOptions StyleColorOptions() const noexcept;
 
     KRYS_NODISCARD bool IsAtomicInlineLevelBox() const noexcept;
 

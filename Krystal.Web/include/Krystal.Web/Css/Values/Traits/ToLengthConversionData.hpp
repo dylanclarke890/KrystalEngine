@@ -45,9 +45,9 @@ namespace krys::web
   class RenderView;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class BuilderState;
+  class StyleBuilderState;
 }
 
 namespace krys::web::css
@@ -62,7 +62,7 @@ namespace krys::web::css
     RefPtr<const Element> _elementForContainerUnitResolution;
     Maybe<float> _zoom;
     Maybe<PropertyId> _propertyToCompute;
-    CheckedPtr<style::BuilderState> _styleBuilderState;
+    CheckedPtr<css::StyleBuilderState> _styleBuilderState;
     NumericRangeZoomOptions _rangeZoomOption {NumericRangeZoomOptions::Default};
     /// @brief Whether the style being built is the root element's own.
     bool _isRootElement {false};
@@ -79,7 +79,7 @@ namespace krys::web::css
     ToLengthConversionData &operator=(ToLengthConversionData &&) noexcept;
 
     /// @brief This is used during style building. The 'zoom' property is taken into account.
-    ToLengthConversionData(const RenderStyle &, style::BuilderState &) noexcept;
+    ToLengthConversionData(const RenderStyle &, css::StyleBuilderState &) noexcept;
 
     /// @brief This constructor ignores the `zoom` property.
     ToLengthConversionData(const RenderStyle &, const RenderStyle *rootStyle, const RenderStyle *parentStyle,
@@ -191,6 +191,6 @@ namespace krys::web::css
 
     void SetUsesContainerUnits() const noexcept;
 
-    KRYS_NODISCARD style::BuilderState *StyleBuilderState() const noexcept;
+    KRYS_NODISCARD css::StyleBuilderState *StyleBuilderState() const noexcept;
   };
 }

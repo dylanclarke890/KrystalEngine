@@ -105,7 +105,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::ScrollbarColor>
   {
     KRYS_NODISCARD computed::ScrollbarColor operator()(const specified::ScrollbarColor &,
-                                                       const style::BuilderState &) noexcept;
+                                                       const css::StyleBuilderState &) noexcept;
   };
 
   template <>

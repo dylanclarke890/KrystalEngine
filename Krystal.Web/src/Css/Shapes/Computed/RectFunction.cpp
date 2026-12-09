@@ -24,14 +24,14 @@
 
 #include "Krystal.Web/Css/Shapes/Computed/RectFunction.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 
 namespace krys::web::css
 {
   computed::Inset ToComputedInset(const specified::RectShape &value,
-                                  const style::BuilderState &state) noexcept
+                                  const css::StyleBuilderState &state) noexcept
   {
     // "An auto value makes the edge of the box coincide with the corresponding edge of the
     //  reference box: it’s equivalent to 0% as the first (top) or fourth (left) value, and
@@ -55,7 +55,7 @@ namespace krys::web::css
     {
       return krys::SwitchOn(
         edge, [&](const specified::LengthPercentage<> &value) -> computed::LengthPercentage<>
-        { return style::Reflect(ToComputed(value, state)); },
+        { return css::Reflect(ToComputed(value, state)); },
         [&](const keywords::Auto &) -> computed::LengthPercentage<> { return 0_css_percentage; });
     };
 

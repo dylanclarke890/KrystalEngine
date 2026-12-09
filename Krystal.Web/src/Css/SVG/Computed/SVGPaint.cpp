@@ -26,7 +26,7 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/SVG/Specified/SVGPaint.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
@@ -46,7 +46,7 @@ namespace krys::web::css::computed
 namespace krys::web::css::traits
 {
   computed::SVGPaint ToComputed<computed::SVGPaint>::operator()(const specified::SVGPaint &value,
-                                                                style::BuilderState &state) noexcept
+                                                                css::StyleBuilderState &state) noexcept
   {
     auto toColor = [&](const specified::Color &color) -> computed::Color
     {

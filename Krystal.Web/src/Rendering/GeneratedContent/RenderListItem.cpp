@@ -318,11 +318,11 @@ namespace krys::web
     }
   }
 
-  void RenderListItem::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
+  void RenderListItem::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
   {
     RenderBlockFlow::StyleDidChange(diff, oldStyle);
 
-    if (diff == style::DifferenceResult::Layout && oldStyle
+    if (diff == css::StyleDifferenceResult::Layout && oldStyle
         && ListItemDirectives(*oldStyle) != ListItemDirectives(Style()))
     {
       CounterDirectivesChanged();

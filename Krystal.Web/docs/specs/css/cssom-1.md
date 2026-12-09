@@ -311,7 +311,7 @@ Status: unreviewed
 #### [6.2.2. The StyleSheetList Interface](https://drafts.csswg.org/cssom-1/#the-stylesheetlist-interface)
 
 Status: reviewed (2026-11-22)
-> Code: Krystal.Web/src/Css/CSSOM/StyleSheetList.cpp; the sheets come from style::Scope, without adopted sheets.
+> Code: Krystal.Web/src/Css/CSSOM/StyleSheetList.cpp; the sheets come from css::StyleScope, without adopted sheets.
 
 - [x] [StyleSheetList.item(index)](https://drafts.csswg.org/cssom-1/#dom-stylesheetlist-item) — The item(index) method must return the indexth CSS style sheet in the collection. If there is no indexth object in the collection, then the method must return null.
 

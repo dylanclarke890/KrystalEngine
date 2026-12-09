@@ -46,9 +46,9 @@ namespace krys::web
   class RenderStyle;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class BuilderState;
+  class StyleBuilderState;
 }
 
 namespace krys::web
@@ -158,6 +158,6 @@ namespace krys::web::css::traits
   struct ToComputed<computed::FilterValue>
   {
     KRYS_NODISCARD computed::FilterValue operator()(const specified::FilterData &,
-                                                    const style::BuilderState &) noexcept;
+                                                    const css::StyleBuilderState &) noexcept;
   };
 }

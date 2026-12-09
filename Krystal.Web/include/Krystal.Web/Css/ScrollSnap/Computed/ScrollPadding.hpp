@@ -46,7 +46,7 @@ namespace krys::web::css::computed
   using ScrollPaddingBox = css::SpaceSeparated<css::Coalescing<RectEdges<ScrollPaddingEdge>>>;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
   struct Evaluation<css::computed::ScrollPaddingEdge, LayoutUnit>

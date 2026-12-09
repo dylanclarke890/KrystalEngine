@@ -24,8 +24,8 @@
  */
 
 #include "Krystal.Web/Css/Mixins/CSSFunctionDeclarations.hpp"
-#include "Krystal.Web/Css/Internals/Rules/FunctionRule.hpp"
 #include "Krystal.Web/Css/Mixins/CSSFunctionDescriptors.hpp"
+#include "Krystal.Web/Css/Mixins/FunctionRule.hpp"
 
 namespace krys::web
 {

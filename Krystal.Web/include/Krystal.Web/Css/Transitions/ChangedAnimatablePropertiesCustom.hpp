@@ -31,7 +31,7 @@
 #include "Krystal.Web/Rendering/Style/StyleBoxData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleRareInheritedData.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   /// @brief The changed animatable properties whose storage the generated collection can't compare.
   class ChangedAnimatablePropertiesCustom final

@@ -30,7 +30,7 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Css/Internals/Difference.hpp"
+#include "Krystal.Web/Css/Resolution/StyleDifference.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
 
@@ -298,7 +298,7 @@ namespace krys::web
     KRYS_NODISCARD utf8_string TextWithoutConvertingBackslashToYenSymbol() const noexcept;
 
     /// @brief Called with the style of the renderer's parent, which is the text's style, when it changes.
-    virtual void StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept;
+    virtual void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept;
 
     KRYS_NODISCARD RenderInline *InlineWrapperForDisplayContents() const noexcept
     {

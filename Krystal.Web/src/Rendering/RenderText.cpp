@@ -431,13 +431,13 @@ namespace krys::web
     return Style().GetFontCascade().UseBackslashAsYenSymbol();
   }
 
-  void RenderText::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
+  void RenderText::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
   {
     // There is no need to ever schedule repaints from a style change of a text run, since
     // we already did this for the parent of the text run.
     // We do have to schedule layouts, though, since a style change can force us to
     // need to relayout.
-    if (diff == style::DifferenceResult::Layout)
+    if (diff == css::StyleDifferenceResult::Layout)
     {
       SetNeedsLayoutAndPreferredWidthsUpdate();
       _knownToHaveNoOverflowAndNoFallbackFonts = false;
@@ -476,7 +476,8 @@ namespace krys::web
 
     // FIXME: First line change on the block comes in as equal on text.
     auto needsLayoutBoxStyleUpdate =
-      LayoutBox() && (diff >= style::DifferenceResult::RecompositeLayer || (&Style() != &FirstLineStyle()));
+      LayoutBox()
+      && (diff >= css::StyleDifferenceResult::RecompositeLayer || (&Style() != &FirstLineStyle()));
     if (needsLayoutBoxStyleUpdate)
     {
       layout_integration::LineLayout::UpdateStyle(*this);
@@ -1235,7 +1236,7 @@ namespace krys::web
     }
     auto run = RenderBlock::ConstructTextRun(*this, start, length, style);
     run.CharacterScanForCodePath = !CanUseSimpleFontCodePath();
-    run.TabSize = style::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace());
+    run.TabSize = css::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace());
     run.XPos = xPos;
     return fontCascade.Width(run, fallbackFonts, glyphOverflow);
   }
@@ -1835,7 +1836,7 @@ namespace krys::web
         else
         {
           auto run = RenderBlock::ConstructTextRun(*this, i, characterLength, style);
-          run.TabSize = style::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace());
+          run.TabSize = css::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace());
           run.XPos = leadWidth + currMaxWidth;
 
           currMaxWidth += font.Width(run, &fallbackFonts);
@@ -1948,7 +1949,7 @@ namespace krys::web
     {
       auto run = RenderBlock::ConstructTextRun(*this, from, length, style);
       run.CharacterScanForCodePath = !CanUseSimpleFontCodePath();
-      run.TabSize = style::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace());
+      run.TabSize = css::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace());
       run.XPos = xPos;
 
       width = fontCascade.Width(run, fallbackFonts, glyphOverflow);

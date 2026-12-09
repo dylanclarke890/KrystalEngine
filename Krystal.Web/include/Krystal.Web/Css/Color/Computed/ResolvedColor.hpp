@@ -36,7 +36,7 @@ namespace krys::web::css::specified
   struct ResolvedColor;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   struct ColorResolutionState;
 }
@@ -68,7 +68,7 @@ namespace krys::web::css::computed
   KRYS_NODISCARD CSSOMString SerialisationForCSSTokenization(const ResolvedColor &value) noexcept;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   KRYS_NODISCARD css::computed::Color ToComputedColor(const css::specified::ResolvedColor &unresolved,
                                                       ColorResolutionState &state) noexcept;

@@ -25,14 +25,14 @@
 
 #include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSNumericFactory.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversionWithoutElement.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   using namespace css::literals;
 
@@ -114,12 +114,12 @@ namespace krys::web::css::computed
   {
     if (_name == SingleAnimationRangeName::Normal)
     {
-      return style::ConvertSingleAnimationRangeNameToRangeString(_name);
+      return css::ConvertSingleAnimationRangeNameToRangeString(_name);
     }
 
     return TimelineRangeOffset {
-      style::ConvertSingleAnimationRangeNameToRangeString(_name),
-      style::ToCSSNumericValue(_offset),
+      css::ConvertSingleAnimationRangeNameToRangeString(_name),
+      css::ToCSSNumericValue(_offset),
     };
   }
 
@@ -127,12 +127,12 @@ namespace krys::web::css::computed
   {
     if (_name == SingleAnimationRangeName::Normal)
     {
-      return style::ConvertSingleAnimationRangeNameToRangeString(_name);
+      return css::ConvertSingleAnimationRangeNameToRangeString(_name);
     }
 
     return TimelineRangeOffset {
-      style::ConvertSingleAnimationRangeNameToRangeString(_name),
-      style::ToCSSNumericValue(_offset),
+      css::ConvertSingleAnimationRangeNameToRangeString(_name),
+      css::ToCSSNumericValue(_offset),
     };
   }
 
@@ -157,10 +157,10 @@ namespace krys::web::css
 {
   template <typename Edge>
   KRYS_NODISCARD static Edge
-    ConvertSingleAnimationRangeEdge(const style::BuilderState &state,
+    ConvertSingleAnimationRangeEdge(const css::StyleBuilderState &state,
                                     const specified::SingleAnimationRange &value) noexcept
   {
-    return *style::ComputedSingleAnimationRangeEdge<Edge>(
+    return *css::ComputedSingleAnimationRangeEdge<Edge>(
       value, [&](const specified::LengthPercentage<> &offset) -> Maybe<computed::SingleAnimationRangeLength>
       { return computed::SingleAnimationRangeLength {ToComputed(offset, state)}; });
   }
@@ -170,14 +170,14 @@ namespace krys::web::css::traits
 {
   computed::SingleAnimationRangeStart
     ToComputed<computed::SingleAnimationRangeStart>::operator()(const specified::SingleAnimationRange &value,
-                                                                const style::BuilderState &state) noexcept
+                                                                const css::StyleBuilderState &state) noexcept
   {
     return ConvertSingleAnimationRangeEdge<computed::SingleAnimationRangeStart>(state, value);
   }
 
   computed::SingleAnimationRangeEnd
     ToComputed<computed::SingleAnimationRangeEnd>::operator()(const specified::SingleAnimationRange &value,
-                                                              const style::BuilderState &state) noexcept
+                                                              const css::StyleBuilderState &state) noexcept
   {
     return ConvertSingleAnimationRangeEdge<computed::SingleAnimationRangeEnd>(state, value);
   }

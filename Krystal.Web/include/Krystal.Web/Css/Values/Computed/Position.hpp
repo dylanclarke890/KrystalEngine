@@ -139,7 +139,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::TwoComponentPositionHorizontal>
   {
     KRYS_NODISCARD computed::TwoComponentPositionHorizontal
-      operator()(const specified::TwoComponentPositionHorizontal &, const style::BuilderState &) noexcept;
+      operator()(const specified::TwoComponentPositionHorizontal &, const css::StyleBuilderState &) noexcept;
   };
 
   template <>
@@ -153,7 +153,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::TwoComponentPositionVertical>
   {
     KRYS_NODISCARD computed::TwoComponentPositionVertical
-      operator()(const specified::TwoComponentPositionVertical &, const style::BuilderState &) noexcept;
+      operator()(const specified::TwoComponentPositionVertical &, const css::StyleBuilderState &) noexcept;
   };
 
   template <>
@@ -166,7 +166,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::Position>
   {
     KRYS_NODISCARD computed::Position operator()(const specified::Position &,
-                                                 const style::BuilderState &) noexcept;
+                                                 const css::StyleBuilderState &) noexcept;
   };
 
   template <>
@@ -179,7 +179,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::PositionX>
   {
     KRYS_NODISCARD computed::PositionX operator()(const specified::PositionX &,
-                                                  const style::BuilderState &) noexcept;
+                                                  const css::StyleBuilderState &) noexcept;
   };
 
   template <>
@@ -192,11 +192,11 @@ namespace krys::web::css::traits
   struct ToComputed<computed::PositionY>
   {
     KRYS_NODISCARD computed::PositionY operator()(const specified::PositionY &,
-                                                  const style::BuilderState &) noexcept;
+                                                  const css::StyleBuilderState &) noexcept;
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
   struct Evaluation<css::computed::Position, PointF>

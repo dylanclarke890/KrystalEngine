@@ -44,7 +44,7 @@ namespace krys::web::css::computed
   struct ScopedName
   {
     CSSOMStringAtom Name;
-    style::ScopeOrdinal ScopeOrdinal {style::ScopeOrdinal::Element};
+    css::ScopeOrdinal ScopeOrdinal {css::ScopeOrdinal::Element};
     bool IsIdentifier {true};
 
     template <typename... F>

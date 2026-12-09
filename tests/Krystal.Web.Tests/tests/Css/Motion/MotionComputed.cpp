@@ -19,7 +19,7 @@
 #include "Krystal.Web/Rendering/PathOperation.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using Catch::Approx;
   using css::PropertyId;

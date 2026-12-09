@@ -1,7 +1,7 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Animation/AnimationTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
-#include "Krystal.Web/Css/Internals/Styleable.hpp"
+#include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Trees/MutationAlgorithms.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
@@ -12,7 +12,7 @@
 
 namespace krys::web::tests
 {
-  using style::tests::ResolverFixture;
+  using css::tests::ResolverFixture;
 
   namespace
   {
@@ -94,10 +94,10 @@ namespace krys::web::tests
     CHECK(backdrop->Style().Position() == css::computed::PositionType::Fixed);
 
     // Its styleable is the element's ::backdrop.
-    auto styleable = style::Styleable::FromRenderer(*backdrop);
+    auto styleable = css::Styleable::FromRenderer(*backdrop);
     REQUIRE(styleable);
     CHECK(&styleable->Element == &top);
-    CHECK(styleable->PseudoElementIdentifier == style::PseudoElementIdentifier {PseudoElementType::Backdrop});
+    CHECK(styleable->PseudoElementIdentifier == css::PseudoElementIdentifier {PseudoElementType::Backdrop});
 
     // The backdrop and the element are the view's last layers, above the z-index.
     REQUIRE(LayerOf(renderer));

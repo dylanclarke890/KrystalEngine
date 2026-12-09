@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Html/Elements/Algorithms/ElementTextDirection.hpp"
 #include "Krystal.Text/UnicodeHelpers.hpp"
-#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
@@ -312,8 +312,8 @@ namespace krys::web::html
       bool usesEffectiveTextDirection = direction.has_value();
       auto effectiveDirection = direction.value_or(text::TextDirection::LTR);
 
-      style::PseudoClassChangeInvalidation styleInvalidation(element, css::SelectorPseudoClass::Dir,
-                                                             style::PseudoClassChangeInvalidation::AnyValue);
+      css::PseudoClassChangeInvalidation styleInvalidation(element, css::SelectorPseudoClass::Dir,
+                                                           css::PseudoClassChangeInvalidation::AnyValue);
       element.SetUsesEffectiveTextDirection(usesEffectiveTextDirection);
       element.SetEffectiveTextDirection(effectiveDirection);
 

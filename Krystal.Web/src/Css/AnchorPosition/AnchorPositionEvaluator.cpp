@@ -30,10 +30,10 @@
 #include "Krystal.Web/Css/Align/Specified/AlignSelf.hpp"
 #include "Krystal.Web/Css/Align/Specified/JustifySelf.hpp"
 #include "Krystal.Web/Css/Align/Specified/PositionWithOverflow.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Internals/Scope.hpp"
-#include "Krystal.Web/Css/Internals/Styleable.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
+#include "Krystal.Web/Css/Resolution/Styleable.hpp"
+#include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordVariant.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
@@ -160,7 +160,7 @@ namespace krys::web
 
     if (const auto *anchorBox = DynamicDowncast<RenderBox>(defaultAnchor))
     {
-      if (style::AnchorPositionEvaluator::DefaultAnchorForBox(*anchorBox))
+      if (css::AnchorPositionEvaluator::DefaultAnchorForBox(*anchorBox))
       {
         _hasChainedAnchor = true;
       }
@@ -228,7 +228,7 @@ namespace krys::web
 
     if (_hasChainedAnchor || _hasStickyAnchor)
     {
-      if (auto *defaultAnchor = style::AnchorPositionEvaluator::DefaultAnchorForBox(anchored))
+      if (auto *defaultAnchor = css::AnchorPositionEvaluator::DefaultAnchorForBox(anchored))
       {
         const auto *defaultAnchorBox = DynamicDowncast<RenderBox>(defaultAnchor);
         krys_debug_assert(defaultAnchorBox); // We shouldn't exist if there's no default anchor.
@@ -309,7 +309,7 @@ namespace krys::web
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   static const css::computed::ScopedName &ImplicitAnchorElementName() noexcept
   {
@@ -491,7 +491,7 @@ namespace krys::web::style
     }
     fragmentsBoundingBox.MoveBy(fragmentedFlowRect.Location());
 
-    // Change the location to be relative to the anchor's containing block.
+    // StyleChange the location to be relative to the anchor's containing block.
     if (fragmentedFlowContainer != &containingBlock)
     {
       fragmentsBoundingBox.Move(OffsetFromAncestorContainer(*fragmentedFlowContainer, containingBlock));
@@ -593,7 +593,7 @@ namespace krys::web::style
 
   static Pair<css::PropertyId, bool>
     ApplyTryTacticsToInset(css::PropertyId propertyID, WritingMode writingMode,
-                           const BuilderPositionTryFallback &fallback) noexcept
+                           const StyleBuilderPositionTryFallback &fallback) noexcept
   {
     bool isFlipped = false;
     for (auto tactic : fallback.Tactics)
@@ -657,10 +657,10 @@ namespace krys::web::style
   // the edge of the positioned elements' inset-modified containing block corresponding to the property the
   // function appears in with the specified border edge of the target anchor element..." See:
   // https://drafts.csswg.org/css-anchor-position-1/#anchor-pos
-  static LayoutUnit ComputeInsetValue(css::PropertyId insetPropertyID, const RenderBoxModelObject &anchorBox,
-                                      const RenderBox &anchorPositionedRenderer,
-                                      AnchorPositionEvaluator::Side anchorSide,
-                                      const Maybe<BuilderPositionTryFallback> &positionTryFallback) noexcept
+  static LayoutUnit
+    ComputeInsetValue(css::PropertyId insetPropertyID, const RenderBoxModelObject &anchorBox,
+                      const RenderBox &anchorPositionedRenderer, AnchorPositionEvaluator::Side anchorSide,
+                      const Maybe<StyleBuilderPositionTryFallback> &positionTryFallback) noexcept
   {
     auto writingMode = anchorPositionedRenderer.GetWritingMode();
     bool isFlipped = false;
@@ -720,7 +720,7 @@ namespace krys::web::style
   }
 
   RenderBoxModelObject *AnchorPositionEvaluator::FindAnchorForAnchorFunctionAndAttemptResolution(
-    BuilderState &builderState, Maybe<css::computed::ScopedName> anchorNameArgument) noexcept
+    StyleBuilderState &builderState, Maybe<css::computed::ScopedName> anchorNameArgument) noexcept
   {
     auto &style = builderState.Style();
     style.SetUsesAnchorFunctions();
@@ -835,7 +835,7 @@ namespace krys::web::style
     return DynamicDowncast<RenderBoxModelObject>(anchorElement->Renderer());
   }
 
-  Maybe<double> AnchorPositionEvaluator::Evaluate(BuilderState &builderState,
+  Maybe<double> AnchorPositionEvaluator::Evaluate(StyleBuilderState &builderState,
                                                   Maybe<css::computed::ScopedName> elementName,
                                                   Side side) noexcept
   {
@@ -979,7 +979,7 @@ namespace krys::web::style
   }
 
   Maybe<double>
-    AnchorPositionEvaluator::EvaluateSize(BuilderState &builderState,
+    AnchorPositionEvaluator::EvaluateSize(StyleBuilderState &builderState,
                                           Maybe<css::computed::ScopedName> elementName,
                                           Maybe<css::specified::AnchorSizeDimension> dimension) noexcept
   {
@@ -1144,7 +1144,8 @@ namespace krys::web::style
         continue;
       }
 
-      const auto *styleScope = Scope::ForOrdinal(*currentAncestor, currentAncestorAnchorScope.ScopeOrdinal);
+      const auto *styleScope =
+        StyleScope::ForOrdinal(*currentAncestor, currentAncestorAnchorScope.ScopeOrdinal);
       krys_debug_assert(styleScope);
       if (!styleScope || anchorName.GetScopeIdentifier() != styleScope->Identifier())
       {
@@ -1780,7 +1781,8 @@ namespace krys::web::style
   }
 
   css::PropertyId AnchorPositionEvaluator::ResolvePositionTryFallbackProperty(
-    css::PropertyId propertyID, WritingMode writingMode, const BuilderPositionTryFallback &fallback) noexcept
+    css::PropertyId propertyID, WritingMode writingMode,
+    const StyleBuilderPositionTryFallback &fallback) noexcept
   {
     krys_debug_assert(!css::IsLogicalPropertyGroupLogicalProperty(propertyID));
 
@@ -1807,7 +1809,7 @@ namespace krys::web::style
   KRYS_NODISCARD static css::ValueId
     ResolvePositionTryFallbackValueForSelfPosition(css::PropertyId propertyID, css::ValueId position,
                                                    WritingMode writingMode,
-                                                   const BuilderPositionTryFallback &fallback) noexcept
+                                                   const StyleBuilderPositionTryFallback &fallback) noexcept
   {
     // Implements the bullet starting "For the self-alignment properties" from step 4 of
     // https://drafts.csswg.org/css-anchor-position-1/#swap-due-to-a-try-tactic.
@@ -1920,7 +1922,7 @@ namespace krys::web::style
 
   Maybe<css::Property> AnchorPositionEvaluator::ResolvePositionTryFallbackSelfAlignment(
     css::PropertyId declared, css::PropertyId applied, const css::Property &property, WritingMode writingMode,
-    const BuilderPositionTryFallback &fallback) noexcept
+    const StyleBuilderPositionTryFallback &fallback) noexcept
   {
     auto flip = [&](css::ValueId position)
     {
@@ -2030,7 +2032,7 @@ namespace krys::web::style
   // FIXME: The code should operate fully on host/pseudoElementIdentifier pairs and not use PseudoElements to
   // support pseudo-elements other than ::before/::after.
   RefPtr<const web::Element>
-    AnchorPositionEvaluator::AnchorPositionedElementOrPseudoElement(BuilderState &builderState) noexcept
+    AnchorPositionEvaluator::AnchorPositionedElementOrPseudoElement(StyleBuilderState &builderState) noexcept
   {
     const auto *element = builderState.GetElement();
     if (auto identifier = builderState.Style().GetPseudoElementIdentifier())

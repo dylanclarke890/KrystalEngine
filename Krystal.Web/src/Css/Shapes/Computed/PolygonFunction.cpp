@@ -33,7 +33,7 @@
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   // MARK: - Path Caching
   struct PolygonPathPolicy : TinyLRUCachePolicy<List<PointF>, web::Path>
@@ -65,7 +65,7 @@ namespace krys::web::style
     points.reserve(value.Vertices.size());
     for (const auto &vertex : value.Vertices)
     {
-      points.push_back(Evaluate<PointF>(vertex, boundingSize, style::ZoomNeeded {}) + boundingLocation);
+      points.push_back(Evaluate<PointF>(vertex, boundingSize, css::ZoomNeeded {}) + boundingLocation);
     }
     return CachedPolygonPath(points);
   }
@@ -83,7 +83,7 @@ namespace krys::web::css::traits
 {
   bool Blend<computed::Polygon>::CanBlend(const computed::Polygon &a, const computed::Polygon &b) noexcept
   {
-    return style::ComputeWindRule(a) == style::ComputeWindRule(b) && a.Vertices.size() == b.Vertices.size();
+    return css::ComputeWindRule(a) == css::ComputeWindRule(b) && a.Vertices.size() == b.Vertices.size();
   }
 
   computed::Polygon Blend<computed::Polygon>::operator()(const computed::Polygon &a,

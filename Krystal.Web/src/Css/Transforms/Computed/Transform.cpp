@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Css/Transforms/Computed/Transform.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/Transform.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
@@ -32,7 +32,7 @@
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformOperations.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   TransformOperations ToPlatform<css::computed::Transform>::operator()(const css::computed::Transform &value,
                                                                        const SizeF &size) noexcept
@@ -40,7 +40,7 @@ namespace krys::web::style
     List<TransformOperation> operations;
     for (const auto &transformFunction : value)
     {
-      operations.push_back(style::ConvertToPlatform(transformFunction, size));
+      operations.push_back(css::ConvertToPlatform(transformFunction, size));
     }
     return TransformOperations {krys::move(operations)};
   }
@@ -63,8 +63,9 @@ namespace krys::web::css
 
 namespace krys::web::css::traits
 {
-  computed::Transform ToComputed<computed::Transform>::operator()(const specified::Transform &value,
-                                                                  const style::BuilderState &state) noexcept
+  computed::Transform
+    ToComputed<computed::Transform>::operator()(const specified::Transform &value,
+                                                const css::StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [](keywords::None keyword) -> computed::Transform { return keyword; },

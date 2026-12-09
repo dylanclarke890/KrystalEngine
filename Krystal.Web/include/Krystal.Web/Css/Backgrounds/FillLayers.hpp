@@ -40,7 +40,7 @@ namespace krys::web
   class RenderElement;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   // Utilities for working with the BackgroundLayers and MaskLayers types.
   // FIXME: `hasHDRContent`, once there's HDR.

@@ -32,10 +32,10 @@
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+ConstructionInlines.hpp"
 #include "Krystal.Web/Css/Color/Specified/KeywordColor.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
-#include "Krystal.Web/Css/Internals/Resolver.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyRegistry.hpp"
+#include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/Css/Text/Computed/TextTransform.hpp"
 #include "Krystal.Web/Css/TextDecoration/Computed/TextDecorationLine.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
@@ -57,16 +57,15 @@ namespace krys::web
 
   RenderStyle &RenderStyle::operator=(RenderStyle &&) noexcept = default;
 
-  RenderStyle::RenderStyle(CreateDefaultStyleTag tag) noexcept : style::ComputedStyle {tag}
+  RenderStyle::RenderStyle(CreateDefaultStyleTag tag) noexcept : css::ComputedStyle {tag}
   {
   }
 
-  RenderStyle::RenderStyle(const RenderStyle &other, CloneTag tag) noexcept
-      : style::ComputedStyle {other, tag}
+  RenderStyle::RenderStyle(const RenderStyle &other, CloneTag tag) noexcept : css::ComputedStyle {other, tag}
   {
   }
 
-  RenderStyle::RenderStyle(RenderStyle &a, RenderStyle &&b) noexcept : style::ComputedStyle {a, krys::move(b)}
+  RenderStyle::RenderStyle(RenderStyle &a, RenderStyle &&b) noexcept : css::ComputedStyle {a, krys::move(b)}
   {
   }
 
@@ -87,7 +86,7 @@ namespace krys::web
   }
 
   UniquePtr<RenderStyle>
-    RenderStyle::CreatePtrWithRegisteredInitialValues(const style::CustomPropertyRegistry &registry) noexcept
+    RenderStyle::CreatePtrWithRegisteredInitialValues(const css::CustomPropertyRegistry &registry) noexcept
   {
     return ClonePtr(registry.InitialValuePrototypeStyle());
   }
@@ -300,8 +299,8 @@ namespace krys::web
 
   float RenderStyle::OutlineSize() const noexcept
   {
-    return std::max(0.0f, style::Evaluate<float>(OutlineWidth(), style::ZoomNeeded {})
-                            + style::Evaluate<float>(OutlineOffset(), style::ZoomNeeded {}));
+    return std::max(0.0f, css::Evaluate<float>(OutlineWidth(), css::ZoomNeeded {})
+                            + css::Evaluate<float>(OutlineOffset(), css::ZoomNeeded {}));
   }
 
   CSSOMString RenderStyle::AltFromContent() const noexcept
@@ -344,7 +343,7 @@ namespace krys::web
 
     return krys::SwitchOn(
       StrokeWidth(), [&](const css::computed::StrokeWidth::Fixed &fixedStrokeWidth) -> float
-      { return style::Evaluate<float>(fixedStrokeWidth, style::ZoomNeeded {}); },
+      { return css::Evaluate<float>(fixedStrokeWidth, css::ZoomNeeded {}); },
       [&](const css::computed::StrokeWidth::Percentage &percentageStrokeWidth) -> float
       {
         // According to the spec, https://drafts.csswg.org/fill-stroke-3/#stroke-width, the percentage is relative to
@@ -356,8 +355,8 @@ namespace krys::web
       {
         // FIXME: It is almost certainly wrong that calc and percentage are being handled differently -
         // https://bugs.webkit.org/show_bug.cgi?id=296482
-        return style::Evaluate<float>(calcStrokeWidth, static_cast<float>(viewportSize.Width()),
-                                      style::ZoomNeeded {});
+        return css::Evaluate<float>(calcStrokeWidth, static_cast<float>(viewportSize.Width()),
+                                    css::ZoomNeeded {});
       });
   }
 
@@ -431,7 +430,7 @@ namespace krys::web
       });
   }
 
-  Colour RenderStyle::UsedAccentColor(style::ColorOptions styleColorOptions) const noexcept
+  Colour RenderStyle::UsedAccentColor(css::ColorOptions styleColorOptions) const noexcept
   {
     return krys::SwitchOn(
       AccentColor(), [](const css::keywords::Auto &) -> Colour { return {}; },
@@ -459,20 +458,20 @@ namespace krys::web
     return krys::SwitchOn(
       outsetValue, [&](const typename OutsetValue::Number &number)
       { return LayoutUnit(number.Value * borderWidth); }, [&](const typename OutsetValue::Length &length)
-      { return LayoutUnit(length.ResolveZoom(style::ZoomNeeded {})); });
+      { return LayoutUnit(length.ResolveZoom(css::ZoomNeeded {})); });
   }
 
   LayoutBoxExtent RenderStyle::ImageOutsets(const css::computed::BorderImage &image) const noexcept
   {
     return {
       ComputeOutset(image.Outset.Values->Top(),
-                    style::Evaluate<LayoutUnit>(BorderTopWidth(), style::ZoomNeeded {})),
+                    css::Evaluate<LayoutUnit>(BorderTopWidth(), css::ZoomNeeded {})),
       ComputeOutset(image.Outset.Values->Right(),
-                    style::Evaluate<LayoutUnit>(BorderRightWidth(), style::ZoomNeeded {})),
+                    css::Evaluate<LayoutUnit>(BorderRightWidth(), css::ZoomNeeded {})),
       ComputeOutset(image.Outset.Values->Bottom(),
-                    style::Evaluate<LayoutUnit>(BorderBottomWidth(), style::ZoomNeeded {})),
+                    css::Evaluate<LayoutUnit>(BorderBottomWidth(), css::ZoomNeeded {})),
       ComputeOutset(image.Outset.Values->Left(),
-                    style::Evaluate<LayoutUnit>(BorderLeftWidth(), style::ZoomNeeded {})),
+                    css::Evaluate<LayoutUnit>(BorderLeftWidth(), css::ZoomNeeded {})),
     };
   }
 
@@ -480,13 +479,13 @@ namespace krys::web
   {
     return {
       ComputeOutset(image.Outset.Values->Top(),
-                    style::Evaluate<LayoutUnit>(BorderTopWidth(), style::ZoomNeeded {})),
+                    css::Evaluate<LayoutUnit>(BorderTopWidth(), css::ZoomNeeded {})),
       ComputeOutset(image.Outset.Values->Right(),
-                    style::Evaluate<LayoutUnit>(BorderRightWidth(), style::ZoomNeeded {})),
+                    css::Evaluate<LayoutUnit>(BorderRightWidth(), css::ZoomNeeded {})),
       ComputeOutset(image.Outset.Values->Bottom(),
-                    style::Evaluate<LayoutUnit>(BorderBottomWidth(), style::ZoomNeeded {})),
+                    css::Evaluate<LayoutUnit>(BorderBottomWidth(), css::ZoomNeeded {})),
       ComputeOutset(image.Outset.Values->Left(),
-                    style::Evaluate<LayoutUnit>(BorderLeftWidth(), style::ZoomNeeded {})),
+                    css::Evaluate<LayoutUnit>(BorderLeftWidth(), css::ZoomNeeded {})),
     };
   }
 

@@ -26,8 +26,8 @@
 #include "Krystal.Core/Strings/Unicode.hpp"
 #include "Krystal.Text/CharacterProperties.hpp"
 #include "Krystal.Text/TextBreakIterator.hpp"
-#include "Krystal.Web/Css/Internals/Change.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
+#include "Krystal.Web/Css/Resolution/StyleChange.hpp"
 #include "Krystal.Web/Dom/Nodes/Text.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
@@ -110,7 +110,7 @@ namespace krys::web
       }
 
       firstLetterStyle.SetPseudoElementIdentifier(
-        style::PseudoElementIdentifier {PseudoElementType::FirstLetter});
+        css::PseudoElementIdentifier {PseudoElementType::FirstLetter});
       // Force inline display (except for floating first-letters).
       firstLetterStyle.SetDisplay(firstLetterStyle.IsFloating() ? css::computed::Display::Block
                                                                 : css::computed::Display::Inline);
@@ -235,7 +235,7 @@ namespace krys::web
       return;
     }
 
-    if (!style::DetermineChanges(firstLetter->Style(), *pseudoStyle).contains(style::Change::Renderer))
+    if (!css::DetermineChanges(firstLetter->Style(), *pseudoStyle).contains(css::StyleChange::Renderer))
     {
       firstLetter->SetStyle(krys::move(*pseudoStyle));
       return;

@@ -113,7 +113,7 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <typename D>
   KRYS_NODISCARD css::computed::Color ToComputedColor(const css::specified::RelativeColor<D> &unresolved,

@@ -11,7 +11,7 @@ namespace krys::web
 namespace krys::web::tests
 {
   /// @brief A parsed document shown in a frame with a small view, painted into a display list.
-  struct PaintFixture : style::tests::ResolverFixture
+  struct PaintFixture : css::tests::ResolverFixture
   {
     SizeI ViewSize;
     explicit PaintFixture(utf8_string &&markup, SizeI viewSize = {200, 100}) noexcept;

@@ -154,9 +154,9 @@ namespace krys::web
       return false;
     }
 
-    void StyleWillChange(style::Difference diff, const RenderStyle &newStyle) noexcept final;
+    void StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept final;
 
-    void StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept final;
+    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept final;
 
     void Layout() noexcept final;
 

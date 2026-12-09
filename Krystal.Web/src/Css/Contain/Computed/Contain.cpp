@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Css/Contain/Computed/Contain.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Contain/Specified/Contain.hpp"
 
 namespace krys::web::css::traits

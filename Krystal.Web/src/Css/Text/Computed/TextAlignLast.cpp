@@ -26,13 +26,13 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 
 namespace krys::web::css::traits
 {
   computed::TextAlignLast
     ToComputed<computed::TextAlignLast>::operator()(const specified::TextAlignLast &value,
-                                                    const style::BuilderState &state) noexcept
+                                                    const css::StyleBuilderState &state) noexcept
   {
     auto matchParent = [&]
     {

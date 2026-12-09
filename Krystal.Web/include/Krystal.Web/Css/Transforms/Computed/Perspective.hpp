@@ -41,7 +41,7 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD float UsedPerspective() const noexcept
     {
-      return std::max(1.0f, TryValue().value_or(1.0f).ResolveZoom(style::ZoomNeeded {}));
+      return std::max(1.0f, TryValue().value_or(1.0f).ResolveZoom(css::ZoomNeeded {}));
     }
 
     KRYS_NODISCARD bool IsNone() const noexcept

@@ -7,7 +7,7 @@
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterFunctions.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using Catch::Approx;
   using css::PropertyId;

@@ -53,7 +53,7 @@ namespace krys::web::css::computed
   //     * center/span-all select the Center/SpanAll track.
   // * start, center, end, span-all are "axis ambiguous" - its axis depends on the
   //   axis of the other keyword in position-area. PositionAreaSpan does not support
-  //   this; style::BuilderConverter is responsible for resolving to a concrete axis
+  //   this; css::BuilderConverter is responsible for resolving to a concrete axis
   //   before creating a PositionAreaSpan.
   struct PositionAreaSpan
   {

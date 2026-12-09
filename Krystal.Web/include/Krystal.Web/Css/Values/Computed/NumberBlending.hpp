@@ -112,7 +112,7 @@ namespace krys::web::css::traits
 
       if (context.CompositeOperation != CompositeOperation::Replace)
       {
-        return Calc {computed::calc::Add(style::CopyCalculation(from), style::CopyCalculation(to))};
+        return Calc {computed::calc::Add(css::CopyCalculation(from), css::CopyCalculation(to))};
       }
 
       if (!to.IsCalculated() && !from.IsPercent() && (context.Progress == 1 || IsZeroLength(from)))
@@ -127,10 +127,10 @@ namespace krys::web::css::traits
 
       if (IsTooDeep(from) || IsTooDeep(to))
       {
-        return Calc {style::CopyCalculation(to)};
+        return Calc {css::CopyCalculation(to)};
       }
 
-      return Calc {computed::calc::BlendChildren(style::CopyCalculation(from), style::CopyCalculation(to),
+      return Calc {computed::calc::BlendChildren(css::CopyCalculation(from), css::CopyCalculation(to),
                                                  context.Progress)};
     }
 

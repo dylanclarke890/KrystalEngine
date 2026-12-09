@@ -7,9 +7,9 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class Scope;
+  class StyleScope;
 }
 
 namespace krys::web
@@ -67,7 +67,7 @@ namespace krys::web
     void Detach() noexcept;
 
   private:
-    KRYS_NODISCARD style::Scope *OwnerStyleScope() const noexcept;
+    KRYS_NODISCARD css::StyleScope *OwnerStyleScope() const noexcept;
 
     KRYS_NODISCARD const List<RefPtr<StyleSheet>> &StyleSheets() const noexcept;
   };

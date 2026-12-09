@@ -28,7 +28,7 @@
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/CounterStyles/CounterStyle.hpp"
 #include "Krystal.Web/Css/CounterStyles/CounterStyleRegistry.hpp"
-#include "Krystal.Web/Css/Internals/Scope.hpp"
+#include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"

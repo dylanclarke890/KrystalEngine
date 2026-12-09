@@ -26,7 +26,7 @@
 #include "Krystal.Web/Css/Masking/Computed/MaskBorderRepeat.hpp"
 
 #include "Krystal.Web/Css/Borders/Specified/BorderImageRepeat.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 
 namespace krys::web::css::traits

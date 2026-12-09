@@ -71,13 +71,13 @@ namespace krys::web::tests
 
     // From style, the source is relative to an element.
     auto nearest = ScrollTimeline::Create(Scroller::Nearest, ScrollAxis::Block);
-    nearest->SetSource(style::Styleable::FromElement(box));
+    nearest->SetSource(css::Styleable::FromElement(box));
     CHECK(nearest->Source().get() == &fixture.ById(u8"scroller"));
     auto root = ScrollTimeline::Create(Scroller::Root, ScrollAxis::Block);
-    root->SetSource(style::Styleable::FromElement(box));
+    root->SetSource(css::Styleable::FromElement(box));
     CHECK(root->Source() == fixture.Document->ScrollingElement());
     auto self = ScrollTimeline::Create(Scroller::Self, ScrollAxis::Block);
-    self->SetSource(style::Styleable::FromElement(box));
+    self->SetSource(css::Styleable::FromElement(box));
     CHECK(self->Source().get() == &box);
 
     // Removing the source detaches the timeline from the document's timelines.

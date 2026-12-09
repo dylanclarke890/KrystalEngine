@@ -13,7 +13,7 @@
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using css::PropertyId;
 

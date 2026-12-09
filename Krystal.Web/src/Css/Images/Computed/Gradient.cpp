@@ -26,7 +26,6 @@
  */
 
 #include "Krystal.Web/Css/Images/Computed/Gradient.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <tuple>
@@ -34,12 +33,12 @@
 #include "Krystal.Colour/ColourInterpolation.hpp"
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include <cmath>
 
-namespace krys::web::style
+namespace krys::web::css
 {
   // MARK: - IsRepeatingGradient
   template <css::ValueId>
@@ -95,7 +94,7 @@ namespace krys::web::style
         {
           return 0.0f;
         }
-        return length.ResolveZoom(style::ZoomNeeded {}) / gradientLength;
+        return length.ResolveZoom(css::ZoomNeeded {}) / gradientLength;
       },
       [&](const typename css::computed::LengthPercentage<>::Percentage &percentage) -> Maybe<float>
       { return static_cast<float>(percentage.Value / 100.0); },
@@ -105,7 +104,7 @@ namespace krys::web::style
         {
           return 0.0f;
         }
-        return style::Evaluate<float>(calc, gradientLength, style::ZoomNeeded {}) / gradientLength;
+        return css::Evaluate<float>(calc, gradientLength, css::ZoomNeeded {}) / gradientLength;
       });
   }
 
@@ -124,7 +123,7 @@ namespace krys::web::style
       [](const typename css::computed::AnglePercentage<>::Percentage &percentage) -> Maybe<float>
       { return static_cast<float>(percentage.Value / 100.0); },
       [&](const typename css::computed::AnglePercentage<>::Calc &calc) -> Maybe<float>
-      { return style::Evaluate<float>(calc, 100.0f, style::ZoomNeeded {}); });
+      { return css::Evaluate<float>(calc, 100.0f, css::ZoomNeeded {}); });
   }
 
   struct ResolvedGradientStop
@@ -806,7 +805,7 @@ namespace krys::web::style
   KRYS_NODISCARD static float ResolveRadius(const css::computed::LengthPercentage<css::NonNegative> &radius,
                                             float widthOrHeight) noexcept
   {
-    return Evaluate<float>(radius, widthOrHeight, style::ZoomNeeded {});
+    return Evaluate<float>(radius, widthOrHeight, css::ZoomNeeded {});
   }
 
   struct DistanceToCorner
@@ -965,7 +964,7 @@ namespace krys::web::style
 
     auto computeCenterPoint = [&](const Maybe<css::computed::Position> &position) -> PointF
     {
-      return position ? Evaluate<PointF>(*position, size, style::ZoomNeeded {})
+      return position ? Evaluate<PointF>(*position, size, css::ZoomNeeded {})
                       : PointF {size.Width() / 2, size.Height() / 2};
     };
 
@@ -976,7 +975,7 @@ namespace krys::web::style
       return krys::SwitchOn(
         circleLengthOrExtent,
         [&](const css::computed::RadialGradient::Circle::Length &circleLength) -> std::pair<float, float>
-        { return {circleLength.ResolveZoom(style::ZoomNeeded {}), 1.0f}; },
+        { return {circleLength.ResolveZoom(css::ZoomNeeded {}), 1.0f}; },
         [&](const css::computed::RadialGradient::Extent &extent) -> std::pair<float, float>
         {
           return krys::SwitchOn(
@@ -1084,7 +1083,7 @@ namespace krys::web::style
 
     auto computeCenterPoint = [&](const Maybe<css::computed::Position> &position) -> PointF
     {
-      return position ? Evaluate<PointF>(*position, size, style::ZoomNeeded {})
+      return position ? Evaluate<PointF>(*position, size, css::ZoomNeeded {})
                       : PointF {size.Width() / 2, size.Height() / 2};
     };
 

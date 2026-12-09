@@ -24,10 +24,10 @@
 
 #include "Krystal.Web/Css/PointerEvents/Computed/TouchAction.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/PointerEvents/Specified/TouchAction.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   EnumSet<web::TouchAction>
     ToPlatform<css::computed::TouchAction>::operator()(const css::computed::TouchAction &value) noexcept

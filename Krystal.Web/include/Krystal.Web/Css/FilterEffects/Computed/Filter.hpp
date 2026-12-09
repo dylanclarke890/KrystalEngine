@@ -53,13 +53,13 @@ namespace krys::web::css::lerp
 
 namespace krys::web
 {
-  class RenderStyle;
   struct BlendingContext;
+  class RenderStyle;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class BuilderState;
+  class StyleBuilderState;
 }
 
 namespace krys::web
@@ -119,7 +119,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::Filter>
   {
     KRYS_NODISCARD computed::Filter operator()(const specified::Filter &,
-                                               const style::BuilderState &) noexcept;
+                                               const css::StyleBuilderState &) noexcept;
   };
 
   template <>
@@ -146,7 +146,7 @@ namespace krys::web::css::traits
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   /// @brief The filter functions @p filter applies, its shadows' colours resolved in @p style; none when it
   /// refers to an SVG filter, which only painting applies.

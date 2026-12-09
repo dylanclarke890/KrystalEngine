@@ -44,6 +44,6 @@ namespace krys::web::css::traits
   struct ToComputed<computed::MathDepth>
   {
     KRYS_NODISCARD computed::MathDepth operator()(const specified::MathDepth &,
-                                                  const style::BuilderState &) noexcept;
+                                                  const css::StyleBuilderState &) noexcept;
   };
 }

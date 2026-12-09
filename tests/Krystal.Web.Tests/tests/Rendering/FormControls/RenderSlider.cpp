@@ -16,7 +16,7 @@
 
 namespace krys::web::layout::tests
 {
-  using style::tests::ResolverFixture;
+  using css::tests::ResolverFixture;
   using web::tests::MouseEventAt;
 
   TEST_CASE("RenderSlider: the thumb sits at the value along the track", "[Rendering][RenderSlider]")

@@ -18,7 +18,7 @@
 
 namespace krys::web::tests
 {
-  using style::tests::ResolverFixture;
+  using css::tests::ResolverFixture;
 
   TEST_CASE("RenderBox: the renderer classes", "[Rendering][RenderBox]")
   {

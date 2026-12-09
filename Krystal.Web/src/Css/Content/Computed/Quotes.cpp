@@ -24,7 +24,7 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Content/Specified/Quotes.hpp"
 
 namespace krys::web::css::computed

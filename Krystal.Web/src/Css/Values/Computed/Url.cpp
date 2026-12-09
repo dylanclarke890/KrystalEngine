@@ -24,11 +24,11 @@
 
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   // Possible states/transitions:
   //
@@ -77,9 +77,9 @@ namespace krys::web::css::traits
   }
 
   computed::Url ToComputed<computed::Url>::operator()(const specified::Url &url,
-                                                      const style::BuilderState &state) noexcept
+                                                      const css::StyleBuilderState &state) noexcept
   {
-    return style::ToComputedUrl(url, state.GetDocument());
+    return css::ToComputedUrl(url, state.GetDocument());
   }
 
   void Serialise<computed::Url>::operator()(StringBuilder &builder, const computed::Url &value,

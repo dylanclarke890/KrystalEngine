@@ -62,7 +62,7 @@ namespace krys::web::tests
 
     /// @brief A 400x300 view of @p markup in a page whose drags a `TestDragClient` runs, with no body margin,
     /// 10px text on 20px lines and 40px tall divs.
-    struct DragFixture : style::tests::ResolverFixture
+    struct DragFixture : css::tests::ResolverFixture
     {
       TestDragClient *Client {nullptr};
       RecordingSystemClipboard Pasteboard;
@@ -72,7 +72,7 @@ namespace krys::web::tests
           : ResolverFixture(u8"<!DOCTYPE html><style>body{margin:0;font:10px/20px sans-serif}div{height:40px}"
                             u8"</style>"
                               + utf8_string(markup),
-                            style::tests::WithView::No)
+                            css::tests::WithView::No)
       {
         auto client = CreateUnique<TestDragClient>();
         Client = client.get();

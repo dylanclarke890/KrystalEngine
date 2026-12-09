@@ -24,11 +24,11 @@
 
 #include "Krystal.Web/Css/Easing/Computed/StepsEasingFunction.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   KRYS_NODISCARD static StepPosition ToStepPosition(css::keywords::JumpStart) noexcept
   {
@@ -60,7 +60,7 @@ namespace krys::web::style
     return StepPosition::JumpNone;
   }
 
-  TimingFunction CreateTimingFunction(const BuilderState &state,
+  TimingFunction CreateTimingFunction(const StyleBuilderState &state,
                                       const css::specified::StepsEasingFunction &function) noexcept
   {
     return krys::SwitchOn(function->Value,

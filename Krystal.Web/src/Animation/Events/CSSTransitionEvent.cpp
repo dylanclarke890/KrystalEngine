@@ -30,7 +30,7 @@ namespace krys::web
 {
   CSSTransitionEvent::CSSTransitionEvent(DOMStringAtom type, WebAnimation *animation,
                                          Maybe<Seconds> scheduledTime, double elapsedTime,
-                                         const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier,
+                                         const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier,
                                          CSSOMString propertyName) noexcept
       : StyleOriginatedAnimationEvent(krys::move(type), animation, scheduledTime, elapsedTime,
                                       pseudoElementIdentifier),

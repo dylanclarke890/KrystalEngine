@@ -31,12 +31,12 @@
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionParsing.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionTryFallbackTactic.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/PositionArea.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Rendering/Style/StyleSelfAlignmentData.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   [[maybe_unused]] static bool AxisIsBlockOrX(css::computed::PositionAreaAxis axis)
   {
@@ -190,8 +190,8 @@ namespace krys::web::css::computed
   PositionAreaValue::PositionAreaValue(PositionAreaSpan blockOrXAxis, PositionAreaSpan inlineOrYAxis) noexcept
       : _blockOrXAxis(blockOrXAxis), _inlineOrYAxis(inlineOrYAxis)
   {
-    krys_debug_assert(style::AxisIsBlockOrX(_blockOrXAxis.Axis()));
-    krys_debug_assert(style::AxisIsInlineOrY(_inlineOrYAxis.Axis()));
+    krys_debug_assert(css::AxisIsBlockOrX(_blockOrXAxis.Axis()));
+    krys_debug_assert(css::AxisIsInlineOrY(_inlineOrYAxis.Axis()));
   }
 
   PositionAreaSpan PositionAreaValue::SpanForAxis(BoxAxis physicalAxis, WritingMode containerWritingMode,
@@ -295,16 +295,16 @@ namespace krys::web::css::computed
 
     if (IsPositionAreaDirectionLogical(axis))
     {
-      return shouldFlip ? style::Flip(alignment) : alignment;
+      return shouldFlip ? css::Flip(alignment) : alignment;
     }
 
     krys_debug_assert(PositionAreaAxis::Horizontal == axis || PositionAreaAxis::Vertical == axis);
 
     if ((PositionAreaAxis::Horizontal == axis) == containerWritingMode.IsHorizontal())
     {
-      return containerWritingMode.IsInlineFlipped() ? style::Flip(alignment) : alignment;
+      return containerWritingMode.IsInlineFlipped() ? css::Flip(alignment) : alignment;
     }
-    return containerWritingMode.IsBlockFlipped() ? style::Flip(alignment) : alignment;
+    return containerWritingMode.IsBlockFlipped() ? css::Flip(alignment) : alignment;
   }
 }
 
@@ -587,7 +587,7 @@ namespace krys::web::css::traits
 {
   computed::PositionArea
     ToComputed<computed::PositionArea>::operator()(const specified::PositionArea &value,
-                                                   const style::BuilderState &state) noexcept
+                                                   const css::StyleBuilderState &state) noexcept
   {
     const auto *keywords = std::get_if<specified::PositionAreaKeywords>(&value.Value);
     if (!keywords)
@@ -657,8 +657,8 @@ namespace krys::web::css::traits
   void Serialise<computed::PositionAreaValue>::operator()(StringBuilder &builder,
                                                           const computed::PositionAreaValue &value) noexcept
   {
-    auto blockOrXAxisKeyword = style::KeywordForPositionAreaSpan(value.BlockOrXAxis());
-    auto inlineOrYAxisKeyword = style::KeywordForPositionAreaSpan(value.InlineOrYAxis());
+    auto blockOrXAxisKeyword = css::KeywordForPositionAreaSpan(value.BlockOrXAxis());
+    auto inlineOrYAxisKeyword = css::KeywordForPositionAreaSpan(value.InlineOrYAxis());
 
     auto keywords = specified::MinimalPositionAreaKeywords(blockOrXAxisKeyword, inlineOrYAxisKeyword,
                                                            specified::PositionAreaValueType::Computed);

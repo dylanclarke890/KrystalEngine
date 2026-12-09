@@ -41,7 +41,7 @@
 #include <limits>
 #include <span>
 
-namespace krys::web::style
+namespace krys::web::css
 {
   float ComputedFontSizeFromSpecifiedSize(float specifiedSize, bool isAbsoluteSize, float zoomFactor,
                                           MinimumFontSizeRule minimumSizeRule,

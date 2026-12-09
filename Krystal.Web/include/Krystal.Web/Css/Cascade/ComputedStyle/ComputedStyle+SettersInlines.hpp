@@ -33,7 +33,7 @@
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties+SettersInlines.hpp"
 #undef KRYS_COMPUTED_STYLE_PROPERTIES_SETTERS_INLINES_INCLUDE_TRAP
 
-namespace krys::web::style
+namespace krys::web::css
 {
   // MARK: - Non-property setters
 

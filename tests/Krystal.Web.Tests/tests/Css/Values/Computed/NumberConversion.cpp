@@ -12,7 +12,7 @@
 #include "Krystal.Web/Css/Values/Traits/NoConversionDataRequiredTag.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using namespace css::literals;
 
@@ -66,9 +66,9 @@ namespace krys::web::style::tests
     CHECK(css::ToComputed<css::computed::Length<>>(css::LengthLiteral<> {css::LengthUnit::In, 1}, Token)
           == css::computed::Length<> {96.0f});
     CHECK(css::ToComputed<css::computed::Length<>>(css::LengthLiteral<> {css::LengthUnit::Px, 1e20}, Token)
-          == css::computed::Length<> {style::MaxValueForCssLength});
+          == css::computed::Length<> {css::MaxValueForCssLength});
     CHECK(css::ToComputed<css::computed::Length<>>(css::LengthLiteral<> {css::LengthUnit::Px, -1e20}, Token)
-          == css::computed::Length<> {style::MinValueForCssLength});
+          == css::computed::Length<> {css::MinValueForCssLength});
 
     const css::ToLengthConversionData conversionData;
     CHECK(css::ToComputed<css::computed::Length<>>(css::LengthLiteral<> {css::LengthUnit::Cm, 2.54},

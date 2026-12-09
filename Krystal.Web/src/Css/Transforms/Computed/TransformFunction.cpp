@@ -35,7 +35,7 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/Calc/Value.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
@@ -45,7 +45,7 @@
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   TransformOperation
     ToPlatform<css::computed::TransformFunction>::operator()(const css::computed::TransformFunction &value,
@@ -64,7 +64,7 @@ namespace krys::web::css
     // `MaxValueForCssLength`, which breaks translating content off to infinity and back.
     KRYS_NODISCARD computed::TranslateLengthPercentage
       ToTranslateLengthPercentage(const specified::LengthPercentage<> &value,
-                                  const style::BuilderState &state) noexcept
+                                  const css::StyleBuilderState &state) noexcept
     {
       using Result = computed::TranslateLengthPercentage;
       if (auto literal = value.GetLiteral())
@@ -75,19 +75,19 @@ namespace krys::web::css
           [&](LengthUnit unit) -> Result
           {
             return typename Result::Fixed {static_cast<float>(
-              style::CanonicalizeLength(literal->Value, unit, state.CssToLengthConversionData()))};
+              css::CanonicalizeLength(literal->Value, unit, state.CssToLengthConversionData()))};
           });
       }
       return Result {ToComputed(value, state)};
     }
 
     KRYS_NODISCARD computed::Length<> ToTranslateLength(const specified::Length<> &value,
-                                                        const style::BuilderState &state) noexcept
+                                                        const css::StyleBuilderState &state) noexcept
     {
       if (auto literal = value.GetLiteral())
       {
         return computed::Length<> {static_cast<float>(
-          style::CanonicalizeLength(literal->Value, literal->Unit, state.CssToLengthConversionData()))};
+          css::CanonicalizeLength(literal->Value, literal->Unit, state.CssToLengthConversionData()))};
       }
       return ToComputed(value, state);
     }
@@ -112,7 +112,7 @@ namespace krys::web::css::traits
 {
   computed::TransformFunction
     ToComputed<computed::TransformFunction>::operator()(const specified::TransformFunction &value,
-                                                        const style::BuilderState &state) noexcept
+                                                        const css::StyleBuilderState &state) noexcept
   {
     using Type = computed::TransformFunctionType;
     using Function = computed::TransformFunction;
@@ -372,6 +372,6 @@ namespace krys::web::css::traits
                                                    const computed::TransformFunction &to,
                                                    const BlendingContext &context) noexcept
   {
-    return style::BlendTransformFunctions(&from, to, context);
+    return css::BlendTransformFunctions(&from, to, context);
   }
 }

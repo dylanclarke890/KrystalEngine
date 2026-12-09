@@ -126,7 +126,7 @@ namespace krys::web::css::tests
       CHECK(ResolveColour(ColorKeyword(ValueId::Currentcolor), state) == Colour::blue);
       CHECK(ResolveColour(ColorKeyword(ValueId::WebkitLink), state) == Colour::red);
 
-      state.KeywordOptions = style::ColorOption::UseDarkAppearance;
+      state.KeywordOptions = css::ColorOption::UseDarkAppearance;
       CHECK(ResolveColour(ColorKeyword(ValueId::Linktext), state) == Colour {SRGBA<uint8> {158, 158, 255}});
     }
 

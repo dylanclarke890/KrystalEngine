@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Css/Conditional/CSSMediaRule.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/CSSOM/MediaList.hpp"
-#include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
+#include "Krystal.Web/Css/CSSOM/Rule.hpp"
 #include "Krystal.Web/Css/MediaQueries/MediaQueryParser.hpp"
 
 namespace krys::web

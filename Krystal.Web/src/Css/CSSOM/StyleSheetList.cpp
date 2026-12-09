@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Css/CSSOM/StyleSheetList.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleSheet.hpp"
-#include "Krystal.Web/Css/Internals/Scope.hpp"
+#include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 
@@ -22,7 +22,7 @@ namespace krys::web
     return AdoptRef(*new StyleSheetList(shadowRoot));
   }
 
-  style::Scope *StyleSheetList::OwnerStyleScope() const noexcept
+  css::StyleScope *StyleSheetList::OwnerStyleScope() const noexcept
   {
     if (auto *document = DynamicDowncast<Document>(_owner.get()))
     {

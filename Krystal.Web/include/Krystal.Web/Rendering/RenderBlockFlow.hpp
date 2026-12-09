@@ -869,9 +869,9 @@ namespace krys::web
 
     void SetMaxMarginAfterValues(LayoutUnit pos, LayoutUnit neg) noexcept;
 
-    void StyleWillChange(style::Difference diff, const RenderStyle &newStyle) noexcept override;
+    void StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept override;
 
-    void StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
 
     void ComputeOverflow(LayoutUnit oldClientAfterEdge,
                          EnumSet<ComputeOverflowOptions> options = {}) noexcept override;

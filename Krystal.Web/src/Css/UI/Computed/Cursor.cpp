@@ -26,7 +26,7 @@
 #include "Krystal.Web/Css/UI/Computed/Cursor.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/UI/Specified/Cursor.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
@@ -34,7 +34,7 @@
 #include "Krystal.Web/Rendering/Style/StyleCursorImage.hpp"
 #include "Krystal.Web/Rendering/Style/StyleInvalidImage.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   /// @brief A computed cursor image as the specified one it came from: its image, and the hot spot it was
   /// given.
@@ -52,7 +52,7 @@ namespace krys::web::style
 namespace krys::web::css::traits
 {
   computed::Cursor ToComputed<computed::Cursor>::operator()(const specified::Cursor &cursor,
-                                                            style::BuilderState &state) noexcept
+                                                            css::StyleBuilderState &state) noexcept
   {
     auto predefined = *FromValueId<computed::CursorType>(cursor.Predefined.Value);
     if (cursor.Images.empty())
@@ -105,6 +105,6 @@ namespace krys::web::css::traits
                                                     const computed::CursorImage &value,
                                                     const RenderStyle &style) noexcept
   {
-    css::Serialise(builder, style::SpecifiedCursorImage(value, style));
+    css::Serialise(builder, css::SpecifiedCursorImage(value, style));
   }
 }

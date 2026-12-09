@@ -35,7 +35,7 @@ namespace krys::web::css::computed::calc
   class Value;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   struct ZoomFactor;
   struct ZoomNeeded;
@@ -70,9 +70,9 @@ namespace krys::web::css::computed
     KRYS_NODISCARD css::computed::calc::Value &Calculation() const noexcept;
 
     /// @brief The result, with percentages of @p percentResolutionLength.
-    KRYS_NODISCARD double Evaluate(double percentResolutionLength, const style::ZoomFactor &) const noexcept;
+    KRYS_NODISCARD double Evaluate(double percentResolutionLength, const css::ZoomFactor &) const noexcept;
 
-    KRYS_NODISCARD double Evaluate(double percentResolutionLength, const style::ZoomNeeded &) const noexcept;
+    KRYS_NODISCARD double Evaluate(double percentResolutionLength, const css::ZoomNeeded &) const noexcept;
 
     KRYS_NODISCARD bool Equal(const UnevaluatedCalcBase &) const noexcept;
   };

@@ -558,7 +558,7 @@ namespace krys::web
   }
 
   const RenderStyle *
-    Node::ComputedStyle(const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
+    Node::ComputedStyle(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
   {
     auto composedParent = ShareRefPtr(ParentElementInComposedTree());
     return composedParent ? composedParent->ComputedStyle(pseudoElementIdentifier) : nullptr;
@@ -944,7 +944,7 @@ namespace krys::web
 
 #pragma region Style Invalidation
 
-  void Node::InvalidateStyle(style::Validity validity, style::InvalidationMode mode) noexcept
+  void Node::InvalidateStyle(css::StyleValidity validity, css::InvalidationMode mode) noexcept
   {
     // FIXME: Every connected node is in a rendered document; documents without a browsing context are styled
     // too.
@@ -960,14 +960,14 @@ namespace krys::web
       return;
     }
 
-    if (validity != style::Validity::Valid)
+    if (validity != css::StyleValidity::Valid)
     {
       _nodeFlags.Add(dom::NodeFlag::IsComputedStyleInvalid);
     }
 
     // An invalid node's ancestors are already marked, except for a node just inserted.
     bool markAncestors =
-      StyleValidity() == style::Validity::Valid || mode == style::InvalidationMode::InsertedIntoAncestor;
+      StyleValidity() == css::StyleValidity::Valid || mode == css::InvalidationMode::InsertedIntoAncestor;
 
     AdjustStyleValidity(validity, mode);
 
@@ -977,7 +977,7 @@ namespace krys::web
     }
   }
 
-  void Node::AdjustStyleValidity(style::Validity validity, style::InvalidationMode mode) noexcept
+  void Node::AdjustStyleValidity(css::StyleValidity validity, css::InvalidationMode mode) noexcept
   {
     if (validity > StyleValidity())
     {
@@ -986,12 +986,12 @@ namespace krys::web
 
     switch (mode)
     {
-      case style::InvalidationMode::Normal: break;
-      case style::InvalidationMode::RecompositeLayer:
+      case css::InvalidationMode::Normal: break;
+      case css::InvalidationMode::RecompositeLayer:
         _nodeFlags.Add(dom::NodeFlag::StyleResolutionShouldRecompositeLayer);
         break;
-      case style::InvalidationMode::RebuildRenderer:
-      case style::InvalidationMode::InsertedIntoAncestor:
+      case css::InvalidationMode::RebuildRenderer:
+      case css::InvalidationMode::InsertedIntoAncestor:
         _nodeFlags.Add(dom::NodeFlag::HasInvalidRenderer);
         break;
     }

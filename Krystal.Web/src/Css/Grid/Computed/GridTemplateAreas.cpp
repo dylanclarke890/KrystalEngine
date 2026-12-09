@@ -25,10 +25,10 @@
 #include "Krystal.Web/Css/Grid/Computed/GridTemplateAreas.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include <algorithm>
 
-namespace krys::web::style
+namespace krys::web::css
 {
   KRYS_NODISCARD static css::computed::GridNamedLinesMap
     InitialiseImplicitNamedGridLines(const css::computed::GridNamedAreaMap &namedGridAreas,
@@ -61,18 +61,18 @@ namespace krys::web::style
 namespace krys::web::css::computed
 {
   GridTemplateAreas::GridTemplateAreas(GridNamedAreaMap &&map) noexcept
-      : Map {krys::move(map)}, ImplicitNamedGridColumnLines {style::InitialiseImplicitNamedGridLines(
-                                 Map, style::GridTrackSizingDirection::Columns)},
+      : Map {krys::move(map)}, ImplicitNamedGridColumnLines {css::InitialiseImplicitNamedGridLines(
+                                 Map, css::GridTrackSizingDirection::Columns)},
         ImplicitNamedGridRowLines {
-          style::InitialiseImplicitNamedGridLines(Map, style::GridTrackSizingDirection::Rows)}
+          css::InitialiseImplicitNamedGridLines(Map, css::GridTrackSizingDirection::Rows)}
   {
   }
 
   GridTemplateAreas::GridTemplateAreas(const GridNamedAreaMap &map) noexcept
-      : Map {map}, ImplicitNamedGridColumnLines {style::InitialiseImplicitNamedGridLines(
-                     Map, style::GridTrackSizingDirection::Columns)},
+      : Map {map}, ImplicitNamedGridColumnLines {css::InitialiseImplicitNamedGridLines(
+                     Map, css::GridTrackSizingDirection::Columns)},
         ImplicitNamedGridRowLines {
-          style::InitialiseImplicitNamedGridLines(Map, style::GridTrackSizingDirection::Rows)}
+          css::InitialiseImplicitNamedGridLines(Map, css::GridTrackSizingDirection::Rows)}
   {
   }
 }

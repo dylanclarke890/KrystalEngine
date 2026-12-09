@@ -20,12 +20,12 @@ namespace krys::web::tests
   namespace
   {
     /// @brief A 400x300 view of @p markup in a page, with no body margin and 10px text on 20px lines.
-    struct SnapshotFixture : style::tests::ResolverFixture
+    struct SnapshotFixture : css::tests::ResolverFixture
     {
       explicit SnapshotFixture(utf8_stringview markup) noexcept
           : ResolverFixture(u8"<!DOCTYPE html><style>body{margin:0;font:10px/20px sans-serif}</style>"
                               + utf8_string(markup),
-                            style::tests::WithView::No)
+                            css::tests::WithView::No)
       {
         Frame = web::Frame::Create();
         Frame->CreateView({400, 300});

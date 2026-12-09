@@ -72,7 +72,7 @@
 #include "Krystal.Web/Rendering/Style/StyleTransformData.hpp"
 #include "Krystal.Web/Rendering/Style/SVGRenderStyle.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   inline Colour ComputedStyleProperties::InitialColor() noexcept
   {

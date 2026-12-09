@@ -24,14 +24,14 @@
 
 #include "Krystal.Web/Css/Text/Computed/TabSize.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Text/Specified/TabSize.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TabSize.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   using namespace css::literals;
 
@@ -56,7 +56,7 @@ namespace krys::web::style
 namespace krys::web::css::traits
 {
   computed::TabSize ToComputed<computed::TabSize>::operator()(const specified::TabSize &value,
-                                                              const style::BuilderState &state) noexcept
+                                                              const css::StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [&](const computed::TabSize::Spaces::CSS &spaces) -> computed::TabSize

@@ -10,7 +10,7 @@
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using css::PropertyId;
 
@@ -60,7 +60,7 @@ namespace krys::web::style::tests
 
   TEST_CASE_METHOD(BuilderFixture, "Style baseline-shift", "[Style][Values][Inline]")
   {
-    CHECK(Serialised(style::ComputedStyle::InitialBaselineShift()) == "0px");
+    CHECK(Serialised(css::ComputedStyle::InitialBaselineShift()) == "0px");
     CHECK(Convert<css::computed::BaselineShift, PropertyId::BaselineShift>(u8"sub").IsSub());
     CHECK(Convert<css::computed::BaselineShift, PropertyId::BaselineShift>(u8"super").IsSuper());
     CHECK(Serialised(Convert<css::computed::BaselineShift, PropertyId::BaselineShift>(u8"10px")) == "10px");

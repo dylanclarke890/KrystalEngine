@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLDetailsElement.hpp"
-#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Css/UserAgentStyleSheets.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp"
@@ -192,8 +192,8 @@ namespace krys::web
     {
       if (oldValue.has_value() != value.has_value())
       {
-        style::PseudoClassChangeInvalidation styleInvalidation(*this, css::SelectorPseudoClass::Open,
-                                                               value.has_value());
+        css::PseudoClassChangeInvalidation styleInvalidation(*this, css::SelectorPseudoClass::Open,
+                                                             value.has_value());
       }
       // 3a. If one of oldValue or value is null and the other is not null, run the following steps, which are
       //     known as the details notification task steps, for this details element:

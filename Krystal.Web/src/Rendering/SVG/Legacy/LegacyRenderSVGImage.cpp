@@ -244,7 +244,7 @@ namespace krys::web
       }
     }
 
-    if (style::Evaluate<float>(Style().OutlineWidth(), style::ZoomNeeded {}))
+    if (css::Evaluate<float>(Style().OutlineWidth(), css::ZoomNeeded {}))
     {
       PaintOutline(childPaintInfo, LayoutRect(RectI(boundingBox)));
     }

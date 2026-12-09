@@ -49,9 +49,9 @@ namespace krys
 namespace krys::web
 {
   class Frame;
+  class FrameView;
   class GraphicsLayerFactory;
   class LayerOverlapMap;
-  class FrameView;
   class RenderLayerBacking;
   class RenderView;
   class Scrollbar;
@@ -297,7 +297,8 @@ namespace krys::web
     // Notify us that a layer has been removed
     void LayerWillBeRemoved(RenderLayer &parent, RenderLayer &child) noexcept;
 
-    void LayerStyleChanged(style::Difference diff, RenderLayer &layer, const RenderStyle *oldStyle) noexcept;
+    void LayerStyleChanged(css::StyleDifference diff, RenderLayer &layer,
+                           const RenderStyle *oldStyle) noexcept;
 
     void LayerGainedCompositedScrollableOverflow(RenderLayer &layer) noexcept;
 

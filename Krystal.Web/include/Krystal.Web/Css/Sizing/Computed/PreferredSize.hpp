@@ -29,7 +29,7 @@
 #include "Krystal.Web/Css/Values/Generic/WidthAndHeight.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   struct FlexBasis;
 }

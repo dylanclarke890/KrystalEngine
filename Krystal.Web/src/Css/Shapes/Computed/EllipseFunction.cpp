@@ -37,7 +37,7 @@
 #include "Krystal.Web/Css/Values/Computed/Position.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   // MARK: - Path Caching
   struct EllipsePathPolicy final : public TinyLRUCachePolicy<RectF, web::Path>
@@ -65,7 +65,7 @@ namespace krys::web::style
   // MARK: - Path Generation
   KRYS_NODISCARD PointF ResolvePosition(const css::computed::Ellipse &value, SizeF boxSize) noexcept
   {
-    return value.Position ? Evaluate<PointF>(*value.Position, boxSize, style::ZoomNeeded {})
+    return value.Position ? Evaluate<PointF>(*value.Position, boxSize, css::ZoomNeeded {})
                           : PointF {boxSize.Width() / 2, boxSize.Height() / 2};
   }
 
@@ -77,7 +77,7 @@ namespace krys::web::style
     {
       return krys::SwitchOn(
         radius, [&](const css::computed::Ellipse::Length &length) -> float
-        { return Evaluate<float>(length, std::abs(dimensionSize), style::ZoomNeeded {}); },
+        { return Evaluate<float>(length, std::abs(dimensionSize), css::ZoomNeeded {}); },
         [&](const css::computed::Ellipse::Extent &extent) -> float
         {
           return krys::SwitchOn(

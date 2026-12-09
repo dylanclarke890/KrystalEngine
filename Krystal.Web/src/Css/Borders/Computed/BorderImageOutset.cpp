@@ -26,7 +26,7 @@
 #include "Krystal.Web/Css/Borders/Computed/BorderImageOutset.hpp"
 
 #include "Krystal.Web/Css/Borders/Specified/BorderImageOutset.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
@@ -35,7 +35,7 @@ namespace krys::web::css::traits
 {
   computed::BorderImageOutset
     ToComputed<computed::BorderImageOutset>::operator()(const specified::BorderImageOutset &outset,
-                                                        const style::BuilderState &state) noexcept
+                                                        const css::StyleBuilderState &state) noexcept
   {
     auto convert = [&](const specified::BorderImageOutsetValue &edge) -> computed::BorderImageOutsetValue
     {

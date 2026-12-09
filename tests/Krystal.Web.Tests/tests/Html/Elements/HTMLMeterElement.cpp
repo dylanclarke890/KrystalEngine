@@ -7,7 +7,7 @@
 
 namespace krys::web::layout::tests
 {
-  using style::tests::ResolverFixture;
+  using css::tests::ResolverFixture;
   using GaugeRegion = HTMLMeterElement::GaugeRegion;
 
   TEST_CASE("HTMLMeterElement: values and gauge regions",

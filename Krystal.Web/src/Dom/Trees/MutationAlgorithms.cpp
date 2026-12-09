@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/Dom/Trees/MutationAlgorithms.hpp"
-#include "Krystal.Web/Css/Internals/Invalidation/ChildChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Resolution/Invalidation/ChildChangeInvalidation.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp"
 #include "Krystal.Web/Dom/MutationObserver/MutationObserverAlgorithms.hpp"
 #include "Krystal.Web/Dom/Nodes/Algorithms/DocumentAlgorithms.hpp"
@@ -119,7 +119,7 @@ namespace krys::web::dom
 
     private:
       const ChildChange _childChange;
-      style::ChildChangeInvalidation _invalidation;
+      css::ChildChangeInvalidation _invalidation;
 
     public:
       ChildChangeStyleInvalidation(ContainerNode &parent, const ChildChange &childChange) noexcept

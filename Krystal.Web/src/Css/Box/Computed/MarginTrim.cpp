@@ -25,7 +25,7 @@
 #include "Krystal.Web/Css/Box/Computed/MarginTrim.hpp"
 
 #include "Krystal.Web/Css/Box/Specified/MarginTrim.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 
 namespace krys::web::css::traits
 {

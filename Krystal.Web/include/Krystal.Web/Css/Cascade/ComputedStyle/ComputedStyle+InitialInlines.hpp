@@ -31,7 +31,7 @@
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties+InitialInlines.hpp"
 #undef KRYS_COMPUTED_STYLE_PROPERTIES_INITIAL_INLINES_INCLUDE_TRAP
 
-namespace krys::web::style
+namespace krys::web::css
 {
   // MARK: - Non-property initial values
 

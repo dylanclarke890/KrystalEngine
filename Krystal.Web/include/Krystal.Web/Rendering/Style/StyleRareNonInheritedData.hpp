@@ -94,10 +94,9 @@ namespace krys::web
   class StyleGridItemData;
   class StyleMaskBorderData;
   class StyleMultiColData;
-  class StyleResolver;
   class StyleTransformData;
 
-  namespace style
+  namespace css
   {
     class CustomPropertyData;
   }
@@ -155,7 +154,7 @@ namespace krys::web
 
     css::computed::ClipPath ClipPath;
 
-    DataRef<style::CustomPropertyData> CustomProperties;
+    DataRef<css::CustomPropertyData> CustomProperties;
     HashSet<CSSOMStringAtom> CustomPaintWatchedProperties;
 
     css::computed::Rotate Rotate;

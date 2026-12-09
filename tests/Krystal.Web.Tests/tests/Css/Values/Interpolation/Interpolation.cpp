@@ -2,13 +2,13 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
-#include "Krystal.Web/Css/CSSOM/Extractor/Extractor.hpp"
+#include "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/Css/Transitions/ChangedAnimatableProperties.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationClient.hpp"
 #include "Krystal.Web/Css/Variables/Computed/CustomProperty.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   namespace
   {
@@ -54,7 +54,7 @@ namespace krys::web::style::tests
 
       KRYS_NODISCARD std::string Value(const RenderStyle &style, css::PropertyId property) noexcept
       {
-        Extractor extractor(&ById(u8"a"));
+        ComputedStyleExtractor extractor(&ById(u8"a"));
         return css::tests::ToNarrow(extractor.PropertyValueSerialisationInStyle(style, property));
       }
 

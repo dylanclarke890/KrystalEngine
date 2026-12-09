@@ -26,7 +26,7 @@
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include <tuple>
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/Scale.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
@@ -42,7 +42,7 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   using namespace css::literals;
 
@@ -60,7 +60,7 @@ namespace krys::web::style
 namespace krys::web::css::traits
 {
   computed::Scale ToComputed<computed::Scale>::operator()(const specified::Scale &value,
-                                                          const style::BuilderState &state) noexcept
+                                                          const css::StyleBuilderState &state) noexcept
   {
     using computed::Scale;
     using specified::ScaleFactor;
@@ -112,6 +112,6 @@ namespace krys::web::css::traits
                         context);
     }
 
-    return style::BlendTransformFunctions(&fromFunction, toFunction, context);
+    return css::BlendTransformFunctions(&fromFunction, toFunction, context);
   }
 }

@@ -27,7 +27,7 @@
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
-#include "Krystal.Web/Css/Internals/Styleable.hpp"
+#include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/Values/Computed/Calc/TreeEvaluation.hpp"
 #include "Krystal.Web/Graphics/Images/BitmapImage.hpp"
 #include "Krystal.Web/Graphics/Images/ImageObserver.hpp"
@@ -126,15 +126,15 @@ namespace krys::web
     RenderLayerModelObject::WillBeDestroyed();
   }
 
-  void RenderBoxModelObject::StyleWillChange(style::Difference diff, const RenderStyle &newStyle) noexcept
+  void RenderBoxModelObject::StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept
   {
     const auto *oldStyle = HasInitializedStyle() ? &Style() : nullptr;
 
-    if (style::AnchorPositionEvaluator::IsAnchor(newStyle))
+    if (css::AnchorPositionEvaluator::IsAnchor(newStyle))
     {
       View().RegisterAnchor(*this);
     }
-    else if (oldStyle && style::AnchorPositionEvaluator::IsAnchor(*oldStyle))
+    else if (oldStyle && css::AnchorPositionEvaluator::IsAnchor(*oldStyle))
     {
       View().UnregisterAnchor(*this);
     }
@@ -292,22 +292,22 @@ namespace krys::web
 
   LayoutUnit RenderBoxModelObject::BorderTop() const noexcept
   {
-    return style::Evaluate<LayoutUnit>(Style().BorderTopWidth(), style::ZoomNeeded {});
+    return css::Evaluate<LayoutUnit>(Style().BorderTopWidth(), css::ZoomNeeded {});
   }
 
   LayoutUnit RenderBoxModelObject::BorderBottom() const noexcept
   {
-    return style::Evaluate<LayoutUnit>(Style().BorderBottomWidth(), style::ZoomNeeded {});
+    return css::Evaluate<LayoutUnit>(Style().BorderBottomWidth(), css::ZoomNeeded {});
   }
 
   LayoutUnit RenderBoxModelObject::BorderLeft() const noexcept
   {
-    return style::Evaluate<LayoutUnit>(Style().BorderLeftWidth(), style::ZoomNeeded {});
+    return css::Evaluate<LayoutUnit>(Style().BorderLeftWidth(), css::ZoomNeeded {});
   }
 
   LayoutUnit RenderBoxModelObject::BorderRight() const noexcept
   {
-    return style::Evaluate<LayoutUnit>(Style().BorderRightWidth(), style::ZoomNeeded {});
+    return css::Evaluate<LayoutUnit>(Style().BorderRightWidth(), css::ZoomNeeded {});
   }
 
   LayoutUnit RenderBoxModelObject::HorizontalBorderExtent() const noexcept
@@ -322,22 +322,22 @@ namespace krys::web
 
   LayoutUnit RenderBoxModelObject::BorderBefore() const noexcept
   {
-    return style::Evaluate<LayoutUnit>(Style().BorderWidthBefore(), style::ZoomNeeded {});
+    return css::Evaluate<LayoutUnit>(Style().BorderWidthBefore(), css::ZoomNeeded {});
   }
 
   LayoutUnit RenderBoxModelObject::BorderAfter() const noexcept
   {
-    return style::Evaluate<LayoutUnit>(Style().BorderWidthAfter(), style::ZoomNeeded {});
+    return css::Evaluate<LayoutUnit>(Style().BorderWidthAfter(), css::ZoomNeeded {});
   }
 
   LayoutUnit RenderBoxModelObject::BorderStart() const noexcept
   {
-    return style::Evaluate<LayoutUnit>(Style().BorderWidthStart(), style::ZoomNeeded {});
+    return css::Evaluate<LayoutUnit>(Style().BorderWidthStart(), css::ZoomNeeded {});
   }
 
   LayoutUnit RenderBoxModelObject::BorderEnd() const noexcept
   {
-    return style::Evaluate<LayoutUnit>(Style().BorderWidthEnd(), style::ZoomNeeded {});
+    return css::Evaluate<LayoutUnit>(Style().BorderWidthEnd(), css::ZoomNeeded {});
   }
 
   LayoutUnit RenderBoxModelObject::BorderAndPaddingStart() const noexcept
@@ -597,7 +597,7 @@ namespace krys::web
 
   bool RenderBoxModelObject::HasRunningAcceleratedAnimations() const noexcept
   {
-    if (auto styleable = style::Styleable::FromRenderer(*this))
+    if (auto styleable = css::Styleable::FromRenderer(*this))
     {
       return styleable->HasRunningAcceleratedAnimations();
     }
@@ -658,20 +658,20 @@ namespace krys::web
       {
         if (!right.IsAuto() && !containingBlock->Style().GetWritingMode().IsAnyLeftToRight())
         {
-          offset.SetWidth(-style::Evaluate<LayoutUnit>(right, !right.IsFixed() ? availableWidth() : 0_lu,
-                                                       style.UsedZoomForLength()));
+          offset.SetWidth(-css::Evaluate<LayoutUnit>(right, !right.IsFixed() ? availableWidth() : 0_lu,
+                                                     style.UsedZoomForLength()));
         }
         else
         {
-          offset.Expand(style::Evaluate<LayoutUnit>(left, !left.IsFixed() ? availableWidth() : 0_lu,
-                                                    style.UsedZoomForLength()),
+          offset.Expand(css::Evaluate<LayoutUnit>(left, !left.IsFixed() ? availableWidth() : 0_lu,
+                                                  style.UsedZoomForLength()),
                         0_lu);
         }
       }
       else if (!right.IsAuto())
       {
-        offset.Expand(-style::Evaluate<LayoutUnit>(right, !right.IsFixed() ? availableWidth() : 0_lu,
-                                                   style.UsedZoomForLength()),
+        offset.Expand(-css::Evaluate<LayoutUnit>(right, !right.IsFixed() ? availableWidth() : 0_lu,
+                                                 style.UsedZoomForLength()),
                       0_lu);
       }
     }
@@ -713,14 +713,14 @@ namespace krys::web
       // FIXME: The computation of the available height is repeated later for "bottom".
       // We could refactor this and move it to some common code for both ifs, however moving it outside of the
       // ifs is not possible as it'd cause performance regressions.
-      offset.Expand(0_lu, style::Evaluate<LayoutUnit>(top, !top.IsFixed() ? availableHeight() : 0_lu,
-                                                      style.UsedZoomForLength()));
+      offset.Expand(0_lu, css::Evaluate<LayoutUnit>(top, !top.IsFixed() ? availableHeight() : 0_lu,
+                                                    style.UsedZoomForLength()));
     }
     else if (!bottom.IsAuto() && (!bottom.IsPercentOrCalculated() || containingBlockHasDefiniteHeight))
     {
       // FIXME: Check comment above for "top", it applies here too.
-      offset.Expand(0_lu, -style::Evaluate<LayoutUnit>(bottom, !bottom.IsFixed() ? availableHeight() : 0_lu,
-                                                       style.UsedZoomForLength()));
+      offset.Expand(0_lu, -css::Evaluate<LayoutUnit>(bottom, !bottom.IsFixed() ? availableHeight() : 0_lu,
+                                                     style.UsedZoomForLength()));
     }
     return offset;
   }
@@ -805,11 +805,10 @@ namespace krys::web
 
     // Sticky positioned element ignore any override logical width on the containing block (as they don't call
     // containingBlockLogicalWidthForContent). It's unclear whether this is totally fine.
-    LayoutBoxExtent minMargin(
-      style::EvaluateMinimum<LayoutUnit>(Style().MarginTop(), maxWidth, zoomFactor),
-      style::EvaluateMinimum<LayoutUnit>(Style().MarginRight(), maxWidth, zoomFactor),
-      style::EvaluateMinimum<LayoutUnit>(Style().MarginBottom(), maxWidth, zoomFactor),
-      style::EvaluateMinimum<LayoutUnit>(Style().MarginLeft(), maxWidth, zoomFactor));
+    LayoutBoxExtent minMargin(css::EvaluateMinimum<LayoutUnit>(Style().MarginTop(), maxWidth, zoomFactor),
+                              css::EvaluateMinimum<LayoutUnit>(Style().MarginRight(), maxWidth, zoomFactor),
+                              css::EvaluateMinimum<LayoutUnit>(Style().MarginBottom(), maxWidth, zoomFactor),
+                              css::EvaluateMinimum<LayoutUnit>(Style().MarginLeft(), maxWidth, zoomFactor));
 
     // Compute the container-relative area within which the sticky element is allowed to move.
     Contract(containerContentRect, minMargin);
@@ -874,27 +873,26 @@ namespace krys::web
 
     if (!Style().Left().IsAuto())
     {
-      constraints.SetLeftOffset(style::Evaluate<float>(Style().Left(), constrainingRect.Width(), zoomFactor));
+      constraints.SetLeftOffset(css::Evaluate<float>(Style().Left(), constrainingRect.Width(), zoomFactor));
       constraints.AddAnchorEdge(AnchorEdge::Left);
     }
 
     if (!Style().Right().IsAuto())
     {
-      constraints.SetRightOffset(
-        style::Evaluate<float>(Style().Right(), constrainingRect.Width(), zoomFactor));
+      constraints.SetRightOffset(css::Evaluate<float>(Style().Right(), constrainingRect.Width(), zoomFactor));
       constraints.AddAnchorEdge(AnchorEdge::Right);
     }
 
     if (!Style().Top().IsAuto())
     {
-      constraints.SetTopOffset(style::Evaluate<float>(Style().Top(), constrainingRect.Height(), zoomFactor));
+      constraints.SetTopOffset(css::Evaluate<float>(Style().Top(), constrainingRect.Height(), zoomFactor));
       constraints.AddAnchorEdge(AnchorEdge::Top);
     }
 
     if (!Style().Bottom().IsAuto())
     {
       constraints.SetBottomOffset(
-        style::Evaluate<float>(Style().Bottom(), constrainingRect.Height(), zoomFactor));
+        css::Evaluate<float>(Style().Bottom(), constrainingRect.Height(), zoomFactor));
       constraints.AddAnchorEdge(AnchorEdge::Bottom);
     }
 
@@ -1076,7 +1074,7 @@ namespace krys::web
   }
 
   void RenderBoxModelObject::ApplyTransform(TransformationMatrix &, const RenderStyle &, const RectF &,
-                                            EnumSet<style::TransformResolverOption>) const noexcept
+                                            EnumSet<css::TransformResolverOption>) const noexcept
   {
     // applyTransform() is only used through RenderLayer*, which only invokes this for RenderBox derived
     // renderers, thus not for RenderInline/RenderLineBreak - the other two renderers that inherit from

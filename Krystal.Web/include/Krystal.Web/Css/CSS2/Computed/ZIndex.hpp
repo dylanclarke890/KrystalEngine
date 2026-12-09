@@ -33,7 +33,7 @@ namespace krys::web
   class StyleBoxData;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   class ComputedStyleBase;
   class ComputedStyleProperties;
@@ -99,8 +99,8 @@ namespace krys::web::css::computed
     // `css::ValueOrKeyword` to preserve the entire `int` value range for `z-index`. If we determine its ok
     // for `z-index` to only have `MAX_INT - 1` values, we can switch this out for `css::ValueOrKeyword`
     // with a custom `MarkableTraits`.
-    friend class style::ComputedStyleBase;
-    friend class style::ComputedStyleProperties;
+    friend class css::ComputedStyleBase;
+    friend class css::ComputedStyleProperties;
     friend class web::RenderStyle;
     friend class web::StyleBoxData;
 
@@ -119,7 +119,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::ZIndex>
   {
     KRYS_NODISCARD computed::ZIndex operator()(const specified::ZIndex &,
-                                               const style::BuilderState &) noexcept;
+                                               const css::StyleBuilderState &) noexcept;
   };
 
   template <>

@@ -70,7 +70,7 @@ namespace krys::web
     Maybe<css::computed::AnimationPlayState> _lastStyleOriginatedPlayState;
     css::computed::Animation _backingStyleAnimation;
 
-    CSSAnimation(const style::Styleable &styleable, css::computed::ScopedName &&animationName,
+    CSSAnimation(const css::Styleable &styleable, css::computed::ScopedName &&animationName,
                  css::computed::Animation &&backingStyleAnimation) noexcept;
 
   public:
@@ -78,9 +78,9 @@ namespace krys::web
 
     /// @attention @p backingStyleAnimation must name keyframes (not `none`).
     KRYS_NODISCARD static Ref<CSSAnimation>
-      Create(const style::Styleable &owningElement, css::computed::Animation &&backingStyleAnimation,
+      Create(const css::Styleable &owningElement, css::computed::Animation &&backingStyleAnimation,
              const RenderStyle *oldStyle, const RenderStyle &newStyle,
-             const style::ResolutionContext &resolutionContext) noexcept;
+             const css::StyleResolutionContext &resolutionContext) noexcept;
 
     KRYS_NODISCARD bool IsCSSAnimation() const noexcept final
     {
@@ -108,7 +108,7 @@ namespace krys::web
     void KeyframesRuleDidChange() noexcept;
 
     void UpdateKeyframesIfNeeded(const RenderStyle *oldStyle, const RenderStyle &newStyle,
-                                 const style::ResolutionContext &resolutionContext) noexcept;
+                                 const css::StyleResolutionContext &resolutionContext) noexcept;
 
     void SyncStyleOriginatedTimeline() noexcept;
 
@@ -147,7 +147,7 @@ namespace krys::web
 
     KRYS_NODISCARD Ref<StyleOriginatedAnimationEvent>
       CreateEvent(DOMStringAtom eventType, Maybe<Seconds> scheduledTime, double elapsedTime,
-                  const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept final;
+                  const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept final;
   };
 }
 

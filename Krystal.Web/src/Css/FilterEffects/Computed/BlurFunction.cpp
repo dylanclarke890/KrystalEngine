@@ -25,13 +25,13 @@
 #include "Krystal.Web/Css/FilterEffects/Computed/BlurFunction.hpp"
 
 #include "Krystal.Paint/FilterFunction.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Css/FilterEffects/FilterFunctionDescriptor.hpp"
 #include "Krystal.Web/Css/FilterEffects/Specified/BlurFunction.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   KRYS_NODISCARD css::specified::Blur ToSpecifiedBlur(const krys::FilterFunction &function,
                                                       const RenderStyle &style) noexcept
@@ -41,12 +41,12 @@ namespace krys::web::style
   }
 
   KRYS_NODISCARD css::computed::FilterValue CreateFilterValue(const css::specified::Blur &filter,
-                                                              const BuilderState &state) noexcept
+                                                              const StyleBuilderState &state) noexcept
   {
     float stdDeviation = 0;
     if (auto parameter = filter.Value)
     {
-      stdDeviation = css::ToComputed(*parameter, state).ResolveZoom(style::ZoomNeeded {});
+      stdDeviation = css::ToComputed(*parameter, state).ResolveZoom(css::ZoomNeeded {});
     }
     else
     {

@@ -26,7 +26,6 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Color/ColorResolutionState.hpp"
 #include "Krystal.Web/Css/Color/Specified/ContrastColorResolver.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
 
 namespace krys::web::css::computed
 {
@@ -60,7 +59,7 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   css::computed::Color ToComputedColor(const css::specified::ContrastColor &unresolved,
                                        ColorResolutionState &state) noexcept

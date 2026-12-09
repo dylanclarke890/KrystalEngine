@@ -78,7 +78,7 @@ namespace krys::web::css::traits
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
   struct PathComputation<css::computed::Polygon>

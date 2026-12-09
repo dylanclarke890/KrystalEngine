@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Css/Text/Computed/TextAutospace.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Text/Specified/TextAutospace.hpp"
 
 namespace krys::web::css::traits

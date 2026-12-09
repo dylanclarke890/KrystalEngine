@@ -34,7 +34,7 @@
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/Css/Color/ColorParsingInlines.hpp"
 #include "Krystal.Web/Css/Color/PlatformColorResolutionState.hpp"
-#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
@@ -254,7 +254,7 @@ namespace krys::web::html
       }
       else
       {
-        Maybe<style::PseudoClassChangeInvalidation> styleInvalidation;
+        Maybe<css::PseudoClassChangeInvalidation> styleInvalidation;
         if (auto *element = Element())
         {
           if (auto *frame = element->NodeDocument().Frame())
@@ -307,7 +307,7 @@ namespace krys::web::html
   void ColorInputType::DidEndChooser() noexcept
   {
     {
-      Maybe<style::PseudoClassChangeInvalidation> styleInvalidation;
+      Maybe<css::PseudoClassChangeInvalidation> styleInvalidation;
       if (auto *element = Element())
       {
         styleInvalidation.emplace(*element, css::SelectorPseudoClass::Open, false);

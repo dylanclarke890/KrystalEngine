@@ -80,8 +80,8 @@ namespace krys::web::html
   private:
     void WillDetachRenderers() noexcept final;
 
-    KRYS_NODISCARD Maybe<style::UnadjustedStyle> ResolveCustomStyle(const style::ResolutionContext &,
-                                                                    const RenderStyle *) noexcept final;
+    KRYS_NODISCARD Maybe<css::UnadjustedStyle> ResolveCustomStyle(const css::StyleResolutionContext &,
+                                                                  const RenderStyle *) noexcept final;
 
     void StartDragging() noexcept;
 

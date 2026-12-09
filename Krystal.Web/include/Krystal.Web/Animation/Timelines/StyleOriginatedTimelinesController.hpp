@@ -32,7 +32,7 @@
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/NameScope.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Css/Internals/Styleable.hpp"
+#include "Krystal.Web/Css/Resolution/Styleable.hpp"
 
 namespace krys::web
 {
@@ -40,7 +40,7 @@ namespace krys::web
   class ScrollTimeline;
   class WebAnimation;
 
-  namespace style
+  namespace css
   {
     struct SingleViewTimelineInset;
   }
@@ -70,7 +70,7 @@ namespace krys::web
     };
 
     List<Ref<CSSAnimation>> _cssAnimationsPendingAttachment;
-    List<Pair<css::computed::NameScope, style::WeakStyleable>> _timelineScopeEntries;
+    List<Pair<css::computed::NameScope, css::WeakStyleable>> _timelineScopeEntries;
     HashMap<CSSOMStringAtom, List<Ref<ScrollTimeline>>> _nameToTimelineMap;
     ListHashSet<Ref<ScrollTimeline>> _removedTimelines;
 
@@ -79,24 +79,24 @@ namespace krys::web
 
     ~StyleOriginatedTimelinesController() noexcept;
 
-    void RegisterNamedScrollTimeline(const CSSOMStringAtom &name, const style::Styleable &source,
+    void RegisterNamedScrollTimeline(const CSSOMStringAtom &name, const css::Styleable &source,
                                      ScrollAxis axis) noexcept;
 
-    void RegisterNamedViewTimeline(const CSSOMStringAtom &name, const style::Styleable &subject,
+    void RegisterNamedViewTimeline(const CSSOMStringAtom &name, const css::Styleable &subject,
                                    ScrollAxis axis,
                                    const css::computed::SingleViewTimelineInset &insets) noexcept;
 
-    void UnregisterNamedTimeline(const CSSOMStringAtom &name, const style::Styleable &styleable) noexcept;
+    void UnregisterNamedTimeline(const CSSOMStringAtom &name, const css::Styleable &styleable) noexcept;
 
     void AttachAnimation(CSSAnimation &animation) noexcept;
 
     void UpdateNamedTimelineMapForTimelineScope(const css::computed::NameScope &scope,
-                                                const style::Styleable &styleable) noexcept;
+                                                const css::Styleable &styleable) noexcept;
 
     void UpdateTimelineForTimelineScope(const Ref<ScrollTimeline> &timeline,
                                         const CSSOMStringAtom &name) noexcept;
 
-    void UnregisterNamedTimelinesAssociatedWithElement(const style::Styleable &styleable) noexcept;
+    void UnregisterNamedTimelinesAssociatedWithElement(const css::Styleable &styleable) noexcept;
 
     void RemovePendingOperationsForCSSAnimation(const CSSAnimation &animation) noexcept;
 
@@ -104,12 +104,12 @@ namespace krys::web
 
     void DocumentDidResolveStyle() noexcept;
 
-    void StyleableWasRemoved(const style::Styleable &styleable) noexcept;
+    void StyleableWasRemoved(const css::Styleable &styleable) noexcept;
 
   private:
     KRYS_NODISCARD List<Ref<ScrollTimeline>> &TimelinesForName(const CSSOMStringAtom &name) noexcept;
 
-    KRYS_NODISCARD List<style::WeakStyleable>
+    KRYS_NODISCARD List<css::WeakStyleable>
       RelatedTimelineScopeElements(const css::CustomIdentifier &name) noexcept;
 
     void UpdateCSSAnimationsAssociatedWithNamedTimeline(const CSSOMStringAtom &name) noexcept;
@@ -117,14 +117,12 @@ namespace krys::web
     void AttachAnimation(CSSAnimation &animation, AllowsDeferral allowsDeferral) noexcept;
 
     KRYS_NODISCARD ScrollTimeline *
-      DetermineTimelineForElement(const List<Ref<ScrollTimeline>> &timelines,
-                                  const style::Styleable &styleable,
-                                  const List<style::WeakStyleable> &timelineScopeElements) noexcept;
+      DetermineTimelineForElement(const List<Ref<ScrollTimeline>> &timelines, const css::Styleable &styleable,
+                                  const List<css::WeakStyleable> &timelineScopeElements) noexcept;
 
     KRYS_NODISCARD ScrollTimeline *
-      DetermineTreeOrder(const List<Ref<ScrollTimeline>> &ancestorTimelines,
-                         const style::Styleable &styleable,
-                         const List<style::WeakStyleable> &timelineScopeElements) noexcept;
+      DetermineTreeOrder(const List<Ref<ScrollTimeline>> &ancestorTimelines, const css::Styleable &styleable,
+                         const List<css::WeakStyleable> &timelineScopeElements) noexcept;
 
     KRYS_NODISCARD ScrollTimeline &InactiveNamedTimeline(const CSSOMStringAtom &name) noexcept;
   };

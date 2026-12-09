@@ -40,9 +40,9 @@
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 #include <tuple>
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class BuilderState;
+  class StyleBuilderState;
 }
 
 namespace krys::web::css::specified
@@ -221,7 +221,8 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::Content>
   {
-    KRYS_NODISCARD computed::Content operator()(const specified::Content &, style::BuilderState &) noexcept;
+    KRYS_NODISCARD computed::Content operator()(const specified::Content &,
+                                                css::StyleBuilderState &) noexcept;
   };
 }
 

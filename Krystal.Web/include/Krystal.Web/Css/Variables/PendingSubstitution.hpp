@@ -36,9 +36,9 @@
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Variables/VariableReference.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class Builder;
+  class StyleBuilder;
 }
 
 namespace krys::web::css
@@ -82,7 +82,7 @@ namespace krys::web::css
 
     /// @brief The declaration of longhand @p propertyId that substituting the shorthand's references gives,
     /// or null if it's invalid. It's valid until the references are next resolved.
-    KRYS_NODISCARD const Property *ResolveProperty(style::Builder &builder,
+    KRYS_NODISCARD const Property *ResolveProperty(css::StyleBuilder &builder,
                                                    PropertyId propertyId) const noexcept;
   };
 }

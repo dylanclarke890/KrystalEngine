@@ -42,9 +42,9 @@
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class BuilderState;
+  class StyleBuilderState;
 }
 
 namespace krys::web::css::specified
@@ -126,7 +126,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::PositionTryFallback>
   {
     KRYS_NODISCARD computed::PositionTryFallback operator()(const specified::PositionTryFallback &,
-                                                            const style::BuilderState &) noexcept;
+                                                            const css::StyleBuilderState &) noexcept;
   };
 
   template <>
@@ -136,7 +136,7 @@ namespace krys::web::css::traits
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   // `PositionTryFallback::PositionArea` is special-cased to handle `ImmutableStyleProperties`.
 }

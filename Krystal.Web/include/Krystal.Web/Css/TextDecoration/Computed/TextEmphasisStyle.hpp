@@ -31,9 +31,9 @@
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class BuilderState;
+  class StyleBuilderState;
 }
 
 namespace krys::web::css::computed
@@ -100,7 +100,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::TextEmphasisStyle>
   {
     KRYS_NODISCARD computed::TextEmphasisStyle operator()(const specified::TextEmphasisStyle &,
-                                                          const style::BuilderState &) noexcept;
+                                                          const css::StyleBuilderState &) noexcept;
   };
 }
 

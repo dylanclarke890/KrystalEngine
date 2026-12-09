@@ -190,7 +190,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool IsInitial() const noexcept
     {
       return _data->Values.size() == 1 && _data->Values[0].IsInitial()
-             && style::AllNonBasePropertiesAreUnsetOrFilled(_data->Values[0]);
+             && css::AllNonBasePropertiesAreUnsetOrFilled(_data->Values[0]);
     }
 
     KRYS_NODISCARD bool operator==(const CoordinatedValueList &other) const noexcept
@@ -226,7 +226,7 @@ namespace krys::web::css::computed
   {
     for (size_t i = 1; i < _data->Values.size(); ++i)
     {
-      if (style::AllPropertiesAreUnsetOrFilled(_data->Values[i]))
+      if (css::AllPropertiesAreUnsetOrFilled(_data->Values[i]))
       {
         _data->Values.erase(_data->Values.begin() + static_cast<ptrdiff_t>(i), _data->Values.end());
         break;
@@ -239,7 +239,7 @@ namespace krys::web::css::computed
   {
     auto fillUnsetProperty = [this]<css::PropertyId propertyId>()
     {
-      using PropertyAccessor = style::CoordinatedValueListPropertyAccessor<propertyId>;
+      using PropertyAccessor = css::CoordinatedValueListPropertyAccessor<propertyId>;
 
       size_t i = 0;
       for (; i < _data->Values.size() && PropertyAccessor {_data->Values[i]}.IsSet(); ++i)
@@ -255,7 +255,7 @@ namespace krys::web::css::computed
       }
     };
 
-    style::EachCoordinatedValueListProperties<T>(fillUnsetProperty);
+    css::EachCoordinatedValueListProperties<T>(fillUnsetProperty);
   }
 
   template <typename T>
@@ -265,7 +265,7 @@ namespace krys::web::css::computed
     // specified in one particular coordinating list property, the coordinating list
     // base property. (In the case of backgrounds, this is the background-image property.).
 
-    using BasePropertyAccessor = style::CoordinatedValueListPropertyConstAccessor<T::BaseProperty.value>;
+    using BasePropertyAccessor = css::CoordinatedValueListPropertyConstAccessor<T::BaseProperty.value>;
 
     uint32 result = 0;
     for (auto &value : _data->Values)

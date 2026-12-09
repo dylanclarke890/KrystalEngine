@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/Css/Nesting/CSSNestedDeclarations.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleProperties.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
+#include "Krystal.Web/Css/CSSOM/Rule.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleProperties.hpp"
-#include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
 
 namespace krys::web
 {

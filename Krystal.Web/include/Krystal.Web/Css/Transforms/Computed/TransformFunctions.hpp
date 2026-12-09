@@ -195,7 +195,7 @@ namespace krys::web::css::computed
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   /// @brief @p from blended into @p to, @p from being the identity when null; @p to when they don't share a
   /// primitive. The result is of their shared primitive's type, or of @p to's when they're of the same type.

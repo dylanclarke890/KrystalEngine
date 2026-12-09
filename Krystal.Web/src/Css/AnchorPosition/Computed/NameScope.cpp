@@ -27,14 +27,14 @@
 #include "Krystal.Core/Containers/ListHashSet.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Specified/NameScope.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 namespace krys::web::css::traits
 {
   css::computed::NameScope
     ToComputed<css::computed::NameScope>::operator()(const specified::NameScope &value,
-                                                     const style::BuilderState &state) noexcept
+                                                     const css::StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value.Value, [](keywords::None) -> css::computed::NameScope { return keywords::None {}; },

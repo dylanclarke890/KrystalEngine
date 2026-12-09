@@ -63,7 +63,7 @@ namespace krys::web::inline_iterator
                .XPos = logicalLeft(),
                .Expansion = expansion.HorizontalExpansion,
                .ExpansionBehavior = expansion.Behavior,
-               .TabSize = style::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace()),
+               .TabSize = css::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace()),
                .CharacterScanForCodePath = characterScanForCodePath};
     return textRun;
   }

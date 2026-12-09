@@ -6,7 +6,7 @@
 #include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/Units/LengthUnit.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using css::LengthUnit;
 

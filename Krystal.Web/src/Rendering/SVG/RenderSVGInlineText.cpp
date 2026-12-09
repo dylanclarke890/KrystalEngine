@@ -103,7 +103,7 @@ namespace krys::web
     }
   }
 
-  void RenderSVGInlineText::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
+  void RenderSVGInlineText::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
   {
     RenderText::StyleDidChange(diff, oldStyle);
     UpdateScaledFont();
@@ -123,7 +123,7 @@ namespace krys::web
       return;
     }
 
-    if (diff != style::DifferenceResult::Layout)
+    if (diff != css::StyleDifferenceResult::Layout)
     {
       return;
     }
@@ -295,7 +295,7 @@ namespace krys::web
     auto fontDescription = style.GetFontDescription();
 
     // FIXME: We need to better handle the case when we compute very small fonts below (below 1pt).
-    fontDescription.SetComputedSize(style::ComputedFontSizeFromSpecifiedSizeForSVGInlineText(
+    fontDescription.SetComputedSize(css::ComputedFontSizeFromSpecifiedSizeForSVGInlineText(
       fontDescription.SpecifiedSize, fontDescription.IsAbsoluteSize, scalingFactor, renderer.GetDocument()));
 
     // SVG controls its own glyph orientation, so don't allow writing-mode

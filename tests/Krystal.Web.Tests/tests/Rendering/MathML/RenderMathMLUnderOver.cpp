@@ -6,7 +6,7 @@
 
 namespace krys::web::tests
 {
-  using style::tests::ResolverFixture;
+  using css::tests::ResolverFixture;
 
   // Ported from web-platform-tests' mathml/presentation-markup/scripts/underover-parameters-1.html and
   // underover-parameters-3.html: each font sets one MATH constant, which the gaps measure.

@@ -25,7 +25,7 @@
 #include "Krystal.Web/Css/Shapes/Computed/ShapeOutside.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/ShapeOutside.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
@@ -49,7 +49,7 @@ namespace krys::web::css::traits
 {
   computed::ShapeOutside
     ToComputed<computed::ShapeOutside>::operator()(const specified::ShapeOutside &shapeOutside,
-                                                   const style::BuilderState &state) noexcept
+                                                   const css::StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       shapeOutside.Value, [](keywords::None) -> computed::ShapeOutside { return keywords::None {}; },

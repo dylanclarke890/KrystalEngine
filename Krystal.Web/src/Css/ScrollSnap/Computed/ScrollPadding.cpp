@@ -27,7 +27,7 @@
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   LayoutUnit Evaluation<css::computed::ScrollPaddingEdge, LayoutUnit>::operator()(
     const css::computed::ScrollPaddingEdge &edge, LayoutUnit referenceLength, ZoomNeeded token) noexcept

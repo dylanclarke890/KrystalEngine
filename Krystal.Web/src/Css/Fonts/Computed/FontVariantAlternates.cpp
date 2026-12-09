@@ -28,11 +28,11 @@
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontVariantAlternates.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   namespace
   {
@@ -123,6 +123,6 @@ namespace krys::web::css::traits
   void Serialise<computed::FontVariantAlternates>::operator()(
     StringBuilder &builder, const computed::FontVariantAlternates &alternates) noexcept
   {
-    css::Serialise(builder, style::SpecifiedFontVariantAlternates(alternates));
+    css::Serialise(builder, css::SpecifiedFontVariantAlternates(alternates));
   }
 }

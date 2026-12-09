@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Css/Overflow/Computed/BlockEllipsis.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Overflow/Specified/BlockEllipsis.hpp"
 
 namespace krys::web::css::traits

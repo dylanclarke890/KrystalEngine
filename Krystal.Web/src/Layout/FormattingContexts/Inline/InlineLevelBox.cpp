@@ -43,9 +43,8 @@ namespace krys::web::layout
       return verticalAlign.SwitchOn(
         [&](const css::computed::VerticalAlign::Length &length) -> InlineLevelBox::VerticalAlignment
         {
-          return style::Evaluate<InlineLayoutUnit>(
-            length, std::forward<PreferredLineHeightFunctor>(preferredLineHeightFunctor),
-            style::ZoomNeeded {});
+          return css::Evaluate<InlineLayoutUnit>(
+            length, std::forward<PreferredLineHeightFunctor>(preferredLineHeightFunctor), css::ZoomNeeded {});
         },
         [](const auto &keyword) -> InlineLevelBox::VerticalAlignment { return keyword; });
     }
@@ -117,11 +116,11 @@ namespace krys::web::layout
     return krys::SwitchOn(
       *_style.LineHeight, [&](const css::keywords::Normal &) -> InlineLayoutUnit { return 0; },
       [&](const css::computed::LineHeight::Fixed &fixed) -> InlineLayoutUnit
-      { return style::Evaluate<InlineLayoutUnit>(fixed, _style.ZoomFactor); },
+      { return css::Evaluate<InlineLayoutUnit>(fixed, _style.ZoomFactor); },
       [&](const css::computed::LineHeight::Percentage &percentage) -> InlineLayoutUnit
-      { return style::Evaluate<LayoutUnit>(percentage, LayoutUnit {FontSize()}).ToFloat(); },
+      { return css::Evaluate<LayoutUnit>(percentage, LayoutUnit {FontSize()}).ToFloat(); },
       [&](const css::computed::LineHeight::Calc &calc) -> InlineLayoutUnit
-      { return style::Evaluate<LayoutUnit>(calc, LayoutUnit {FontSize()}, _style.ZoomFactor).ToFloat(); });
+      { return css::Evaluate<LayoutUnit>(calc, LayoutUnit {FontSize()}, _style.ZoomFactor).ToFloat(); });
   }
 
   bool InlineLevelBox::MayStretchLineBox() const noexcept

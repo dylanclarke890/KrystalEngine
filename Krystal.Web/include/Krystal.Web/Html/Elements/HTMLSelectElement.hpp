@@ -357,7 +357,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool ChildShouldCreateRenderer(const Node &child) const noexcept final;
 
-    void DidRecalcStyle(EnumSet<style::Change> styleChange) noexcept final;
+    void DidRecalcStyle(EnumSet<css::StyleChange> styleChange) noexcept final;
 
     void DefaultEventHandler(Event &event) noexcept final;
 
@@ -373,7 +373,7 @@ namespace krys::web
     void DisabledStateChanged() noexcept final;
 
     void WillChangeDisabledState(
-      bool newDisabled, List<UniquePtr<style::PseudoClassChangeInvalidation>> &invalidations) noexcept final;
+      bool newDisabled, List<UniquePtr<css::PseudoClassChangeInvalidation>> &invalidations) noexcept final;
 
     void DidAddUserAgentShadowRoot(web::ShadowRoot &root) noexcept final;
 

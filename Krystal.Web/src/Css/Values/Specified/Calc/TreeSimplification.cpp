@@ -27,7 +27,7 @@
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Executor.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/RandomCachingKey.hpp"
@@ -194,7 +194,7 @@ namespace krys::web::css::specified::calc
       if (conversionData)
       {
         return CanonicalDimension {
-          .Value = style::ComputeCanonicalNonCalcLengthDouble(value, lengthUnit, *conversionData),
+          .Value = css::ComputeCanonicalNonCalcLengthDouble(value, lengthUnit, *conversionData),
           .Dimension = calc::Dimension::Length};
       }
       return null;
@@ -1676,7 +1676,7 @@ namespace krys::web::css::specified::calc
     }
 
     auto result =
-      style::AnchorPositionEvaluator::EvaluateSize(*builderState, anchorSizeScopedName, anchorSize.Dimension);
+      css::AnchorPositionEvaluator::EvaluateSize(*builderState, anchorSizeScopedName, anchorSize.Dimension);
 
     if (!result)
     {

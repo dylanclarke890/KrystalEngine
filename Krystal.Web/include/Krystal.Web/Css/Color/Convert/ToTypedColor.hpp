@@ -34,7 +34,7 @@
 namespace krys::web::css
 {
   // This file implements support for converting style resolved parsed values (e.g. tuple
-  // of `Variant<style::Number<>, style::Percentage<>, ...>`) into typed colors (e.g. `SRGBA<float>`).
+  // of `Variant<css::Number<>, css::Percentage<>, ...>`) into typed colors (e.g. `SRGBA<float>`).
 
   template <typename Descriptor, size_t Index>
   KRYS_NODISCARD float ConvertToTypeColorComponent(css::computed::Number<> number) noexcept

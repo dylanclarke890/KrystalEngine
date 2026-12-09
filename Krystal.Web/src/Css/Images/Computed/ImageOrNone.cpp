@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Css/Images/Computed/ImageOrNone.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Images/Specified/ImageOrNone.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
@@ -35,7 +35,7 @@ namespace krys::web::css::traits
 {
   computed::ImageOrNone
     ToComputed<computed::ImageOrNone>::operator()(const specified::ImageOrNone &value,
-                                                  const style::BuilderState &state) noexcept
+                                                  const css::StyleBuilderState &state) noexcept
   {
     const auto *specified = std::get_if<specified::Image>(&value.Value);
     if (!specified)

@@ -31,7 +31,7 @@
 #include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Fonts/GenericFontFamilyNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
@@ -55,7 +55,7 @@ namespace krys::web::css
   ToLengthConversionData &ToLengthConversionData::operator=(ToLengthConversionData &&) noexcept = default;
 
   ToLengthConversionData::ToLengthConversionData(const RenderStyle &style,
-                                                 style::BuilderState &builderState) noexcept
+                                                 css::StyleBuilderState &builderState) noexcept
       : _style(&style), _rootStyle(builderState.RootElementStyle()),
         _parentStyle(&builderState.ParentStyle()), _renderView(builderState.GetDocument().GetRenderView()),
         _elementForContainerUnitResolution(ShareRefPtr(builderState.GetElement())),
@@ -218,7 +218,7 @@ namespace krys::web::css
     }
   }
 
-  style::BuilderState *ToLengthConversionData::StyleBuilderState() const noexcept
+  css::StyleBuilderState *ToLengthConversionData::StyleBuilderState() const noexcept
   {
     return _styleBuilderState.get();
   }

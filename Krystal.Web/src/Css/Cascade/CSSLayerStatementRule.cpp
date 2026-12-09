@@ -30,7 +30,7 @@
 #include "Krystal.Web/Css/Cascade/CSSLayerStatementRule.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Web/Css/Cascade/CSSLayerBlockRule.hpp"
-#include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
+#include "Krystal.Web/Css/CSSOM/Rule.hpp"
 
 namespace krys::web
 {

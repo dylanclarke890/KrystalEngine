@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Css/Values/Computed/Calc/TreeConversion.hpp"
 #include "Krystal.Core/Utils/Apply.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Executor.hpp"
@@ -394,10 +394,10 @@ namespace krys::web::css::computed::calc
         // A tree that needs no conversion data has no relative lengths, so default data resolves its px.
         if (!options.Evaluation.ConversionData)
         {
-          return CreateDimension(style::ComputeNonCalcLengthDouble(root.Value, css::LengthUnit::Px, {}));
+          return CreateDimension(css::ComputeNonCalcLengthDouble(root.Value, css::LengthUnit::Px, {}));
         }
-        return CreateDimension(style::ComputeNonCalcLengthDouble(root.Value, css::LengthUnit::Px,
-                                                                 *options.Evaluation.ConversionData));
+        return CreateDimension(css::ComputeNonCalcLengthDouble(root.Value, css::LengthUnit::Px,
+                                                               *options.Evaluation.ConversionData));
       }
 
       case css::specified::calc::Dimension::Angle:

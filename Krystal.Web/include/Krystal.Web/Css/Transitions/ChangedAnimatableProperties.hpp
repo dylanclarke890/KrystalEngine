@@ -31,7 +31,7 @@ namespace krys::web
   class RenderStyle;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   /// @brief Adds the properties whose values may differ between @p a and @p b to @p changingProperties.
   /// @note Conservatively answers what CSS properties we should visit for CSS transitions. We do not need to

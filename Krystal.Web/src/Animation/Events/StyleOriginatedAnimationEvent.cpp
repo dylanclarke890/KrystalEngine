@@ -32,7 +32,7 @@ namespace krys::web
 {
   StyleOriginatedAnimationEvent::StyleOriginatedAnimationEvent(
     DOMStringAtom type, WebAnimation *animation, Maybe<Seconds> scheduledTime, double elapsedTime,
-    const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
+    const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
       : AnimationEventBase(krys::move(type), animation, scheduledTime), _elapsedTime(elapsedTime),
         _pseudoElementIdentifier(pseudoElementIdentifier)
   {

@@ -24,9 +24,9 @@
  */
 
 #include "Krystal.Web/Css/Fonts/FontFace.hpp"
+#include "Krystal.Web/Css/CSSOM/Rule.hpp"
 #include "Krystal.Web/Css/Fonts/CSSFontSelector.hpp"
 #include "Krystal.Web/Css/Fonts/FontFaceSource.hpp"
-#include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontRanges.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"

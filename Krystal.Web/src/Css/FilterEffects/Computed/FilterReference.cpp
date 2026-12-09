@@ -24,12 +24,11 @@
 
 #include "Krystal.Web/Css/FilterEffects/Computed/FilterReference.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Css/FilterEffects/Specified/FilterReference.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   KRYS_NODISCARD css::specified::FilterReference
     ToSpecifiedFilterReference(const css::computed::FilterReference &reference,
@@ -39,7 +38,7 @@ namespace krys::web::style
   }
 
   css::computed::FilterValue CreateFilterValue(const css::specified::FilterReference &filter,
-                                               const BuilderState &state) noexcept
+                                               const StyleBuilderState &state) noexcept
   {
     auto url = ToComputedUrl(filter.Url, state.GetDocument());
 

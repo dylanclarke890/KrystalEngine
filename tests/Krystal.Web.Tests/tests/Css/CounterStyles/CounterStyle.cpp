@@ -3,9 +3,9 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/CounterStyles/CounterStyleRegistry.hpp"
+#include "Krystal.Web/Css/CounterStyles/CounterStyleRule.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleSheetContents.hpp"
-#include "Krystal.Web/Css/Internals/Rules/CounterStyleRule.hpp"
-#include "Krystal.Web/Css/Internals/Rules/UserAgentStyle.hpp"
+#include "Krystal.Web/Css/Resolution/Rules/UserAgentStyle.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 
 namespace krys::web::css::tests
@@ -19,7 +19,7 @@ namespace krys::web::css::tests
 
       CounterStyleFixture()
       {
-        style::UserAgentStyle::InitDefaultStyleSheet();
+        css::UserAgentStyle::InitDefaultStyleSheet();
       }
 
       void Add(utf8_stringview text)

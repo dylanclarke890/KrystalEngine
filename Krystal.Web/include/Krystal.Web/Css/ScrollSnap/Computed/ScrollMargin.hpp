@@ -35,9 +35,9 @@
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class BuilderState;
+  class StyleBuilderState;
 }
 
 namespace krys::web
@@ -87,8 +87,8 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const ScrollMarginEdge &) const noexcept = default;
 
   private:
-    friend struct style::Evaluation<ScrollMarginEdge, LayoutUnit>;
-    friend struct style::Evaluation<ScrollMarginEdge, float>;
+    friend struct css::Evaluation<ScrollMarginEdge, LayoutUnit>;
+    friend struct css::Evaluation<ScrollMarginEdge, float>;
 
     css::computed::Length<> _value;
   };
@@ -104,28 +104,28 @@ namespace krys::web::css::traits
   struct ToComputed<computed::ScrollMarginEdge>
   {
     KRYS_NODISCARD computed::ScrollMarginEdge operator()(const specified::Length<> &,
-                                                         const style::BuilderState &) noexcept;
+                                                         const css::StyleBuilderState &) noexcept;
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
   struct Evaluation<css::computed::ScrollMarginEdge, LayoutUnit>
   {
     KRYS_NODISCARD LayoutUnit operator()(const css::computed::ScrollMarginEdge &, LayoutUnit referenceLength,
-                                         style::ZoomNeeded) noexcept;
+                                         css::ZoomNeeded) noexcept;
 
-    KRYS_NODISCARD LayoutUnit operator()(const css::computed::ScrollMarginEdge &, style::ZoomNeeded) noexcept;
+    KRYS_NODISCARD LayoutUnit operator()(const css::computed::ScrollMarginEdge &, css::ZoomNeeded) noexcept;
   };
 
   template <>
   struct Evaluation<css::computed::ScrollMarginEdge, float>
   {
     KRYS_NODISCARD float operator()(const css::computed::ScrollMarginEdge &, float referenceLength,
-                                    style::ZoomNeeded) noexcept;
+                                    css::ZoomNeeded) noexcept;
 
-    KRYS_NODISCARD float operator()(const css::computed::ScrollMarginEdge &, style::ZoomNeeded) noexcept;
+    KRYS_NODISCARD float operator()(const css::computed::ScrollMarginEdge &, css::ZoomNeeded) noexcept;
   };
 
   // MARK: - Extent

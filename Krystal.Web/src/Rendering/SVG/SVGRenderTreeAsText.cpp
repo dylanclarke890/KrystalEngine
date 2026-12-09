@@ -226,13 +226,13 @@ namespace krys::web
       const auto &style = renderer.Style();
 
       SVGLengthContext lengthContext(&shape);
-      double dashOffset = lengthContext.ValueForLength(style.StrokeDashOffset(), style::ZoomNeeded {});
-      double strokeWidth = lengthContext.ValueForLength(style.StrokeWidth(), style::ZoomNeeded {});
+      double dashOffset = lengthContext.ValueForLength(style.StrokeDashOffset(), css::ZoomNeeded {});
+      double strokeWidth = lengthContext.ValueForLength(style.StrokeWidth(), css::ZoomNeeded {});
       auto dashArray = FixedList<float>(
         std::from_range,
         style.StrokeDashArray()
           | std::views::transform([&](const auto &length) -> float
-                                  { return lengthContext.ValueForLength(length, style::ZoomNeeded {}); }));
+                                  { return lengthContext.ValueForLength(length, css::ZoomNeeded {}); }));
 
       WriteIfNotDefault(ts, u8"opacity", style.StrokeOpacity().Value.Value, 1.0f);
       WriteIfNotDefault(ts, u8"stroke width", strokeWidth, 1.0);
@@ -265,7 +265,7 @@ namespace krys::web
       WriteNameValuePair(ts, u8"transform", renderer.LocalTransform());
     }
     WriteIfNotDefault(ts, u8"image rendering", style.ImageRendering(),
-                      style::ComputedStyle::InitialImageRendering());
+                      css::ComputedStyle::InitialImageRendering());
     WriteIfNotDefault(ts, u8"opacity", style.Opacity().Value.Value, 1.0f);
 
     if (auto *shape = DynamicDowncast<LegacyRenderSVGShape>(renderer))

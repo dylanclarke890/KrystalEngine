@@ -146,7 +146,7 @@ namespace krys::web
     }
   }
 
-  void SVGResourcesCache::ClientStyleChanged(RenderElement &renderer, style::Difference diff,
+  void SVGResourcesCache::ClientStyleChanged(RenderElement &renderer, css::StyleDifference diff,
                                              const RenderStyle *oldStyle,
                                              const RenderStyle &newStyle) noexcept
   {
@@ -168,8 +168,8 @@ namespace krys::web
     // this isn't necessary for filter primitives, to which the filter property
     // doesn't apply, so we check for it here too.
     if (renderer.IsLegacyRenderSVGResourceFilterPrimitive()
-        && (diff == style::DifferenceResult::Equal || diff == style::DifferenceResult::Repaint
-            || diff == style::DifferenceResult::RepaintIfText))
+        && (diff == css::StyleDifferenceResult::Equal || diff == css::StyleDifferenceResult::Repaint
+            || diff == css::StyleDifferenceResult::RepaintIfText))
     {
       return;
     }

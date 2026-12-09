@@ -5,7 +5,7 @@
 #include "Krystal.Web/Css/Values/Computed/Calc/Value.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using namespace css::literals;
 

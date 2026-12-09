@@ -568,7 +568,7 @@ namespace krys::web::layout_integration
   }
 
   bool LineLayout::StyleWillChange(const RenderElement &renderer, const RenderStyle &newStyle,
-                                   style::Difference diff) noexcept
+                                   css::StyleDifference diff) noexcept
   {
     if (!renderer.LayoutBox())
     {

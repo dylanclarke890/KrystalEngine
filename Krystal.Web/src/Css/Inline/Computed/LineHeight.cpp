@@ -29,7 +29,7 @@
 
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Inline/Specified/LineHeight.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
@@ -39,8 +39,9 @@
 
 namespace krys::web::css::traits
 {
-  computed::LineHeight ToComputed<computed::LineHeight>::operator()(const specified::LineHeight &value,
-                                                                    const style::BuilderState &state) noexcept
+  computed::LineHeight
+    ToComputed<computed::LineHeight>::operator()(const specified::LineHeight &value,
+                                                 const css::StyleBuilderState &state) noexcept
   {
     auto conversionData = state.CssToLengthConversionData().CopyForLineHeight(state.ZoomWithTextZoomFactor());
     auto fontSize =
@@ -48,7 +49,7 @@ namespace krys::web::css::traits
     auto fixed = [](double length) -> computed::LineHeight
     {
       return computed::LineHeight::Fixed {ClampToRange<computed::LineHeight::Fixed::Range, float>(
-        length, style::MinValueForCssLength, style::MaxValueForCssLength)};
+        length, css::MinValueForCssLength, css::MaxValueForCssLength)};
     };
 
     // Line-height percentages need to inherit as if they were Fixed pixel values. In the example:
@@ -74,7 +75,7 @@ namespace krys::web::css::traits
           [&](const computed::LineHeight::Percentage &percentage) -> computed::LineHeight
           {
             // FIXME: percentage should not be restricted to an integer here.
-            auto textZoom = style::EvaluationTimeZoomEnabled(state) ? conversionData.Zoom() : 1.0f;
+            auto textZoom = css::EvaluationTimeZoomEnabled(state) ? conversionData.Zoom() : 1.0f;
             return fixed((fontSize * static_cast<int>(percentage.Value) * textZoom) / 100.0);
           },
           [&](const computed::LineHeight::Calc &calc) -> computed::LineHeight
@@ -82,7 +83,7 @@ namespace krys::web::css::traits
             // Without evaluation-time zoom the calc()'s lengths are already zoomed.
             auto zoom = state.Style().EvaluationTimeZoomEnabled() ? conversionData.Zoom() : 1.0f;
             return fixed(calc.Calculation().Evaluate(
-              fontSize, style::ZoomFactor {zoom, state.Style().DeviceScaleFactor()}));
+              fontSize, css::ZoomFactor {zoom, state.Style().DeviceScaleFactor()}));
           });
       });
   }

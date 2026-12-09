@@ -8,7 +8,7 @@
 
 namespace krys::web::tests
 {
-  using style::tests::ResolverFixture;
+  using css::tests::ResolverFixture;
 
   TEST_CASE("RenderTreeBuilder::Ruby: anonymous ruby boxes", "[Rendering][RenderTreeBuilder][Ruby]")
   {

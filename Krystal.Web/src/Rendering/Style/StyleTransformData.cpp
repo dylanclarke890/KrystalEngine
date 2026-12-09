@@ -26,11 +26,10 @@
 namespace krys::web
 {
   StyleTransformData::StyleTransformData() noexcept
-      : Transform(style::ComputedStyle::InitialTransform()),
-        Origin({style::ComputedStyle::InitialTransformOriginX(),
-                style::ComputedStyle::InitialTransformOriginY(),
-                style::ComputedStyle::InitialTransformOriginZ()}),
-        TransformBox(static_cast<unsigned>(style::ComputedStyle::InitialTransformBox()))
+      : Transform(css::ComputedStyle::InitialTransform()),
+        Origin({css::ComputedStyle::InitialTransformOriginX(), css::ComputedStyle::InitialTransformOriginY(),
+                css::ComputedStyle::InitialTransformOriginZ()}),
+        TransformBox(static_cast<unsigned>(css::ComputedStyle::InitialTransformBox()))
   {
   }
 

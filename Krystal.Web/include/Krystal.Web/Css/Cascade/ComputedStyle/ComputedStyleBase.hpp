@@ -147,17 +147,17 @@ namespace krys::web
   class LayoutUnit;
   class RenderElement;
   class RenderStyle;
+  class SVGRenderStyle;
   class ScrollTimeline;
   class StyleInheritedData;
   class StyleNonInheritedData;
   class StyleRareInheritedData;
-  class SVGRenderStyle;
   class ViewTimeline;
 
   struct BorderData;
   struct BorderValue;
-  struct CounterDirectiveLists;
   struct CSSPropertiesBitSet;
+  struct CounterDirectiveLists;
   struct GridTrackList;
   struct OutlineValue;
   struct TransformOperationData;
@@ -379,7 +379,7 @@ namespace krys::web
     using Transitions = css::computed::CoordinatedValueList<Transition>;
   }
 
-  namespace style
+  namespace css
   {
     class ChangedAnimatablePropertiesFunctions;
     class CustomPropertyData;
@@ -389,7 +389,7 @@ namespace krys::web
     struct TextSizeAdjust;
     struct ZoomFactor;
 
-    enum class Change : uint8;
+    enum class StyleChange : uint8;
     enum class GridTrackSizingDirection : bool;
 
     constexpr auto PublicPseudoIDBits = 13;

@@ -192,7 +192,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::MaskBorderWidth>
   {
     KRYS_NODISCARD computed::MaskBorderWidth operator()(const specified::BorderImageWidth &,
-                                                        const style::BuilderState &) noexcept;
+                                                        const css::StyleBuilderState &) noexcept;
   };
 
   template <>

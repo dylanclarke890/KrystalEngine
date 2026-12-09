@@ -4,8 +4,8 @@
 #include "Krystal.Web.Tests/Css/StyleTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web.Tests/Dom/DOMTestUtils.hpp"
-#include "Krystal.Web/Css/Internals/Resolver.hpp"
-#include "Krystal.Web/Css/Internals/Scope.hpp"
+#include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
+#include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
@@ -15,7 +15,7 @@
 #include "Krystal.Web/Html/Parser/DocumentParser.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using css::tests::ToNarrow;
   using web::tests::ParseDocument;
@@ -175,7 +175,7 @@ namespace krys::web::style::tests
       CHECK_FALSE(style.CustomPropertyValue(Atom(u8"--invalid")));
 
       // Styles start from it.
-      auto defaultStyle = Resolver::DefaultStyleForElement(*document, nullptr);
+      auto defaultStyle = StyleResolver::DefaultStyleForElement(*document, nullptr);
       CHECK(Serialised(defaultStyle->CustomPropertyValue(Atom(u8"--inherited"))) == "1px");
 
       registry.ClearRegisteredFromStylesheets();

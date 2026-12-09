@@ -26,7 +26,7 @@
 #include "Krystal.Web/Rendering/Style/StyleCustomPropertyData.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   constexpr static auto MaximumAncestorCount = 4;
 

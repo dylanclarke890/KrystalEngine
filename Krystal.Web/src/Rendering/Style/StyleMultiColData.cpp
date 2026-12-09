@@ -27,10 +27,10 @@
 namespace krys::web
 {
   StyleMultiColData::StyleMultiColData() noexcept
-      : ColumnWidth(style::ComputedStyle::InitialColumnWidth()),
-        ColumnCount(style::ComputedStyle::InitialColumnCount()),
-        ColumnFill(static_cast<unsigned>(style::ComputedStyle::InitialColumnFill())),
-        ColumnSpan(static_cast<unsigned>(style::ComputedStyle::InitialColumnSpan()))
+      : ColumnWidth(css::ComputedStyle::InitialColumnWidth()),
+        ColumnCount(css::ComputedStyle::InitialColumnCount()),
+        ColumnFill(static_cast<unsigned>(css::ComputedStyle::InitialColumnFill())),
+        ColumnSpan(static_cast<unsigned>(css::ComputedStyle::InitialColumnSpan()))
   {
   }
 

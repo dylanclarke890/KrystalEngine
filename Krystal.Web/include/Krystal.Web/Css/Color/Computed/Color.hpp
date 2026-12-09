@@ -58,12 +58,8 @@ namespace krys::web::css::lerp
 
 namespace krys::web::css
 {
+  class StyleBuilderState;
   class ToLengthConversionData;
-}
-
-namespace krys::web::style
-{
-  class BuilderState;
 }
 
 namespace krys::web
@@ -72,7 +68,7 @@ namespace krys::web
   class RenderStyle;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   struct ColorResolutionState;
 }
@@ -260,7 +256,8 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::Color>
   {
-    KRYS_NODISCARD computed::Color operator()(const specified::Color &, const style::BuilderState &) noexcept;
+    KRYS_NODISCARD computed::Color operator()(const specified::Color &,
+                                              const css::StyleBuilderState &) noexcept;
   };
 
   template <>
@@ -288,7 +285,7 @@ namespace krys::web::css::traits
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   KRYS_NODISCARD css::computed::Color ToComputedColor(const css::specified::Color &value,
                                                       ColorResolutionState &state) noexcept;
@@ -298,7 +295,7 @@ namespace krys::web::style
                     const RenderStyle &style, const css::ToLengthConversionData &conversionData) noexcept;
 
   KRYS_NODISCARD css::computed::Color ToComputedColor(const css::specified::Color &value,
-                                                      const BuilderState &builderState) noexcept;
+                                                      const StyleBuilderState &builderState) noexcept;
 }
 
 namespace krys

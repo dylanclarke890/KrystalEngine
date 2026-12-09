@@ -315,7 +315,7 @@ namespace krys::web::css::tests
 
   TEST_CASE("SelectorParser::ParsePseudoElement", "[CSS][Selectors][SelectorParser]")
   {
-    using Identifier = style::PseudoElementIdentifier;
+    using Identifier = css::PseudoElementIdentifier;
     SelectorParserContext context;
 
     CHECK(SelectorParser::ParsePseudoElement(u8"::before", context)

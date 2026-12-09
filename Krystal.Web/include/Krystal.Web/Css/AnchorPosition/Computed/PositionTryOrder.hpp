@@ -36,7 +36,7 @@ namespace krys::web::css::computed
   using PositionTryOrder = css::PositionTryOrder;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   KRYS_NODISCARD LogicalBoxAxis BoxAxisForPositionTryOrder(css::computed::PositionTryOrder,
                                                            WritingMode) noexcept;

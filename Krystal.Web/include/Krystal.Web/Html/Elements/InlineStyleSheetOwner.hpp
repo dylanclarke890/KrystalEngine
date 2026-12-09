@@ -12,9 +12,9 @@ namespace krys::web
   class Element;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class Scope;
+  class StyleScope;
 }
 
 namespace krys::web::html
@@ -36,7 +36,7 @@ namespace krys::web::html
     DOMStringAtom _media {null};
     RefPtr<CSSStyleSheet> _sheet;
     /// @brief The scope the element was last connected in.
-    WeakPtr<style::Scope> _styleScope;
+    WeakPtr<css::StyleScope> _styleScope;
 
   public:
     InlineStyleSheetOwner() noexcept;
@@ -62,7 +62,7 @@ namespace krys::web::html
     KRYS_NODISCARD bool IsLoading() const noexcept;
 
     /// @brief The scope the element was last connected in, or null if it never was (or the scope is gone).
-    KRYS_NODISCARD style::Scope *StyleScope() noexcept;
+    KRYS_NODISCARD css::StyleScope *StyleScope() noexcept;
 
     /// @brief Takes the element off its scope's pending sheets once the sheet has loaded.
     /// @return Whether it had: false while the sheet or its imports are still loading.

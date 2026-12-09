@@ -93,7 +93,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::SVGPathData>
   {
     KRYS_NODISCARD computed::SVGPathData operator()(const specified::SVGPathData &,
-                                                    const style::BuilderState &) noexcept;
+                                                    const css::StyleBuilderState &) noexcept;
   };
 
   template <>

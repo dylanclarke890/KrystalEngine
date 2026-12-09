@@ -25,7 +25,7 @@
  */
 
 #include "Krystal.Web/Html/Forms/ShadowControlParts/TextControlInnerElements.hpp"
-#include "Krystal.Web/Css/Internals/ResolvedStyle.hpp"
+#include "Krystal.Web/Css/Resolution/ResolvedStyle.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -60,8 +60,8 @@ namespace krys::web::html
     return CreateRenderer<RenderTextControlInnerContainer>(*this, krys::move(style));
   }
 
-  Maybe<style::UnadjustedStyle>
-    TextControlInnerContainer::ResolveCustomStyle(const style::ResolutionContext &resolutionContext,
+  Maybe<css::UnadjustedStyle>
+    TextControlInnerContainer::ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
                                                   const RenderStyle *shadowHostStyle) noexcept
   {
     // FIXME: Strong password fields' container wraps and clips (isStrongPasswordTextField), with autofill.
@@ -88,8 +88,8 @@ namespace krys::web::html
     return CreateRef<TextControlInnerElement>(document);
   }
 
-  Maybe<style::UnadjustedStyle>
-    TextControlInnerElement::ResolveCustomStyle(const style::ResolutionContext &,
+  Maybe<css::UnadjustedStyle>
+    TextControlInnerElement::ResolveCustomStyle(const css::StyleResolutionContext &,
                                                 const RenderStyle *shadowHostStyle) noexcept
   {
     auto newStyle = RenderStyle::CreatePtr();
@@ -107,7 +107,7 @@ namespace krys::web::html
 
     // FIXME: Strong password fields' inner block (isStrongPasswordTextField), with autofill.
 
-    return style::UnadjustedStyle {krys::move(newStyle)};
+    return css::UnadjustedStyle {krys::move(newStyle)};
   }
 
 #pragma endregion
@@ -165,8 +165,8 @@ namespace krys::web::html
     return Downcast<RenderTextControlInnerBlock>(HTMLDivElement::Renderer());
   }
 
-  Maybe<style::UnadjustedStyle>
-    TextControlInnerTextElement::ResolveCustomStyle(const style::ResolutionContext &,
+  Maybe<css::UnadjustedStyle>
+    TextControlInnerTextElement::ResolveCustomStyle(const css::StyleResolutionContext &,
                                                     const RenderStyle *shadowHostStyle) noexcept
   {
     auto &shadowHost = *dom::TreeTraversal::ShadowHost(*this);
@@ -174,7 +174,7 @@ namespace krys::web::html
 
     RenderTheme::Singleton().AdjustTextControlInnerTextStyle(style, *shadowHostStyle, &shadowHost);
 
-    return style::UnadjustedStyle {CreateUnique<RenderStyle>(krys::move(style))};
+    return css::UnadjustedStyle {CreateUnique<RenderStyle>(krys::move(style))};
   }
 
 #pragma endregion
@@ -193,8 +193,8 @@ namespace krys::web::html
     return element;
   }
 
-  Maybe<style::UnadjustedStyle>
-    TextControlPlaceholderElement::ResolveCustomStyle(const style::ResolutionContext &resolutionContext,
+  Maybe<css::UnadjustedStyle>
+    TextControlPlaceholderElement::ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
                                                       const RenderStyle *shadowHostStyle) noexcept
   {
     auto style = ResolveStyle(resolutionContext);
@@ -248,8 +248,8 @@ namespace krys::web::html
     return CreateRef<SearchFieldResultsButtonElement>(document);
   }
 
-  Maybe<style::UnadjustedStyle>
-    SearchFieldResultsButtonElement::ResolveCustomStyle(const style::ResolutionContext &resolutionContext,
+  Maybe<css::UnadjustedStyle>
+    SearchFieldResultsButtonElement::ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
                                                         const RenderStyle *shadowHostStyle) noexcept
   {
     _canAdjustStyleForAppearance = true;
@@ -318,8 +318,8 @@ namespace krys::web::html
     return element;
   }
 
-  Maybe<style::UnadjustedStyle>
-    SearchFieldCancelButtonElement::ResolveCustomStyle(const style::ResolutionContext &resolutionContext,
+  Maybe<css::UnadjustedStyle>
+    SearchFieldCancelButtonElement::ResolveCustomStyle(const css::StyleResolutionContext &resolutionContext,
                                                        const RenderStyle *shadowHostStyle) noexcept
   {
     auto elementStyle = ResolveStyle(resolutionContext);

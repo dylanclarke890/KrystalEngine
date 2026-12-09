@@ -40,9 +40,9 @@ namespace krys::web
   struct BlendingContext;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class BuilderState;
+  class StyleBuilderState;
 }
 
 namespace krys::web::css::computed
@@ -149,7 +149,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::FontStyle>
   {
     KRYS_NODISCARD computed::FontStyle operator()(const specified::FontStyle &,
-                                                  const style::BuilderState &) noexcept;
+                                                  const css::StyleBuilderState &) noexcept;
   };
 
   template <>

@@ -101,7 +101,7 @@ namespace krys::web::css::specified
     return {};
   }
 
-  Colour ColorFromKeyword(ValueId keyword, style::ColorOptions options) noexcept
+  Colour ColorFromKeyword(ValueId keyword, css::ColorOptions options) noexcept
   {
     if (IsAbsoluteColorKeyword(keyword))
     {

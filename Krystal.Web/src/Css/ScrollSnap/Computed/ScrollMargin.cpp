@@ -24,12 +24,12 @@
 
 #include "Krystal.Web/Css/ScrollSnap/Computed/ScrollMargin.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   LayoutUnit Evaluation<css::computed::ScrollMarginEdge, LayoutUnit>::operator()(
     const css::computed::ScrollMarginEdge &edge, LayoutUnit, ZoomNeeded token) noexcept
@@ -72,7 +72,7 @@ namespace krys::web::css::traits
 {
   computed::ScrollMarginEdge
     ToComputed<computed::ScrollMarginEdge>::operator()(const specified::Length<> &value,
-                                                       const style::BuilderState &state) noexcept
+                                                       const css::StyleBuilderState &state) noexcept
   {
     return computed::ScrollMarginEdge {css::ToComputed<computed::Length<>>(value, state)};
   }

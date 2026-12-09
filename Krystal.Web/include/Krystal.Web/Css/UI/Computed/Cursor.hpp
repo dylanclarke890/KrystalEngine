@@ -42,9 +42,9 @@ namespace krys::web
   class RenderStyle;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class BuilderState;
+  class StyleBuilderState;
 }
 
 namespace krys::web::css::specified
@@ -121,7 +121,7 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::Cursor>
   {
-    KRYS_NODISCARD computed::Cursor operator()(const specified::Cursor &, style::BuilderState &) noexcept;
+    KRYS_NODISCARD computed::Cursor operator()(const specified::Cursor &, css::StyleBuilderState &) noexcept;
   };
 
   template <>

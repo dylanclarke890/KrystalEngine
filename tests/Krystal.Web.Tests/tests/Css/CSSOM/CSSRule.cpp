@@ -6,7 +6,7 @@
 #include "Krystal.Web/Css/Cascade/CSSScopeRule.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSGroupingRule.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleRule.hpp"
-#include "Krystal.Web/Css/Internals/Rules/Rule.hpp"
+#include "Krystal.Web/Css/CSSOM/Rule.hpp"
 
 namespace krys::web::css::tests
 {

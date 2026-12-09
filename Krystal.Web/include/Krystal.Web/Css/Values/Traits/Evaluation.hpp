@@ -31,12 +31,12 @@
 #include <tuple>
 #include <utility>
 
-namespace krys::web::style
+namespace krys::web::css
 {
   /// @brief Types that want to participate in evaluation overloading must specialize the following interface:
   ///
   /// template<>
-  /// struct krys::web::style::Evaluation<StyleType>
+  /// struct krys::web::css::Evaluation<StyleType>
   /// {
   ///   decltype(auto) operator()(const StyleType&, ...) noexcept;
   /// };

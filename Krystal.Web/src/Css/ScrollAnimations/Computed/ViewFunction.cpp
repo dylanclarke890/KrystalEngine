@@ -27,13 +27,13 @@
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   css::computed::ViewFunction ToComputedViewFunction(const css::specified::ViewFunction &value,
-                                                     const BuilderState &state) noexcept
+                                                     const StyleBuilderState &state) noexcept
   {
     const auto &axis = get<0>(value.Parameters);
     const auto &insets = get<1>(value.Parameters);

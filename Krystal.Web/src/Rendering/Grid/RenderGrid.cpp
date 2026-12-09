@@ -46,7 +46,7 @@
 
 namespace krys::web
 {
-  using style::GridTrackSizingDirection;
+  using css::GridTrackSizingDirection;
 
   RenderGrid::RenderGrid(Element &element, RenderStyle &&style) noexcept
       : RenderBlock(Type::Grid, element, krys::move(style), {}), _grid(*this),
@@ -142,10 +142,10 @@ namespace krys::web
                 != ItemPosition::Stretch;
   }
 
-  void RenderGrid::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
+  void RenderGrid::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
   {
     RenderBlock::StyleDidChange(diff, oldStyle);
-    if (!oldStyle || diff != style::DifferenceResult::Layout)
+    if (!oldStyle || diff != css::StyleDifferenceResult::Layout)
     {
       return;
     }
@@ -804,7 +804,7 @@ namespace krys::web
 
       auto performMasonryPlacement = [&](const GridTrackSizingDirection masonryAxisDirection)
       {
-        auto gridAxisDirection = style::OrthogonalDirection(masonryAxisDirection);
+        auto gridAxisDirection = css::OrthogonalDirection(masonryAxisDirection);
         uint32 gridAxisTracksBeforeAutoPlacement = CurrentGrid().NumTracks(gridAxisDirection);
 
         _masonryLayout.PerformMasonryPlacement(_trackSizingAlgorithm, gridAxisTracksBeforeAutoPlacement,
@@ -930,7 +930,7 @@ namespace krys::web
       return Downcast<RenderGrid>(Parent())->GridGap(parentDirection);
     }
 
-    return style::EvaluateMinimum<LayoutUnit>(gap, availableSize.value_or(0_lu), style::ZoomNeeded {});
+    return css::EvaluateMinimum<LayoutUnit>(gap, availableSize.value_or(0_lu), css::ZoomNeeded {});
   }
 
   LayoutUnit RenderGrid::GridGap(GridTrackSizingDirection direction) const noexcept
@@ -1204,12 +1204,12 @@ namespace krys::web
         [&](const css::computed::MaximumSize::Percentage &percentageMaxSize) -> Maybe<LayoutUnit>
         {
           return adjustForBoxSizing(
-            style::Evaluate<LayoutUnit>(percentageMaxSize, containingBlockAvailableSize()));
+            css::Evaluate<LayoutUnit>(percentageMaxSize, containingBlockAvailableSize()));
         },
         [&](const css::computed::MaximumSize::Calc &calcMaxSize) -> Maybe<LayoutUnit>
         {
-          return adjustForBoxSizing(style::Evaluate<LayoutUnit>(calcMaxSize, containingBlockAvailableSize(),
-                                                                Style().UsedZoomForLength()));
+          return adjustForBoxSizing(css::Evaluate<LayoutUnit>(calcMaxSize, containingBlockAvailableSize(),
+                                                              Style().UsedZoomForLength()));
         },
         [&](const auto &) -> Maybe<LayoutUnit> { return {}; });
 
@@ -1231,12 +1231,12 @@ namespace krys::web
         [&](const css::computed::MinimumSize::Percentage &percentageMinSize) -> Maybe<LayoutUnit>
         {
           return adjustForBoxSizing(
-            style::Evaluate<LayoutUnit>(percentageMinSize, containingBlockAvailableSize()));
+            css::Evaluate<LayoutUnit>(percentageMinSize, containingBlockAvailableSize()));
         },
         [&](const css::computed::MinimumSize::Calc &calcMinSize) -> Maybe<LayoutUnit>
         {
-          return adjustForBoxSizing(style::Evaluate<LayoutUnit>(calcMinSize, containingBlockAvailableSize(),
-                                                                Style().UsedZoomForLength()));
+          return adjustForBoxSizing(css::Evaluate<LayoutUnit>(calcMinSize, containingBlockAvailableSize(),
+                                                              Style().UsedZoomForLength()));
         },
         [&](const auto &) -> Maybe<LayoutUnit>
         {
@@ -1276,7 +1276,7 @@ namespace krys::web
 
       auto evaluate = [&](const css::computed::GridTrackBreadth &breadth)
       {
-        return style::EvaluateMinimum<LayoutUnit>(breadth.Length(), *availableSize, style::ZoomNeeded {});
+        return css::EvaluateMinimum<LayoutUnit>(breadth.Length(), *availableSize, css::ZoomNeeded {});
       };
       auto contributingTrackSize = [&]
       {
@@ -1304,9 +1304,9 @@ namespace krys::web
         track.MaxTrackBreadth().IsLength() && !track.MaxTrackBreadth().IsContentSized();
       krys_debug_assert(hasDefiniteMaxTrackBreadth
                         || (track.MinTrackBreadth().IsLength() && !track.MinTrackBreadth().IsContentSized()));
-      tracksSize += style::EvaluateMinimum<LayoutUnit>(
+      tracksSize += css::EvaluateMinimum<LayoutUnit>(
         hasDefiniteMaxTrackBreadth ? track.MaxTrackBreadth().Length() : track.MinTrackBreadth().Length(),
-        availableSize.value(), style::ZoomNeeded {});
+        availableSize.value(), css::ZoomNeeded {});
     }
 
     // Add gutters as if auto repeat tracks were only repeated once. Gaps between different repetitions will
@@ -1468,7 +1468,7 @@ namespace krys::web
   {
     auto autoRepeatType = Style().GridTemplateList(direction).AutoRepeatType;
 
-    if (IsMasonry(style::OrthogonalDirection(direction)) && autoRepeatType == AutoRepeatType::Fit)
+    if (IsMasonry(css::OrthogonalDirection(direction)) && autoRepeatType == AutoRepeatType::Fit)
     {
       return AutoRepeatType::Fill;
     }
@@ -1568,9 +1568,9 @@ namespace krys::web
     krys_debug_assert(
       !CurrentGrid().HasGridItems()
       || (CurrentGrid().NumTracks(GridTrackSizingDirection::Rows)
-            >= style::GridPositionsResolver::ExplicitGridCount(*this, GridTrackSizingDirection::Rows)
+            >= css::GridPositionsResolver::ExplicitGridCount(*this, GridTrackSizingDirection::Rows)
           && CurrentGrid().NumTracks(GridTrackSizingDirection::Columns)
-               >= style::GridPositionsResolver::ExplicitGridCount(*this, GridTrackSizingDirection::Columns)));
+               >= css::GridPositionsResolver::ExplicitGridCount(*this, GridTrackSizingDirection::Columns)));
 
     PlaceSpecifiedMajorAxisItemsOnGrid(specifiedMajorAxisAutoGridItems);
     PlaceAutoMajorAxisItemsOnGrid(autoMajorAxisAutoGridItems);
@@ -1651,9 +1651,9 @@ namespace krys::web
     uint32 explicitRowStart = 0;
     uint32 explicitColumnStart = 0;
     uint32 maximumRowIndex =
-      style::GridPositionsResolver::ExplicitGridCount(*this, GridTrackSizingDirection::Rows);
+      css::GridPositionsResolver::ExplicitGridCount(*this, GridTrackSizingDirection::Rows);
     uint32 maximumColumnIndex =
-      style::GridPositionsResolver::ExplicitGridCount(*this, GridTrackSizingDirection::Columns);
+      css::GridPositionsResolver::ExplicitGridCount(*this, GridTrackSizingDirection::Columns);
 
     for (auto &gridItem : ChildrenOfType<RenderBox>(*this))
     {
@@ -1662,7 +1662,7 @@ namespace krys::web
         continue;
       }
 
-      auto rowPositions = style::GridPositionsResolver::ResolveGridPositionsFromStyle(
+      auto rowPositions = css::GridPositionsResolver::ResolveGridPositionsFromStyle(
         *this, gridItem, GridTrackSizingDirection::Rows);
       if (!IsSubgridRows())
       {
@@ -1677,12 +1677,12 @@ namespace krys::web
         {
           // Grow the grid for items with a definite row span, getting the largest such span.
           uint32 spanSize =
-            style::GridPositionsResolver::SpanSizeForAutoPlacedItem(gridItem, GridTrackSizingDirection::Rows);
+            css::GridPositionsResolver::SpanSizeForAutoPlacedItem(gridItem, GridTrackSizingDirection::Rows);
           maximumRowIndex = std::max(maximumRowIndex, spanSize);
         }
       }
 
-      auto columnPositions = style::GridPositionsResolver::ResolveGridPositionsFromStyle(
+      auto columnPositions = css::GridPositionsResolver::ResolveGridPositionsFromStyle(
         *this, gridItem, GridTrackSizingDirection::Columns);
       if (!IsSubgridColumns())
       {
@@ -1696,7 +1696,7 @@ namespace krys::web
         else
         {
           // Grow the grid for items with a definite column span, getting the largest such span.
-          uint32 spanSize = style::GridPositionsResolver::SpanSizeForAutoPlacedItem(
+          uint32 spanSize = css::GridPositionsResolver::SpanSizeForAutoPlacedItem(
             gridItem, GridTrackSizingDirection::Columns);
           maximumColumnIndex = std::max(maximumColumnIndex, spanSize);
         }
@@ -1716,10 +1716,10 @@ namespace krys::web
     const RenderBox &gridItem, GridTrackSizingDirection specifiedDirection,
     const GridSpan &specifiedPositions) const noexcept
   {
-    auto crossDirection = style::OrthogonalDirection(specifiedDirection);
+    auto crossDirection = css::OrthogonalDirection(specifiedDirection);
     auto endOfCrossDirection = CurrentGrid().NumTracks(crossDirection);
     auto crossDirectionSpanSize =
-      style::GridPositionsResolver::SpanSizeForAutoPlacedItem(gridItem, crossDirection);
+      css::GridPositionsResolver::SpanSizeForAutoPlacedItem(gridItem, crossDirection);
     auto crossDirectionPositions =
       GridSpan::TranslatedDefiniteGridSpan(endOfCrossDirection, endOfCrossDirection + crossDirectionSpanSize);
 
@@ -1785,7 +1785,7 @@ namespace krys::web
       krys_debug_assert(majorAxisPositions.IsTranslatedDefinite());
       krys_debug_assert(
         CurrentGrid().GridItemSpan(*autoGridItem, AutoPlacementMinorAxisDirection()).IsIndefinite());
-      uint32 minorAxisSpanSize = style::GridPositionsResolver::SpanSizeForAutoPlacedItem(
+      uint32 minorAxisSpanSize = css::GridPositionsResolver::SpanSizeForAutoPlacedItem(
         *autoGridItem, AutoPlacementMinorAxisDirection());
       uint32 majorAxisInitialPosition = majorAxisPositions.StartLine();
 
@@ -1832,7 +1832,7 @@ namespace krys::web
   {
     krys_debug_assert(CurrentGrid().GridItemSpan(gridItem, AutoPlacementMajorAxisDirection()).IsIndefinite());
     uint32 majorAxisSpanSize =
-      style::GridPositionsResolver::SpanSizeForAutoPlacedItem(gridItem, AutoPlacementMajorAxisDirection());
+      css::GridPositionsResolver::SpanSizeForAutoPlacedItem(gridItem, AutoPlacementMajorAxisDirection());
 
     const uint32 endOfMajorAxis = CurrentGrid().NumTracks(AutoPlacementMajorAxisDirection());
     uint32 majorAxisAutoPlacementCursor =
@@ -1869,7 +1869,7 @@ namespace krys::web
     else
     {
       uint32 minorAxisSpanSize =
-        style::GridPositionsResolver::SpanSizeForAutoPlacedItem(gridItem, AutoPlacementMinorAxisDirection());
+        css::GridPositionsResolver::SpanSizeForAutoPlacedItem(gridItem, AutoPlacementMinorAxisDirection());
 
       for (uint32 majorAxisIndex = majorAxisAutoPlacementCursor; majorAxisIndex < endOfMajorAxis;
            ++majorAxisIndex)
@@ -1924,7 +1924,7 @@ namespace krys::web
 
   GridTrackSizingDirection RenderGrid::AutoPlacementMinorAxisDirection() const noexcept
   {
-    return style::OrthogonalDirection(AutoPlacementMajorAxisDirection());
+    return css::OrthogonalDirection(AutoPlacementMajorAxisDirection());
   }
 
   void RenderGrid::SetNeedsItemPlacement(SubgridDidChange descendantSubgridsNeedItemPlacement) noexcept
@@ -3248,7 +3248,7 @@ namespace krys::web
     // FIXME: This still requires knowledge about currentGrid internals.
     return CurrentGrid().NumTracks(GridTrackSizingDirection::Rows)
              ? CurrentGrid().NumTracks(GridTrackSizingDirection::Columns)
-             : style::GridPositionsResolver::ExplicitGridCount(*this, GridTrackSizingDirection::Columns);
+             : css::GridPositionsResolver::ExplicitGridCount(*this, GridTrackSizingDirection::Columns);
   }
 
   utf8_stringview RenderGrid::RenderName() const noexcept
@@ -3279,7 +3279,7 @@ namespace krys::web
   {
     krys_debug_assert(gridItem.IsOutOfFlowPositioned());
     auto lastLine = static_cast<int>(NumTracks(direction));
-    auto span = style::GridPositionsResolver::ResolveGridPositionsFromStyle(*this, gridItem, direction);
+    auto span = css::GridPositionsResolver::ResolveGridPositionsFromStyle(*this, gridItem, direction);
     if (span.IsIndefinite())
     {
       return false;

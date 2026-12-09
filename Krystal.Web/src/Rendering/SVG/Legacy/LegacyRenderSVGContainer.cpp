@@ -195,7 +195,7 @@ namespace krys::web
     // We should instead disable our clip during PaintPhase::Outline
     // SVG outlines are painted in the foreground phase (LegacyRenderSVGRoot skips the outline phases).
     if (paintInfo.Phase == PaintPhase::Foreground
-        && style::Evaluate<float>(Style().OutlineWidth(), style::ZoomNeeded {})
+        && css::Evaluate<float>(Style().OutlineWidth(), css::ZoomNeeded {})
         && Style().UsedVisibility() == css::computed::Visibility::Visible)
     {
       RectI paintRectInParent = EnclosingRectI(LocalToParentTransform().MapRect(repaintRect));

@@ -25,13 +25,13 @@
 #include "Krystal.Web/Css/Motion/Computed/OffsetPath.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Motion/Specified/OffsetPath.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   RefPtr<PathOperation>
     ToPlatform<css::computed::OffsetPath>::operator()(const css::computed::OffsetPath &value) noexcept
@@ -42,8 +42,9 @@ namespace krys::web::style
 
 namespace krys::web::css::traits
 {
-  computed::OffsetPath ToComputed<computed::OffsetPath>::operator()(const specified::OffsetPath &offsetPath,
-                                                                    const style::BuilderState &state) noexcept
+  computed::OffsetPath
+    ToComputed<computed::OffsetPath>::operator()(const specified::OffsetPath &offsetPath,
+                                                 const css::StyleBuilderState &state) noexcept
   {
     auto offsetPathOf = [](RefPtr<PathOperation> operation)
     {
@@ -54,7 +55,7 @@ namespace krys::web::css::traits
       offsetPath.Value, [](keywords::None) -> computed::OffsetPath { return keywords::None {}; },
       [&](const specified::OffsetPath::PathAndBox &pathAndBox) -> computed::OffsetPath
       {
-        auto box = pathAndBox.Box ? style::ToCSSBoxType(*pathAndBox.Box) : CSSBoxType::BoxMissing;
+        auto box = pathAndBox.Box ? css::ToCSSBoxType(*pathAndBox.Box) : CSSBoxType::BoxMissing;
         if (!pathAndBox.Path)
         {
           return offsetPathOf(BoxPathOperation::Create(box));
@@ -67,7 +68,7 @@ namespace krys::web::css::traits
               RayPathOperation::Create(css::ToComputed<computed::RayFunction>(ray, state), box));
           },
           [&](const specified::Url &url) -> computed::OffsetPath
-          { return offsetPathOf(style::ReferencePathOperationFor(state, url)); },
+          { return offsetPathOf(css::ReferencePathOperationFor(state, url)); },
           [&](const specified::BasicShape &shape) -> computed::OffsetPath
           {
             return offsetPathOf(ShapePathOperation::Create(

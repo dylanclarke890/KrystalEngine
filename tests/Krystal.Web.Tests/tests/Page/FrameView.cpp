@@ -15,8 +15,8 @@
 
 namespace krys::web::tests
 {
-  using style::tests::ResolverFixture;
-  using style::tests::WithView;
+  using css::tests::ResolverFixture;
+  using css::tests::WithView;
 
   namespace
   {

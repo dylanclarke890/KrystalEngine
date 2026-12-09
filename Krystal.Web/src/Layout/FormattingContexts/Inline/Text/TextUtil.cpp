@@ -207,7 +207,7 @@ namespace krys::web::layout
                                                            : text::TextDirection::LTR,
                           .DirectionalOverride = directionalOverride,
                           .XPos = contentLogicalLeft,
-                          .TabSize = style::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace()),
+                          .TabSize = css::UsedTabSize(style.TabSize(), style.CollapseWhiteSpace()),
                           .TextSpacingState = spacingState};
       width = fontCascade.Width(run);
     }

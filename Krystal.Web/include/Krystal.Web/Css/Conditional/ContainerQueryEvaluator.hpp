@@ -28,8 +28,8 @@
 #include "Krystal.Core/Memory/CheckedPtr.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/Css/Conditional/ContainerQuery.hpp"
-#include "Krystal.Web/Css/Internals/Update.hpp"
 #include "Krystal.Web/Css/MediaQueries/GenericMediaQueryEvaluator.hpp"
+#include "Krystal.Web/Css/Resolution/StyleUpdate.hpp"
 #include "Krystal.Web/Css/Scoping/ScopeOrdinal.hpp"
 
 namespace krys::web
@@ -37,14 +37,14 @@ namespace krys::web
   class Element;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   /// @brief The state container queries are evaluated in during a tree resolution: the size query containers
   /// among the ancestors of the element being resolved, and the style update so far.
   struct ContainerQueryEvaluationState
   {
     List<Ref<const Element>> SizeQueryContainers;
-    CheckedPtr<style::Update> StyleUpdate;
+    CheckedPtr<css::StyleUpdate> StyleUpdate;
   };
 
   /// @brief Evaluates the container queries of the rules that apply to an element against its query

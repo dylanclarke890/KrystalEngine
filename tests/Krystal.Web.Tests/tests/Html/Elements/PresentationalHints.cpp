@@ -14,7 +14,7 @@
 
 namespace krys::web::html::tests
 {
-  using style::tests::ResolverFixture;
+  using css::tests::ResolverFixture;
 
   namespace
   {
@@ -289,10 +289,10 @@ namespace krys::web::html::tests
     CHECK(ResolverFixture::Serialised(*cell.Style, cell.Style->PaddingTop()) == "5px");
     REQUIRE(cell.MatchResult);
     CHECK(std::ranges::any_of(cell.MatchResult->AuthorDeclarations,
-                              [](const style::MatchedProperties &properties)
+                              [](const css::MatchedProperties &properties)
                               {
                                 return properties.CascadeLayerPriority
-                                       == style::RuleSet::CascadeLayerPriorityForPresentationalHints;
+                                       == css::RuleSet::CascadeLayerPriorityForPresentationalHints;
                               }));
 
     // The user agent's `:link { color: -webkit-link }` resolves to the <body link> colour.

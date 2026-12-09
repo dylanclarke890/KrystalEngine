@@ -259,7 +259,7 @@ namespace krys::web
       }
     }
 
-    return style::RoundForImpreciseConversion<int>(value / zoomFactor);
+    return css::RoundForImpreciseConversion<int>(value / zoomFactor);
   }
 
   KRYS_NODISCARD inline LayoutSize AdjustLayoutSizeForAbsoluteZoom(LayoutSize size,
@@ -366,7 +366,7 @@ namespace krys::web
 
   inline bool RenderStyle::HasBackgroundImage() const noexcept
   {
-    return style::HasImageInAnyLayer(BackgroundLayers());
+    return css::HasImageInAnyLayer(BackgroundLayers());
   }
 
   inline bool RenderStyle::HasBlendMode() const noexcept
@@ -442,7 +442,7 @@ namespace krys::web
 
   inline bool RenderStyle::HasMask() const noexcept
   {
-    return style::HasImageInAnyLayer(MaskLayers()) || !MaskBorderSource().IsNone();
+    return css::HasImageInAnyLayer(MaskLayers()) || !MaskBorderSource().IsNone();
   }
 
   inline bool RenderStyle::HasOffsetPath() const noexcept
@@ -478,7 +478,7 @@ namespace krys::web
 
   inline bool RenderStyle::HasPositionedMask() const noexcept
   {
-    return style::HasImageInAnyLayer(MaskLayers());
+    return css::HasImageInAnyLayer(MaskLayers());
   }
 
   inline bool RenderStyle::HasRotate() const noexcept
@@ -788,33 +788,33 @@ namespace krys::web
   // MARK: logical grid values
 
   inline const css::computed::GapGutter &
-    RenderStyle::Gap(style::GridTrackSizingDirection direction) const noexcept
+    RenderStyle::Gap(css::GridTrackSizingDirection direction) const noexcept
   {
-    return direction == style::GridTrackSizingDirection::Columns ? ColumnGap() : RowGap();
+    return direction == css::GridTrackSizingDirection::Columns ? ColumnGap() : RowGap();
   }
 
   inline const css::computed::GridTrackSizes &
-    RenderStyle::GridAutoList(style::GridTrackSizingDirection direction) const noexcept
+    RenderStyle::GridAutoList(css::GridTrackSizingDirection direction) const noexcept
   {
-    return direction == style::GridTrackSizingDirection::Columns ? GridAutoColumns() : GridAutoRows();
+    return direction == css::GridTrackSizingDirection::Columns ? GridAutoColumns() : GridAutoRows();
   }
 
   inline const css::computed::GridPosition &
-    RenderStyle::GridItemEnd(style::GridTrackSizingDirection direction) const noexcept
+    RenderStyle::GridItemEnd(css::GridTrackSizingDirection direction) const noexcept
   {
-    return direction == style::GridTrackSizingDirection::Columns ? GridItemColumnEnd() : GridItemRowEnd();
+    return direction == css::GridTrackSizingDirection::Columns ? GridItemColumnEnd() : GridItemRowEnd();
   }
 
   inline const css::computed::GridPosition &
-    RenderStyle::GridItemStart(style::GridTrackSizingDirection direction) const noexcept
+    RenderStyle::GridItemStart(css::GridTrackSizingDirection direction) const noexcept
   {
-    return direction == style::GridTrackSizingDirection::Columns ? GridItemColumnStart() : GridItemRowStart();
+    return direction == css::GridTrackSizingDirection::Columns ? GridItemColumnStart() : GridItemRowStart();
   }
 
   inline const css::computed::GridTemplateList &
-    RenderStyle::GridTemplateList(style::GridTrackSizingDirection direction) const noexcept
+    RenderStyle::GridTemplateList(css::GridTrackSizingDirection direction) const noexcept
   {
-    return direction == style::GridTrackSizingDirection::Columns ? GridTemplateColumns() : GridTemplateRows();
+    return direction == css::GridTrackSizingDirection::Columns ? GridTemplateColumns() : GridTemplateRows();
   }
 
   /// @brief Whether @p style leaves its renderer visible to @p request (ignoring pointer-events).

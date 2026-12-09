@@ -141,7 +141,7 @@ namespace krys::web
             auto [cellLogicalWidth, cellUsedZoom] = cell->StyleOrColLogicalWidth();
             if (auto fixedCellLogicalWidth = cellLogicalWidth.TryFixed())
             {
-              if (style::Evaluate<float>(*fixedCellLogicalWidth, cellUsedZoom) > CellMaxWidth)
+              if (css::Evaluate<float>(*fixedCellLogicalWidth, cellUsedZoom) > CellMaxWidth)
               {
                 cellLogicalWidth = css::computed::PreferredSize::Fixed {CellMaxWidth};
               }
@@ -158,7 +158,7 @@ namespace krys::web
                   if (auto fixedColumnLayoutLogicalWidth = columnLayout.LogicalWidth.TryFixed())
                   {
                     auto columnLogicalWidth =
-                      style::Evaluate<float>(*fixedColumnLayoutLogicalWidth, cellUsedZoom);
+                      css::Evaluate<float>(*fixedColumnLayoutLogicalWidth, cellUsedZoom);
                     // Nav/IE weirdness
                     if ((borderBoxLogicalWidth > columnLogicalWidth)
                         || ((columnLogicalWidth == borderBoxLogicalWidth) && (maxContributor == cell)))
@@ -205,9 +205,9 @@ namespace krys::web
     // Nav/IE weirdness
     if (auto fixedColumnLayoutLogicalWidth = columnLayout.LogicalWidth.TryFixed())
     {
-      auto columnZoom = style::ZoomFactor {columnLayout.UsedZoom, _table->Style().DeviceScaleFactor()};
+      auto columnZoom = css::ZoomFactor {columnLayout.UsedZoom, _table->Style().DeviceScaleFactor()};
       if (_table->GetDocument().InQuirksMode()
-          && columnLayout.MaxLogicalWidth > style::Evaluate<float>(*fixedColumnLayoutLogicalWidth, columnZoom)
+          && columnLayout.MaxLogicalWidth > css::Evaluate<float>(*fixedColumnLayoutLogicalWidth, columnZoom)
           && fixedContributor != maxContributor)
       {
         columnLayout.LogicalWidth = css::keywords::Auto {};
@@ -256,7 +256,7 @@ namespace krys::web
           if (auto fixedColLogicalWidth = colLogicalWidth.TryFixed())
           {
             auto fixedWidth =
-              style::Evaluate<float>(*fixedColLogicalWidth, column->Style().UsedZoomForLength());
+              css::Evaluate<float>(*fixedColLogicalWidth, column->Style().UsedZoomForLength());
             if (_layoutStruct[effCol].MaxLogicalWidth < fixedWidth)
             {
               _layoutStruct[effCol].MaxLogicalWidth = fixedWidth;
@@ -362,13 +362,13 @@ namespace krys::web
     {
       auto minContentWidth = minWidth;
       auto tableFixedWidth = _table->OverridingBorderBoxLogicalWidth().value_or(
-        style::Evaluate<LayoutUnit>(*fixedTableLogicalWidth, tableStyle.UsedZoomForLength()));
+        css::Evaluate<LayoutUnit>(*fixedTableLogicalWidth, tableStyle.UsedZoomForLength()));
       auto clampedWidth = std::max(minContentWidth, std::max(minWidth, tableFixedWidth));
       minWidth = clampedWidth;
       maxWidth = clampedWidth;
       if (auto fixedMaxWidth = tableStyle.LogicalMaxWidth().TryFixed())
       {
-        auto maxAllowedWidth = style::Evaluate<LayoutUnit>(*fixedMaxWidth, tableStyle.UsedZoomForLength());
+        auto maxAllowedWidth = css::Evaluate<LayoutUnit>(*fixedMaxWidth, tableStyle.UsedZoomForLength());
         minWidth = std::min(minWidth, maxAllowedWidth);
         minWidth = std::max(minWidth, minContentWidth);
         maxWidth = minWidth;
@@ -453,8 +453,8 @@ namespace krys::web
           {
             if (fixed.IsPositive())
             {
-              fixedWidth += style::Evaluate<float>(
-                fixed, style::ZoomFactor {columnLayout.UsedZoom, _table->Style().DeviceScaleFactor()});
+              fixedWidth += css::Evaluate<float>(
+                fixed, css::ZoomFactor {columnLayout.UsedZoom, _table->Style().DeviceScaleFactor()});
               allColsArePercent = false;
               // IE resets effWidth to Auto here, but this breaks the konqueror about page and seems to be
               // some bad legacy behavior anyway. mozilla doesn't do this so I decided we don't neither.
@@ -541,9 +541,9 @@ namespace krys::web
           {
             // NOTE: The unchecked use of TryFixed() here is allowed because `allColsAreFixed` is true.
             // FIXME: Find a more type safe way to enforce this invariant.
-            auto fixedLogicalWidth = style::Evaluate<float>(
+            auto fixedLogicalWidth = css::Evaluate<float>(
               *_layoutStruct[pos].LogicalWidth.TryFixed(),
-              style::ZoomFactor {_layoutStruct[pos].UsedZoom, _table->Style().DeviceScaleFactor()});
+              css::ZoomFactor {_layoutStruct[pos].UsedZoom, _table->Style().DeviceScaleFactor()});
             auto columnLogicalWidth = std::max(_layoutStruct[pos].EffectiveMinLogicalWidth,
                                                cellMinLogicalWidth * fixedLogicalWidth / fixedWidth);
             fixedWidth -= fixedLogicalWidth;
@@ -584,9 +584,9 @@ namespace krys::web
             if (auto fixedLogicalWidth = _layoutStruct[pos].LogicalWidth.TryFixed();
                 fixedLogicalWidth && haveAuto && fixedWidth <= cellMinLogicalWidth)
             {
-              auto fixedColumnWidth = style::Evaluate<float>(
+              auto fixedColumnWidth = css::Evaluate<float>(
                 *fixedLogicalWidth,
-                style::ZoomFactor {_layoutStruct[pos].UsedZoom, _table->Style().DeviceScaleFactor()});
+                css::ZoomFactor {_layoutStruct[pos].UsedZoom, _table->Style().DeviceScaleFactor()});
               auto colMinLogicalWidth =
                 std::max(_layoutStruct[pos].EffectiveMinLogicalWidth, fixedColumnWidth);
               fixedWidth -= fixedColumnWidth;
@@ -748,11 +748,11 @@ namespace krys::web
         const auto &logicalWidth = columnLayout.EffectiveLogicalWidth;
         if (logicalWidth.IsPercentOrCalculated())
         {
-          auto cellLogicalWidth = std::max<float>(
-            columnLayout.EffectiveMinLogicalWidth,
-            style::EvaluateMinimum<float>(
-              logicalWidth, tableLogicalWidth,
-              style::ZoomFactor {columnLayout.UsedZoom, _table->Style().DeviceScaleFactor()}));
+          auto cellLogicalWidth =
+            std::max<float>(columnLayout.EffectiveMinLogicalWidth,
+                            css::EvaluateMinimum<float>(
+                              logicalWidth, tableLogicalWidth,
+                              css::ZoomFactor {columnLayout.UsedZoom, _table->Style().DeviceScaleFactor()}));
           available += columnLayout.ComputedLogicalWidth - cellLogicalWidth;
           columnLayout.ComputedLogicalWidth = cellLogicalWidth;
         }
@@ -786,9 +786,8 @@ namespace krys::web
       {
         if (auto fixedLogicalWidth = columnLayout.EffectiveLogicalWidth.TryFixed())
         {
-          auto fixedWidth = style::Evaluate<float>(
-            *fixedLogicalWidth,
-            style::ZoomFactor {columnLayout.UsedZoom, _table->Style().DeviceScaleFactor()});
+          auto fixedWidth = css::Evaluate<float>(
+            *fixedLogicalWidth, css::ZoomFactor {columnLayout.UsedZoom, _table->Style().DeviceScaleFactor()});
           if (fixedWidth > columnLayout.ComputedLogicalWidth)
           {
             available += columnLayout.ComputedLogicalWidth - fixedWidth;

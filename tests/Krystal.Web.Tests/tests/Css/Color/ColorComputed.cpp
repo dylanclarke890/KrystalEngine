@@ -2,6 +2,7 @@
 #include "Krystal.Colour/ColourSerialisation.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Markable.hpp"
+#include "Krystal.Web.Tests/Css/ColorTestUtils.hpp"
 #include "Krystal.Web/Css/Color/ColorParsing.hpp"
 #include "Krystal.Web/Css/Color/ColorResolutionState.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
@@ -23,7 +24,7 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include <string>
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   namespace
   {
@@ -59,12 +60,6 @@ namespace krys::web::style::tests
         return Convert(ParseCSS(text));
       }
     };
-
-    /// @brief The colour as 8-bit sRGB, converting out-of-line colours.
-    SRGBA<uint8> Bytes(const Colour &color)
-    {
-      return color.ToColourTypeLossy<SRGBA<uint8>>();
-    }
 
     /// @brief Serialises for tokenization as a std::string, which Catch2 can print.
     std::string Tokenised(const css::computed::Color &color)

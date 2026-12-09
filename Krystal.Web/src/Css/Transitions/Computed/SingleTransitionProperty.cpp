@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Css/Transitions/Computed/SingleTransitionProperty.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Transitions/Specified/SingleTransitionProperty.hpp"
 
 namespace krys::web::css::traits

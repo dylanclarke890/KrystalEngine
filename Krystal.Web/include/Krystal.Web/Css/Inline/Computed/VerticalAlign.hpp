@@ -168,7 +168,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::VerticalAlign>
   {
     KRYS_NODISCARD computed::VerticalAlign operator()(const specified::VerticalAlign &,
-                                                      const style::BuilderState &) noexcept;
+                                                      const css::StyleBuilderState &) noexcept;
   };
 
   template <>

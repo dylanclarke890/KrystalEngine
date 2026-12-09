@@ -25,11 +25,11 @@
 #include "Krystal.Web/Css/Borders/Computed/BorderRadius.hpp"
 #include "Krystal.Web/Css/Values/Computed/PointAndSizeEvaluation.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   using namespace css::literals;
 
@@ -60,7 +60,7 @@ namespace krys::web::css::traits
 {
   computed::BorderRadius
     ToComputed<computed::BorderRadius>::operator()(const specified::BorderRadius &value,
-                                                   const style::BuilderState &state) noexcept
+                                                   const css::StyleBuilderState &state) noexcept
   {
     return {
       css::ToComputed<computed::BorderRadiusValue>(value.TopLeft(), state),

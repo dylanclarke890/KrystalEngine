@@ -32,7 +32,7 @@
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintPhase.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   class CustomPropertyRegistry;
 }
@@ -43,7 +43,7 @@ namespace krys::web
 
   /// @brief A computed style, with the values that rendering works out from it.
   // FIXME: The used values belong with the render tree, and the rest with ComputedStyle.
-  class RenderStyle final : public style::ComputedStyle
+  class RenderStyle final : public css::ComputedStyle
   {
   public:
     RenderStyle(RenderStyle &&) noexcept;
@@ -65,7 +65,7 @@ namespace krys::web
     KRYS_NODISCARD static UniquePtr<RenderStyle> CreatePtr() noexcept;
 
     KRYS_NODISCARD static UniquePtr<RenderStyle>
-      CreatePtrWithRegisteredInitialValues(const style::CustomPropertyRegistry &) noexcept;
+      CreatePtrWithRegisteredInitialValues(const css::CustomPropertyRegistry &) noexcept;
 
     KRYS_NODISCARD static RenderStyle Clone(const RenderStyle &) noexcept;
 
@@ -132,18 +132,18 @@ namespace krys::web
 
     // Logical Grid
     KRYS_NODISCARD inline const css::computed::GridTrackSizes &
-      GridAutoList(style::GridTrackSizingDirection) const noexcept;
+      GridAutoList(css::GridTrackSizingDirection) const noexcept;
 
     KRYS_NODISCARD inline const css::computed::GridTemplateList &
-      GridTemplateList(style::GridTrackSizingDirection) const noexcept;
+      GridTemplateList(css::GridTrackSizingDirection) const noexcept;
 
     KRYS_NODISCARD inline const css::computed::GridPosition &
-      GridItemStart(style::GridTrackSizingDirection) const noexcept;
+      GridItemStart(css::GridTrackSizingDirection) const noexcept;
 
     KRYS_NODISCARD inline const css::computed::GridPosition &
-      GridItemEnd(style::GridTrackSizingDirection) const noexcept;
+      GridItemEnd(css::GridTrackSizingDirection) const noexcept;
 
-    KRYS_NODISCARD inline const css::computed::GapGutter &Gap(style::GridTrackSizingDirection) const noexcept;
+    KRYS_NODISCARD inline const css::computed::GapGutter &Gap(css::GridTrackSizingDirection) const noexcept;
 
     // MARK: - Derived Values
 
@@ -191,7 +191,7 @@ namespace krys::web
     /// @brief The thumb and track colours of `scrollbar-color`, or nothing for `auto`.
     KRYS_NODISCARD Maybe<web::ScrollbarColor> UsedScrollbarColor() const noexcept;
 
-    KRYS_NODISCARD Colour UsedAccentColor(style::ColorOptions) const noexcept;
+    KRYS_NODISCARD Colour UsedAccentColor(css::ColorOptions) const noexcept;
     // FIXME: `usedFloat()` and `usedClear()` (logical left/right, block-relative) come with the renderers.
 
     // MARK: - has*()

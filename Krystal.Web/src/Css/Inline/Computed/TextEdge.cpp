@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/Css/Inline/Specified/TextEdge.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Inline/Computed/LineFitEdge.hpp"
 #include "Krystal.Web/Css/Inline/Computed/TextBoxEdge.hpp"
 #include "Krystal.Web/Css/Inline/Specified/LineFitEdge.hpp"

@@ -66,7 +66,7 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
   struct PathComputation<css::computed::Inset>

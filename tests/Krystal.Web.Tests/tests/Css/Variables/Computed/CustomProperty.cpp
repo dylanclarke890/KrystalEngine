@@ -1,9 +1,8 @@
 ﻿#include "Krystal.Web/Css/Variables/Computed/CustomProperty.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/VariableTestUtils.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
-#include "Krystal.Web/Css/Syntax/InputStream.hpp"
-#include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Css/Values/Traits/Blend.hpp"
@@ -13,18 +12,10 @@
 #include "Krystal.Web/Rendering/Style/StyleCustomPropertyData.hpp"
 #include <string>
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   namespace
   {
-    KRYS_NODISCARD Ref<css::VariableData> VariableData(CSSOMStringView text) noexcept
-    {
-      css::InputStream input {CSSOMString {text}};
-      css::Tokenizer tokenizer {input};
-      std::ignore = tokenizer.PumpTokenizer();
-      return css::VariableData::Create(tokenizer.Tokens());
-    }
-
     KRYS_NODISCARD std::string Serialised(const css::computed::CustomProperty &property) noexcept
     {
       auto text = property.PropertyValueSerialisation(RenderStyle::DefaultStyleSingleton());
@@ -42,16 +33,17 @@ namespace krys::web::style::tests
     CHECK(Serialised(*invalid).empty());
     CHECK(invalid->Tokens().empty());
 
-    auto tokens = css::computed::CustomProperty::CreateForVariableData(name, VariableData(u8"1px  solid"));
+    auto tokens =
+      css::computed::CustomProperty::CreateForVariableData(name, MakeVariableData(u8"1px  solid"));
     CHECK(tokens->IsVariableData());
     CHECK(tokens->GetName() == name);
     CHECK_FALSE(tokens->IsAnimatable());
     CHECK(Serialised(*tokens) == "1px  solid");
     CHECK(tokens->Tokens().size() == 3);
     CHECK(*tokens
-          == *css::computed::CustomProperty::CreateForVariableData(name, VariableData(u8"1px  solid")));
+          == *css::computed::CustomProperty::CreateForVariableData(name, MakeVariableData(u8"1px  solid")));
     CHECK_FALSE(*tokens
-                == *css::computed::CustomProperty::CreateForVariableData(name, VariableData(u8"2px")));
+                == *css::computed::CustomProperty::CreateForVariableData(name, MakeVariableData(u8"2px")));
 
     auto length = css::computed::CustomProperty::CreateForValue(
       name, css::computed::CustomPropertyValue {css::computed::Length<> {10}});

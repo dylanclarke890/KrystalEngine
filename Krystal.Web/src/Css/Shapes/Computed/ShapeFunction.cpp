@@ -40,7 +40,7 @@
 #include "Krystal.Web/Svg/Internals/SVGPathParser.hpp"
 #include "Krystal.Web/Svg/Internals/SVGPathSource.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   // MARK: - Control Point Evaluation
   template <typename ControlPoint>
@@ -59,7 +59,7 @@ namespace krys::web::style
   KRYS_NODISCARD static PointF EvaluateControlPointOffset(const ControlPoint &value,
                                                           const SizeF &boxSize) noexcept
   {
-    return Evaluate<PointF>(value.Offset, boxSize, style::ZoomNeeded {});
+    return Evaluate<PointF>(value.Offset, boxSize, css::ZoomNeeded {});
   }
 
   template <typename ControlPoint>
@@ -136,19 +136,19 @@ namespace krys::web::style
     {
       if (!_nextIndex)
       {
-        return MoveToSegment {Evaluate<PointF>(_start, _boxSize, style::ZoomNeeded {})};
+        return MoveToSegment {Evaluate<PointF>(_start, _boxSize, css::ZoomNeeded {})};
       }
 
       auto &moveCommand = CurrentValue<css::computed::MoveCommand>();
 
-      return MoveToSegment {Evaluate<PointF>(moveCommand.ToBy, _boxSize, style::ZoomNeeded {})};
+      return MoveToSegment {Evaluate<PointF>(moveCommand.ToBy, _boxSize, css::ZoomNeeded {})};
     }
 
     KRYS_NODISCARD Maybe<LineToSegment> ParseLineToSegment(PointF) noexcept override
     {
       auto &lineCommand = CurrentValue<css::computed::LineCommand>();
 
-      return LineToSegment {Evaluate<PointF>(lineCommand.ToBy, _boxSize, style::ZoomNeeded {})};
+      return LineToSegment {Evaluate<PointF>(lineCommand.ToBy, _boxSize, css::ZoomNeeded {})};
     }
 
     KRYS_NODISCARD Maybe<LineToHorizontalSegment> ParseLineToHorizontalSegment(PointF) noexcept override
@@ -156,15 +156,14 @@ namespace krys::web::style
       auto &lineCommand = CurrentValue<css::computed::HLineCommand>();
 
       return LineToHorizontalSegment {
-        Evaluate<float>(lineCommand.ToBy, _boxSize.Width(), style::ZoomNeeded {})};
+        Evaluate<float>(lineCommand.ToBy, _boxSize.Width(), css::ZoomNeeded {})};
     }
 
     KRYS_NODISCARD Maybe<LineToVerticalSegment> ParseLineToVerticalSegment(PointF) noexcept override
     {
       auto &lineCommand = CurrentValue<css::computed::VLineCommand>();
 
-      return LineToVerticalSegment {
-        Evaluate<float>(lineCommand.ToBy, _boxSize.Height(), style::ZoomNeeded {})};
+      return LineToVerticalSegment {Evaluate<float>(lineCommand.ToBy, _boxSize.Height(), css::ZoomNeeded {})};
     }
 
     KRYS_NODISCARD Maybe<CurveToCubicSegment>
@@ -176,7 +175,7 @@ namespace krys::web::style
         curveCommand.ToBy,
         [&](const auto &value)
         {
-          auto offset = Evaluate<PointF>(value.Offset, _boxSize, style::ZoomNeeded {});
+          auto offset = Evaluate<PointF>(value.Offset, _boxSize, css::ZoomNeeded {});
           return CurveToCubicSegment {
             ResolveControlPoint(value.Affinity, currentPosition, offset, value.ControlPoint1, _boxSize),
             ResolveControlPoint(value.Affinity, currentPosition, offset, value.ControlPoint2.value(),
@@ -194,7 +193,7 @@ namespace krys::web::style
         curveCommand.ToBy,
         [&](const auto &value)
         {
-          auto offset = Evaluate<PointF>(value.Offset, _boxSize, style::ZoomNeeded {});
+          auto offset = Evaluate<PointF>(value.Offset, _boxSize, css::ZoomNeeded {});
           return CurveToQuadraticSegment {
             ResolveControlPoint(value.Affinity, currentPosition, offset, value.ControlPoint1, _boxSize),
             offset};
@@ -210,7 +209,7 @@ namespace krys::web::style
                             [&](const auto &value)
                             {
                               krys_debug_assert(value.ControlPoint);
-                              auto offset = Evaluate<PointF>(value.Offset, _boxSize, style::ZoomNeeded {});
+                              auto offset = Evaluate<PointF>(value.Offset, _boxSize, css::ZoomNeeded {});
                               return CurveToCubicSmoothSegment {
                                 ResolveControlPoint(value.Affinity, currentPosition, offset,
                                                     value.ControlPoint.value(), _boxSize),
@@ -227,7 +226,7 @@ namespace krys::web::style
                             [&](const auto &value)
                             {
                               return CurveToQuadraticSmoothSegment {
-                                Evaluate<PointF>(value.Offset, _boxSize, style::ZoomNeeded {})};
+                                Evaluate<PointF>(value.Offset, _boxSize, css::ZoomNeeded {})};
                             });
     }
 
@@ -235,13 +234,13 @@ namespace krys::web::style
     {
       auto &arcCommand = CurrentValue<css::computed::ArcCommand>();
 
-      auto radius = Evaluate<SizeF>(arcCommand.Size, _boxSize, style::ZoomNeeded {});
+      auto radius = Evaluate<SizeF>(arcCommand.Size, _boxSize, css::ZoomNeeded {});
       return ArcToSegment {.Rx = radius.Width(),
                            .Ry = radius.Height(),
                            .Angle = static_cast<float>(arcCommand.Rotation.Value),
                            .LargeArc = std::holds_alternative<css::keywords::Large>(arcCommand.ArcSize),
                            .Sweep = std::holds_alternative<css::keywords::Cw>(arcCommand.ArcSweep),
-                           .TargetPoint = Evaluate<PointF>(arcCommand.ToBy, _boxSize, style::ZoomNeeded {})};
+                           .TargetPoint = Evaluate<PointF>(arcCommand.ToBy, _boxSize, css::ZoomNeeded {})};
     }
 
     KRYS_NODISCARD SVGPathSegType SegmentTypeAtIndex(size_t index) const noexcept
@@ -693,9 +692,9 @@ namespace krys::web::css::traits
       .ToBy = css::Blend(a.ToBy, b.ToBy, context),
       .Size = css::Blend(a.Size, b.Size, context),
       .ArcSweep =
-        style::BlendWithPreferredValue(a.ArcSweep, b.ArcSweep, computed::ArcSweep {keywords::Cw {}}, context),
+        css::BlendWithPreferredValue(a.ArcSweep, b.ArcSweep, computed::ArcSweep {keywords::Cw {}}, context),
       .ArcSize =
-        style::BlendWithPreferredValue(a.ArcSize, b.ArcSize, computed::ArcSize {keywords::Large {}}, context),
+        css::BlendWithPreferredValue(a.ArcSize, b.ArcSize, computed::ArcSize {keywords::Large {}}, context),
       .Rotation = css::Blend(a.Rotation, b.Rotation, context),
     };
   }
@@ -703,7 +702,7 @@ namespace krys::web::css::traits
   // MARK: - Shape (blending)
   bool Blend<computed::Shape>::CanBlend(const computed::Shape &a, const computed::Shape &b) noexcept
   {
-    return style::ComputeWindRule(a) == style::ComputeWindRule(b) && css::CanBlend(a.Commands, b.Commands);
+    return css::ComputeWindRule(a) == css::ComputeWindRule(b) && css::CanBlend(a.Commands, b.Commands);
   }
 
   computed::Shape Blend<computed::Shape>::operator()(const computed::Shape &a, const computed::Shape &b,

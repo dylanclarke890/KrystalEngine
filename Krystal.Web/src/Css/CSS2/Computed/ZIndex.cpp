@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Css/CSS2/Computed/ZIndex.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/CSS2/Specified/ZIndex.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
@@ -33,7 +33,7 @@
 namespace krys::web::css::traits
 {
   computed::ZIndex ToComputed<computed::ZIndex>::operator()(const specified::ZIndex &value,
-                                                            const style::BuilderState &state) noexcept
+                                                            const css::StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [](keywords::Auto keyword) -> computed::ZIndex { return keyword; },

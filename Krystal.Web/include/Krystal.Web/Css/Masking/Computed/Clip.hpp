@@ -40,9 +40,9 @@ namespace krys::web
   struct BlendingContext;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class BuilderState;
+  class StyleBuilderState;
 }
 
 namespace krys::web::css::specified
@@ -158,7 +158,8 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::Clip>
   {
-    KRYS_NODISCARD computed::Clip operator()(const specified::Clip &, const style::BuilderState &) noexcept;
+    KRYS_NODISCARD computed::Clip operator()(const specified::Clip &,
+                                             const css::StyleBuilderState &) noexcept;
   };
 
   template <>

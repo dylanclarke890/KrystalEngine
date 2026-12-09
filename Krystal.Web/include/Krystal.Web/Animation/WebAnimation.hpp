@@ -33,16 +33,16 @@
 #include "Krystal.Web/Animation/Timelines/TimelineRangeValue.hpp"
 #include "Krystal.Web/Animation/Timing/WebAnimationTime.hpp"
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
-#include "Krystal.Web/Css/Internals/Styleable.hpp"
+#include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Dom/Events/EventTarget.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 #include "Krystal.Web/Dom/Types/Promise.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  struct ResolutionContext;
+  struct StyleResolutionContext;
   struct Styleable;
 }
 
@@ -427,12 +427,12 @@ namespace krys::web
 
     /// @brief Applies the animation's effect to @p targetStyle.
     EnumSet<AnimationImpact> Resolve(RenderStyle &targetStyle,
-                                     const style::ResolutionContext &resolutionContext,
+                                     const css::StyleResolutionContext &resolutionContext,
                                      EndpointInclusiveActiveInterval endpointInclusiveActiveInterval =
                                        EndpointInclusiveActiveInterval::No) noexcept;
 
-    void EffectTargetDidChange(const Maybe<style::Styleable> &previousTarget,
-                               const Maybe<style::Styleable> &newTarget) noexcept;
+    void EffectTargetDidChange(const Maybe<css::Styleable> &previousTarget,
+                               const Maybe<css::Styleable> &newTarget) noexcept;
 
     void WillChangeRenderer() noexcept;
 

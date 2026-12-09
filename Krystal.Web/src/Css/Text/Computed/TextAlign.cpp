@@ -26,14 +26,13 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
-#include "Krystal.Web/Dom/Nodes/Element.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 
 namespace krys::web::css::traits
 {
-  computed::TextAlign ToComputed<computed::TextAlign>::operator()(const specified::TextAlign &value,
-                                                                  const style::BuilderState &state) noexcept
+  computed::TextAlign
+    ToComputed<computed::TextAlign>::operator()(const specified::TextAlign &value,
+                                                const css::StyleBuilderState &state) noexcept
   {
     auto &parentStyle = state.ParentStyle();
 

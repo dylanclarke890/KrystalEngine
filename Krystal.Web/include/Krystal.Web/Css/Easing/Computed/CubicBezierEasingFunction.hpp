@@ -32,12 +32,12 @@ namespace krys::web
 {
   class RenderStyle;
 
-  namespace style
+  namespace css
   {
-    class BuilderState;
+    class StyleBuilderState;
 
-    KRYS_NODISCARD TimingFunction
-      CreateTimingFunction(const BuilderState &, const css::specified::CubicBezierEasingFunction &) noexcept;
+    KRYS_NODISCARD TimingFunction CreateTimingFunction(
+      const StyleBuilderState &, const css::specified::CubicBezierEasingFunction &) noexcept;
 
     KRYS_NODISCARD TimingFunction
       CreateTimingFunctionDeprecated(const css::specified::CubicBezierEasingFunction &) noexcept;

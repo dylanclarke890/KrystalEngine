@@ -22,8 +22,8 @@
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Maths/Geometry/Region.hpp"
 #include "Krystal.Web/Css/Backgrounds/FillLayers.hpp"
-#include "Krystal.Web/Css/Internals/Scope.hpp"
-#include "Krystal.Web/Css/Internals/Styleable.hpp"
+#include "Krystal.Web/Css/Resolution/Styleable.hpp"
+#include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformState.hpp"
@@ -137,7 +137,7 @@ namespace krys::web
 
     // Explicitly forget the last successful position option here, so if the box ever comes back (i.e display:
     // none to non-none), we don't accidentally reuse the last successful position option.
-    if (auto styleable = style::Styleable::FromRenderer(box))
+    if (auto styleable = css::Styleable::FromRenderer(box))
     {
       GetDocument().StyleScope().ForgetLastSuccessfulPositionOptionIndex(*styleable);
     }
@@ -723,7 +723,7 @@ namespace krys::web
   {
     if (auto *rootBackgroundRenderer = RendererForRootBackground())
     {
-      return style::HasEntirelyFixedBackground(rootBackgroundRenderer->Style().BackgroundLayers());
+      return css::HasEntirelyFixedBackground(rootBackgroundRenderer->Style().BackgroundLayers());
     }
     return false;
   }

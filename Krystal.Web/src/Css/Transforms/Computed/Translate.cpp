@@ -26,7 +26,7 @@
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include <tuple>
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Transforms/Specified/Translate.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
@@ -54,7 +54,7 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   using namespace css::literals;
 
@@ -72,8 +72,9 @@ namespace krys::web::style
 
 namespace krys::web::css::traits
 {
-  computed::Translate ToComputed<computed::Translate>::operator()(const specified::Translate &value,
-                                                                  const style::BuilderState &state) noexcept
+  computed::Translate
+    ToComputed<computed::Translate>::operator()(const specified::Translate &value,
+                                                const css::StyleBuilderState &state) noexcept
   {
     using computed::Translate;
     using computed::TranslateLengthPercentage;
@@ -138,6 +139,6 @@ namespace krys::web::css::traits
                         computed::Translate {normalised(toFunction)}, context);
     }
 
-    return style::BlendTransformFunctions(&fromFunction, toFunction, context);
+    return css::BlendTransformFunctions(&fromFunction, toFunction, context);
   }
 }

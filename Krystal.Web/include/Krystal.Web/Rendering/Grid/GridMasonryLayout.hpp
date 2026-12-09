@@ -64,7 +64,7 @@ namespace krys::web
     LayoutUnit _masonryAxisGridGap;
     LayoutUnit _gridContentSize;
 
-    style::GridTrackSizingDirection _masonryAxisDirection {style::GridTrackSizingDirection::Rows};
+    css::GridTrackSizingDirection _masonryAxisDirection {css::GridTrackSizingDirection::Rows};
     const GridSpan _masonryAxisSpan = GridSpan::MasonryAxisTranslatedDefiniteGridSpan();
 
     uint32 _autoFlowNextCursor {0};
@@ -75,10 +75,10 @@ namespace krys::web
     }
 
     void InitializeMasonry(uint32 gridAxisTracks,
-                           style::GridTrackSizingDirection masonryAxisDirection) noexcept;
+                           css::GridTrackSizingDirection masonryAxisDirection) noexcept;
 
     void PerformMasonryPlacement(const GridTrackSizingAlgorithm &algorithm, uint32 gridAxisTracks,
-                                 style::GridTrackSizingDirection masonryAxisDirection,
+                                 css::GridTrackSizingDirection masonryAxisDirection,
                                  MasonryLayoutPhase layoutPhase) noexcept;
 
     KRYS_NODISCARD LayoutUnit OffsetForGridItem(const RenderBox &gridItem) const noexcept;
@@ -120,11 +120,11 @@ namespace krys::web
 
     KRYS_NODISCARD LayoutUnit MaxRunningPositionForSpan(uint32 startLine, uint32 spanLength) const noexcept;
 
-    KRYS_NODISCARD style::GridTrackSizingDirection GridAxisDirection() const noexcept;
+    KRYS_NODISCARD css::GridTrackSizingDirection GridAxisDirection() const noexcept;
 
     KRYS_NODISCARD bool
       HasDefiniteGridAxisPosition(const RenderBox &gridItem,
-                                  style::GridTrackSizingDirection gridAxisDirection) const noexcept;
+                                  css::GridTrackSizingDirection gridAxisDirection) const noexcept;
 
     KRYS_NODISCARD GridArea MasonryGridAreaFromGridAxisSpan(const GridSpan &gridAxisSpan) const noexcept;
 

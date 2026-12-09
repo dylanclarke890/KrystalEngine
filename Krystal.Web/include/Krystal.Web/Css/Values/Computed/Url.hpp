@@ -36,9 +36,9 @@ namespace krys::web
   class RenderStyle;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class BuilderState;
+  class StyleBuilderState;
 }
 
 namespace krys::web
@@ -71,7 +71,7 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   /// @brief Special conversion function for use by filters and font-face code.
   KRYS_NODISCARD css::computed::Url ToComputedUrl(const css::specified::Url &, const Document &) noexcept;
@@ -88,7 +88,7 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::Url>
   {
-    KRYS_NODISCARD computed::Url operator()(const specified::Url &, const style::BuilderState &) noexcept;
+    KRYS_NODISCARD computed::Url operator()(const specified::Url &, const css::StyleBuilderState &) noexcept;
   };
 
   template <>

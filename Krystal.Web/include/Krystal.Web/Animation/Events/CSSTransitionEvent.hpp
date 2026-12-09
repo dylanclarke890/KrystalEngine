@@ -50,8 +50,7 @@ namespace krys::web
     using dictionary_type = CSSTransitionEventInit;
 
     CSSTransitionEvent(DOMStringAtom type, WebAnimation *animation, Maybe<Seconds> scheduledTime,
-                       double elapsedTime,
-                       const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier,
+                       double elapsedTime, const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier,
                        CSSOMString propertyName) noexcept;
 
     /// @see https://drafts.csswg.org/css-transitions-1/#dom-transitionevent-transitionevent

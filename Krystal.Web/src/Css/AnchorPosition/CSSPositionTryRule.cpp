@@ -26,9 +26,9 @@
 #include "Krystal.Web/Css/AnchorPosition/CSSPositionTryRule.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/AnchorPosition/CSSPositionTryDescriptors.hpp"
+#include "Krystal.Web/Css/AnchorPosition/PositionTryRule.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleProperties.hpp"
-#include "Krystal.Web/Css/Internals/Rules/PositionTryRule.hpp"
 
 namespace krys::web
 {

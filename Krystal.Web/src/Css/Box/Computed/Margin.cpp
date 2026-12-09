@@ -28,7 +28,7 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 #include "Krystal.Web/Css/Box/Specified/MarginEdge.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
@@ -36,7 +36,7 @@
 namespace krys::web::css
 {
   /// @brief Margins in font-relative units grow with the text zoom, and those in absolute ones don't.
-  KRYS_NODISCARD static ToLengthConversionData MarginConversionData(const style::BuilderState &state,
+  KRYS_NODISCARD static ToLengthConversionData MarginConversionData(const css::StyleBuilderState &state,
                                                                     bool isFontIndependentLength) noexcept
   {
     if (state.UseSVGZoomRulesForLength())
@@ -49,7 +49,7 @@ namespace krys::web::css
     {
       usedZoom = state.ZoomWithTextZoomFactor();
     }
-    else if (!style::EvaluationTimeZoomEnabled(state))
+    else if (!css::EvaluationTimeZoomEnabled(state))
     {
       usedZoom = state.Style().UsedZoom();
     }
@@ -60,8 +60,9 @@ namespace krys::web::css
 
 namespace krys::web::css::traits
 {
-  computed::MarginEdge ToComputed<computed::MarginEdge>::operator()(const specified::MarginEdge &value,
-                                                                    const style::BuilderState &state) noexcept
+  computed::MarginEdge
+    ToComputed<computed::MarginEdge>::operator()(const specified::MarginEdge &value,
+                                                 const css::StyleBuilderState &state) noexcept
   {
     using computed::MarginEdge;
     using SpecifiedNumeric = MarginEdge::LengthPercentage::CSS;

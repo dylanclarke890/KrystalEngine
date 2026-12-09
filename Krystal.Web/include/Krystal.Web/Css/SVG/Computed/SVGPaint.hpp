@@ -251,7 +251,8 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::SVGPaint>
   {
-    KRYS_NODISCARD computed::SVGPaint operator()(const specified::SVGPaint &, style::BuilderState &) noexcept;
+    KRYS_NODISCARD computed::SVGPaint operator()(const specified::SVGPaint &,
+                                                 css::StyleBuilderState &) noexcept;
   };
 
   template <>

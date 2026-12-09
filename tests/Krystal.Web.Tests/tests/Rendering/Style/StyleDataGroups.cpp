@@ -14,7 +14,7 @@
 namespace krys::web::tests
 {
   using namespace css::literals;
-  using style::ComputedStyle;
+  using css::ComputedStyle;
 
   TEST_CASE("Style data groups: initial values", "[Rendering][Style]")
   {

@@ -37,10 +37,10 @@ namespace krys::web
     return Downcast<SVGStopElement>(Downcast<SVGElement>(NodeForNonAnonymous()));
   }
 
-  void RenderSVGGradientStop::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
+  void RenderSVGGradientStop::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
   {
     RenderElement::StyleDidChange(diff, oldStyle);
-    if (diff == style::DifferenceResult::Equal)
+    if (diff == css::StyleDifferenceResult::Equal)
     {
       return;
     }

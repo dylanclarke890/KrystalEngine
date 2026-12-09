@@ -27,7 +27,7 @@
 
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   const Colour &ComputedStyleProperties::Color() const noexcept
   {

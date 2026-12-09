@@ -32,7 +32,7 @@
 #include "Krystal.Web/Html/Forms/InputTypes/BaseDateAndTimeInputType.hpp"
 #include "Krystal.I18n/Locale.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
-#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
@@ -340,8 +340,7 @@ namespace krys::web::html
       frame->NotifyPopupOpeningObservers();
     }
     {
-      style::PseudoClassChangeInvalidation styleInvalidation(*Element(), css::SelectorPseudoClass::Open,
-                                                             true);
+      css::PseudoClassChangeInvalidation styleInvalidation(*Element(), css::SelectorPseudoClass::Open, true);
       _dateTimeChooser = webClient->CreateDateTimeChooser(*this);
     }
     if (RefPtr<DateTimeChooser> dateTimeChooser = _dateTimeChooser)
@@ -677,7 +676,7 @@ namespace krys::web::html
 
   void BaseDateAndTimeInputType::DidEndChooser() noexcept
   {
-    Maybe<style::PseudoClassChangeInvalidation> styleInvalidation;
+    Maybe<css::PseudoClassChangeInvalidation> styleInvalidation;
     if (auto *element = Element())
     {
       styleInvalidation.emplace(*element, css::SelectorPseudoClass::Open, false);

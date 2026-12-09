@@ -27,7 +27,7 @@
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Colour/ColourBlending.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
-#include "Krystal.Web/Css/Internals/TreeResolver.hpp"
+#include "Krystal.Web/Css/Resolution/StyleTreeResolver.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
@@ -1422,7 +1422,7 @@ namespace krys::web
       return false;
     }
     (void)selectionDocument->UpdateLayoutIgnorePendingStylesheets();
-    style::PostResolutionCallbackDisabler disabler(*selectionDocument);
+    css::PostResolutionCallbackDisabler disabler(*selectionDocument);
 
     bool reachedBoundary = false;
     bool wasRange = _selection.IsRange();

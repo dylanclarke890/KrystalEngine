@@ -4,7 +4,7 @@
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   TEST_CASE_METHOD(BuilderFixture, "Style URL", "[Style][Values][URL]")
   {

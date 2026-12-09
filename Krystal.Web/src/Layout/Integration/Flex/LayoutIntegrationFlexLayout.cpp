@@ -66,13 +66,13 @@ namespace krys::web::layout_integration
       {
         if (auto fixedWidth = computedValue.TryFixed())
         {
-          auto value = style::Evaluate<LayoutUnit>(*fixedWidth, flexBoxStyle.UsedZoomForLength());
+          auto value = css::Evaluate<LayoutUnit>(*fixedWidth, flexBoxStyle.UsedZoomForLength());
           return boxSizingIsContentBox ? value : value - horizontalBorderAndPadding;
         }
         if (auto percentageWidth = computedValue.TryPercentage())
         {
-          auto value = style::Evaluate<LayoutUnit>(*percentageWidth,
-                                                   flexContainerRenderer.ContainingBlock()->LogicalWidth());
+          auto value = css::Evaluate<LayoutUnit>(*percentageWidth,
+                                                 flexContainerRenderer.ContainingBlock()->LogicalWidth());
           return boxSizingIsContentBox ? value : value - horizontalBorderAndPadding;
         }
         return {};
@@ -83,7 +83,7 @@ namespace krys::web::layout_integration
       {
         if (auto fixedHeight = computedValue.TryFixed())
         {
-          auto value = style::Evaluate<LayoutUnit>(*fixedHeight, flexBoxStyle.UsedZoomForLength());
+          auto value = css::Evaluate<LayoutUnit>(*fixedHeight, flexBoxStyle.UsedZoomForLength());
           return boxSizingIsContentBox ? value : value - verticalBorderAndPadding;
         }
 
@@ -98,9 +98,9 @@ namespace krys::web::layout_integration
           auto *containingBlock = flexContainerRenderer.ContainingBlock();
           if (auto fixedContainingBlockHeight = containingBlock->Style().Height().TryFixed())
           {
-            auto containingBlockHeightValue = style::Evaluate<LayoutUnit>(
+            auto containingBlockHeightValue = css::Evaluate<LayoutUnit>(
               *fixedContainingBlockHeight, containingBlock->Style().UsedZoomForLength());
-            auto value = style::Evaluate<LayoutUnit>(*percentageHeight, containingBlockHeightValue);
+            auto value = css::Evaluate<LayoutUnit>(*percentageHeight, containingBlockHeightValue);
             return boxSizingIsContentBox ? value : value - verticalBorderAndPadding;
           }
         }
@@ -185,7 +185,7 @@ namespace krys::web::layout_integration
       return false;
     }
 
-    if (flexBoxStyle.MarginTrim() != style::ComputedStyle::InitialMarginTrim())
+    if (flexBoxStyle.MarginTrim() != css::ComputedStyle::InitialMarginTrim())
     {
       return false;
     }
@@ -215,8 +215,8 @@ namespace krys::web::layout_integration
       return false;
     }
 
-    if (flexBoxStyle.MinHeight() != style::ComputedStyle::InitialMinHeight()
-        || flexBoxStyle.MaxHeight() != style::ComputedStyle::InitialMaxHeight())
+    if (flexBoxStyle.MinHeight() != css::ComputedStyle::InitialMinHeight()
+        || flexBoxStyle.MaxHeight() != css::ComputedStyle::InitialMaxHeight())
     {
       return false;
     }
@@ -269,8 +269,8 @@ namespace krys::web::layout_integration
         return false;
       }
 
-      if (flexItemStyle.MinHeight() != style::ComputedStyle::InitialMinHeight()
-          || flexItemStyle.MaxHeight() != style::ComputedStyle::InitialMaxHeight())
+      if (flexItemStyle.MinHeight() != css::ComputedStyle::InitialMinHeight()
+          || flexItemStyle.MaxHeight() != css::ComputedStyle::InitialMaxHeight())
       {
         return false;
       }

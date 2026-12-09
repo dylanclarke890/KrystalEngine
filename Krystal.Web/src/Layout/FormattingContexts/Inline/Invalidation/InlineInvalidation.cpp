@@ -512,9 +512,9 @@ namespace krys::web::layout
   }
 
   bool InlineInvalidation::StyleWillChange(const Box &layoutBox, const RenderStyle &newStyle,
-                                           style::Difference diff) noexcept
+                                           css::StyleDifference diff) noexcept
   {
-    if (diff == style::DifferenceResult::Layout)
+    if (diff == css::StyleDifferenceResult::Layout)
     {
       _inlineDamage.ResetLayoutPosition();
       _inlineDamage.SetDamageReason(InlineDamage::Reason::StyleChange);

@@ -11,7 +11,7 @@
 namespace krys::web::svg::tests
 {
   using Catch::Approx;
-  using style::tests::ResolverFixture;
+  using css::tests::ResolverFixture;
 
   TEST_CASE("SVGLengthValue: parsing and serialising", "[SVG][SVGLengthValue]")
   {

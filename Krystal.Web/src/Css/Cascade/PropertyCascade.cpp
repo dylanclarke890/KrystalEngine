@@ -32,7 +32,7 @@
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
 #include <algorithm>
 
-namespace krys::web::style
+namespace krys::web::css
 {
   PropertyCascade::PropertyCascade(const MatchResult &matchResult, IncludedProperties &&includedProperties,
                                    const HashSet<AnimatableCSSProperty> *animatedProperties,
@@ -58,7 +58,7 @@ namespace krys::web::style
 
   PropertyCascade::PropertyCascade(
     const PropertyCascade &parent, Origin maximumOrigin, Maybe<ScopeOrdinal> rollbackScope,
-    Maybe<style::CascadeLayerPriority> maximumCascadeLayerPriorityForRollback) noexcept
+    Maybe<css::CascadeLayerPriority> maximumCascadeLayerPriorityForRollback) noexcept
       : _matchResult(parent._matchResult),
         // Include all properties to the rollback cascade, lower prority layers may not get included
         // otherwise.
@@ -500,8 +500,8 @@ namespace krys::web::style
     {
       uint32 Index;
       ScopeOrdinal Ordinal;
-      style::CascadeLayerPriority LayerPriority;
-      style::FromStyleAttribute FromStyleAttribute;
+      css::CascadeLayerPriority LayerPriority;
+      css::FromStyleAttribute FromStyleAttribute;
     };
 
     List<ImportantMatch> importantMatches;

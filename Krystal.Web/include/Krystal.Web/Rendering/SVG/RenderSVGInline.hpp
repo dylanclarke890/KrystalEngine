@@ -91,7 +91,7 @@ namespace krys::web
 
     void WillBeDestroyed() noexcept final;
 
-    void StyleDidChange(style::Difference, const RenderStyle *oldStyle) noexcept final;
+    void StyleDidChange(css::StyleDifference, const RenderStyle *oldStyle) noexcept final;
   };
 }
 

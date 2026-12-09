@@ -97,7 +97,7 @@ namespace krys::web
   namespace
   {
     void AdjustRectForOutlineAndShadow(const LegacyRenderSVGModelObject &renderer, LayoutRect &rect,
-                                       const style::ZoomFactor &zoomFactor) noexcept
+                                       const css::ZoomFactor &zoomFactor) noexcept
     {
       auto shadowRect = rect;
       if (renderer.Style().HasBoxShadow())
@@ -150,10 +150,10 @@ namespace krys::web
     RenderElement::WillBeDestroyed();
   }
 
-  void LegacyRenderSVGModelObject::StyleDidChange(style::Difference diff,
+  void LegacyRenderSVGModelObject::StyleDidChange(css::StyleDifference diff,
                                                   const RenderStyle *oldStyle) noexcept
   {
-    if (diff == style::DifferenceResult::Layout)
+    if (diff == css::StyleDifferenceResult::Layout)
     {
       InvalidateCachedBoundaries();
       if (Style().AffectsTransform() || (oldStyle && oldStyle->AffectsTransform()))

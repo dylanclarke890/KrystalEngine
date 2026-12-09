@@ -39,7 +39,7 @@
 
 namespace krys::web
 {
-  using style::GridTrackSizingDirection;
+  using css::GridTrackSizingDirection;
 
   GridTrackSizingAlgorithm::GridTrackSizingAlgorithm(const RenderGrid *renderGrid, Grid &grid) noexcept
       : _grid(grid), _renderGrid(renderGrid)
@@ -174,7 +174,7 @@ namespace krys::web
     KRYS_NODISCARD LayoutUnit EvaluateTrackLength(const auto &length,
                                                   Maybe<LayoutUnit> availableSpace) noexcept
     {
-      return style::EvaluateMinimum<LayoutUnit>(length, availableSpace.value_or(0_lu), style::ZoomNeeded {});
+      return css::EvaluateMinimum<LayoutUnit>(length, availableSpace.value_or(0_lu), css::ZoomNeeded {});
     }
   }
 
@@ -1970,8 +1970,8 @@ namespace krys::web
     // Definite Items
     while (auto *gridItem = iterator.NextGridItem())
     {
-      if (!style::GridPositionsResolver::ResolveGridPositionsFromStyle(*_algorithm.GetRenderGrid(), *gridItem,
-                                                                       direction)
+      if (!css::GridPositionsResolver::ResolveGridPositionsFromStyle(*_algorithm.GetRenderGrid(), *gridItem,
+                                                                     direction)
              .IsIndefinite())
       {
         // Do not include already processed items.
@@ -2092,8 +2092,8 @@ namespace krys::web
         GridIterator iterator(grid, direction, static_cast<uint32>(trackIndex));
         while (auto *gridItem = iterator.NextGridItem())
         {
-          if (style::GridPositionsResolver::ResolveGridPositionsFromStyle(*_algorithm.GetRenderGrid(),
-                                                                          *gridItem, direction)
+          if (css::GridPositionsResolver::ResolveGridPositionsFromStyle(*_algorithm.GetRenderGrid(),
+                                                                        *gridItem, direction)
                 .IsIndefinite())
           {
             indefiniteItems.push_back(gridItem);
@@ -2478,7 +2478,7 @@ namespace krys::web
     }
 
     // Items that have an indefinite placement in the grid axis.
-    if (style::GridPositionsResolver::ResolveGridPositionsFromStyle(*_renderGrid, gridItem, _direction)
+    if (css::GridPositionsResolver::ResolveGridPositionsFromStyle(*_renderGrid, gridItem, _direction)
           .IsIndefinite())
     {
       shouldExcludeGridItemForMasonryTrackSizing = false;
@@ -2617,7 +2617,7 @@ namespace krys::web
         auto gridSpan = _renderGrid->GridSpanForGridItem(*gridItem, _direction);
         auto spanLength = gridSpan.IntegerSpan();
 
-        if (!style::GridPositionsResolver::ResolveGridPositionsFromStyle(*_renderGrid, *gridItem, _direction)
+        if (!css::GridPositionsResolver::ResolveGridPositionsFromStyle(*_renderGrid, *gridItem, _direction)
                .IsIndefinite())
         {
           populateDefiniteItems(static_cast<uint32>(trackIndex), gridSpan, spanLength, *gridItem);
@@ -2897,8 +2897,8 @@ namespace krys::web
                                                          AvailableSpace(GridTrackSizingDirection::Columns)));
           _renderGrid->SetMarginBeforeForChild(
             const_cast<RenderGrid &>(*subgrid),
-            style::EvaluateMinimum<LayoutUnit>(subgridRowStartMargin, spanSize,
-                                               subgridStyle.UsedZoomForLength()));
+            css::EvaluateMinimum<LayoutUnit>(subgridRowStartMargin, spanSize,
+                                             subgridStyle.UsedZoomForLength()));
         }
       }
     };

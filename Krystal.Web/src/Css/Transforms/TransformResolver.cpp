@@ -34,7 +34,7 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   TransformResolver::TransformResolver(TransformationMatrix &transform, const ComputedStyle &style) noexcept
       : _transform {transform}, _style {style}

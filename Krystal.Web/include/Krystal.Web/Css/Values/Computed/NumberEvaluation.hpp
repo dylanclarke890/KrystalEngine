@@ -35,7 +35,7 @@
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include <algorithm>
 
-namespace krys::web::style
+namespace krys::web::css
 {
   using namespace css::literals;
 

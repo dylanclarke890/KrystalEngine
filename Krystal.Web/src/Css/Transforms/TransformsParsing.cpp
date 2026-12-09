@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Css/Transforms/TransformsParsing.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
@@ -69,7 +69,7 @@ namespace krys::web::css::parse_property
     }
 
     auto dummyStyle = RenderStyle::Create();
-    auto dummyState = CreateUnique<style::BuilderState>(dummyStyle);
+    auto dummyState = CreateUnique<css::StyleBuilderState>(dummyStyle);
 
     if (!CollectDependencies(*parsedValue)
            .CanResolveDependenciesWithConversionData(dummyState->CssToLengthConversionData()))

@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/Html/Elements/HTMLDialogElement.hpp"
-#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorEnums.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
@@ -527,8 +527,8 @@ namespace krys::web
 
     if (oldValue.has_value() != value.has_value())
     {
-      style::PseudoClassChangeInvalidation styleInvalidation(*this, css::SelectorPseudoClass::Open,
-                                                             value.has_value());
+      css::PseudoClassChangeInvalidation styleInvalidation(*this, css::SelectorPseudoClass::Open,
+                                                           value.has_value());
     }
 
     // 3. If value is null and oldValue is not null, then run the dialog cleanup steps given element.
@@ -551,7 +551,7 @@ namespace krys::web
     {
       return;
     }
-    style::PseudoClassChangeInvalidation styleInvalidation(*this, css::SelectorPseudoClass::Modal, value);
+    css::PseudoClassChangeInvalidation styleInvalidation(*this, css::SelectorPseudoClass::Modal, value);
     _isModal = value;
 
     // Which dialog blocks the document changes: the document element is the inert subtree root.

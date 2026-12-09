@@ -22,7 +22,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/SymbolTable.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Value.hpp"
 #include "Krystal.Web/Css/Values/Specified/UnevaluatedCalc.hpp"
@@ -37,12 +37,12 @@ namespace krys::web::css::specified
     return UnevaluatedCalcBase {_calc->CopySimplified(conversionData, symbolTable)};
   }
 
-  double UnevaluatedCalcBase::Evaluate(NumericKind kind, const style::BuilderState &state) const noexcept
+  double UnevaluatedCalcBase::Evaluate(NumericKind kind, const css::StyleBuilderState &state) const noexcept
   {
     return Evaluate(kind, state.CssToLengthConversionData(), {});
   }
 
-  double UnevaluatedCalcBase::Evaluate(NumericKind kind, const style::BuilderState &state,
+  double UnevaluatedCalcBase::Evaluate(NumericKind kind, const css::StyleBuilderState &state,
                                        const SymbolTable &symbolTable) const noexcept
   {
     return Evaluate(kind, state.CssToLengthConversionData(), symbolTable);

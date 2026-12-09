@@ -32,7 +32,7 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   void ConservativelyCollectChangedAnimatableProperties(const RenderStyle &a, const RenderStyle &b,
                                                         CSSPropertiesBitSet &changingProperties) noexcept

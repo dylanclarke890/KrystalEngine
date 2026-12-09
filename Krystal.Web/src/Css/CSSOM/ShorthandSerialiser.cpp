@@ -30,7 +30,7 @@
 #include "Krystal.Web/Css/Borders/Specified/BorderRadius.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyInitialValues.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
-#include "Krystal.Web/Css/CSSOM/Extractor/Extractor.hpp"
+#include "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/Css/CSSOM/SideValues.hpp"
 #include "Krystal.Web/Css/CSSOM/StylePropertiesInlines.hpp"
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
@@ -41,7 +41,6 @@
 #include "Krystal.Web/Css/Grid/Specified/GridTemplateAreas.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridTemplateList.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridTrackSizes.hpp"
-#include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/ScrollAnimationsParsing.hpp"
@@ -49,6 +48,7 @@
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeEnd.hpp"
 #include "Krystal.Web/Css/ScrollAnimations/Specified/SingleAnimationRangeStart.hpp"
 #include "Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
@@ -129,7 +129,7 @@ namespace krys::web::css
 
       KRYS_NODISCARD bool SubsequentLonghandsHaveInitialValues(size_t index) const noexcept;
 
-      KRYS_NODISCARD bool CommonSerialisationChecks(const style::Extractor &properties) noexcept;
+      KRYS_NODISCARD bool CommonSerialisationChecks(const css::ComputedStyleExtractor &properties) noexcept;
 
       KRYS_NODISCARD bool CommonSerialisationChecks(const StyleProperties &properties) noexcept;
 
@@ -218,7 +218,8 @@ namespace krys::web::css
       return true;
     }
 
-    bool ShorthandSerialiser::CommonSerialisationChecks(const style::Extractor &properties) noexcept
+    bool
+      ShorthandSerialiser::CommonSerialisationChecks(const css::ComputedStyleExtractor &properties) noexcept
     {
       krys_debug_assert(Length() && Length() <= MaxShorthandLength);
 
@@ -1739,7 +1740,8 @@ namespace krys::web::css
     return ShorthandSerialiser(properties, shorthand).Serialise();
   }
 
-  CSSOMString SerialiseShorthandValue(const style::Extractor &extractor, PropertyId shorthand) noexcept
+  CSSOMString SerialiseShorthandValue(const css::ComputedStyleExtractor &extractor,
+                                      PropertyId shorthand) noexcept
   {
     return ShorthandSerialiser(extractor, shorthand).Serialise().value_or(CSSOMString {});
   }

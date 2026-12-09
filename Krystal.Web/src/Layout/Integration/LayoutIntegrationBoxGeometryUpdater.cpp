@@ -89,7 +89,7 @@ namespace krys::web::layout_integration
 
     KRYS_NODISCARD LayoutUnit UsedValueOrZero(const css::computed::MarginEdge &marginEdge,
                                               Maybe<LayoutUnit> availableWidth,
-                                              const style::ZoomFactor &zoomFactor) noexcept
+                                              const css::ZoomFactor &zoomFactor) noexcept
     {
       if (auto fixed = marginEdge.TryFixed())
       {
@@ -101,12 +101,12 @@ namespace krys::web::layout_integration
         return {};
       }
 
-      return style::EvaluateMinimum<LayoutUnit>(marginEdge, *availableWidth, zoomFactor);
+      return css::EvaluateMinimum<LayoutUnit>(marginEdge, *availableWidth, zoomFactor);
     }
 
     KRYS_NODISCARD LayoutUnit UsedValueOrZero(const css::computed::PaddingEdge &paddingEdge,
                                               Maybe<LayoutUnit> availableWidth,
-                                              const style::ZoomFactor &usedZoom) noexcept
+                                              const css::ZoomFactor &usedZoom) noexcept
     {
       if (auto fixed = paddingEdge.TryFixed())
       {
@@ -118,7 +118,7 @@ namespace krys::web::layout_integration
         return {};
       }
 
-      return style::EvaluateMinimum<LayoutUnit>(paddingEdge, *availableWidth, usedZoom);
+      return css::EvaluateMinimum<LayoutUnit>(paddingEdge, *availableWidth, usedZoom);
     }
 
     inline void AdjustBorderForTableAndFieldset(const RenderBoxModelObject &renderer,
@@ -737,10 +737,10 @@ namespace krys::web::layout_integration
     auto &style = renderer.Style();
 
     auto borderWidths =
-      RectEdges<LayoutUnit> {style::Evaluate<LayoutUnit>(style.BorderTopWidth(), style::ZoomNeeded {}),
-                             style::Evaluate<LayoutUnit>(style.BorderRightWidth(), style::ZoomNeeded {}),
-                             style::Evaluate<LayoutUnit>(style.BorderBottomWidth(), style::ZoomNeeded {}),
-                             style::Evaluate<LayoutUnit>(style.BorderLeftWidth(), style::ZoomNeeded {})};
+      RectEdges<LayoutUnit> {css::Evaluate<LayoutUnit>(style.BorderTopWidth(), css::ZoomNeeded {}),
+                             css::Evaluate<LayoutUnit>(style.BorderRightWidth(), css::ZoomNeeded {}),
+                             css::Evaluate<LayoutUnit>(style.BorderBottomWidth(), css::ZoomNeeded {}),
+                             css::Evaluate<LayoutUnit>(style.BorderLeftWidth(), css::ZoomNeeded {})};
 
     if (!isIntrinsicWidthMode)
     {

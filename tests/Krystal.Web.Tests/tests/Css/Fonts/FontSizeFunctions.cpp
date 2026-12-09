@@ -10,7 +10,7 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   namespace
   {

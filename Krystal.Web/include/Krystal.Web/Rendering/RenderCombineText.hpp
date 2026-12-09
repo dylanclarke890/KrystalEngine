@@ -87,7 +87,7 @@ namespace krys::web
       return u8"RenderCombineText";
     }
 
-    void StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
 
   private:
     void SetRenderedText(utf8_string text) noexcept override;

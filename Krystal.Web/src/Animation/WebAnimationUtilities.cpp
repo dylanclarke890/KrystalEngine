@@ -30,7 +30,7 @@
 #include "Krystal.Web/Animation/Events/CSSAnimationEvent.hpp"
 #include "Krystal.Web/Animation/Events/CSSTransitionEvent.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
-#include "Krystal.Web/Css/Internals/Styleable.hpp"
+#include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorParser.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorParserContext.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
@@ -42,7 +42,7 @@ namespace krys::web
   namespace
   {
     KRYS_NODISCARD bool CompareStyleOriginatedAnimationOwningElementPositionsInDocumentTreeOrder(
-      const style::Styleable &a, const style::Styleable &b) noexcept
+      const css::Styleable &a, const css::Styleable &b) noexcept
     {
       // We should not ever be calling this function with two Elements that are the same. If that were the
       // case, then comparing objects of this kind would yield inconsistent results when comparing A == B and
@@ -77,7 +77,7 @@ namespace krys::web
       };
 
       auto sortingIndex =
-        [](const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) -> SortingIndex
+        [](const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) -> SortingIndex
       {
         if (!pseudoElementIdentifier)
         {
@@ -211,10 +211,10 @@ namespace krys::web
         return false;
       }
 
-      auto aStyleable = style::Styleable(*DynamicDowncast<Element>(DynamicDowncast<Node>(aTarget.get())),
-                                         aAsStyleOriginatedAnimationEvent->PseudoElementIdentifier());
-      auto bStyleable = style::Styleable(*DynamicDowncast<Element>(DynamicDowncast<Node>(bTarget.get())),
-                                         bAsStyleOriginatedAnimationEvent->PseudoElementIdentifier());
+      auto aStyleable = css::Styleable(*DynamicDowncast<Element>(DynamicDowncast<Node>(aTarget.get())),
+                                       aAsStyleOriginatedAnimationEvent->PseudoElementIdentifier());
+      auto bStyleable = css::Styleable(*DynamicDowncast<Element>(DynamicDowncast<Node>(bTarget.get())),
+                                       bAsStyleOriginatedAnimationEvent->PseudoElementIdentifier());
       return CompareStyleOriginatedAnimationOwningElementPositionsInDocumentTreeOrder(aStyleable, bStyleable);
     }
   }
@@ -350,7 +350,7 @@ namespace krys::web
   }
 
   CSSOMString PseudoElementIdentifierAsString(
-    const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
+    const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
   {
     if (!pseudoElementIdentifier)
     {
@@ -384,7 +384,7 @@ namespace krys::web
     }
   }
 
-  Pair<bool, Maybe<style::PseudoElementIdentifier>>
+  Pair<bool, Maybe<css::PseudoElementIdentifier>>
     PseudoElementIdentifierFromString(const CSSOMString &pseudoElement, const Document *document) noexcept
   {
     // https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-pseudoelement

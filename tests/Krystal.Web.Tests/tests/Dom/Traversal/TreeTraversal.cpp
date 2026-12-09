@@ -110,7 +110,7 @@ namespace krys::web::dom::tests
 
   TEST_CASE("TreeTraversal: traversal including pseudo-elements", "[DOM][TreeTraversal]")
   {
-    style::tests::ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
+    css::tests::ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
       #p::before, #p::after, #empty::before { content: "x" }
     </style><div id=root><p id=p><b id=b></b></p><i id=empty></i><s id=s></s></div>)"};
     fixture.Document->UpdateStyleIfNeeded();

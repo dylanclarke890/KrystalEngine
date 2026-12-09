@@ -26,16 +26,15 @@
 #include "Krystal.Web/Css/Masking/Computed/PathOperationWrappers.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/Url.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
-#include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
 #include "Krystal.Web/Svg/SVGURIReference.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   CSSBoxType ToCSSBoxType(const css::specified::GeometryBox &box) noexcept
   {
@@ -63,7 +62,7 @@ namespace krys::web::style
     krys_unreachable();
   }
 
-  Ref<PathOperation> ReferencePathOperationFor(const BuilderState &state,
+  Ref<PathOperation> ReferencePathOperationFor(const StyleBuilderState &state,
                                                const css::specified::Url &url) noexcept
   {
     auto styleUrl = ToComputedUrl(url, state.GetDocument());

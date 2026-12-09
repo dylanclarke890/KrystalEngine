@@ -74,7 +74,7 @@ namespace krys::web
       timing.Duration = DOMString(u8"auto");
     }
     timing.Direction = _timing.Direction;
-    timing.Easing = style::CssText(_timing.TimingFunction);
+    timing.Easing = css::CssText(_timing.TimingFunction);
     return timing;
   }
 
@@ -147,7 +147,7 @@ namespace krys::web
     computedTiming.Iterations = _timing.Iterations;
     computedTiming.Duration = computedDuration;
     computedTiming.Direction = _timing.Direction;
-    computedTiming.Easing = style::CssText(_timing.TimingFunction);
+    computedTiming.Easing = css::CssText(_timing.TimingFunction);
     computedTiming.EndTime = _timing.EndTime;
     computedTiming.ActiveDuration = _timing.ActiveDuration;
     computedTiming.LocalTime = data.LocalTime;

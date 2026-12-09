@@ -26,7 +26,7 @@
 
 #include "Krystal.Web/Css/Overflow/Computed/ScrollbarGutter.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Overflow/Specified/ScrollbarGutter.hpp"
 
 namespace krys::web::css::traits

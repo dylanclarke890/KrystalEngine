@@ -26,7 +26,7 @@
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Attributes.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/Calc/Value.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
@@ -37,21 +37,21 @@
 #include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitConversion.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   // Out of line to avoid inclusion of the `RenderStyle` getters.
   KRYS_NODISCARD float AdjustForZoom(float, const RenderStyle &) noexcept;
 
   KRYS_NODISCARD bool EvaluationTimeZoomEnabled(const RenderStyle &) noexcept;
 
-  KRYS_NODISCARD bool EvaluationTimeZoomEnabled(const BuilderState &) noexcept;
+  KRYS_NODISCARD bool EvaluationTimeZoomEnabled(const StyleBuilderState &) noexcept;
 
 #pragma region Conversion Data specialization
 
   template <typename T>
   struct ConversionDataSpecializer
   {
-    KRYS_NODISCARD css::ToLengthConversionData operator()(const BuilderState &state) const noexcept
+    KRYS_NODISCARD css::ToLengthConversionData operator()(const StyleBuilderState &state) const noexcept
     {
       return state.CssToLengthConversionData();
     }
@@ -62,7 +62,7 @@ namespace krys::web::style
   template <auto R>
   struct ConversionDataSpecializer<css::LengthLiteral<R>>
   {
-    KRYS_NODISCARD css::ToLengthConversionData operator()(const BuilderState &state) const noexcept
+    KRYS_NODISCARD css::ToLengthConversionData operator()(const StyleBuilderState &state) const noexcept
     {
       if constexpr (R.ZoomOptions == css::NumericRangeZoomOptions::Default)
       {
@@ -83,7 +83,7 @@ namespace krys::web::style
   };
 
   template <typename T>
-  KRYS_NODISCARD css::ToLengthConversionData ConversionData(const BuilderState &state) noexcept
+  KRYS_NODISCARD css::ToLengthConversionData ConversionData(const StyleBuilderState &state) noexcept
   {
     return ConversionDataSpecializer<T> {}(state);
   }
@@ -134,7 +134,7 @@ namespace krys::web::css
                                        const Rest &...) noexcept
     {
       krys_debug_assert(!ConversionToCanonicalUnitRequiresConversionData(value.Unit));
-      return style::CanonicalizeAndClampLength(value.Value, value.Unit, tag);
+      return css::CanonicalizeAndClampLength(value.Value, value.Unit, tag);
     }
 
     template <auto R, typename... Rest>
@@ -148,7 +148,7 @@ namespace krys::web::css
       // container, the units that use them resolve to fallbacks.
       krys_debug_assert(dependencies.Properties.empty() || conversionData.Style());
 #endif
-      return style::CanonicalizeAndClampLength(value.Value, value.Unit, conversionData);
+      return css::CanonicalizeAndClampLength(value.Value, value.Unit, conversionData);
     }
 
     /// @brief The computed `<angle-percentage>` or `<length-percentage>` of a calculation: its dimension or
@@ -222,7 +222,7 @@ namespace krys::web::css::traits
       }
       else if constexpr (Specified::Kind == NumericKind::Integer)
       {
-        return {style::RoundForImpreciseConversion<V>(value.Value)};
+        return {css::RoundForImpreciseConversion<V>(value.Value)};
       }
       else if constexpr (requires { Canonicalize(value); })
       {
@@ -254,12 +254,13 @@ namespace krys::web::css::traits
                             [&](const auto &alternative) -> T { return (*this)(alternative, context...); });
     }
 
-    KRYS_NODISCARD T operator()(const Specified &value, const style::BuilderState &state) noexcept
+    KRYS_NODISCARD T operator()(const Specified &value, const css::StyleBuilderState &state) noexcept
     {
-      return (*this)(value, style::ConversionData<Literal>(state));
+      return (*this)(value, css::ConversionData<Literal>(state));
     }
 
-    KRYS_NODISCARD T operator()(const specified::Number<> &value, const style::BuilderState &state) noexcept
+    KRYS_NODISCARD T operator()(const specified::Number<> &value,
+                                const css::StyleBuilderState &state) noexcept
     requires IsClampedNumber
     {
       return {ClampToRange<T::Range, typename T::ResolvedValueType>(
@@ -326,7 +327,7 @@ namespace krys::web::css::traits
     {
       if constexpr (TValue::CSS::Kind == NumericKind::Length)
       {
-        return {value.Unit, style::UnzoomedLength(value, style)};
+        return {value.Unit, css::UnzoomedLength(value, style)};
       }
       else
       {

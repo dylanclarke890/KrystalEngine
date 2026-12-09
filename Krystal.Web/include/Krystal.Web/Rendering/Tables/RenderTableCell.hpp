@@ -133,7 +133,7 @@ namespace krys::web
 
     KRYS_NODISCARD uint32 RowIndex() const noexcept;
 
-    KRYS_NODISCARD Pair<css::computed::PreferredSize, style::ZoomFactor>
+    KRYS_NODISCARD Pair<css::computed::PreferredSize, css::ZoomFactor>
       StyleOrColLogicalWidth() const noexcept;
 
     KRYS_NODISCARD LayoutUnit LogicalHeightForRowSizing() const noexcept;
@@ -299,7 +299,7 @@ namespace krys::web
       LocalRectsForRepaint(RepaintOutlineBounds repaintOutlineBounds) const noexcept override;
 
   private:
-    void StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
 
     void ComputePreferredLogicalWidths() noexcept override;
 

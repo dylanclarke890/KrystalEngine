@@ -27,7 +27,7 @@
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Grid/Computed/GridPosition.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridTemplateList.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
@@ -168,7 +168,7 @@ namespace krys::web::css::traits
 {
   computed::GridTemplateList
     ToComputed<computed::GridTemplateList>::operator()(const specified::GridTemplateList &value,
-                                                       const style::BuilderState &state) noexcept
+                                                       const css::StyleBuilderState &state) noexcept
   {
     using computed::GridTrackList;
 

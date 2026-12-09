@@ -41,7 +41,7 @@ What's out of scope by choice (scripting, the network, frames, workers and the r
 
 ### Missing
 
-- No user or extension style sheets: `ScopeRuleSets::InitializeUserStyle` adds nothing and `Style::Scope` has no injected author sheets (FIXMEs), and user style sheets' `@import`s and load options aren't handled.
+- No user or extension style sheets: `ScopeRuleSets::InitializeUserStyle` adds nothing and `css::StyleScope` has no injected author sheets (FIXMEs), and user style sheets' `@import`s and load options aren't handled.
 
 ## Style (cascade and computed values)
 
@@ -50,7 +50,7 @@ What's out of scope by choice (scripting, the network, frames, workers and the r
 
 ### Missing
 
-- `Style::PendingResources` has no user agent shadow tree support and no anonymous mode for masks (FIXME).
+- `css::LoadPendingResources` has no user agent shadow tree support and no anonymous mode for masks (FIXME).
 
 ## Animations
 

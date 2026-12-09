@@ -38,7 +38,7 @@ namespace krys::web
 {
   class RenderStyle;
 
-  namespace style
+  namespace css
   {
     struct ZoomFactor;
   }
@@ -204,12 +204,11 @@ namespace krys::web::layout
       LayoutGridItems(const PlacedGridItems &placedGridItems,
                       const UsedTrackSizes &usedTrackSizes) const noexcept;
 
-    KRYS_NODISCARD static List<UsedMargins>
-      ComputeInlineMargins(const PlacedGridItems &placedGridItems,
-                           const style::ZoomFactor &zoomFactor) noexcept;
+    KRYS_NODISCARD static List<UsedMargins> ComputeInlineMargins(const PlacedGridItems &placedGridItems,
+                                                                 const css::ZoomFactor &zoomFactor) noexcept;
 
     KRYS_NODISCARD static List<UsedMargins> ComputeBlockMargins(const PlacedGridItems &placedGridItems,
-                                                                const style::ZoomFactor &zoomFactor) noexcept;
+                                                                const css::ZoomFactor &zoomFactor) noexcept;
 
     KRYS_NODISCARD static BorderBoxPositions
       PerformInlineAxisSelfAlignment(const PlacedGridItems &placedGridItems,

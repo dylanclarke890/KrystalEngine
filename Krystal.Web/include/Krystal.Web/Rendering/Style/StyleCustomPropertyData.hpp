@@ -30,7 +30,7 @@
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Variables/Computed/CustomProperty.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   /// @brief The custom properties of a style, shared copy-on-write between styles.
   /// @note Copies reference their source as a parent instead of copying it when it holds many properties, so

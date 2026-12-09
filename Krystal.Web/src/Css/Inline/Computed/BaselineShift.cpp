@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Css/Inline/Computed/BaselineShift.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Inline/Specified/BaselineShift.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
@@ -36,7 +36,7 @@ namespace krys::web::css::traits
 {
   computed::BaselineShift
     ToComputed<computed::BaselineShift>::operator()(const specified::BaselineShift &value,
-                                                    const style::BuilderState &state) noexcept
+                                                    const css::StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(value,
                           [&](const auto &value) -> computed::BaselineShift

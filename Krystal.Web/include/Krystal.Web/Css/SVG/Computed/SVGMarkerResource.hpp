@@ -64,7 +64,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::SVGMarkerResource>
   {
     KRYS_NODISCARD computed::SVGMarkerResource operator()(const specified::SVGMarkerResource &,
-                                                          const style::BuilderState &) noexcept;
+                                                          const css::StyleBuilderState &) noexcept;
   };
 }
 

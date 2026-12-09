@@ -25,21 +25,19 @@
 
 #include "Krystal.Web/Css/Masking/Computed/MaskBorder.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Borders/Specified/BorderImage.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
-#include "Krystal.Web/Css/Images/Specified/Image.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 
 namespace krys::web::css::computed
 {
   MaskBorder::MaskBorder() noexcept
-      : Source {style::ComputedStyle::InitialMaskBorderSource()},
-        Slice {style::ComputedStyle::InitialMaskBorderSlice()},
-        Width {style::ComputedStyle::InitialMaskBorderWidth()},
-        Outset {style::ComputedStyle::InitialMaskBorderOutset()},
-        Repeat {style::ComputedStyle::InitialMaskBorderRepeat()}
+      : Source {css::ComputedStyle::InitialMaskBorderSource()},
+        Slice {css::ComputedStyle::InitialMaskBorderSlice()},
+        Width {css::ComputedStyle::InitialMaskBorderWidth()},
+        Outset {css::ComputedStyle::InitialMaskBorderOutset()},
+        Repeat {css::ComputedStyle::InitialMaskBorderRepeat()}
   {
   }
 

@@ -159,7 +159,7 @@ namespace krys::web
 
       if (forceBackgroundToWhite)
       {
-        if (style::HasAnyBackgroundClipText(renderer.Style().BackgroundLayers()))
+        if (css::HasAnyBackgroundClipText(renderer.Style().BackgroundLayers()))
         {
           paintStyle.FillColor = Colour::black;
         }

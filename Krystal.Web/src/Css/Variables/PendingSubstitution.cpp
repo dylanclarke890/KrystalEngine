@@ -24,15 +24,15 @@
  */
 
 #include "Krystal.Web/Css/Variables/PendingSubstitution.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/Builder.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilder.hpp"
 #include "Krystal.Web/Css/CSSOM/ParsedPropertyList.hpp"
-#include "Krystal.Web/Css/Internals/Rules/RuleType.hpp"
+#include "Krystal.Web/Css/CSSOM/RuleType.hpp"
 #include "Krystal.Web/Css/Values/Parsing/PropertyParser.hpp"
 #include <algorithm>
 
 namespace krys::web::css
 {
-  const Property *PendingSubstitution::ResolveProperty(style::Builder &builder,
+  const Property *PendingSubstitution::ResolveProperty(css::StyleBuilder &builder,
                                                        PropertyId propertyId) const noexcept
   {
     if (!_shorthandValue->ResolveAndCacheValue(

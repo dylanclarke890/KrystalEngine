@@ -58,16 +58,16 @@
 #include "Krystal.Web/Css/CSSOM/Markup.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
-#include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
-#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertyRegistry.hpp"
 #include "Krystal.Web/Css/PropertiesValuesApi/CustomPropertySyntax.hpp"
 #include "Krystal.Web/Css/PropertiesValuesApi/RegisteredCustomProperty.hpp"
+#include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Css/Syntax/InputStream.hpp"
 #include "Krystal.Web/Css/Syntax/Parser.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 
 namespace krys::web
@@ -179,11 +179,11 @@ namespace krys::web
       std::ignore = tokenizer.PumpTokenizer();
 
       auto parsedInitialValue =
-        style::CustomPropertyRegistry::ParseInitialValue(document, name, *syntax, tokenizer.Tokens());
+        css::CustomPropertyRegistry::ParseInitialValue(document, name, *syntax, tokenizer.Tokens());
       if (!parsedInitialValue)
       {
         if (parsedInitialValue.error()
-            == style::CustomPropertyRegistry::ParseInitialValueError::NotComputationallyIndependent)
+            == css::CustomPropertyRegistry::ParseInitialValueError::NotComputationallyIndependent)
         {
           return Exception {ExceptionCode::SyntaxError,
                             u8"The given initial value must be computationally independent."};
@@ -193,7 +193,7 @@ namespace krys::web
       }
 
       initialValue = parsedInitialValue->first;
-      if (parsedInitialValue->second == style::CustomPropertyRegistry::ViewportUnitDependency::Yes)
+      if (parsedInitialValue->second == css::CustomPropertyRegistry::ViewportUnitDependency::Yes)
       {
         initialValueTokensForViewportUnits = css::VariableData::Create(tokenizer.Tokens());
         document.SetHasStyleWithViewportUnits();

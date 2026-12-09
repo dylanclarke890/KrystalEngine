@@ -157,7 +157,7 @@ namespace krys::web
 
     void WillBeDestroyed() noexcept override;
 
-    void StyleDidChange(style::Difference, const RenderStyle *oldStyle) noexcept final;
+    void StyleDidChange(css::StyleDifference, const RenderStyle *oldStyle) noexcept final;
 
     bool NodeAtPointF(const HitTestRequest &, HitTestResult &, const PointF &pointInParent,
                       HitTestAction) noexcept override;

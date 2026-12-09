@@ -80,9 +80,9 @@ namespace krys
 
 namespace krys::web
 {
-  namespace style
+  namespace css
   {
-    struct Difference;
+    struct StyleDifference;
     enum class TransformResolverOption : uint8;
   }
 
@@ -91,9 +91,9 @@ namespace krys::web
   enum class ContentChangeType : uint8;
   class GraphicsContext;
   class GraphicsContextStateSaver;
-  class HitTestingTransformState;
   class HitTestRequest;
   class HitTestResult;
+  class HitTestingTransformState;
   class Path;
   class PlatformMouseEvent;
   class RenderBox;
@@ -944,7 +944,7 @@ namespace krys::web
              || _hasAlwaysIncludedInZOrderListsDescendantsStatusDirty;
     }
 
-    void StyleChanged(style::Difference diff, const RenderStyle *oldStyle) noexcept;
+    void StyleChanged(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept;
 
     KRYS_NODISCARD bool IsSelfPaintingLayer() const noexcept
     {
@@ -1392,13 +1392,13 @@ namespace krys::web
     // updateTransformFromStyle computes a transform according to the passed options (e.g. transform-origin
     // baked in or excluded) and the given style.
     void UpdateTransformFromStyle(TransformationMatrix &transform, const RenderStyle &style,
-                                  EnumSet<style::TransformResolverOption> options) const noexcept;
+                                  EnumSet<css::TransformResolverOption> options) const noexcept;
 
     // currentTransform computes a transform which takes accelerated animations into account. The
     // resulting transform has transform-origin baked in, unless non-default options are given. If
     // the layer does not have a transform, the identity matrix is returned.
     KRYS_NODISCARD TransformationMatrix
-      CurrentTransform(EnumSet<style::TransformResolverOption> options) const noexcept;
+      CurrentTransform(EnumSet<css::TransformResolverOption> options) const noexcept;
 
     KRYS_NODISCARD TransformationMatrix CurrentTransform() const noexcept;
 
@@ -2118,7 +2118,7 @@ namespace krys::web
 
     void ClearLayerClipPath() noexcept;
 
-    void UpdateFiltersAfterStyleChange(style::Difference, const RenderStyle *oldStyle) noexcept;
+    void UpdateFiltersAfterStyleChange(css::StyleDifference, const RenderStyle *oldStyle) noexcept;
 
     void UpdateFilterPaintingStrategy() noexcept;
 

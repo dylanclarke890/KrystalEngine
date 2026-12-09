@@ -29,16 +29,12 @@ namespace krys::web
   class Node;
 }
 
-namespace krys::web::style
-{
-  class Scope;
-}
-
 namespace krys::web::css
 {
   class KeyframesRule;
   class StyleRule;
   class StyleRuleWithNesting;
+  class StyleScope;
   class StyleSheetContents;
 }
 
@@ -109,7 +105,7 @@ namespace krys::web
     bool _isOriginClean {true};
     CSSOMString _title;
     css::mq::MediaQueryList _mediaQueries;
-    WeakPtr<style::Scope> _styleScope;
+    WeakPtr<css::StyleScope> _styleScope;
     WeakPtr<Document> _constructorDocument;
     WeakPtr<Node> _ownerNode;
     WeakPtr<CSSImportRule> _ownerRule;
@@ -252,7 +248,7 @@ namespace krys::web
 
     KRYS_NODISCARD const CSSStyleSheet &RootStyleSheet() const noexcept;
 
-    KRYS_NODISCARD style::Scope *StyleScope() noexcept;
+    KRYS_NODISCARD css::StyleScope *StyleScope() noexcept;
 
     KRYS_NODISCARD const css::mq::MediaQueryList &MediaQueries() const noexcept
     {
@@ -315,7 +311,7 @@ namespace krys::web
     KRYS_NODISCARD bool IsDetached() const noexcept;
 
   private:
-    void ForEachStyleScope(KRYS_NOESCAPE const Func<void(style::Scope &)> &apply) noexcept;
+    void ForEachStyleScope(KRYS_NOESCAPE const Func<void(css::StyleScope &)> &apply) noexcept;
 
     KRYS_NODISCARD bool IsCSSStyleSheet() const noexcept final
     {

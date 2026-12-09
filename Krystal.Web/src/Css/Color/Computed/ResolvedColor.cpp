@@ -43,7 +43,7 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   css::computed::Color ToComputedColor(const css::specified::ResolvedColor &unresolved,
                                        ColorResolutionState &) noexcept

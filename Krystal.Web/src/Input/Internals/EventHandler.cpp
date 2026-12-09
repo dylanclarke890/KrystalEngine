@@ -29,7 +29,7 @@
 #include "Krystal.Web/Input/Internals/EventHandler.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
-#include "Krystal.Web/Css/Internals/Styleable.hpp"
+#include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/UI/Computed/Cursor.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
@@ -1938,8 +1938,7 @@ namespace krys::web
     const RenderObject *renderer = node->Renderer();
     if (auto *element = DynamicDowncast<Element>(node); element && result.GetPseudoElementIdentifier())
     {
-      auto *pseudoElementRenderer =
-        style::Styleable(*element, result.GetPseudoElementIdentifier()).Renderer();
+      auto *pseudoElementRenderer = css::Styleable(*element, result.GetPseudoElementIdentifier()).Renderer();
       renderer = pseudoElementRenderer ? pseudoElementRenderer : renderer;
     }
     const RenderStyle *style = renderer ? &renderer->Style() : nullptr;

@@ -28,11 +28,11 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include <tuple>
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/TextDecoration/Specified/TextEmphasisStyle.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   namespace
   {
@@ -102,7 +102,7 @@ namespace krys::web::css::computed
   {
     return krys::SwitchOn(
       Value, [&](const css::keywords::None &) -> CSSOMStringAtom { return null; },
-      [&](const Shape &shape) -> CSSOMStringAtom { return style::MarkStringFromShape(shape); },
+      [&](const Shape &shape) -> CSSOMStringAtom { return css::MarkStringFromShape(shape); },
       [&](const CSSOMStringAtom &customMark) -> CSSOMStringAtom { return customMark; });
   }
 }
@@ -129,7 +129,7 @@ namespace krys::web::css::traits
 {
   computed::TextEmphasisStyle
     ToComputed<computed::TextEmphasisStyle>::operator()(const specified::TextEmphasisStyle &value,
-                                                        const style::BuilderState &state) noexcept
+                                                        const css::StyleBuilderState &state) noexcept
   {
     using Computed = computed::TextEmphasisStyle;
 

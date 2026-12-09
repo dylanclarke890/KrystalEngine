@@ -90,7 +90,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::TextDecorationThickness>
   {
     KRYS_NODISCARD computed::TextDecorationThickness operator()(const specified::TextDecorationThickness &,
-                                                                const style::BuilderState &) noexcept;
+                                                                const css::StyleBuilderState &) noexcept;
   };
 
   template <>

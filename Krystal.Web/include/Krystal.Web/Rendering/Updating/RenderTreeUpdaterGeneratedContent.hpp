@@ -54,13 +54,13 @@ namespace krys::web
 
     explicit GeneratedContent(RenderTreeUpdater &updater) noexcept;
 
-    void UpdateBeforeOrAfterPseudoElement(Element &current, const style::ElementUpdate &elementUpdate,
+    void UpdateBeforeOrAfterPseudoElement(Element &current, const css::ElementStyleUpdate &elementUpdate,
                                           PseudoElementType pseudoElementType) noexcept;
 
     void UpdateRemainingQuotes() noexcept;
 
     void UpdateBackdropRenderer(RenderElement &renderer,
-                                style::DifferenceResult minimalStyleDifference) noexcept;
+                                css::StyleDifferenceResult minimalStyleDifference) noexcept;
 
     void UpdateCounters() noexcept;
 

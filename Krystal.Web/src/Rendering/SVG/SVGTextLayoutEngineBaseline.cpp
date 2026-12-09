@@ -40,7 +40,7 @@ namespace krys::web
       [&](const css::keywords::Sub &) -> float { return -_font.MetricsOfPrimaryFont().Height() / 2; },
       [&](const css::keywords::Super &) -> float { return _font.MetricsOfPrimaryFont().Height() / 2; },
       [&](const css::computed::BaselineShift::Length &length) -> float
-      { return style::Evaluate<float>(length, _font.Size(), style::ZoomNeeded {}); });
+      { return css::Evaluate<float>(length, _font.Size(), css::ZoomNeeded {}); });
   }
 
   css::computed::AlignmentBaseline SVGTextLayoutEngineBaseline::DominantBaselineToAlignmentBaseline(

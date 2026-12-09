@@ -184,7 +184,7 @@ namespace krys::web::layout
         {
           return true;
         }
-        if (inlineBox.Style().BoxDecorationBreak() != style::ComputedStyle::InitialBoxDecorationBreak())
+        if (inlineBox.Style().BoxDecorationBreak() != css::ComputedStyle::InitialBoxDecorationBreak())
         {
           return true;
         }

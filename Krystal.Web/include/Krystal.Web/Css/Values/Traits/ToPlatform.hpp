@@ -27,12 +27,12 @@
 #include "Krystal.Core/Attributes.hpp"
 #include <utility>
 
-namespace krys::web::style
+namespace krys::web::css
 {
   /// @brief All leaf types must implement the following:
   ///
   /// template<>
-  /// struct krys::web::style::ToPlatform<StyleType>
+  /// struct krys::web::css::ToPlatform<StyleType>
   /// {
   ///   PlatformType operator()(const StyleType&) noexcept;
   /// };

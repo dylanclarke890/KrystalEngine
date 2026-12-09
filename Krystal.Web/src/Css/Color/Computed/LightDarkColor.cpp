@@ -29,7 +29,7 @@
 #include "Krystal.Web/Css/Color/Specified/LightDarkColor.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   css::computed::Color ToComputedColor(const css::specified::LightDarkColor &unresolved,
                                        ColorResolutionState &state) noexcept

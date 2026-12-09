@@ -1,7 +1,7 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web/Css/CounterStyles/Computed/CounterStyle.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   TEST_CASE("Style counter styles", "[Style][Values][CounterStyles]")
   {

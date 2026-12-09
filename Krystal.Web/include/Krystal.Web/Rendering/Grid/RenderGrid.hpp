@@ -146,7 +146,7 @@ namespace krys::web
 
     KRYS_NODISCARD utf8_stringview RenderName() const noexcept override;
 
-    void StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
 
     void LayoutBlock(RelayoutChildren relayoutChildren,
                      LayoutUnit pageLogicalHeight = 0_lu) noexcept override;
@@ -169,7 +169,7 @@ namespace krys::web
       SubgridDidChange descendantSubgridsNeedItemPlacement = SubgridDidChange::No) noexcept;
 
     KRYS_NODISCARD List<LayoutUnit>
-      TrackSizesForComputedStyle(style::GridTrackSizingDirection direction) const noexcept;
+      TrackSizesForComputedStyle(css::GridTrackSizingDirection direction) const noexcept;
 
     KRYS_NODISCARD const List<LayoutUnit> &ColumnPositions() const noexcept
     {
@@ -181,31 +181,30 @@ namespace krys::web
       return _rowPositions;
     }
 
-    KRYS_NODISCARD const List<LayoutUnit> &Positions(style::GridTrackSizingDirection direction) const noexcept
+    KRYS_NODISCARD const List<LayoutUnit> &Positions(css::GridTrackSizingDirection direction) const noexcept
     {
-      return direction == style::GridTrackSizingDirection::Columns ? ColumnPositions() : RowPositions();
+      return direction == css::GridTrackSizingDirection::Columns ? ColumnPositions() : RowPositions();
     }
 
-    KRYS_NODISCARD uint32
-      AutoRepeatCountForDirection(style::GridTrackSizingDirection direction) const noexcept
+    KRYS_NODISCARD uint32 AutoRepeatCountForDirection(css::GridTrackSizingDirection direction) const noexcept
     {
       return CurrentGrid().AutoRepeatTracks(direction);
     }
 
     KRYS_NODISCARD uint32
-      ExplicitGridStartForDirection(style::GridTrackSizingDirection direction) const noexcept
+      ExplicitGridStartForDirection(css::GridTrackSizingDirection direction) const noexcept
     {
       return CurrentGrid().ExplicitGridStart(direction);
     }
 
     // Required by GridTrackSizingAlgorithm. Keep them under control.
-    KRYS_NODISCARD LayoutUnit GuttersSize(style::GridTrackSizingDirection direction, uint32 startLine,
+    KRYS_NODISCARD LayoutUnit GuttersSize(css::GridTrackSizingDirection direction, uint32 startLine,
                                           uint32 span, Maybe<LayoutUnit> availableSize) const noexcept;
 
-    KRYS_NODISCARD LayoutUnit GridItemOffset(style::GridTrackSizingDirection direction) const noexcept;
+    KRYS_NODISCARD LayoutUnit GridItemOffset(css::GridTrackSizingDirection direction) const noexcept;
 
     KRYS_NODISCARD Maybe<LayoutUnit>
-      ExplicitIntrinsicInnerLogicalSize(style::GridTrackSizingDirection direction) const noexcept;
+      ExplicitIntrinsicInnerLogicalSize(css::GridTrackSizingDirection direction) const noexcept;
 
     void UpdateGridAreaLogicalSize(RenderBox &gridItem, Maybe<LayoutUnit> width,
                                    Maybe<LayoutUnit> height) const noexcept;
@@ -214,14 +213,14 @@ namespace krys::web
 
     KRYS_NODISCARD bool
       IsBaselineAlignmentForGridItem(const RenderBox &gridItem,
-                                     style::GridTrackSizingDirection alignmentContext) const noexcept;
+                                     css::GridTrackSizingDirection alignmentContext) const noexcept;
 
     KRYS_NODISCARD StyleSelfAlignmentData
-      SelfAlignmentForGridItem(style::GridTrackSizingDirection alignmentContext, const RenderBox &gridItem,
+      SelfAlignmentForGridItem(css::GridTrackSizingDirection alignmentContext, const RenderBox &gridItem,
                                const RenderStyle *gridStyle = nullptr) const noexcept;
 
     KRYS_NODISCARD StyleContentAlignmentData
-      ContentAlignment(style::GridTrackSizingDirection direction) const noexcept;
+      ContentAlignment(css::GridTrackSizingDirection direction) const noexcept;
 
     // These functions handle the actual implementation of layoutBlock based on if
     // the grid is a standard grid or a masonry one. While masonry is an extension of grid,
@@ -234,59 +233,59 @@ namespace krys::web
     // Computes the span relative to this RenderGrid, even if the RenderBox is a grid item
     // of a descendant subgrid.
     KRYS_NODISCARD GridSpan GridSpanForGridItem(const RenderBox &gridItem,
-                                                style::GridTrackSizingDirection direction) const noexcept;
+                                                css::GridTrackSizingDirection direction) const noexcept;
 
     KRYS_NODISCARD bool IsSubgrid() const noexcept;
 
-    KRYS_NODISCARD bool IsSubgrid(style::GridTrackSizingDirection direction) const noexcept;
+    KRYS_NODISCARD bool IsSubgrid(css::GridTrackSizingDirection direction) const noexcept;
 
     KRYS_NODISCARD bool IsSubgridRows() const noexcept
     {
-      return IsSubgrid(style::GridTrackSizingDirection::Rows);
+      return IsSubgrid(css::GridTrackSizingDirection::Rows);
     }
 
     KRYS_NODISCARD bool IsSubgridColumns() const noexcept
     {
-      return IsSubgrid(style::GridTrackSizingDirection::Columns);
+      return IsSubgrid(css::GridTrackSizingDirection::Columns);
     }
 
     KRYS_NODISCARD bool
-      IsSubgridInParentDirection(style::GridTrackSizingDirection parentDirection) const noexcept;
+      IsSubgridInParentDirection(css::GridTrackSizingDirection parentDirection) const noexcept;
 
     // Returns true if this grid is inheriting subgridded tracks for
     // the given direction from the specified ancestor. This handles
     // nested subgrids, where ancestor may not be our direct parent.
-    KRYS_NODISCARD bool IsSubgridOf(style::GridTrackSizingDirection direction,
+    KRYS_NODISCARD bool IsSubgridOf(css::GridTrackSizingDirection direction,
                                     const RenderGrid &ancestor) const noexcept;
 
     KRYS_NODISCARD bool IsMasonry() const noexcept;
 
-    KRYS_NODISCARD bool IsMasonry(style::GridTrackSizingDirection direction) const noexcept;
+    KRYS_NODISCARD bool IsMasonry(css::GridTrackSizingDirection direction) const noexcept;
 
     KRYS_NODISCARD bool AreMasonryRows() const noexcept
     {
-      return IsMasonry(style::GridTrackSizingDirection::Rows);
+      return IsMasonry(css::GridTrackSizingDirection::Rows);
     }
 
     KRYS_NODISCARD bool AreMasonryColumns() const noexcept
     {
-      return IsMasonry(style::GridTrackSizingDirection::Columns);
+      return IsMasonry(css::GridTrackSizingDirection::Columns);
     }
 
     KRYS_NODISCARD const Grid &CurrentGrid() const noexcept;
 
     KRYS_NODISCARD Grid &CurrentGrid() noexcept;
 
-    KRYS_NODISCARD uint32 NumTracks(style::GridTrackSizingDirection direction) const noexcept;
+    KRYS_NODISCARD uint32 NumTracks(css::GridTrackSizingDirection direction) const noexcept;
 
     void PlaceItems() noexcept;
 
     KRYS_NODISCARD Maybe<LayoutUnit>
-      AvailableSpaceForGutters(style::GridTrackSizingDirection direction) const noexcept;
+      AvailableSpaceForGutters(css::GridTrackSizingDirection direction) const noexcept;
 
-    KRYS_NODISCARD LayoutUnit GridGap(style::GridTrackSizingDirection direction) const noexcept;
+    KRYS_NODISCARD LayoutUnit GridGap(css::GridTrackSizingDirection direction) const noexcept;
 
-    KRYS_NODISCARD LayoutUnit GridGap(style::GridTrackSizingDirection direction,
+    KRYS_NODISCARD LayoutUnit GridGap(css::GridTrackSizingDirection direction,
                                       Maybe<LayoutUnit> availableSize) const noexcept;
 
     KRYS_NODISCARD LayoutUnit MasonryContentSize() const noexcept;
@@ -296,7 +295,7 @@ namespace krys::web
     KRYS_NODISCARD Maybe<GridItemSizeCache> &IntrinsicLogicalHeightsForRowSizingFirstPass() const noexcept;
 
     KRYS_NODISCARD bool
-      ShouldCheckExplicitIntrinsicInnerLogicalSize(style::GridTrackSizingDirection direction) const noexcept;
+      ShouldCheckExplicitIntrinsicInnerLogicalSize(css::GridTrackSizingDirection direction) const noexcept;
 
     // Checks both the grid container and the grid since the grid container is sized
     // according to the rules of the formatting context it lives in while the size of the
@@ -325,12 +324,12 @@ namespace krys::web
     void ComputeIntrinsicLogicalWidths(LayoutUnit &minLogicalWidth,
                                        LayoutUnit &maxLogicalWidth) const noexcept override;
 
-    KRYS_NODISCARD bool SelfAlignmentChangedToStretch(style::GridTrackSizingDirection alignmentContext,
+    KRYS_NODISCARD bool SelfAlignmentChangedToStretch(css::GridTrackSizingDirection alignmentContext,
                                                       const RenderStyle &oldStyle,
                                                       const RenderStyle &newStyle,
                                                       const RenderBox &gridItem) const noexcept;
 
-    KRYS_NODISCARD bool SelfAlignmentChangedFromStretch(style::GridTrackSizingDirection alignmentContext,
+    KRYS_NODISCARD bool SelfAlignmentChangedFromStretch(css::GridTrackSizingDirection alignmentContext,
                                                         const RenderStyle &oldStyle,
                                                         const RenderStyle &newStyle,
                                                         const RenderBox &gridItem) const noexcept;
@@ -343,17 +342,17 @@ namespace krys::web
 
     KRYS_NODISCARD bool ImplicitGridLinesDefinitionDidChange(const RenderStyle &oldStyle) const noexcept;
 
-    KRYS_NODISCARD uint32 ComputeAutoRepeatTracksCount(style::GridTrackSizingDirection direction,
+    KRYS_NODISCARD uint32 ComputeAutoRepeatTracksCount(css::GridTrackSizingDirection direction,
                                                        Maybe<LayoutUnit> availableSize) const noexcept;
 
-    KRYS_NODISCARD uint32 ClampAutoRepeatTracks(style::GridTrackSizingDirection direction,
+    KRYS_NODISCARD uint32 ClampAutoRepeatTracks(css::GridTrackSizingDirection direction,
                                                 uint32 autoRepeatTracks) const noexcept;
 
     KRYS_NODISCARD layout::IndexRange
-      AutoRepeatTracksRange(style::GridTrackSizingDirection direction) const noexcept;
+      AutoRepeatTracksRange(css::GridTrackSizingDirection direction) const noexcept;
 
     KRYS_NODISCARD UniquePtr<OrderedTrackIndexSet>
-      ComputeEmptyTracksForAutoRepeat(style::GridTrackSizingDirection direction) const noexcept;
+      ComputeEmptyTracksForAutoRepeat(css::GridTrackSizingDirection direction) const noexcept;
 
     void PerformPreLayoutForGridItems(
       const GridTrackSizingAlgorithm &algorithm,
@@ -364,7 +363,7 @@ namespace krys::web
     void PopulateExplicitGridAndOrderIterator() noexcept;
 
     KRYS_NODISCARD GridArea CreateEmptyGridAreaAtSpecifiedPositionsOutsideGrid(
-      const RenderBox &gridItem, style::GridTrackSizingDirection specifiedDirection,
+      const RenderBox &gridItem, css::GridTrackSizingDirection specifiedDirection,
       const GridSpan &specifiedPositions) const noexcept;
 
     KRYS_NODISCARD bool
@@ -376,27 +375,25 @@ namespace krys::web
 
     void PlaceAutoMajorAxisItemOnGrid(RenderBox &gridItem, AutoPlacementCursor &autoPlacementCursor) noexcept;
 
-    KRYS_NODISCARD style::GridTrackSizingDirection AutoPlacementMajorAxisDirection() const noexcept;
+    KRYS_NODISCARD css::GridTrackSizingDirection AutoPlacementMajorAxisDirection() const noexcept;
 
-    KRYS_NODISCARD style::GridTrackSizingDirection AutoPlacementMinorAxisDirection() const noexcept;
+    KRYS_NODISCARD css::GridTrackSizingDirection AutoPlacementMinorAxisDirection() const noexcept;
 
     KRYS_NODISCARD bool CanPerformSimplifiedLayout() const noexcept final;
 
     void PrepareGridItemForPositionedLayout(RenderBox &gridItem) noexcept;
 
-    KRYS_NODISCARD bool
-      HasStaticPositionForGridItem(const RenderBox &gridItem,
-                                   style::GridTrackSizingDirection direction) const noexcept;
+    KRYS_NODISCARD bool HasStaticPositionForGridItem(const RenderBox &gridItem,
+                                                     css::GridTrackSizingDirection direction) const noexcept;
 
     void LayoutOutOfFlowBox(RenderBox &gridItem, RelayoutChildren relayoutChildren,
                             bool fixedPositionObjectsOnly) noexcept override;
 
-    void ComputeTrackSizesForDefiniteSize(style::GridTrackSizingDirection direction,
-                                          LayoutUnit availableSpace,
+    void ComputeTrackSizesForDefiniteSize(css::GridTrackSizingDirection direction, LayoutUnit availableSpace,
                                           GridLayoutState &gridLayoutState) noexcept;
 
     void ComputeTrackSizesForIndefiniteSize(GridTrackSizingAlgorithm &algorithm,
-                                            style::GridTrackSizingDirection direction,
+                                            css::GridTrackSizingDirection direction,
                                             GridLayoutState &gridLayoutState,
                                             LayoutUnit *minIntrinsicSize = nullptr,
                                             LayoutUnit *maxIntrinsicSize = nullptr) const noexcept;
@@ -412,14 +409,14 @@ namespace krys::web
     void LayoutMasonryItems(GridLayoutState &gridLayoutState) noexcept;
 
     void PopulateGridPositionsForDirection(const GridTrackSizingAlgorithm &algorithm,
-                                           style::GridTrackSizingDirection direction) noexcept;
+                                           css::GridTrackSizingDirection direction) noexcept;
 
     KRYS_NODISCARD LayoutRange GridAreaRangeForOutOfFlow(
-      const RenderBox &gridItem, style::GridTrackSizingDirection direction) const noexcept;
+      const RenderBox &gridItem, css::GridTrackSizingDirection direction) const noexcept;
 
     KRYS_NODISCARD Pair<LayoutUnit, LayoutUnit>
       GridAreaPositionForInFlowGridItem(const RenderBox &gridItem,
-                                        style::GridTrackSizingDirection direction) const noexcept;
+                                        css::GridTrackSizingDirection direction) const noexcept;
 
     KRYS_NODISCARD GridAxisPosition ColumnAxisPositionForGridItem(const RenderBox &gridItem) const noexcept;
 
@@ -430,16 +427,16 @@ namespace krys::web
     KRYS_NODISCARD LayoutUnit RowAxisOffsetForGridItem(const RenderBox &gridItem) const noexcept;
 
     KRYS_NODISCARD ContentAlignmentData ComputeContentPositionAndDistributionOffset(
-      style::GridTrackSizingDirection direction, const LayoutUnit &availableFreeSpace,
+      css::GridTrackSizingDirection direction, const LayoutUnit &availableFreeSpace,
       uint32 numberOfGridTracks) const noexcept;
 
     void SetLogicalPositionForGridItem(RenderBox &gridItem) const noexcept;
 
     KRYS_NODISCARD LayoutUnit LogicalOffsetForGridItem(
-      const RenderBox &gridItem, style::GridTrackSizingDirection direction) const noexcept;
+      const RenderBox &gridItem, css::GridTrackSizingDirection direction) const noexcept;
 
     KRYS_NODISCARD LayoutUnit GridAreaBreadthForGridItemIncludingAlignmentOffsets(
-      const RenderBox &gridItem, style::GridTrackSizingDirection direction) const noexcept;
+      const RenderBox &gridItem, css::GridTrackSizingDirection direction) const noexcept;
 
     KRYS_NODISCARD LayoutOptionalOutsets AllowedLayoutOverflow() const noexcept override;
 
@@ -472,7 +469,7 @@ namespace krys::web
 
     KRYS_NODISCARD LayoutUnit RowAxisBaselineOffsetForGridItem(const RenderBox &gridItem) const noexcept;
 
-    KRYS_NODISCARD uint32 NonCollapsedTracks(style::GridTrackSizingDirection direction) const noexcept;
+    KRYS_NODISCARD uint32 NonCollapsedTracks(css::GridTrackSizingDirection direction) const noexcept;
 
     KRYS_NODISCARD LayoutUnit TranslateRTLCoordinate(LayoutUnit coordinate) const noexcept;
 
@@ -488,32 +485,29 @@ namespace krys::web
       ComputeAspectRatioDependentAndBaselineItems(GridLayoutState &gridLayoutState) noexcept;
 
     KRYS_NODISCARD GridSpan GridSpanForOutOfFlowGridItem(
-      const RenderBox &gridItem, style::GridTrackSizingDirection direction) const noexcept;
+      const RenderBox &gridItem, css::GridTrackSizingDirection direction) const noexcept;
 
     bool ComputeGridPositionsForOutOfFlowGridItem(const RenderBox &gridItem,
-                                                  style::GridTrackSizingDirection direction, int &startLine,
+                                                  css::GridTrackSizingDirection direction, int &startLine,
                                                   bool &startIsAuto, int &endLine,
                                                   bool &endIsAuto) const noexcept;
 
-    KRYS_NODISCARD AutoRepeatType GetAutoRepeatType(style::GridTrackSizingDirection direction) const noexcept;
+    KRYS_NODISCARD AutoRepeatType GetAutoRepeatType(css::GridTrackSizingDirection direction) const noexcept;
 
-    KRYS_NODISCARD List<LayoutUnit> &MutablePositions(style::GridTrackSizingDirection direction) noexcept
+    KRYS_NODISCARD List<LayoutUnit> &MutablePositions(css::GridTrackSizingDirection direction) noexcept
     {
-      return direction == style::GridTrackSizingDirection::Columns ? _columnPositions : _rowPositions;
+      return direction == css::GridTrackSizingDirection::Columns ? _columnPositions : _rowPositions;
     }
 
-    KRYS_NODISCARD ContentAlignmentData &
-      OffsetBetweenTracks(style::GridTrackSizingDirection direction) noexcept
+    KRYS_NODISCARD ContentAlignmentData &OffsetBetweenTracks(css::GridTrackSizingDirection direction) noexcept
     {
-      return direction == style::GridTrackSizingDirection::Columns ? _offsetBetweenColumns
-                                                                   : _offsetBetweenRows;
+      return direction == css::GridTrackSizingDirection::Columns ? _offsetBetweenColumns : _offsetBetweenRows;
     }
 
     KRYS_NODISCARD const ContentAlignmentData &
-      OffsetBetweenTracks(style::GridTrackSizingDirection direction) const noexcept
+      OffsetBetweenTracks(css::GridTrackSizingDirection direction) const noexcept
     {
-      return direction == style::GridTrackSizingDirection::Columns ? _offsetBetweenColumns
-                                                                   : _offsetBetweenRows;
+      return direction == css::GridTrackSizingDirection::Columns ? _offsetBetweenColumns : _offsetBetweenRows;
     }
 
     KRYS_NODISCARD bool CanCreateIntrinsicLogicalHeightsForRowSizingFirstPassCache() const noexcept;

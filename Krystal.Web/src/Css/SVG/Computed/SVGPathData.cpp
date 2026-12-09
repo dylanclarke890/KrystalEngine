@@ -31,7 +31,7 @@
 #include "Krystal.Web/Css/SVG/Computed/SVGPathData.hpp"
 
 #include "Krystal.Core/Strings/StringBuilder.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/SVG/Specified/SVGPathData.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
@@ -40,7 +40,7 @@ namespace krys::web::css::traits
 {
   computed::SVGPathData
     ToComputed<computed::SVGPathData>::operator()(const specified::SVGPathData &value,
-                                                  const style::BuilderState &state) noexcept
+                                                  const css::StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value.Value, [](const keywords::None &keyword) -> computed::SVGPathData { return keyword; },

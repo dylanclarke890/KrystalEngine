@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Css/Fonts/Computed/FontWidth.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Fonts/FontsParsing.hpp"
 #include "Krystal.Web/Css/Fonts/Specified/FontWidth.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
@@ -33,8 +33,9 @@
 
 namespace krys::web::css::traits
 {
-  computed::FontWidth ToComputed<computed::FontWidth>::operator()(const specified::FontWidth &value,
-                                                                  const style::BuilderState &state) noexcept
+  computed::FontWidth
+    ToComputed<computed::FontWidth>::operator()(const specified::FontWidth &value,
+                                                const css::StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [&](const specified::Percentage<NonNegative> &percentage) -> computed::FontWidth

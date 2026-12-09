@@ -33,7 +33,7 @@
 
 namespace krys::web::grid_layout_functions
 {
-  using style::GridTrackSizingDirection;
+  using css::GridTrackSizingDirection;
 
   namespace
   {
@@ -250,13 +250,13 @@ namespace krys::web::grid_layout_functions
   GridTrackSizingDirection FlowAwareDirectionForGridItem(const RenderGrid &grid, const RenderBox &gridItem,
                                                          GridTrackSizingDirection direction) noexcept
   {
-    return !IsOrthogonalGridItem(grid, gridItem) ? direction : style::OrthogonalDirection(direction);
+    return !IsOrthogonalGridItem(grid, gridItem) ? direction : css::OrthogonalDirection(direction);
   }
 
   GridTrackSizingDirection FlowAwareDirectionForParent(const RenderGrid &grid, const RenderElement &parent,
                                                        GridTrackSizingDirection direction) noexcept
   {
-    return IsOrthogonalParent(grid, parent) ? style::OrthogonalDirection(direction) : direction;
+    return IsOrthogonalParent(grid, parent) ? css::OrthogonalDirection(direction) : direction;
   }
 
   Maybe<RenderBox::GridAreaSize>

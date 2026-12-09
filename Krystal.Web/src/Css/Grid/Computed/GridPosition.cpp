@@ -32,11 +32,11 @@
 #include "Krystal.Web/Css/Grid/Computed/GridPosition.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Grid/Specified/GridLine.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   namespace
   {
@@ -54,14 +54,14 @@ namespace krys::web::css::computed
 {
   GridPosition::GridPosition(Explicit explicitPosition) noexcept
       : _type {GridPositionType::Explicit},
-        _integerPosition {style::ClampGridIntegerPosition(explicitPosition.Position.Value)},
+        _integerPosition {css::ClampGridIntegerPosition(explicitPosition.Position.Value)},
         _namedGridLine {krys::move(explicitPosition.Name)}
   {
   }
 
   GridPosition::GridPosition(Span spanPosition) noexcept
       : _type {GridPositionType::Span},
-        _integerPosition {style::ClampGridIntegerPosition(spanPosition.Position.Value)},
+        _integerPosition {css::ClampGridIntegerPosition(spanPosition.Position.Value)},
         _namedGridLine {krys::move(spanPosition.Name)}
   {
   }
@@ -92,7 +92,7 @@ namespace krys::web::css::computed
 
   int GridPosition::Max() noexcept
   {
-    return style::maxPositionForTesting.value_or(style::GridMaxPosition);
+    return css::maxPositionForTesting.value_or(css::GridMaxPosition);
   }
 
   int GridPosition::Min() noexcept
@@ -102,7 +102,7 @@ namespace krys::web::css::computed
 
   void GridPosition::SetMaxPositionForTesting(unsigned maxPosition) noexcept
   {
-    style::maxPositionForTesting = static_cast<int>(maxPosition);
+    css::maxPositionForTesting = static_cast<int>(maxPosition);
   }
 }
 
@@ -110,7 +110,7 @@ namespace krys::web::css::traits
 {
   computed::GridPosition
     ToComputed<computed::GridPosition>::operator()(const specified::GridLine &value,
-                                                   const style::BuilderState &state) noexcept
+                                                   const css::StyleBuilderState &state) noexcept
   {
     using computed::GridPosition;
 

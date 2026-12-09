@@ -111,56 +111,56 @@ namespace krys::web
     return element.IsPasswordField();
   }
 
-  Colour RenderThemeAdwaita::PlatformActiveSelectionBackgroundColor(style::ColorOptions) const noexcept
+  Colour RenderThemeAdwaita::PlatformActiveSelectionBackgroundColor(css::ColorOptions) const noexcept
   {
     return SystemAccentColor().ColourWithAlphaMultipliedBy(0.3f);
   }
 
   Colour
-    RenderThemeAdwaita::PlatformInactiveSelectionBackgroundColor(style::ColorOptions options) const noexcept
+    RenderThemeAdwaita::PlatformInactiveSelectionBackgroundColor(css::ColorOptions options) const noexcept
   {
-    if (options.contains(style::ColorOption::UseDarkAppearance))
+    if (options.contains(css::ColorOption::UseDarkAppearance))
     {
       return SRGBA<uint8> {255, 255, 255, 25};
     }
     return SRGBA<uint8> {0, 0, 0, 25};
   }
 
-  Colour RenderThemeAdwaita::PlatformActiveSelectionForegroundColor(style::ColorOptions) const noexcept
+  Colour RenderThemeAdwaita::PlatformActiveSelectionForegroundColor(css::ColorOptions) const noexcept
   {
     return {};
   }
 
-  Colour RenderThemeAdwaita::PlatformInactiveSelectionForegroundColor(style::ColorOptions) const noexcept
+  Colour RenderThemeAdwaita::PlatformInactiveSelectionForegroundColor(css::ColorOptions) const noexcept
   {
     return {};
   }
 
   Colour RenderThemeAdwaita::PlatformActiveListBoxSelectionBackgroundColor(
-    style::ColorOptions options) const noexcept
+    css::ColorOptions options) const noexcept
   {
     return PlatformActiveListBoxSelectionForegroundColor(options).ColourWithAlpha(0.15f);
   }
 
   Colour RenderThemeAdwaita::PlatformInactiveListBoxSelectionBackgroundColor(
-    style::ColorOptions options) const noexcept
+    css::ColorOptions options) const noexcept
   {
     return PlatformInactiveListBoxSelectionForegroundColor(options).ColourWithAlpha(0.15f);
   }
 
   Colour RenderThemeAdwaita::PlatformActiveListBoxSelectionForegroundColor(
-    style::ColorOptions options) const noexcept
+    css::ColorOptions options) const noexcept
   {
-    return options.contains(style::ColorOption::UseDarkAppearance) ? Colour::white : Colour::black;
+    return options.contains(css::ColorOption::UseDarkAppearance) ? Colour::white : Colour::black;
   }
 
   Colour RenderThemeAdwaita::PlatformInactiveListBoxSelectionForegroundColor(
-    style::ColorOptions options) const noexcept
+    css::ColorOptions options) const noexcept
   {
     return PlatformActiveListBoxSelectionForegroundColor(options);
   }
 
-  Colour RenderThemeAdwaita::PlatformFocusRingColor(style::ColorOptions) const noexcept
+  Colour RenderThemeAdwaita::PlatformFocusRingColor(css::ColorOptions) const noexcept
   {
     return SystemFocusRingColor();
   }
@@ -170,9 +170,9 @@ namespace krys::web
     return css::ThemeAdwaitaUserAgentStyleSheet;
   }
 
-  Colour RenderThemeAdwaita::SystemColor(ValueId cssValueID, style::ColorOptions options) const noexcept
+  Colour RenderThemeAdwaita::SystemColor(ValueId cssValueID, css::ColorOptions options) const noexcept
   {
-    const bool useDarkAppearance = options.contains(style::ColorOption::UseDarkAppearance);
+    const bool useDarkAppearance = options.contains(css::ColorOption::UseDarkAppearance);
 
     switch (cssValueID)
     {
@@ -259,7 +259,7 @@ namespace krys::web
   void RenderThemeAdwaita::AdjustMenuListStyle(RenderStyle &style, const web::Element *element) const noexcept
   {
     RenderTheme::AdjustMenuListStyle(style, element);
-    style.SetLineHeight(style::ComputedStyle::InitialLineHeight());
+    style.SetLineHeight(css::ComputedStyle::InitialLineHeight());
   }
 
   void RenderThemeAdwaita::AdjustMenuListButtonStyle(RenderStyle &style,

@@ -104,7 +104,7 @@ namespace krys::web
       if (auto fixedColStyleLogicalWidth = colStyleLogicalWidth.TryFixed();
           fixedColStyleLogicalWidth && fixedColStyleLogicalWidth->IsPositive())
       {
-        effectiveColWidth = style::Evaluate<float>(*fixedColStyleLogicalWidth, colUsedZoom);
+        effectiveColWidth = css::Evaluate<float>(*fixedColStyleLogicalWidth, colUsedZoom);
       }
       else if (colStyleLogicalWidth.IsCalculated())
       {
@@ -137,7 +137,7 @@ namespace krys::web
             fixedColStyleLogicalWidth && fixedColStyleLogicalWidth->IsPositive())
         {
           _width[currentEffectiveColumn] = css::computed::PreferredSize::Fixed {
-            style::Evaluate<float>(*fixedColStyleLogicalWidth, colUsedZoom) * spanInCurrentEffectiveColumn};
+            css::Evaluate<float>(*fixedColStyleLogicalWidth, colUsedZoom) * spanInCurrentEffectiveColumn};
           usedWidth += effectiveColWidth * spanInCurrentEffectiveColumn;
         }
         else if (auto percentageColStyleLogicalWidth = colStyleLogicalWidth.TryPercentage();
@@ -192,7 +192,7 @@ namespace krys::web
           {
             // Zoom was applied when we called AdjustBorderBoxLogicalWidthForBoxSizing
             _width[currentColumn] = css::computed::PreferredSize::Fixed {
-              style::Evaluate<float>(*fixedLogicalWidth, style::ZoomFactor {1.0f, 1.0f}) * eSpan
+              css::Evaluate<float>(*fixedLogicalWidth, css::ZoomFactor {1.0f, 1.0f}) * eSpan
               / static_cast<float>(span)};
           }
           else if (auto percentageLogicalWidth = logicalWidth.TryPercentage())
@@ -232,7 +232,7 @@ namespace krys::web
         fixedTableLogicalWidth && fixedTableLogicalWidth->IsPositive())
     {
       minWidth = maxWidth = std::max(
-        minWidth, style::Evaluate<LayoutUnit>(*fixedTableLogicalWidth, _table->Style().UsedZoomForLength())
+        minWidth, css::Evaluate<LayoutUnit>(*fixedTableLogicalWidth, _table->Style().UsedZoomForLength())
                     - _table->BordersPaddingAndSpacingInRowDirection());
     }
 
@@ -287,12 +287,12 @@ namespace krys::web
       {
         // We zoomed the widths inside of CalcWidthArray so here we pass in a zoom
         // factor of 1.0f to avoid double zooming.
-        calcWidth[i] = style::Evaluate<float>(*fixedWidth, style::ZoomFactor {1.0f, 1.0f});
+        calcWidth[i] = css::Evaluate<float>(*fixedWidth, css::ZoomFactor {1.0f, 1.0f});
         totalFixedWidth += calcWidth[i];
       }
       else if (auto percentageWidth = _width[i].TryPercentage())
       {
-        calcWidth[i] = style::Evaluate<float>(*percentageWidth, tableLogicalWidth);
+        calcWidth[i] = css::Evaluate<float>(*percentageWidth, tableLogicalWidth);
         totalPercentWidth += calcWidth[i];
         totalPercent += percentageWidth->Value;
       }

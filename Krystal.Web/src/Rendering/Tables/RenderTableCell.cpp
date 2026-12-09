@@ -401,8 +401,7 @@ namespace krys::web
     }
   }
 
-  Pair<css::computed::PreferredSize, style::ZoomFactor>
-    RenderTableCell::StyleOrColLogicalWidth() const noexcept
+  Pair<css::computed::PreferredSize, css::ZoomFactor> RenderTableCell::StyleOrColLogicalWidth() const noexcept
   {
     const auto &style = Style();
     const auto &styleWidth = style.LogicalWidth();
@@ -416,7 +415,7 @@ namespace krys::web
       // LogicalWidthFromColumns will return a zoomed size so we return a zoom
       // factor of 1.0 to avoid double zooming.
       return {LogicalWidthFromColumns(firstColumn, styleWidth),
-              style::ZoomFactor {1.0f, style.DeviceScaleFactor()}};
+              css::ZoomFactor {1.0f, style.DeviceScaleFactor()}};
     }
 
     return {styleWidth, style.UsedZoomForLength()};
@@ -446,7 +445,7 @@ namespace krys::web
         return colWidth;
       }
 
-      colWidthSum += style::Evaluate<LayoutUnit>(*fixedColWidth, tableCol->Style().UsedZoomForLength());
+      colWidthSum += css::Evaluate<LayoutUnit>(*fixedColWidth, tableCol->Style().UsedZoomForLength());
       tableCol = tableCol->NextColumn();
       // If no next <col> tag found for the span we just return what we have for now.
       if (!tableCol)
@@ -502,7 +501,7 @@ namespace krys::web
       // even in strict mode, so do not make this a quirk. Affected the top
       // of hiptop.com.
       _minPreferredLogicalWidth =
-        std::max(style::Evaluate<LayoutUnit>(*fixedLogicalWidth, usedZoom), _minPreferredLogicalWidth);
+        std::max(css::Evaluate<LayoutUnit>(*fixedLogicalWidth, usedZoom), _minPreferredLogicalWidth);
     }
   }
 
@@ -647,7 +646,7 @@ namespace krys::web
       return usedLogicalSize;
     }
 
-    auto computedLogicaSize = style::Evaluate<LayoutUnit>(specifiedSize, 0_lu, Style().UsedZoomForLength());
+    auto computedLogicaSize = css::Evaluate<LayoutUnit>(specifiedSize, 0_lu, Style().UsedZoomForLength());
     // In strict mode, box-sizing: content-box do the right thing and actually add in the border and padding.
     // Call ComputedCSSPadding* directly to avoid including implicitPadding.
     if (!GetDocument().InQuirksMode() && Style().BoxSizing() != css::computed::BoxSizing::BorderBox)
@@ -860,7 +859,7 @@ namespace krys::web
     return false;
   }
 
-  void RenderTableCell::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
+  void RenderTableCell::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
   {
     krys_debug_assert(Style().Display() == css::computed::Display::TableCell);
     krys_debug_assert(!Row() || Row()->RowIndexWasSet());
@@ -885,7 +884,7 @@ namespace krys::web
     if (auto *table = Table(); table && oldStyle)
     {
       table->InvalidateCollapsedBordersAfterStyleChangeIfNeeded(*oldStyle, Style(), this);
-      if (table->CollapseBorders() && diff == style::DifferenceResult::Layout)
+      if (table->CollapseBorders() && diff == css::StyleDifferenceResult::Layout)
       {
         MarkCellDirtyWhenCollapsedBorderChanges(table->CellBelow(this));
         MarkCellDirtyWhenCollapsedBorderChanges(table->CellAbove(this));
@@ -2192,7 +2191,7 @@ namespace krys::web
     auto &bgLayers = backgroundStyle.BackgroundLayers();
 
     auto color = backgroundStyle.ColorResolvingCurrentColor(css::PropertyId::BackgroundColor);
-    if (!style::HasImageInAnyLayer(bgLayers) && !color.IsVisible())
+    if (!css::HasImageInAnyLayer(bgLayers) && !color.IsVisible())
     {
       return;
     }
@@ -2207,8 +2206,8 @@ namespace krys::web
     // or row group. Draw them at the backgroundObject's dimensions, but
     // clipped to this cell.
     // FIXME: This should also apply to columns and column groups.
-    bool paintBackgroundObject = backgroundObject != this && style::HasImageInAnyLayer(bgLayers)
-                                 && !Is<RenderTableCol>(backgroundObject);
+    bool paintBackgroundObject =
+      backgroundObject != this && css::HasImageInAnyLayer(bgLayers) && !Is<RenderTableCol>(backgroundObject);
     // We have to clip here because the background would paint
     // on top of the borders otherwise. This only matters for cells and rows.
     bool shouldClip =

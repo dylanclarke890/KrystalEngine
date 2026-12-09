@@ -198,13 +198,13 @@ namespace krys::web::css::computed
   public:
     using Base::Base;
 
-    KRYS_NODISCARD constexpr auto ResolveZoom(style::ZoomNeeded) const noexcept
+    KRYS_NODISCARD constexpr auto ResolveZoom(css::ZoomNeeded) const noexcept
     requires(R.ZoomOptions == css::NumericRangeZoomOptions::Default)
     {
       return Value;
     }
 
-    KRYS_NODISCARD constexpr auto ResolveZoom(style::ZoomFactor zoom) const noexcept
+    KRYS_NODISCARD constexpr auto ResolveZoom(css::ZoomFactor zoom) const noexcept
     requires(R.ZoomOptions == css::NumericRangeZoomOptions::Unzoomed)
     {
       return Value * zoom.Value;

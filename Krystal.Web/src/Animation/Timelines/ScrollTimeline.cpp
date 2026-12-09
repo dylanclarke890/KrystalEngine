@@ -164,18 +164,18 @@ namespace krys::web
   {
     if (source)
     {
-      SetSource(style::Styleable::FromElement(*source));
+      SetSource(css::Styleable::FromElement(*source));
     }
     else
     {
       RemoveTimelineFromDocument(_source.GetElement().get());
-      _source = style::WeakStyleable();
+      _source = css::WeakStyleable();
     }
   }
 
-  void ScrollTimeline::SetSource(const style::Styleable &styleable) noexcept
+  void ScrollTimeline::SetSource(const css::Styleable &styleable) noexcept
   {
-    if (_source == style::WeakStyleable(styleable))
+    if (_source == css::WeakStyleable(styleable))
     {
       return;
     }
@@ -225,8 +225,8 @@ namespace krys::web
         }
       }
 
-      return {style::ComputedStyle::InitialWritingMode(), style::ComputedStyle::InitialDirection(),
-              style::ComputedStyle::InitialTextOrientation()};
+      return {css::ComputedStyle::InitialWritingMode(), css::ComputedStyle::InitialDirection(),
+              css::ComputedStyle::InitialTextOrientation()};
     }();
 
     auto isVertical = [&]
@@ -416,8 +416,7 @@ namespace krys::web
       {
         return percentage->Value;
       }
-      return style::Evaluate<float>(rangeOffset, maxScrollOffset, style::ZoomNeeded {}) / maxScrollOffset
-             * 100;
+      return css::Evaluate<float>(rangeOffset, maxScrollOffset, css::ZoomNeeded {}) / maxScrollOffset * 100;
     };
 
     return {WebAnimationTime::FromPercentage(

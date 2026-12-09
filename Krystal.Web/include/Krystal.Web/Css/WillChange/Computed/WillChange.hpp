@@ -36,9 +36,9 @@
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class BuilderState;
+  class StyleBuilderState;
 }
 
 namespace krys::web::css::specified
@@ -373,7 +373,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::WillChange>
   {
     KRYS_NODISCARD computed::WillChange operator()(const specified::WillChange &,
-                                                   const style::BuilderState &) noexcept;
+                                                   const css::StyleBuilderState &) noexcept;
   };
 }
 

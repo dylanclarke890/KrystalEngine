@@ -59,7 +59,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::LineHeight>
   {
     KRYS_NODISCARD computed::LineHeight operator()(const specified::LineHeight &,
-                                                   const style::BuilderState &) noexcept;
+                                                   const css::StyleBuilderState &) noexcept;
   };
 
   template <>

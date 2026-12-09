@@ -31,7 +31,7 @@
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Borders/ShadowInterpolation.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/TextDecoration/Specified/TextShadow.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
@@ -61,7 +61,7 @@ namespace krys::web::css::traits
 {
   computed::SingleTextShadow
     ToComputed<computed::SingleTextShadow>::operator()(const specified::SingleTextShadow &value,
-                                                       const style::BuilderState &state) noexcept
+                                                       const css::StyleBuilderState &state) noexcept
   {
     return {
       .Color = value.Color ? css::ToComputed<computed::Color>(*value.Color, state)
@@ -72,8 +72,9 @@ namespace krys::web::css::traits
     };
   }
 
-  computed::TextShadow ToComputed<computed::TextShadow>::operator()(const specified::TextShadow &value,
-                                                                    const style::BuilderState &state) noexcept
+  computed::TextShadow
+    ToComputed<computed::TextShadow>::operator()(const specified::TextShadow &value,
+                                                 const css::StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [&](const keywords::None &) -> computed::TextShadow { return keywords::None {}; },

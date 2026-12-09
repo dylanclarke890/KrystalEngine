@@ -266,7 +266,7 @@ namespace krys::web::css::traits
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   /// @brief The reference box a `<geometry-box>` names.
   KRYS_NODISCARD CSSBoxType ToCSSBoxType(const css::specified::GeometryBox &box) noexcept;
@@ -276,7 +276,7 @@ namespace krys::web::style
 
   /// @brief The path of a `<url>` referencing an SVG element in the tree scope of @p state's element.
   // FIXME: References aren't hooked up to support remote URLs yet, so only document-local ones work.
-  KRYS_NODISCARD Ref<PathOperation> ReferencePathOperationFor(const BuilderState &state,
+  KRYS_NODISCARD Ref<PathOperation> ReferencePathOperationFor(const StyleBuilderState &state,
                                                               const css::specified::Url &url) noexcept;
 
   // `BasicShapePath` is special-cased to handle non-standard `PathConversion` argument.

@@ -31,7 +31,7 @@
 namespace krys::web
 {
   StyleBackdropFilterData::StyleBackdropFilterData() noexcept
-      : BackdropFilter(style::ComputedStyle::InitialBackdropFilter())
+      : BackdropFilter(css::ComputedStyle::InitialBackdropFilter())
   {
   }
 

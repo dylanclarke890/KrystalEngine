@@ -36,11 +36,11 @@
 #include "Krystal.Text/Encodings/Encode.hpp"
 #include "Krystal.Text/Encodings/UTF.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
-#include "Krystal.Web/Css/Internals/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Syntax/NumericValue.hpp"
 #include "Krystal.Web/Css/Syntax/TokenSerialisationMode.hpp"
 #include "Krystal.Web/Css/Syntax/TokenType.hpp"
+#include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
 
 namespace krys::web::css

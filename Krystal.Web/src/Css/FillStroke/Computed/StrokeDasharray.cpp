@@ -26,7 +26,7 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/FillStroke/Specified/StrokeDasharray.hpp"
 #include "Krystal.Web/Css/FillStroke/Specified/StrokeLength.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
@@ -40,7 +40,8 @@
 namespace krys::web::css
 {
   KRYS_NODISCARD static computed::StrokeDasharrayValue
-    ConvertDash(const style::BuilderState &state, const specified::StrokeLength<NonNegative> &dash) noexcept
+    ConvertDash(const css::StyleBuilderState &state,
+                const specified::StrokeLength<NonNegative> &dash) noexcept
   {
     using Length = computed::StrokeDasharrayValueLength;
     return krys::SwitchOn(
@@ -59,7 +60,7 @@ namespace krys::web::css::traits
 {
   computed::StrokeDasharray
     ToComputed<computed::StrokeDasharray>::operator()(const specified::StrokeDasharray &value,
-                                                      const style::BuilderState &state) noexcept
+                                                      const css::StyleBuilderState &state) noexcept
   {
     using Dashes = CommaSeparated<SmallList<specified::StrokeLength<NonNegative>, 0>>;
     const auto *dashes = std::get_if<Dashes>(&value.Value);

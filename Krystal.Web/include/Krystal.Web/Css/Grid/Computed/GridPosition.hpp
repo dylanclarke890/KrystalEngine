@@ -44,9 +44,9 @@
 #include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class BuilderState;
+  class StyleBuilderState;
 }
 
 namespace krys::web::css::computed
@@ -203,7 +203,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::GridPosition>
   {
     KRYS_NODISCARD computed::GridPosition operator()(const specified::GridLine &,
-                                                     const style::BuilderState &) noexcept;
+                                                     const css::StyleBuilderState &) noexcept;
   };
 }
 

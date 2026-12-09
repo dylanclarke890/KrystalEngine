@@ -34,9 +34,9 @@
 #include "Krystal.Web/Css/Values/Traits/CollectDependencies.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class BuilderState;
+  class StyleBuilderState;
 }
 
 namespace krys::web::css::specified::calc
@@ -101,9 +101,9 @@ namespace krys::web::css::specified
     KRYS_NODISCARD UnevaluatedCalcBase SimplifyBase(const ToLengthConversionData &,
                                                     const SymbolTable &) const noexcept;
 
-    KRYS_NODISCARD double Evaluate(NumericKind, const style::BuilderState &) const noexcept;
+    KRYS_NODISCARD double Evaluate(NumericKind, const css::StyleBuilderState &) const noexcept;
 
-    KRYS_NODISCARD double Evaluate(NumericKind, const style::BuilderState &,
+    KRYS_NODISCARD double Evaluate(NumericKind, const css::StyleBuilderState &,
                                    const SymbolTable &) const noexcept;
 
     KRYS_NODISCARD double Evaluate(NumericKind, const ToLengthConversionData &) const noexcept;

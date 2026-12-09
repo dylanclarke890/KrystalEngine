@@ -36,9 +36,9 @@ namespace krys::web
   struct BlendingContext;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class BuilderState;
+  class StyleBuilderState;
 }
 
 namespace krys::web::css::specified
@@ -119,7 +119,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::OffsetPosition>
   {
     KRYS_NODISCARD computed::OffsetPosition operator()(const specified::OffsetPosition &,
-                                                       const style::BuilderState &) noexcept;
+                                                       const css::StyleBuilderState &) noexcept;
   };
 
   template <>

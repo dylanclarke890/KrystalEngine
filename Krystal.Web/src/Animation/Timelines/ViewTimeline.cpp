@@ -197,18 +197,18 @@ namespace krys::web
   {
     if (subject)
     {
-      SetSubject(style::Styleable::FromElement(*subject));
+      SetSubject(css::Styleable::FromElement(*subject));
     }
     else
     {
       RemoveTimelineFromDocument(_subject.GetElement().get());
-      _subject = style::WeakStyleable();
+      _subject = css::WeakStyleable();
     }
   }
 
-  void ViewTimeline::SetSubject(const style::Styleable &styleable) noexcept
+  void ViewTimeline::SetSubject(const css::Styleable &styleable) noexcept
   {
-    if (_subject == style::WeakStyleable(styleable))
+    if (_subject == css::WeakStyleable(styleable))
     {
       return;
     }
@@ -451,7 +451,7 @@ namespace krys::web
             inset, [](css::keywords::Auto) { return Length {css::keywords::Auto {}}; },
             [](const css::specified::LengthPercentage<> &offset)
             {
-              return style::ConvertToComputedWithoutElement<Length>(offset).value_or(
+              return css::ConvertToComputedWithoutElement<Length>(offset).value_or(
                 Length {css::keywords::Auto {}});
             });
         };
@@ -480,22 +480,22 @@ namespace krys::web
 
       if (_insets.Start().IsAuto())
       {
-        insetStart = style::Evaluate<float>(scrollPadding(PaddingEdge::Start), scrollContainerSize,
-                                            style::ZoomNeeded {});
+        insetStart =
+          css::Evaluate<float>(scrollPadding(PaddingEdge::Start), scrollContainerSize, css::ZoomNeeded {});
       }
       else
       {
-        insetStart = style::Evaluate<float>(_insets.Start(), scrollContainerSize, style::ZoomNeeded {});
+        insetStart = css::Evaluate<float>(_insets.Start(), scrollContainerSize, css::ZoomNeeded {});
       }
 
       if (_insets.End().IsAuto())
       {
         insetEnd =
-          style::Evaluate<float>(scrollPadding(PaddingEdge::End), scrollContainerSize, style::ZoomNeeded {});
+          css::Evaluate<float>(scrollPadding(PaddingEdge::End), scrollContainerSize, css::ZoomNeeded {});
       }
       else
       {
-        insetEnd = style::Evaluate<float>(_insets.End(), scrollContainerSize, style::ZoomNeeded {});
+        insetEnd = css::Evaluate<float>(_insets.End(), scrollContainerSize, css::ZoomNeeded {});
       }
 
       StickinessAdjustmentData stickyData;
@@ -723,8 +723,8 @@ namespace krys::web
       auto [conversionRangeStart, conversionRangeEnd] =
         IntervalForTimelineRangeName(data, rangeToConvert.GetName());
       auto conversionRange = conversionRangeEnd - conversionRangeStart;
-      auto convertedValue = style::Evaluate<float>(rangeToConvert.GetOffset(),
-                                                   static_cast<float>(conversionRange), style::ZoomNeeded {});
+      auto convertedValue = css::Evaluate<float>(rangeToConvert.GetOffset(),
+                                                 static_cast<float>(conversionRange), css::ZoomNeeded {});
       auto position = conversionRangeStart + convertedValue;
       return (position - data.RangeStart) / timelineRange;
     };
@@ -748,7 +748,7 @@ namespace krys::web
     {
       auto mappedOffset = MapOffsetToTimelineRange(
         data, rangeToConvert.GetName(), [&](float subjectRange) -> double
-        { return style::Evaluate<float>(rangeToConvert.GetOffset(), subjectRange, style::ZoomNeeded {}); });
+        { return css::Evaluate<float>(rangeToConvert.GetOffset(), subjectRange, css::ZoomNeeded {}); });
       return WebAnimationTime::FromPercentage(mappedOffset * 100);
     };
 

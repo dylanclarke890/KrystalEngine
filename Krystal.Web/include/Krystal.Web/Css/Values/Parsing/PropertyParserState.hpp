@@ -26,7 +26,7 @@
 
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/Css/CSSOM/IsImportant.hpp"
-#include "Krystal.Web/Css/Internals/Rules/RuleType.hpp"
+#include "Krystal.Web/Css/CSSOM/RuleType.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 

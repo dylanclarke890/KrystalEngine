@@ -25,14 +25,14 @@
 #include "Krystal.Web/Css/FilterEffects/Computed/SepiaFunction.hpp"
 
 #include "Krystal.Paint/FilterFunction.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/Css/FilterEffects/FilterFunctionDescriptor.hpp"
 #include "Krystal.Web/Css/FilterEffects/Specified/SepiaFunction.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   KRYS_NODISCARD css::specified::Sepia ToSpecifiedSepia(const krys::FilterFunction &function,
                                                         const RenderStyle &style) noexcept
@@ -42,7 +42,7 @@ namespace krys::web::style
   }
 
   KRYS_NODISCARD css::computed::FilterValue CreateFilterValue(const css::specified::Sepia &filter,
-                                                              const BuilderState &state) noexcept
+                                                              const StyleBuilderState &state) noexcept
   {
     double value;
     if (auto parameter = filter.Value)

@@ -24,12 +24,12 @@
 
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   // MARK: Length Canonicalization
 
@@ -46,8 +46,7 @@ namespace krys::web::style
 
   float ClampLengthToAllowedLimits(double value) noexcept
   {
-    return ClampTo<float>(static_cast<float>(value), style::MinValueForCssLength,
-                          style::MaxValueForCssLength);
+    return ClampTo<float>(static_cast<float>(value), css::MinValueForCssLength, css::MaxValueForCssLength);
   }
 
   float CanonicalizeAndClampLength(double value, css::LengthUnit unit,
@@ -72,7 +71,7 @@ namespace krys::web::style
     return style.EvaluationTimeZoomEnabled();
   }
 
-  bool EvaluationTimeZoomEnabled(const BuilderState &state) noexcept
+  bool EvaluationTimeZoomEnabled(const StyleBuilderState &state) noexcept
   {
     return state.GetDocument().GetSettings().Values.EvaluationTimeZoomEnabled;
   }

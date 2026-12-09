@@ -31,9 +31,9 @@
 #include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 #include "Krystal.Web/Css/Values/Traits/VariantLike.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class BuilderState;
+  class StyleBuilderState;
 }
 
 namespace krys::web::css::specified
@@ -60,7 +60,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::ContainerName>
   {
     KRYS_NODISCARD computed::ContainerName operator()(const specified::ContainerName &,
-                                                      const style::BuilderState &) noexcept;
+                                                      const css::StyleBuilderState &) noexcept;
   };
 }
 

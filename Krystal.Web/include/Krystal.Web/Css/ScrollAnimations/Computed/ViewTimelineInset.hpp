@@ -34,9 +34,9 @@
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Traits/Conversions.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class BuilderState;
+  class StyleBuilderState;
 }
 
 namespace krys::web::css::computed
@@ -73,7 +73,7 @@ namespace krys::web::css::traits
   {
     KRYS_NODISCARD computed::ViewTimelineInset
       operator()(const CommaSeparated<SmallList<specified::SingleViewTimelineInset, 0>> &,
-                 const style::BuilderState &) noexcept;
+                 const css::StyleBuilderState &) noexcept;
   };
 }
 

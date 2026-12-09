@@ -5,7 +5,7 @@
 
 namespace krys::web::tests
 {
-  using style::tests::ResolverFixture;
+  using css::tests::ResolverFixture;
 
   TEST_CASE("LineClampUpdater: line-clamp", "[Rendering][LineClampUpdater]")
   {

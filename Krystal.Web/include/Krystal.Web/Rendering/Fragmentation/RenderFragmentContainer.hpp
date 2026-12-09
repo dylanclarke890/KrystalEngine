@@ -66,7 +66,7 @@ namespace krys::web
     bool _isValid {false};
 
   public:
-    void StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
 
     void SetFragmentedFlowPortionRect(const LayoutRect &rect) noexcept
     {

@@ -40,7 +40,7 @@ namespace krys::web::css::computed
   struct ScopedName;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   /// @brief A ScopedName that has been resolved to determine which specific scope it belongs to.
   class ResolvedScopedName
@@ -77,9 +77,9 @@ namespace krys::web::style
 namespace krys
 {
   template <>
-  struct FastHash<web::style::ResolvedScopedName>
+  struct FastHash<web::css::ResolvedScopedName>
   {
-    KRYS_NODISCARD size_t operator()(const web::style::ResolvedScopedName &name) const noexcept
+    KRYS_NODISCARD size_t operator()(const web::css::ResolvedScopedName &name) const noexcept
     {
       return CombineFastHashes(name.Name(), name.GetScopeIdentifier());
     }

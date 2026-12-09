@@ -56,9 +56,9 @@ namespace krys::web
 
     KRYS_NODISCARD Maybe<LayoutRect> CachedLayerClippedOverflowRect() const noexcept;
 
-    void StyleWillChange(style::Difference diff, const RenderStyle &newStyle) noexcept override;
+    void StyleWillChange(css::StyleDifference diff, const RenderStyle &newStyle) noexcept override;
 
-    void StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
 
     KRYS_NODISCARD virtual bool RequiresLayer() const noexcept = 0;
 
@@ -79,7 +79,7 @@ namespace krys::web
 
     virtual void ApplyTransform(TransformationMatrix &transform, const RenderStyle &style,
                                 const RectF &boundingBox,
-                                EnumSet<style::TransformResolverOption> options) const noexcept = 0;
+                                EnumSet<css::TransformResolverOption> options) const noexcept = 0;
 
     void ApplyTransform(TransformationMatrix &transform, const RenderStyle &style,
                         const RectF &boundingBox) const noexcept;

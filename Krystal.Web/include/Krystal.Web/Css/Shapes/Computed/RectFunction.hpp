@@ -31,5 +31,5 @@ namespace krys::web::css
 {
   /// @brief The inset that a `rect()` computes to.
   KRYS_NODISCARD computed::Inset ToComputedInset(const specified::RectShape &,
-                                                 const style::BuilderState &) noexcept;
+                                                 const css::StyleBuilderState &) noexcept;
 }

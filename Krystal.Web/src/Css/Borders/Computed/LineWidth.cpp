@@ -28,12 +28,12 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
 #include "Krystal.Web/Css/Borders/Specified/LineWidth.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   FloatBoxExtent Evaluation<css::computed::LineWidthBox, FloatBoxExtent>::operator()(
     const css::computed::LineWidthBox &value, ZoomNeeded zoom) noexcept
@@ -60,8 +60,9 @@ namespace krys::web::style
 
 namespace krys::web::css::traits
 {
-  computed::LineWidth ToComputed<computed::LineWidth>::operator()(const specified::LineWidth &value,
-                                                                  const style::BuilderState &state) noexcept
+  computed::LineWidth
+    ToComputed<computed::LineWidth>::operator()(const specified::LineWidth &value,
+                                                const css::StyleBuilderState &state) noexcept
   {
     auto zoom = state.Style().UsedZoom();
     auto deviceScaleFactor = state.Style().DeviceScaleFactor();

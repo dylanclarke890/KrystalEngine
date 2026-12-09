@@ -108,7 +108,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::GridTemplateList>
   {
     KRYS_NODISCARD computed::GridTemplateList operator()(const specified::GridTemplateList &,
-                                                         const style::BuilderState &) noexcept;
+                                                         const css::StyleBuilderState &) noexcept;
   };
 
   template <>

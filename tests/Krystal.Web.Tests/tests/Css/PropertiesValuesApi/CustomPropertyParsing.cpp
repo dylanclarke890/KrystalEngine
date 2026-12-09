@@ -46,7 +46,7 @@ namespace krys::web::css::tests
     CHECK(dependencies(u8"1vw").ViewportDimensions);
   }
 
-  TEST_CASE_METHOD(style::tests::BuilderFixture, "Typed custom property values",
+  TEST_CASE_METHOD(css::tests::BuilderFixture, "Typed custom property values",
                    "[CSS][PropertiesValuesApi][CustomPropertyParsing]")
   {
     const auto context = ParseContext();

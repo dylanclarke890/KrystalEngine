@@ -28,7 +28,7 @@
 #include "Krystal.Web/Dom/Nodes/PseudoElement.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
-#include "Krystal.Web/Css/Internals/Styleable.hpp"
+#include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 
@@ -61,7 +61,7 @@ namespace krys::web
 
   void PseudoElement::ClearHostElement() noexcept
   {
-    style::Styleable::FromElement(*this).ElementWasRemoved();
+    css::Styleable::FromElement(*this).ElementWasRemoved();
 
     _hostElement = nullptr;
   }
@@ -76,7 +76,7 @@ namespace krys::web
     if (RefPtr element = ShareRefPtr(_hostElement.get()))
     {
       if (auto *stack =
-            element->GetKeyframeEffectStack(style::PseudoElementIdentifier {GetPseudoElementType()}))
+            element->GetKeyframeEffectStack(css::PseudoElementIdentifier {GetPseudoElementType()}))
       {
         return stack->RequiresPseudoElement();
       }

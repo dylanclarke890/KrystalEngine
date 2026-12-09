@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Css/Text/Computed/TextIndent.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Text/Specified/TextIndent.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
@@ -32,8 +32,9 @@
 
 namespace krys::web::css::traits
 {
-  computed::TextIndent ToComputed<computed::TextIndent>::operator()(const specified::TextIndent &value,
-                                                                    const style::BuilderState &state) noexcept
+  computed::TextIndent
+    ToComputed<computed::TextIndent>::operator()(const specified::TextIndent &value,
+                                                 const css::StyleBuilderState &state) noexcept
   {
     using computed::TextIndentLength;
     return krys::SwitchOn(

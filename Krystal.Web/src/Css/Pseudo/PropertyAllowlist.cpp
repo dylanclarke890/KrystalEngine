@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Css/Pseudo/PropertyAllowlist.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   using css::PropertyId;
 

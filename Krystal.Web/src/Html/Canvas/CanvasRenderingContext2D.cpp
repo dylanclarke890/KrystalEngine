@@ -203,8 +203,7 @@ namespace krys::web::html
 
     // Map the <canvas> font into the text style. If the font uses keywords like larger/smaller, these will
     // work relative to the canvas.
-    auto fontCascade =
-      style::ResolveForUnresolvedFont(*unresolvedFont, krys::move(fontDescription), document);
+    auto fontCascade = css::ResolveForUnresolvedFont(*unresolvedFont, krys::move(fontDescription), document);
     if (!fontCascade)
     {
       return;

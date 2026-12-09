@@ -25,7 +25,7 @@
  */
 
 #include "Krystal.Web/Css/Lists/Computed/ListStyleType.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Lists/Specified/ListStyleType.hpp"
 #include "Krystal.Web/Css/Values/Generic/String.hpp"
 #include "Krystal.Web/Css/Values/Traits/Conversions.hpp"

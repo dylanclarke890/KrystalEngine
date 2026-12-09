@@ -20,18 +20,17 @@ namespace krys::web::layout::tests
   KRYS_NODISCARD utf8_string AhemDocument(utf8_stringview style, utf8_stringview body);
 
   /// @brief The render tree dump of the document in @p fixture, with element ids and classes.
-  KRYS_NODISCARD utf8_string DumpWithIds(style::tests::ResolverFixture &fixture) noexcept;
+  KRYS_NODISCARD utf8_string DumpWithIds(css::tests::ResolverFixture &fixture) noexcept;
 
   /// @brief Releases the line layout a block container got from layout, which tears down its layout boxes.
   void DetachLineLayout(RenderBlock &renderer) noexcept;
 
   /// @brief Releases the line layouts of every block container of the document laid out in @p fixture.
-  void DetachLineLayouts(style::tests::ResolverFixture &fixture) noexcept;
+  void DetachLineLayouts(css::tests::ResolverFixture &fixture) noexcept;
 
   /// @brief Builds the layout tree of @p renderer, after releasing the one its line layout built.
   KRYS_NODISCARD ElementBox &BuildBoxTree(RenderBlock &renderer) noexcept;
 
   /// @brief Builds the layout tree of the block flow with id @p id and returns its root box.
-  KRYS_NODISCARD const ElementBox &RootBoxOf(style::tests::ResolverFixture &fixture,
-                                             DOMStringView id) noexcept;
+  KRYS_NODISCARD const ElementBox &RootBoxOf(css::tests::ResolverFixture &fixture, DOMStringView id) noexcept;
 }

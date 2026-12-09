@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Css/Values/Parsing/PropertyParser.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
-#include "Krystal.Web/Css/Internals/Rules/RuleType.hpp"
+#include "Krystal.Web/Css/CSSOM/RuleType.hpp"
 #include "Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp"
 #include <string>
 #include <tuple>

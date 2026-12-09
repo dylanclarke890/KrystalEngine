@@ -60,6 +60,6 @@ namespace krys::web::css::parse_property
       return null;
     }
 
-    return style::CreateTimingFunctionDeprecated(*result);
+    return css::CreateTimingFunctionDeprecated(*result);
   }
 }

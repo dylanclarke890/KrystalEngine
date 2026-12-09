@@ -85,21 +85,20 @@ namespace krys::web
 
   void SVGRenderStyle::SetBitDefaults() noexcept
   {
-    InheritedFlags.ClipRule = static_cast<unsigned>(style::ComputedStyle::InitialClipRule());
-    InheritedFlags.FillRule = static_cast<unsigned>(style::ComputedStyle::InitialFillRule());
-    InheritedFlags.ShapeRendering = static_cast<unsigned>(style::ComputedStyle::InitialShapeRendering());
-    InheritedFlags.TextAnchor = static_cast<unsigned>(style::ComputedStyle::InitialTextAnchor());
+    InheritedFlags.ClipRule = static_cast<unsigned>(css::ComputedStyle::InitialClipRule());
+    InheritedFlags.FillRule = static_cast<unsigned>(css::ComputedStyle::InitialFillRule());
+    InheritedFlags.ShapeRendering = static_cast<unsigned>(css::ComputedStyle::InitialShapeRendering());
+    InheritedFlags.TextAnchor = static_cast<unsigned>(css::ComputedStyle::InitialTextAnchor());
     InheritedFlags.ColorInterpolation =
-      static_cast<unsigned>(style::ComputedStyle::InitialColorInterpolation());
+      static_cast<unsigned>(css::ComputedStyle::InitialColorInterpolation());
     InheritedFlags.ColorInterpolationFilters =
-      static_cast<unsigned>(style::ComputedStyle::InitialColorInterpolationFilters());
+      static_cast<unsigned>(css::ComputedStyle::InitialColorInterpolationFilters());
 
     NonInheritedFlags.AlignmentBaseline =
-      static_cast<unsigned>(style::ComputedStyle::InitialAlignmentBaseline());
-    NonInheritedFlags.DominantBaseline =
-      static_cast<unsigned>(style::ComputedStyle::InitialDominantBaseline());
-    NonInheritedFlags.VectorEffect = static_cast<unsigned>(style::ComputedStyle::InitialVectorEffect());
-    NonInheritedFlags.MaskType = static_cast<unsigned>(style::ComputedStyle::InitialMaskType());
+      static_cast<unsigned>(css::ComputedStyle::InitialAlignmentBaseline());
+    NonInheritedFlags.DominantBaseline = static_cast<unsigned>(css::ComputedStyle::InitialDominantBaseline());
+    NonInheritedFlags.VectorEffect = static_cast<unsigned>(css::ComputedStyle::InitialVectorEffect());
+    NonInheritedFlags.MaskType = static_cast<unsigned>(css::ComputedStyle::InitialMaskType());
   }
 
   bool SVGRenderStyle::InheritedEqual(const SVGRenderStyle &other) const noexcept

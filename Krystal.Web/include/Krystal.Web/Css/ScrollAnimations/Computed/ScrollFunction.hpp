@@ -54,7 +54,7 @@ namespace krys::web::css::traits
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   KRYS_NODISCARD css::computed::ScrollFunction
     ToComputedScrollFunction(const css::specified::ScrollFunction &value) noexcept;

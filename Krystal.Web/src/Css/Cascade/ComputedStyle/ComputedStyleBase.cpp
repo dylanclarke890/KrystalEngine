@@ -37,7 +37,7 @@
 #include "Krystal.Web/Rendering/Style/SVGRenderStyle.hpp"
 
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Css/Internals/Resolver.hpp"
+#include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
 #include "Krystal.Web/Css/Text/Computed/ContentLanguage.hpp"
 #include "Krystal.Web/Css/Text/Computed/TextTransform.hpp"
 #include "Krystal.Web/Css/TextDecoration/Computed/TextDecorationLine.hpp"
@@ -46,7 +46,7 @@
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
 #include <algorithm>
 
-namespace krys::web::style
+namespace krys::web::css
 {
   static_assert(PublicPseudoIDBits == AllPublicPseudoElementTypes.size());
   static_assert(!(static_cast<unsigned>(css::computed::maxTextTransformValue) >> TextTransformBits));

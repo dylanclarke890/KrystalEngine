@@ -28,7 +28,7 @@
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/TextDecoration/Specified/TextDecorationThickness.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
@@ -36,7 +36,7 @@
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontMetrics.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   constexpr static float textDecorationBaseFontSize = 16;
 }
@@ -46,12 +46,12 @@ namespace krys::web::css::computed
   float TextDecorationThickness::Resolve(const RenderStyle &style) const noexcept
   {
     return krys::SwitchOn(
-      _value, [&](const css::keywords::Auto &)
-      { return style.ComputedFontSize() / style::textDecorationBaseFontSize; },
+      _value,
+      [&](const css::keywords::Auto &) { return style.ComputedFontSize() / css::textDecorationBaseFontSize; },
       [&](const css::keywords::FromFont &)
       { return style.MetricsOfPrimaryFont().UnderlineThickness.value_or(0); },
       [&](const TextDecorationThicknessLength &length)
-      { return style::Evaluate<float>(length, style.ComputedFontSize(), style.UsedZoomForLength()); });
+      { return css::Evaluate<float>(length, style.ComputedFontSize(), style.UsedZoomForLength()); });
   }
 }
 
@@ -59,7 +59,7 @@ namespace krys::web::css::traits
 {
   computed::TextDecorationThickness
     ToComputed<computed::TextDecorationThickness>::operator()(const specified::TextDecorationThickness &value,
-                                                              const style::BuilderState &state) noexcept
+                                                              const css::StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(value,
                           [&](const auto &value) -> computed::TextDecorationThickness

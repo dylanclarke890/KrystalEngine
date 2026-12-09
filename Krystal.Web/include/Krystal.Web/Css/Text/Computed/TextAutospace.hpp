@@ -146,7 +146,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD constexpr bool operator==(const TextAutospace &) const noexcept = default;
 
   private:
-    friend struct style::ToPlatform<TextAutospace>;
+    friend struct css::ToPlatform<TextAutospace>;
 
     web::TextAutospace _value;
   };
@@ -161,7 +161,7 @@ namespace krys::web::css::traits
   };
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   template <>
   struct ToPlatform<css::computed::TextAutospace>

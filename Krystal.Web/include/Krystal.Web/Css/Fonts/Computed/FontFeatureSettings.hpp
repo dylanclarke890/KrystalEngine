@@ -32,9 +32,9 @@
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontTaggedSettings.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class BuilderState;
+  class StyleBuilderState;
 }
 
 namespace krys::web::css::computed
@@ -81,7 +81,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::FontFeatureSettings>
   {
     KRYS_NODISCARD computed::FontFeatureSettings operator()(const specified::FontFeatureSettings &,
-                                                            const style::BuilderState &) noexcept;
+                                                            const css::StyleBuilderState &) noexcept;
   };
 
   template <>

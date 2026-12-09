@@ -12,7 +12,7 @@
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Url.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   struct ConversionTestSize : css::computed::LengthPercentageOrKeyword<css::NonNegative, css::keywords::Auto,
                                                                        css::keywords::MinContent>
@@ -24,10 +24,10 @@ namespace krys::web::style::tests
 namespace krys::web::css
 {
   template <>
-  constexpr inline bool TreatAsVariantLike<style::tests::ConversionTestSize> = true;
+  constexpr inline bool TreatAsVariantLike<css::tests::ConversionTestSize> = true;
 }
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using css::PropertyId;
   using css::UnitType;

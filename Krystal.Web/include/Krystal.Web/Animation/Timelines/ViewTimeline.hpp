@@ -98,7 +98,7 @@ namespace krys::web
       StickinessAdjustmentData StickinessData {};
     };
 
-    style::WeakStyleable _subject;
+    css::WeakStyleable _subject;
     Maybe<css::specified::SingleViewTimelineInset> _specifiedInsets;
     css::computed::SingleViewTimelineInset _insets;
     CurrentTimeData _cachedCurrentTimeData {};
@@ -115,14 +115,14 @@ namespace krys::web
     /// @see https://drafts.csswg.org/scroll-animations-1/#dom-viewtimeline-subject
     KRYS_NODISCARD const web::Element *Subject() const noexcept;
 
-    KRYS_NODISCARD const style::WeakStyleable &SubjectStyleable() const noexcept
+    KRYS_NODISCARD const css::WeakStyleable &SubjectStyleable() const noexcept
     {
       return _subject;
     }
 
     void SetSubject(web::Element *subject) noexcept;
 
-    void SetSubject(const style::Styleable &styleable) noexcept;
+    void SetSubject(const css::Styleable &styleable) noexcept;
 
     KRYS_NODISCARD const css::computed::SingleViewTimelineInset &Insets() const noexcept
     {

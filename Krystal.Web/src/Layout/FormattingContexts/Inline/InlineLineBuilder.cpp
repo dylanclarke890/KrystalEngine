@@ -935,8 +935,7 @@ namespace krys::web::layout
           auto spaceToDistribute =
             horizontalAvailableSpace - _line.ContentLogicalWidth()
             + (_line.IsHangingTrailingContentWhitespace() ? _line.HangingTrailingContentWidth() : 0.f);
-          if (Root().IsRubyAnnotationBox()
-              && rootStyle.TextAlign() == style::ComputedStyle::InitialTextAlign())
+          if (Root().IsRubyAnnotationBox() && rootStyle.TextAlign() == css::ComputedStyle::InitialTextAlign())
           {
             lineContent->RubyAnnotationOffset = RubyFormattingContext::ApplyRubyAlignOnAnnotationBox(
               _line, spaceToDistribute, GetFormattingContext());

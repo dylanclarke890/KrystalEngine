@@ -61,7 +61,7 @@ namespace krys::web::css::specified
 
   KRYS_NODISCARD Colour ColorFromAbsoluteKeyword(ValueId) noexcept;
 
-  KRYS_NODISCARD Colour ColorFromKeyword(ValueId, style::ColorOptions) noexcept;
+  KRYS_NODISCARD Colour ColorFromKeyword(ValueId, css::ColorOptions) noexcept;
 
   KRYS_NODISCARD Colour CreateColor(const KeywordColor &, PlatformColorResolutionState &) noexcept;
 

@@ -4,14 +4,14 @@
 #include "Krystal.Web.Tests/Css/StyleTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Cascade/ElementRuleCollector.hpp"
-#include "Krystal.Web/Css/Internals/Resolver.hpp"
-#include "Krystal.Web/Css/Internals/Scope.hpp"
+#include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
+#include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Html/Parser/DocumentParser.hpp"
 #include <string>
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using css::PropertyId;
   using css::tests::CssText;
@@ -24,11 +24,11 @@ namespace krys::web::style::tests
     struct CascadeBlockOptions
     {
       ScopeOrdinal StyleScopeOrdinal {ScopeOrdinal::Element};
-      style::CascadeLayerPriority CascadeLayerPriority {RuleSet::CascadeLayerPriorityForUnlayered};
-      style::FromStyleAttribute FromStyleAttribute {style::FromStyleAttribute::No};
+      css::CascadeLayerPriority CascadeLayerPriority {RuleSet::CascadeLayerPriorityForUnlayered};
+      css::FromStyleAttribute FromStyleAttribute {css::FromStyleAttribute::No};
       EnumSet<UsedRuleType> UsedRuleTypes;
       PropertyAllowlist AllowlistType {PropertyAllowlist::None};
-      style::IsCacheable IsCacheable {style::IsCacheable::Yes};
+      css::IsCacheable IsCacheable {css::IsCacheable::Yes};
     };
 
     KRYS_NODISCARD MatchedProperties CascadeBlock(utf8_stringview css,
@@ -504,7 +504,7 @@ namespace krys::web::style::tests
     auto element = document->GetElementById(u8"p");
     REQUIRE(element);
 
-    ElementRuleCollector collector(*element, Scope::ForNode(*element).GetResolver().RuleSets(), nullptr);
+    ElementRuleCollector collector(*element, StyleScope::ForNode(*element).GetResolver().RuleSets(), nullptr);
     collector.MatchAllRules(true, false);
     auto result = collector.ReleaseMatchResult();
 

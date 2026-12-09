@@ -5,7 +5,7 @@
 #include "Krystal.Web/Css/Values/Computed/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
 
-namespace krys::web::style::tests
+namespace krys::web::css::tests
 {
   using css::PropertyId;
   using namespace css::literals;
@@ -24,7 +24,7 @@ namespace krys::web::style::tests
 
     SECTION("A keyword's curve serialises as the keyword")
     {
-      CHECK(CssText(TimingFunction {CubicBezierTimingFunction::EaseOut()}) == u8"ease-out");
+      CHECK(css::CssText(TimingFunction {CubicBezierTimingFunction::EaseOut()}) == u8"ease-out");
     }
   }
 
@@ -89,7 +89,7 @@ namespace krys::web::style::tests
   {
     auto text = [](const TimingFunction &function)
     {
-      auto cssText = CssText(function);
+      auto cssText = css::CssText(function);
       return std::string {cssText.begin(), cssText.end()};
     };
     CHECK(text({}) == "linear");

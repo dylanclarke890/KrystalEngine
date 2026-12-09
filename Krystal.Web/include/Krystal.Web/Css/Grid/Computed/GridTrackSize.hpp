@@ -47,9 +47,9 @@ namespace krys::web
   struct BlendingContext;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class BuilderState;
+  class StyleBuilderState;
 }
 
 namespace krys::web::css::computed
@@ -368,7 +368,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::GridTrackSize>
   {
     KRYS_NODISCARD computed::GridTrackSize operator()(const specified::GridTrackSize &,
-                                                      const style::BuilderState &) noexcept;
+                                                      const css::StyleBuilderState &) noexcept;
   };
 
   template <>

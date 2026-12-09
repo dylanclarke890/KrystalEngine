@@ -37,14 +37,14 @@
 #include "Krystal.Web/Animation/Keyframes/KeyframeInterpolation.hpp"
 #include "Krystal.Web/Animation/Timelines/TimelineRangeOffset.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
-#include "Krystal.Web/Css/Internals/Styleable.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
+#include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationClient.hpp"
 #include "Krystal.Web/Graphics/Blending/IterationCompositeOperation.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  struct ResolutionContext;
+  struct StyleResolutionContext;
   struct Styleable;
 }
 
@@ -169,7 +169,7 @@ namespace krys::web
     AnimatableCSSPropertySet _acceleratedPropertiesWithImplicitKeyframe;
     List<AcceleratedAction> _pendingAcceleratedActions;
     RefPtr<Element> _target;
-    Maybe<style::PseudoElementIdentifier> _pseudoElementIdentifier;
+    Maybe<css::PseudoElementIdentifier> _pseudoElementIdentifier;
     WebAnimationType _animationType {WebAnimationType::WebAnimation};
     web::IterationCompositeOperation _iterationCompositeOperation {web::IterationCompositeOperation::Replace};
     krys::CompositeOperation _compositeOperation {krys::CompositeOperation::Replace};
@@ -192,7 +192,7 @@ namespace krys::web
     bool _needsComputedKeyframeOffsetsUpdate {false};
 
     KeyframeEffect(Element *target,
-                   const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept;
+                   const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept;
 
   public:
     ~KeyframeEffect() noexcept override;
@@ -212,7 +212,7 @@ namespace krys::web
 
     KRYS_NODISCARD static Ref<KeyframeEffect>
       Create(const Element &target,
-             const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept;
+             const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept;
 
     KRYS_NODISCARD const List<ParsedKeyframe> &ParsedKeyframes() const noexcept
     {
@@ -234,7 +234,7 @@ namespace krys::web
     /// @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-pseudoelement
     ExceptionOr<void> SetPseudoElement(const CSSOMString &pseudoElement) noexcept;
 
-    KRYS_NODISCARD Maybe<style::Styleable> TargetStyleable() const noexcept;
+    KRYS_NODISCARD Maybe<css::Styleable> TargetStyleable() const noexcept;
 
     /// @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-getkeyframes
     KRYS_NODISCARD List<ComputedKeyframe> GetKeyframes() noexcept;
@@ -271,7 +271,7 @@ namespace krys::web
 
     /// @brief Applies the effect at the animation's current time to @p targetStyle.
     EnumSet<AnimationImpact> Apply(RenderStyle &targetStyle,
-                                   const style::ResolutionContext &resolutionContext,
+                                   const css::StyleResolutionContext &resolutionContext,
                                    EndpointInclusiveActiveInterval endpointInclusiveActiveInterval =
                                      EndpointInclusiveActiveInterval::No) noexcept;
 
@@ -293,7 +293,7 @@ namespace krys::web
     Maybe<RecomputationReason>
       RecomputeKeyframesIfNecessary(const RenderStyle *previousUnanimatedStyle,
                                     const RenderStyle &unanimatedStyle,
-                                    const style::ResolutionContext &resolutionContext) noexcept;
+                                    const css::StyleResolutionContext &resolutionContext) noexcept;
 
     void WillChangeRenderer() noexcept;
 
@@ -317,7 +317,7 @@ namespace krys::web
     /// animation.
     void ComputeStyleOriginatedAnimationBlendingKeyframes(
       const RenderStyle *oldStyle, const RenderStyle &newStyle,
-      const style::ResolutionContext &resolutionContext) noexcept;
+      const css::StyleResolutionContext &resolutionContext) noexcept;
 
     KRYS_NODISCARD const BlendingKeyframes &GetBlendingKeyframes() const noexcept
     {
@@ -410,7 +410,7 @@ namespace krys::web
     ExceptionOr<void> ProcessKeyframes(web::Document &document, KeyframesInput keyframesInput) noexcept;
 
     void UpdateBlendingKeyframes(RenderStyle &elementStyle,
-                                 const style::ResolutionContext &resolutionContext) noexcept;
+                                 const css::StyleResolutionContext &resolutionContext) noexcept;
 
     void AddPendingAcceleratedAction(AcceleratedAction action) noexcept;
 
@@ -451,7 +451,7 @@ namespace krys::web
 
     void UpdateEffectStackMembership() noexcept;
 
-    void DidChangeTargetStyleable(const Maybe<style::Styleable> &previousTargetStyleable) noexcept;
+    void DidChangeTargetStyleable(const Maybe<css::Styleable> &previousTargetStyleable) noexcept;
 
     void SetAnimatedPropertiesInStyle(RenderStyle &targetStyle,
                                       const ComputedEffectTiming &computedTiming) const noexcept;
@@ -468,7 +468,7 @@ namespace krys::web
     void ClearBlendingKeyframes() noexcept;
 
     void ComputeCSSAnimationBlendingKeyframes(const RenderStyle &unanimatedStyle,
-                                              const style::ResolutionContext &resolutionContext) noexcept;
+                                              const css::StyleResolutionContext &resolutionContext) noexcept;
 
     void ComputeCSSTransitionBlendingKeyframes(const RenderStyle &oldStyle,
                                                const RenderStyle &newStyle) noexcept;

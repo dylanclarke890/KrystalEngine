@@ -9,13 +9,13 @@
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/CSSOM/MediaList.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleSheetList.hpp"
-#include "Krystal.Web/Css/Internals/Scope.hpp"
+#include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
 
 namespace krys::web::svg::tests
 {
+  using css::tests::ResolverFixture;
   using css::tests::ToNarrow;
-  using style::tests::ResolverFixture;
 
   TEST_CASE("SVGStyleElement: an error event when an import fails, and no load event",
             "[SVG][SVGStyleElement]")

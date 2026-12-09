@@ -54,9 +54,9 @@ namespace krys::web
 
     KRYS_NODISCARD bool operator==(const GridArea &) const noexcept = default;
 
-    KRYS_NODISCARD const GridSpan &Span(style::GridTrackSizingDirection direction) const noexcept
+    KRYS_NODISCARD const GridSpan &Span(css::GridTrackSizingDirection direction) const noexcept
     {
-      return direction == style::GridTrackSizingDirection::Columns ? Columns : Rows;
+      return direction == css::GridTrackSizingDirection::Columns ? Columns : Rows;
     }
   };
 }

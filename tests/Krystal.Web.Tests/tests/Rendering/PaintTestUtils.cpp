@@ -11,7 +11,7 @@
 namespace krys::web::tests
 {
   PaintFixture::PaintFixture(utf8_string &&markup, SizeI viewSize) noexcept
-      : ResolverFixture(krys::move(markup), style::tests::WithView::No), ViewSize(viewSize)
+      : ResolverFixture(krys::move(markup), css::tests::WithView::No), ViewSize(viewSize)
   {
     Frame = web::Frame::Create();
     Frame->CreateView(ViewSize);

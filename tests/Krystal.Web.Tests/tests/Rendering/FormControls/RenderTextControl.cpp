@@ -17,7 +17,7 @@
 
 namespace krys::web::layout::tests
 {
-  using style::tests::ResolverFixture;
+  using css::tests::ResolverFixture;
   using web::tests::MouseEventAt;
 
   TEST_CASE("RenderTextControl: fields and text areas", "[Rendering][RenderTextControl]")

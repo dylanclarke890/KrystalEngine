@@ -29,7 +29,7 @@
 #include "Krystal.Core/Strings/NumberFormatting.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Visitor.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Easing/Computed/CubicBezierEasingFunction.hpp"
 #include "Krystal.Web/Css/Easing/Computed/LinearEasingFunction.hpp"
 #include "Krystal.Web/Css/Easing/Computed/StepsEasingFunction.hpp"
@@ -52,7 +52,7 @@ namespace krys::web::css::computed
   }
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   /// @brief The easing @p function gives, its numbers resolved by @p resolve, which takes the function of
   /// each kind and gives its timing function.
@@ -204,10 +204,11 @@ namespace krys::web::style
 namespace krys::web::css
 {
   KRYS_NODISCARD static computed::EasingFunction
-    CreateEasingFunction(const style::BuilderState &state, const specified::EasingFunction &function) noexcept
+    CreateEasingFunction(const css::StyleBuilderState &state,
+                         const specified::EasingFunction &function) noexcept
   {
-    return style::EasingFunctionFor(function, [&](const auto &parameters)
-                                    { return CreateTimingFunction(state, parameters); });
+    return css::EasingFunctionFor(function, [&](const auto &parameters)
+                                  { return CreateTimingFunction(state, parameters); });
   }
 }
 
@@ -215,7 +216,7 @@ namespace krys::web::css::traits
 {
   computed::EasingFunction
     ToComputed<computed::EasingFunction>::operator()(const specified::EasingFunction &value,
-                                                     const style::BuilderState &state) noexcept
+                                                     const css::StyleBuilderState &state) noexcept
   {
     return CreateEasingFunction(state, value);
   }
@@ -226,9 +227,9 @@ namespace krys::web::css::traits
     if (value.Keyword)
     {
       builder.Append(
-        style::CubicBezierKeywordText(std::get<CubicBezierTimingFunction>(value.Value.Function())));
+        css::CubicBezierKeywordText(std::get<CubicBezierTimingFunction>(value.Value.Function())));
       return;
     }
-    style::AppendTimingFunction(builder, value.Value);
+    css::AppendTimingFunction(builder, value.Value);
   }
 }

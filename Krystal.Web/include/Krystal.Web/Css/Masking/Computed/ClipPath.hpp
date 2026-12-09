@@ -37,9 +37,9 @@ namespace krys::web
   struct BlendingContext;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  class BuilderState;
+  class StyleBuilderState;
 }
 
 namespace krys::web::css::specified
@@ -47,7 +47,7 @@ namespace krys::web::css::specified
   struct ClipPath;
 }
 
-namespace krys::web::style
+namespace krys::web::css
 {
   struct OffsetPath;
 }
@@ -240,7 +240,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::ClipPath>
   {
     KRYS_NODISCARD computed::ClipPath operator()(const specified::ClipPath &,
-                                                 const style::BuilderState &) noexcept;
+                                                 const css::StyleBuilderState &) noexcept;
   };
 
   template <>

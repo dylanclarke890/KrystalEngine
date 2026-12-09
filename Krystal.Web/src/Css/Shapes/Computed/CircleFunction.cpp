@@ -34,7 +34,7 @@
 #include "Krystal.Web/Graphics/Path.hpp"
 #include <numbers>
 
-namespace krys::web::style
+namespace krys::web::css
 {
   // MARK: - Path Caching
   struct CirclePathPolicy final : public TinyLRUCachePolicy<RectF, web::Path>
@@ -62,7 +62,7 @@ namespace krys::web::style
   // MARK: - Path Generation
   KRYS_NODISCARD PointF ResolvePosition(const css::computed::Circle &value, SizeF boxSize) noexcept
   {
-    return value.Position ? Evaluate<PointF>(*value.Position, boxSize, style::ZoomNeeded {})
+    return value.Position ? Evaluate<PointF>(*value.Position, boxSize, css::ZoomNeeded {})
                           : PointF {boxSize.Width() / 2, boxSize.Height() / 2};
   }
 
@@ -74,7 +74,7 @@ namespace krys::web::style
       [&](const css::computed::Circle::Length &length) -> float
       {
         return Evaluate<float>(length, boxSize.DiagonalLength() / std::numbers::sqrt2_v<float>,
-                               style::ZoomNeeded {});
+                               css::ZoomNeeded {});
       },
       [&](const css::computed::Circle::Extent &extent) -> float
       {

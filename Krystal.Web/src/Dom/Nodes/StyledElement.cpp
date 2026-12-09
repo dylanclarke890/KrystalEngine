@@ -3,10 +3,10 @@
 #include "Krystal.Web/Css/CSSOM/ImmutableStyleProperties.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/CSSOM/StylePropertiesInlines.hpp"
-#include "Krystal.Web/Css/Internals/Invalidation/AttributeChangeInvalidation.hpp"
-#include "Krystal.Web/Css/Internals/Resolver.hpp"
-#include "Krystal.Web/Css/Internals/Scope.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
+#include "Krystal.Web/Css/Resolution/Invalidation/AttributeChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
+#include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Css/Syntax/Parser.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/TypedOM/InlineStylePropertyMap.hpp"
@@ -69,7 +69,7 @@ namespace krys::web
 
     // The attribute is the source now, so there's nothing to write back.
     _nodeFlags.Remove(dom::NodeFlag::StyleAttributeIsDirty);
-    Node::InvalidateStyle(style::Validity::InlineStyleInvalid);
+    Node::InvalidateStyle(css::StyleValidity::InlineStyleInvalid);
   }
 
   void StyledElement::SetInlineStyleFromString(DOMStringView newStyleString) noexcept
@@ -105,9 +105,9 @@ namespace krys::web
       _nodeFlags.Remove(dom::NodeFlag::StyleAttributeIsDirty);
       auto newValue = inlineStyle->AsText();
       auto oldValue = GetAttribute(u8"style");
-      style::AttributeChangeInvalidation styleInvalidation(*this, QualifiedName {null, null, u8"style"},
-                                                           oldValue ? Maybe<DOMStringView>(*oldValue) : null,
-                                                           newValue);
+      css::AttributeChangeInvalidation styleInvalidation(*this, QualifiedName {null, null, u8"style"},
+                                                         oldValue ? Maybe<DOMStringView>(*oldValue) : null,
+                                                         newValue);
       SetSynchronizedLazyAttribute(u8"style", krys::move(newValue));
     }
   }
@@ -117,7 +117,7 @@ namespace krys::web
     _nodeFlags.Add(dom::NodeFlag::StyleAttributeIsDirty);
 
     // A selector that tests the style attribute needs its text now to match.
-    if (StyleResolver().RuleSets().GetSelectorsForStyleAttribute() != style::SelectorsForStyleAttribute::None)
+    if (StyleResolver().RuleSets().GetSelectorsForStyleAttribute() != css::SelectorsForStyleAttribute::None)
     {
       SynchronizeStyleAttributeWithInvalidation();
     }
@@ -130,9 +130,9 @@ namespace krys::web
     // Only the inline style needs recomputing, unless a selector tests the style attribute: then a rule
     // may start or stop matching the element.
     auto selectorsForStyleAttribute = StyleResolver().RuleSets().GetSelectorsForStyleAttribute();
-    auto validity = selectorsForStyleAttribute == style::SelectorsForStyleAttribute::None
-                      ? style::Validity::InlineStyleInvalid
-                      : style::Validity::ElementInvalid;
+    auto validity = selectorsForStyleAttribute == css::SelectorsForStyleAttribute::None
+                      ? css::StyleValidity::InlineStyleInvalid
+                      : css::StyleValidity::ElementInvalid;
     Node::InvalidateStyle(validity);
 
     if (auto *svgElement = DynamicDowncast<SVGElement>(*this))
@@ -142,7 +142,7 @@ namespace krys::web
 
     // A selector that tests it on some other element than its subject (`[style] ~ div`) affects other
     // elements, which only the invalidation for the attribute's change finds.
-    if (selectorsForStyleAttribute == style::SelectorsForStyleAttribute::NonSubjectPosition)
+    if (selectorsForStyleAttribute == css::SelectorsForStyleAttribute::NonSubjectPosition)
     {
       SynchronizeStyleAttributeWithInvalidation();
     }

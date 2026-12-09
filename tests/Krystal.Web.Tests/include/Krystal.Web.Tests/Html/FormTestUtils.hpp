@@ -59,13 +59,13 @@ namespace krys::web::tests
   }
 
   /// @brief A document in a page whose host records form submissions.
-  struct FormFixture : style::tests::ResolverFixture
+  struct FormFixture : css::tests::ResolverFixture
   {
     RecordingFrameLoaderClient *LoaderClient {nullptr};
     List<ReceivedSubmission> SubmissionList;
 
     explicit FormFixture(utf8_stringview markup) noexcept
-        : ResolverFixture(u8"<!DOCTYPE html>" + utf8_string(markup), style::tests::WithView::No)
+        : ResolverFixture(u8"<!DOCTYPE html>" + utf8_string(markup), css::tests::WithView::No)
     {
       auto loaderClient = CreateUnique<RecordingFrameLoaderClient>();
       loaderClient->OnRecord = [this](const ReceivedNavigation &navigation)

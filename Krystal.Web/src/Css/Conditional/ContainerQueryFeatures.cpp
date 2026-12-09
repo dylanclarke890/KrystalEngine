@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Css/Conditional/ContainerQueryFeatures.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/Builder.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilder.hpp"
 #include "Krystal.Web/Css/Cascade/MatchResult.hpp"
 #include "Krystal.Web/Css/MediaQueries/GenericMediaQueryEvaluator.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
@@ -398,14 +398,14 @@ namespace krys::web::css::cq
                             const mq::FeatureEvaluationContext &context) noexcept
       {
         auto builderContext =
-          style::BuilderContext {ShareRefPtr(context.Document.get()), context.ConversionData.ParentStyle(),
-                                 context.ConversionData.RootStyle(),
-                                 ShareRefPtr(context.ConversionData.ElementForContainerUnitResolution())};
+          css::StyleBuilderContext {ShareRefPtr(context.Document.get()), context.ConversionData.ParentStyle(),
+                                    context.ConversionData.RootStyle(),
+                                    ShareRefPtr(context.ConversionData.ElementForContainerUnitResolution())};
 
         auto dummyStyle = RenderStyle::Clone(*context.ConversionData.Style());
-        auto dummyMatchResult = style::MatchResult::Create();
+        auto dummyMatchResult = css::MatchResult::Create();
 
-        auto styleBuilder = style::Builder {dummyStyle, krys::move(builderContext), *dummyMatchResult};
+        auto styleBuilder = css::StyleBuilder {dummyStyle, krys::move(builderContext), *dummyMatchResult};
         return styleBuilder.ResolveCustomPropertyForContainerQueries(value);
       }
     };

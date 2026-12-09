@@ -24,7 +24,7 @@
 
 #include "Krystal.Web/Css/ScrollSnap/Computed/ScrollSnapType.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/ScrollSnap/Specified/ScrollSnapType.hpp"
 
 namespace krys::web::css::traits

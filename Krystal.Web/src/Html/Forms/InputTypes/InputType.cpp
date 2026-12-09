@@ -2,7 +2,7 @@
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
-#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Dom/Events/Event.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
@@ -773,7 +773,7 @@ namespace krys::web::html
 
     auto oldDirection = html::ComputeTextDirectionIfDirIsAuto(*element);
 
-    Maybe<style::PseudoClassChangeInvalidation> styleInvalidation;
+    Maybe<css::PseudoClassChangeInvalidation> styleInvalidation;
     if (wasInRange != inRange)
     {
       styleInvalidation.emplace(*element, std::initializer_list<Pair<css::SelectorPseudoClass, bool>> {

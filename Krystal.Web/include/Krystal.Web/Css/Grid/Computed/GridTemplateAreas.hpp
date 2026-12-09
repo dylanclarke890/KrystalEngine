@@ -65,16 +65,16 @@ namespace krys::web::css::computed
       return visitor(Map);
     }
 
-    KRYS_NODISCARD size_t Count(style::GridTrackSizingDirection direction) const noexcept
+    KRYS_NODISCARD size_t Count(css::GridTrackSizingDirection direction) const noexcept
     {
-      return direction == style::GridTrackSizingDirection::Columns ? Map.ColumnCount : Map.RowCount;
+      return direction == css::GridTrackSizingDirection::Columns ? Map.ColumnCount : Map.RowCount;
     }
 
     KRYS_NODISCARD const GridNamedLinesMap &
-      ImplicitNamedGridLines(style::GridTrackSizingDirection direction) const noexcept
+      ImplicitNamedGridLines(css::GridTrackSizingDirection direction) const noexcept
     {
-      return direction == style::GridTrackSizingDirection::Columns ? ImplicitNamedGridColumnLines
-                                                                   : ImplicitNamedGridRowLines;
+      return direction == css::GridTrackSizingDirection::Columns ? ImplicitNamedGridColumnLines
+                                                                 : ImplicitNamedGridRowLines;
     }
 
     KRYS_NODISCARD bool operator==(const GridTemplateAreas &other) const noexcept

@@ -111,7 +111,7 @@ namespace krys::web
            || oldStyle->BorderBottomWidth() != newStyle->BorderBottomWidth();
   }
 
-  void RenderTableRow::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
+  void RenderTableRow::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
   {
     krys_debug_assert(Style().Display() == css::computed::Display::TableRow);
 
@@ -131,7 +131,7 @@ namespace krys::web
         table->InvalidateCollapsedBordersAfterStyleChangeIfNeeded(*oldStyle, Style());
       }
 
-      if (oldStyle && diff == style::DifferenceResult::Layout && NeedsLayout() && table->CollapseBorders()
+      if (oldStyle && diff == css::StyleDifferenceResult::Layout && NeedsLayout() && table->CollapseBorders()
           && BorderWidthChanged(oldStyle, &Style()))
       {
         // If the border width changes on a row, we need to make sure the cells in the row know to lay out

@@ -31,7 +31,7 @@
 #include "Krystal.Web/Css/Color/Specified/AbsoluteColor.hpp"
 #include "Krystal.Web/Css/Color/Specified/AbsoluteColorResolver.hpp"
 
-namespace krys::web::style
+namespace krys::web::css
 {
   // NOTE: There is no computed::AbsoluteColor. It computes to a computed::Color.
   template <typename D>

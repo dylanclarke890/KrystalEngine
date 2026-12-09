@@ -43,11 +43,11 @@ namespace krys::web
     bool _wasPending {false};
     AnimationEffectPhase _previousPhase {AnimationEffectPhase::Idle};
     WeakPtr<Element> _owningElement;
-    Maybe<style::PseudoElementIdentifier> _owningPseudoElementIdentifier;
+    Maybe<css::PseudoElementIdentifier> _owningPseudoElementIdentifier;
     double _previousIteration {0};
 
   protected:
-    explicit StyleOriginatedAnimation(const style::Styleable &styleable) noexcept;
+    explicit StyleOriginatedAnimation(const css::Styleable &styleable) noexcept;
 
   public:
     ~StyleOriginatedAnimation() noexcept override;
@@ -57,7 +57,7 @@ namespace krys::web
       return true;
     }
 
-    KRYS_NODISCARD Maybe<style::Styleable> OwningElement() const noexcept;
+    KRYS_NODISCARD Maybe<css::Styleable> OwningElement() const noexcept;
 
     /// @brief Cancels the animation because the style that created it changed, disassociating it from its
     /// owning element.
@@ -99,13 +99,13 @@ namespace krys::web
 
   protected:
     void Initialize(const RenderStyle *oldStyle, const RenderStyle &newStyle,
-                    const style::ResolutionContext &resolutionContext) noexcept;
+                    const css::StyleResolutionContext &resolutionContext) noexcept;
 
     virtual void SyncPropertiesWithBackingAnimation() noexcept;
 
     KRYS_NODISCARD virtual Ref<StyleOriginatedAnimationEvent>
       CreateEvent(DOMStringAtom eventType, Maybe<Seconds> scheduledTime, double elapsedTime,
-                  const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept = 0;
+                  const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept = 0;
 
   private:
     void DisassociateFromOwningElement() noexcept;

@@ -244,7 +244,7 @@ namespace krys::web
     CompositeOperator compositeOp = CompositeOperator::SourceOver;
     if (!compositedMask || flattenCompositingLayers)
     {
-      if ((maskBorderSource && style::HasImageInAnyLayer(Renderer().Style().MaskLayers()))
+      if ((maskBorderSource && css::HasImageInAnyLayer(Renderer().Style().MaskLayers()))
           || Renderer().Style().MaskLayers().UsedLength() > 1)
       {
         pushTransparencyLayer = true;

@@ -78,7 +78,7 @@ namespace krys::web
     return Span<RenderFragmentContainer *const>(_fragmentList).subspan(it - _fragmentList.begin());
   }
 
-  void RenderFragmentedFlow::StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept
+  void RenderFragmentedFlow::StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept
   {
     RenderBlockFlow::StyleDidChange(diff, oldStyle);
 

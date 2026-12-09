@@ -24,7 +24,7 @@
 
 #pragma once
 
-namespace krys::web::style
+namespace krys::web::css
 {
   // Token passed around to indicate that the evaluation will need zoom passed in the future.
   struct ZoomNeeded

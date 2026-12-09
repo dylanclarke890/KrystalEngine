@@ -24,18 +24,18 @@
 
 #include "Krystal.Web/Css/Easing/Computed/LinearEasingFunction.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include <algorithm>
 #include <limits>
 
-namespace krys::web::style
+namespace krys::web::css
 {
-  template <typename Resolver>
+  template <typename StyleResolver>
   KRYS_NODISCARD static TimingFunction
     CreateTimingFunctionWithResolver(const css::specified::LinearEasingFunction &function,
-                                     Resolver resolver) noexcept
+                                     StyleResolver resolver) noexcept
   {
     // https://drafts.csswg.org/css-easing-2/#create-a-linear-easing-function
 
@@ -165,7 +165,7 @@ namespace krys::web::style
     return LinearTimingFunction {krys::move(resolvedPoints)};
   }
 
-  TimingFunction CreateTimingFunction(const BuilderState &state,
+  TimingFunction CreateTimingFunction(const StyleBuilderState &state,
                                       const css::specified::LinearEasingFunction &function) noexcept
   {
     return CreateTimingFunctionWithResolver(function, [&](const auto &value) -> double

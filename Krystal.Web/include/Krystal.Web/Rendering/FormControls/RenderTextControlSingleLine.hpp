@@ -96,7 +96,7 @@ namespace krys::web
     KRYS_NODISCARD LayoutUnit
       ComputeControlLogicalHeight(LayoutUnit lineHeight, LayoutUnit nonContentHeight) const noexcept override;
 
-    void StyleDidChange(style::Difference diff, const RenderStyle *oldStyle) noexcept override;
+    void StyleDidChange(css::StyleDifference diff, const RenderStyle *oldStyle) noexcept override;
 
     KRYS_NODISCARD HTMLElement *InnerSpinButtonElement() const noexcept;
   };

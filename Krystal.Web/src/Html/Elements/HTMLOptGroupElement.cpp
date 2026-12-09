@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Html/Elements/HTMLOptGroupElement.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
-#include "Krystal.Web/Css/Internals/Invalidation/PseudoClassChangeInvalidation.hpp"
+#include "Krystal.Web/Css/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/Css/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/SubtreeRanges.hpp"
 #include "Krystal.Web/Dom/Nodes/ElementFactory.hpp"
@@ -198,15 +198,15 @@ namespace krys::web
     if (bool newDisabled = value.has_value();
         namespaceURI == null && localName == u8"disabled" && _isDisabled != newDisabled)
     {
-      style::PseudoClassChangeInvalidation disabledInvalidation(
+      css::PseudoClassChangeInvalidation disabledInvalidation(
         *this, {{css::SelectorPseudoClass::Disabled, newDisabled},
                 {css::SelectorPseudoClass::Enabled, !newDisabled}});
-      List<UniquePtr<style::PseudoClassChangeInvalidation>> optionInvalidation;
+      List<UniquePtr<css::PseudoClassChangeInvalidation>> optionInvalidation;
       for (auto &descendant : dom::DescendantRange(*this))
       {
         if (auto *option = DynamicDowncast<HTMLOptionElement>(descendant))
         {
-          optionInvalidation.push_back(CreateUnique<style::PseudoClassChangeInvalidation>(
+          optionInvalidation.push_back(CreateUnique<css::PseudoClassChangeInvalidation>(
             *option, std::initializer_list<Pair<css::SelectorPseudoClass, bool>> {
                        {css::SelectorPseudoClass::Disabled, newDisabled},
                        {css::SelectorPseudoClass::Enabled, !newDisabled}}));

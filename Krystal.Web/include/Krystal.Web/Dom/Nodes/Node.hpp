@@ -8,14 +8,14 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web/Css/Internals/Validity.hpp"
+#include "Krystal.Web/Css/Resolution/StyleValidity.hpp"
 #include "Krystal.Web/Dom/Events/EventTarget.hpp"
 #include "Krystal.Web/Dom/Nodes/NodeRareData.hpp"
 #include "Krystal.Web/Dom/Types/DOMString.hpp"
 #include "Krystal.Web/Dom/Types/ExceptionOr.hpp"
 #include <compare>
 
-namespace krys::web::style
+namespace krys::web::css
 {
   struct PseudoElementIdentifier;
 }
@@ -123,7 +123,7 @@ namespace krys::web::dom
     /// was last written; see `Element::SynchronizeAllAttributes`.
     AnimatedSVGAttributesAreDirty,
     /// @brief Set on an SVG element whose renderer needs laying out again after a change to the element; see
-    /// `style::Update::AddSVGRendererUpdate`.
+    /// `css::StyleUpdate::AddSVGRendererUpdate`.
     NeedsSVGRendererUpdate,
     /// @brief Set on an SVG element waiting for an id as a pending resource of its tree scope; see
     /// `DocumentOrShadowRoot::AddPendingSVGResource`.
@@ -226,7 +226,7 @@ namespace krys::web
 
   private:
     dom::NodeType _nodeType : EnumBitWidth<dom::NodeType> {dom::NodeType::NONE};
-    style::Validity _styleValidity : EnumBitWidth<style::Validity> {style::Validity::Valid};
+    css::StyleValidity _styleValidity : EnumBitWidth<css::StyleValidity> {css::StyleValidity::Valid};
     /// @brief Not owned: the document counts the nodes that refer to it (`IncrementReferencingNodeCount`)
     /// and lives while any do. A document's is itself, which it doesn't count.
     Document *_nodeDocument;
@@ -417,10 +417,10 @@ namespace krys::web
     /// @brief Whether the node's style needs resolving again.
     KRYS_NODISCARD bool NeedsStyleRecalc() const noexcept
     {
-      return StyleValidity() != style::Validity::Valid || HasInvalidRenderer();
+      return StyleValidity() != css::StyleValidity::Valid || HasInvalidRenderer();
     }
 
-    KRYS_NODISCARD style::Validity StyleValidity() const noexcept
+    KRYS_NODISCARD css::StyleValidity StyleValidity() const noexcept
     {
       return _styleValidity;
     }
@@ -543,7 +543,7 @@ namespace krys::web
 
     void SetHasValidStyle() noexcept
     {
-      _styleValidity = style::Validity::Valid;
+      _styleValidity = css::StyleValidity::Valid;
       _nodeFlags.Remove({dom::NodeFlag::IsComputedStyleInvalid, dom::NodeFlag::HasInvalidRenderer,
                          dom::NodeFlag::StyleResolutionShouldRecompositeLayer});
     }
@@ -570,7 +570,7 @@ namespace krys::web
     KRYS_NODISCARD const RenderStyle *ComputedStyle() noexcept;
 
     KRYS_NODISCARD virtual const RenderStyle *
-      ComputedStyle(const Maybe<style::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept;
+      ComputedStyle(const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept;
 
     /// @brief The parent in the composed (flat) tree: the assigned slot, the host of a shadow root, or else
     /// the parent.
@@ -943,8 +943,8 @@ namespace krys::web
 
     /// @brief Marks the node's style invalid, and its composed tree ancestors as having a descendant to
     /// resolve.
-    void InvalidateStyle(style::Validity validity,
-                         style::InvalidationMode mode = style::InvalidationMode::Normal) noexcept;
+    void InvalidateStyle(css::StyleValidity validity,
+                         css::InvalidationMode mode = css::InvalidationMode::Normal) noexcept;
 
     /// @brief Marks the ancestors of a node whose style was invalidated, and schedules a style update if the
     /// document element now has something to resolve.
@@ -959,7 +959,7 @@ namespace krys::web
   private:
     /// @brief Lowers the node's style validity to @p validity if it's worse, and records whether its layer
     /// needs recompositing or its renderer rebuilding.
-    void AdjustStyleValidity(style::Validity validity, style::InvalidationMode mode) noexcept;
+    void AdjustStyleValidity(css::StyleValidity validity, css::InvalidationMode mode) noexcept;
   };
 }
 

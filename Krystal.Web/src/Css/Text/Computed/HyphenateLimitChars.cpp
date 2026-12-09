@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Css/Text/Computed/HyphenateLimitChars.hpp"
 
-#include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Text/Specified/HyphenateLimitChars.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
@@ -9,7 +9,7 @@ namespace krys::web::css::traits
 {
   computed::HyphenateLimitChars
     ToComputed<computed::HyphenateLimitChars>::operator()(const specified::HyphenateLimitChars &value,
-                                                          const style::BuilderState &state) noexcept
+                                                          const css::StyleBuilderState &state) noexcept
   {
     using Edge = computed::HyphenateLimitEdge;
     auto convert = [&](const specified::HyphenateLimitEdge &edge)
