@@ -475,7 +475,6 @@
         }
       ],
       "codegen-properties": {
-        "animation-wrapper": "NonNormalizedDiscreteWrapper<css::computed::Display>",
         "animation-wrapper-requires-non-normalized-discrete-interpolation": true,
         "high-priority": true,
         "render-style-getter-constexpr": true,
@@ -7673,8 +7672,7 @@
       "initial": "visible",
       "values": ["visible", "hidden", "collapse"],
       "codegen-properties": {
-        "animation-wrapper": "VisibilityWrapper",
-        "animation-wrapper-requires-override-parameters": [],
+        "animation-wrapper": "StyleTypeWrapper",
         "render-style-storage-path": ["_inheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
@@ -8085,7 +8083,6 @@
       "initial": "visible",
       "values": ["visible", "hidden", "auto"],
       "codegen-properties": {
-        "animation-wrapper": "NonNormalizedDiscreteWrapper<css::computed::ContentVisibility>",
         "animation-wrapper-requires-non-normalized-discrete-interpolation": true,
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "enum",
@@ -8105,7 +8102,6 @@
       "initial": "none",
       "values": ["none", "auto"],
       "codegen-properties": {
-        "animation-wrapper": "NonNormalizedDiscreteWrapper<css::computed::Overlay>",
         "animation-wrapper-requires-non-normalized-discrete-interpolation": true,
         "render-style-storage-path": ["_nonInheritedData", "RareData"],
         "render-style-storage-kind": "enum",

@@ -47,6 +47,9 @@ namespace krys::web::css
     ///   computed::X operator()(const computed::X &, const computed::X &, const BlendingContext &) noexcept;
     /// };
     ///
+    /// A type whose discrete animation isn't a swap halfway, such as `display`, also has
+    /// `constexpr static bool HasOwnDiscreteSteps = true;`, and is blended even when it can't be.
+    ///
     /// The first three take the context too if they need it. Types that need the styles the values are from,
     /// or the animation, take a `const css::lerp::Context &`.
     template <typename T>
@@ -142,10 +145,13 @@ namespace krys::web::css
     KRYS_NODISCARD T operator()(const T &from, const T &to, const TContext &context) const noexcept
     {
       static_assert(sizeof(traits::Blend<T>), "The header with its blending is missing");
-      // Nothing is between them, so it's whichever is nearer.
-      if (context.IsDiscrete)
+      if constexpr (!requires { requires traits::Blend<T>::HasOwnDiscreteSteps; })
       {
-        return context.Progress < 0.5 ? from : to;
+        // Nothing is between them, so it's whichever is nearer.
+        if (context.IsDiscrete)
+        {
+          return context.Progress < 0.5 ? from : to;
+        }
       }
       return traits::Blend<T> {}(from, to, context);
     }

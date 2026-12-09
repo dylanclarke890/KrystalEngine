@@ -37,11 +37,12 @@
 #include "Krystal.Web/Css/Transforms/Computed/TransformList.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationClient.hpp"
-#include "Krystal.Web/Css/Values/Interpolation/InterpolationFunctions.hpp"
+#include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationWrapperBase.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationWrapperMap.hpp"
 #include "Krystal.Web/Css/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
@@ -103,8 +104,8 @@ namespace krys::web::css::lerp
             if (!fromStyleColor.IsCurrentColor() || !toStyleColor.IsCurrentColor())
             {
               return css::computed::CustomProperty::Value {
-                css::computed::Color {BlendFunc(fromStyle.ColorResolvingCurrentColor(fromStyleColor),
-                                                toStyle.ColorResolvingCurrentColor(toStyleColor), context)}};
+                css::computed::Color {web::Blend(fromStyle.ColorResolvingCurrentColor(fromStyleColor),
+                                                 toStyle.ColorResolvingCurrentColor(toStyleColor), context)}};
             }
             return null;
           },

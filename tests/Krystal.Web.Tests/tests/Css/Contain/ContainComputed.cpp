@@ -5,6 +5,8 @@
 #include "Krystal.Web/Css/Contain/Computed/ContainerType.hpp"
 #include "Krystal.Web/Css/Contain/Computed/ContentVisibility.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeywordConversion.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include <algorithm>
 
 namespace krys::web::style::tests
@@ -64,5 +66,21 @@ namespace krys::web::style::tests
                                computed::ContentVisibility::Hidden}));
       CHECK(Serialised(computed::ContentVisibility::Hidden) == "hidden");
     }
+  }
+
+  TEST_CASE("content-visibility: blending", "[Style][Values][Contain]")
+  {
+    using css::computed::ContentVisibility;
+    CHECK_FALSE(css::CanBlend(ContentVisibility::Hidden, ContentVisibility::Visible));
+
+    // Discrete, but hidden only holds at its end.
+    CHECK(css::Blend(ContentVisibility::Hidden, ContentVisibility::Auto, BlendingContext {0, true})
+          == ContentVisibility::Hidden);
+    CHECK(css::Blend(ContentVisibility::Hidden, ContentVisibility::Auto, BlendingContext {0.1, true})
+          == ContentVisibility::Auto);
+    CHECK(css::Blend(ContentVisibility::Visible, ContentVisibility::Hidden, BlendingContext {0.9, true})
+          == ContentVisibility::Visible);
+    CHECK(css::Blend(ContentVisibility::Visible, ContentVisibility::Auto, BlendingContext {0.6, true})
+          == ContentVisibility::Auto);
   }
 }

@@ -1441,7 +1441,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Interpolation/Interpolation.hpp
   include/Krystal.Web/Css/Values/Interpolation/InterpolationClient.hpp
   include/Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp
-  include/Krystal.Web/Css/Values/Interpolation/InterpolationFunctions.hpp
   include/Krystal.Web/Css/Values/Interpolation/InterpolationWrapperBase.hpp
   include/Krystal.Web/Css/Values/Interpolation/InterpolationWrappers.hpp
   include/Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp
@@ -1597,6 +1596,8 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/CounterStyles/Specified/CounterStyleRangeDescriptor.cpp
   src/Css/CounterStyles/Specified/CounterStyleSymbol.cpp
   src/Css/CounterStyles/Specified/CounterStyleSystemDescriptor.cpp
+  src/Css/Display/Computed/Display.cpp
+  src/Css/Display/Computed/Visibility.cpp
   src/Css/Display/Specified/Display.cpp
   src/Css/Easing/Specified/EasingFunction.cpp
   src/Css/FillStroke/Specified/StrokeDasharray.cpp
@@ -1748,6 +1749,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Conditional/SupportsParser.cpp
   src/Css/Contain/Computed/Contain.cpp
   src/Css/Contain/Computed/ContainerName.cpp
+  src/Css/Contain/Computed/ContentVisibility.cpp
   src/Css/Contain/ContainParsing.cpp
   src/Css/Contain/ContentVisibilityAutoStateChangeEvent.cpp
   src/Css/Contain/ContentVisibilityDocumentState.cpp
@@ -1911,6 +1913,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Overflow/OverflowParsing.cpp
   src/Css/Overflow/Specified/ScrollbarGutter.cpp
   src/Css/PointerEvents/Computed/TouchAction.cpp
+  src/Css/Position/Computed/Overlay.cpp
   src/Css/Position/Specified/InsetEdge.cpp
   src/Css/PropertiesValuesApi/CSSPropertyRule.cpp
   src/Css/PropertiesValuesApi/CustomPropertyParsing.cpp

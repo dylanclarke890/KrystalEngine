@@ -25,8 +25,15 @@
 
 #pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordEnum.hpp"
+#include "Krystal.Web/Css/Values/Traits/Blend.hpp"
+
+namespace krys::web
+{
+  struct BlendingContext;
+}
 
 namespace krys::web::css::computed
 {
@@ -102,4 +109,23 @@ namespace krys::web::css::computed
       {Display::None, ValueId::None},
     });
   }
+}
+
+namespace krys::web::css::traits
+{
+  /// @brief Discrete, except that `none` holds only at its own end.
+  // https://drafts.csswg.org/css-display-4/#display-animation
+  template <>
+  struct Blend<computed::Display>
+  {
+    constexpr static bool HasOwnDiscreteSteps = true;
+
+    KRYS_NODISCARD static bool CanBlend(computed::Display, computed::Display) noexcept
+    {
+      return false;
+    }
+
+    KRYS_NODISCARD computed::Display operator()(computed::Display from, computed::Display to,
+                                                const BlendingContext &context) noexcept;
+  };
 }

@@ -39,8 +39,8 @@
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageBlending.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberBlending.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
-#include "Krystal.Web/Css/Values/Interpolation/InterpolationFunctions.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationWrapperBase.hpp"
+#include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Rendering/Style/CounterDirectives.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
@@ -52,66 +52,6 @@
 
 namespace krys::web::css::lerp
 {
-  // MARK: - Base Wrappers
-
-  template <typename T, typename TGetter = T>
-  class WrapperWithGetter : public WrapperBase
-  {
-  private:
-    TGetter (RenderStyleProperties::*_getter)() const noexcept;
-
-  public:
-    WrapperWithGetter(css::PropertyId property,
-                      TGetter (RenderStyleProperties::*getter)() const noexcept) noexcept
-        : WrapperBase(property), _getter(getter)
-    {
-    }
-
-    KRYS_NODISCARD TGetter Value(const RenderStyle &style) const noexcept
-    {
-      return (style.*_getter)();
-    }
-
-    KRYS_NODISCARD bool Equals(const RenderStyle &a, const RenderStyle &b) const noexcept override
-    {
-      if (&a == &b)
-      {
-        return true;
-      }
-      return Value(a) == Value(b);
-    }
-  };
-
-  template <typename T, typename TGetter = T, typename TSetter = T>
-  class Wrapper : public WrapperWithGetter<T, TGetter>
-  {
-  protected:
-    void (RenderStyleProperties::*_setter)(TSetter) noexcept;
-
-  public:
-    Wrapper(css::PropertyId property, TGetter (RenderStyleProperties::*getter)() const noexcept,
-            void (RenderStyleProperties::*setter)(TSetter) noexcept) noexcept
-        : WrapperWithGetter<T, TGetter>(property, getter), _setter(setter)
-    {
-    }
-
-    void Interpolate(RenderStyle &destination, const RenderStyle &from, const RenderStyle &to,
-                     const Context &context) const noexcept override
-    {
-      (destination.*_setter)(BlendFunc(this->Value(from), this->Value(to), context));
-    }
-  };
-
-  // Deduction guide for getter/setters that return and take values.
-  template <typename T, typename TGetterStyle, typename TSetterStyle>
-  Wrapper(css::PropertyId, T (TGetterStyle::*getter)() const noexcept,
-          void (TSetterStyle::*setter)(T) noexcept) -> Wrapper<T, T, T>;
-
-  // Deduction guide for getter/setters that return const references and take r-value references.
-  template <typename T, typename TGetterStyle, typename TSetterStyle>
-  Wrapper(css::PropertyId, const T &(TGetterStyle::*getter)() const noexcept,
-          void (TSetterStyle::*setter)(T &&) noexcept) -> Wrapper<T, const T &, T &&>;
-
   // MARK: - Typed Wrappers
 
   template <typename T, typename TGetter = T, typename TSetter = T>
@@ -188,16 +128,22 @@ namespace krys::web::css::lerp
   // MARK: - Discrete Wrappers
 
   template <typename T, typename TGetter = T, typename TSetter = T>
-  class DiscreteWrapper : public WrapperWithGetter<T, TGetter>
+  class DiscreteWrapper : public WrapperBase
   {
   private:
+    TGetter (RenderStyleProperties::*_getter)() const noexcept;
     void (RenderStyleProperties::*_setter)(TSetter) noexcept;
 
   public:
     DiscreteWrapper(css::PropertyId property, TGetter (RenderStyleProperties::*getter)() const noexcept,
                     void (RenderStyleProperties::*setter)(TSetter) noexcept) noexcept
-        : WrapperWithGetter<T, TGetter>(property, getter), _setter(setter)
+        : WrapperBase(property), _getter(getter), _setter(setter)
     {
+    }
+
+    KRYS_NODISCARD bool Equals(const RenderStyle &a, const RenderStyle &b) const noexcept override
+    {
+      return &a == &b || Value(a) == Value(b);
     }
 
     KRYS_NODISCARD bool CanInterpolate(const RenderStyle &, const RenderStyle &,
@@ -210,7 +156,13 @@ namespace krys::web::css::lerp
                      const Context &context) const noexcept override
     {
       krys_debug_assert(!context.Progress || context.Progress == 1.0);
-      (destination.*_setter)(T {this->Value(context.Progress ? to : from)});
+      (destination.*_setter)(T {Value(context.Progress ? to : from)});
+    }
+
+  private:
+    KRYS_NODISCARD TGetter Value(const RenderStyle &style) const noexcept
+    {
+      return (style.*_getter)();
     }
   };
 
@@ -234,32 +186,13 @@ namespace krys::web::css::lerp
   DiscreteWrapper(css::PropertyId, T (TGetterStyle::*getter)() const noexcept,
                   void (TSetterStyle::*setter)(T &&) noexcept) -> DiscreteWrapper<T, T, T &&>;
 
-  template <typename T>
-  class NonNormalizedDiscreteWrapper final : public Wrapper<T>
-  {
-  public:
-    NonNormalizedDiscreteWrapper(css::PropertyId property,
-                                 T (RenderStyleProperties::*getter)() const noexcept,
-                                 void (RenderStyleProperties::*setter)(T) noexcept) noexcept
-        : Wrapper<T>(property, getter, setter)
-    {
-    }
-
-    KRYS_NODISCARD bool CanInterpolate(const RenderStyle &, const RenderStyle &,
-                                       CompositeOperation) const noexcept final
-    {
-      return false;
-    }
-  };
-
   // MARK: - Font Property Wrappers
 
-  class FontSizeWrapper final : public Wrapper<float>
+  /// @brief Blends the computed font size, but compares the specified one.
+  class FontSizeWrapper final : public WrapperBase
   {
   public:
-    FontSizeWrapper() noexcept
-        : Wrapper<float>(css::PropertyId::FontSize, &RenderStyleProperties::ComputedFontSize,
-                         &RenderStyleProperties::SetFontSize)
+    FontSizeWrapper() noexcept : WrapperBase(css::PropertyId::FontSize)
     {
     }
 
@@ -267,33 +200,64 @@ namespace krys::web::css::lerp
     {
       return a.SpecifiedFontSize() == b.SpecifiedFontSize();
     }
+
+    void Interpolate(RenderStyle &destination, const RenderStyle &fromStyle, const RenderStyle &toStyle,
+                     const Context &context) const noexcept final
+    {
+      destination.SetFontSize(Blend(fromStyle.ComputedFontSize(), toStyle.ComputedFontSize(), context));
+    }
+
+  private:
+    KRYS_NODISCARD static float Blend(float from, float to, const Context &context) noexcept
+    {
+      if (context.IterationCompositeOperation == IterationCompositeOperation::Accumulate
+          && context.CurrentIteration)
+      {
+        auto iterationIncrement = static_cast<float>(context.CurrentIteration * to);
+        from += iterationIncrement;
+        to += iterationIncrement;
+      }
+
+      if (context.CompositeOperation == CompositeOperation::Replace)
+      {
+        return static_cast<float>(from + (to - from) * context.Progress);
+      }
+
+      return static_cast<float>(from + from + (to - from) * context.Progress);
+    }
   };
 
   // MARK: - Color Property Wrappers
 
-  class ColorWrapper final : public WrapperWithGetter<const Colour &>
+  class ColorWrapper final : public WrapperBase
   {
   private:
+    const Colour &(RenderStyleProperties::*_getter)() const noexcept;
     void (RenderStyleProperties::*_setter)(Colour &&) noexcept;
 
   public:
     ColorWrapper(css::PropertyId property, const Colour &(RenderStyleProperties::*getter)() const noexcept,
                  void (RenderStyleProperties::*setter)(Colour &&) noexcept) noexcept
-        : WrapperWithGetter<const Colour &>(property, getter), _setter(setter)
+        : WrapperBase(property), _getter(getter), _setter(setter)
     {
+    }
+
+    KRYS_NODISCARD bool Equals(const RenderStyle &a, const RenderStyle &b) const noexcept final
+    {
+      return &a == &b || (a.*_getter)() == (b.*_getter)();
     }
 
     KRYS_NODISCARD bool
       RequiresInterpolationForAccumulativeIteration(const RenderStyle &,
-                                                    const RenderStyle &) const noexcept override
+                                                    const RenderStyle &) const noexcept final
     {
       return true;
     }
 
     void Interpolate(RenderStyle &destination, const RenderStyle &from, const RenderStyle &to,
-                     const Context &context) const noexcept override
+                     const Context &context) const noexcept final
     {
-      (destination.*_setter)(BlendFunc(Value(from), Value(to), context));
+      (destination.*_setter)(web::Blend((from.*_getter)(), (to.*_getter)(), context));
     }
   };
 
@@ -329,25 +293,6 @@ namespace krys::web::css::lerp
 
       auto list = (context.Progress ? to : from).GetCounterDirectives().*_list;
       destination.AccessCounterDirectives().*_list = krys::move(list);
-    }
-  };
-
-  class VisibilityWrapper final : public Wrapper<css::computed::Visibility>
-  {
-  public:
-    VisibilityWrapper() noexcept
-        : Wrapper(css::PropertyId::Visibility, &RenderStyleProperties::Visibility,
-                  &RenderStyleProperties::SetVisibility)
-    {
-    }
-
-    KRYS_NODISCARD bool CanInterpolate(const RenderStyle &from, const RenderStyle &to,
-                                       CompositeOperation) const noexcept final
-    {
-      // https://drafts.csswg.org/web-animations-1/#animating-visibility
-      // If neither value is visible, then discrete animation is used.
-      return Value(from) == css::computed::Visibility::Visible
-             || Value(to) == css::computed::Visibility::Visible;
     }
   };
 
