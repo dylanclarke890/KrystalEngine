@@ -1,8 +1,8 @@
 ﻿#pragma once
 
-#include "Krystal.Web/Css/Values/Keywords/ValueId.hpp"
+#include "Krystal.Web/Css/Shapes/Generic/FillRule.hpp"
 
 namespace krys::web::css::specified
 {
-  using FillRule = Variant<keywords::Nonzero, keywords::Evenodd>;
+  using FillRule = css::FillRule;
 }

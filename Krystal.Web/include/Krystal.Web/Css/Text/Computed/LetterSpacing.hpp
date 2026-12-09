@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Text/Specified/TextSpacing.hpp"
+#include "Krystal.Web/Css/Text/Specified/LetterSpacing.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
@@ -53,7 +53,7 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::LetterSpacing>
   {
-    KRYS_NODISCARD computed::LetterSpacing operator()(const specified::TextSpacing &,
+    KRYS_NODISCARD computed::LetterSpacing operator()(const specified::LetterSpacing &,
                                                       const style::BuilderState &) noexcept;
   };
 }

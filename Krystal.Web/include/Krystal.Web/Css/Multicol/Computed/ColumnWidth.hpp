@@ -24,9 +24,9 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Multicol/Specified/ColumnWidth.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
-#include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 
 namespace krys::web::css::computed
 {
@@ -37,7 +37,7 @@ namespace krys::web::css::computed
   {
     using Base::Base;
     using Length = typename Base::Value;
-    using Specified = css::specified::LengthOrAuto;
+    using Specified = css::specified::ColumnWidth;
 
     KRYS_NODISCARD bool IsAuto() const noexcept
     {

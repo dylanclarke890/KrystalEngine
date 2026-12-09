@@ -25,6 +25,7 @@
 #pragma once
 
 #include "Krystal.Core/Containers/Array.hpp"
+#include "Krystal.Web/Css/Images/Generic/RadialExtent.hpp"
 #include "Krystal.Web/Css/Shapes/PathComputation.hpp"
 #include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/EllipseFunction.hpp"
@@ -36,7 +37,7 @@ namespace krys::web::css::computed
 {
   struct Ellipse
   {
-    using Extent = css::specified::Ellipse::Extent;
+    using Extent = RadialExtent;
     using Length = css::computed::LengthPercentage<css::NonNegative>;
     using RadialSize = Variant<Length, Extent>;
 

@@ -24,18 +24,18 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Multicol/Specified/ColumnCount.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
-#include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 
 namespace krys::web::css::computed
 {
-  // <'column-width'> = auto | <integer [1,∞]>
+  // <'column-count'> = auto | <integer [1,∞]>
   // https://www.w3.org/TR/css-multicol-1/#propdef-column-count
   struct ColumnCount : css::ValueOrKeyword<css::computed::Integer<css::Positive, uint16>, css::keywords::Auto>
   {
     using Base::Base;
-    using Specified = css::specified::CountOrAuto;
+    using Specified = css::specified::ColumnCount;
 
     KRYS_NODISCARD bool IsAuto() const noexcept
     {

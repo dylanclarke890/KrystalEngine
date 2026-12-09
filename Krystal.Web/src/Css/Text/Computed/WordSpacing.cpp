@@ -25,14 +25,13 @@
 #include "Krystal.Web/Css/Text/Computed/WordSpacing.hpp"
 
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Text/Specified/TextSpacing.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentageConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthResolution.hpp"
 
 namespace krys::web::css::traits
 {
   computed::WordSpacing
-    ToComputed<computed::WordSpacing>::operator()(const specified::TextSpacing &value,
+    ToComputed<computed::WordSpacing>::operator()(const specified::WordSpacing &value,
                                                   const style::BuilderState &state) noexcept
   {
     auto conversionData = [&]() -> ToLengthConversionData

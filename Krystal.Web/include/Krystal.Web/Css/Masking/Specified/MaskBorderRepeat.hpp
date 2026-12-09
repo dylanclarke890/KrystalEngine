@@ -1,0 +1,10 @@
+﻿#pragma once
+
+#include "Krystal.Web/Css/Borders/Specified/BorderImageRepeat.hpp"
+
+namespace krys::web::css::specified
+{
+  // <'mask-border-repeat'> = [ stretch | repeat | round | space ]{1,2}
+  // https://drafts.csswg.org/css-masking-1/#propdef-mask-border-repeat
+  using MaskBorderRepeat = BorderImageRepeat;
+}

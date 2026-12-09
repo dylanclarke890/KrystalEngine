@@ -34,12 +34,12 @@
 namespace krys::web::css::specified
 {
   struct GridLineNames;
-
-  using GridNamedAreaMapRow = SmallList<CSSOMString, 8>;
 }
 
 namespace krys::web::css
 {
+  using GridNamedAreaMapRow = SmallList<CSSOMString, 8>;
+
   class PropertyShorthand;
   struct PropertyParserState;
   struct ShorthandResult;
@@ -57,8 +57,7 @@ namespace krys::web::css
       ConsumeNonEmptyLineNames(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     // Parses a single <string> token from a <'grid-template-areas'> production.
-    KRYS_NODISCARD Maybe<css::specified::GridNamedAreaMapRow>
-      ConsumeGridTemplateAreasRow(TokenRange &tokens) noexcept;
+    KRYS_NODISCARD Maybe<css::GridNamedAreaMapRow> ConsumeGridTemplateAreasRow(TokenRange &tokens) noexcept;
 
     /// @brief Parses the `grid-row` or `grid-column` shorthand into its longhands.
     // https://drafts.csswg.org/css-grid-2/#propdef-grid-row

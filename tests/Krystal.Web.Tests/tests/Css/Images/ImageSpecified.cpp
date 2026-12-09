@@ -31,10 +31,11 @@ namespace krys::web::css::tests
       auto method =
         Method {.Method = {ColourInterpolationMethod::OKLab {}, AlphaPremultiplication::Premultiplied},
                 .DefaultMethod = Method::Default::OKLab};
-      css::specified::LinearGradient::GradientLineType line = css::specified::Vertical {keywords::Bottom {}};
+      css::specified::LinearGradient::GradientLineType line =
+        css::specified::VerticalSide {keywords::Bottom {}};
       if (direction == ValueId::Top)
       {
-        line = css::specified::Vertical {keywords::Top {}};
+        line = css::specified::VerticalSide {keywords::Top {}};
       }
       return css::specified::Image {
         FunctionNotation<ValueId::LinearGradient, css::specified::LinearGradient> {

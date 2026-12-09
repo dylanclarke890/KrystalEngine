@@ -26,6 +26,7 @@
  */
 
 #include "Krystal.Web/Css/Images/Computed/Gradient.hpp"
+#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
 #include <tuple>
@@ -34,7 +35,6 @@
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/BuilderState.hpp"
-#include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include <cmath>
@@ -913,22 +913,22 @@ namespace krys::web::style
     auto [point0, point1] = krys::SwitchOn(
       linear.Parameters.GradientLine, [&](const css::computed::Angle<> &angle) -> std::pair<PointF, PointF>
       { return EndPointsFromAngle(static_cast<float>(angle.Value), size); },
-      [&](const css::computed::Horizontal &horizontal) -> std::pair<PointF, PointF>
+      [&](const css::computed::HorizontalSide &horizontal) -> std::pair<PointF, PointF>
       {
         return krys::SwitchOn(
           horizontal,
           [&](css::keywords::Left) -> std::pair<PointF, PointF> { return {{size.Width(), 0}, {0, 0}}; },
           [&](css::keywords::Right) -> std::pair<PointF, PointF> { return {{0, 0}, {size.Width(), 0}}; });
       },
-      [&](const css::computed::Vertical &vertical) -> std::pair<PointF, PointF>
+      [&](const css::computed::VerticalSide &vertical) -> std::pair<PointF, PointF>
       {
         return krys::SwitchOn(
           vertical,
           [&](css::keywords::Top) -> std::pair<PointF, PointF> { return {{0, size.Height()}, {0, 0}}; },
           [&](css::keywords::Bottom) -> std::pair<PointF, PointF> { return {{0, 0}, {0, size.Height()}}; });
       },
-      [&](const css::SpaceSeparated<std::tuple<css::computed::Horizontal, css::computed::Vertical>> &pair)
-        -> std::pair<PointF, PointF>
+      [&](const css::SpaceSeparated<std::tuple<css::computed::HorizontalSide, css::computed::VerticalSide>>
+            &pair) -> std::pair<PointF, PointF>
       {
         float rise = size.Width();
         float run = size.Height();

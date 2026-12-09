@@ -155,13 +155,13 @@ namespace krys::web::css::traits
             wroteSomething = true;
           });
       },
-      [&](const specified::Horizontal &horizontal)
+      [&](const specified::HorizontalSide &horizontal)
       {
         builder.Append(u8"to ");
         css::Serialise(builder, horizontal);
         wroteSomething = true;
       },
-      [&](const specified::Vertical &vertical)
+      [&](const specified::VerticalSide &vertical)
       {
         if (std::holds_alternative<keywords::Bottom>(vertical))
         {
@@ -172,7 +172,7 @@ namespace krys::web::css::traits
         css::Serialise(builder, vertical);
         wroteSomething = true;
       },
-      [&](const SpaceSeparated<std::tuple<specified::Horizontal, specified::Vertical>> &pair)
+      [&](const SpaceSeparated<std::tuple<specified::HorizontalSide, specified::VerticalSide>> &pair)
       {
         builder.Append(u8"to ");
         css::Serialise(builder, pair);
@@ -508,8 +508,8 @@ namespace krys::web::css::traits
 
     auto consumeKeywordGradientLine = [&](TokenRange &tokens) -> Maybe<GradientLine>
     {
-      Maybe<specified::Horizontal> horizontal;
-      Maybe<specified::Vertical> vertical;
+      Maybe<specified::HorizontalSide> horizontal;
+      Maybe<specified::VerticalSide> vertical;
       if (!parse_property::ConsumeIdent<ValueId::To>(tokens)
           || !parse_property::ConsumeAnyOrder(tokens, state, horizontal, vertical))
       {
@@ -517,8 +517,8 @@ namespace krys::web::css::traits
       }
       if (horizontal && vertical)
       {
-        return SpaceSeparated<std::tuple<specified::Horizontal, specified::Vertical>> {*horizontal,
-                                                                                       *vertical};
+        return SpaceSeparated<std::tuple<specified::HorizontalSide, specified::VerticalSide>> {*horizontal,
+                                                                                               *vertical};
       }
       return horizontal ? GradientLine {*horizontal} : GradientLine {*vertical};
     };
@@ -582,7 +582,7 @@ namespace krys::web::css::traits
     tokens = copy;
     return specified::LinearGradient {
       .ColourInterpolationMethod = computedColorInterpolationMethod,
-      .GradientLine = gradientLine.value_or(GradientLine {specified::Vertical {keywords::Bottom {}}}),
+      .GradientLine = gradientLine.value_or(GradientLine {specified::VerticalSide {keywords::Bottom {}}}),
       .Stops = krys::move(*stops),
     };
   }

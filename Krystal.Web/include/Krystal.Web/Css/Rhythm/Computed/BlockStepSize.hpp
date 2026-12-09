@@ -24,9 +24,9 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Rhythm/Specified/BlockStepSize.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
-#include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
@@ -38,7 +38,7 @@ namespace krys::web::css::computed
   {
     using Base::Base;
     using Length = typename Base::Value;
-    using Specified = css::specified::LengthOrNone;
+    using Specified = css::specified::BlockStepSize;
 
     KRYS_NODISCARD bool IsNone() const noexcept
     {

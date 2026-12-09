@@ -17,7 +17,7 @@ namespace krys::web::css::parse_property::tests
 
   namespace
   {
-    Maybe<css::specified::GridNamedAreaMapRow> ConsumeRow(utf8_stringview css)
+    Maybe<css::GridNamedAreaMapRow> ConsumeRow(utf8_stringview css)
     {
       Tokens tokens {css};
       auto range = tokens.Tokenizer.Tokens();
@@ -141,12 +141,12 @@ namespace krys::web::css::parse_property::tests
 
   TEST_CASE("grid-template-areasRow: parsing", "[CSS][Properties][Consumers]")
   {
-    CHECK(ConsumeRow(u8"\"a b\"") == css::specified::GridNamedAreaMapRow {u8"a", u8"b"});
-    CHECK(ConsumeRow(u8"\"  head   head \"") == css::specified::GridNamedAreaMapRow {u8"head", u8"head"});
+    CHECK(ConsumeRow(u8"\"a b\"") == css::GridNamedAreaMapRow {u8"a", u8"b"});
+    CHECK(ConsumeRow(u8"\"  head   head \"") == css::GridNamedAreaMapRow {u8"head", u8"head"});
 
     // Runs of dots are one null cell token.
-    CHECK(ConsumeRow(u8"\"a...b\"") == css::specified::GridNamedAreaMapRow {u8"a", u8".", u8"b"});
-    CHECK(ConsumeRow(u8"\". .\"") == css::specified::GridNamedAreaMapRow {u8".", u8"."});
+    CHECK(ConsumeRow(u8"\"a...b\"") == css::GridNamedAreaMapRow {u8"a", u8".", u8"b"});
+    CHECK(ConsumeRow(u8"\". .\"") == css::GridNamedAreaMapRow {u8".", u8"."});
 
     CHECK_FALSE(ConsumeRow(u8"\"a $\""));
     CHECK_FALSE(ConsumeRow(u8"\"   \""));

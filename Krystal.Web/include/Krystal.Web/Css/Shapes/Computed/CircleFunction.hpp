@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Images/Generic/RadialExtent.hpp"
 #include "Krystal.Web/Css/Shapes/PathComputation.hpp"
 #include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/CircleFunction.hpp"
@@ -34,7 +35,7 @@ namespace krys::web::css::computed
 {
   struct Circle
   {
-    using Extent = css::specified::Circle::Extent;
+    using Extent = RadialExtent;
     using Length = css::computed::LengthPercentage<css::NonNegative>;
     using RadialSize = Variant<Length, Extent>;
 

@@ -57,10 +57,10 @@ namespace krys::web::css::parse_property
     return name ? Maybe<CustomIdentifier> {CustomIdentifier {CSSOMStringAtom {*name}}} : null;
   }
 
-  Maybe<css::specified::GridNamedAreaMapRow> ConsumeGridTemplateAreasRow(TokenRange &tokens) noexcept
+  Maybe<css::GridNamedAreaMapRow> ConsumeGridTemplateAreasRow(TokenRange &tokens) noexcept
   {
     // Utilize the NRVO by having all paths return this one `row` instance to avoid unnecessary copies.
-    Maybe<css::specified::GridNamedAreaMapRow> row;
+    Maybe<css::GridNamedAreaMapRow> row;
 
     if (tokens.Peek().Type() != TokenType::String)
     {

@@ -36,6 +36,8 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
 #include "Krystal.Web/Css/Color/Specified/Color.hpp"
+#include "Krystal.Web/Css/Images/Generic/Gradient.hpp"
+#include "Krystal.Web/Css/Images/Generic/RadialExtent.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
@@ -50,33 +52,12 @@ namespace krys::web::css::specified
 {
   // MARK: - Common Types
 
-  using Horizontal = Variant<keywords::Left, keywords::Right>;
-  using Vertical = Variant<keywords::Top, keywords::Bottom>;
-
-  using RadialGradientExtent =
-    Variant<keywords::ClosestCorner, keywords::ClosestSide, keywords::FarthestCorner, keywords::FarthestSide>;
+  using HorizontalSide = css::HorizontalSide;
+  using VerticalSide = css::VerticalSide;
 
   // MARK: - Gradient Color Interpolation Definitions.
 
-  struct GradientColorInterpolationMethod
-  {
-    enum class Default : bool
-    {
-      SRGB,
-      OKLab,
-    };
-
-    ColourInterpolationMethod Method;
-    Default DefaultMethod;
-
-    KRYS_NODISCARD static GradientColorInterpolationMethod
-      LegacyMethod(krys::AlphaPremultiplication alphaPremultiplication) noexcept
-    {
-      return {{ColourInterpolationMethod::SRGB {}, alphaPremultiplication}, Default::SRGB};
-    }
-
-    KRYS_NODISCARD bool operator==(const GradientColorInterpolationMethod &) const noexcept = default;
-  };
+  using GradientColorInterpolationMethod = css::GradientColorInterpolationMethod;
 
   // MARK: - Gradient Color Stop Definitions.
 
@@ -125,8 +106,8 @@ namespace krys::web::css::specified
 
   struct LinearGradient
   {
-    using GradientLineType =
-      Variant<Angle<>, Horizontal, Vertical, SpaceSeparated<std::tuple<Horizontal, Vertical>>>;
+    using GradientLineType = Variant<Angle<>, HorizontalSide, VerticalSide,
+                                     SpaceSeparated<std::tuple<HorizontalSide, VerticalSide>>>;
 
     GradientColorInterpolationMethod ColourInterpolationMethod;
     GradientLineType GradientLine;
@@ -156,7 +137,7 @@ namespace krys::web::css::specified
 
   struct RadialGradient
   {
-    using Extent = RadialGradientExtent;
+    using Extent = RadialExtent;
 
     struct Ellipse
     {
@@ -316,15 +297,6 @@ namespace krys::web::css::traits
   {
     KRYS_NODISCARD Maybe<specified::ConicGradient> operator()(TokenRange &, PropertyParserState &,
                                                               const NumberParsingOptions &) noexcept;
-  };
-
-  template <>
-  struct CollectDependencies<specified::GradientColorInterpolationMethod>
-  {
-    constexpr void operator()(ComputedStyleDependencies &,
-                              const specified::GradientColorInterpolationMethod &) noexcept
-    {
-    }
   };
 
   template <>

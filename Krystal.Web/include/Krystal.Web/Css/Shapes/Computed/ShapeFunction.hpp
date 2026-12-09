@@ -26,6 +26,7 @@
 
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Shapes/Computed/FillRule.hpp"
+#include "Krystal.Web/Css/Shapes/Generic/ShapeFunction.hpp"
 #include "Krystal.Web/Css/Shapes/PathComputation.hpp"
 #include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/ShapeFunction.hpp"
@@ -44,12 +45,10 @@ namespace krys::web::css::computed
   // <coordinate-pair> = <length-percentage>{2}
   using CoordinatePair = css::SpaceSeparated<css::XAndY<css::computed::LengthPercentage<>>>;
 
-  using CommandAffinity = css::specified::CommandAffinity;
-  using ArcSweep = css::specified::ArcSweep;
-  using ArcSize = css::specified::ArcSize;
-
-  // <control-point-anchor> = start | end | origin
-  using ControlPointAnchor = css::specified::ControlPointAnchor;
+  using CommandAffinity = css::CommandAffinity;
+  using ArcSweep = css::ArcSweep;
+  using ArcSize = css::ArcSize;
+  using ControlPointAnchor = css::ControlPointAnchor;
 
   // <to-position> = to <position>
   struct ToPosition

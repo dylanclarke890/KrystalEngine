@@ -24,9 +24,9 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Transforms/Specified/Perspective.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Generic/ValueOrKeyword.hpp"
-#include "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp"
 
 namespace krys::web::css::computed
 {
@@ -37,7 +37,7 @@ namespace krys::web::css::computed
   {
     using Base::Base;
     using Length = typename Base::Value;
-    using Specified = css::specified::LengthOrNone;
+    using Specified = css::specified::Perspective;
 
     KRYS_NODISCARD float UsedPerspective() const noexcept
     {

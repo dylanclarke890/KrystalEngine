@@ -30,6 +30,8 @@
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/Css/Color/Computed/Color.hpp"
+#include "Krystal.Web/Css/Images/Generic/Gradient.hpp"
+#include "Krystal.Web/Css/Images/Generic/RadialExtent.hpp"
 #include "Krystal.Web/Css/Images/Specified/Gradient.hpp"
 #include "Krystal.Web/Css/Values/Computed/Number.hpp"
 #include "Krystal.Web/Css/Values/Computed/Position.hpp"
@@ -45,14 +47,12 @@ namespace krys::web::css::computed
 {
   // MARK: - Common Types
 
-  using Horizontal = css::specified::Horizontal;
-  using Vertical = css::specified::Vertical;
-
-  using RadialGradientExtent = css::specified::RadialGradientExtent;
+  using HorizontalSide = css::HorizontalSide;
+  using VerticalSide = css::VerticalSide;
 
   // MARK: - Gradient Color Interpolation Definitions.
 
-  using GradientColorInterpolationMethod = css::specified::GradientColorInterpolationMethod;
+  using GradientColorInterpolationMethod = css::GradientColorInterpolationMethod;
 
   // MARK: - Gradient Color Stop Definitions.
 
@@ -104,8 +104,8 @@ namespace krys::web::css::computed
 
   struct LinearGradient
   {
-    using GradientLineType = Variant<css::computed::Angle<>, Horizontal, Vertical,
-                                     css::SpaceSeparated<std::tuple<Horizontal, Vertical>>>;
+    using GradientLineType = Variant<css::computed::Angle<>, HorizontalSide, VerticalSide,
+                                     css::SpaceSeparated<std::tuple<HorizontalSide, VerticalSide>>>;
 
     GradientColorInterpolationMethod ColourInterpolationMethod;
     GradientLineType GradientLine;
@@ -135,7 +135,7 @@ namespace krys::web::css::computed
 
   struct RadialGradient
   {
-    using Extent = css::specified::RadialGradient::Extent;
+    using Extent = RadialExtent;
 
     struct Ellipse
     {

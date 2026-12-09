@@ -6,8 +6,7 @@ namespace krys::web::css::tests
 {
   namespace
   {
-    Maybe<css::specified::GridNamedAreaMap>
-      MapFromRows(std::initializer_list<css::specified::GridNamedAreaMapRow> rows)
+    Maybe<css::specified::GridNamedAreaMap> MapFromRows(std::initializer_list<css::GridNamedAreaMapRow> rows)
     {
       css::specified::GridNamedAreaMap map;
       for (const auto &row : rows)

@@ -28,6 +28,7 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Css/Shapes/Generic/ShapeFunction.hpp"
 #include "Krystal.Web/Css/Shapes/ShapeSerialisation.hpp"
 #include "Krystal.Web/Css/Shapes/Specified/FillRule.hpp"
 #include "Krystal.Web/Css/Values/Generic/FunctionNotation.hpp"
@@ -45,19 +46,10 @@ namespace krys::web::css::specified
   // <coordinate-pair> = <length-percentage>{2}
   using CoordinatePair = SpaceSeparated<XAndY<LengthPercentage<>>>;
 
-  // <by-to> = by | to
-  // https://drafts.csswg.org/css-shapes-2/#typedef-shape-by-to
-  // Indicates if a command is relative or absolute.
-  using CommandAffinity = Variant<keywords::By, keywords::To>;
-
-  // <arc-sweep> = cw | ccw
-  using ArcSweep = Variant<keywords::Cw, keywords::Ccw>;
-
-  // <arc-size> = large | small
-  using ArcSize = Variant<keywords::Large, keywords::Small>;
-
-  // <control-point-anchor> = start | end | origin
-  using ControlPointAnchor = Variant<keywords::Start, keywords::End, keywords::Origin>;
+  using CommandAffinity = css::CommandAffinity;
+  using ArcSweep = css::ArcSweep;
+  using ArcSize = css::ArcSize;
+  using ControlPointAnchor = css::ControlPointAnchor;
 
   // <to-position> = to <position>
   struct ToPosition

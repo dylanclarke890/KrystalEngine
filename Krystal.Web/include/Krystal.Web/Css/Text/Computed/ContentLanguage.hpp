@@ -26,8 +26,8 @@
 #pragma once
 
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
+#include "Krystal.Web/Css/Text/Specified/ContentLanguage.hpp"
 #include "Krystal.Web/Css/Values/Generic/CustomIdentifier.hpp"
-#include "Krystal.Web/Css/Values/Specified/StringOrAuto.hpp"
 #include "Krystal.Web/Style/Values/Types.hpp"
 
 namespace krys::web::css::computed
@@ -90,7 +90,7 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::ContentLanguage>
   {
-    KRYS_NODISCARD computed::ContentLanguage operator()(const specified::StringOrAuto &) noexcept;
+    KRYS_NODISCARD computed::ContentLanguage operator()(const specified::ContentLanguage &) noexcept;
   };
 }
 

@@ -179,7 +179,7 @@ namespace krys::web::style::tests
     SECTION("linear")
     {
       css::computed::LinearGradient linear {
-        SRGBInterpolation(), css::computed::Vertical {css::keywords::Bottom {}},
+        SRGBInterpolation(), css::computed::VerticalSide {css::keywords::Bottom {}},
         css::computed::GradientLinearColorStopList {{Stop(styleRed), Stop(styleBlue)}}};
       css::computed::Gradient gradient {
         css::FunctionNotation<css::ValueId::LinearGradient, css::computed::LinearGradient> {linear}};
@@ -201,7 +201,7 @@ namespace krys::web::style::tests
     {
       // Unpositioned stops are spread evenly between their neighbours, and stops never go backwards.
       css::computed::LinearGradient linear {
-        SRGBInterpolation(), css::computed::Vertical {css::keywords::Bottom {}},
+        SRGBInterpolation(), css::computed::VerticalSide {css::keywords::Bottom {}},
         css::computed::GradientLinearColorStopList {
           {Stop(styleRed), Stop(styleBlue), Stop(styleRed, 80.0f), Stop(styleBlue, 40.0f)}}};
       css::computed::Gradient gradient {
@@ -217,7 +217,7 @@ namespace krys::web::style::tests
     SECTION("repeating")
     {
       css::computed::LinearGradient linear {
-        SRGBInterpolation(), css::computed::Vertical {css::keywords::Bottom {}},
+        SRGBInterpolation(), css::computed::VerticalSide {css::keywords::Bottom {}},
         css::computed::GradientLinearColorStopList {{Stop(styleRed, 0.0f), Stop(styleBlue, 50.0f)}}};
       css::computed::Gradient gradient {
         css::FunctionNotation<css::ValueId::RepeatingLinearGradient, css::computed::LinearGradient> {linear}};
@@ -230,7 +230,7 @@ namespace krys::web::style::tests
     SECTION("current colour")
     {
       css::computed::LinearGradient linear {
-        SRGBInterpolation(), css::computed::Vertical {css::keywords::Bottom {}},
+        SRGBInterpolation(), css::computed::VerticalSide {css::keywords::Bottom {}},
         css::computed::GradientLinearColorStopList {
           {css::computed::GradientLinearColorStop {
              Markable<css::computed::Color> {css::computed::Color {css::keywords::Currentcolor {}}},
