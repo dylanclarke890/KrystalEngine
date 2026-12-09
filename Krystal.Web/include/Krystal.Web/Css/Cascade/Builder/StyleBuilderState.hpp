@@ -126,18 +126,13 @@ namespace krys::web::css
 
     const css::ToLengthConversionData _cssToLengthConversionData;
 
-    HashSet<CSSOMStringAtom> _appliedCustomProperties;
-    HashSet<CSSOMStringAtom> _inProgressCustomProperties;
-    HashSet<CSSOMStringAtom> _inCycleCustomProperties;
-    std::bitset<css::TotalPropertyIdValues> _inProgressProperties;
     std::bitset<css::TotalPropertyIdValues> _invalidAtComputedValueTimeProperties;
 
+    // The declaration being applied, which the builder sets.
     const PropertyCascade::Property *_currentProperty {nullptr};
 
     bool _fontDirty {false};
     List<CSSOMStringAtom> _registeredContentAttributes;
-
-    bool _isBuildingKeyframeStyle {false};
 
   public:
     explicit StyleBuilderState(RenderStyle &) noexcept;
@@ -221,11 +216,6 @@ namespace krys::web::css
     KRYS_NODISCARD const css::ToLengthConversionData &CssToLengthConversionData() const noexcept
     {
       return _cssToLengthConversionData;
-    }
-
-    void SetIsBuildingKeyframeStyle() noexcept
-    {
-      _isBuildingKeyframeStyle = true;
     }
 
     KRYS_NODISCARD bool IsAuthorOrigin() const noexcept

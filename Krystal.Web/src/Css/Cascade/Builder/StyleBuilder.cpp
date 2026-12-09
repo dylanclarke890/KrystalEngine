@@ -70,6 +70,14 @@ namespace krys::web::css
     {
       return state.GetDocument().StyleScope().GetCustomPropertyRegistry();
     }
+
+    /// @brief How `unset` applies: https://drafts.csswg.org/css-cascade-4/#inherit-initial
+    /// "The unset CSS-wide keyword acts as either inherit or initial, depending on whether the property is
+    /// inherited or not."
+    KRYS_NODISCARD ApplyValueType UnsetValueType(bool isInherited) noexcept
+    {
+      return isInherited ? ApplyValueType::Inherit : ApplyValueType::Initial;
+    }
   }
 
   size_t StyleBuilder::RollbackCascadeKeyHash::operator()(const RollbackCascadeKey &key) const noexcept
@@ -186,9 +194,9 @@ namespace krys::web::css
 
       if constexpr (trackCycles == CustomPropertyCycleTracking::Enabled)
       {
-        _state->_inProgressProperties.set(id);
+        _inProgressProperties.set(id);
         ApplyCascadeProperty(property);
-        _state->_inProgressProperties.reset(id);
+        _inProgressProperties.reset(id);
       }
       else
       {
@@ -202,7 +210,7 @@ namespace krys::web::css
   {
     for (const auto &[name, value] : _cascade.CustomProperties())
     {
-      if (_state->_appliedCustomProperties.contains(name))
+      if (_appliedCustomProperties.contains(name))
       {
         continue;
       }
@@ -212,7 +220,7 @@ namespace krys::web::css
 
   void StyleBuilder::ApplyCustomProperty(const CSSOMStringAtom &name) noexcept
   {
-    if (_state->_appliedCustomProperties.contains(name))
+    if (_appliedCustomProperties.contains(name))
     {
       return;
     }
@@ -236,10 +244,10 @@ namespace krys::web::css
 
     const auto &customProperty = property.Declaration->Get<css::specified::CustomProperty>();
 
-    bool inCycle = !_state->_inProgressCustomProperties.insert(name).second;
+    bool inCycle = !_inProgressCustomProperties.insert(name).second;
     if (inCycle)
     {
-      auto isNewCycle = _state->_inCycleCustomProperties.insert(name).second;
+      auto isNewCycle = _inCycleCustomProperties.insert(name).second;
       if (isNewCycle)
       {
         // Continue resolving dependencies so we detect cycles for them as well.
@@ -250,7 +258,7 @@ namespace krys::web::css
 
     // There may be multiple cycles through the same property. Avoid interference from any previously detected
     // cycles.
-    auto savedInCycleProperties = std::exchange(_state->_inCycleCustomProperties, {});
+    auto savedInCycleProperties = std::exchange(_inCycleCustomProperties, {});
 
     auto createInvalidOrUnset = [&]() -> ResolvedCustomProperty
     {
@@ -270,7 +278,7 @@ namespace krys::web::css
 
     auto resolvedValue = ResolveCustomPropertyValue(customProperty);
 
-    if (!resolvedValue || _state->_inCycleCustomProperties.contains(name))
+    if (!resolvedValue || _inCycleCustomProperties.contains(name))
     {
       resolvedValue = createInvalidOrUnset();
     }
@@ -280,9 +288,9 @@ namespace krys::web::css
       ApplyCustomProperty(name, krys::move(*resolvedValue));
     }
 
-    _state->_inProgressCustomProperties.erase(name);
-    _state->_appliedCustomProperties.insert(name);
-    _state->_inCycleCustomProperties.insert(savedInCycleProperties.begin(), savedInCycleProperties.end());
+    _inProgressCustomProperties.erase(name);
+    _appliedCustomProperties.insert(name);
+    _inCycleCustomProperties.insert(savedInCycleProperties.begin(), savedInCycleProperties.end());
   }
 
   void StyleBuilder::ApplyCascadeProperty(const PropertyCascade::Property &property) noexcept
@@ -390,82 +398,29 @@ namespace krys::web::css
       }
     }
 
-    auto valueId = toApply->IsGlobalKeyword() ? toApply->ValueId() : css::ValueId::Invalid;
-    auto valueType = [&]
+    auto keyword = toApply->IsGlobalKeyword() ? FromValueId<css::GlobalKeyword>(toApply->ValueId()) : null;
+    bool isInherited = css::IsInheritedProperty(id);
+    auto valueType = ValueTypeFor(keyword, isInherited, [&](const PropertyCascade &rollbackCascade)
+                                  { return ApplyRollbackCascadeProperty(rollbackCascade, id); });
+    if (!valueType)
     {
-      if (valueId == css::ValueId::Inherit)
-      {
-        return ApplyValueType::Inherit;
-      }
-      if (valueId == css::ValueId::Initial)
-      {
-        return ApplyValueType::Initial;
-      }
-      return ApplyValueType::Value;
-    }();
-
-    bool isUnset = valueId == css::ValueId::Unset;
-    bool isRevert = valueId == css::ValueId::Revert;
-    bool isRevertLayer = valueId == css::ValueId::RevertLayer;
-    bool isRevertOrRevertLayer = isRevert || isRevertLayer;
-
-    if (isRevertOrRevertLayer)
-    {
-      // In @keyframes, 'revert-layer' rolls back the cascaded value to the author level.
-      // We can just not apply the property in order to keep the value from the base style.
-      if (isRevertLayer && _state->_isBuildingKeyframeStyle)
-      {
-        return;
-      }
-
-      const auto *rollbackCascade =
-        isRevert ? EnsureRollbackCascadeForRevert() : EnsureRollbackCascadeForRevertLayer();
-
-      if (rollbackCascade)
-      {
-        // With the rollback cascade built, we need to obtain the property and apply it. If the property is
-        // not present, then we behave like "unset." Otherwise we apply the property instead of our own.
-        if (ApplyRollbackCascadeProperty(*rollbackCascade, id))
-        {
-          return;
-        }
-      }
-    }
-
-    auto isInheritedProperty = [&]
-    {
-      return css::IsInheritedProperty(id);
-    };
-
-    auto unsetValueType = [&]
-    {
-      // https://drafts.csswg.org/css-cascade-4/#inherit-initial
-      // The unset CSS-wide keyword acts as either inherit or initial, depending on whether the property is
-      // inherited or not.
-      return isInheritedProperty() ? ApplyValueType::Inherit : ApplyValueType::Initial;
-    };
-
-    if (isUnset || isRevertOrRevertLayer)
-    {
-      valueType = unsetValueType();
-    }
-
-    if (valueType == ApplyValueType::Inherit && !isInheritedProperty())
-    {
-      style.SetHasExplicitlyInheritedProperties();
+      return;
     }
 
     // FIXME: Watch the input properties of a `paint()` image's paint worklet (`addCustomPaintWatchProperty`)
     // once paint worklets are ported.
 
-    StyleBuilderGenerated::ApplyProperty(id, *_state, *toApply, valueType);
+    StyleBuilderGenerated::ApplyProperty(id, *_state, *toApply, *valueType);
 
+    bool isRevertOrRevertLayer =
+      keyword == css::GlobalKeyword::Revert || keyword == css::GlobalKeyword::RevertLayer;
     if (!isRevertOrRevertLayer)
     {
       _state->DisableNativeAppearanceIfNeeded(id, cascadeOrigin);
     }
 
-    if (!isUnset && !isRevertOrRevertLayer && _state->IsCurrentPropertyInvalidAtComputedValueTime())
+    if (keyword != css::GlobalKeyword::Unset && !isRevertOrRevertLayer
+        && _state->IsCurrentPropertyInvalidAtComputedValueTime())
     {
       // https://drafts.csswg.org/css-variables-2/#invalid-variables
       // A declaration can be invalid at computed-value time if...
@@ -473,20 +428,62 @@ namespace krys::web::css
       // Otherwise: Either the property’s inherited value or its initial value depending on whether the
       // property is inherited or not, respectively, as if the property’s value had been specified as the
       // unset keyword
-      StyleBuilderGenerated::ApplyProperty(id, *_state, *toApply, unsetValueType());
+      StyleBuilderGenerated::ApplyProperty(id, *_state, *toApply, UnsetValueType(isInherited));
     }
+  }
+
+  template <typename TApplyRollback>
+  Maybe<ApplyValueType> StyleBuilder::ValueTypeFor(Maybe<css::GlobalKeyword> keyword, bool isInherited,
+                                                   TApplyRollback applyRollback) noexcept
+  {
+    if (!keyword)
+    {
+      return ApplyValueType::Value;
+    }
+
+    switch (*keyword)
+    {
+      case css::GlobalKeyword::Initial: return ApplyValueType::Initial;
+      case css::GlobalKeyword::Inherit:
+        if (!isInherited)
+        {
+          _state->Style().SetHasExplicitlyInheritedProperties();
+        }
+        return ApplyValueType::Inherit;
+      case css::GlobalKeyword::Unset: return UnsetValueType(isInherited);
+      case css::GlobalKeyword::Revert:
+      case css::GlobalKeyword::RevertLayer:
+      {
+        bool isRevertLayer = *keyword == css::GlobalKeyword::RevertLayer;
+        // In @keyframes, 'revert-layer' rolls back the cascaded value to the author level.
+        // We can just not apply the property in order to keep the value from the base style.
+        if (isRevertLayer && _isBuildingKeyframeStyle)
+        {
+          return null;
+        }
+
+        // The property's value in the rollback cascade applies instead of this one. Without one, the keyword
+        // acts as `unset`.
+        const auto *rollbackCascade =
+          isRevertLayer ? EnsureRollbackCascadeForRevertLayer() : EnsureRollbackCascadeForRevert();
+        if (rollbackCascade && applyRollback(*rollbackCascade))
+        {
+          return null;
+        }
+        return UnsetValueType(isInherited);
+      }
+    }
+    krys_unreachable();
   }
 
   void StyleBuilder::ApplyCustomProperty(const CSSOMStringAtom &name,
                                          ResolvedCustomProperty &&parsedCustomProperty) noexcept
   {
-    auto &style = _state->Style();
-
     const auto *registeredCustomProperty = Registry(*_state).Get(name);
+    bool isInherited = !registeredCustomProperty || registeredCustomProperty->Inherits;
 
     auto applyValue = [&](Ref<const css::computed::CustomProperty> &&valueToApply)
     {
-      bool isInherited = !registeredCustomProperty || registeredCustomProperty->Inherits;
       _state->Style().SetCustomPropertyValue(krys::move(valueToApply), isInherited);
     };
 
@@ -503,7 +500,7 @@ namespace krys::web::css
     auto applyInherit = [&]
     {
       const auto *parentValue = _state->ParentStyle().InheritedCustomProperties().Get(name);
-      if (parentValue && !(registeredCustomProperty && !registeredCustomProperty->Inherits))
+      if (parentValue && isInherited)
       {
         applyValue(ShareRef(*parentValue));
         return;
@@ -521,72 +518,21 @@ namespace krys::web::css
       krys::move(parsedCustomProperty),
       [&](css::GlobalKeyword keyword)
       {
-        ApplyValueType valueType = ApplyValueType::Value;
-        bool isRevert = false;
-        bool isRevertLayer = false;
-
-        auto isInheritedProperty = [&]
+        auto valueType = ValueTypeFor(keyword, isInherited, [&](const PropertyCascade &rollbackCascade)
+                                      { return ApplyRollbackCascadeCustomProperty(rollbackCascade, name); });
+        if (!valueType)
         {
-          return registeredCustomProperty ? registeredCustomProperty->Inherits : true;
-        };
-
-        auto unsetValueType = [&]
-        {
-          // https://drafts.csswg.org/css-cascade-4/#inherit-initial
-          // The unset CSS-wide keyword acts as either inherit or initial, depending on whether the property
-          // is inherited or not.
-          return isInheritedProperty() ? ApplyValueType::Inherit : ApplyValueType::Initial;
-        };
-
-        switch (keyword)
-        {
-          case css::GlobalKeyword::Initial: valueType = ApplyValueType::Initial; break;
-          case css::GlobalKeyword::Inherit: valueType = ApplyValueType::Inherit; break;
-          case css::GlobalKeyword::Unset:   valueType = unsetValueType(); break;
-          case css::GlobalKeyword::Revert:
-            isRevert = true;
-            valueType = unsetValueType();
-            break;
-          case css::GlobalKeyword::RevertLayer:
-            isRevertLayer = true;
-            valueType = unsetValueType();
-            break;
+          return;
         }
 
-        if (isRevert || isRevertLayer)
+        krys_debug_assert(*valueType != ApplyValueType::Value);
+        if (*valueType == ApplyValueType::Inherit)
         {
-          // In @keyframes, 'revert-layer' rolls back the cascaded value to the author level.
-          // We can just not apply the property in order to keep the value from the base style.
-          if (isRevertLayer && _state->_isBuildingKeyframeStyle)
-          {
-            return;
-          }
-
-          const auto *rollbackCascade =
-            isRevert ? EnsureRollbackCascadeForRevert() : EnsureRollbackCascadeForRevertLayer();
-
-          if (rollbackCascade)
-          {
-            // With the rollback cascade built, we need to obtain the property and apply it. If the property
-            // is not present, then we behave like "unset." Otherwise we apply the property instead of our
-            // own.
-            if (ApplyRollbackCascadeCustomProperty(*rollbackCascade, name))
-            {
-              return;
-            }
-          }
+          applyInherit();
         }
-
-        if (valueType == ApplyValueType::Inherit && !isInheritedProperty())
+        else
         {
-          style.SetHasExplicitlyInheritedProperties();
-        }
-
-        switch (valueType)
-        {
-          case ApplyValueType::Initial: applyInitial(); break;
-          case ApplyValueType::Inherit: applyInherit(); break;
-          case ApplyValueType::Value:   krys_debug_assert(false); break;
+          applyInitial();
         }
       },
       [&](Ref<const css::computed::CustomProperty> &&resolved) { applyValue(krys::move(resolved)); });
@@ -754,7 +700,7 @@ namespace krys::web::css
     {
       for (auto property : propertyDependencies)
       {
-        if (_state->_inProgressProperties.test(ToUnderlying(property)))
+        if (_inProgressProperties.test(ToUnderlying(property)))
         {
           _state->_invalidAtComputedValueTimeProperties.set(ToUnderlying(property));
           hasCycles = true;
@@ -801,13 +747,7 @@ namespace krys::web::css
       case PropertyCascade::Origin::UserAgent:        return nullptr;
     }
 
-    auto key = MakeRollbackCascadeKey(rollbackOrigin);
-    auto [iterator, isNewEntry] = _rollbackCascades.try_emplace(key);
-    if (isNewEntry)
-    {
-      iterator->second = CreateUnique<const PropertyCascade>(_cascade, rollbackOrigin);
-    }
-    return iterator->second.get();
+    return EnsureRollbackCascade(rollbackOrigin);
   }
 
   const PropertyCascade *StyleBuilder::EnsureRollbackCascadeForRevertLayer() noexcept
@@ -828,21 +768,22 @@ namespace krys::web::css
       --rollbackLayerPriority;
     }
 
-    auto key = MakeRollbackCascadeKey(property.Origin, property.StyleScopeOrdinal, rollbackLayerPriority);
+    return EnsureRollbackCascade(property.Origin, property.StyleScopeOrdinal, rollbackLayerPriority);
+  }
+
+  const PropertyCascade *
+    StyleBuilder::EnsureRollbackCascade(PropertyCascade::Origin maximumOrigin, Maybe<ScopeOrdinal> scope,
+                                        Maybe<CascadeLayerPriority> maximumLayerPriority) noexcept
+  {
+    RollbackCascadeKey key {static_cast<uint32>(maximumOrigin),
+                            static_cast<uint32>(static_cast<int32>(scope.value_or(ScopeOrdinal::Element))),
+                            static_cast<uint32>(maximumLayerPriority.value_or(0))};
     auto [iterator, isNewEntry] = _rollbackCascades.try_emplace(key);
     if (isNewEntry)
     {
-      iterator->second = CreateUnique<const PropertyCascade>(
-        _cascade, property.Origin, property.StyleScopeOrdinal, rollbackLayerPriority);
+      iterator->second =
+        CreateUnique<const PropertyCascade>(_cascade, maximumOrigin, scope, maximumLayerPriority);
     }
     return iterator->second.get();
-  }
-
-  auto StyleBuilder::MakeRollbackCascadeKey(PropertyCascade::Origin cascadeOrigin, ScopeOrdinal scopeOrdinal,
-                                            CascadeLayerPriority cascadeLayerPriority) noexcept
-    -> RollbackCascadeKey
-  {
-    return {static_cast<uint32>(cascadeOrigin), static_cast<uint32>(static_cast<int32>(scopeOrdinal)),
-            static_cast<uint32>(cascadeLayerPriority)};
   }
 }
