@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderGenerated.hpp"
+﻿#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderLonghands.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
@@ -15,8 +15,8 @@ namespace krys::web::css::tests
 
   namespace
   {
-    /// @brief Applies property values through the generated builder.
-    struct BuilderGeneratedFixture : BuilderFixture
+    /// @brief Applies property values with ApplyLonghand.
+    struct LonghandFixture : BuilderFixture
     {
       void Apply(PropertyId property, utf8_stringview value) noexcept
       {
@@ -25,7 +25,7 @@ namespace krys::web::css::tests
 
       void Apply(const css::Property &property, ApplyValueType valueType) noexcept
       {
-        StyleBuilderGenerated::ApplyProperty(property.Id(), *State, property, valueType);
+        ApplyLonghand(property.Id(), *State, property, valueType);
       }
 
       void ApplyInitial(PropertyId property) noexcept
@@ -40,8 +40,8 @@ namespace krys::web::css::tests
     };
   }
 
-  TEST_CASE_METHOD(BuilderGeneratedFixture, "StyleBuilderGenerated: values, initial values and inheritance",
-                   "[Style][StyleBuilderGenerated]")
+  TEST_CASE_METHOD(LonghandFixture, "ApplyLonghand: values, initial values and inheritance",
+                   "[Style][StyleBuilderLonghands]")
   {
     SECTION("A value is converted and set")
     {
@@ -81,15 +81,13 @@ namespace krys::web::css::tests
 
     SECTION("The invalid id is ignored")
     {
-      StyleBuilderGenerated::ApplyProperty(PropertyId::Invalid, *State,
-                                           css::Property(PropertyId::Opacity, css::GlobalKeyword::Initial),
-                                           ApplyValueType::Initial);
+      ApplyLonghand(PropertyId::Invalid, *State,
+                    css::Property(PropertyId::Opacity, css::GlobalKeyword::Initial), ApplyValueType::Initial);
       CHECK(Style.Opacity() == ComputedStyle::InitialOpacity());
     }
   }
 
-  TEST_CASE_METHOD(BuilderGeneratedFixture, "StyleBuilderGenerated: font properties",
-                   "[Style][StyleBuilderGenerated]")
+  TEST_CASE_METHOD(LonghandFixture, "ApplyLonghand: font properties", "[Style][StyleBuilderLonghands]")
   {
     SECTION("Font properties set the font description")
     {
@@ -115,8 +113,8 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE_METHOD(BuilderGeneratedFixture, "StyleBuilderGenerated: coordinated value lists",
-                   "[Style][StyleBuilderGenerated]")
+  TEST_CASE_METHOD(LonghandFixture, "ApplyLonghand: coordinated value lists",
+                   "[Style][StyleBuilderLonghands]")
   {
     SECTION("A list fills the layers")
     {
@@ -152,8 +150,7 @@ namespace krys::web::css::tests
       auto parentState = CreateUnique<StyleBuilderState>(
         ParentStyle, StyleBuilderContext {.Document = Document, .ParentStyle = &Style});
       auto parsed = Parse(PropertyId::AnimationDuration, u8"4s, 5s");
-      StyleBuilderGenerated::ApplyProperty(PropertyId::AnimationDuration, *parentState, parsed,
-                                           ApplyValueType::Value);
+      ApplyLonghand(PropertyId::AnimationDuration, *parentState, parsed, ApplyValueType::Value);
 
       ApplyInherit(PropertyId::AnimationDuration);
       const auto &animations = Style.Animations();

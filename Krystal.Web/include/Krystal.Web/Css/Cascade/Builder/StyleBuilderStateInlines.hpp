@@ -155,9 +155,9 @@ namespace krys::web::css
   }
 
   inline void
-    StyleBuilderState::SetFontDescriptionFontPalette(const css::computed::FontPalette &fontPalette) noexcept
+    StyleBuilderState::SetFontDescriptionFontPalette(css::computed::FontPalette fontPalette) noexcept
   {
-    SetFontDescriptionMember([](auto &font) -> auto & { return font.Palette; }, fontPalette.Platform());
+    SetFontDescriptionMember([](auto &font) -> auto & { return font.Palette; }, fontPalette.TakePlatform());
   }
 
   inline void

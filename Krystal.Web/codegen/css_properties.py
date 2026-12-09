@@ -75,7 +75,7 @@ def generate(args: argparse.Namespace):
             GeneratePropertyParsing,
             GenerateDescriptors,
             GeneratePropertyShorthandFunctions,
-            GenerateStyleBuilderGenerated,
+            GenerateStyleBuilderLonghandTraits,
             GenerateStyleChangedAnimatablePropertiesGenerated,
             GenerateStyleComputedStyleProperties,
             GenerateStyleExtractorGenerated,
@@ -553,12 +553,6 @@ class StylePropertyCodeGenProperties:
             allowed_types=[bool],
             default_value=False,
         ),
-        # A setter that only reads its argument (a custom setter that converts it) takes `const T &`, not `T`.
-        Schema.Entry(
-            "render-style-setter-takes-const-reference",
-            allowed_types=[bool],
-            default_value=False,
-        ),
         Schema.Entry("render-style-storage-container", allowed_types=[str], default_value="data"),
         Schema.Entry("render-style-storage-kind", allowed_types=[str]),
         Schema.Entry("render-style-storage-name", allowed_types=[str]),
@@ -657,7 +651,6 @@ class StylePropertyCodeGenProperties:
     render_style_setter_exported: bool
     render_style_setter_inline: bool
     render_style_setter_returns_if_changed: bool
-    render_style_setter_takes_const_reference: bool
     render_style_storage_container: str
     render_style_storage_kind: str | None
     render_style_storage_name: str | None
@@ -1203,13 +1196,9 @@ class StyleProperty:
             return f"const {self.codegen_properties.render_style_type} &"
         return f"{self.codegen_properties.render_style_type}"
 
-    # Computes the argument type of the setter.
+    # Computes the argument type of the setter. A setter takes its value over, so it takes it by value.
     @property
     def setter_argument_type(self):
-        if self.codegen_properties.render_style_storage_kind == "reference":
-            return f"{self.codegen_properties.render_style_type} &&"
-        if self.codegen_properties.render_style_setter_takes_const_reference:
-            return f"const {self.codegen_properties.render_style_type} &"
         return f"{self.codegen_properties.render_style_type}"
 
     # Computes the return type of the setter.
@@ -4858,258 +4847,97 @@ class GeneratePropertyShorthandFunctions:
                     to.write("return {};")
 
 
-# Generates `Css/Cascade/Builder/StyleBuilderGenerated.cpp`.
-class GenerateStyleBuilderGenerated:
+# Generates `Krystal.Web/Css/Cascade/Builder/StyleBuilderLonghandTraits.hpp`.
+class GenerateStyleBuilderLonghandTraits:
     def __init__(self, generation_context: GenerationContext):
         self.generation_context = generation_context
-
-    @property
-    def properties_and_descriptors(self):
-        return self.generation_context.properties_and_descriptors
 
     @property
     def style_properties(self):
         return self.generation_context.properties_and_descriptors.style_properties
 
     def generate(self):
-        self.generate_style_builder_generated_cpp()
-
-    # MARK: - Helper generator functions for StyleBuilderGenerated.cpp
-
-    def _converted_value(self, property, additional_parameters=[]):
-        parameters = ["value", "builderState"] + additional_parameters
-        return f"css::ToComputed<{property.codegen_properties.render_style_type}>({', '.join(parameters)})"
-
-    def _inherited_value(self, property):
-        return f"ForwardInheritedValue(builderState.ParentStyle().{property.codegen_properties.render_style_getter}())"
-
-    def _initial_value(self, property):
-        value = f"css::ComputedStyle::{property.codegen_properties.render_style_initial}()"
-        if property.codegen_properties.style_builder_initial_zoomed:
-            return f"ZoomedLineWidth({value}, builderState)"
-        return value
-
-    # An inherited property's flag isn't reset or copied: only a value sets it.
-    def _generate_explicitly_set_flag_setter(self, to: Writer, property, value, *, only_if_not_inherited=False):
-        if not property.codegen_properties.render_style_has_explicitly_set_storage_path:
-            return
-        if only_if_not_inherited and property.inherited:
-            return
-        name = property.codegen_properties.render_style_name_for_methods
-        to.write(f"builderState.Style().SetHasExplicitlySet{name}({value.format(name=name)});")
-
-    def _font_description_setter(self, property):
-        return property.codegen_properties.font_description_setter.replace("set", "SetFontDescription", 1)
-
-    # CoordinatedValueList property setters.
-
-    def _generate_coordinated_value_list_property_initial_value_setter(self, to: Writer, property):
-        to.write(
-            f"ApplyInitialCoordinatedValueListProperty<css::{property.id_or_cascade_alias_id}, &RenderStyle::{property.method_name_for_ensure_coordinated_value_list}, {property.type_name_for_coordinated_value_list}>(builderState);"
-        )
-
-    def _generate_coordinated_value_list_property_inherit_value_setter(self, to: Writer, property):
-        to.write(
-            f"ApplyInheritCoordinatedValueListProperty<css::{property.id_or_cascade_alias_id}, &RenderStyle::{property.method_name_for_ensure_coordinated_value_list}, &RenderStyle::{property.method_name_for_get_coordinated_value_list}, {property.type_name_for_coordinated_value_list}>(builderState);"
-        )
-
-    def _generate_coordinated_value_list_property_value_setter(self, to: Writer, property):
-        to.write(
-            f"ApplyValueCoordinatedValueListProperty<css::{property.id_or_cascade_alias_id}, &RenderStyle::{property.method_name_for_ensure_coordinated_value_list}, {property.codegen_properties.coordinated_value_list_property_item_type}, {property.type_name_for_coordinated_value_list}>(builderState, value);"
-        )
-
-    # Property setter dispatch.
-
-    def _generate_style_builder_generated_cpp_initial_value_setter(self, to: Writer, property):
-        to.write(f"static void ApplyInitial{property.id_without_prefix}(StyleBuilderState &builderState) noexcept")
-        to.write("{")
-
-        with to.indent():
-            if property.codegen_properties.coordinated_value_list_property:
-                self._generate_coordinated_value_list_property_initial_value_setter(to, property)
-            elif property.codegen_properties.font_property:
-                to.write(f"builderState.{self._font_description_setter(property)}({self._initial_value(property)});")
-            else:
-                to.write(
-                    f"builderState.Style().{property.codegen_properties.render_style_setter}({self._initial_value(property)});"
-                )
-
-            self._generate_explicitly_set_flag_setter(to, property, "false", only_if_not_inherited=True)
-
-            if property.codegen_properties.fast_path_inherited:
-                to.write("builderState.Style().SetDisallowsFastPathInheritance();")
-
-        to.write("}")
-
-    def _generate_style_builder_generated_cpp_inherit_value_setter(self, to: Writer, property):
-        to.write(f"static void ApplyInherit{property.id_without_prefix}(StyleBuilderState &builderState) noexcept")
-        to.write("{")
-
-        with to.indent():
-            if property.codegen_properties.coordinated_value_list_property:
-                self._generate_coordinated_value_list_property_inherit_value_setter(to, property)
-            elif property.codegen_properties.font_property:
-                to.write(
-                    f"auto inheritedValue = builderState.ParentStyle().{property.codegen_properties.render_style_getter}();"
-                )
-                to.write(f"builderState.{self._font_description_setter(property)}(krys::move(inheritedValue));")
-            else:
-                to.write(
-                    f"builderState.Style().{property.codegen_properties.render_style_setter}({self._inherited_value(property)});"
-                )
-
-            self._generate_explicitly_set_flag_setter(
-                to, property, "builderState.ParentStyle().HasExplicitlySet{name}()", only_if_not_inherited=True
-            )
-
-            if property.codegen_properties.fast_path_inherited:
-                to.write("builderState.Style().SetDisallowsFastPathInheritance();")
-
-        to.write("}")
-
-    def _generate_style_builder_generated_cpp_value_setter(self, to: Writer, property):
-        to.write(
-            f"static void ApplyValue{property.id_without_prefix}(StyleBuilderState &builderState, const css::PropertySpecified<css::{property.id}> &value) noexcept"
-        )
-        to.write("{")
-
-        with to.indent():
-            if property.codegen_properties.coordinated_value_list_property:
-                self._generate_coordinated_value_list_property_value_setter(to, property)
-            elif property.codegen_properties.font_property:
-                to.write(f"builderState.{self._font_description_setter(property)}({self._converted_value(property)});")
-            else:
-                to.write(
-                    f"builderState.Style().{property.codegen_properties.render_style_setter}({self._converted_value(property)});"
-                )
-
-            self._generate_explicitly_set_flag_setter(to, property, "true")
-
-            if property.codegen_properties.fast_path_inherited:
-                to.write("builderState.Style().SetDisallowsFastPathInheritance();")
-
-        to.write("}")
-
-    def _generate_style_builder_generated_cpp_builder_functions_class(self, *, to: Writer):
-        with to.class_block(name="BuilderFunctions"):
-            to.write("public:")
-
-            with to.indent():
-                for property in self.style_properties.all:
-                    if property.codegen_properties.longhands:
-                        continue
-                    if property.codegen_properties.skip_style_builder:
-                        continue
-
-                    if property.codegen_properties.is_logical:
-                        raise Exception(f"Property '{property.name}' is logical but doesn't have skip-style-builder.")
-
-                    if (
-                        property.codegen_properties.style_builder_custom
-                        and "Initial" not in property.codegen_properties.style_builder_custom
-                    ):
-                        self._generate_style_builder_generated_cpp_initial_value_setter(to, property)
-                    if (
-                        property.codegen_properties.style_builder_custom
-                        and "Inherit" not in property.codegen_properties.style_builder_custom
-                    ):
-                        self._generate_style_builder_generated_cpp_inherit_value_setter(to, property)
-                    if (
-                        property.codegen_properties.style_builder_custom
-                        and "Value" not in property.codegen_properties.style_builder_custom
-                    ):
-                        self._generate_style_builder_generated_cpp_value_setter(to, property)
-        to.newline()
-
-    def _generate_style_builder_generated_cpp_builder_generated_apply(self, *, to: Writer):
-        to.write(
-            "void StyleBuilderGenerated::ApplyProperty(css::PropertyId id, StyleBuilderState &builderState, const css::Property &property, ApplyValueType valueType) noexcept"
-        )
-        to.write("{")
-
-        with to.indent():
-            to.write("if (valueType == ApplyValueType::Value && property.IsSystemFont())")
-            with to.block():
-                to.write("if (StyleBuilderCustom::ApplySystemFont(id, builderState, property.ValueId()))")
-                with to.block():
-                    to.write("return;")
-                to.write("valueType = ApplyValueType::Initial;")
-            to.newline()
-            to.write("switch (id)")
-            to.write("{")
-            with to.indent():
-                to.write("case css::PropertyId::Invalid:")
-                with to.indent():
-                    to.write("break;")
-                to.write("case css::PropertyId::Custom:")
-                with to.indent():
-                    to.write('krys_debug_assert_msg(false, "custom properties are applied by the builder");')
-                    to.write("break;")
-
-                def scope_for_function(property, function):
-                    if function in property.codegen_properties.style_builder_custom:
-                        return "StyleBuilderCustom"
-                    return "BuilderFunctions"
-
-                for property in self.properties_and_descriptors.style_properties.all:
-                    to.write(f"case css::{property.id}:")
-
-                    with to.indent():
-                        if property.codegen_properties.longhands:
-                            to.write("krys_debug_assert(css::IsShorthand(id));")
-                            to.write('krys_debug_assert_msg(false, "shorthands are expanded before they are applied");')
-                        elif not property.codegen_properties.skip_style_builder:
-                            to.write("switch (valueType)")
-                            to.write("{")
-                            with to.indent():
-                                to.write("case ApplyValueType::Initial:")
-                                with to.indent():
-                                    to.write(
-                                        f"{scope_for_function(property, 'Initial')}::ApplyInitial{property.id_without_prefix}(builderState);"
-                                    )
-                                    to.write("break;")
-                                to.write("case ApplyValueType::Inherit:")
-                                with to.indent():
-                                    to.write(
-                                        f"{scope_for_function(property, 'Inherit')}::ApplyInherit{property.id_without_prefix}(builderState);"
-                                    )
-                                    to.write("break;")
-                                to.write("case ApplyValueType::Value:")
-                                with to.indent():
-                                    to.write(
-                                        f"{scope_for_function(property, 'Value')}::ApplyValue{property.id_without_prefix}(builderState, css::SpecifiedValue<css::{property.id}>(property));"
-                                    )
-                                    to.write("break;")
-                            to.write("}")
-
-                        to.write("break;")
-            to.write("}")
-        to.write("}")
-
-    def generate_style_builder_generated_cpp(self):
-        with open(self.generation_context.output_cpp_path("Css/Cascade/Builder/StyleBuilderGenerated.cpp"), "w") as output_file:
+        with open(
+            self.generation_context.output_hpp_path("Krystal.Web/Css/Cascade/Builder/StyleBuilderLonghandTraits.hpp"), "w"
+        ) as output_file:
             writer = Writer(output_file)
-            writer.cpp_prelude(
+            writer.hpp_prelude(
                 generator_name=GENERATOR_NAME,
-                for_header="Krystal.Web/Css/Cascade/Builder/StyleBuilderGenerated.hpp",
                 headers=[
-                    "Krystal.Web/Css/Properties/PropertyId.hpp",
-                    "Krystal.Web/Css/Properties/PropertySpecified.hpp",
-                    "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp",
-                    "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp",
                     "Krystal.Web/Css/Cascade/Builder/StyleBuilderCustom.hpp",
+                    "Krystal.Web/Css/Cascade/Builder/StyleBuilderLonghands.hpp",
                     "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp",
                     "Krystal.Web/Css/Cascade/Builder/StyleBuilderStateInlines.hpp",
                     "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp",
+                    "Krystal.Web/Css/Properties/PropertyId.hpp",
+                    "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp",
+                    "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp",
                 ],
             )
 
-            # One case per property, so neighbouring cases often share a body.
-            writer.write("// NOLINTBEGIN(bugprone-branch-clone)")
             with writer.namespace(namespace="krys::web::css"):
-                self._generate_style_builder_generated_cpp_builder_functions_class(to=writer)
-                self._generate_style_builder_generated_cpp_builder_generated_apply(to=writer)
-            writer.write("// NOLINTEND(bugprone-branch-clone)")
+                self._write_trait(writer, "PropertyId::Invalid", "UnappliedLonghand", [])
+                self._write_trait(writer, "PropertyId::Custom", "UnexpectedLonghand", [])
+                for property in self.style_properties.all:
+                    base, members = self._trait(property)
+                    self._write_trait(writer, property.id, base, members)
+
+    def _write_trait(self, to: Writer, id, base, members):
+        to.write("template <>")
+        to.write(f"struct StyleBuilderLonghand<{id}> : {base}")
+        to.write("{")
+        with to.indent():
+            for member in members:
+                to.write(member)
+        to.write("};")
+        to.newline()
+
+    @staticmethod
+    def _custom_function(kind, property):
+        return f"&StyleBuilderCustom::Apply{kind}{property.id_without_prefix}"
+
+    def _trait(self, property):
+        codegen = property.codegen_properties
+        if codegen.longhands:
+            return "UnexpectedLonghand", []
+        if codegen.skip_style_builder:
+            return "UnappliedLonghand", []
+        if codegen.is_logical:
+            raise Exception(f"Property '{property.name}' is logical but doesn't have skip-style-builder.")
+
+        custom = {kind for kind in codegen.style_builder_custom if kind}
+        if custom == {"Initial", "Inherit", "Value"}:
+            functions = ", ".join(self._custom_function(kind, property) for kind in ("Initial", "Inherit", "Value"))
+            return f"CustomLonghand<{functions}>", []
+
+        initial = f"&css::ComputedStyle::{codegen.render_style_initial}"
+        if codegen.coordinated_value_list_property:
+            base = (
+                f"CoordinatedListLonghand<css::{property.id_or_cascade_alias_id}, {codegen.coordinated_value_list_property_item_type}, "
+                f"{property.type_name_for_coordinated_value_list}, &RenderStyle::{property.method_name_for_ensure_coordinated_value_list}, "
+                f"&RenderStyle::{property.method_name_for_get_coordinated_value_list}>"
+            )
+        elif codegen.font_property:
+            setter = codegen.font_description_setter.replace("set", "SetFontDescription", 1)
+            base = f"FontLonghand<{codegen.render_style_type}, &RenderStyle::{codegen.render_style_getter}, &StyleBuilderState::{setter}, {initial}>"
+        else:
+            base = f"StoredLonghand<{codegen.render_style_type}, &RenderStyle::{codegen.render_style_getter}, &RenderStyle::{codegen.render_style_setter}, {initial}>"
+
+        members = []
+        if codegen.style_builder_initial_zoomed:
+            members.append("constexpr static bool ZoomedInitial = true;")
+        if codegen.render_style_has_explicitly_set_storage_path:
+            name = codegen.render_style_name_for_methods
+            members.append(f"constexpr static auto HasExplicitlySet = &RenderStyle::HasExplicitlySet{name};")
+            members.append(f"constexpr static auto SetHasExplicitlySet = &RenderStyle::SetHasExplicitlySet{name};")
+            # An inherited property's flag isn't reset or copied: only a value sets it.
+            members.append(f"constexpr static bool ExplicitlySetOnlyByValues = {'true' if property.inherited else 'false'};")
+        if codegen.fast_path_inherited:
+            members.append("constexpr static bool DisallowsFastPathInheritance = true;")
+        for kind in ("Initial", "Inherit", "Value"):
+            if kind in custom:
+                members.append(f"constexpr static auto CustomApply{kind} = {self._custom_function(kind, property)};")
+        return base, members
 
 
 # Generates `Css/CSSOM/Extractor/ComputedStyleExtractorGenerated.cpp`.

@@ -67,6 +67,12 @@ set_source_files_properties(src/Graphics/TextRuns/WidthIterator.cpp
     SKIP_UNITY_BUILD_INCLUSION ON
 )
 
+# Instantiates the style builder for every property, which is large enough by itself.
+set_source_files_properties(src/Css/Cascade/Builder/StyleBuilderLonghands.cpp
+  PROPERTIES
+    SKIP_UNITY_BUILD_INCLUSION ON
+)
+
 set(KRYSTAL_WEB_CODEGEN_DIR "${CMAKE_CURRENT_SOURCE_DIR}/codegen")
 
 # Rerun the scripts if any of the files in the codegen dir change
@@ -87,6 +93,7 @@ set(KRYSTAL_WEB_GENERATED_HEADERS
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Properties/PropertySpecified.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Properties/PropertyQueries.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp
+  ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/Builder/StyleBuilderLonghandTraits.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties+GettersInlines.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties+InitialInlines.hpp
@@ -115,7 +122,6 @@ set(KRYSTAL_WEB_GENERATED_SOURCES
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Properties/PropertyParsing.cpp
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Properties/PropertyQueries.cpp
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Properties/PropertyShorthandFunctions.cpp
-  ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/Builder/StyleBuilderGenerated.cpp
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Transitions/ChangedAnimatablePropertiesGenerated.cpp
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/CSSOM/Extractor/ComputedStyleExtractorGenerated.cpp
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Values/Interpolation/InterpolationWrapperMap.cpp
@@ -132,7 +138,7 @@ set(KRYSTAL_WEB_GENERATED_SOURCES
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/UserAgentStyleSheets.cpp
 )
 
-# Generated sources compile on their own: the gperf tables share their names, and the style builder, extractor and
+# Generated sources compile on their own: the gperf tables share their names, and the extractor and the
 # interpolation wrapper map are large enough by themselves.
 set_source_files_properties(${KRYSTAL_WEB_GENERATED_SOURCES}
   PROPERTIES
@@ -596,7 +602,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Cascade/StyleAdjuster.hpp
   include/Krystal.Web/Css/Cascade/Builder/StyleBuilder.hpp
   include/Krystal.Web/Css/Cascade/Builder/StyleBuilderCustom.hpp
-  include/Krystal.Web/Css/Cascade/Builder/StyleBuilderGenerated.hpp
+  include/Krystal.Web/Css/Cascade/Builder/StyleBuilderLonghands.hpp
   include/Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp
   include/Krystal.Web/Css/Cascade/Builder/StyleBuilderStateInlines.hpp
   include/Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+ConstructionInlines.hpp
@@ -1702,6 +1708,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Break/Computed/Widows.cpp
   src/Css/Cascade/StyleAdjuster.cpp
   src/Css/Cascade/Builder/StyleBuilder.cpp
+  src/Css/Cascade/Builder/StyleBuilderLonghands.cpp
   src/Css/Cascade/Builder/StyleBuilderState.cpp
   src/Css/Cascade/ComputedStyle/ComputedStyle.cpp
   src/Css/Cascade/ComputedStyle/ComputedStyleBase.cpp

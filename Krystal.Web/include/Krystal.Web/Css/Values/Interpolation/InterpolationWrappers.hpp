@@ -116,16 +116,6 @@ namespace krys::web::css::lerp
   StyleTypeWrapper(css::PropertyId, const T &(TGetterStyle::*getter)() const noexcept,
                    void (TSetterStyle::*setter)(T) noexcept) -> StyleTypeWrapper<T, const T &, T>;
 
-  // Deduction guide for getter/setters that return const references and take r-value references.
-  template <typename T, typename TGetterStyle, typename TSetterStyle>
-  StyleTypeWrapper(css::PropertyId, const T &(TGetterStyle::*getter)() const noexcept,
-                   void (TSetterStyle::*setter)(T &&) noexcept) -> StyleTypeWrapper<T, const T &, T &&>;
-
-  // Deduction guide for getter/setters that return values and take r-value references.
-  template <typename T, typename TGetterStyle, typename TSetterStyle>
-  StyleTypeWrapper(css::PropertyId, T (TGetterStyle::*getter)() const noexcept,
-                   void (TSetterStyle::*setter)(T &&) noexcept) -> StyleTypeWrapper<T, T, T &&>;
-
   // MARK: - Discrete Wrappers
 
   template <typename T, typename TGetter = T, typename TSetter = T>
@@ -178,15 +168,10 @@ namespace krys::web::css::lerp
   DiscreteWrapper(css::PropertyId, T (TGetterStyle::*getter)() const noexcept,
                   void (TSetterStyle::*setter)(const T &) noexcept) -> DiscreteWrapper<T, T, const T &>;
 
-  // Deduction guide for getter/setters that return const references and take r-value references.
+  // Deduction guide for getter/setters that return const references and take values.
   template <typename T, typename TGetterStyle, typename TSetterStyle>
   DiscreteWrapper(css::PropertyId, const T &(TGetterStyle::*getter)() const noexcept,
-                  void (TSetterStyle::*setter)(T &&) noexcept) -> DiscreteWrapper<T, const T &, T &&>;
-
-  // Deduction guide for getter/setters that return values and take r-value references.
-  template <typename T, typename TGetterStyle, typename TSetterStyle>
-  DiscreteWrapper(css::PropertyId, T (TGetterStyle::*getter)() const noexcept,
-                  void (TSetterStyle::*setter)(T &&) noexcept) -> DiscreteWrapper<T, T, T &&>;
+                  void (TSetterStyle::*setter)(T) noexcept) -> DiscreteWrapper<T, const T &, T>;
 
   // MARK: - Font Property Wrappers
 
@@ -235,12 +220,12 @@ namespace krys::web::css::lerp
   {
   private:
     const Colour &(web::css::ComputedStyleProperties::*_getter)() const noexcept;
-    void (web::css::ComputedStyleProperties::*_setter)(Colour &&) noexcept;
+    void (web::css::ComputedStyleProperties::*_setter)(Colour) noexcept;
 
   public:
     ColorWrapper(css::PropertyId property,
                  const Colour &(web::css::ComputedStyleProperties::*getter)() const noexcept,
-                 void (web::css::ComputedStyleProperties::*setter)(Colour &&) noexcept) noexcept
+                 void (web::css::ComputedStyleProperties::*setter)(Colour) noexcept) noexcept
         : WrapperBase(property), _getter(getter), _setter(setter)
     {
     }

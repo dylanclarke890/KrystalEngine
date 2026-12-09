@@ -31,7 +31,7 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
-#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderGenerated.hpp"
+#include "Krystal.Web/Css/Cascade/Builder/StyleBuilderLonghands.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderStateInlines.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"
 #include "Krystal.Web/Css/Cascade/MatchResult.hpp"
@@ -410,7 +410,7 @@ namespace krys::web::css
     // FIXME: Watch the input properties of a `paint()` image's paint worklet (`addCustomPaintWatchProperty`)
     // once paint worklets are ported.
 
-    StyleBuilderGenerated::ApplyProperty(id, *_state, *toApply, *valueType);
+    ApplyLonghand(id, *_state, *toApply, *valueType);
 
     bool isRevertOrRevertLayer =
       keyword == css::GlobalKeyword::Revert || keyword == css::GlobalKeyword::RevertLayer;
@@ -428,7 +428,7 @@ namespace krys::web::css
       // Otherwise: Either the property’s inherited value or its initial value depending on whether the
       // property is inherited or not, respectively, as if the property’s value had been specified as the
       // unset keyword
-      StyleBuilderGenerated::ApplyProperty(id, *_state, *toApply, UnsetValueType(isInherited));
+      ApplyLonghand(id, *_state, *toApply, UnsetValueType(isInherited));
     }
   }
 

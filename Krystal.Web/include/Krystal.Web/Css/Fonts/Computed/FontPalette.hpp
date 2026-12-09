@@ -82,6 +82,11 @@ namespace krys::web::css::computed
       return _platform;
     }
 
+    KRYS_NODISCARD web::FontPalette TakePlatform() noexcept
+    {
+      return krys::move(_platform);
+    }
+
     KRYS_NODISCARD bool operator==(const FontPalette &) const noexcept = default;
 
   private:

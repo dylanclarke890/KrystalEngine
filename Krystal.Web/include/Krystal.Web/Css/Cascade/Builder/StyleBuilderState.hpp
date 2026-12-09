@@ -267,7 +267,7 @@ namespace krys::web::css
 
     inline void SetFontDescriptionFeatureSettings(css::computed::FontFeatureSettings) noexcept;
 
-    inline void SetFontDescriptionFontPalette(const css::computed::FontPalette &) noexcept;
+    inline void SetFontDescriptionFontPalette(css::computed::FontPalette) noexcept;
 
     inline void SetFontDescriptionFontSizeAdjust(css::computed::FontSizeAdjust) noexcept;
 

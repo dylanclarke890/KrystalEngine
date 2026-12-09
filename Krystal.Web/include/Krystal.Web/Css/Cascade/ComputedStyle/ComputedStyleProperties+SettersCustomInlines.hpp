@@ -240,9 +240,9 @@ namespace krys::web::css
       });
   }
 
-  inline void ComputedStyleProperties::SetFontPalette(const css::computed::FontPalette &value) noexcept
+  inline void ComputedStyleProperties::SetFontPalette(css::computed::FontPalette value) noexcept
   {
-    UpdateFontDescription([&](FontCascadeDescription &font) { font.Palette = value.Platform(); });
+    UpdateFontDescription([&](FontCascadeDescription &font) { font.Palette = value.TakePlatform(); });
   }
 
   inline void ComputedStyleProperties::SetFontKerning(Kerning value) noexcept
