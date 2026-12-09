@@ -44,7 +44,7 @@
 #include "Krystal.Web/Css/PropertiesValuesApi/RegisteredCustomProperty.hpp"
 #include "Krystal.Web/Css/UI/InternalAutoBase.hpp"
 #include "Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParser.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParser.hpp"
 #include "Krystal.Web/Css/Values/Traits/ComputedStyleDependencies.hpp"
 #include "Krystal.Web/Css/Variables/Computed/CustomProperty.hpp"
 #include "Krystal.Web/Css/Variables/PendingSubstitution.hpp"

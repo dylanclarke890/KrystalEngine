@@ -14,7 +14,7 @@
 #include "Krystal.Web/Css/Syntax/Tokenizer.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Traits/ToLengthConversionData.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"

@@ -26,7 +26,7 @@
 #include "Krystal.Web/Css/ScrollSnap/Specified/ScrollSnapType.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 
 namespace krys::web::css::traits
 {

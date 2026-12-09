@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandParsing.hpp"
+﻿#include "Krystal.Web/Css/Values/Parsing/ShorthandParsing.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ConsumerTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
@@ -6,7 +6,7 @@
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyId.hpp"
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp"
 #include <string>
 
 namespace krys::web::css::tests

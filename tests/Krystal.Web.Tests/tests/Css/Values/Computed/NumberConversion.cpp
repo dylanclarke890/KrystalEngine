@@ -6,7 +6,7 @@
 #include "Krystal.Web/Css/Values/Computed/Calc/TreeEvaluation.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberCalc.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/AllowedSymbols.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/Value.hpp"
 #include "Krystal.Web/Css/Values/Traits/NoConversionDataRequiredTag.hpp"

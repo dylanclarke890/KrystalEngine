@@ -390,9 +390,9 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/Css/Values/Parsing/Ident.cpp
   tests/Css/Values/Parsing/NumberParsing.cpp
   tests/Css/Values/Parsing/Primitives.cpp
-  tests/Css/Values/Parsing/Properties/PropertyParser.cpp
-  tests/Css/Values/Parsing/Properties/ShorthandParsing.cpp
-  tests/Css/Values/Parsing/Properties/ShorthandResult.cpp
+  tests/Css/Values/Parsing/PropertyParser.cpp
+  tests/Css/Values/Parsing/ShorthandParsing.cpp
+  tests/Css/Values/Parsing/ShorthandResult.cpp
   tests/Css/Values/Specified/Attr.cpp
   tests/Css/Values/Specified/Calc/CalcType.cpp
   tests/Css/Values/Specified/Calc/Executor.cpp

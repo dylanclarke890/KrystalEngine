@@ -26,7 +26,7 @@
 #include "Krystal.Web/Css/Color/Specified/OpacityValue.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 
 namespace krys::web::css::traits

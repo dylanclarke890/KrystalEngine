@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
+﻿#include "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp"

@@ -10,7 +10,7 @@
 #include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleSymbol.hpp"
 #include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleSymbols.hpp"
 #include "Krystal.Web/Css/CounterStyles/Specified/CounterStyleSystemDescriptor.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 
 namespace krys::web::css::parse_property::tests
 {

@@ -28,7 +28,7 @@
 // (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-#include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandParsing.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ShorthandParsing.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
@@ -39,9 +39,9 @@
 #include "Krystal.Web/Css/Properties/PropertyParsing.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Syntax/TokenRange.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParser.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParser.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp"
 
 namespace krys::web::css::parse_property
 {

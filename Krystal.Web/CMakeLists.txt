@@ -1462,10 +1462,10 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Parsing/NumberParsing.hpp
   include/Krystal.Web/Css/Values/Parsing/NumberParsingOptions.hpp
   include/Krystal.Web/Css/Values/Parsing/Primitives.hpp
-  include/Krystal.Web/Css/Values/Parsing/Properties/PropertyParser.hpp
-  include/Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp
-  include/Krystal.Web/Css/Values/Parsing/Properties/ShorthandParsing.hpp
-  include/Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp
+  include/Krystal.Web/Css/Values/Parsing/PropertyParser.hpp
+  include/Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp
+  include/Krystal.Web/Css/Values/Parsing/ShorthandParsing.hpp
+  include/Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp
   include/Krystal.Web/Css/Values/Specified/Attr.hpp
   include/Krystal.Web/Css/Values/Specified/Calc/AllowedSymbols.hpp
   include/Krystal.Web/Css/Values/Specified/Calc/CalcType.hpp
@@ -2093,9 +2093,9 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/Keywords/KeywordValueConstant.cpp
   src/Css/Values/Modifiers/ParseParts.cpp
   src/Css/Values/Parsing/Primitives.cpp
-  src/Css/Values/Parsing/Properties/PropertyParser.cpp
-  src/Css/Values/Parsing/Properties/ShorthandParsing.cpp
-  src/Css/Values/Parsing/Properties/ShorthandResult.cpp
+  src/Css/Values/Parsing/PropertyParser.cpp
+  src/Css/Values/Parsing/ShorthandParsing.cpp
+  src/Css/Values/Parsing/ShorthandResult.cpp
   src/Css/Values/Specified/Attr.cpp
   src/Css/Values/Specified/Calc/CalcType.cpp
   src/Css/Values/Specified/Calc/Tree.cpp

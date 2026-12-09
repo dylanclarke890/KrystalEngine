@@ -3993,7 +3993,7 @@ PROPERTY_PARSER_HEADERS = [
     "Krystal.Web/Css/UI/Specified/UserModify.hpp",
     "Krystal.Web/Css/UI/Specified/UserSelect.hpp",
     "Krystal.Web/Css/Values/Parsing/Ident.hpp",
-    "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp",
+    "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp",
     "Krystal.Web/Css/Values/Specified/Number.hpp",
     "Krystal.Web/Css/Values/Specified/Position.hpp",
     "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp",
@@ -4272,12 +4272,12 @@ class GeneratePropertyParsing:
                 headers=[
                     "Krystal.Web/Css/Syntax/ParserContext.hpp",
                     "Krystal.Web/Css/CSSOM/ParserIdioms.hpp",
-                    "Krystal.Web/Css/Values/Parsing/Properties/PropertyParser.hpp",
+                    "Krystal.Web/Css/Values/Parsing/PropertyParser.hpp",
                     "Krystal.Web/Css/Properties/PropertyShorthandFunctions.hpp",
-                    "Krystal.Web/Css/Values/Parsing/Properties/ShorthandResult.hpp",
+                    "Krystal.Web/Css/Values/Parsing/ShorthandResult.hpp",
                     *PROPERTY_PARSER_HEADERS,
-                    "Krystal.Web/Css/Values/Parsing/Properties/ShorthandParsing.hpp",
-                    "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp",
+                    "Krystal.Web/Css/Values/Parsing/ShorthandParsing.hpp",
+                    "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp",
                     "Krystal.Web/Css/Cascade/PropertyShorthand.hpp",
                     "Krystal.Web/Css/Color/ColorType.hpp",
                     "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp",
@@ -4599,7 +4599,7 @@ class GenerateDescriptors:
                     "Krystal.Web/Css/PropertiesValuesApi/Specified/PropertyInherits.hpp",
                     "Krystal.Web/Css/Syntax/Parsing/Syntax.hpp",
                     "Krystal.Web/Css/Syntax/TokenRange.hpp",
-                    "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp",
+                    "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp",
                     "Krystal.Web/Css/Values/Traits/Parse.hpp",
                     "Krystal.Web/Css/Properties/DescriptorId.hpp",
                     "Krystal.Web/Css/Internals/Rules/RuleType.hpp",
@@ -4647,7 +4647,7 @@ class GenerateDescriptors:
                 headers=[
                     "Krystal.Core/Strings/ASCII.hpp",
                     "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp",
-                    "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp",
+                    "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp",
                 ],
             )
             with writer.namespace(namespace="krys::web::css::specified"):

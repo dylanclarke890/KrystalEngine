@@ -25,7 +25,7 @@
 #include "Krystal.Web/Css/Conditional/ContainerQueryParser.hpp"
 #include "Krystal.Web/Css/Conditional/ContainerQueryFeatures.hpp"
 #include "Krystal.Web/Css/Contain/ContainParsing.hpp"
-#include "Krystal.Web/Css/Values/Parsing/Properties/PropertyParserState.hpp"
+#include "Krystal.Web/Css/Values/Parsing/PropertyParserState.hpp"
 #include "Krystal.Web/Css/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Css/Variables/VariableParser.hpp"
 
