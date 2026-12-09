@@ -41,8 +41,6 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--defines", default="", help="Comma-separated list of defines to enable for code generation.")
     parser.add_argument("--gperf-executable", default="gperf", help="Path to the gperf executable.")
     parser.add_argument("-v", "--verbose", action="store_true", help="Enable verbose output.")
-    parser.add_argument("--dump-unused-grammars", action="store_true", help="Dump unused grammar rules.")
-    parser.add_argument("--check-unused-grammars-values", action="store_true", help="Check unused grammar values.")
 
     return parser.parse_args()
 
