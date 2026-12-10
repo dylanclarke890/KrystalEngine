@@ -55,7 +55,7 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline-axis
   struct ProgressTimelineAxes : ListOrDefault<ProgressTimelineAxisList, ProgressTimelineAxisDefaulter>
   {
-    using css::ListOrDefault<ProgressTimelineAxisList, ProgressTimelineAxisDefaulter>::ListOrDefault;
+    using ListOrDefault<ProgressTimelineAxisList, ProgressTimelineAxisDefaulter>::ListOrDefault;
 
     // Special constructor for use constructing initial 'block' value.
     ProgressTimelineAxes(keywords::Block) noexcept

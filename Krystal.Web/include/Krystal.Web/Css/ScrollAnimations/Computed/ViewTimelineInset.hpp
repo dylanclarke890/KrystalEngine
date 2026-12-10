@@ -56,7 +56,7 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline-inset
   struct ViewTimelineInset : ListOrDefault<ViewTimelineInsetList, ViewTimelineInsetDefaulter>
   {
-    using css::ListOrDefault<ViewTimelineInsetList, ViewTimelineInsetDefaulter>::ListOrDefault;
+    using ListOrDefault<ViewTimelineInsetList, ViewTimelineInsetDefaulter>::ListOrDefault;
 
     // Special constructor for use constructing initial 'auto' value.
     ViewTimelineInset(keywords::Auto) noexcept

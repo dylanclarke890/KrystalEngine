@@ -744,8 +744,8 @@ namespace krys::web::css::parse_property
       return false;
     } while (!tokens.IsAtEnd());
 
-    using css::specified::FontVariantLigatures;
-    using css::specified::FontVariantNumeric;
+    using specified::FontVariantLigatures;
+    using specified::FontVariantNumeric;
     result.Add(PropertyId::FontVariantLigatures,
                implicitLigatures == IsImplicit::Yes ? FontVariantLigatures {keywords::Normal {}}
                                                     : FontVariantLigatures {krys::move(ligatures)},

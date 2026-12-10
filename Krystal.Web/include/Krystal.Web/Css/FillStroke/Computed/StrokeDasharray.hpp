@@ -74,7 +74,7 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-dasharray
   struct StrokeDasharray : ListOrNone<StrokeDasharrayList>
   {
-    using css::ListOrNone<StrokeDasharrayList>::ListOrNone;
+    using ListOrNone<StrokeDasharrayList>::ListOrNone;
   };
 }
 

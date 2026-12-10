@@ -60,7 +60,7 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline-name
   struct ProgressTimelineNames : ListOrNone<ProgressTimelineNameList>
   {
-    using css::ListOrNone<ProgressTimelineNameList>::ListOrNone;
+    using ListOrNone<ProgressTimelineNameList>::ListOrNone;
   };
 }
 

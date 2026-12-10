@@ -49,7 +49,7 @@ namespace krys::web::css::parse_property
     //    NOTE: When omitted from shorthand, it is set to 0.
     // https://drafts.csswg.org/css-flexbox/#propdef-flex
 
-    using css::specified::FlexBasis;
+    using specified::FlexBasis;
     using BasisLength = specified::LengthPercentage<NonNegativeUnzoomed>;
 
     using Factor = specified::Number<NonNegative>;

@@ -1381,7 +1381,7 @@ namespace krys::web::css
         return null;
       }
 
-      using css::specified::OpacityValue;
+      using specified::OpacityValue;
       return Property(PropertyId::Opacity, OpacityValue {specified::Number<> {number}});
     }
 

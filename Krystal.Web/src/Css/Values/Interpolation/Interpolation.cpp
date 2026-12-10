@@ -90,7 +90,7 @@ namespace krys::web::css::lerp
       InterpolatedCustomProperty(const computed::CustomProperty &from, const computed::CustomProperty &to,
                                  const Context &context) noexcept
     {
-      using css::computed::CustomProperty;
+      using computed::CustomProperty;
       const auto *fromValue = std::get_if<computed::CustomPropertyValue>(&from.GetValue());
       const auto *toValue = std::get_if<computed::CustomPropertyValue>(&to.GetValue());
       if (fromValue && toValue && css::CanBlend(*fromValue, *toValue))

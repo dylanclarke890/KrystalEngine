@@ -88,7 +88,7 @@ namespace krys::web::css::computed
   {
     friend struct traits::Blend<Filter>;
 
-    using css::ListOrNone<FilterValueList>::ListOrNone;
+    using ListOrNone<FilterValueList>::ListOrNone;
 
     KRYS_NODISCARD bool HasFilterThatRequiresRepaintForCurrentColorChange() const noexcept;
 

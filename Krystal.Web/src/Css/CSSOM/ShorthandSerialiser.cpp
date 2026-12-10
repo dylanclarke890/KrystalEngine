@@ -1625,7 +1625,7 @@ namespace krys::web::css
                                                          computed::SingleAnimationRangeType type,
                                                          ValueId startValueId) const noexcept
     {
-      using css::specified::NamedAnimationRange;
+      using specified::NamedAnimationRange;
       bool isStartValue = type == computed::SingleAnimationRangeType::Start;
       bool isSameNameAsStart = range.NameKeyword() == startValueId;
       if (const auto *named = std::get_if<NamedAnimationRange>(&range.Value))
@@ -1663,8 +1663,8 @@ namespace krys::web::css
 
     Maybe<CSSOMString> ShorthandSerialiser::SerialiseAnimationRange() const noexcept
     {
-      using css::specified::SingleAnimationRangeEnd;
-      using css::specified::SingleAnimationRangeStart;
+      using specified::SingleAnimationRangeEnd;
+      using specified::SingleAnimationRangeStart;
       const auto &starts = GetLonghand(0).Get<CommaSeparated<SmallList<SingleAnimationRangeStart, 0>>>();
       const auto &ends = GetLonghand(1).Get<CommaSeparated<SmallList<SingleAnimationRangeEnd, 0>>>();
       // Lists of different lengths can't be represented by the shorthand.

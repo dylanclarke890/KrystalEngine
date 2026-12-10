@@ -50,7 +50,7 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-anchor-position-1/#propdef-anchor-name
   struct AnchorName : ListOrNone<AnchorNameList>
   {
-    using css::ListOrNone<AnchorNameList>::ListOrNone;
+    using ListOrNone<AnchorNameList>::ListOrNone;
   };
 }
 

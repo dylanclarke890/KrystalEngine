@@ -56,7 +56,7 @@ namespace krys::web::css::computed
   {
     friend struct traits::Blend<Transform>;
 
-    using css::ListOrNone<TransformList>::ListOrNone;
+    using ListOrNone<TransformList>::ListOrNone;
 
     // Convenience constructors for creating a `transform` directly from transform functions.
     Transform(std::initializer_list<TransformFunction>) noexcept;

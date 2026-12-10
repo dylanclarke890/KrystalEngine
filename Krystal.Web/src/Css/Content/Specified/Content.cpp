@@ -99,7 +99,7 @@ namespace krys::web::css::parse_property
   KRYS_NODISCARD static Maybe<specified::ContentItem> ConsumeContentItem(TokenRange &tokens,
                                                                          PropertyParserState &state) noexcept
   {
-    using css::specified::ContentItem;
+    using specified::ContentItem;
     if (auto text = Parse<CSSOMString>(tokens, state))
     {
       return krys::move(*text);

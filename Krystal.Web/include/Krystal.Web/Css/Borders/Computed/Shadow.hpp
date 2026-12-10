@@ -52,7 +52,7 @@ namespace krys::web::css::computed
   template <typename ShadowType>
   struct Shadows : ListOrNone<ShadowList<ShadowType>>
   {
-    using css::ListOrNone<ShadowList<ShadowType>>::ListOrNone;
+    using ListOrNone<ShadowList<ShadowType>>::ListOrNone;
   };
 
   KRYS_NODISCARD LayoutUnit PaintingExtent(const Shadow auto &shadow, const ZoomFactor &zoomFactor) noexcept

@@ -52,7 +52,7 @@ namespace krys::web::css::computed
   // https://www.w3.org/TR/css-grid-2/#propdef-grid-auto-rows
   struct GridTrackSizes : ListOrDefault<GridTrackSizeList, GridTrackSizeDefaulter>
   {
-    using css::ListOrDefault<GridTrackSizeList, GridTrackSizeDefaulter>::ListOrDefault;
+    using ListOrDefault<GridTrackSizeList, GridTrackSizeDefaulter>::ListOrDefault;
 
     // Special constructor for use constructing initial 'auto' value.
     GridTrackSizes(keywords::Auto) noexcept

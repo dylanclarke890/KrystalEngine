@@ -141,14 +141,14 @@ namespace krys::web::css::parse_property
 
   namespace
   {
-    using css::specified::FourComponentPositionHorizontal;
-    using css::specified::FourComponentPositionVertical;
-    using css::specified::LengthPercentage;
-    using css::specified::Position;
-    using css::specified::ThreeComponentPositionHorizontal;
-    using css::specified::ThreeComponentPositionVertical;
-    using css::specified::TwoComponentPositionHorizontal;
-    using css::specified::TwoComponentPositionVertical;
+    using specified::FourComponentPositionHorizontal;
+    using specified::FourComponentPositionVertical;
+    using specified::LengthPercentage;
+    using specified::Position;
+    using specified::ThreeComponentPositionHorizontal;
+    using specified::ThreeComponentPositionVertical;
+    using specified::TwoComponentPositionHorizontal;
+    using specified::TwoComponentPositionVertical;
 
     using Component =
       Variant<keywords::Left, keywords::Right, keywords::XStart, keywords::XEnd, keywords::Top,
