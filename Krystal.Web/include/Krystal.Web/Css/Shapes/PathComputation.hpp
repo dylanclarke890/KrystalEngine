@@ -52,11 +52,11 @@ namespace krys::web::css
   constexpr inline PathComputationInvoker ComputePath {};
 
   // Specialization for `css::FunctionNotation`.
-  template <css::ValueId Name, typename StyleType>
-  struct PathComputation<css::FunctionNotation<Name, StyleType>>
+  template <ValueId Name, typename StyleType>
+  struct PathComputation<FunctionNotation<Name, StyleType>>
   {
     template <typename Reference>
-    KRYS_NODISCARD web::Path operator()(const css::FunctionNotation<Name, StyleType> &value,
+    KRYS_NODISCARD web::Path operator()(const FunctionNotation<Name, StyleType> &value,
                                         const Reference &reference) noexcept
     {
       return krys::web::css::ComputePath(value.Parameters, reference);

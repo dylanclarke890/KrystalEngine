@@ -35,175 +35,175 @@ namespace krys::web::css::specified::calc
   template <>
   struct ToCalculationMapping<Sum>
   {
-    using type = css::computed::calc::Sum;
+    using type = computed::calc::Sum;
   };
 
   template <>
   struct ToCalculationMapping<Product>
   {
-    using type = css::computed::calc::Product;
+    using type = computed::calc::Product;
   };
 
   template <>
   struct ToCalculationMapping<Negate>
   {
-    using type = css::computed::calc::Negate;
+    using type = computed::calc::Negate;
   };
 
   template <>
   struct ToCalculationMapping<Invert>
   {
-    using type = css::computed::calc::Invert;
+    using type = computed::calc::Invert;
   };
 
   template <>
   struct ToCalculationMapping<Min>
   {
-    using type = css::computed::calc::Min;
+    using type = computed::calc::Min;
   };
 
   template <>
   struct ToCalculationMapping<Max>
   {
-    using type = css::computed::calc::Max;
+    using type = computed::calc::Max;
   };
 
   template <>
   struct ToCalculationMapping<Clamp>
   {
-    using type = css::computed::calc::Clamp;
+    using type = computed::calc::Clamp;
   };
 
   template <>
   struct ToCalculationMapping<RoundNearest>
   {
-    using type = css::computed::calc::RoundNearest;
+    using type = computed::calc::RoundNearest;
   };
 
   template <>
   struct ToCalculationMapping<RoundUp>
   {
-    using type = css::computed::calc::RoundUp;
+    using type = computed::calc::RoundUp;
   };
 
   template <>
   struct ToCalculationMapping<RoundDown>
   {
-    using type = css::computed::calc::RoundDown;
+    using type = computed::calc::RoundDown;
   };
 
   template <>
   struct ToCalculationMapping<RoundToZero>
   {
-    using type = css::computed::calc::RoundToZero;
+    using type = computed::calc::RoundToZero;
   };
 
   template <>
   struct ToCalculationMapping<Mod>
   {
-    using type = css::computed::calc::Mod;
+    using type = computed::calc::Mod;
   };
 
   template <>
   struct ToCalculationMapping<Rem>
   {
-    using type = css::computed::calc::Rem;
+    using type = computed::calc::Rem;
   };
 
   template <>
   struct ToCalculationMapping<Sin>
   {
-    using type = css::computed::calc::Sin;
+    using type = computed::calc::Sin;
   };
 
   template <>
   struct ToCalculationMapping<Cos>
   {
-    using type = css::computed::calc::Cos;
+    using type = computed::calc::Cos;
   };
 
   template <>
   struct ToCalculationMapping<Tan>
   {
-    using type = css::computed::calc::Tan;
+    using type = computed::calc::Tan;
   };
 
   template <>
   struct ToCalculationMapping<Asin>
   {
-    using type = css::computed::calc::Asin;
+    using type = computed::calc::Asin;
   };
 
   template <>
   struct ToCalculationMapping<Acos>
   {
-    using type = css::computed::calc::Acos;
+    using type = computed::calc::Acos;
   };
 
   template <>
   struct ToCalculationMapping<Atan>
   {
-    using type = css::computed::calc::Atan;
+    using type = computed::calc::Atan;
   };
 
   template <>
   struct ToCalculationMapping<Atan2>
   {
-    using type = css::computed::calc::Atan2;
+    using type = computed::calc::Atan2;
   };
 
   template <>
   struct ToCalculationMapping<Pow>
   {
-    using type = css::computed::calc::Pow;
+    using type = computed::calc::Pow;
   };
 
   template <>
   struct ToCalculationMapping<Sqrt>
   {
-    using type = css::computed::calc::Sqrt;
+    using type = computed::calc::Sqrt;
   };
 
   template <>
   struct ToCalculationMapping<Hypot>
   {
-    using type = css::computed::calc::Hypot;
+    using type = computed::calc::Hypot;
   };
 
   template <>
   struct ToCalculationMapping<Log>
   {
-    using type = css::computed::calc::Log;
+    using type = computed::calc::Log;
   };
 
   template <>
   struct ToCalculationMapping<Exp>
   {
-    using type = css::computed::calc::Exp;
+    using type = computed::calc::Exp;
   };
 
   template <>
   struct ToCalculationMapping<Abs>
   {
-    using type = css::computed::calc::Abs;
+    using type = computed::calc::Abs;
   };
 
   template <>
   struct ToCalculationMapping<Sign>
   {
-    using type = css::computed::calc::Sign;
+    using type = computed::calc::Sign;
   };
 
   template <>
   struct ToCalculationMapping<Random>
   {
-    using type = css::computed::calc::Random;
+    using type = computed::calc::Random;
   };
 
   template <>
   struct ToCalculationMapping<Progress>
   {
-    using type = css::computed::calc::Progress;
+    using type = computed::calc::Progress;
   };
 
   template <typename>
@@ -211,175 +211,175 @@ namespace krys::web::css::specified::calc
 
   template <>
 
-  struct ToCalcMapping<css::computed::calc::Sum>
+  struct ToCalcMapping<computed::calc::Sum>
   {
     using type = Sum;
   };
 
   template <>
-  struct ToCalcMapping<css::computed::calc::Product>
+  struct ToCalcMapping<computed::calc::Product>
   {
     using type = Product;
   };
 
   template <>
-  struct ToCalcMapping<css::computed::calc::Negate>
+  struct ToCalcMapping<computed::calc::Negate>
   {
     using type = Negate;
   };
 
   template <>
-  struct ToCalcMapping<css::computed::calc::Invert>
+  struct ToCalcMapping<computed::calc::Invert>
   {
     using type = Invert;
   };
 
   template <>
-  struct ToCalcMapping<css::computed::calc::Min>
+  struct ToCalcMapping<computed::calc::Min>
   {
     using type = Min;
   };
 
   template <>
-  struct ToCalcMapping<css::computed::calc::Max>
+  struct ToCalcMapping<computed::calc::Max>
   {
     using type = Max;
   };
 
   template <>
-  struct ToCalcMapping<css::computed::calc::Clamp>
+  struct ToCalcMapping<computed::calc::Clamp>
   {
     using type = Clamp;
   };
 
   template <>
-  struct ToCalcMapping<css::computed::calc::RoundNearest>
+  struct ToCalcMapping<computed::calc::RoundNearest>
   {
     using type = RoundNearest;
   };
 
   template <>
-  struct ToCalcMapping<css::computed::calc::RoundUp>
+  struct ToCalcMapping<computed::calc::RoundUp>
   {
     using type = RoundUp;
   };
 
   template <>
-  struct ToCalcMapping<css::computed::calc::RoundDown>
+  struct ToCalcMapping<computed::calc::RoundDown>
   {
     using type = RoundDown;
   };
 
   template <>
-  struct ToCalcMapping<css::computed::calc::RoundToZero>
+  struct ToCalcMapping<computed::calc::RoundToZero>
   {
     using type = RoundToZero;
   };
 
   template <>
-  struct ToCalcMapping<css::computed::calc::Mod>
+  struct ToCalcMapping<computed::calc::Mod>
   {
     using type = Mod;
   };
 
   template <>
-  struct ToCalcMapping<css::computed::calc::Rem>
+  struct ToCalcMapping<computed::calc::Rem>
   {
     using type = Rem;
   };
 
   template <>
-  struct ToCalcMapping<css::computed::calc::Sin>
+  struct ToCalcMapping<computed::calc::Sin>
   {
     using type = Sin;
   };
 
   template <>
-  struct ToCalcMapping<css::computed::calc::Cos>
+  struct ToCalcMapping<computed::calc::Cos>
   {
     using type = Cos;
   };
 
   template <>
-  struct ToCalcMapping<css::computed::calc::Tan>
+  struct ToCalcMapping<computed::calc::Tan>
   {
     using type = Tan;
   };
 
   template <>
-  struct ToCalcMapping<css::computed::calc::Asin>
+  struct ToCalcMapping<computed::calc::Asin>
   {
     using type = Asin;
   };
 
   template <>
-  struct ToCalcMapping<css::computed::calc::Acos>
+  struct ToCalcMapping<computed::calc::Acos>
   {
     using type = Acos;
   };
 
   template <>
-  struct ToCalcMapping<css::computed::calc::Atan>
+  struct ToCalcMapping<computed::calc::Atan>
   {
     using type = Atan;
   };
 
   template <>
-  struct ToCalcMapping<css::computed::calc::Atan2>
+  struct ToCalcMapping<computed::calc::Atan2>
   {
     using type = Atan2;
   };
 
   template <>
-  struct ToCalcMapping<css::computed::calc::Pow>
+  struct ToCalcMapping<computed::calc::Pow>
   {
     using type = Pow;
   };
 
   template <>
-  struct ToCalcMapping<css::computed::calc::Sqrt>
+  struct ToCalcMapping<computed::calc::Sqrt>
   {
     using type = Sqrt;
   };
 
   template <>
-  struct ToCalcMapping<css::computed::calc::Hypot>
+  struct ToCalcMapping<computed::calc::Hypot>
   {
     using type = Hypot;
   };
 
   template <>
-  struct ToCalcMapping<css::computed::calc::Log>
+  struct ToCalcMapping<computed::calc::Log>
   {
     using type = Log;
   };
 
   template <>
-  struct ToCalcMapping<css::computed::calc::Exp>
+  struct ToCalcMapping<computed::calc::Exp>
   {
     using type = Exp;
   };
 
   template <>
-  struct ToCalcMapping<css::computed::calc::Abs>
+  struct ToCalcMapping<computed::calc::Abs>
   {
     using type = Abs;
   };
 
   template <>
-  struct ToCalcMapping<css::computed::calc::Sign>
+  struct ToCalcMapping<computed::calc::Sign>
   {
     using type = Sign;
   };
 
   template <>
-  struct ToCalcMapping<css::computed::calc::Random>
+  struct ToCalcMapping<computed::calc::Random>
   {
     using type = Random;
   };
 
   template <>
-  struct ToCalcMapping<css::computed::calc::Progress>
+  struct ToCalcMapping<computed::calc::Progress>
   {
     using type = Progress;
   };

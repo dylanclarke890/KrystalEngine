@@ -97,17 +97,15 @@ namespace krys::web::css
   // If `RenderView` is nullptr, the following LengthUnits will all cause a return value of zero:
   //    Vw, Vh, Vb, Vi, Svw, Svh, Svb, Svi, Lvw, Lvh, Lvb, Lvi, Dvw, Dvh, Dvb, Dvi (viewport-percentage units)
   //    (the *min and *max viewport-percentage units return `value` unchanged instead)
-  KRYS_NODISCARD double
-    ComputeUnzoomedNonCalcLengthDouble(double value, css::LengthUnit, css::PropertyId,
-                                       const FontCascade *fontCascadeForUnit = nullptr,
-                                       css::NumericRangeZoomOptions = css::NumericRangeZoomOptions::Default,
-                                       const RenderView * = nullptr) noexcept;
+  KRYS_NODISCARD double ComputeUnzoomedNonCalcLengthDouble(
+    double value, LengthUnit, PropertyId, const FontCascade *fontCascadeForUnit = nullptr,
+    NumericRangeZoomOptions = NumericRangeZoomOptions::Default, const RenderView * = nullptr) noexcept;
 
-  KRYS_NODISCARD double ComputeNonCalcLengthDouble(double value, css::LengthUnit,
-                                                   const css::ToLengthConversionData &) noexcept;
+  KRYS_NODISCARD double ComputeNonCalcLengthDouble(double value, LengthUnit,
+                                                   const ToLengthConversionData &) noexcept;
 
-  KRYS_NODISCARD double ComputeCanonicalNonCalcLengthDouble(double value, css::LengthUnit,
-                                                            const css::ToLengthConversionData &) noexcept;
+  KRYS_NODISCARD double ComputeCanonicalNonCalcLengthDouble(double value, LengthUnit,
+                                                            const ToLengthConversionData &) noexcept;
 
   // True if `ComputeNonCalcLengthDouble` would produce identical results when resolved against both these
   // styles.

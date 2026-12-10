@@ -32,7 +32,7 @@
 
 namespace krys::web::css::parse_property
 {
-  KRYS_NODISCARD static Maybe<css::specified::EasingFunction>
+  KRYS_NODISCARD static Maybe<specified::EasingFunction>
     ConsumeStepsEasingFunction(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <steps-easing-function> = steps( <integer>, <steps-easing-function-position>? )
@@ -55,13 +55,13 @@ namespace krys::web::css::parse_property
     // Stash args so we can re-parse if we get `jump-none`.
     auto stashedArgs = args;
 
-    auto steps = Parse<css::specified::Integer<Positive>>(args, state);
+    auto steps = Parse<specified::Integer<Positive>>(args, state);
     if (!steps)
     {
       return {};
     }
 
-    Maybe<css::specified::StepsEasingParameters> parameters;
+    Maybe<specified::StepsEasingParameters> parameters;
 
     if (ConsumeComma(args))
     {
@@ -69,12 +69,12 @@ namespace krys::web::css::parse_property
       {
         case ValueId::JumpStart:
         {
-          parameters = {css::specified::StepsEasingParameters::JumpStart {krys::move(*steps)}};
+          parameters = {specified::StepsEasingParameters::JumpStart {krys::move(*steps)}};
           break;
         }
         case ValueId::JumpEnd:
         {
-          parameters = {css::specified::StepsEasingParameters::JumpEnd {krys::move(*steps)}};
+          parameters = {specified::StepsEasingParameters::JumpEnd {krys::move(*steps)}};
           break;
         }
         case ValueId::JumpNone:
@@ -85,29 +85,29 @@ namespace krys::web::css::parse_property
 
           // Re-parse `steps` to account for different type requirement.
           auto stepsJumpNone =
-            Parse<css::specified::Integer<NumericRange {2, NumericRange::Inf}>>(stashedArgs, state);
+            Parse<specified::Integer<NumericRange {2, NumericRange::Inf}>>(stashedArgs, state);
           if (!stepsJumpNone)
           {
             return {};
           }
 
-          parameters = {css::specified::StepsEasingParameters::JumpNone {krys::move(*stepsJumpNone)}};
+          parameters = {specified::StepsEasingParameters::JumpNone {krys::move(*stepsJumpNone)}};
           break;
         }
 
         case ValueId::JumpBoth:
         {
-          parameters = {css::specified::StepsEasingParameters::JumpBoth {krys::move(*steps)}};
+          parameters = {specified::StepsEasingParameters::JumpBoth {krys::move(*steps)}};
           break;
         }
         case ValueId::Start:
         {
-          parameters = {css::specified::StepsEasingParameters::Start {krys::move(*steps)}};
+          parameters = {specified::StepsEasingParameters::Start {krys::move(*steps)}};
           break;
         }
         case ValueId::End:
         {
-          parameters = {css::specified::StepsEasingParameters::End {krys::move(*steps)}};
+          parameters = {specified::StepsEasingParameters::End {krys::move(*steps)}};
           break;
         }
         default:
@@ -118,7 +118,7 @@ namespace krys::web::css::parse_property
     }
     else
     {
-      parameters = {css::specified::StepsEasingParameters::End {krys::move(*steps)}};
+      parameters = {specified::StepsEasingParameters::End {krys::move(*steps)}};
     }
 
     if (!args.IsAtEnd())
@@ -128,44 +128,43 @@ namespace krys::web::css::parse_property
 
     tokens = rangeCopy;
 
-    return css::specified::EasingFunction {
-      css::specified::StepsEasingFunction {.Parameters = krys::move(*parameters)}};
+    return specified::EasingFunction {specified::StepsEasingFunction {.Parameters = krys::move(*parameters)}};
   }
 
-  KRYS_NODISCARD static Maybe<css::specified::LinearEasingParameters::Stop::Length>
+  KRYS_NODISCARD static Maybe<specified::LinearEasingParameters::Stop::Length>
     ConsumeLinearEasingFunctionStopLength(TokenRange &args, PropertyParserState &state) noexcept
   {
     // <linear-easing-function-stop-length> = <percentage>{0,2}
 
-    auto input = Parse<css::specified::Percentage<>>(args, state);
+    auto input = Parse<specified::Percentage<>>(args, state);
     if (!input)
     {
       return {};
     }
 
-    auto extra = Parse<css::specified::Percentage<>>(args, state);
+    auto extra = Parse<specified::Percentage<>>(args, state);
 
-    return css::specified::LinearEasingParameters::Stop::Length {.Input = krys::move(*input),
-                                                                 .Extra = krys::move(extra)};
+    return specified::LinearEasingParameters::Stop::Length {.Input = krys::move(*input),
+                                                            .Extra = krys::move(extra)};
   }
 
-  KRYS_NODISCARD static Maybe<css::specified::LinearEasingParameters::Stop>
+  KRYS_NODISCARD static Maybe<specified::LinearEasingParameters::Stop>
     ConsumeLinearEasingFunctionStop(TokenRange &args, PropertyParserState &state) noexcept
   {
     // <linear-easing-function-stop> = <number> && <percentage>{0,2}
 
-    auto output = Parse<css::specified::Number<>>(args, state);
+    auto output = Parse<specified::Number<>>(args, state);
     if (!output)
     {
       return {};
     }
 
     auto input = ConsumeLinearEasingFunctionStopLength(args, state);
-    return css::specified::LinearEasingParameters::Stop {.Output = krys::move(*output),
-                                                         .Input = krys::move(input)};
+    return specified::LinearEasingParameters::Stop {.Output = krys::move(*output),
+                                                    .Input = krys::move(input)};
   }
 
-  KRYS_NODISCARD static Maybe<css::specified::EasingFunction>
+  KRYS_NODISCARD static Maybe<specified::EasingFunction>
     ConsumeLinearEasingFunction(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <linear()> = linear( [ <number> && <percentage>{0,2} ]# )
@@ -175,7 +174,7 @@ namespace krys::web::css::parse_property
     auto rangeCopy = tokens;
     auto args = ConsumeFunction(rangeCopy);
 
-    SmallList<css::specified::LinearEasingParameters::Stop> stops;
+    SmallList<specified::LinearEasingParameters::Stop> stops;
 
     while (true)
     {
@@ -206,11 +205,11 @@ namespace krys::web::css::parse_property
 
     tokens = rangeCopy;
 
-    return css::specified::EasingFunction {
-      css::specified::LinearEasingFunction {.Parameters = {.Stops = {krys::move(stops)}}}};
+    return specified::EasingFunction {
+      specified::LinearEasingFunction {.Parameters = {.Stops = {krys::move(stops)}}}};
   }
 
-  KRYS_NODISCARD static Maybe<css::specified::EasingFunction>
+  KRYS_NODISCARD static Maybe<specified::EasingFunction>
     ConsumeCubicBezierEasingFunction(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <cubic-bezier()> = cubic-bezier( [ <number [0,1]>, <number> ]#{2} )
@@ -220,7 +219,7 @@ namespace krys::web::css::parse_property
     auto rangeCopy = tokens;
     auto args = ConsumeFunction(rangeCopy);
 
-    auto x1 = Parse<css::specified::Number<ClosedUnitRange>>(args, state);
+    auto x1 = Parse<specified::Number<ClosedUnitRange>>(args, state);
     if (!x1)
     {
       return {};
@@ -231,7 +230,7 @@ namespace krys::web::css::parse_property
       return {};
     }
 
-    auto y1 = Parse<css::specified::Number<>>(args, state);
+    auto y1 = Parse<specified::Number<>>(args, state);
     if (!y1)
     {
       return {};
@@ -242,7 +241,7 @@ namespace krys::web::css::parse_property
       return {};
     }
 
-    auto x2 = Parse<css::specified::Number<ClosedUnitRange>>(args, state);
+    auto x2 = Parse<specified::Number<ClosedUnitRange>>(args, state);
     if (!x2)
     {
       return {};
@@ -253,7 +252,7 @@ namespace krys::web::css::parse_property
       return {};
     }
 
-    auto y2 = Parse<css::specified::Number<>>(args, state);
+    auto y2 = Parse<specified::Number<>>(args, state);
     if (!y2)
     {
       return {};
@@ -266,12 +265,11 @@ namespace krys::web::css::parse_property
 
     tokens = rangeCopy;
 
-    return css::specified::EasingFunction {css::specified::CubicBezierEasingFunction {
-      .Parameters = {
-        .Value = {
-          css::specified::CubicBezierEasingParameters::Coordinate {krys::move(*x1), krys::move(*y1)},
-          css::specified::CubicBezierEasingParameters::Coordinate {krys::move(*x2), krys::move(*y2)},
-        }}}};
+    return specified::EasingFunction {specified::CubicBezierEasingFunction {
+      .Parameters = {.Value = {
+                       specified::CubicBezierEasingParameters::Coordinate {krys::move(*x1), krys::move(*y1)},
+                       specified::CubicBezierEasingParameters::Coordinate {krys::move(*x2), krys::move(*y2)},
+                     }}}};
   }
 }
 

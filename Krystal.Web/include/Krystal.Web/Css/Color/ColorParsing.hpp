@@ -63,9 +63,8 @@ namespace krys::web::css
     KRYS_NODISCARD bool IsColorKeywordAllowed(ValueId id, const ParserContext &context) noexcept;
 
     /// @brief A `<color>` of the kinds that @p options allows. `Parse<specified::Color>` allows every kind.
-    KRYS_NODISCARD Maybe<css::specified::Color>
-      ConsumeColor(TokenRange &tokens, PropertyParserState &state,
-                   const ColorParsingOptions &options = {}) noexcept;
+    KRYS_NODISCARD Maybe<specified::Color> ConsumeColor(TokenRange &tokens, PropertyParserState &state,
+                                                        const ColorParsingOptions &options = {}) noexcept;
 
     // MARK: <color> consuming (raw)
     KRYS_NODISCARD Colour ConsumeColorRaw(TokenRange &tokens, PropertyParserState &state,

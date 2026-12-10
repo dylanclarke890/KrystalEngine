@@ -43,7 +43,7 @@ namespace krys::web::css::computed
   // space | round | no-repeat]{1,2} https://www.w3.org/TR/css-backgrounds-3/#typedef-repeat-style
   struct RepeatStyle
   {
-    css::SpaceSeparated<css::Coalescing<css::XAndY<FillRepeat>>> Values;
+    SpaceSeparated<Coalescing<XAndY<FillRepeat>>> Values;
 
     KRYS_NODISCARD FillRepeat X() const noexcept
     {
@@ -66,11 +66,11 @@ namespace krys::web::css::computed
       }
       if (X() == FillRepeat::Repeat && Y() == FillRepeat::NoRepeat)
       {
-        return visitor(css::keywords::RepeatX {});
+        return visitor(keywords::RepeatX {});
       }
       if (X() == FillRepeat::NoRepeat && Y() == FillRepeat::Repeat)
       {
-        return visitor(css::keywords::RepeatY {});
+        return visitor(keywords::RepeatY {});
       }
       return visitor(Values);
     }

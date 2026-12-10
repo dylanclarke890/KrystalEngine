@@ -45,7 +45,7 @@ namespace krys::web::css::computed
   {
     using Platform = web::FontVariantEastAsianValues;
 
-    constexpr FontVariantEastAsian(css::keywords::Normal) noexcept : _platform {}
+    constexpr FontVariantEastAsian(keywords::Normal) noexcept : _platform {}
     {
     }
 
@@ -72,42 +72,41 @@ namespace krys::web::css::computed
 
       if (IsNormal())
       {
-        return visitor(css::keywords::Normal {});
+        return visitor(keywords::Normal {});
       }
 
-      auto variantValue = [](auto value)
-        -> Maybe<Variant<css::keywords::Jis78, css::keywords::Jis83, css::keywords::Jis90,
-                         css::keywords::Jis04, css::keywords::Simplified, css::keywords::Traditional>>
+      auto variantValue =
+        [](auto value) -> Maybe<Variant<keywords::Jis78, keywords::Jis83, keywords::Jis90, keywords::Jis04,
+                                        keywords::Simplified, keywords::Traditional>>
       {
         switch (value)
         {
-          case FontVariantEastAsianVariant::Normal:      return std::nullopt;
-          case FontVariantEastAsianVariant::Jis78:       return css::keywords::Jis78 {};
-          case FontVariantEastAsianVariant::Jis83:       return css::keywords::Jis83 {};
-          case FontVariantEastAsianVariant::Jis90:       return css::keywords::Jis90 {};
-          case FontVariantEastAsianVariant::Jis04:       return css::keywords::Jis04 {};
-          case FontVariantEastAsianVariant::Simplified:  return css::keywords::Simplified {};
-          case FontVariantEastAsianVariant::Traditional: return css::keywords::Traditional {};
+          case FontVariantEastAsianVariant::Normal:      return null;
+          case FontVariantEastAsianVariant::Jis78:       return keywords::Jis78 {};
+          case FontVariantEastAsianVariant::Jis83:       return keywords::Jis83 {};
+          case FontVariantEastAsianVariant::Jis90:       return keywords::Jis90 {};
+          case FontVariantEastAsianVariant::Jis04:       return keywords::Jis04 {};
+          case FontVariantEastAsianVariant::Simplified:  return keywords::Simplified {};
+          case FontVariantEastAsianVariant::Traditional: return keywords::Traditional {};
         }
         krys_unreachable();
       };
-      auto widthValue =
-        [](auto value) -> Maybe<Variant<css::keywords::FullWidth, css::keywords::ProportionalWidth>>
+      auto widthValue = [](auto value) -> Maybe<Variant<keywords::FullWidth, keywords::ProportionalWidth>>
       {
         switch (value)
         {
-          case FontVariantEastAsianWidth::Normal:       return std::nullopt;
-          case FontVariantEastAsianWidth::Full:         return css::keywords::FullWidth {};
-          case FontVariantEastAsianWidth::Proportional: return css::keywords::ProportionalWidth {};
+          case FontVariantEastAsianWidth::Normal:       return null;
+          case FontVariantEastAsianWidth::Full:         return keywords::FullWidth {};
+          case FontVariantEastAsianWidth::Proportional: return keywords::ProportionalWidth {};
         }
         krys_unreachable();
       };
-      auto rubyValue = [](auto value) -> Maybe<css::keywords::Ruby>
+      auto rubyValue = [](auto value) -> Maybe<keywords::Ruby>
       {
         switch (value)
         {
-          case FontVariantEastAsianRuby::Normal: return std::nullopt;
-          case FontVariantEastAsianRuby::Yes:    return css::keywords::Ruby {};
+          case FontVariantEastAsianRuby::Normal: return null;
+          case FontVariantEastAsianRuby::Yes:    return keywords::Ruby {};
         }
         krys_unreachable();
       };

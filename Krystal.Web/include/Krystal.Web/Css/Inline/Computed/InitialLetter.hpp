@@ -41,17 +41,16 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-inline/#propdef-initial-letter
   struct InitialLetter
   {
-    constexpr InitialLetter(css::keywords::Normal) noexcept
+    constexpr InitialLetter(keywords::Normal) noexcept
     {
     }
 
-    constexpr InitialLetter(css::computed::Number<css::NonNegative, float> height) noexcept
-        : _value {height, height}
+    constexpr InitialLetter(computed::Number<NonNegative, float> height) noexcept : _value {height, height}
     {
     }
 
-    constexpr InitialLetter(css::computed::Number<css::NonNegative, float> height,
-                            css::computed::Number<css::NonNegative, float> drop) noexcept
+    constexpr InitialLetter(computed::Number<NonNegative, float> height,
+                            computed::Number<NonNegative, float> drop) noexcept
         : _value {height, drop}
     {
     }
@@ -78,7 +77,7 @@ namespace krys::web::css::computed
 
       if (IsNormal())
       {
-        return visitor(css::keywords::Normal {});
+        return visitor(keywords::Normal {});
       }
       return visitor(_value);
     }
@@ -86,8 +85,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const InitialLetter &) const noexcept = default;
 
   private:
-    css::SpaceSeparated<css::Coalescing<Array<css::computed::Number<css::NonNegative, float>, 2>>> _value {0,
-                                                                                                           0};
+    SpaceSeparated<Coalescing<Array<computed::Number<NonNegative, float>, 2>>> _value {0, 0};
   };
 }
 
@@ -97,7 +95,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::InitialLetter>
   {
     KRYS_NODISCARD computed::InitialLetter operator()(const specified::InitialLetter &,
-                                                      const css::StyleBuilderState &) noexcept;
+                                                      const StyleBuilderState &) noexcept;
   };
 }
 

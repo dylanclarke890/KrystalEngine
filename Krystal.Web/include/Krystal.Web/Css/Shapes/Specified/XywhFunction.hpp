@@ -46,7 +46,7 @@ namespace krys::web::css::specified
 
     LocationType Location;
     SizeType Size;
-    css::specified::BorderRadius Radii;
+    specified::BorderRadius Radii;
 
     KRYS_NODISCARD bool operator==(const Xywh &) const noexcept = default;
   };

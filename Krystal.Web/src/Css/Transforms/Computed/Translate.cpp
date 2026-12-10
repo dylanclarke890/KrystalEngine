@@ -35,8 +35,7 @@
 
 namespace krys::web::css::computed
 {
-  css::computed::TransformFunctionSizeDependencies
-    css::computed::Translate::ComputeSizeDependencies() const noexcept
+  computed::TransformFunctionSizeDependencies computed::Translate::ComputeSizeDependencies() const noexcept
   {
     if (const auto &protectedValue = _value)
     {
@@ -45,7 +44,7 @@ namespace krys::web::css::computed
     return {};
   }
 
-  void css::computed::Translate::Apply(TransformationMatrix &transform, const SizeF &size) const noexcept
+  void computed::Translate::Apply(TransformationMatrix &transform, const SizeF &size) const noexcept
   {
     if (const auto &protectedValue = _value)
     {
@@ -56,11 +55,10 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
-  using namespace css::literals;
+  using namespace literals;
 
-  Maybe<TransformOperation>
-    ToPlatform<css::computed::Translate>::operator()(const css::computed::Translate &value,
-                                                     const SizeF &size) noexcept
+  Maybe<TransformOperation> ToPlatform<computed::Translate>::operator()(const computed::Translate &value,
+                                                                        const SizeF &size) noexcept
   {
     if (const auto &function = value._value)
     {
@@ -72,9 +70,8 @@ namespace krys::web::css
 
 namespace krys::web::css::traits
 {
-  computed::Translate
-    ToComputed<computed::Translate>::operator()(const specified::Translate &value,
-                                                const css::StyleBuilderState &state) noexcept
+  computed::Translate ToComputed<computed::Translate>::operator()(const specified::Translate &value,
+                                                                  const StyleBuilderState &state) noexcept
   {
     using computed::Translate;
     using computed::TranslateLengthPercentage;

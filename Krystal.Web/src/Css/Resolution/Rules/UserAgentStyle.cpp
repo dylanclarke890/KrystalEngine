@@ -53,58 +53,57 @@ namespace krys::web::css
   RuleSet *UserAgentStyle::DefaultPrintStyle;
   uint32 UserAgentStyle::DefaultStyleVersion;
 
-  css::StyleSheetContents *UserAgentStyle::DefaultStyleSheet;
-  css::StyleSheetContents *UserAgentStyle::QuirksStyleSheet;
-  css::StyleSheetContents *UserAgentStyle::SVGStyleSheet;
-  css::StyleSheetContents *UserAgentStyle::MathMLStyleSheet;
-  css::StyleSheetContents *UserAgentStyle::MathMLCoreExtrasStyleSheet;
-  css::StyleSheetContents *UserAgentStyle::MathMLFontSizeMathStyleSheet;
-  css::StyleSheetContents *UserAgentStyle::MediaQueryStyleSheet;
-  css::StyleSheetContents *UserAgentStyle::PopoverStyleSheet;
-  css::StyleSheetContents *UserAgentStyle::HorizontalFormControlsStyleSheet;
-  css::StyleSheetContents *UserAgentStyle::CounterStylesStyleSheet;
+  StyleSheetContents *UserAgentStyle::DefaultStyleSheet;
+  StyleSheetContents *UserAgentStyle::QuirksStyleSheet;
+  StyleSheetContents *UserAgentStyle::SVGStyleSheet;
+  StyleSheetContents *UserAgentStyle::MathMLStyleSheet;
+  StyleSheetContents *UserAgentStyle::MathMLCoreExtrasStyleSheet;
+  StyleSheetContents *UserAgentStyle::MathMLFontSizeMathStyleSheet;
+  StyleSheetContents *UserAgentStyle::MediaQueryStyleSheet;
+  StyleSheetContents *UserAgentStyle::PopoverStyleSheet;
+  StyleSheetContents *UserAgentStyle::HorizontalFormControlsStyleSheet;
+  StyleSheetContents *UserAgentStyle::CounterStylesStyleSheet;
 
   namespace
   {
-    KRYS_NODISCARD const css::mq::MediaQueryEvaluator &ScreenEval() noexcept
+    KRYS_NODISCARD const mq::MediaQueryEvaluator &ScreenEval() noexcept
     {
-      static NeverDestroyed<const css::mq::MediaQueryEvaluator> staticScreenEval(u8"screen");
+      static NeverDestroyed<const mq::MediaQueryEvaluator> staticScreenEval(u8"screen");
       return staticScreenEval;
     }
 
-    KRYS_NODISCARD const css::mq::MediaQueryEvaluator &PrintEval() noexcept
+    KRYS_NODISCARD const mq::MediaQueryEvaluator &PrintEval() noexcept
     {
-      static NeverDestroyed<const css::mq::MediaQueryEvaluator> staticPrintEval(u8"print");
+      static NeverDestroyed<const mq::MediaQueryEvaluator> staticPrintEval(u8"print");
       return staticPrintEval;
     }
 
-    KRYS_NODISCARD css::StyleSheetContents *ParseUASheet(CSSOMStringView string) noexcept
+    KRYS_NODISCARD StyleSheetContents *ParseUASheet(CSSOMStringView string) noexcept
     {
       // leak the sheet on purpose
-      css::StyleSheetContents &sheet =
-        *css::StyleSheetContents::Create(css::ParserContext(css::ParserMode::UASheet)).release();
+      StyleSheetContents &sheet = *StyleSheetContents::Create(ParserContext(ParserMode::UASheet)).release();
       sheet.ParseString(CSSOMString(string));
       return &sheet;
     }
 
-    void AddToCounterStyleRegistry(css::StyleSheetContents &sheet) noexcept
+    void AddToCounterStyleRegistry(StyleSheetContents &sheet) noexcept
     {
       for (auto &rule : sheet.ChildRules())
       {
-        if (auto *counterStyleRule = DynamicDowncast<css::CounterStyleRule>(*rule))
+        if (auto *counterStyleRule = DynamicDowncast<CounterStyleRule>(*rule))
         {
-          css::CounterStyleRegistry::AddUserAgentCounterStyle(counterStyleRule->Descriptors());
+          CounterStyleRegistry::AddUserAgentCounterStyle(counterStyleRule->Descriptors());
         }
       }
-      css::CounterStyleRegistry::ResolveUserAgentReferences();
+      CounterStyleRegistry::ResolveUserAgentReferences();
     }
 
-    void AddUserAgentKeyframes(css::StyleSheetContents &sheet) noexcept
+    void AddUserAgentKeyframes(StyleSheetContents &sheet) noexcept
     {
       // This does not handle nested rules.
       for (auto &rule : sheet.ChildRules())
       {
-        if (auto *styleRuleKeyframes = DynamicDowncast<css::KeyframesRule>(*rule))
+        if (auto *styleRuleKeyframes = DynamicDowncast<KeyframesRule>(*rule))
         {
           StyleResolver::AddUserAgentKeyframeStyle(ShareRef(*styleRuleKeyframes));
         }
@@ -130,7 +129,7 @@ namespace krys::web::css
     }
   }
 
-  void UserAgentStyle::AddToDefaultStyle(css::StyleSheetContents &sheet) noexcept
+  void UserAgentStyle::AddToDefaultStyle(StyleSheetContents &sheet) noexcept
   {
     {
       RuleSetBuilder screenBuilder(*DefaultStyle, ScreenEval());
@@ -146,7 +145,7 @@ namespace krys::web::css
     // Rulesets for these can't be global and need to be built in document context.
     for (auto &rule : sheet.ChildRules())
     {
-      auto *mediaRule = DynamicDowncast<css::MediaRule>(*rule);
+      auto *mediaRule = DynamicDowncast<MediaRule>(*rule);
       if (!mediaRule)
       {
         continue;
@@ -176,25 +175,24 @@ namespace krys::web::css
     DefaultStyle = RuleSet::Create().release();
     DefaultPrintStyle = RuleSet::Create().release();
     DefaultQuirksStyle = RuleSet::Create().release();
-    MediaQueryStyleSheet =
-      css::StyleSheetContents::Create(css::ParserContext(css::ParserMode::UASheet)).release();
+    MediaQueryStyleSheet = StyleSheetContents::Create(ParserContext(ParserMode::UASheet)).release();
 
     auto extraDefaultStyleSheet = RenderTheme::Singleton().ExtraDefaultStyleSheet();
     if (extraDefaultStyleSheet.empty())
     {
-      DefaultStyleSheet = ParseUASheet(css::HTMLUserAgentStyleSheet);
+      DefaultStyleSheet = ParseUASheet(HTMLUserAgentStyleSheet);
     }
     else
     {
       DefaultStyleSheet =
-        ParseUASheet(utf8_string(css::HTMLUserAgentStyleSheet) + utf8_string(extraDefaultStyleSheet));
+        ParseUASheet(utf8_string(HTMLUserAgentStyleSheet) + utf8_string(extraDefaultStyleSheet));
     }
     AddToDefaultStyle(*DefaultStyleSheet);
 
-    CounterStylesStyleSheet = ParseUASheet(css::CounterStylesUserAgentStyleSheet);
+    CounterStylesStyleSheet = ParseUASheet(CounterStylesUserAgentStyleSheet);
     AddToCounterStyleRegistry(*CounterStylesStyleSheet);
 
-    QuirksStyleSheet = ParseUASheet(css::QuirksUserAgentStyleSheet);
+    QuirksStyleSheet = ParseUASheet(QuirksUserAgentStyleSheet);
 
     {
       RuleSetBuilder quirkBuilder(*DefaultQuirksStyle, ScreenEval());
@@ -213,7 +211,7 @@ namespace krys::web::css
 
       if (!PopoverStyleSheet && element.HasAttribute(u8"popover"))
       {
-        PopoverStyleSheet = ParseUASheet(css::PopoverUserAgentStyleSheet);
+        PopoverStyleSheet = ParseUASheet(PopoverUserAgentStyleSheet);
         AddToDefaultStyle(*PopoverStyleSheet);
       }
 
@@ -222,7 +220,7 @@ namespace krys::web::css
       {
         if (!HorizontalFormControlsStyleSheet)
         {
-          HorizontalFormControlsStyleSheet = ParseUASheet(css::HorizontalFormControlsUserAgentStyleSheet);
+          HorizontalFormControlsStyleSheet = ParseUASheet(HorizontalFormControlsUserAgentStyleSheet);
           AddToDefaultStyle(*HorizontalFormControlsStyleSheet);
         }
       }
@@ -231,7 +229,7 @@ namespace krys::web::css
     {
       if (!SVGStyleSheet)
       {
-        SVGStyleSheet = ParseUASheet(css::SVGUserAgentStyleSheet);
+        SVGStyleSheet = ParseUASheet(SVGUserAgentStyleSheet);
         AddToDefaultStyle(*SVGStyleSheet);
       }
     }
@@ -239,18 +237,18 @@ namespace krys::web::css
     {
       if (!MathMLStyleSheet)
       {
-        MathMLStyleSheet = ParseUASheet(css::MathMLUserAgentStyleSheet);
+        MathMLStyleSheet = ParseUASheet(MathMLUserAgentStyleSheet);
         AddToDefaultStyle(*MathMLStyleSheet);
       }
 
       if (!MathMLCoreExtrasStyleSheet)
       {
-        MathMLCoreExtrasStyleSheet = ParseUASheet(css::MathMLCoreExtrasUserAgentStyleSheet);
+        MathMLCoreExtrasStyleSheet = ParseUASheet(MathMLCoreExtrasUserAgentStyleSheet);
         AddToDefaultStyle(*MathMLCoreExtrasStyleSheet);
       }
       if (!MathMLFontSizeMathStyleSheet)
       {
-        MathMLFontSizeMathStyleSheet = ParseUASheet(css::MathMLFontSizeMathUserAgentStyleSheet);
+        MathMLFontSizeMathStyleSheet = ParseUASheet(MathMLFontSizeMathUserAgentStyleSheet);
         AddToDefaultStyle(*MathMLFontSizeMathStyleSheet);
       }
     }

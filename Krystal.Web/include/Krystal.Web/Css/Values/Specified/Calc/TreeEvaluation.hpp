@@ -44,10 +44,10 @@ namespace krys::web::css::specified::calc
   struct EvaluationOptions
   {
     /// @brief The context in which the evaluation is taking place.
-    css::NumericKind Kind;
+    NumericKind Kind;
 
     /// @brief The allowed numeric range for the calculated result.
-    css::NumericRange Range;
+    NumericRange Range;
 
     /// @brief The information needed to convert units into their canonical forms.
     Maybe<ToLengthConversionData> ConversionData;

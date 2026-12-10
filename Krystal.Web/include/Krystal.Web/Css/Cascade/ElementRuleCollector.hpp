@@ -94,26 +94,25 @@ namespace krys::web::css
     bool _shouldIncludeEmptyRules {false};
     bool _isPrintStyle {false};
     Maybe<PseudoElementRequest> _pseudoElementRequest;
-    const css::SelectorChecker::Mode _mode {css::SelectorChecker::Mode::ResolvingStyle};
+    const SelectorChecker::Mode _mode {SelectorChecker::Mode::ResolvingStyle};
 
     SmallList<MatchedRule, 64> _matchedRules;
     size_t _matchedRuleTransferIndex {0};
 
     // Output.
-    List<RefPtr<const css::StyleRule>> _matchedRuleList;
+    List<RefPtr<const StyleRule>> _matchedRuleList;
     Ref<MatchResult> _result;
     StyleRelationList _styleRelations;
     EnumSet<PseudoElementType> _matchedPseudoElements;
 
   public:
-    ElementRuleCollector(
-      const web::Element &element, const ScopeRuleSets &ruleSets,
-      SelectorMatchingState *selectorMatchingState,
-      css::SelectorChecker::Mode mode = css::SelectorChecker::Mode::ResolvingStyle) noexcept;
+    ElementRuleCollector(const web::Element &element, const ScopeRuleSets &ruleSets,
+                         SelectorMatchingState *selectorMatchingState,
+                         SelectorChecker::Mode mode = SelectorChecker::Mode::ResolvingStyle) noexcept;
 
-    ElementRuleCollector(
-      const web::Element &element, const RuleSet &authorStyle, SelectorMatchingState *selectorMatchingState,
-      css::SelectorChecker::Mode mode = css::SelectorChecker::Mode::ResolvingStyle) noexcept;
+    ElementRuleCollector(const web::Element &element, const RuleSet &authorStyle,
+                         SelectorMatchingState *selectorMatchingState,
+                         SelectorChecker::Mode mode = SelectorChecker::Mode::ResolvingStyle) noexcept;
 
     ~ElementRuleCollector() noexcept;
 
@@ -137,13 +136,13 @@ namespace krys::web::css
       _pseudoElementRequest = request;
     }
 
-    void SetMedium(const css::mq::MediaQueryEvaluator &medium) noexcept;
+    void SetMedium(const mq::MediaQueryEvaluator &medium) noexcept;
 
     KRYS_NODISCARD const MatchResult &GetMatchResult() const noexcept;
 
     KRYS_NODISCARD Ref<MatchResult> ReleaseMatchResult() noexcept;
 
-    KRYS_NODISCARD const List<RefPtr<const css::StyleRule>> &MatchedRuleList() const noexcept;
+    KRYS_NODISCARD const List<RefPtr<const StyleRule>> &MatchedRuleList() const noexcept;
 
     void ClearMatchedRules() noexcept;
 
@@ -157,10 +156,10 @@ namespace krys::web::css
       return _styleRelations;
     }
 
-    void AddAuthorKeyframeRules(const css::KeyframeRule &keyframe) noexcept;
+    void AddAuthorKeyframeRules(const KeyframeRule &keyframe) noexcept;
 
   private:
-    void AddElementStyleProperties(const css::StyleProperties *propertySet, CascadeLayerPriority priority,
+    void AddElementStyleProperties(const StyleProperties *propertySet, CascadeLayerPriority priority,
                                    IsCacheable isCacheable = IsCacheable::Yes,
                                    FromStyleAttribute fromStyleAttribute = FromStyleAttribute::No) noexcept;
 

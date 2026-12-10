@@ -44,9 +44,9 @@ namespace krys::web::css
 {
   // MARK: - Control Point Evaluation
   template <typename ControlPoint>
-  KRYS_NODISCARD static css::computed::ControlPointAnchor
+  KRYS_NODISCARD static computed::ControlPointAnchor
     EvaluateControlPointAnchoring(const ControlPoint &value,
-                                  css::computed::ControlPointAnchor defaultValue) noexcept
+                                  computed::ControlPointAnchor defaultValue) noexcept
   {
     if (value.Anchor)
     {
@@ -59,38 +59,38 @@ namespace krys::web::css
   KRYS_NODISCARD static PointF EvaluateControlPointOffset(const ControlPoint &value,
                                                           const SizeF &boxSize) noexcept
   {
-    return Evaluate<PointF>(value.Offset, boxSize, css::ZoomNeeded {});
+    return Evaluate<PointF>(value.Offset, boxSize, ZoomNeeded {});
   }
 
   template <typename ControlPoint>
-  KRYS_NODISCARD static PointF
-    ResolveControlPoint(css::computed::CommandAffinity affinity, PointF currentPosition, PointF segmentOffset,
-                        const ControlPoint &controlPoint, const SizeF &boxSize) noexcept
+  KRYS_NODISCARD static PointF ResolveControlPoint(computed::CommandAffinity affinity, PointF currentPosition,
+                                                   PointF segmentOffset, const ControlPoint &controlPoint,
+                                                   const SizeF &boxSize) noexcept
   {
     auto controlPointOffset = EvaluateControlPointOffset(controlPoint, boxSize);
 
-    auto DefaultAnchor = (std::holds_alternative<css::keywords::By>(affinity))
-                           ? css::computed::RelativeControlPoint::DefaultAnchor
-                           : css::computed::AbsoluteControlPoint::DefaultAnchor;
+    auto DefaultAnchor = (std::holds_alternative<keywords::By>(affinity))
+                           ? computed::RelativeControlPoint::DefaultAnchor
+                           : computed::AbsoluteControlPoint::DefaultAnchor;
     auto controlPointAnchoring = EvaluateControlPointAnchoring(controlPoint, DefaultAnchor);
 
     auto absoluteControlPoint = krys::SwitchOn(
       controlPointAnchoring,
-      [&](css::keywords::Start)
+      [&](keywords::Start)
       {
         auto absoluteStartPoint = currentPosition;
         return absoluteStartPoint + controlPointOffset;
       },
-      [&](css::keywords::End)
+      [&](keywords::End)
       {
-        auto absoluteEndPoint = (std::holds_alternative<css::keywords::By>(affinity))
+        auto absoluteEndPoint = (std::holds_alternative<keywords::By>(affinity))
                                   ? currentPosition + ToSizeF(segmentOffset)
                                   : segmentOffset;
         return absoluteEndPoint + controlPointOffset;
       },
-      [&](css::keywords::Origin) { return controlPointOffset; });
+      [&](keywords::Origin) { return controlPointOffset; });
 
-    if (std::holds_alternative<css::keywords::By>(affinity))
+    if (std::holds_alternative<keywords::By>(affinity))
     {
       return absoluteControlPoint - ToSizeF(currentPosition);
     }
@@ -101,7 +101,7 @@ namespace krys::web::css
   class ShapeSVGPathSource final : public SVGPathSource
   {
   public:
-    explicit ShapeSVGPathSource(css::computed::Position startPoint, const css::computed::Shape &shape,
+    explicit ShapeSVGPathSource(computed::Position startPoint, const computed::Shape &shape,
                                 const SizeF &boxSize) noexcept
         : _start(krys::move(startPoint)), _shape(shape), _boxSize(boxSize), _endIndex(shape.Commands.size())
     {
@@ -136,46 +136,45 @@ namespace krys::web::css
     {
       if (!_nextIndex)
       {
-        return MoveToSegment {Evaluate<PointF>(_start, _boxSize, css::ZoomNeeded {})};
+        return MoveToSegment {Evaluate<PointF>(_start, _boxSize, ZoomNeeded {})};
       }
 
-      auto &moveCommand = CurrentValue<css::computed::MoveCommand>();
+      auto &moveCommand = CurrentValue<computed::MoveCommand>();
 
-      return MoveToSegment {Evaluate<PointF>(moveCommand.ToBy, _boxSize, css::ZoomNeeded {})};
+      return MoveToSegment {Evaluate<PointF>(moveCommand.ToBy, _boxSize, ZoomNeeded {})};
     }
 
     KRYS_NODISCARD Maybe<LineToSegment> ParseLineToSegment(PointF) noexcept override
     {
-      auto &lineCommand = CurrentValue<css::computed::LineCommand>();
+      auto &lineCommand = CurrentValue<computed::LineCommand>();
 
-      return LineToSegment {Evaluate<PointF>(lineCommand.ToBy, _boxSize, css::ZoomNeeded {})};
+      return LineToSegment {Evaluate<PointF>(lineCommand.ToBy, _boxSize, ZoomNeeded {})};
     }
 
     KRYS_NODISCARD Maybe<LineToHorizontalSegment> ParseLineToHorizontalSegment(PointF) noexcept override
     {
-      auto &lineCommand = CurrentValue<css::computed::HLineCommand>();
+      auto &lineCommand = CurrentValue<computed::HLineCommand>();
 
-      return LineToHorizontalSegment {
-        Evaluate<float>(lineCommand.ToBy, _boxSize.Width(), css::ZoomNeeded {})};
+      return LineToHorizontalSegment {Evaluate<float>(lineCommand.ToBy, _boxSize.Width(), ZoomNeeded {})};
     }
 
     KRYS_NODISCARD Maybe<LineToVerticalSegment> ParseLineToVerticalSegment(PointF) noexcept override
     {
-      auto &lineCommand = CurrentValue<css::computed::VLineCommand>();
+      auto &lineCommand = CurrentValue<computed::VLineCommand>();
 
-      return LineToVerticalSegment {Evaluate<float>(lineCommand.ToBy, _boxSize.Height(), css::ZoomNeeded {})};
+      return LineToVerticalSegment {Evaluate<float>(lineCommand.ToBy, _boxSize.Height(), ZoomNeeded {})};
     }
 
     KRYS_NODISCARD Maybe<CurveToCubicSegment>
       ParseCurveToCubicSegment(PointF currentPosition) noexcept override
     {
-      auto &curveCommand = CurrentValue<css::computed::CurveCommand>();
+      auto &curveCommand = CurrentValue<computed::CurveCommand>();
 
       return krys::SwitchOn(
         curveCommand.ToBy,
         [&](const auto &value)
         {
-          auto offset = Evaluate<PointF>(value.Offset, _boxSize, css::ZoomNeeded {});
+          auto offset = Evaluate<PointF>(value.Offset, _boxSize, ZoomNeeded {});
           return CurveToCubicSegment {
             ResolveControlPoint(value.Affinity, currentPosition, offset, value.ControlPoint1, _boxSize),
             ResolveControlPoint(value.Affinity, currentPosition, offset, value.ControlPoint2.value(),
@@ -187,13 +186,13 @@ namespace krys::web::css
     KRYS_NODISCARD Maybe<CurveToQuadraticSegment>
       ParseCurveToQuadraticSegment(PointF currentPosition) noexcept override
     {
-      auto &curveCommand = CurrentValue<css::computed::CurveCommand>();
+      auto &curveCommand = CurrentValue<computed::CurveCommand>();
 
       return krys::SwitchOn(
         curveCommand.ToBy,
         [&](const auto &value)
         {
-          auto offset = Evaluate<PointF>(value.Offset, _boxSize, css::ZoomNeeded {});
+          auto offset = Evaluate<PointF>(value.Offset, _boxSize, ZoomNeeded {});
           return CurveToQuadraticSegment {
             ResolveControlPoint(value.Affinity, currentPosition, offset, value.ControlPoint1, _boxSize),
             offset};
@@ -203,13 +202,13 @@ namespace krys::web::css
     KRYS_NODISCARD Maybe<CurveToCubicSmoothSegment>
       ParseCurveToCubicSmoothSegment(PointF currentPosition) noexcept override
     {
-      auto &smoothCommand = CurrentValue<css::computed::SmoothCommand>();
+      auto &smoothCommand = CurrentValue<computed::SmoothCommand>();
 
       return krys::SwitchOn(smoothCommand.ToBy,
                             [&](const auto &value)
                             {
                               krys_debug_assert(value.ControlPoint);
-                              auto offset = Evaluate<PointF>(value.Offset, _boxSize, css::ZoomNeeded {});
+                              auto offset = Evaluate<PointF>(value.Offset, _boxSize, ZoomNeeded {});
                               return CurveToCubicSmoothSegment {
                                 ResolveControlPoint(value.Affinity, currentPosition, offset,
                                                     value.ControlPoint.value(), _boxSize),
@@ -220,27 +219,24 @@ namespace krys::web::css
     KRYS_NODISCARD Maybe<CurveToQuadraticSmoothSegment>
       ParseCurveToQuadraticSmoothSegment(PointF) noexcept override
     {
-      auto &smoothCommand = CurrentValue<css::computed::SmoothCommand>();
+      auto &smoothCommand = CurrentValue<computed::SmoothCommand>();
 
-      return krys::SwitchOn(smoothCommand.ToBy,
-                            [&](const auto &value)
-                            {
-                              return CurveToQuadraticSmoothSegment {
-                                Evaluate<PointF>(value.Offset, _boxSize, css::ZoomNeeded {})};
-                            });
+      return krys::SwitchOn(
+        smoothCommand.ToBy, [&](const auto &value)
+        { return CurveToQuadraticSmoothSegment {Evaluate<PointF>(value.Offset, _boxSize, ZoomNeeded {})}; });
     }
 
     KRYS_NODISCARD Maybe<ArcToSegment> ParseArcToSegment(PointF) noexcept override
     {
-      auto &arcCommand = CurrentValue<css::computed::ArcCommand>();
+      auto &arcCommand = CurrentValue<computed::ArcCommand>();
 
-      auto radius = Evaluate<SizeF>(arcCommand.Size, _boxSize, css::ZoomNeeded {});
+      auto radius = Evaluate<SizeF>(arcCommand.Size, _boxSize, ZoomNeeded {});
       return ArcToSegment {.Rx = radius.Width(),
                            .Ry = radius.Height(),
                            .Angle = static_cast<float>(arcCommand.Rotation.Value),
-                           .LargeArc = std::holds_alternative<css::keywords::Large>(arcCommand.ArcSize),
-                           .Sweep = std::holds_alternative<css::keywords::Cw>(arcCommand.ArcSweep),
-                           .TargetPoint = Evaluate<PointF>(arcCommand.ToBy, _boxSize, css::ZoomNeeded {})};
+                           .LargeArc = std::holds_alternative<keywords::Large>(arcCommand.ArcSize),
+                           .Sweep = std::holds_alternative<keywords::Cw>(arcCommand.ArcSweep),
+                           .TargetPoint = Evaluate<PointF>(arcCommand.ToBy, _boxSize, ZoomNeeded {})};
     }
 
     KRYS_NODISCARD SVGPathSegType SegmentTypeAtIndex(size_t index) const noexcept
@@ -252,68 +248,66 @@ namespace krys::web::css
 
       return krys::SwitchOn(
         _shape.Commands[index],
-        [&](const css::computed::MoveCommand &command)
+        [&](const computed::MoveCommand &command)
         {
-          return std::holds_alternative<css::computed::MoveCommand::To>(command.ToBy)
-                   ? SVGPathSegType::MoveToAbs
-                   : SVGPathSegType::MoveToRel;
+          return std::holds_alternative<computed::MoveCommand::To>(command.ToBy) ? SVGPathSegType::MoveToAbs
+                                                                                 : SVGPathSegType::MoveToRel;
         },
-        [&](const css::computed::LineCommand &command)
+        [&](const computed::LineCommand &command)
         {
-          return std::holds_alternative<css::computed::LineCommand::To>(command.ToBy)
-                   ? SVGPathSegType::LineToAbs
-                   : SVGPathSegType::LineToRel;
+          return std::holds_alternative<computed::LineCommand::To>(command.ToBy) ? SVGPathSegType::LineToAbs
+                                                                                 : SVGPathSegType::LineToRel;
         },
-        [&](const css::computed::HLineCommand &command)
+        [&](const computed::HLineCommand &command)
         {
-          return std::holds_alternative<css::computed::HLineCommand::To>(command.ToBy)
+          return std::holds_alternative<computed::HLineCommand::To>(command.ToBy)
                    ? SVGPathSegType::LineToHorizontalAbs
                    : SVGPathSegType::LineToHorizontalRel;
         },
-        [&](const css::computed::VLineCommand &command)
+        [&](const computed::VLineCommand &command)
         {
-          return std::holds_alternative<css::computed::VLineCommand::To>(command.ToBy)
+          return std::holds_alternative<computed::VLineCommand::To>(command.ToBy)
                    ? SVGPathSegType::LineToVerticalAbs
                    : SVGPathSegType::LineToVerticalRel;
         },
-        [&](const css::computed::CurveCommand &command)
+        [&](const computed::CurveCommand &command)
         {
           return krys::SwitchOn(command.ToBy,
                                 [](const auto &value)
                                 {
                                   if (value.ControlPoint2)
                                   {
-                                    return std::holds_alternative<css::keywords::To>(value.Affinity)
+                                    return std::holds_alternative<keywords::To>(value.Affinity)
                                              ? SVGPathSegType::CurveToCubicAbs
                                              : SVGPathSegType::CurveToCubicRel;
                                   }
-                                  return std::holds_alternative<css::keywords::To>(value.Affinity)
+                                  return std::holds_alternative<keywords::To>(value.Affinity)
                                            ? SVGPathSegType::CurveToQuadraticAbs
                                            : SVGPathSegType::CurveToQuadraticRel;
                                 });
         },
-        [&](const css::computed::SmoothCommand &command)
+        [&](const computed::SmoothCommand &command)
         {
           return krys::SwitchOn(command.ToBy,
                                 [](const auto &value)
                                 {
                                   if (value.ControlPoint)
                                   {
-                                    return std::holds_alternative<css::keywords::To>(value.Affinity)
+                                    return std::holds_alternative<keywords::To>(value.Affinity)
                                              ? SVGPathSegType::CurveToCubicSmoothAbs
                                              : SVGPathSegType::CurveToCubicSmoothRel;
                                   }
-                                  return std::holds_alternative<css::keywords::To>(value.Affinity)
+                                  return std::holds_alternative<keywords::To>(value.Affinity)
                                            ? SVGPathSegType::CurveToQuadraticSmoothAbs
                                            : SVGPathSegType::CurveToQuadraticSmoothRel;
                                 });
         },
-        [&](const css::computed::ArcCommand &command)
+        [&](const computed::ArcCommand &command)
         {
-          return std::holds_alternative<css::computed::ArcCommand::To>(command.ToBy) ? SVGPathSegType::ArcAbs
-                                                                                     : SVGPathSegType::ArcRel;
+          return std::holds_alternative<computed::ArcCommand::To>(command.ToBy) ? SVGPathSegType::ArcAbs
+                                                                                : SVGPathSegType::ArcRel;
         },
-        [&](const css::computed::CloseCommand &) { return SVGPathSegType::ClosePath; });
+        [&](const computed::CloseCommand &) { return SVGPathSegType::ClosePath; });
     }
 
     template <typename T>
@@ -324,8 +318,8 @@ namespace krys::web::css
       return std::get<T>(_shape.Commands[_nextIndex - 1]);
     }
 
-    css::computed::Position _start;
-    const css::computed::Shape &_shape;
+    computed::Position _start;
+    const computed::Shape &_shape;
     SizeF _boxSize;
     size_t _endIndex {0};
     size_t _nextIndex {0};
@@ -336,47 +330,47 @@ namespace krys::web::css
   {
   public:
     explicit ShapeConversionPathConsumer(
-      css::CommaSeparated<SmallList<css::computed::ShapeCommand, 0>>::Container &commands) noexcept
+      CommaSeparated<SmallList<computed::ShapeCommand, 0>>::Container &commands) noexcept
         : _commands(commands)
     {
     }
 
-    KRYS_NODISCARD const Maybe<css::computed::Position> &InitialMove() const noexcept
+    KRYS_NODISCARD const Maybe<computed::Position> &InitialMove() const noexcept
     {
       return _initialMove;
     }
 
   private:
-    KRYS_NODISCARD static css::computed::Position MakePosition(PointF p) noexcept
+    KRYS_NODISCARD static computed::Position MakePosition(PointF p) noexcept
     {
       return {p};
     }
 
-    KRYS_NODISCARD static css::computed::CoordinatePair MakeCoordinatePair(PointF p) noexcept
+    KRYS_NODISCARD static computed::CoordinatePair MakeCoordinatePair(PointF p) noexcept
     {
-      return {css::computed::LengthPercentage<>::Dimension {p.X()},
-              css::computed::LengthPercentage<>::Dimension {p.Y()}};
+      return {computed::LengthPercentage<>::Dimension {p.X()},
+              computed::LengthPercentage<>::Dimension {p.Y()}};
     }
 
-    KRYS_NODISCARD static css::computed::Position AbsoluteOffsetPoint(PointF p) noexcept
+    KRYS_NODISCARD static computed::Position AbsoluteOffsetPoint(PointF p) noexcept
     {
       return MakePosition(p);
     }
 
-    KRYS_NODISCARD static css::computed::CoordinatePair RelativeOffsetPoint(PointF p) noexcept
+    KRYS_NODISCARD static computed::CoordinatePair RelativeOffsetPoint(PointF p) noexcept
     {
       return MakeCoordinatePair(p);
     }
 
-    KRYS_NODISCARD static Variant<css::computed::ToPosition, css::computed::ByCoordinatePair>
+    KRYS_NODISCARD static Variant<computed::ToPosition, computed::ByCoordinatePair>
       FromOffsetPoint(const PointF &offsetPoint, svg::PathCoordinateMode mode) noexcept
     {
       switch (mode)
       {
         case svg::PathCoordinateMode::AbsoluteCoordinates:
-          return css::computed::ToPosition {AbsoluteOffsetPoint(offsetPoint)};
+          return computed::ToPosition {AbsoluteOffsetPoint(offsetPoint)};
         case svg::PathCoordinateMode::RelativeCoordinates:
-          return css::computed::ByCoordinatePair {RelativeOffsetPoint(offsetPoint)};
+          return computed::ByCoordinatePair {RelativeOffsetPoint(offsetPoint)};
       }
       krys_unreachable();
     }
@@ -388,23 +382,23 @@ namespace krys::web::css
       switch (mode)
       {
         case svg::PathCoordinateMode::AbsoluteCoordinates:
-          return typename Command::To {.Offset = {css::computed::LengthPercentage<>::Dimension {offset}}};
+          return typename Command::To {.Offset = {computed::LengthPercentage<>::Dimension {offset}}};
         case svg::PathCoordinateMode::RelativeCoordinates:
-          return typename Command::By {.Offset = css::computed::LengthPercentage<>::Dimension {offset}};
+          return typename Command::By {.Offset = computed::LengthPercentage<>::Dimension {offset}};
       }
       krys_unreachable();
     }
 
-    KRYS_NODISCARD static css::computed::AbsoluteControlPoint
+    KRYS_NODISCARD static computed::AbsoluteControlPoint
       MakeAbsoluteControlPoint(const PointF &controlPoint) noexcept
     {
-      return {MakePosition(controlPoint), std::nullopt};
+      return {MakePosition(controlPoint), null};
     }
 
-    KRYS_NODISCARD static css::computed::RelativeControlPoint
+    KRYS_NODISCARD static computed::RelativeControlPoint
       MakeRelativeControlPoint(const PointF &controlPoint) noexcept
     {
-      return {MakeCoordinatePair(controlPoint), std::nullopt};
+      return {MakeCoordinatePair(controlPoint), null};
     }
 
     KRYS_NODISCARD bool ContinueConsuming() noexcept override
@@ -420,24 +414,24 @@ namespace krys::web::css
         return;
       }
 
-      _commands.push_back(css::computed::MoveCommand {.ToBy = FromOffsetPoint(offsetPoint, mode)});
+      _commands.push_back(computed::MoveCommand {.ToBy = FromOffsetPoint(offsetPoint, mode)});
     }
 
     void LineTo(const PointF &offsetPoint, svg::PathCoordinateMode mode) noexcept override
     {
-      _commands.push_back(css::computed::LineCommand {.ToBy = FromOffsetPoint(offsetPoint, mode)});
+      _commands.push_back(computed::LineCommand {.ToBy = FromOffsetPoint(offsetPoint, mode)});
     }
 
     void LineToHorizontal(float length, svg::PathCoordinateMode mode) noexcept override
     {
       _commands.push_back(
-        css::computed::HLineCommand {.ToBy = FromOffsetLength<css::computed::HLineCommand>(length, mode)});
+        computed::HLineCommand {.ToBy = FromOffsetLength<computed::HLineCommand>(length, mode)});
     }
 
     void LineToVertical(float length, svg::PathCoordinateMode mode) noexcept override
     {
       _commands.push_back(
-        css::computed::VLineCommand {.ToBy = FromOffsetLength<css::computed::VLineCommand>(length, mode)});
+        computed::VLineCommand {.ToBy = FromOffsetLength<computed::VLineCommand>(length, mode)});
     }
 
     void CurveToCubic(const PointF &controlPoint1, const PointF &controlPoint2, const PointF &offsetPoint,
@@ -447,19 +441,19 @@ namespace krys::web::css
       {
         case svg::PathCoordinateMode::AbsoluteCoordinates:
           _commands.push_back(
-            css::computed::CurveCommand {.ToBy = css::computed::CurveCommand::To {
-                                           .Offset = AbsoluteOffsetPoint(offsetPoint),
-                                           .ControlPoint1 = MakeAbsoluteControlPoint(controlPoint1),
-                                           .ControlPoint2 = MakeAbsoluteControlPoint(controlPoint2),
-                                         }});
+            computed::CurveCommand {.ToBy = computed::CurveCommand::To {
+                                      .Offset = AbsoluteOffsetPoint(offsetPoint),
+                                      .ControlPoint1 = MakeAbsoluteControlPoint(controlPoint1),
+                                      .ControlPoint2 = MakeAbsoluteControlPoint(controlPoint2),
+                                    }});
           break;
         case svg::PathCoordinateMode::RelativeCoordinates:
           _commands.push_back(
-            css::computed::CurveCommand {.ToBy = css::computed::CurveCommand::By {
-                                           .Offset = RelativeOffsetPoint(offsetPoint),
-                                           .ControlPoint1 = MakeRelativeControlPoint(controlPoint1),
-                                           .ControlPoint2 = MakeRelativeControlPoint(controlPoint2),
-                                         }});
+            computed::CurveCommand {.ToBy = computed::CurveCommand::By {
+                                      .Offset = RelativeOffsetPoint(offsetPoint),
+                                      .ControlPoint1 = MakeRelativeControlPoint(controlPoint1),
+                                      .ControlPoint2 = MakeRelativeControlPoint(controlPoint2),
+                                    }});
           break;
       }
     }
@@ -471,19 +465,19 @@ namespace krys::web::css
       {
         case svg::PathCoordinateMode::AbsoluteCoordinates:
           _commands.push_back(
-            css::computed::CurveCommand {.ToBy = css::computed::CurveCommand::To {
-                                           .Offset = AbsoluteOffsetPoint(offsetPoint),
-                                           .ControlPoint1 = MakeAbsoluteControlPoint(controlPoint),
-                                           .ControlPoint2 = null,
-                                         }});
+            computed::CurveCommand {.ToBy = computed::CurveCommand::To {
+                                      .Offset = AbsoluteOffsetPoint(offsetPoint),
+                                      .ControlPoint1 = MakeAbsoluteControlPoint(controlPoint),
+                                      .ControlPoint2 = null,
+                                    }});
           break;
         case svg::PathCoordinateMode::RelativeCoordinates:
           _commands.push_back(
-            css::computed::CurveCommand {.ToBy = css::computed::CurveCommand::By {
-                                           .Offset = RelativeOffsetPoint(offsetPoint),
-                                           .ControlPoint1 = MakeRelativeControlPoint(controlPoint),
-                                           .ControlPoint2 = null,
-                                         }});
+            computed::CurveCommand {.ToBy = computed::CurveCommand::By {
+                                      .Offset = RelativeOffsetPoint(offsetPoint),
+                                      .ControlPoint1 = MakeRelativeControlPoint(controlPoint),
+                                      .ControlPoint2 = null,
+                                    }});
           break;
       }
     }
@@ -495,17 +489,17 @@ namespace krys::web::css
       {
         case svg::PathCoordinateMode::AbsoluteCoordinates:
           _commands.push_back(
-            css::computed::SmoothCommand {.ToBy = css::computed::SmoothCommand::To {
-                                            .Offset = AbsoluteOffsetPoint(offsetPoint),
-                                            .ControlPoint = MakeAbsoluteControlPoint(controlPoint),
-                                          }});
+            computed::SmoothCommand {.ToBy = computed::SmoothCommand::To {
+                                       .Offset = AbsoluteOffsetPoint(offsetPoint),
+                                       .ControlPoint = MakeAbsoluteControlPoint(controlPoint),
+                                     }});
           break;
         case svg::PathCoordinateMode::RelativeCoordinates:
           _commands.push_back(
-            css::computed::SmoothCommand {.ToBy = css::computed::SmoothCommand::By {
-                                            .Offset = RelativeOffsetPoint(offsetPoint),
-                                            .ControlPoint = MakeRelativeControlPoint(controlPoint),
-                                          }});
+            computed::SmoothCommand {.ToBy = computed::SmoothCommand::By {
+                                       .Offset = RelativeOffsetPoint(offsetPoint),
+                                       .ControlPoint = MakeRelativeControlPoint(controlPoint),
+                                     }});
           break;
       }
     }
@@ -515,16 +509,16 @@ namespace krys::web::css
       switch (mode)
       {
         case svg::PathCoordinateMode::AbsoluteCoordinates:
-          _commands.push_back(css::computed::SmoothCommand {.ToBy = css::computed::SmoothCommand::To {
-                                                              .Offset = AbsoluteOffsetPoint(offsetPoint),
-                                                              .ControlPoint = null,
-                                                            }});
+          _commands.push_back(computed::SmoothCommand {.ToBy = computed::SmoothCommand::To {
+                                                         .Offset = AbsoluteOffsetPoint(offsetPoint),
+                                                         .ControlPoint = null,
+                                                       }});
           break;
         case svg::PathCoordinateMode::RelativeCoordinates:
-          _commands.push_back(css::computed::SmoothCommand {.ToBy = css::computed::SmoothCommand::By {
-                                                              .Offset = RelativeOffsetPoint(offsetPoint),
-                                                              .ControlPoint = null,
-                                                            }});
+          _commands.push_back(computed::SmoothCommand {.ToBy = computed::SmoothCommand::By {
+                                                         .Offset = RelativeOffsetPoint(offsetPoint),
+                                                         .ControlPoint = null,
+                                                       }});
           break;
       }
     }
@@ -532,25 +526,23 @@ namespace krys::web::css
     void ArcTo(float r1, float r2, float angle, bool largeArcFlag, bool sweepFlag, const PointF &offsetPoint,
                svg::PathCoordinateMode mode) noexcept override
     {
-      _commands.push_back(css::computed::ArcCommand {
+      _commands.push_back(computed::ArcCommand {
         .ToBy = FromOffsetPoint(offsetPoint, mode),
-        .Size = {css::computed::LengthPercentage<>::Dimension {r1},
-                 css::computed::LengthPercentage<>::Dimension {r2}},
-        .ArcSweep = sweepFlag ? css::computed::ArcSweep {css::keywords::Cw {}}
-                              : css::computed::ArcSweep {css::keywords::Ccw {}},
-        .ArcSize = largeArcFlag ? css::computed::ArcSize {css::keywords::Large {}}
-                                : css::computed::ArcSize {css::keywords::Small {}},
+        .Size = {computed::LengthPercentage<>::Dimension {r1}, computed::LengthPercentage<>::Dimension {r2}},
+        .ArcSweep = sweepFlag ? computed::ArcSweep {keywords::Cw {}} : computed::ArcSweep {keywords::Ccw {}},
+        .ArcSize =
+          largeArcFlag ? computed::ArcSize {keywords::Large {}} : computed::ArcSize {keywords::Small {}},
         .Rotation = {angle},
       });
     }
 
     void ClosePath() noexcept override
     {
-      _commands.push_back(css::computed::CloseCommand {});
+      _commands.push_back(computed::CloseCommand {});
     }
 
-    css::CommaSeparated<SmallList<css::computed::ShapeCommand, 0>>::Container &_commands;
-    Maybe<css::computed::Position> _initialMove;
+    CommaSeparated<SmallList<computed::ShapeCommand, 0>>::Container &_commands;
+    Maybe<computed::Position> _initialMove;
   };
 
   template <typename T>
@@ -576,8 +568,8 @@ namespace krys::web::css
   }
 
   // MARK: - Shape (path conversion)
-  web::Path PathComputation<css::computed::Shape>::operator()(const css::computed::Shape &value,
-                                                              const RectF &boundingBox) noexcept
+  web::Path PathComputation<computed::Shape>::operator()(const computed::Shape &value,
+                                                         const RectF &boundingBox) noexcept
   {
     // FIXME: We should do some caching here.
     auto pathSource = ShapeSVGPathSource(value.StartingPoint, value, boundingBox.Size());
@@ -591,15 +583,14 @@ namespace krys::web::css
     return path;
   }
 
-  WindRule WindRuleComputation<css::computed::Shape>::operator()(const css::computed::Shape &value) noexcept
+  WindRule WindRuleComputation<computed::Shape>::operator()(const computed::Shape &value) noexcept
   {
-    return (!value.FillRule || std::holds_alternative<css::keywords::Nonzero>(*value.FillRule))
+    return (!value.FillRule || std::holds_alternative<keywords::Nonzero>(*value.FillRule))
              ? WindRule::NonZero
              : WindRule::EvenOdd;
   }
 
-  KRYS_NODISCARD bool CanBlendShapeWithPath(const css::computed::Shape &shape,
-                                            const css::computed::Path &path) noexcept
+  KRYS_NODISCARD bool CanBlendShapeWithPath(const computed::Shape &shape, const computed::Path &path) noexcept
   {
     if (ComputeWindRule(shape) != ComputeWindRule(path))
     {
@@ -617,12 +608,12 @@ namespace krys::web::css
     return shapeFromPath && css::CanBlend(shape, *shapeFromPath);
   }
 
-  KRYS_NODISCARD Maybe<css::computed::Shape> MakeShapeFromPath(const css::computed::Path &path) noexcept
+  KRYS_NODISCARD Maybe<computed::Shape> MakeShapeFromPath(const computed::Path &path) noexcept
   {
     // FIXME: Not clear how to convert a initial Move command to the Shape's "from" parameter.
     // https://github.com/w3c/csswg-drafts/issues/10740
 
-    css::CommaSeparated<SmallList<css::computed::ShapeCommand, 0>>::Container shapeCommands;
+    CommaSeparated<SmallList<computed::ShapeCommand, 0>>::Container shapeCommands;
     ShapeConversionPathConsumer converter(shapeCommands);
     SVGPathByteStreamSource source(path.Data.ByteStream);
 
@@ -631,10 +622,10 @@ namespace krys::web::css
       return {};
     }
 
-    return css::computed::Shape {
+    return computed::Shape {
       .FillRule = path.FillRule,
-      .StartingPoint = converter.InitialMove().value_or(css::computed::Position {
-        css::computed::LengthPercentage<>::Dimension {0}, css::computed::LengthPercentage<>::Dimension {0}}),
+      .StartingPoint = converter.InitialMove().value_or(computed::Position {
+        computed::LengthPercentage<>::Dimension {0}, computed::LengthPercentage<>::Dimension {0}}),
       .Commands = {krys::move(shapeCommands)}};
   }
 }

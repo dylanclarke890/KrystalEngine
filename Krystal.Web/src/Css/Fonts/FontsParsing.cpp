@@ -259,7 +259,7 @@ namespace krys::web::css::parse_property
       }
       else
       {
-        auto familyName = Parse<css::specified::FontFamilyName>(tokens, state);
+        auto familyName = Parse<specified::FontFamilyName>(tokens, state);
         if (!familyName)
         {
           return null;
@@ -294,7 +294,7 @@ namespace krys::web::css::parse_property
 
     auto tokensCopy = tokens;
 
-    auto lengthPercentage = Parse<css::specified::LengthPercentage<NonNegative>>(tokensCopy, state);
+    auto lengthPercentage = Parse<specified::LengthPercentage<NonNegative>>(tokensCopy, state);
     if (!lengthPercentage)
     {
       return null;
@@ -312,8 +312,9 @@ namespace krys::web::css::parse_property
     // <'line-height'> = normal | <number [0,∞]> | <length-percentage [0,∞]>
     // https://www.w3.org/TR/css-inline-3/#line-height-property
 
-    auto value = Parse<keywords::Normal, css::specified::Number<NonNegative>,
-                       css::specified::LengthPercentage<NonNegative>>(tokens, state);
+    auto value =
+      Parse<keywords::Normal, specified::Number<NonNegative>, specified::LengthPercentage<NonNegative>>(
+        tokens, state);
     if (!value)
     {
       return null;
@@ -510,7 +511,7 @@ namespace krys::web::css::parse_property
     List<CSSOMStringAtom> result;
     do
     {
-      auto name = Parse<css::specified::FontFamilyName>(tokens, state);
+      auto name = Parse<specified::FontFamilyName>(tokens, state);
       if (!name)
       {
         return {};
@@ -522,14 +523,14 @@ namespace krys::web::css::parse_property
   }
 
   /// @brief A `font-width` keyword: the `font` shorthand doesn't take percentages.
-  KRYS_NODISCARD static Maybe<css::specified::FontWidth>
+  KRYS_NODISCARD static Maybe<specified::FontWidth>
     ConsumeFontWidthKeyword(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     if (tokens.Peek().Type() != TokenType::Ident)
     {
       return null;
     }
-    return Parse<css::specified::FontWidth>(tokens, state);
+    return Parse<specified::FontWidth>(tokens, state);
   }
 
   bool ConsumeFontShorthand(TokenRange &tokens, PropertyParserState &state,
@@ -661,8 +662,7 @@ namespace krys::web::css::parse_property
   {
     if (IdentMatches<ValueId::Normal, ValueId::None>(tokens.Peek().ValueId()))
     {
-      result.Add(PropertyId::FontVariantLigatures,
-                 Parse<css::specified::FontVariantLigatures>(tokens, state));
+      result.Add(PropertyId::FontVariantLigatures, Parse<specified::FontVariantLigatures>(tokens, state));
       result.Add(PropertyId::FontVariantCaps, null);
       result.Add(PropertyId::FontVariantAlternates, null);
       result.Add(PropertyId::FontVariantNumeric, null);
@@ -679,8 +679,8 @@ namespace krys::web::css::parse_property
     Maybe<Property> eastAsianValue;
     Maybe<Property> emojiValue;
 
-    css::specified::FontVariantLigaturesKeywords ligatures;
-    css::specified::FontVariantNumericKeywords numeric;
+    specified::FontVariantLigaturesKeywords ligatures;
+    specified::FontVariantNumericKeywords numeric;
 
     auto implicitLigatures = IsImplicit::Yes;
     auto implicitNumeric = IsImplicit::Yes;

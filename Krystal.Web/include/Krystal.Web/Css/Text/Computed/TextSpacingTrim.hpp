@@ -35,17 +35,15 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-text-4/#propdef-text-spacing-trim
   struct TextSpacingTrim
   {
-    constexpr TextSpacingTrim(css::keywords::SpaceAll) noexcept
-        : Value {web::TextSpacingTrim::TrimType::SpaceAll}
+    constexpr TextSpacingTrim(keywords::SpaceAll) noexcept : Value {web::TextSpacingTrim::TrimType::SpaceAll}
     {
     }
 
-    constexpr TextSpacingTrim(css::keywords::TrimAll) noexcept
-        : Value {web::TextSpacingTrim::TrimType::TrimAll}
+    constexpr TextSpacingTrim(keywords::TrimAll) noexcept : Value {web::TextSpacingTrim::TrimType::TrimAll}
     {
     }
 
-    constexpr TextSpacingTrim(css::keywords::Auto) noexcept : Value {web::TextSpacingTrim::TrimType::Auto}
+    constexpr TextSpacingTrim(keywords::Auto) noexcept : Value {web::TextSpacingTrim::TrimType::Auto}
     {
     }
 

@@ -34,8 +34,8 @@
 
 namespace krys::web::css
 {
-  TransformOperations ToPlatform<css::computed::Transform>::operator()(const css::computed::Transform &value,
-                                                                       const SizeF &size) noexcept
+  TransformOperations ToPlatform<computed::Transform>::operator()(const computed::Transform &value,
+                                                                  const SizeF &size) noexcept
   {
     List<TransformOperation> operations;
     for (const auto &transformFunction : value)
@@ -63,9 +63,8 @@ namespace krys::web::css
 
 namespace krys::web::css::traits
 {
-  computed::Transform
-    ToComputed<computed::Transform>::operator()(const specified::Transform &value,
-                                                const css::StyleBuilderState &state) noexcept
+  computed::Transform ToComputed<computed::Transform>::operator()(const specified::Transform &value,
+                                                                  const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [](keywords::None keyword) -> computed::Transform { return keyword; },
@@ -87,7 +86,7 @@ namespace krys::web::css::traits
 
   computed::Transform Blend<computed::Transform>::operator()(const computed::Transform &from,
                                                              const computed::Transform &to,
-                                                             const css::lerp::Context &context) noexcept
+                                                             const lerp::Context &context) noexcept
   {
     return TransformFromBlendedList(css::Blend(from._value, to._value, context));
   }

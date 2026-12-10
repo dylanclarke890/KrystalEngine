@@ -84,7 +84,7 @@ namespace krys::web::css::traits
 {
   computed::SingleBoxShadow
     ToComputed<computed::SingleBoxShadow>::operator()(const specified::SingleBoxShadow &value,
-                                                      const css::StyleBuilderState &state) noexcept
+                                                      const StyleBuilderState &state) noexcept
   {
     return {
       .Color = value.Color ? css::ToComputed<computed::Color>(*value.Color, state)
@@ -97,9 +97,8 @@ namespace krys::web::css::traits
     };
   }
 
-  computed::BoxShadow
-    ToComputed<computed::BoxShadow>::operator()(const specified::BoxShadow &value,
-                                                const css::StyleBuilderState &state) noexcept
+  computed::BoxShadow ToComputed<computed::BoxShadow>::operator()(const specified::BoxShadow &value,
+                                                                  const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [&](const keywords::None &) -> computed::BoxShadow { return keywords::None {}; },
@@ -123,7 +122,7 @@ namespace krys::web::css::traits
   computed::SingleBoxShadow
     Blend<computed::SingleBoxShadow>::operator()(const computed::SingleBoxShadow &a,
                                                  const computed::SingleBoxShadow &b,
-                                                 const css::lerp::Context &context) noexcept
+                                                 const lerp::Context &context) noexcept
   {
     return {.Color = web::Blend(context.FromStyle.ColorResolvingCurrentColor(a.Color),
                                 context.ToStyle.ColorResolvingCurrentColor(b.Color), context),
@@ -142,7 +141,7 @@ namespace krys::web::css::traits
 
   computed::BoxShadow Blend<computed::BoxShadow>::operator()(const computed::BoxShadow &from,
                                                              const computed::BoxShadow &to,
-                                                             const css::lerp::Context &context) noexcept
+                                                             const lerp::Context &context) noexcept
   {
     return ShadowInterpolation<computed::BoxShadow, MatchingBoxShadows>::Interpolate(from, to, context);
   }

@@ -46,12 +46,12 @@ namespace krys::web::css
   {
     // MARK: <single-transition-property-or-none> consuming
     // https://drafts.csswg.org/css-transitions/#single-transition-property
-    KRYS_NODISCARD Maybe<css::specified::SingleTransitionProperty>
+    KRYS_NODISCARD Maybe<specified::SingleTransitionProperty>
       ConsumeSingleTransitionPropertyOrNone(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     // <'transition-property'> = none | <single-transition-property>#
     // https://drafts.csswg.org/css-transitions-1/#propdef-transition-property
-    KRYS_NODISCARD Maybe<CommaSeparated<SmallList<css::specified::SingleTransitionProperty, 0>>>
+    KRYS_NODISCARD Maybe<CommaSeparated<SmallList<specified::SingleTransitionProperty, 0>>>
       ConsumeTransitionProperty(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     /// @brief Parses the `transition` shorthand into its longhands.

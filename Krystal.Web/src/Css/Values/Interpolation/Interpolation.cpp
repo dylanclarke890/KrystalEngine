@@ -55,13 +55,13 @@ namespace krys::web::css::lerp
   {
     // MARK: - Standard property interpolation support
 
-    void InterpolateStandardProperty(css::PropertyId property, RenderStyle &destination,
-                                     const RenderStyle &from, const RenderStyle &to, double progress,
+    void InterpolateStandardProperty(PropertyId property, RenderStyle &destination, const RenderStyle &from,
+                                     const RenderStyle &to, double progress,
                                      CompositeOperation compositeOperation,
                                      IterationCompositeOperation iterationCompositeOperation,
                                      double currentIteration, const Client &client) noexcept
     {
-      krys_debug_assert(property != css::PropertyId::Invalid && property != css::PropertyId::Custom);
+      krys_debug_assert(property != PropertyId::Invalid && property != PropertyId::Custom);
 
       auto *wrapper = WrapperMap::Singleton().GetWrapper(property);
       if (!wrapper)
@@ -86,29 +86,29 @@ namespace krys::web::css::lerp
     /// @brief The values of @p from and @p to blended, if they're both values or both lists that can be, or
     /// else whichever is nearer.
     // https://drafts.css-houdini.org/css-properties-values-api-1/#animation-behavior-of-custom-properties
-    KRYS_NODISCARD Ref<const css::computed::CustomProperty>
-      InterpolatedCustomProperty(const css::computed::CustomProperty &from,
-                                 const css::computed::CustomProperty &to, const Context &context) noexcept
+    KRYS_NODISCARD Ref<const computed::CustomProperty>
+      InterpolatedCustomProperty(const computed::CustomProperty &from, const computed::CustomProperty &to,
+                                 const Context &context) noexcept
     {
       using css::computed::CustomProperty;
-      const auto *fromValue = std::get_if<css::computed::CustomPropertyValue>(&from.GetValue());
-      const auto *toValue = std::get_if<css::computed::CustomPropertyValue>(&to.GetValue());
+      const auto *fromValue = std::get_if<computed::CustomPropertyValue>(&from.GetValue());
+      const auto *toValue = std::get_if<computed::CustomPropertyValue>(&to.GetValue());
       if (fromValue && toValue && css::CanBlend(*fromValue, *toValue))
       {
-        return CustomProperty::CreateForValue(from.GetName(), css::Blend(*fromValue, *toValue, context));
+        return CustomProperty::CreateForValue(from.GetName(), Blend(*fromValue, *toValue, context));
       }
 
-      const auto *fromList = std::get_if<css::computed::CustomPropertyValueList>(&from.GetValue());
-      const auto *toList = std::get_if<css::computed::CustomPropertyValueList>(&to.GetValue());
+      const auto *fromList = std::get_if<computed::CustomPropertyValueList>(&from.GetValue());
+      const auto *toList = std::get_if<computed::CustomPropertyValueList>(&to.GetValue());
       if (fromList && toList && css::CanBlend(*fromList, *toList))
       {
-        return CustomProperty::CreateForValueList(from.GetName(), css::Blend(*fromList, *toList, context));
+        return CustomProperty::CreateForValueList(from.GetName(), Blend(*fromList, *toList, context));
       }
 
       return ShareRef(context.Progress < 0.5 ? from : to);
     }
 
-    KRYS_NODISCARD Pair<const css::computed::CustomProperty *, const css::computed::CustomProperty *>
+    KRYS_NODISCARD Pair<const computed::CustomProperty *, const computed::CustomProperty *>
       CustomPropertyValuesForInterpolation(const CSSOMStringAtom &customProperty,
                                            const RenderStyle &fromStyle, const RenderStyle &toStyle) noexcept
     {
@@ -144,7 +144,7 @@ namespace krys::web::css::lerp
   bool IsAdditiveOrCumulative(const AnimatableCSSProperty &property) noexcept
   {
     return std::visit(
-      krys::CreateVisitor([](css::PropertyId propertyId)
+      krys::CreateVisitor([](PropertyId propertyId)
                           { return !css::AnimationUsesNonAdditiveOrCumulativeInterpolation(propertyId); },
                           [](const CSSOMStringAtom &) { return true; }),
       property);
@@ -152,7 +152,7 @@ namespace krys::web::css::lerp
 
   bool IsAccelerated(const AnimatableCSSProperty &property, const Settings &settings) noexcept
   {
-    return std::visit(krys::CreateVisitor([&](css::PropertyId propertyId)
+    return std::visit(krys::CreateVisitor([&](PropertyId propertyId)
                                           { return css::AnimationIsAccelerated(propertyId, settings); },
                                           [](const CSSOMStringAtom &) { return false; }),
                       property);
@@ -161,9 +161,9 @@ namespace krys::web::css::lerp
   bool CanInterpolate(const AnimatableCSSProperty &property) noexcept
   {
     return std::visit(krys::CreateVisitor(
-                        [](css::PropertyId propertyId)
+                        [](PropertyId propertyId)
                         {
-                          return propertyId == css::PropertyId::Custom
+                          return propertyId == PropertyId::Custom
                                  || WrapperMap::Singleton().GetWrapper(propertyId) != nullptr;
                         },
                         [](const CSSOMStringAtom &)
@@ -179,7 +179,7 @@ namespace krys::web::css::lerp
               const web::Document &) noexcept
   {
     return std::visit(krys::CreateVisitor(
-                        [&](css::PropertyId propertyId)
+                        [&](PropertyId propertyId)
                         {
                           if (auto *wrapper = WrapperMap::Singleton().GetWrapper(propertyId))
                           {
@@ -205,7 +205,7 @@ namespace krys::web::css::lerp
   {
     return std::visit(
       krys::CreateVisitor(
-        [&](css::PropertyId propertyId)
+        [&](PropertyId propertyId)
         {
           if (auto *wrapper = WrapperMap::Singleton().GetWrapper(propertyId))
           {
@@ -223,8 +223,7 @@ namespace krys::web::css::lerp
           }
           return krys::SwitchOn(
             aCustomPropertyValue->GetValue(),
-            [&]<OneOf<css::computed::CustomPropertyValue, css::computed::CustomPropertyValueList> T>(
-              const T &aValue)
+            [&]<OneOf<computed::CustomPropertyValue, computed::CustomPropertyValueList> T>(const T &aValue)
             {
               const auto *bValue = std::get_if<T>(&bCustomPropertyValue->GetValue());
               return bValue && aValue != *bValue && css::CanBlend(aValue, *bValue);
@@ -241,7 +240,7 @@ namespace krys::web::css::lerp
   {
     std::visit(
       krys::CreateVisitor(
-        [&](css::PropertyId propertyId)
+        [&](PropertyId propertyId)
         {
           InterpolateStandardProperty(propertyId, destination, from, to, progress, compositeOperation,
                                       iterationCompositeOperation, currentIteration, client);
@@ -268,7 +267,7 @@ namespace krys::web::css::lerp
   {
     return std::visit(
       krys::CreateVisitor(
-        [&](css::PropertyId propertyId)
+        [&](PropertyId propertyId)
         {
           if (auto *wrapper = WrapperMap::Singleton().GetWrapper(propertyId))
           {
@@ -286,8 +285,7 @@ namespace krys::web::css::lerp
 
           return krys::SwitchOn(
             from->GetValue(),
-            [&]<OneOf<css::computed::CustomPropertyValue, css::computed::CustomPropertyValueList> T>(
-              const T &fromValue)
+            [&]<OneOf<computed::CustomPropertyValue, computed::CustomPropertyValueList> T>(const T &fromValue)
             {
               const auto *toValue = std::get_if<T>(&to->GetValue());
               return toValue && css::RequiresInterpolationForAccumulativeIteration(fromValue, *toValue);

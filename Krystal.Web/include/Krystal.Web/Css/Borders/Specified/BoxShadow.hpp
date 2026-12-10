@@ -43,7 +43,7 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/css-backgrounds-3/#typedef-shadow
   struct SingleBoxShadow
   {
-    Markable<web::css::specified::Color> Color;
+    Markable<specified::Color> Color;
     SpaceSeparated<XAndY<Length<AllUnzoomed>>> Location;
     Markable<Length<NonNegativeUnzoomed>> Blur;
     Markable<Length<AllUnzoomed>> Spread;

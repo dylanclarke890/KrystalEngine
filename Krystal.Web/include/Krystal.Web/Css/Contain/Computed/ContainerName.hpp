@@ -60,7 +60,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::ContainerName>
   {
     KRYS_NODISCARD computed::ContainerName operator()(const specified::ContainerName &,
-                                                      const css::StyleBuilderState &) noexcept;
+                                                      const StyleBuilderState &) noexcept;
   };
 }
 

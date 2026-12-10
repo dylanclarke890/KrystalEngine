@@ -60,7 +60,7 @@ namespace krys::web::css::computed
 
     struct ShapeAndShapeBox
     {
-      css::computed::BasicShape Shape;
+      computed::BasicShape Shape;
       ShapeBox Box;
 
       KRYS_NODISCARD bool operator==(const ShapeAndShapeBox &) const noexcept = default;
@@ -68,14 +68,14 @@ namespace krys::web::css::computed
 
     struct Image
     {
-      css::computed::ImageWrapper Value;
+      computed::ImageWrapper Value;
 
       KRYS_NODISCARD bool IsValid() const noexcept;
 
       KRYS_NODISCARD bool operator==(const Image &) const noexcept = default;
     };
 
-    ShapeOutside(css::keywords::None) noexcept
+    ShapeOutside(keywords::None) noexcept
     {
     }
 
@@ -107,7 +107,7 @@ namespace krys::web::css::computed
 
       if (IsNone())
       {
-        return visitor(css::keywords::None {});
+        return visitor(keywords::None {});
       }
 
       return krys::SwitchOn(
@@ -116,7 +116,7 @@ namespace krys::web::css::computed
         { return visitor(shapeAndShapeBox); }, [&](const Image &image) { return visitor(image); });
     }
 
-    const css::computed::BasicShape *GetShape() const
+    const computed::BasicShape *GetShape() const
     {
       RefPtr value = _value;
       return value ? value->GetShape() : nullptr;
@@ -134,13 +134,13 @@ namespace krys::web::css::computed
       return value ? value->GetImage() : nullptr;
     }
 
-    bool operator==(const css::computed::ShapeOutside &other) const noexcept
+    bool operator==(const computed::ShapeOutside &other) const noexcept
     {
       return ArePointingToEqualData(_value, other._value);
     }
 
   private:
-    friend struct css::traits::Blend<css::computed::ShapeOutside>;
+    friend struct traits::Blend<computed::ShapeOutside>;
 
     class Value : public RefCounted<Value>
     {
@@ -156,7 +156,7 @@ namespace krys::web::css::computed
       {
       }
 
-      inline const css::computed::BasicShape *GetShape() const;
+      inline const computed::BasicShape *GetShape() const;
 
       KRYS_NODISCARD inline CSSBoxType EffectiveCSSBox() const noexcept;
 
@@ -173,10 +173,10 @@ namespace krys::web::css::computed
     RefPtr<Value> _value;
   };
 
-  KRYS_DEFINE_TYPE_WRAPPER_GET(css::computed::ShapeOutside::Image, Value);
+  KRYS_DEFINE_TYPE_WRAPPER_GET(computed::ShapeOutside::Image, Value);
 
   template <size_t I>
-  const auto &get(const css::computed::ShapeOutside::ShapeAndShapeBox &value)
+  const auto &get(const computed::ShapeOutside::ShapeAndShapeBox &value)
   {
     if constexpr (!I)
     {
@@ -188,40 +188,37 @@ namespace krys::web::css::computed
     }
   }
 
-  inline const css::computed::BasicShape *css::computed::ShapeOutside::Value::GetShape() const
+  inline const computed::BasicShape *computed::ShapeOutside::Value::GetShape() const
   {
     return krys::SwitchOn(
-      Contents, [](const css::computed::ShapeOutside::Shape &shape) -> const css::computed::BasicShape *
-      { return &shape; },
-      [](const css::computed::ShapeOutside::ShapeBox &) -> const css::computed::BasicShape *
-      { return nullptr; },
-      [](const css::computed::ShapeOutside::ShapeAndShapeBox &shapeAndShapeBox)
-        -> const css::computed::BasicShape * { return &shapeAndShapeBox.Shape; },
-      [](const css::computed::ShapeOutside::Image &) -> const css::computed::BasicShape *
-      { return nullptr; });
+      Contents,
+      [](const computed::ShapeOutside::Shape &shape) -> const computed::BasicShape * { return &shape; },
+      [](const computed::ShapeOutside::ShapeBox &) -> const computed::BasicShape * { return nullptr; },
+      [](const computed::ShapeOutside::ShapeAndShapeBox &shapeAndShapeBox) -> const computed::BasicShape *
+      { return &shapeAndShapeBox.Shape; },
+      [](const computed::ShapeOutside::Image &) -> const computed::BasicShape * { return nullptr; });
   }
 
-  inline RefPtr<StyleImage> css::computed::ShapeOutside::Value::GetImage() const noexcept
+  inline RefPtr<StyleImage> computed::ShapeOutside::Value::GetImage() const noexcept
   {
     return krys::SwitchOn(
-      Contents, [](const css::computed::ShapeOutside::Shape &) -> RefPtr<StyleImage> { return nullptr; },
-      [](const css::computed::ShapeOutside::ShapeBox &) -> RefPtr<StyleImage> { return nullptr; },
-      [](const css::computed::ShapeOutside::ShapeAndShapeBox &) -> RefPtr<StyleImage> { return nullptr; },
-      [](const css::computed::ShapeOutside::Image &image) -> RefPtr<StyleImage>
-      { return image.Value.Value; });
+      Contents, [](const computed::ShapeOutside::Shape &) -> RefPtr<StyleImage> { return nullptr; },
+      [](const computed::ShapeOutside::ShapeBox &) -> RefPtr<StyleImage> { return nullptr; },
+      [](const computed::ShapeOutside::ShapeAndShapeBox &) -> RefPtr<StyleImage> { return nullptr; },
+      [](const computed::ShapeOutside::Image &image) -> RefPtr<StyleImage> { return image.Value.Value; });
   }
 
-  CSSBoxType css::computed::ShapeOutside::Value::EffectiveCSSBox() const noexcept
+  CSSBoxType computed::ShapeOutside::Value::EffectiveCSSBox() const noexcept
   {
     return krys::SwitchOn(
-      Contents, [](const css::computed::ShapeOutside::Shape &) { return CSSBoxType::MarginBox; },
-      [](const css::computed::ShapeOutside::ShapeBox &box)
+      Contents, [](const computed::ShapeOutside::Shape &) { return CSSBoxType::MarginBox; },
+      [](const computed::ShapeOutside::ShapeBox &box)
       { return box == CSSBoxType::BoxMissing ? CSSBoxType::MarginBox : box; },
-      [](const css::computed::ShapeOutside::ShapeAndShapeBox &shapeAndShapeBox)
+      [](const computed::ShapeOutside::ShapeAndShapeBox &shapeAndShapeBox)
       {
         return shapeAndShapeBox.Box == CSSBoxType::BoxMissing ? CSSBoxType::MarginBox : shapeAndShapeBox.Box;
       },
-      [](const css::computed::ShapeOutside::Image &) { return CSSBoxType::ContentBox; });
+      [](const computed::ShapeOutside::Image &) { return CSSBoxType::ContentBox; });
   }
 }
 
@@ -236,7 +233,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::ShapeOutside>
   {
     KRYS_NODISCARD computed::ShapeOutside operator()(const specified::ShapeOutside &,
-                                                     const css::StyleBuilderState &) noexcept;
+                                                     const StyleBuilderState &) noexcept;
   };
 
   template <>

@@ -48,9 +48,9 @@ namespace krys::web::css
   {
     /// @brief @p string parsed as a `filter` value and resolved against @p style; empty if it isn't one.
     /// @note What the canvas 2D context's `filter` is set with.
-    KRYS_NODISCARD Maybe<css::computed::Filter> ParseFilterValueListOrNoneRaw(const CSSOMString &string,
-                                                                              const ParserContext &context,
-                                                                              const Document &document,
-                                                                              RenderStyle &style) noexcept;
+    KRYS_NODISCARD Maybe<computed::Filter> ParseFilterValueListOrNoneRaw(const CSSOMString &string,
+                                                                         const ParserContext &context,
+                                                                         const Document &document,
+                                                                         RenderStyle &style) noexcept;
   }
 }

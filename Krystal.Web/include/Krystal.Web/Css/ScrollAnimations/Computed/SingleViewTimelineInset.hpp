@@ -51,19 +51,19 @@ namespace krys::web::css::computed
   // <single-view-timeline-inset> = [ [ auto | <length-percentage> ]{1,2} ]
   struct SingleViewTimelineInset
   {
-    struct Length : css::computed::LengthPercentageOrKeyword<css::All, css::keywords::Auto>
+    struct Length : computed::LengthPercentageOrKeyword<All, keywords::Auto>
     {
       using Base::Base;
 
       KRYS_NODISCARD bool IsAuto() const noexcept
       {
-        return HoldsAlternative<css::keywords::Auto>();
+        return HoldsAlternative<keywords::Auto>();
       }
     };
 
-    css::SpaceSeparated<css::Coalescing<Array<Length, 2>>> Value;
+    SpaceSeparated<Coalescing<Array<Length, 2>>> Value;
 
-    SingleViewTimelineInset(css::keywords::Auto keyword) noexcept : Value {Length {keyword}, Length {keyword}}
+    SingleViewTimelineInset(keywords::Auto keyword) noexcept : Value {Length {keyword}, Length {keyword}}
     {
     }
 
@@ -98,19 +98,18 @@ namespace krys::web::css::traits
   struct ToComputed<computed::SingleViewTimelineInset>
   {
     KRYS_NODISCARD computed::SingleViewTimelineInset operator()(const specified::SingleViewTimelineInset &,
-                                                                const css::StyleBuilderState &) noexcept;
+                                                                const StyleBuilderState &) noexcept;
   };
 }
 
 namespace krys::web::css
 {
-  KRYS_NODISCARD css::computed::SingleViewTimelineInset
-    ToComputedInsetItem(const css::specified::SingleViewTimelineInset &item,
+  KRYS_NODISCARD computed::SingleViewTimelineInset
+    ToComputedInsetItem(const specified::SingleViewTimelineInset &item,
                         const StyleBuilderState &state) noexcept;
 
-  KRYS_NODISCARD css::specified::SingleViewTimelineInset
-    ToSpecifiedInsetItem(const css::computed::SingleViewTimelineInset &item,
-                         const RenderStyle &style) noexcept;
+  KRYS_NODISCARD specified::SingleViewTimelineInset
+    ToSpecifiedInsetItem(const computed::SingleViewTimelineInset &item, const RenderStyle &style) noexcept;
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::SingleViewTimelineInset::Length)

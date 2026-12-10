@@ -34,7 +34,7 @@ namespace krys::web::css::traits
 {
   computed::BorderImageSource
     ToComputed<computed::BorderImageSource>::operator()(const specified::ImageOrNone &value,
-                                                        const css::StyleBuilderState &state) noexcept
+                                                        const StyleBuilderState &state) noexcept
   {
     const auto *specified = std::get_if<specified::Image>(&value.Value);
     if (!specified)
@@ -60,7 +60,7 @@ namespace krys::web::css::traits
   computed::BorderImageSource
     Blend<computed::BorderImageSource>::operator()(const computed::BorderImageSource &a,
                                                    const computed::BorderImageSource &b,
-                                                   const css::lerp::Context &context) noexcept
+                                                   const lerp::Context &context) noexcept
   {
     krys_debug_assert(CanBlend(a, b));
     return css::Blend(*a.TryImage(), *b.TryImage(), context);

@@ -31,10 +31,10 @@
 
 namespace krys::web::css
 {
-  using namespace css::literals;
+  using namespace literals;
 
-  RoundedRect::Radii Evaluation<css::computed::BorderRadius, RoundedRect::Radii>::operator()(
-    const css::computed::BorderRadius &value, SizeF referenceSize, ZoomNeeded token) noexcept
+  RoundedRect::Radii Evaluation<computed::BorderRadius, RoundedRect::Radii>::operator()(
+    const computed::BorderRadius &value, SizeF referenceSize, ZoomNeeded token) noexcept
   {
     return {
       Evaluate<SizeF>(value.TopLeft(), referenceSize, token),
@@ -44,8 +44,8 @@ namespace krys::web::css
     };
   }
 
-  LayoutRoundedRect::Radii Evaluation<css::computed::BorderRadius, LayoutRoundedRect::Radii>::operator()(
-    const css::computed::BorderRadius &value, LayoutSize referenceSize, ZoomNeeded token) noexcept
+  LayoutRoundedRect::Radii Evaluation<computed::BorderRadius, LayoutRoundedRect::Radii>::operator()(
+    const computed::BorderRadius &value, LayoutSize referenceSize, ZoomNeeded token) noexcept
   {
     return {
       Evaluate<LayoutSize>(value.TopLeft(), referenceSize, token),
@@ -60,7 +60,7 @@ namespace krys::web::css::traits
 {
   computed::BorderRadius
     ToComputed<computed::BorderRadius>::operator()(const specified::BorderRadius &value,
-                                                   const css::StyleBuilderState &state) noexcept
+                                                   const StyleBuilderState &state) noexcept
   {
     return {
       css::ToComputed<computed::BorderRadiusValue>(value.TopLeft(), state),

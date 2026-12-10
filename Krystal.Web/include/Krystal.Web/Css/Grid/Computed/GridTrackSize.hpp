@@ -64,7 +64,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const GridTrackMinMaxParameters &) const noexcept = default;
   };
 
-  using GridTrackMinMax = css::FunctionNotation<css::ValueId::Minmax, GridTrackMinMaxParameters>;
+  using GridTrackMinMax = FunctionNotation<ValueId::Minmax, GridTrackMinMaxParameters>;
 
   template <size_t I>
   KRYS_NODISCARD const auto &get(const GridTrackMinMaxParameters &value) noexcept
@@ -79,9 +79,9 @@ namespace krys::web::css::computed
     }
   }
 
-  using GridTrackFitContentLength = css::computed::LengthPercentage<css::NonNegative>;
+  using GridTrackFitContentLength = computed::LengthPercentage<NonNegative>;
 
-  using GridTrackFitContent = css::FunctionNotation<css::ValueId::FitContent, GridTrackFitContentLength>;
+  using GridTrackFitContent = FunctionNotation<ValueId::FitContent, GridTrackFitContentLength>;
 
   // This class represents a <track-size> from the spec. Although there are 3 different types of
   // <track-size> there is always an equivalent minmax() representation that could represent any of
@@ -103,24 +103,24 @@ namespace krys::web::css::computed
     using MinMax = GridTrackMinMax;
     using FitContent = GridTrackFitContent;
 
-    GridTrackSize(css::keywords::Auto keyword) noexcept : _minTrackBreadth(keyword), _maxTrackBreadth(keyword)
+    GridTrackSize(keywords::Auto keyword) noexcept : _minTrackBreadth(keyword), _maxTrackBreadth(keyword)
     {
       CacheMinMaxTrackBreadthTypes();
     }
 
-    GridTrackSize(css::UnitConstant<css::LengthUnit::Px> constant) noexcept
+    GridTrackSize(UnitConstant<LengthUnit::Px> constant) noexcept
         : _minTrackBreadth(constant), _maxTrackBreadth(constant)
     {
       CacheMinMaxTrackBreadthTypes();
     }
 
-    GridTrackSize(css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept
+    GridTrackSize(UnitConstant<PercentageUnit::Percentage> constant) noexcept
         : _minTrackBreadth(constant), _maxTrackBreadth(constant)
     {
       CacheMinMaxTrackBreadthTypes();
     }
 
-    GridTrackSize(css::UnitConstant<css::FlexUnit::Fr> constant) noexcept
+    GridTrackSize(UnitConstant<FlexUnit::Fr> constant) noexcept
         : _minTrackBreadth(constant), _maxTrackBreadth(constant)
     {
       CacheMinMaxTrackBreadthTypes();
@@ -300,7 +300,7 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct css::traits::Blend<GridTrackSize>;
+    friend struct traits::Blend<GridTrackSize>;
 
     enum class Type : uint8
     {
@@ -315,8 +315,8 @@ namespace krys::web::css::computed
     }
 
     Type _type {Type::Breadth};
-    GridTrackBreadth _minTrackBreadth {css::keywords::Auto {}};
-    GridTrackBreadth _maxTrackBreadth {css::keywords::Auto {}};
+    GridTrackBreadth _minTrackBreadth {keywords::Auto {}};
+    GridTrackBreadth _maxTrackBreadth {keywords::Auto {}};
     GridTrackFitContentLength _fitContentTrackLength {0_css_px};
 
     bool _minTrackBreadthIsAuto : 1;
@@ -368,7 +368,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::GridTrackSize>
   {
     KRYS_NODISCARD computed::GridTrackSize operator()(const specified::GridTrackSize &,
-                                                      const css::StyleBuilderState &) noexcept;
+                                                      const StyleBuilderState &) noexcept;
   };
 
   template <>

@@ -41,7 +41,7 @@ namespace krys::web::css
   template <typename T>
   concept CoordinatedValueListValue = requires(T value) {
     { T::ComputedValueUsesUsedValues } -> SameType<const bool &>;
-    { T::BaseProperty.value } -> SameType<const css::PropertyId &>;
+    { T::BaseProperty.value } -> SameType<const PropertyId &>;
     { T::Clone(std::declval<const T &>()) } -> SameType<T>;
     { value.IsInitial() } -> SameType<bool>;
   };
@@ -53,10 +53,10 @@ namespace krys::web::css
     Filled,
   };
 
-  template <css::PropertyId>
+  template <PropertyId>
   struct CoordinatedValueListPropertyAccessor;
 
-  template <css::PropertyId>
+  template <PropertyId>
   struct CoordinatedValueListPropertyConstAccessor;
 }
 
@@ -399,7 +399,7 @@ namespace krys::web::css
   KRYS_NODISCARD bool AllNonBasePropertiesAreUnsetOrFilled(const T &value) noexcept
   {
     return AllOfCoordinatedValueListProperties<T>(
-      [&value]<css::PropertyId propertyId>()
+      [&value]<PropertyId propertyId>()
       {
         using PropertyAccessor = CoordinatedValueListPropertyConstAccessor<propertyId>;
 
@@ -418,7 +418,7 @@ namespace krys::web::css
   KRYS_NODISCARD bool AllPropertiesAreUnsetOrFilled(const T &value) noexcept
   {
     return AllOfCoordinatedValueListProperties<T>(
-      [&value]<css::PropertyId propertyId>()
+      [&value]<PropertyId propertyId>()
       {
         using PropertyAccessor = CoordinatedValueListPropertyConstAccessor<propertyId>;
         return !PropertyAccessor {value}.IsSet();

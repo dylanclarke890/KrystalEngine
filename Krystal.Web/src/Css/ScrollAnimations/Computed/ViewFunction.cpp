@@ -32,15 +32,15 @@
 
 namespace krys::web::css
 {
-  css::computed::ViewFunction ToComputedViewFunction(const css::specified::ViewFunction &value,
-                                                     const StyleBuilderState &state) noexcept
+  computed::ViewFunction ToComputedViewFunction(const specified::ViewFunction &value,
+                                                const StyleBuilderState &state) noexcept
   {
     const auto &axis = get<0>(value.Parameters);
     const auto &insets = get<1>(value.Parameters);
-    return css::computed::ViewFunction {css::computed::ViewFunctionParameters {
-      .Axis = axis ? css::ToComputed<ScrollAxis>(*axis) : ScrollAxis::Block,
-      .Insets = insets ? ToComputedInsetItem(*insets, state)
-                       : css::computed::SingleViewTimelineInset {css::keywords::Auto {}},
+    return computed::ViewFunction {computed::ViewFunctionParameters {
+      .Axis = axis ? ToComputed<ScrollAxis>(*axis) : ScrollAxis::Block,
+      .Insets =
+        insets ? ToComputedInsetItem(*insets, state) : computed::SingleViewTimelineInset {keywords::Auto {}},
     }};
   }
 }

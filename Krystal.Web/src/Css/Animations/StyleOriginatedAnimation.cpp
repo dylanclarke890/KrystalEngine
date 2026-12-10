@@ -36,7 +36,7 @@
 
 namespace krys::web::css
 {
-  StyleOriginatedAnimation::StyleOriginatedAnimation(const css::Styleable &styleable) noexcept
+  StyleOriginatedAnimation::StyleOriginatedAnimation(const Styleable &styleable) noexcept
       : WebAnimation(styleable.Element.NodeDocument()), _owningElement(CreateWeakPtr(&styleable.Element)),
         _owningPseudoElementIdentifier(styleable.PseudoElementIdentifier)
   {
@@ -44,11 +44,11 @@ namespace krys::web::css
 
   StyleOriginatedAnimation::~StyleOriginatedAnimation() noexcept = default;
 
-  Maybe<css::Styleable> StyleOriginatedAnimation::OwningElement() const noexcept
+  Maybe<Styleable> StyleOriginatedAnimation::OwningElement() const noexcept
   {
     if (_owningElement)
     {
-      return css::Styleable(*_owningElement, _owningPseudoElementIdentifier);
+      return Styleable(*_owningElement, _owningPseudoElementIdentifier);
     }
     return null;
   }
@@ -93,7 +93,7 @@ namespace krys::web::css
   }
 
   void StyleOriginatedAnimation::Initialize(const RenderStyle *oldStyle, const RenderStyle &newStyle,
-                                            const css::StyleResolutionContext &resolutionContext) noexcept
+                                            const StyleResolutionContext &resolutionContext) noexcept
   {
     WebAnimation::Initialize();
 
@@ -110,7 +110,7 @@ namespace krys::web::css
       ShareRefPtr<AnimationTimeline>(&_owningElement->NodeDocument().Timeline()));
     effect->ComputeStyleOriginatedAnimationBlendingKeyframes(oldStyle, newStyle, resolutionContext);
     SyncPropertiesWithBackingAnimation();
-    if (BackingAnimationPlayState() == css::computed::AnimationPlayState::Running)
+    if (BackingAnimationPlayState() == computed::AnimationPlayState::Running)
     {
       (void)PlayWithoutOverridingStyle();
     }

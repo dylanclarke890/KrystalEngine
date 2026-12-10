@@ -63,19 +63,19 @@ namespace krys::web::css::computed
     });
   }
 
-  using TouchActionValueEnumSet = css::SpaceSeparated<EnumSet<TouchActionValue>>;
+  using TouchActionValueEnumSet = SpaceSeparated<EnumSet<TouchActionValue>>;
 
   struct TouchAction
   {
-    constexpr TouchAction(css::keywords::Auto keyword) noexcept : _value {keyword}
+    constexpr TouchAction(keywords::Auto keyword) noexcept : _value {keyword}
     {
     }
 
-    constexpr TouchAction(css::keywords::None keyword) noexcept : _value {keyword}
+    constexpr TouchAction(keywords::None keyword) noexcept : _value {keyword}
     {
     }
 
-    constexpr TouchAction(css::keywords::Manipulation keyword) noexcept : _value {keyword}
+    constexpr TouchAction(keywords::Manipulation keyword) noexcept : _value {keyword}
     {
     }
 
@@ -89,17 +89,17 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD constexpr bool IsNone() const noexcept
     {
-      return krys::HoldsAlternative<css::keywords::None>(_value);
+      return krys::HoldsAlternative<keywords::None>(_value);
     }
 
     KRYS_NODISCARD constexpr bool IsAuto() const noexcept
     {
-      return krys::HoldsAlternative<css::keywords::Auto>(_value);
+      return krys::HoldsAlternative<keywords::Auto>(_value);
     }
 
     KRYS_NODISCARD constexpr bool IsManipulation() const noexcept
     {
-      return krys::HoldsAlternative<css::keywords::Manipulation>(_value);
+      return krys::HoldsAlternative<keywords::Manipulation>(_value);
     }
 
     KRYS_NODISCARD constexpr bool IsEnumSet() const noexcept
@@ -121,8 +121,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD constexpr bool operator==(const TouchAction &) const noexcept = default;
 
   private:
-    Variant<css::keywords::Auto, css::keywords::None, TouchActionValueEnumSet, css::keywords::Manipulation>
-      _value;
+    Variant<keywords::Auto, keywords::None, TouchActionValueEnumSet, keywords::Manipulation> _value;
   };
 }
 
@@ -138,9 +137,9 @@ namespace krys::web::css::traits
 namespace krys::web::css
 {
   template <>
-  struct ToPlatform<css::computed::TouchAction>
+  struct ToPlatform<computed::TouchAction>
   {
-    KRYS_NODISCARD EnumSet<web::TouchAction> operator()(const css::computed::TouchAction &) noexcept;
+    KRYS_NODISCARD EnumSet<web::TouchAction> operator()(const computed::TouchAction &) noexcept;
   };
 }
 

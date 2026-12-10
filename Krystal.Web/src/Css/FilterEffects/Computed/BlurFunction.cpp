@@ -33,25 +33,25 @@
 
 namespace krys::web::css
 {
-  KRYS_NODISCARD css::specified::Blur ToSpecifiedBlur(const krys::FilterFunction &function,
-                                                      const RenderStyle &style) noexcept
+  KRYS_NODISCARD specified::Blur ToSpecifiedBlur(const krys::FilterFunction &function,
+                                                 const RenderStyle &style) noexcept
   {
-    return {css::specified::Blur::Parameter {css::ToSpecified(
-      css::computed::Length<css::NonNegative> {static_cast<float>(function.Amount)}, style)}};
+    return {specified::Blur::Parameter {
+      ToSpecified(computed::Length<NonNegative> {static_cast<float>(function.Amount)}, style)}};
   }
 
-  KRYS_NODISCARD css::computed::FilterValue CreateFilterValue(const css::specified::Blur &filter,
-                                                              const StyleBuilderState &state) noexcept
+  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::Blur &filter,
+                                                         const StyleBuilderState &state) noexcept
   {
     float stdDeviation = 0;
     if (auto parameter = filter.Value)
     {
-      stdDeviation = css::ToComputed(*parameter, state).ResolveZoom(css::ZoomNeeded {});
+      stdDeviation = ToComputed(*parameter, state).ResolveZoom(ZoomNeeded {});
     }
     else
     {
       stdDeviation =
-        static_cast<float>(css::FilterFunctionDefaultValue<css::specified::BlurFunction::Name>().Value);
+        static_cast<float>(css::FilterFunctionDefaultValue<specified::BlurFunction::Name>().Value);
     }
 
     return krys::FilterFunction::Blur(stdDeviation);

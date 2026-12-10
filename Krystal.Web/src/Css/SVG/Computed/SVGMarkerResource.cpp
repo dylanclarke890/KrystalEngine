@@ -6,7 +6,7 @@ namespace krys::web::css::traits
 {
   computed::SVGMarkerResource
     ToComputed<computed::SVGMarkerResource>::operator()(const specified::SVGMarkerResource &value,
-                                                        const css::StyleBuilderState &state) noexcept
+                                                        const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value.Value, [](const keywords::None &keyword) -> computed::SVGMarkerResource { return keyword; },

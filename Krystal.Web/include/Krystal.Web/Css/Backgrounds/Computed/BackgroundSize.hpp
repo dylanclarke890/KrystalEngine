@@ -37,22 +37,20 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  struct BackgroundSizeLength
-      : css::computed::LengthPercentageOrKeyword<css::NonNegative, css::keywords::Auto>
+  struct BackgroundSizeLength : computed::LengthPercentageOrKeyword<NonNegative, keywords::Auto>
   {
     using Base::Base;
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsAuto() const noexcept
     {
-      return HoldsAlternative<css::keywords::Auto>();
+      return HoldsAlternative<keywords::Auto>();
     }
 
     KRYS_NODISCARD bool IsKnownZeroOrAuto() const noexcept
     {
       return SwitchOn([](const Base::Fixed &fixed) { return fixed.IsZero(); },
                       [](const Base::Percentage &percentage) { return percentage.IsZero(); },
-                      [](const Base::Calc &) { return false; },
-                      [](const css::keywords::Auto &) { return true; });
+                      [](const Base::Calc &) { return false; }, [](const keywords::Auto &) { return true; });
     }
   };
 
@@ -60,14 +58,14 @@ namespace krys::web::css::computed
   // https://www.w3.org/TR/css-backgrounds-3/#typedef-bg-size
   struct BackgroundSize
   {
-    using LengthSize = css::SpaceSeparated<css::WidthAndHeight<BackgroundSizeLength>>;
+    using LengthSize = SpaceSeparated<WidthAndHeight<BackgroundSizeLength>>;
 
-    BackgroundSize(css::keywords::Auto keyword) noexcept : _value {LengthSize {keyword, keyword}}
+    BackgroundSize(keywords::Auto keyword) noexcept : _value {LengthSize {keyword, keyword}}
     {
     }
 
     BackgroundSize(BackgroundSizeLength value) noexcept
-        : _value {LengthSize {krys::move(value), css::keywords::Auto {}}}
+        : _value {LengthSize {krys::move(value), keywords::Auto {}}}
     {
     }
 
@@ -75,22 +73,22 @@ namespace krys::web::css::computed
     {
     }
 
-    BackgroundSize(css::keywords::Cover keyword) noexcept : _value {keyword}
+    BackgroundSize(keywords::Cover keyword) noexcept : _value {keyword}
     {
     }
 
-    BackgroundSize(css::keywords::Contain contain) noexcept : _value {contain}
+    BackgroundSize(keywords::Contain contain) noexcept : _value {contain}
     {
     }
 
     KRYS_NODISCARD bool IsCover() const noexcept
     {
-      return krys::HoldsAlternative<css::keywords::Cover>(_value);
+      return krys::HoldsAlternative<keywords::Cover>(_value);
     }
 
     KRYS_NODISCARD bool IsContain() const noexcept
     {
-      return krys::HoldsAlternative<css::keywords::Contain>(_value);
+      return krys::HoldsAlternative<keywords::Contain>(_value);
     }
 
     KRYS_NODISCARD bool IsLengthSize() const noexcept
@@ -149,7 +147,7 @@ namespace krys::web::css::computed
     }
 
   private:
-    Variant<LengthSize, css::keywords::Cover, css::keywords::Contain> _value;
+    Variant<LengthSize, keywords::Cover, keywords::Contain> _value;
   };
 }
 
@@ -159,7 +157,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::BackgroundSize>
   {
     KRYS_NODISCARD computed::BackgroundSize operator()(const specified::BackgroundSize &,
-                                                       const css::StyleBuilderState &) noexcept;
+                                                       const StyleBuilderState &) noexcept;
   };
 
   template <>

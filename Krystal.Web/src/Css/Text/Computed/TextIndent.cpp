@@ -32,9 +32,8 @@
 
 namespace krys::web::css::traits
 {
-  computed::TextIndent
-    ToComputed<computed::TextIndent>::operator()(const specified::TextIndent &value,
-                                                 const css::StyleBuilderState &state) noexcept
+  computed::TextIndent ToComputed<computed::TextIndent>::operator()(const specified::TextIndent &value,
+                                                                    const StyleBuilderState &state) noexcept
   {
     using computed::TextIndentLength;
     return krys::SwitchOn(

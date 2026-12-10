@@ -64,7 +64,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const CursorImage &) const noexcept = default;
   };
 
-  using CursorImageList = css::CommaSeparated<css::SharedFixedList<CursorImage>>;
+  using CursorImageList = CommaSeparated<SharedFixedList<CursorImage>>;
 
   // <'cursor'> = <cursor-image>#? <cursor-predefined>
   // https://drafts.csswg.org/css-ui-4/#propdef-cursor
@@ -90,7 +90,7 @@ namespace krys::web::css::computed
     }
 
     // Special constructor for use constructing initial 'auto' value.
-    Cursor(css::keywords::Auto) noexcept
+    Cursor(keywords::Auto) noexcept
     {
     }
 
@@ -121,7 +121,7 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::Cursor>
   {
-    KRYS_NODISCARD computed::Cursor operator()(const specified::Cursor &, css::StyleBuilderState &) noexcept;
+    KRYS_NODISCARD computed::Cursor operator()(const specified::Cursor &, StyleBuilderState &) noexcept;
   };
 
   template <>

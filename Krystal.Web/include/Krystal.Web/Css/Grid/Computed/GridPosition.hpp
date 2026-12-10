@@ -56,10 +56,10 @@ namespace krys::web::css::computed
   {
     // NOTE: We don't currently have an efficient way to represent disjoint numeric ranges so an unconstrained
     // range is used here instead.
-    using PositionType = css::computed::Integer<>;
+    using PositionType = computed::Integer<>;
 
     PositionType Position {1};
-    css::CustomIdentifier Name {null};
+    CustomIdentifier Name {null};
 
     template <typename... F>
     KRYS_NODISCARD decltype(auto) SwitchOn(F &&...f) const noexcept
@@ -80,10 +80,10 @@ namespace krys::web::css::computed
   // <grid-line-span> = [ span && [ <integer [1,∞]> || <custom-ident>  ] ]
   struct GridPositionSpan
   {
-    using PositionType = css::computed::Integer<css::Positive>;
+    using PositionType = computed::Integer<Positive>;
 
     PositionType Position {1};
-    css::CustomIdentifier Name {null};
+    CustomIdentifier Name {null};
 
     template <typename... F>
     KRYS_NODISCARD decltype(auto) SwitchOn(F &&...f) const noexcept
@@ -92,15 +92,15 @@ namespace krys::web::css::computed
 
       if (Name.Value == null)
       {
-        return visitor(css::CreateSpaceSeparated(css::keywords::Span {}, Position));
+        return visitor(css::CreateSpaceSeparated(keywords::Span {}, Position));
       }
 
       if (Position.Value == 1)
       {
-        return visitor(css::CreateSpaceSeparated(css::keywords::Span {}, Name));
+        return visitor(css::CreateSpaceSeparated(keywords::Span {}, Name));
       }
 
-      return visitor(css::CreateSpaceSeparated(css::keywords::Span {}, Position, Name));
+      return visitor(css::CreateSpaceSeparated(keywords::Span {}, Position, Name));
     }
 
     KRYS_NODISCARD bool operator==(const GridPositionSpan &) const noexcept = default;
@@ -125,10 +125,10 @@ namespace krys::web::css::computed
 
     GridPositionType _type {GridPositionType::Auto};
     int _integerPosition {1};
-    css::CustomIdentifier _namedGridLine {null};
+    CustomIdentifier _namedGridLine {null};
 
   public:
-    GridPosition(css::keywords::Auto) noexcept
+    GridPosition(keywords::Auto) noexcept
     {
     }
 
@@ -136,7 +136,7 @@ namespace krys::web::css::computed
 
     GridPosition(Span spanPosition) noexcept;
 
-    GridPosition(css::CustomIdentifier namedGridAreaPosition) noexcept;
+    GridPosition(CustomIdentifier namedGridAreaPosition) noexcept;
 
     KRYS_NODISCARD bool IsAuto() const noexcept
     {
@@ -182,7 +182,7 @@ namespace krys::web::css::computed
 
       switch (_type)
       {
-        case GridPositionType::Auto:          return visitor(css::keywords::Auto {});
+        case GridPositionType::Auto:          return visitor(keywords::Auto {});
         case GridPositionType::Explicit:      return visitor(Explicit {{_integerPosition}, _namedGridLine});
         case GridPositionType::Span:          return visitor(Span {{_integerPosition}, _namedGridLine});
         case GridPositionType::NamedGridArea: return visitor(_namedGridLine);
@@ -203,7 +203,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::GridPosition>
   {
     KRYS_NODISCARD computed::GridPosition operator()(const specified::GridLine &,
-                                                     const css::StyleBuilderState &) noexcept;
+                                                     const StyleBuilderState &) noexcept;
   };
 }
 

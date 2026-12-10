@@ -52,7 +52,7 @@ namespace krys::web::css
     constexpr static UnitType UnitTypes[] = {UnitType::deg, UnitType::rad, UnitType::grad, UnitType::turn};
     constexpr static auto Count = std::size(UnitTypes);
     constexpr static auto Canonical = AngleUnit::Deg;
-    constexpr static auto Kind = css::NumericKind::Angle;
+    constexpr static auto Kind = NumericKind::Angle;
 
     KRYS_NODISCARD consteval static bool IsValidRangeForKind(NumericRange) noexcept
     {

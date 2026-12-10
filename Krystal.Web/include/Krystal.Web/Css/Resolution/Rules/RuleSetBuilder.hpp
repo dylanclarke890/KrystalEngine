@@ -55,7 +55,7 @@ namespace krys::web::css
   private:
     struct CascadeLayerNameHash
     {
-      KRYS_NODISCARD size_t operator()(const css::CascadeLayerName &name) const noexcept
+      KRYS_NODISCARD size_t operator()(const CascadeLayerName &name) const noexcept
       {
         size_t hash = FastHash<size_t> {}(name.size());
         for (const auto &segment : name)
@@ -70,21 +70,21 @@ namespace krys::web::css
     {
       struct DynamicContext
       {
-        const css::mq::MediaQueryList &Queries;
+        const mq::MediaQueryList &Queries;
         List<size_t> AffectedRulePositions;
-        HashSet<const css::StyleRule *> AffectedRules;
-        List<Ref<const css::StyleRule>> AffectedRulesInOrder;
+        HashSet<const StyleRule *> AffectedRules;
+        List<Ref<const StyleRule>> AffectedRulesInOrder;
       };
 
-      const css::mq::MediaQueryEvaluator &Evaluator;
+      const mq::MediaQueryEvaluator &Evaluator;
       bool CollectDynamic {false};
       List<DynamicContext> DynamicContextStack;
       List<RuleSet::DynamicMediaQueryRules> DynamicMediaQueryRules;
-      EnumSet<css::mq::MediaQueryDynamicDependency> AllDynamicDependencies {};
+      EnumSet<mq::MediaQueryDynamicDependency> AllDynamicDependencies {};
 
-      KRYS_NODISCARD bool PushAndEvaluate(const css::mq::MediaQueryList &mediaQueries) noexcept;
+      KRYS_NODISCARD bool PushAndEvaluate(const mq::MediaQueryList &mediaQueries) noexcept;
 
-      void Pop(const css::mq::MediaQueryList &mediaQueries) noexcept;
+      void Pop(const mq::MediaQueryList &mediaQueries) noexcept;
 
       void AddRuleIfNeeded(const RuleData &ruleData) noexcept;
     };
@@ -94,12 +94,12 @@ namespace krys::web::css
     StyleResolver *_resolver {nullptr};
     const ShrinkToFit _shrinkToFit {ShrinkToFit::Enable};
 
-    css::CascadeLayerName _resolvedCascadeLayerName;
-    HashMap<css::CascadeLayerName, RuleSet::CascadeLayerIdentifier, CascadeLayerNameHash>
+    CascadeLayerName _resolvedCascadeLayerName;
+    HashMap<CascadeLayerName, RuleSet::CascadeLayerIdentifier, CascadeLayerNameHash>
       _cascadeLayerIdentifierMap;
     RuleSet::CascadeLayerIdentifier _currentCascadeLayerIdentifier {0};
-    List<const css::SelectorList *> _selectorListStack;
-    List<css::NestedParserContextType> _ancestorStack;
+    List<const SelectorList *> _selectorListStack;
+    List<NestedParserContextType> _ancestorStack;
 
     RuleSet::ContainerQueryIdentifier _currentContainerQueryIdentifier {0};
     RuleSet::ScopeRuleIdentifier _currentScopeIdentifier {0};
@@ -111,40 +111,39 @@ namespace krys::web::css
 
     RuleFeatureSet::CollectionContext _featureCollectionContext;
 
-    explicit RuleSetBuilder(const css::mq::MediaQueryEvaluator &evaluator) noexcept;
+    explicit RuleSetBuilder(const mq::MediaQueryEvaluator &evaluator) noexcept;
 
   public:
-    RuleSetBuilder(RuleSet &ruleSet, const css::mq::MediaQueryEvaluator &evaluator,
+    RuleSetBuilder(RuleSet &ruleSet, const mq::MediaQueryEvaluator &evaluator,
                    StyleResolver *resolver = nullptr, ShrinkToFit shrinkToFit = ShrinkToFit::Enable) noexcept;
 
     ~RuleSetBuilder() noexcept;
 
-    void AddRulesFromSheet(const css::StyleSheetContents &sheet,
-                           const css::mq::MediaQueryList &sheetQuery = {}) noexcept;
+    void AddRulesFromSheet(const StyleSheetContents &sheet,
+                           const mq::MediaQueryList &sheetQuery = {}) noexcept;
 
-    void AddStyleRule(const css::StyleRule &rule) noexcept;
+    void AddStyleRule(const StyleRule &rule) noexcept;
 
   private:
-    void AddStyleRule(css::StyleRuleWithNesting &rule) noexcept;
+    void AddStyleRule(StyleRuleWithNesting &rule) noexcept;
 
-    void AddStyleRule(css::NestedDeclarationsRule &rule) noexcept;
+    void AddStyleRule(NestedDeclarationsRule &rule) noexcept;
 
-    void AddRulesFromSheetContents(const css::StyleSheetContents &sheet) noexcept;
+    void AddRulesFromSheetContents(const StyleSheetContents &sheet) noexcept;
 
-    void AddChildRules(const List<Ref<css::Rule>> &rules) noexcept;
+    void AddChildRules(const List<Ref<Rule>> &rules) noexcept;
 
-    void AddChildRule(Ref<css::Rule> rule) noexcept;
+    void AddChildRule(Ref<Rule> rule) noexcept;
 
     void DisallowDynamicMediaQueryEvaluationIfNeeded() noexcept;
 
-    void AddStyleRuleWithSelectorList(const css::SelectorList &selectorList,
-                                      const css::StyleRule &rule) noexcept;
+    void AddStyleRuleWithSelectorList(const SelectorList &selectorList, const StyleRule &rule) noexcept;
 
-    void RegisterLayers(const List<css::CascadeLayerName> &names) noexcept;
+    void RegisterLayers(const List<CascadeLayerName> &names) noexcept;
 
-    void PushCascadeLayer(const css::CascadeLayerName &name) noexcept;
+    void PushCascadeLayer(const CascadeLayerName &name) noexcept;
 
-    void PopCascadeLayer(const css::CascadeLayerName &name) noexcept;
+    void PopCascadeLayer(const CascadeLayerName &name) noexcept;
 
     void UpdateCascadeLayerPriorities() noexcept;
 
@@ -152,6 +151,6 @@ namespace krys::web::css
 
     void UpdateDynamicMediaQueries() noexcept;
 
-    void ResolveSelectorListWithNesting(css::StyleRuleWithNesting &rule) noexcept;
+    void ResolveSelectorListWithNesting(StyleRuleWithNesting &rule) noexcept;
   };
 }

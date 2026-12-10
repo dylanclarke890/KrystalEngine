@@ -37,57 +37,57 @@ namespace krys::web::css::computed
   // <'flex-basis'> = content | <‘width’>
   // https://drafts.csswg.org/css-flexbox/#propdef-flex-basis
   struct FlexBasis
-      : css::computed::LengthPercentageOrKeyword<
-          css::NonNegativeUnzoomed, css::keywords::Content, css::keywords::Auto, css::keywords::MinContent,
-          css::keywords::MaxContent, css::keywords::FitContent, css::keywords::Stretch>
+      : computed::LengthPercentageOrKeyword<NonNegativeUnzoomed, keywords::Content, keywords::Auto,
+                                            keywords::MinContent, keywords::MaxContent, keywords::FitContent,
+                                            keywords::Stretch>
   {
     using Base::Base;
 
     // `FlexBasis` is a superset of `PreferredSize` and therefore this conversion can fail when type is
     // `content`.
-    KRYS_NODISCARD Maybe<css::computed::PreferredSize> TryPreferredSize() const noexcept;
+    KRYS_NODISCARD Maybe<computed::PreferredSize> TryPreferredSize() const noexcept;
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsContent() const noexcept
     {
-      return HoldsAlternative<css::keywords::Content>();
+      return HoldsAlternative<keywords::Content>();
     }
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsAuto() const noexcept
     {
-      return HoldsAlternative<css::keywords::Auto>();
+      return HoldsAlternative<keywords::Auto>();
     }
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsMinContent() const noexcept
     {
-      return HoldsAlternative<css::keywords::MinContent>();
+      return HoldsAlternative<keywords::MinContent>();
     }
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsMaxContent() const noexcept
     {
-      return HoldsAlternative<css::keywords::MaxContent>();
+      return HoldsAlternative<keywords::MaxContent>();
     }
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsFitContent() const noexcept
     {
-      return HoldsAlternative<css::keywords::FitContent>();
+      return HoldsAlternative<keywords::FitContent>();
     }
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsFillAvailable() const noexcept
     {
-      return HoldsAlternative<css::keywords::Stretch>();
+      return HoldsAlternative<keywords::Stretch>();
     }
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsIntrinsic() const noexcept
     {
-      return HoldsAlternative<css::keywords::MinContent>() || HoldsAlternative<css::keywords::MaxContent>()
-             || HoldsAlternative<css::keywords::Stretch>() || HoldsAlternative<css::keywords::FitContent>();
+      return HoldsAlternative<keywords::MinContent>() || HoldsAlternative<keywords::MaxContent>()
+             || HoldsAlternative<keywords::Stretch>() || HoldsAlternative<keywords::FitContent>();
     }
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsIntrinsicOrAuto() const noexcept
     {
-      return HoldsAlternative<css::keywords::MinContent>() || HoldsAlternative<css::keywords::MaxContent>()
-             || HoldsAlternative<css::keywords::Stretch>() || HoldsAlternative<css::keywords::FitContent>()
-             || HoldsAlternative<css::keywords::Auto>();
+      return HoldsAlternative<keywords::MinContent>() || HoldsAlternative<keywords::MaxContent>()
+             || HoldsAlternative<keywords::Stretch>() || HoldsAlternative<keywords::FitContent>()
+             || HoldsAlternative<keywords::Auto>();
     }
   };
 }

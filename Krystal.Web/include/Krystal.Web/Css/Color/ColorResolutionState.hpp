@@ -43,7 +43,7 @@ namespace krys::web::css
   {
     Ref<const web::Document> Document;
     const RenderStyle &Style;
-    css::ToLengthConversionData ConversionData;
+    ToLengthConversionData ConversionData;
     uint32 NestingLevel {0};
   };
 

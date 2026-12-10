@@ -45,11 +45,11 @@ namespace krys::web::css::computed
   // NOTE: The type is `SVGPathData` as `D` is just a bit too opaque.
   struct SVGPathData
   {
-    SVGPathData(css::keywords::None) noexcept
+    SVGPathData(keywords::None) noexcept
     {
     }
 
-    SVGPathData(css::computed::PathFunction &&path) noexcept : _path {krys::move(path)}
+    SVGPathData(computed::PathFunction &&path) noexcept : _path {krys::move(path)}
     {
     }
 
@@ -63,7 +63,7 @@ namespace krys::web::css::computed
       return !!_path;
     }
 
-    KRYS_NODISCARD const Maybe<css::computed::PathFunction> &TryPath() const noexcept KRYS_LIFETIME_BOUND
+    KRYS_NODISCARD const Maybe<computed::PathFunction> &TryPath() const noexcept KRYS_LIFETIME_BOUND
     {
       return _path;
     }
@@ -75,7 +75,7 @@ namespace krys::web::css::computed
 
       if (IsNone())
       {
-        return visitor(css::keywords::None {});
+        return visitor(keywords::None {});
       }
       return visitor(*_path);
     }
@@ -83,7 +83,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const SVGPathData &) const noexcept = default;
 
   private:
-    Maybe<css::computed::PathFunction> _path;
+    Maybe<computed::PathFunction> _path;
   };
 }
 
@@ -93,7 +93,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::SVGPathData>
   {
     KRYS_NODISCARD computed::SVGPathData operator()(const specified::SVGPathData &,
-                                                    const css::StyleBuilderState &) noexcept;
+                                                    const StyleBuilderState &) noexcept;
   };
 
   template <>

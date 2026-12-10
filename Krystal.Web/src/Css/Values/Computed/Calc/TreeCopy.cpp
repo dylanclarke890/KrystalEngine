@@ -34,7 +34,7 @@ namespace krys::web::css::computed::calc
 
   KRYS_NODISCARD static auto Copy(const Random::Fixed &) noexcept -> Random::Fixed;
 
-  KRYS_NODISCARD static auto Copy(const css::keywords::None &) noexcept -> css::keywords::None;
+  KRYS_NODISCARD static auto Copy(const keywords::None &) noexcept -> keywords::None;
 
   KRYS_NODISCARD static auto Copy(const ChildOrNone &) noexcept -> ChildOrNone;
 
@@ -74,7 +74,7 @@ namespace krys::web::css::computed::calc
     return root;
   }
 
-  css::keywords::None Copy(const css::keywords::None &none) noexcept
+  keywords::None Copy(const keywords::None &none) noexcept
   {
     return none;
   }

@@ -30,50 +30,47 @@
 
 namespace krys::web::css
 {
-  KRYS_NODISCARD static StepPosition ToStepPosition(css::keywords::JumpStart) noexcept
+  KRYS_NODISCARD static StepPosition ToStepPosition(keywords::JumpStart) noexcept
   {
     return StepPosition::JumpStart;
   }
 
-  KRYS_NODISCARD static StepPosition ToStepPosition(css::keywords::JumpEnd) noexcept
+  KRYS_NODISCARD static StepPosition ToStepPosition(keywords::JumpEnd) noexcept
   {
     return StepPosition::JumpEnd;
   }
 
-  KRYS_NODISCARD static StepPosition ToStepPosition(css::keywords::JumpBoth) noexcept
+  KRYS_NODISCARD static StepPosition ToStepPosition(keywords::JumpBoth) noexcept
   {
     return StepPosition::JumpBoth;
   }
 
-  KRYS_NODISCARD static StepPosition ToStepPosition(css::keywords::Start) noexcept
+  KRYS_NODISCARD static StepPosition ToStepPosition(keywords::Start) noexcept
   {
     return StepPosition::Start;
   }
 
-  KRYS_NODISCARD static StepPosition ToStepPosition(css::keywords::End) noexcept
+  KRYS_NODISCARD static StepPosition ToStepPosition(keywords::End) noexcept
   {
     return StepPosition::End;
   }
 
-  KRYS_NODISCARD static StepPosition ToStepPosition(css::keywords::JumpNone) noexcept
+  KRYS_NODISCARD static StepPosition ToStepPosition(keywords::JumpNone) noexcept
   {
     return StepPosition::JumpNone;
   }
 
   TimingFunction CreateTimingFunction(const StyleBuilderState &state,
-                                      const css::specified::StepsEasingFunction &function) noexcept
+                                      const specified::StepsEasingFunction &function) noexcept
   {
-    return krys::SwitchOn(function->Value,
-                          [&](const auto &value) -> TimingFunction
-                          {
-                            return StepsTimingFunction {css::ToComputed(value.Steps, state).Value,
-                                                        ToStepPosition(value.Keyword)};
-                          });
+    return krys::SwitchOn(
+      function->Value, [&](const auto &value) -> TimingFunction
+      { return StepsTimingFunction {ToComputed(value.Steps, state).Value, ToStepPosition(value.Keyword)}; });
   }
 
-  TimingFunction CreateTimingFunctionDeprecated(const css::specified::StepsEasingFunction &function) noexcept
+  TimingFunction CreateTimingFunctionDeprecated(const specified::StepsEasingFunction &function) noexcept
   {
-    if (!css::CollectDependencies(function).CanResolveDependenciesWithConversionData({}))
+    if (!CollectDependencies(function).CanResolveDependenciesWithConversionData({}))
     {
       return StepsTimingFunction {};
     }
@@ -82,7 +79,7 @@ namespace krys::web::css
                           [&](const auto &value) -> TimingFunction
                           {
                             return StepsTimingFunction {
-                              css::ToComputed(value.Steps, css::NoConversionDataRequiredTag {}).Value,
+                              ToComputed(value.Steps, NoConversionDataRequiredTag {}).Value,
                               ToStepPosition(value.Keyword)};
                           });
   }

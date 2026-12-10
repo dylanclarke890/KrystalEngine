@@ -39,16 +39,16 @@ namespace krys::web::css::computed
   // <'letter-spacing'> = normal | <length-percentage>
   // NOTE: Computed value resolves `normal` to 0px.
   // https://drafts.csswg.org/css-text-4/#propdef-letter-spacing
-  struct LetterSpacing : css::computed::LengthPercentage<css::AllUnzoomed>
+  struct LetterSpacing : computed::LengthPercentage<AllUnzoomed>
   {
-    using Base = css::computed::LengthPercentage<css::AllUnzoomed>;
+    using Base = computed::LengthPercentage<AllUnzoomed>;
     using Base::Base;
 
     LetterSpacing(const Base &value) noexcept : Base {value}
     {
     }
 
-    LetterSpacing(css::keywords::Normal) noexcept : Base {Fixed {0}}
+    LetterSpacing(keywords::Normal) noexcept : Base {Fixed {0}}
     {
     }
   };
@@ -60,7 +60,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::LetterSpacing>
   {
     KRYS_NODISCARD computed::LetterSpacing operator()(const specified::LetterSpacing &,
-                                                      const css::StyleBuilderState &) noexcept;
+                                                      const StyleBuilderState &) noexcept;
   };
 }
 

@@ -46,7 +46,7 @@ namespace krys::web::css
   {
     auto documentStyle = RenderStyle::Create();
 
-    documentStyle.SetDisplay(css::computed::Display::Block);
+    documentStyle.SetDisplay(computed::Display::Block);
     if (auto *frame = document.Frame())
     {
       documentStyle.SetZoom(!document.Printing() ? frame->PageZoomFactor() : 1);
@@ -54,8 +54,8 @@ namespace krys::web::css
     }
 
     // This overrides any -internal-user-modify inherited from the parent iframe.
-    documentStyle.SetUserModify(document.InDesignMode() ? css::computed::UserModify::ReadWrite
-                                                        : css::computed::UserModify::ReadOnly);
+    documentStyle.SetUserModify(document.InDesignMode() ? computed::UserModify::ReadWrite
+                                                        : computed::UserModify::ReadOnly);
 
     StyleAdjuster::AdjustEventListenerRegionTypesForRootStyle(documentStyle, document);
 
@@ -65,15 +65,15 @@ namespace krys::web::css
 
       FontCascadeDescription fontDescription;
       fontDescription.Locale = FontLocale {StringAtom(document.ContentLanguage())};
-      fontDescription.Families[0] = css::generic_font_family_names::StandardFamily();
+      fontDescription.Families[0] = generic_font_family_names::StandardFamily();
       // FIXME: We need evaluationTimeZoomEnabled to be accessible from FontDescription, not only from
       // RenderStyle. Would it be weird to move it to FontDescription (which is already accessible from
       // RenderStyle)?
       fontDescription.EvaluationTimeZoomEnabled = settings.EvaluationTimeZoomEnabled;
 
-      fontDescription.SetKeywordSizeFromIdentifier(css::ValueId::Medium);
+      fontDescription.SetKeywordSizeFromIdentifier(ValueId::Medium);
       int32 size =
-        static_cast<int32>(FontSizeForKeyword(static_cast<uint32>(css::ValueId::Medium), false, document));
+        static_cast<int32>(FontSizeForKeyword(static_cast<uint32>(ValueId::Medium), false, document));
       fontDescription.SpecifiedSize = static_cast<float>(size);
       bool useSVGZoomRules = Is<SVGDocument>(document);
       auto computedFontSize = ComputedFontSizeFromSpecifiedSize(

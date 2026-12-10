@@ -30,7 +30,7 @@ namespace krys::web::css::computed
 {
   // Forward declaration of PrimitiveNumeric to needed to create a hard constraint for the Numeric concept
   // below.
-  template <typename, css::NumericRange, typename>
+  template <typename, NumericRange, typename>
   struct PrimitiveNumeric;
 
   // Concept for use in generic contexts to filter on all numeric Style types.
@@ -40,21 +40,20 @@ namespace krys::web::css::computed
 
   // Concept for use in generic contexts to filter on non-composite numeric Style types.
   template <typename T>
-  concept NonCompositeNumeric = Numeric<T> && css::specified::NonCompositeNumeric<typename T::CSS>;
+  concept NonCompositeNumeric = Numeric<T> && specified::NonCompositeNumeric<typename T::CSS>;
 
   // Concept for use in generic contexts to filter on dimension-percentage numeric Style types.
   template <typename T>
   concept DimensionPercentageNumeric =
-    Numeric<T> && css::VariantLike<T> && css::specified::DimensionPercentageNumeric<typename T::CSS>;
+    Numeric<T> && VariantLike<T> && specified::DimensionPercentageNumeric<typename T::CSS>;
 
   /// @brief `LengthPercentage` and the types derived from it.
   template <typename T>
-  concept LengthPercentageNumeric =
-    DimensionPercentageNumeric<T> && T::Kind == css::NumericKind::LengthPercentage;
+  concept LengthPercentageNumeric = DimensionPercentageNumeric<T> && T::Kind == NumericKind::LengthPercentage;
 
   // Forward declaration of UnevaluatedCalc to needed to create a hard constraint for the Calc
   // concept below.
-  template <css::specified::Numeric>
+  template <specified::Numeric>
   struct UnevaluatedCalc;
 
   // Concept for use in generic contexts to filter on UnevaluatedCalc Style types.

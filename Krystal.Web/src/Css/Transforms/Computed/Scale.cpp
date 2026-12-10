@@ -33,7 +33,7 @@
 
 namespace krys::web::css::computed
 {
-  void css::computed::Scale::Apply(TransformationMatrix &transform, const SizeF &size) const noexcept
+  void computed::Scale::Apply(TransformationMatrix &transform, const SizeF &size) const noexcept
   {
     if (const auto &protectedValue = _value)
     {
@@ -44,10 +44,10 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
-  using namespace css::literals;
+  using namespace literals;
 
-  Maybe<TransformOperation> ToPlatform<css::computed::Scale>::operator()(const css::computed::Scale &value,
-                                                                         const SizeF &size) noexcept
+  Maybe<TransformOperation> ToPlatform<computed::Scale>::operator()(const computed::Scale &value,
+                                                                    const SizeF &size) noexcept
   {
     if (const auto &function = value._value)
     {
@@ -60,7 +60,7 @@ namespace krys::web::css
 namespace krys::web::css::traits
 {
   computed::Scale ToComputed<computed::Scale>::operator()(const specified::Scale &value,
-                                                          const css::StyleBuilderState &state) noexcept
+                                                          const StyleBuilderState &state) noexcept
   {
     using computed::Scale;
     using specified::ScaleFactor;

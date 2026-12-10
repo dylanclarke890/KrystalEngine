@@ -68,7 +68,7 @@ namespace krys::web::css::computed
   {
     PointI Location;
     int32 StdDeviation {0};
-    css::computed::Color Colour;
+    computed::Color Colour;
 
     /// @brief The shadow, its colour resolved against @p currentColour.
     KRYS_NODISCARD krys::FilterFunction Resolved(const krys::Colour &currentColour) const noexcept;
@@ -80,7 +80,7 @@ namespace krys::web::css::computed
   /// @note FIXME: Filters in other documents (the reference would load the document).
   struct FilterReference
   {
-    css::computed::Url Url;
+    computed::Url Url;
     StringAtom Fragment;
 
     KRYS_NODISCARD bool operator==(const FilterReference &other) const noexcept
@@ -158,6 +158,6 @@ namespace krys::web::css::traits
   struct ToComputed<computed::FilterValue>
   {
     KRYS_NODISCARD computed::FilterValue operator()(const specified::FilterData &,
-                                                    const css::StyleBuilderState &) noexcept;
+                                                    const StyleBuilderState &) noexcept;
   };
 }

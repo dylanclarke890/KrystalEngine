@@ -17,7 +17,7 @@ namespace krys::web::css
   namespace
   {
     /// @brief The most selector components a style rule can have; `css::RuleData` stores the index of one.
-    constexpr uint32 MaximumSelectorComponentCount = css::RuleData::MaximumSelectorComponentCount;
+    constexpr uint32 MaximumSelectorComponentCount = RuleData::MaximumSelectorComponentCount;
 
     /// @brief Whether @p rule is a nesting style rule whose selectors, as written, have more components than
     /// `css::RuleData` holds.

@@ -35,7 +35,7 @@ namespace krys::web::css::traits
 {
   computed::MaskBorderOutset
     ToComputed<computed::MaskBorderOutset>::operator()(const specified::BorderImageOutset &outset,
-                                                       const css::StyleBuilderState &state) noexcept
+                                                       const StyleBuilderState &state) noexcept
   {
     auto convert = [&](const specified::BorderImageOutsetValue &edge) -> computed::MaskBorderOutsetValue
     {

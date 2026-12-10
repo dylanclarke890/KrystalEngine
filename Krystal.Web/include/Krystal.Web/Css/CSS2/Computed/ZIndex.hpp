@@ -45,9 +45,9 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css2/#propdef-z-index
   struct ZIndex
   {
-    using Value = css::computed::Integer<>;
+    using Value = computed::Integer<>;
 
-    constexpr ZIndex(css::keywords::Auto) noexcept
+    constexpr ZIndex(keywords::Auto) noexcept
     {
     }
 
@@ -86,7 +86,7 @@ namespace krys::web::css::computed
 
       if (_isAuto)
       {
-        return visitor(css::keywords::Auto {});
+        return visitor(keywords::Auto {});
       }
       return visitor(_value);
     }
@@ -99,8 +99,8 @@ namespace krys::web::css::computed
     // `css::ValueOrKeyword` to preserve the entire `int` value range for `z-index`. If we determine its ok
     // for `z-index` to only have `MAX_INT - 1` values, we can switch this out for `css::ValueOrKeyword`
     // with a custom `MarkableTraits`.
-    friend class css::ComputedStyleBase;
-    friend class css::ComputedStyleProperties;
+    friend class ComputedStyleBase;
+    friend class ComputedStyleProperties;
     friend class web::RenderStyle;
     friend class web::StyleBoxData;
 
@@ -118,8 +118,7 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::ZIndex>
   {
-    KRYS_NODISCARD computed::ZIndex operator()(const specified::ZIndex &,
-                                               const css::StyleBuilderState &) noexcept;
+    KRYS_NODISCARD computed::ZIndex operator()(const specified::ZIndex &, const StyleBuilderState &) noexcept;
   };
 
   template <>

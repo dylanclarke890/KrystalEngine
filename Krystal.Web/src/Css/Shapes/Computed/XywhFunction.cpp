@@ -33,7 +33,7 @@
 
 namespace krys::web::css
 {
-  computed::Inset ToComputedInset(const specified::Xywh &value, const css::StyleBuilderState &state) noexcept
+  computed::Inset ToComputedInset(const specified::Xywh &value, const StyleBuilderState &state) noexcept
   {
     auto location = ToComputed<SpaceSeparated<XAndY<computed::LengthPercentage<>>>>(value.Location, state);
     auto size =

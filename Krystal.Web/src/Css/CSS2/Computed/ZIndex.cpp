@@ -33,7 +33,7 @@
 namespace krys::web::css::traits
 {
   computed::ZIndex ToComputed<computed::ZIndex>::operator()(const specified::ZIndex &value,
-                                                            const css::StyleBuilderState &state) noexcept
+                                                            const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [](keywords::Auto keyword) -> computed::ZIndex { return keyword; },

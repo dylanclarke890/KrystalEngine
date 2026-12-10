@@ -47,12 +47,12 @@ namespace krys::web::css
     KRYS_NON_COPY_MOVABLE(OrderedNamedLinesCollector);
 
   protected:
-    const css::computed::GridOrderedNamedLinesMap &_orderedNamedGridLines;
-    const css::computed::GridOrderedNamedLinesMap &_orderedNamedAutoRepeatGridLines;
+    const computed::GridOrderedNamedLinesMap &_orderedNamedGridLines;
+    const computed::GridOrderedNamedLinesMap &_orderedNamedAutoRepeatGridLines;
 
   public:
     OrderedNamedLinesCollector(ComputedStyleExtractorState &,
-                               const css::computed::GridTemplateList &tracks) noexcept
+                               const computed::GridTemplateList &tracks) noexcept
         : _orderedNamedGridLines(tracks.OrderedNamedLines),
           _orderedNamedAutoRepeatGridLines(tracks.AutoRepeatOrderedNamedLines)
     {
@@ -92,7 +92,7 @@ namespace krys::web::css
 
   public:
     OrderedNamedLinesCollectorInGridLayout(ComputedStyleExtractorState &state,
-                                           const css::computed::GridTemplateList &tracks,
+                                           const computed::GridTemplateList &tracks,
                                            uint32 autoRepeatTracksCount,
                                            uint32 autoRepeatTrackListLength) noexcept
         : OrderedNamedLinesCollector(state, tracks), _insertionPoint(tracks.AutoRepeatInsertionPoint),
@@ -114,7 +114,7 @@ namespace krys::web::css
 
   public:
     OrderedNamedLinesCollectorInSubgridLayout(ComputedStyleExtractorState &state,
-                                              const css::computed::GridTemplateList &tracks,
+                                              const computed::GridTemplateList &tracks,
                                               uint32 totalTracksCount) noexcept
         : OrderedNamedLinesCollector(state, tracks), _insertionPoint(tracks.AutoRepeatInsertionPoint),
           _autoRepeatLineSetListLength(static_cast<uint32>(tracks.AutoRepeatOrderedNamedLines.Map.size())),

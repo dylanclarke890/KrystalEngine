@@ -295,7 +295,7 @@ namespace krys::web::css
     }
     if (descriptors.FontDisplay)
     {
-      fontFace->SetDisplay(css::ToComputed<FontLoadingBehavior>(*descriptors.FontDisplay));
+      fontFace->SetDisplay(ToComputed<FontLoadingBehavior>(*descriptors.FontDisplay));
     }
     if (descriptors.SizeAdjust)
     {

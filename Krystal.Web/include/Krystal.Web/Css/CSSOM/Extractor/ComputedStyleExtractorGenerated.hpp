@@ -41,6 +41,6 @@ namespace krys::web::css
     /// @brief Extracts value serialisation for `css::PropertyId` from `ComputedStyleExtractorState`,
     /// appending result to `builder`.
     static void ExtractValueSerialisation(ComputedStyleExtractorState &, StringBuilder &builder,
-                                          css::PropertyId) noexcept;
+                                          PropertyId) noexcept;
   };
 }

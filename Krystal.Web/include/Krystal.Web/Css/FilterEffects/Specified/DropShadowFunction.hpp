@@ -42,7 +42,7 @@ namespace krys::web::css::specified
   // https://drafts.csswg.org/filter-effects-1/#funcdef-filter-drop-shadow
   struct DropShadow
   {
-    Markable<web::css::specified::Color> Color;
+    Markable<specified::Color> Color;
     SpaceSeparated<XAndY<Length<AllUnzoomed>>> Location;
     Markable<Length<NonNegativeUnzoomed>> StdDeviation;
 

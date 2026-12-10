@@ -36,7 +36,7 @@ namespace krys::web::css::computed
 {
   struct ImageOrNone
   {
-    ImageOrNone(css::keywords::None) noexcept
+    ImageOrNone(keywords::None) noexcept
     {
     }
 
@@ -60,7 +60,7 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD Maybe<ImageWrapper> TryImage() const noexcept
     {
-      return _value ? Maybe<ImageWrapper> {ImageWrapper {ShareRef(*_value)}} : std::nullopt;
+      return _value ? Maybe<ImageWrapper> {ImageWrapper {ShareRef(*_value)}} : null;
     }
 
     KRYS_NODISCARD RefPtr<StyleImage> TryStyleImage() const noexcept
@@ -75,7 +75,7 @@ namespace krys::web::css::computed
 
       if (IsNone())
       {
-        return visitor(css::keywords::None {});
+        return visitor(keywords::None {});
       }
       return visitor(ImageWrapper {ShareRef(*_value)});
     }
@@ -96,7 +96,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::ImageOrNone>
   {
     KRYS_NODISCARD computed::ImageOrNone operator()(const specified::ImageOrNone &,
-                                                    const css::StyleBuilderState &) noexcept;
+                                                    const StyleBuilderState &) noexcept;
   };
 
   template <>
@@ -107,7 +107,7 @@ namespace krys::web::css::traits
 
     KRYS_NODISCARD computed::ImageOrNone operator()(const computed::ImageOrNone &,
                                                     const computed::ImageOrNone &,
-                                                    const css::lerp::Context &) noexcept;
+                                                    const lerp::Context &) noexcept;
   };
 }
 

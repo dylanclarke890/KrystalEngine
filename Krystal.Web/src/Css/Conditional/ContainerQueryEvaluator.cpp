@@ -45,7 +45,7 @@ namespace krys::web::css
   {
   }
 
-  bool ContainerQueryEvaluator::Evaluate(const css::cq::ContainerQuery &containerQuery) const noexcept
+  bool ContainerQueryEvaluator::Evaluate(const cq::ContainerQuery &containerQuery) const noexcept
   {
     auto context = FeatureEvaluationContextForQuery(containerQuery);
     if (!context)
@@ -58,10 +58,10 @@ namespace krys::web::css
       return true;
     }
 
-    return EvaluateCondition(containerQuery.Condition, *context) == css::mq::EvaluationResult::True;
+    return EvaluateCondition(containerQuery.Condition, *context) == mq::EvaluationResult::True;
   }
 
-  static const RenderStyle *StyleForContainer(const Element &container, EnumSet<css::cq::Axis> requiredAxes,
+  static const RenderStyle *StyleForContainer(const Element &container, EnumSet<cq::Axis> requiredAxes,
                                               const ContainerQueryEvaluationState *evaluationState) noexcept
   {
     // Any element can be a style container and we haven't necessarily committed the style to render tree yet.
@@ -74,8 +74,8 @@ namespace krys::web::css
     return container.ExistingComputedStyle();
   }
 
-  Maybe<css::mq::FeatureEvaluationContext> ContainerQueryEvaluator::FeatureEvaluationContextForQuery(
-    const css::cq::ContainerQuery &containerQuery) const noexcept
+  Maybe<mq::FeatureEvaluationContext> ContainerQueryEvaluator::FeatureEvaluationContextForQuery(
+    const cq::ContainerQuery &containerQuery) const noexcept
   {
     // "For each element, the query container to be queried is selected from among the element’s
     // ancestor query containers that have a valid container-type for all the container features
@@ -85,7 +85,7 @@ namespace krys::web::css
 
     // "If the <container-query> contains unknown or unsupported container features, no query container will
     // be selected."
-    if (containerQuery.ContainsUnknownFeature == css::cq::ContainsUnknownFeature::Yes)
+    if (containerQuery.ContainsUnknownFeature == cq::ContainsUnknownFeature::Yes)
     {
       return null;
     }
@@ -111,15 +111,15 @@ namespace krys::web::css
     auto &document = _element->NodeDocument();
     auto *rootStyle = document.DocumentElement()->GetRenderStyle();
 
-    return css::mq::FeatureEvaluationContext {
-      CreateWeakRef(document),
-      css::ToLengthConversionData {*containerStyle, rootStyle, containerParentStyle, document.GetRenderView(),
-                                   container.get()},
-      ShareCheckedPtr<const RenderElement>(container->Renderer())};
+    return mq::FeatureEvaluationContext {CreateWeakRef(document),
+                                         ToLengthConversionData {*containerStyle, rootStyle,
+                                                                 containerParentStyle,
+                                                                 document.GetRenderView(), container.get()},
+                                         ShareCheckedPtr<const RenderElement>(container->Renderer())};
   }
 
   RefPtr<const Element>
-    ContainerQueryEvaluator::SelectContainer(EnumSet<css::cq::Axis> requiredAxes, const CSSOMString &name,
+    ContainerQueryEvaluator::SelectContainer(EnumSet<cq::Axis> requiredAxes, const CSSOMString &name,
                                              const Element &element, SelectionMode selectionMode,
                                              ScopeOrdinal scopeOrdinal,
                                              const ContainerQueryEvaluationState *evaluationState) noexcept
@@ -131,7 +131,7 @@ namespace krys::web::css
     // https://drafts.csswg.org/css-contain-3/#container-rule
 
     auto isValidContainerForRequiredAxes =
-      [&](css::computed::ContainerType containerType, const RenderElement *principalBox)
+      [&](computed::ContainerType containerType, const RenderElement *principalBox)
     {
       // Any container is valid for style queries.
       if (requiredAxes.empty())
@@ -141,16 +141,16 @@ namespace krys::web::css
 
       switch (containerType)
       {
-        case css::computed::ContainerType::Size: return true;
-        case css::computed::ContainerType::InlineSize:
+        case computed::ContainerType::Size: return true;
+        case computed::ContainerType::InlineSize:
           // Without a principal box the container matches but the query against it will evaluate to Unknown.
           if (!principalBox)
           {
             return true;
           }
-          return !requiredAxes.contains(principalBox->IsHorizontalWritingMode() ? css::cq::Axis::Height
-                                                                                : css::cq::Axis::Width);
-        case css::computed::ContainerType::Normal: return false;
+          return !requiredAxes.contains(principalBox->IsHorizontalWritingMode() ? cq::Axis::Height
+                                                                                : cq::Axis::Width);
+        case computed::ContainerType::Normal: return false;
       }
       krys_unreachable();
     };

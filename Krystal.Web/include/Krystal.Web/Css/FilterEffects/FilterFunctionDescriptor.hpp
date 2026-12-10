@@ -79,7 +79,7 @@ namespace krys::web::css
     constexpr static bool IsPixelFilterFunction = true;
     constexpr static bool IsColorFilterFunction = false;
 
-    constexpr static auto DefaultColorValue = css::specified::CurrentColor {};
+    constexpr static auto DefaultColorValue = specified::CurrentColor {};
     constexpr static auto DefaultStdDeviationValue = LengthLiteral<> {LengthUnit::Px, 0};
 
     // FIXME: Expose predefined colors on Color as static members

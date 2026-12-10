@@ -45,11 +45,11 @@ namespace krys::web::css::computed
   {
     using Platform = web::FontVariantLigaturesValues;
 
-    constexpr FontVariantLigatures(css::keywords::Normal) noexcept : _platform {}
+    constexpr FontVariantLigatures(keywords::Normal) noexcept : _platform {}
     {
     }
 
-    constexpr FontVariantLigatures(css::keywords::None) noexcept
+    constexpr FontVariantLigatures(keywords::None) noexcept
         : _platform {web::FontVariantLigatures::No, web::FontVariantLigatures::No,
                      web::FontVariantLigatures::No, web::FontVariantLigatures::No}
     {
@@ -85,11 +85,11 @@ namespace krys::web::css::computed
 
       if (IsNone())
       {
-        return visitor(css::keywords::None {});
+        return visitor(keywords::None {});
       }
       if (IsNormal())
       {
-        return visitor(css::keywords::Normal {});
+        return visitor(keywords::Normal {});
       }
 
       auto tupleValue = []<typename YesType, typename NoType>(auto value) -> Maybe<Variant<YesType, NoType>>
@@ -97,7 +97,7 @@ namespace krys::web::css::computed
         using enum web::FontVariantLigatures;
         switch (value)
         {
-          case Normal: return std::nullopt;
+          case Normal: return null;
           case No:     return NoType {};
           case Yes:    return YesType {};
         }
@@ -105,14 +105,13 @@ namespace krys::web::css::computed
       };
 
       return visitor(css::CreateSpaceSeparated(
-        tupleValue.template operator()<css::keywords::CommonLigatures, css::keywords::NoCommonLigatures>(
+        tupleValue.template operator()<keywords::CommonLigatures, keywords::NoCommonLigatures>(
           _platform.Common),
-        tupleValue.template operator()<css::keywords::DiscretionaryLigatures,
-                                       css::keywords::NoDiscretionaryLigatures>(_platform.Discretionary),
-        tupleValue.template operator()<css::keywords::HistoricalLigatures,
-                                       css::keywords::NoHistoricalLigatures>(_platform.Historical),
-        tupleValue.template operator()<css::keywords::Contextual, css::keywords::NoContextual>(
-          _platform.Contextual)));
+        tupleValue.template operator()<keywords::DiscretionaryLigatures, keywords::NoDiscretionaryLigatures>(
+          _platform.Discretionary),
+        tupleValue.template operator()<keywords::HistoricalLigatures, keywords::NoHistoricalLigatures>(
+          _platform.Historical),
+        tupleValue.template operator()<keywords::Contextual, keywords::NoContextual>(_platform.Contextual)));
     }
 
     KRYS_NODISCARD constexpr bool operator==(const FontVariantLigatures &) const noexcept = default;

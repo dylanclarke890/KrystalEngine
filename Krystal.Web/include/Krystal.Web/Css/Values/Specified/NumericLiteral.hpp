@@ -135,7 +135,7 @@ namespace krys::web::css
   struct NumericLiteral<U, R>
   {
     using UnitType = U;
-    using UnitTraits = css::UnitTraits<UnitType>;
+    using UnitTraits = UnitTraits<UnitType>;
 
     constexpr static auto Range = R;
     constexpr static auto Kind = UnitTraits::Kind;

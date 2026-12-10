@@ -33,30 +33,29 @@ namespace krys::web::css
 {
   // MARK: Length Canonicalization
 
-  double CanonicalizeLength(double value, css::LengthUnit unit, css::NoConversionDataRequiredTag) noexcept
+  double CanonicalizeLength(double value, LengthUnit unit, NoConversionDataRequiredTag) noexcept
   {
     return ComputeNonCalcLengthDouble(value, unit, {});
   }
 
-  double CanonicalizeLength(double value, css::LengthUnit unit,
-                            const css::ToLengthConversionData &conversionData) noexcept
+  double CanonicalizeLength(double value, LengthUnit unit,
+                            const ToLengthConversionData &conversionData) noexcept
   {
     return ComputeNonCalcLengthDouble(value, unit, conversionData);
   }
 
   float ClampLengthToAllowedLimits(double value) noexcept
   {
-    return ClampTo<float>(static_cast<float>(value), css::MinValueForCssLength, css::MaxValueForCssLength);
+    return ClampTo<float>(static_cast<float>(value), MinValueForCssLength, MaxValueForCssLength);
   }
 
-  float CanonicalizeAndClampLength(double value, css::LengthUnit unit,
-                                   css::NoConversionDataRequiredTag token) noexcept
+  float CanonicalizeAndClampLength(double value, LengthUnit unit, NoConversionDataRequiredTag token) noexcept
   {
     return ClampLengthToAllowedLimits(CanonicalizeLength(value, unit, token));
   }
 
-  float CanonicalizeAndClampLength(double value, css::LengthUnit unit,
-                                   const css::ToLengthConversionData &conversionData) noexcept
+  float CanonicalizeAndClampLength(double value, LengthUnit unit,
+                                   const ToLengthConversionData &conversionData) noexcept
   {
     return ClampLengthToAllowedLimits(CanonicalizeLength(value, unit, conversionData));
   }

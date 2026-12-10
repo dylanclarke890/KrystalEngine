@@ -67,6 +67,6 @@ namespace krys::web::css::traits
   {
     KRYS_NODISCARD computed::ImageWrapper operator()(const computed::ImageWrapper &,
                                                      const computed::ImageWrapper &,
-                                                     const css::lerp::Context &) noexcept;
+                                                     const lerp::Context &) noexcept;
   };
 }

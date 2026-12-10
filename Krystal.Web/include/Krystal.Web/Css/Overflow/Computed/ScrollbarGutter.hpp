@@ -42,16 +42,15 @@ namespace krys::web::css::computed
   // https://www.w3.org/TR/css-overflow-3/#propdef-scrollbar-gutter
   struct ScrollbarGutter
   {
-    constexpr ScrollbarGutter(css::keywords::Auto) noexcept : _type {Type::Auto}
+    constexpr ScrollbarGutter(keywords::Auto) noexcept : _type {Type::Auto}
     {
     }
 
-    constexpr ScrollbarGutter(css::keywords::Stable) noexcept : _type {Type::Stable}
+    constexpr ScrollbarGutter(keywords::Stable) noexcept : _type {Type::Stable}
     {
     }
 
-    constexpr ScrollbarGutter(css::keywords::Stable, css::keywords::BothEdges) noexcept
-        : _type {Type::StableBothEdges}
+    constexpr ScrollbarGutter(keywords::Stable, keywords::BothEdges) noexcept : _type {Type::StableBothEdges}
     {
     }
 
@@ -77,10 +76,10 @@ namespace krys::web::css::computed
 
       switch (_type)
       {
-        case Type::Auto:   return visitor(css::keywords::Auto {});
-        case Type::Stable: return visitor(css::keywords::Stable {});
+        case Type::Auto:   return visitor(keywords::Auto {});
+        case Type::Stable: return visitor(keywords::Stable {});
         case Type::StableBothEdges:
-          return visitor(css::CreateSpaceSeparated(css::keywords::Stable {}, css::keywords::BothEdges {}));
+          return visitor(css::CreateSpaceSeparated(keywords::Stable {}, keywords::BothEdges {}));
       }
       krys_unreachable();
     }

@@ -37,19 +37,19 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-fonts/#propdef-font-palette
   struct FontPalette
   {
-    FontPalette(css::keywords::Normal) noexcept : _platform {web::FontPalette::Type::Normal, null}
+    FontPalette(keywords::Normal) noexcept : _platform {web::FontPalette::Type::Normal, null}
     {
     }
 
-    FontPalette(css::keywords::Light) noexcept : _platform {web::FontPalette::Type::Light, null}
+    FontPalette(keywords::Light) noexcept : _platform {web::FontPalette::Type::Light, null}
     {
     }
 
-    FontPalette(css::keywords::Dark) noexcept : _platform {web::FontPalette::Type::Dark, null}
+    FontPalette(keywords::Dark) noexcept : _platform {web::FontPalette::Type::Dark, null}
     {
     }
 
-    FontPalette(css::CustomIdentifier &&identifier) noexcept
+    FontPalette(CustomIdentifier &&identifier) noexcept
         : _platform {web::FontPalette::Type::Custom, krys::move(identifier.Value)}
     {
     }
@@ -69,10 +69,10 @@ namespace krys::web::css::computed
 
       switch (_platform.PaletteType)
       {
-        case web::FontPalette::Type::Normal: return visitor(css::keywords::Normal {});
-        case web::FontPalette::Type::Light:  return visitor(css::keywords::Light {});
-        case web::FontPalette::Type::Dark:   return visitor(css::keywords::Dark {});
-        case web::FontPalette::Type::Custom: return visitor(css::CustomIdentifier {_platform.Identifier});
+        case web::FontPalette::Type::Normal: return visitor(keywords::Normal {});
+        case web::FontPalette::Type::Light:  return visitor(keywords::Light {});
+        case web::FontPalette::Type::Dark:   return visitor(keywords::Dark {});
+        case web::FontPalette::Type::Custom: return visitor(CustomIdentifier {_platform.Identifier});
       }
       krys_unreachable();
     }

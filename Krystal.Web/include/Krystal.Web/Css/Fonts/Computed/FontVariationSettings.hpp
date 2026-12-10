@@ -49,9 +49,9 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-fonts-4/#propdef-font-variation-settings
   struct FontVariationSettings
   {
-    using Value = css::computed::Number<css::All, float>;
+    using Value = computed::Number<All, float>;
 
-    FontVariationSettings(css::keywords::Normal) noexcept : _platform {}
+    FontVariationSettings(keywords::Normal) noexcept : _platform {}
     {
     }
 
@@ -86,7 +86,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::FontVariationSettings>
   {
     KRYS_NODISCARD computed::FontVariationSettings operator()(const specified::FontVariationSettings &,
-                                                              const css::StyleBuilderState &) noexcept;
+                                                              const StyleBuilderState &) noexcept;
   };
 
   template <>

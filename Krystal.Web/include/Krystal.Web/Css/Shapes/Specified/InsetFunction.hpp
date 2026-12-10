@@ -45,7 +45,7 @@ namespace krys::web::css::specified
     using InsetsType = SpaceSeparated<Coalescing<RectEdges<LengthPercentage<>>>>;
 
     InsetsType Insets;
-    css::specified::BorderRadius Radii;
+    specified::BorderRadius Radii;
 
     KRYS_NODISCARD bool operator==(const Inset &) const noexcept = default;
   };

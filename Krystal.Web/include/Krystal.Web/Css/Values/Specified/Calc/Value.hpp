@@ -71,18 +71,17 @@ namespace krys::web::css::specified::calc
   class Value final : public RefCounted<Value>
   {
   private:
-    css::NumericKind _kind;
-    css::NumericRange _range;
+    NumericKind _kind;
+    NumericRange _range;
     calc::Tree _tree;
 
   public:
-    KRYS_NODISCARD static RefPtr<Value> Parse(TokenRange &, PropertyParserState &, css::NumericKind,
-                                              css::NumericRange, AllowedSymbols,
-                                              NumberParsingOptions) noexcept;
+    KRYS_NODISCARD static RefPtr<Value> Parse(TokenRange &, PropertyParserState &, NumericKind, NumericRange,
+                                              AllowedSymbols, NumberParsingOptions) noexcept;
 
-    KRYS_NODISCARD static Ref<Value> Create(const css::computed::calc::Value &, const RenderStyle &) noexcept;
+    KRYS_NODISCARD static Ref<Value> Create(const computed::calc::Value &, const RenderStyle &) noexcept;
 
-    KRYS_NODISCARD static Ref<Value> Create(css::NumericKind, css::NumericRange, calc::Tree &&) noexcept;
+    KRYS_NODISCARD static Ref<Value> Create(NumericKind, NumericRange, calc::Tree &&) noexcept;
 
     ~Value() noexcept;
 
@@ -97,12 +96,12 @@ namespace krys::web::css::specified::calc
 
     KRYS_NODISCARD Ref<Value> CopySimplified(NoConversionDataRequiredTag, const SymbolTable &) const noexcept;
 
-    KRYS_NODISCARD css::NumericKind GetKind() const noexcept
+    KRYS_NODISCARD NumericKind GetKind() const noexcept
     {
       return _kind;
     }
 
-    KRYS_NODISCARD css::NumericRange GetRange() const noexcept
+    KRYS_NODISCARD NumericRange GetRange() const noexcept
     {
       return _range;
     }
@@ -132,17 +131,17 @@ namespace krys::web::css::specified::calc
 
     KRYS_NODISCARD double ComputeLengthPx(const ToLengthConversionData &, const SymbolTable &) const noexcept;
 
-    KRYS_NODISCARD Ref<css::computed::calc::Value>
+    KRYS_NODISCARD Ref<computed::calc::Value>
       CreateCalculationValue(NoConversionDataRequiredTag) const noexcept;
 
-    KRYS_NODISCARD Ref<css::computed::calc::Value> CreateCalculationValue(NoConversionDataRequiredTag,
-                                                                          const SymbolTable &) const noexcept;
+    KRYS_NODISCARD Ref<computed::calc::Value> CreateCalculationValue(NoConversionDataRequiredTag,
+                                                                     const SymbolTable &) const noexcept;
 
-    KRYS_NODISCARD Ref<css::computed::calc::Value>
+    KRYS_NODISCARD Ref<computed::calc::Value>
       CreateCalculationValue(const ToLengthConversionData &) const noexcept;
 
-    KRYS_NODISCARD Ref<css::computed::calc::Value> CreateCalculationValue(const ToLengthConversionData &,
-                                                                          const SymbolTable &) const noexcept;
+    KRYS_NODISCARD Ref<computed::calc::Value> CreateCalculationValue(const ToLengthConversionData &,
+                                                                     const SymbolTable &) const noexcept;
 
     void CollectDependencies(ComputedStyleDependencies &) const noexcept;
 
@@ -156,7 +155,7 @@ namespace krys::web::css::specified::calc
     }
 
   private:
-    explicit Value(css::NumericKind, css::NumericRange, calc::Tree &&) noexcept;
+    explicit Value(NumericKind, NumericRange, calc::Tree &&) noexcept;
 
     KRYS_NODISCARD double ClampToPermittedRange(double) const noexcept;
   };

@@ -77,7 +77,7 @@ namespace krys::web::css::traits
 {
   computed::CornerShapeValue
     ToComputed<computed::CornerShapeValue>::operator()(const specified::CornerShapeValue &value,
-                                                       const css::StyleBuilderState &state) noexcept
+                                                       const StyleBuilderState &state) noexcept
   {
     using Computed = computed::CornerShapeValue;
 

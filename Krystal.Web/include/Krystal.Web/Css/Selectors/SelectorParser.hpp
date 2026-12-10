@@ -106,7 +106,7 @@ namespace krys::web::css
     /// @brief Parses a pseudo-element string such as `::before` or `::highlight(name)`, as passed to
     /// `getComputedStyle()`.
     /// @return Whether the string is a valid pseudo-element, and its identifier if it has its own style.
-    KRYS_NODISCARD static Pair<bool, Maybe<css::PseudoElementIdentifier>>
+    KRYS_NODISCARD static Pair<bool, Maybe<PseudoElementIdentifier>>
       ParsePseudoElement(CSSOMStringView input, const SelectorParserContext &context) noexcept;
 
   private:

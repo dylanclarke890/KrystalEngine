@@ -45,7 +45,7 @@ namespace krys::web::css::specified
   {
     using Descriptor = D;
 
-    css::specified::Color Origin;
+    specified::Color Origin;
     CSSColorParseTypeWithCalcAndSymbols<Descriptor> Components;
 
     KRYS_NODISCARD bool operator==(const RelativeColor<Descriptor> &) const noexcept = default;

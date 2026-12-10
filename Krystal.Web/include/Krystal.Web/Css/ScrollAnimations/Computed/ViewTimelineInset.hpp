@@ -42,7 +42,7 @@ namespace krys::web::css
 namespace krys::web::css::computed
 {
   // <view-timeline-inset-list> = <single-view-timeline-inset>#
-  using ViewTimelineInsetList = css::CommaSeparated<FixedList<SingleViewTimelineInset>>;
+  using ViewTimelineInsetList = CommaSeparated<FixedList<SingleViewTimelineInset>>;
 
   // Default value for <'view-timeline-inset'> is 'auto'.
   struct ViewTimelineInsetDefaulter
@@ -54,12 +54,12 @@ namespace krys::web::css::computed
 
   // <'view-timeline-inset'> = <view-timeline-inset-list>
   // https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline-inset
-  struct ViewTimelineInset : css::ListOrDefault<ViewTimelineInsetList, ViewTimelineInsetDefaulter>
+  struct ViewTimelineInset : ListOrDefault<ViewTimelineInsetList, ViewTimelineInsetDefaulter>
   {
     using css::ListOrDefault<ViewTimelineInsetList, ViewTimelineInsetDefaulter>::ListOrDefault;
 
     // Special constructor for use constructing initial 'auto' value.
-    ViewTimelineInset(css::keywords::Auto) noexcept
+    ViewTimelineInset(keywords::Auto) noexcept
         : css::ListOrDefault<ViewTimelineInsetList, ViewTimelineInsetDefaulter> {DefaultValue}
     {
     }
@@ -73,7 +73,7 @@ namespace krys::web::css::traits
   {
     KRYS_NODISCARD computed::ViewTimelineInset
       operator()(const CommaSeparated<SmallList<specified::SingleViewTimelineInset, 0>> &,
-                 const css::StyleBuilderState &) noexcept;
+                 const StyleBuilderState &) noexcept;
   };
 }
 

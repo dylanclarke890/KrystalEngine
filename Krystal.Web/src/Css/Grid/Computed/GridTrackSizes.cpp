@@ -33,7 +33,7 @@ namespace krys::web::css::computed
 {
   const GridTrackSize &GridTrackSizeDefaulter::operator()() const noexcept
   {
-    static NeverDestroyed<GridTrackSize> staticValue {css::keywords::Auto {}};
+    static NeverDestroyed<GridTrackSize> staticValue {keywords::Auto {}};
     return *staticValue;
   }
 }
@@ -42,7 +42,7 @@ namespace krys::web::css::traits
 {
   computed::GridTrackSizes
     ToComputed<computed::GridTrackSizes>::operator()(const specified::GridTrackSizes &value,
-                                                     const css::StyleBuilderState &state) noexcept
+                                                     const StyleBuilderState &state) noexcept
   {
     return computed::GridTrackSizeList(
       std::from_range,

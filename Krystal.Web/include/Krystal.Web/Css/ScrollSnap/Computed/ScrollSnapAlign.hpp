@@ -37,29 +37,29 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-scroll-snap-1/#propdef-scroll-snap-align
   struct ScrollSnapAlign
   {
-    constexpr ScrollSnapAlign(css::keywords::None) noexcept
+    constexpr ScrollSnapAlign(keywords::None) noexcept
     {
     }
 
-    constexpr ScrollSnapAlign(css::computed::ScrollSnapAxisAlignType bothAxes) noexcept
+    constexpr ScrollSnapAlign(computed::ScrollSnapAxisAlignType bothAxes) noexcept
         : BlockAlign {bothAxes}, InlineAlign {bothAxes}
     {
     }
 
-    constexpr ScrollSnapAlign(css::computed::ScrollSnapAxisAlignType blockAlign,
-                              css::computed::ScrollSnapAxisAlignType inlineAlign) noexcept
+    constexpr ScrollSnapAlign(computed::ScrollSnapAxisAlignType blockAlign,
+                              computed::ScrollSnapAxisAlignType inlineAlign) noexcept
         : BlockAlign {blockAlign}, InlineAlign {inlineAlign}
     {
     }
 
     KRYS_NODISCARD bool IsNone() const noexcept
     {
-      return BlockAlign == css::computed::ScrollSnapAxisAlignType::None
-             && InlineAlign == css::computed::ScrollSnapAxisAlignType::None;
+      return BlockAlign == computed::ScrollSnapAxisAlignType::None
+             && InlineAlign == computed::ScrollSnapAxisAlignType::None;
     }
 
-    css::computed::ScrollSnapAxisAlignType BlockAlign {css::computed::ScrollSnapAxisAlignType::None};
-    css::computed::ScrollSnapAxisAlignType InlineAlign {css::computed::ScrollSnapAxisAlignType::None};
+    computed::ScrollSnapAxisAlignType BlockAlign {computed::ScrollSnapAxisAlignType::None};
+    computed::ScrollSnapAxisAlignType InlineAlign {computed::ScrollSnapAxisAlignType::None};
 
     KRYS_NODISCARD constexpr bool operator==(const ScrollSnapAlign &) const noexcept = default;
   };

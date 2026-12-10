@@ -37,7 +37,7 @@ namespace krys::web::css::specified::calc
   struct SerialisationOptions
   {
     // `Range` represents the allowed numeric range for the calculated result.
-    css::NumericRange Range;
+    NumericRange Range;
   };
 
   // https://drafts.csswg.org/css-values-4/#serialize-a-math-function

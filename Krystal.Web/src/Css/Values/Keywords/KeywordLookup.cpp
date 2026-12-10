@@ -27,33 +27,33 @@ namespace krys::web::css
     }
   }
 
-  css::PropertyId PropertyIdFromName(CSSOMStringView name) noexcept
+  PropertyId PropertyIdFromName(CSSOMStringView name) noexcept
   {
     if (name.empty() || name.size() > MaxPropertyNameLength)
     {
-      return css::PropertyId::Invalid;
+      return PropertyId::Invalid;
     }
 
     Array<char8, MaxPropertyNameLength> buffer;
     if (!ToASCIILowerInto(name, buffer))
     {
-      return css::PropertyId::Invalid;
+      return PropertyId::Invalid;
     }
 
     return FindProperty(CSSOMStringView(buffer.data(), name.size()));
   }
 
-  css::ValueId ValueIdFromName(CSSOMStringView name) noexcept
+  ValueId ValueIdFromName(CSSOMStringView name) noexcept
   {
     if (name.empty() || name.size() > MaxValueKeywordLength)
     {
-      return css::ValueId::Invalid;
+      return ValueId::Invalid;
     }
 
     Array<char8, MaxValueKeywordLength> buffer;
     if (!ToASCIILowerInto(name, buffer))
     {
-      return css::ValueId::Invalid;
+      return ValueId::Invalid;
     }
 
     return FindValueKeyword(CSSOMStringView(buffer.data(), name.size()));

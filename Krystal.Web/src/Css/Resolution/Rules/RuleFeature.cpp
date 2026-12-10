@@ -71,7 +71,7 @@ namespace krys::web::css
     }
 
     KRYS_NODISCARD MatchElement ComputeNextMatchElement(MatchElement matchElement,
-                                                        css::SelectorRelation relation) noexcept
+                                                        SelectorRelation relation) noexcept
     {
       krys_debug_assert(!IsHasPseudoClassMatchElement(matchElement));
 
@@ -79,39 +79,39 @@ namespace krys::web::css
       {
         switch (relation)
         {
-          case css::SelectorRelation::Compounding: return matchElement;
-          case css::SelectorRelation::Descendant:  return MatchElement::Ancestor;
-          case css::SelectorRelation::Child:       return MatchElement::Parent;
-          case css::SelectorRelation::SubsequentSibling:
+          case SelectorRelation::Compounding: return matchElement;
+          case SelectorRelation::Descendant:  return MatchElement::Ancestor;
+          case SelectorRelation::Child:       return MatchElement::Parent;
+          case SelectorRelation::SubsequentSibling:
             if (matchElement == MatchElement::AnySibling)
             {
               return MatchElement::AnySibling;
             }
             return MatchElement::IndirectSibling;
-          case css::SelectorRelation::NextSibling:
+          case SelectorRelation::NextSibling:
             if (matchElement == MatchElement::AnySibling)
             {
               return MatchElement::AnySibling;
             }
             return matchElement == MatchElement::Subject ? MatchElement::DirectSibling
                                                          : MatchElement::IndirectSibling;
-          case css::SelectorRelation::ShadowDescendant:
-          case css::SelectorRelation::ShadowPartDescendant: return MatchElement::Host;
-          case css::SelectorRelation::ShadowSlotted:        return MatchElement::HostChild;
+          case SelectorRelation::ShadowDescendant:
+          case SelectorRelation::ShadowPartDescendant: return MatchElement::Host;
+          case SelectorRelation::ShadowSlotted:        return MatchElement::HostChild;
         }
       }
       switch (relation)
       {
-        case css::SelectorRelation::Compounding: return matchElement;
-        case css::SelectorRelation::Descendant:
-        case css::SelectorRelation::Child:       return MatchElement::Ancestor;
-        case css::SelectorRelation::SubsequentSibling:
-        case css::SelectorRelation::NextSibling:
+        case SelectorRelation::Compounding: return matchElement;
+        case SelectorRelation::Descendant:
+        case SelectorRelation::Child:       return MatchElement::Ancestor;
+        case SelectorRelation::SubsequentSibling:
+        case SelectorRelation::NextSibling:
           return matchElement == MatchElement::Parent ? MatchElement::ParentSibling
                                                       : MatchElement::AncestorSibling;
-        case css::SelectorRelation::ShadowDescendant:
-        case css::SelectorRelation::ShadowPartDescendant: return MatchElement::Host;
-        case css::SelectorRelation::ShadowSlotted:        return MatchElement::HostChild;
+        case SelectorRelation::ShadowDescendant:
+        case SelectorRelation::ShadowPartDescendant: return MatchElement::Host;
+        case SelectorRelation::ShadowSlotted:        return MatchElement::HostChild;
       }
       krys_debug_assert(false);
       return matchElement;
@@ -149,7 +149,7 @@ namespace krys::web::css
     }
 
     KRYS_NODISCARD MatchElement ComputeNextHasPseudoClassMatchElement(MatchElement matchElement,
-                                                                      css::SelectorRelation relation,
+                                                                      SelectorRelation relation,
                                                                       CanBreakScope canBreakScope) noexcept
     {
       krys_debug_assert(IsHasPseudoClassMatchElement(matchElement));
@@ -160,21 +160,20 @@ namespace krys::web::css
       }
 
       // `:has(:is(foo bar))` can be affected by changes outside the :has scope.
-      if (relation == css::SelectorRelation::Descendant || relation == css::SelectorRelation::Child)
+      if (relation == SelectorRelation::Descendant || relation == SelectorRelation::Child)
       {
         // However, for `:has(> :is(.x > .y))`, the child combinator (>) inside :is() is still scoped to the
         // direct child's tree. The parent in the relationship must be the direct child itself, which is
         // within the :has(>) scope. Only descendant combinators can reach outside this scope (to ancestors of
         // the subject element).
-        if (matchElement == MatchElement::HasChild && relation == css::SelectorRelation::Child)
+        if (matchElement == MatchElement::HasChild && relation == SelectorRelation::Child)
         {
           return matchElement;
         }
         return MatchElement::HasScopeBreaking;
       }
 
-      if (relation == css::SelectorRelation::SubsequentSibling
-          || relation == css::SelectorRelation::NextSibling)
+      if (relation == SelectorRelation::SubsequentSibling || relation == SelectorRelation::NextSibling)
       {
         // `:has(~ :is(.x ~ .y))` must look at previous siblings of the :scope scope too.
         if (matchElement == MatchElement::HasSibling)
@@ -193,15 +192,15 @@ namespace krys::web::css
     }
 
     KRYS_NODISCARD MatchElement ComputeSubSelectorMatchElement(MatchElement matchElement,
-                                                               const css::Selector &selector,
-                                                               const css::Selector &childSelector) noexcept
+                                                               const Selector &selector,
+                                                               const Selector &childSelector) noexcept
     {
-      if (selector.Match() == css::SelectorMatch::PseudoClass)
+      if (selector.Match() == SelectorMatch::PseudoClass)
       {
         auto type = selector.PseudoClass();
         // For :nth-child(n of .some-subselector) where an element change may affect other elements similar to
         // sibling combinators.
-        if (type == css::SelectorPseudoClass::NthChild || type == css::SelectorPseudoClass::NthLastChild)
+        if (type == SelectorPseudoClass::NthChild || type == SelectorPseudoClass::NthLastChild)
         {
           if (matchElement == MatchElement::Parent)
           {
@@ -215,12 +214,12 @@ namespace krys::web::css
         }
 
         // Similarly for :host().
-        if (type == css::SelectorPseudoClass::Host)
+        if (type == SelectorPseudoClass::Host)
         {
           return MatchElement::Host;
         }
 
-        if (type == css::SelectorPseudoClass::Has)
+        if (type == SelectorPseudoClass::Has)
         {
           auto hasSelectorMatchElement = ComputeHasPseudoClassMatchElement(childSelector);
           if (hasSelectorMatchElement == MatchElement::HasChild)
@@ -250,10 +249,10 @@ namespace krys::web::css
           return hasSelectorMatchElement;
         }
       }
-      if (selector.Match() == css::SelectorMatch::PseudoElement)
+      if (selector.Match() == SelectorMatch::PseudoElement)
       {
         // Similarly for ::slotted().
-        if (selector.PseudoElement() == css::SelectorPseudoElement::Slotted)
+        if (selector.PseudoElement() == SelectorPseudoElement::Slotted)
         {
           return MatchElement::Host;
         }
@@ -262,8 +261,8 @@ namespace krys::web::css
       return matchElement;
     }
 
-    KRYS_NODISCARD PseudoClassInvalidationKey MakePseudoClassInvalidationKey(
-      css::SelectorPseudoClass pseudoClass, const css::Selector &selector) noexcept
+    KRYS_NODISCARD PseudoClassInvalidationKey
+      MakePseudoClassInvalidationKey(SelectorPseudoClass pseudoClass, const Selector &selector) noexcept
     {
       CSSOMStringAtom attributeName = null;
       CSSOMStringAtom className = null;
@@ -271,18 +270,18 @@ namespace krys::web::css
       for (auto *simpleSelector = selector.LastInCompoundSelector(); simpleSelector;
            simpleSelector = simpleSelector->PrecedingComplexSelectorComponent())
       {
-        if (simpleSelector->Match() == css::SelectorMatch::Id)
+        if (simpleSelector->Match() == SelectorMatch::Id)
         {
           return css::MakePseudoClassInvalidationKey(pseudoClass, InvalidationKeyType::Id,
                                                      simpleSelector->Value());
         }
 
-        if (simpleSelector->Match() == css::SelectorMatch::Class && className == null)
+        if (simpleSelector->Match() == SelectorMatch::Class && className == null)
         {
           className = simpleSelector->Value();
         }
 
-        if (simpleSelector->Match() == css::SelectorMatch::Type)
+        if (simpleSelector->Match() == SelectorMatch::Type)
         {
           tagName = simpleSelector->TagLocalNameLower();
         }
@@ -293,7 +292,7 @@ namespace krys::web::css
           attributeName = simpleSelector->Attribute().LocalNameLower();
         }
 
-        if (simpleSelector->Relation() != css::SelectorRelation::Compounding)
+        if (simpleSelector->Relation() != SelectorRelation::Compounding)
         {
           break;
         }
@@ -330,7 +329,7 @@ namespace krys::web::css
     }
   }
 
-  MatchElement ComputeHasPseudoClassMatchElement(const css::Selector &hasSelector) noexcept
+  MatchElement ComputeHasPseudoClassMatchElement(const Selector &hasSelector) noexcept
   {
     auto hasMatchElement = MatchElement::Subject;
     for (auto *simpleSelector = &hasSelector; simpleSelector->PrecedingComplexSelectorComponent();
@@ -376,7 +375,7 @@ namespace krys::web::css
     krys_debug_assert(SelectorListIndex == ruleData.SelectorListIndex());
   }
 
-  const css::Selector &RuleAndSelector::Selector() const noexcept
+  const Selector &RuleAndSelector::Selector() const noexcept
   {
     return *StyleRule->GetSelectorList().SelectorComponentAt(SelectorIndex);
   }
@@ -389,16 +388,15 @@ namespace krys::web::css
 
   RuleFeatureWithInvalidationSelector::RuleFeatureWithInvalidationSelector(
     const RuleData &ruleData, css::MatchElement matchElement, css::IsNegation isNegation,
-    css::SelectorList &&invalidationSelector) noexcept
+    SelectorList &&invalidationSelector) noexcept
       : RuleFeature(ruleData, matchElement, isNegation),
         InvalidationSelector(krys::move(invalidationSelector))
   {
   }
 
   SelectorDeduplicationKey::SelectorDeduplicationKey(const css::Selector &selector) noexcept
-      : Selector(&selector),
-        CachedHash(css::HashComplexSelector(
-          selector, css::ComplexSelectorsEqualMode::IgnoreNonElementBackedPseudoElements))
+      : Selector(&selector), CachedHash(css::HashComplexSelector(
+                               selector, ComplexSelectorsEqualMode::IgnoreNonElementBackedPseudoElements))
   {
   }
 
@@ -407,32 +405,32 @@ namespace krys::web::css
     // Selectors like '.foo' and '.foo::before' are equal for invalidation as they both invalidate the
     // generating element.
     return css::ComplexSelectorsEqual(*Selector, *other.Selector,
-                                      css::ComplexSelectorsEqualMode::IgnoreNonElementBackedPseudoElements);
+                                      ComplexSelectorsEqualMode::IgnoreNonElementBackedPseudoElements);
   }
 
   DoesBreakScope RuleFeatureSet::RecursivelyCollectFeaturesFromSelector(
-    SelectorFeatures &selectorFeatures, const css::Selector &firstSelector, css::MatchElement matchElement,
-    css::IsNegation isNegation, CanBreakScope allComponentsCanBreakScope) noexcept
+    SelectorFeatures &selectorFeatures, const Selector &firstSelector, MatchElement matchElement,
+    IsNegation isNegation, CanBreakScope allComponentsCanBreakScope) noexcept
   {
     auto doesBreakScope = DoesBreakScope::No;
-    const css::Selector *selector = &firstSelector;
+    const Selector *selector = &firstSelector;
     while (true)
     {
       auto canBreakScope = allComponentsCanBreakScope;
-      if (selector->Match() == css::SelectorMatch::Id)
+      if (selector->Match() == SelectorMatch::Id)
       {
         IdsInRules.insert(selector->Value());
-        if (matchElement == css::MatchElement::Parent || matchElement == css::MatchElement::Ancestor)
+        if (matchElement == MatchElement::Parent || matchElement == MatchElement::Ancestor)
         {
           IdsMatchingAncestorsInRules.insert(selector->Value());
         }
-        else if (IsHasPseudoClassMatchElement(matchElement) || matchElement == css::MatchElement::AnySibling
-                 || matchElement == css::MatchElement::Host || matchElement == css::MatchElement::HostChild)
+        else if (IsHasPseudoClassMatchElement(matchElement) || matchElement == MatchElement::AnySibling
+                 || matchElement == MatchElement::Host || matchElement == MatchElement::HostChild)
         {
           selectorFeatures.Ids.emplace_back(selector, matchElement, isNegation);
         }
       }
-      else if (selector->Match() == css::SelectorMatch::Class)
+      else if (selector->Match() == SelectorMatch::Class)
       {
         selectorFeatures.Classes.emplace_back(selector, matchElement, isNegation);
       }
@@ -442,12 +440,12 @@ namespace krys::web::css
         AttributeLocalNamesInRules.insert(selector->Attribute().LocalName());
         selectorFeatures.Attributes.emplace_back(selector, matchElement, isNegation);
       }
-      else if (selector->Match() == css::SelectorMatch::PseudoElement)
+      else if (selector->Match() == SelectorMatch::PseudoElement)
       {
         // Don't put anything here as selectors that differ by pseudo-element only are collected only once.
         // Pseudo-elements are handled in CollectPseudoElementFeatures.
       }
-      else if (selector->Match() == css::SelectorMatch::PseudoClass)
+      else if (selector->Match() == SelectorMatch::PseudoClass)
       {
         bool isLogicalCombination = css::IsLogicalCombinationPseudoClass(selector->PseudoClass());
         if (!isLogicalCombination)
@@ -463,14 +461,13 @@ namespace krys::web::css
         }
       }
 
-      if (const css::SelectorList *selectorList = selector->SubSelectors())
+      if (const SelectorList *selectorList = selector->SubSelectors())
       {
         auto subSelectorIsNegation = isNegation;
-        if (selector->Match() == css::SelectorMatch::PseudoClass
-            && selector->PseudoClass() == css::SelectorPseudoClass::Not)
+        if (selector->Match() == SelectorMatch::PseudoClass
+            && selector->PseudoClass() == SelectorPseudoClass::Not)
         {
-          subSelectorIsNegation =
-            isNegation == css::IsNegation::No ? css::IsNegation::Yes : css::IsNegation::No;
+          subSelectorIsNegation = isNegation == IsNegation::No ? IsNegation::Yes : IsNegation::No;
         }
 
         for (auto &subSelector : *selectorList)
@@ -478,8 +475,8 @@ namespace krys::web::css
           auto subSelectorMatchElement = ComputeSubSelectorMatchElement(matchElement, *selector, subSelector);
           auto pseudoClassDoesBreakScope = RecursivelyCollectFeaturesFromSelector(
             selectorFeatures, subSelector, subSelectorMatchElement, subSelectorIsNegation, canBreakScope);
-          if (selector->Match() == css::SelectorMatch::PseudoClass
-              && selector->PseudoClass() == css::SelectorPseudoClass::Has)
+          if (selector->Match() == SelectorMatch::PseudoClass
+              && selector->PseudoClass() == SelectorPseudoClass::Has)
           {
             selectorFeatures.HasPseudoClasses.emplace_back(&subSelector, subSelectorMatchElement, isNegation,
                                                            pseudoClassDoesBreakScope);
@@ -517,7 +514,7 @@ namespace krys::web::css
     return doesBreakScope;
   }
 
-  PseudoClassInvalidationKey MakePseudoClassInvalidationKey(css::SelectorPseudoClass pseudoClass,
+  PseudoClassInvalidationKey MakePseudoClassInvalidationKey(SelectorPseudoClass pseudoClass,
                                                             InvalidationKeyType keyType,
                                                             const CSSOMStringAtom &keyString) noexcept
   {
@@ -525,7 +522,7 @@ namespace krys::web::css
     return {ToUnderlying(pseudoClass), static_cast<uint8>(keyType), keyString};
   }
 
-  PseudoClassInvalidationKey MakePseudoClassInvalidationKey(css::SelectorPseudoClass pseudoClass,
+  PseudoClassInvalidationKey MakePseudoClassInvalidationKey(SelectorPseudoClass pseudoClass,
                                                             InvalidationKeyType keyType) noexcept
   {
     return MakePseudoClassInvalidationKey(pseudoClass, keyType, dom::StarAtom());
@@ -537,7 +534,7 @@ namespace krys::web::css
   }
 
   void RuleFeatureSet::CollectFeatures(CollectionContext &collectionContext, const RuleData &ruleData,
-                                       const List<Ref<const css::ScopeRule>> &scopeRules) noexcept
+                                       const List<Ref<const ScopeRule>> &scopeRules) noexcept
   {
     SelectorFeatures selectorFeatures;
 
@@ -555,15 +552,14 @@ namespace krys::web::css
 
     for (auto &scopeRule : scopeRules)
     {
-      auto collectSelectorList = [&](const css::SelectorList &selectorList)
+      auto collectSelectorList = [&](const SelectorList &selectorList)
       {
         if (!selectorList.IsEmpty())
         {
           for (auto &subSelector : selectorList)
           {
-            RecursivelyCollectFeaturesFromSelector(selectorFeatures, subSelector,
-                                                   css::MatchElement::Ancestor);
-            RecursivelyCollectFeaturesFromSelector(selectorFeatures, subSelector, css::MatchElement::Subject);
+            RecursivelyCollectFeaturesFromSelector(selectorFeatures, subSelector, MatchElement::Ancestor);
+            RecursivelyCollectFeaturesFromSelector(selectorFeatures, subSelector, MatchElement::Subject);
           }
         }
       };
@@ -591,7 +587,7 @@ namespace krys::web::css
 
         SetUsesMatchElement(matchElement);
 
-        if (hostAffectingNames && matchElement == css::MatchElement::Host)
+        if (hostAffectingNames && matchElement == MatchElement::Host)
         {
           hostAffectingNames->insert(name);
         }
@@ -609,9 +605,8 @@ namespace krys::web::css
       {
         featureVector = CreateUnique<List<RuleFeatureWithInvalidationSelector>>();
       }
-      featureVector->emplace_back(ruleData, matchElement, isNegation,
-                                  css::SelectorList::CopySimple(*selector));
-      if (matchElement == css::MatchElement::Host)
+      featureVector->emplace_back(ruleData, matchElement, isNegation, SelectorList::CopySimple(*selector));
+      if (matchElement == MatchElement::Host)
       {
         AttributesAffectingHost.insert(selector->Attribute().LocalNameLower());
       }
@@ -628,7 +623,7 @@ namespace krys::web::css
         featureVector = CreateUnique<RuleFeatureVector>();
       }
       featureVector->emplace_back(ruleData, matchElement, isNegation);
-      if (matchElement == css::MatchElement::Host)
+      if (matchElement == MatchElement::Host)
       {
         PseudoClassesAffectingHost.insert(selector->PseudoClass());
       }
@@ -641,13 +636,12 @@ namespace krys::web::css
       auto &[selector, matchElement, isNegation, doesBreakScope] = entry;
       // The selector argument points to a selector inside :has() selector list instead of :has() itself.
       auto &featureVector =
-        HasPseudoClassRules[MakePseudoClassInvalidationKey(css::SelectorPseudoClass::Has, *selector)];
+        HasPseudoClassRules[MakePseudoClassInvalidationKey(SelectorPseudoClass::Has, *selector)];
       if (!featureVector)
       {
         featureVector = CreateUnique<List<RuleFeatureWithInvalidationSelector>>();
       }
-      featureVector->emplace_back(ruleData, matchElement, isNegation,
-                                  css::SelectorList::CopyComplex(*selector));
+      featureVector->emplace_back(ruleData, matchElement, isNegation, SelectorList::CopyComplex(*selector));
 
       if (doesBreakScope == DoesBreakScope::Yes)
       {
@@ -666,16 +660,16 @@ namespace krys::web::css
     for (auto *simpleSelector = &selector; simpleSelector;
          simpleSelector = simpleSelector->PrecedingCompoundSelectorComponent())
     {
-      if (simpleSelector->Match() != css::SelectorMatch::PseudoElement)
+      if (simpleSelector->Match() != SelectorMatch::PseudoElement)
       {
         continue;
       }
 
       switch (simpleSelector->PseudoElement())
       {
-        case css::SelectorPseudoElement::FirstLine:   UsesFirstLineRules = true; continue;
-        case css::SelectorPseudoElement::FirstLetter: UsesFirstLetterRules = true; continue;
-        default:                                      continue;
+        case SelectorPseudoElement::FirstLine:   UsesFirstLineRules = true; continue;
+        case SelectorPseudoElement::FirstLetter: UsesFirstLetterRules = true; continue;
+        default:                                 continue;
       }
     }
   }

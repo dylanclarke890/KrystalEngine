@@ -42,29 +42,29 @@ namespace krys::web::css::computed
   // punctuation ] || [ insert | replace ]` https://drafts.csswg.org/css-text-4/#propdef-text-autospace
   struct TextAutospace
   {
-    constexpr TextAutospace(css::keywords::Normal) noexcept : _value {web::TextAutospace::Type::Normal}
+    constexpr TextAutospace(keywords::Normal) noexcept : _value {web::TextAutospace::Type::Normal}
     {
     }
 
-    constexpr TextAutospace(css::keywords::Auto) noexcept : _value {web::TextAutospace::Type::Auto}
+    constexpr TextAutospace(keywords::Auto) noexcept : _value {web::TextAutospace::Type::Auto}
     {
     }
 
-    constexpr TextAutospace(css::keywords::NoAutospace) noexcept
+    constexpr TextAutospace(keywords::NoAutospace) noexcept
     {
     }
 
-    constexpr TextAutospace(css::keywords::IdeographAlpha) noexcept
+    constexpr TextAutospace(keywords::IdeographAlpha) noexcept
         : _value {web::TextAutospace::Type::IdeographAlpha}
     {
     }
 
-    constexpr TextAutospace(css::keywords::IdeographNumeric) noexcept
+    constexpr TextAutospace(keywords::IdeographNumeric) noexcept
         : _value {web::TextAutospace::Type::IdeographNumeric}
     {
     }
 
-    constexpr TextAutospace(css::keywords::IdeographAlpha, css::keywords::IdeographNumeric) noexcept
+    constexpr TextAutospace(keywords::IdeographAlpha, keywords::IdeographNumeric) noexcept
         : _value {{web::TextAutospace::Type::IdeographAlpha, web::TextAutospace::Type::IdeographNumeric}}
     {
     }
@@ -105,28 +105,28 @@ namespace krys::web::css::computed
 
       if (IsNormal())
       {
-        return visitor(css::keywords::Normal {});
+        return visitor(keywords::Normal {});
       }
       if (IsAuto())
       {
-        return visitor(css::keywords::Auto {});
+        return visitor(keywords::Auto {});
       }
       if (IsNoAutospace())
       {
-        return visitor(css::keywords::NoAutospace {});
+        return visitor(keywords::NoAutospace {});
       }
       if (HasIdeographAlpha())
       {
         if (HasIdeographNumeric())
         {
           return visitor(
-            css::CreateSpaceSeparated(css::keywords::IdeographAlpha {}, css::keywords::IdeographNumeric {}));
+            css::CreateSpaceSeparated(keywords::IdeographAlpha {}, keywords::IdeographNumeric {}));
         }
-        return visitor(css::keywords::IdeographAlpha {});
+        return visitor(keywords::IdeographAlpha {});
       }
       if (HasIdeographNumeric())
       {
-        return visitor(css::keywords::IdeographNumeric {});
+        return visitor(keywords::IdeographNumeric {});
       }
 
       krys_unreachable();
@@ -164,9 +164,9 @@ namespace krys::web::css::traits
 namespace krys::web::css
 {
   template <>
-  struct ToPlatform<css::computed::TextAutospace>
+  struct ToPlatform<computed::TextAutospace>
   {
-    KRYS_NODISCARD constexpr web::TextAutospace operator()(const css::computed::TextAutospace &value) noexcept
+    KRYS_NODISCARD constexpr web::TextAutospace operator()(const computed::TextAutospace &value) noexcept
     {
       return value._value;
     }

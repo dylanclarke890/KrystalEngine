@@ -43,13 +43,13 @@ namespace krys::web::css::specified
   struct Ellipse
   {
     using Extent = RadialExtent;
-    using Length = css::specified::LengthPercentage<NonNegative>;
+    using Length = specified::LengthPercentage<NonNegative>;
     using RadialSize = Variant<Length, Extent>;
 
     // FIXME: The spec says that this should take only a single RadialSize, not a pair, but this does not
     // match the tests.
     SpaceSeparated<Array<RadialSize, 2>> Radii;
-    Maybe<web::css::specified::Position> Position;
+    Maybe<specified::Position> Position;
 
     KRYS_NODISCARD bool operator==(const Ellipse &) const noexcept = default;
   };

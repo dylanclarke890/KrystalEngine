@@ -34,9 +34,8 @@
 
 namespace krys::web::css::traits
 {
-  computed::FontStyle
-    ToComputed<computed::FontStyle>::operator()(const specified::FontStyle &value,
-                                                const css::StyleBuilderState &state) noexcept
+  computed::FontStyle ToComputed<computed::FontStyle>::operator()(const specified::FontStyle &value,
+                                                                  const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [&](const specified::FontObliqueWithAngle &oblique) -> computed::FontStyle

@@ -33,7 +33,7 @@ namespace krys::web::css::traits
 {
   computed::ContainIntrinsicSize
     ToComputed<computed::ContainIntrinsicSize>::operator()(const specified::ContainIntrinsicSize &value,
-                                                           const css::StyleBuilderState &state) noexcept
+                                                           const StyleBuilderState &state) noexcept
   {
     using Computed = computed::ContainIntrinsicSize;
 

@@ -31,9 +31,8 @@
 
 namespace krys::web::css::traits
 {
-  computed::MathDepth
-    ToComputed<computed::MathDepth>::operator()(const specified::MathDepth &value,
-                                                const css::StyleBuilderState &state) noexcept
+  computed::MathDepth ToComputed<computed::MathDepth>::operator()(const specified::MathDepth &value,
+                                                                  const StyleBuilderState &state) noexcept
   {
     auto parentDepth = state.ParentStyle().MathDepth().Value;
     return krys::SwitchOn(

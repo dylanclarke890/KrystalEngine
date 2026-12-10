@@ -37,7 +37,7 @@ namespace krys::web::css
   namespace
   {
     bool KeyframesRuleExistsForAnimation(web::Element &element,
-                                         const css::computed::ScopedName &animationName) noexcept
+                                         const computed::ScopedName &animationName) noexcept
     {
       return StyleScope::ResolveTreeScopedReference(
         element, animationName,
@@ -52,7 +52,7 @@ namespace krys::web::css
     }
 
     bool AnimationListContainsNewlyValidAnimation(const Styleable &styleable,
-                                                  const css::computed::Animations &animations) noexcept
+                                                  const computed::Animations &animations) noexcept
     {
       auto &keyframeEffectStack = styleable.EnsureKeyframeEffectStack();
       if (!keyframeEffectStack.HasInvalidCSSAnimationNames())
@@ -85,11 +85,11 @@ namespace krys::web::css
 
     // In case &styleable element is newly getting a "display: none" we need to cancel all of its animations
     // and disregard new ones.
-    if ((!currentStyle || currentStyle->Display() != css::computed::Display::None)
-        && afterChangeStyle.Display() == css::computed::Display::None)
+    if ((!currentStyle || currentStyle->Display() != computed::Display::None)
+        && afterChangeStyle.Display() == computed::Display::None)
     {
-      List<Ref<css::CSSAnimation>> animationsToCancel(styleable.AnimationsCreatedByMarkup().begin(),
-                                                      styleable.AnimationsCreatedByMarkup().end());
+      List<Ref<CSSAnimation>> animationsToCancel(styleable.AnimationsCreatedByMarkup().begin(),
+                                                 styleable.AnimationsCreatedByMarkup().end());
       for (auto &cssAnimation : animationsToCancel)
       {
         cssAnimation->CancelFromStyle();
@@ -156,7 +156,7 @@ namespace krys::web::css
             // update, so we must ensure keyframes are picked up.
             matchingAnimation->UpdateKeyframesIfNeeded(currentStyle, afterChangeStyle, resolutionContext);
             newStyleOriginatedAnimations.push_back(
-              CreateWeakPtr<css::StyleOriginatedAnimation>(matchingAnimation.get()));
+              CreateWeakPtr<StyleOriginatedAnimation>(matchingAnimation.get()));
             (void)newAnimations.insert(matchingAnimation);
             // Remove the matched animation from the list of previous animations so we may not match it again.
             (void)previousAnimations.erase(matchingAnimation);
@@ -167,11 +167,9 @@ namespace krys::web::css
 
         if (!foundMatchingAnimation && isInDisplayNoneTree == IsInDisplayNoneTree::No)
         {
-          auto cssAnimation =
-            css::CSSAnimation::Create(styleable, css::computed::Animation {currentAnimation}, currentStyle,
-                                      afterChangeStyle, resolutionContext);
-          newStyleOriginatedAnimations.push_back(
-            CreateWeakPtr<css::StyleOriginatedAnimation>(cssAnimation.get()));
+          auto cssAnimation = CSSAnimation::Create(styleable, computed::Animation {currentAnimation},
+                                                   currentStyle, afterChangeStyle, resolutionContext);
+          newStyleOriginatedAnimations.push_back(CreateWeakPtr<StyleOriginatedAnimation>(cssAnimation.get()));
           (void)newAnimations.insert(krys::move(cssAnimation));
         }
       }
@@ -179,7 +177,7 @@ namespace krys::web::css
 
     // Any animation found in previousAnimations but not found in newAnimations is not longer current and
     // should be canceled.
-    List<Ref<css::CSSAnimation>> remainingAnimations(previousAnimations.begin(), previousAnimations.end());
+    List<Ref<CSSAnimation>> remainingAnimations(previousAnimations.begin(), previousAnimations.end());
     for (auto &previousAnimation : remainingAnimations)
     {
       if (!newAnimations.contains(previousAnimation))
@@ -193,7 +191,7 @@ namespace krys::web::css
 
     styleable.SetAnimationsCreatedByMarkup(krys::move(newAnimations));
 
-    keyframeEffectStack.SetCSSAnimationList(css::computed::Animations {currentAnimationList});
+    keyframeEffectStack.SetCSSAnimationList(computed::Animations {currentAnimationList});
     styleable.Element.CSSAnimationsDidUpdate(styleable.PseudoElementIdentifier);
   }
 }

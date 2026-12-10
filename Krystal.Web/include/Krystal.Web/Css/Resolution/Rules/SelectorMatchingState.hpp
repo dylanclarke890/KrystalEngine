@@ -34,7 +34,7 @@
 
 namespace krys::web::css
 {
-  using HasPseudoClassCacheKey = Pair<const Element *, const css::Selector *>;
+  using HasPseudoClassCacheKey = Pair<const Element *, const Selector *>;
   using HasPseudoClassFilterKey = Pair<const Element *, uint8>;
 
   enum class HasPseudoClassMatch : uint8
@@ -65,8 +65,8 @@ namespace krys::web::css
       HasPseudoClassSelectorFilters;
   };
 
-  KRYS_NODISCARD inline HasPseudoClassCacheKey
-    MakeHasPseudoClassCacheKey(const Element &element, const css::Selector &selector) noexcept
+  KRYS_NODISCARD inline HasPseudoClassCacheKey MakeHasPseudoClassCacheKey(const Element &element,
+                                                                          const Selector &selector) noexcept
   {
     return {&element, &selector};
   }

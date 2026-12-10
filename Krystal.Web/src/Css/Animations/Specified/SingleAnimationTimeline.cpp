@@ -37,7 +37,7 @@
 
 namespace krys::web::css::parse_property
 {
-  KRYS_NODISCARD static Maybe<css::specified::ScrollFunction>
+  KRYS_NODISCARD static Maybe<specified::ScrollFunction>
     ConsumeScrollFunction(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <scroll()> = scroll( [ <scroller> || <axis> ]? )
@@ -46,8 +46,8 @@ namespace krys::web::css::parse_property
     auto copy = tokens;
     auto args = ConsumeFunction(copy);
 
-    Maybe<css::specified::Scroller> scroller;
-    Maybe<css::specified::ScrollTimelineAxis> axis;
+    Maybe<specified::Scroller> scroller;
+    Maybe<specified::ScrollTimelineAxis> axis;
     (void)ConsumeAnyOrder(args, state, scroller, axis);
     if (!args.IsAtEnd())
     {
@@ -63,10 +63,10 @@ namespace krys::web::css::parse_property
       axis = null;
     }
     tokens = copy;
-    return css::specified::ScrollFunction {.Parameters = {scroller, axis}};
+    return specified::ScrollFunction {.Parameters = {scroller, axis}};
   }
 
-  KRYS_NODISCARD static Maybe<css::specified::ViewFunction>
+  KRYS_NODISCARD static Maybe<specified::ViewFunction>
     ConsumeViewFunction(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <view()> = view( [ <axis> || <'view-timeline-inset'> ]? )
@@ -74,9 +74,9 @@ namespace krys::web::css::parse_property
     auto copy = tokens;
     auto args = ConsumeFunction(copy);
 
-    Maybe<css::specified::ScrollTimelineAxis> axis;
+    Maybe<specified::ScrollTimelineAxis> axis;
     (void)ConsumeAnyOrder(args, state, axis);
-    auto insets = Parse<css::specified::SingleViewTimelineInset>(args, state);
+    auto insets = Parse<specified::SingleViewTimelineInset>(args, state);
     // The axis may come after the insets.
     (void)ConsumeAnyOrder(args, state, axis);
     if (!args.IsAtEnd())
@@ -93,7 +93,7 @@ namespace krys::web::css::parse_property
       insets = null;
     }
     tokens = copy;
-    return css::specified::ViewFunction {.Parameters = {axis, krys::move(insets)}};
+    return specified::ViewFunction {.Parameters = {axis, krys::move(insets)}};
   }
 }
 

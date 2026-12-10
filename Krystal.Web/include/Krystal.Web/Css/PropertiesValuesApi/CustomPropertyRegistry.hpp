@@ -70,8 +70,8 @@ namespace krys::web::css
   private:
     StyleScope &_scope;
 
-    HashMap<CSSOMStringAtom, UniquePtr<css::RegisteredCustomProperty>> _propertiesFromAPI;
-    HashMap<CSSOMStringAtom, UniquePtr<css::RegisteredCustomProperty>> _propertiesFromStylesheet;
+    HashMap<CSSOMStringAtom, UniquePtr<RegisteredCustomProperty>> _propertiesFromAPI;
+    HashMap<CSSOMStringAtom, UniquePtr<RegisteredCustomProperty>> _propertiesFromStylesheet;
 
     mutable UniquePtr<RenderStyle> _initialValuePrototypeStyle;
     mutable bool _hasInvalidPrototypeStyle {false};
@@ -81,13 +81,13 @@ namespace krys::web::css
 
     ~CustomPropertyRegistry() noexcept;
 
-    KRYS_NODISCARD const css::RegisteredCustomProperty *Get(const CSSOMStringAtom &) const noexcept;
+    KRYS_NODISCARD const RegisteredCustomProperty *Get(const CSSOMStringAtom &) const noexcept;
 
     KRYS_NODISCARD bool IsInherited(const CSSOMStringAtom &) const noexcept;
 
-    bool RegisterFromAPI(css::RegisteredCustomProperty &&) noexcept;
+    bool RegisterFromAPI(RegisteredCustomProperty &&) noexcept;
 
-    void RegisterFromStylesheet(const css::PropertyRule::Descriptor &) noexcept;
+    void RegisterFromStylesheet(const PropertyRule::Descriptor &) noexcept;
 
     void ClearRegisteredFromStylesheets() noexcept;
 
@@ -95,10 +95,10 @@ namespace krys::web::css
 
     bool InvalidatePropertiesWithViewportUnits(Document &) noexcept;
 
-    KRYS_NODISCARD static Expected<Pair<RefPtr<const css::computed::CustomProperty>, ViewportUnitDependency>,
+    KRYS_NODISCARD static Expected<Pair<RefPtr<const computed::CustomProperty>, ViewportUnitDependency>,
                                    ParseInitialValueError>
-      ParseInitialValue(const Document &, const CSSOMStringAtom &propertyName,
-                        const css::CustomPropertySyntax &, css::TokenRange) noexcept;
+      ParseInitialValue(const Document &, const CSSOMStringAtom &propertyName, const CustomPropertySyntax &,
+                        TokenRange) noexcept;
 
   private:
     void Invalidate(const CSSOMStringAtom &) noexcept;

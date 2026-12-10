@@ -57,7 +57,7 @@ namespace krys::web::css
     {
       for (auto &contentItem : contentData->List)
       {
-        if (auto *image = std::get_if<css::computed::Content::Image>(&contentItem))
+        if (auto *image = std::get_if<computed::Content::Image>(&contentItem))
         {
           LoadPendingImage(document, image->Value.Value.get());
         }

@@ -30,15 +30,14 @@
 
 namespace krys::web::css
 {
-  KRYS_NODISCARD css::specified::FilterReference
-    ToSpecifiedFilterReference(const css::computed::FilterReference &reference,
-                               const RenderStyle &style) noexcept
+  KRYS_NODISCARD specified::FilterReference
+    ToSpecifiedFilterReference(const computed::FilterReference &reference, const RenderStyle &style) noexcept
   {
-    return {.Url = css::ToSpecified<css::specified::Url>(reference.Url, style)};
+    return {.Url = ToSpecified<specified::Url>(reference.Url, style)};
   }
 
-  css::computed::FilterValue CreateFilterValue(const css::specified::FilterReference &filter,
-                                               const StyleBuilderState &state) noexcept
+  computed::FilterValue CreateFilterValue(const specified::FilterReference &filter,
+                                          const StyleBuilderState &state) noexcept
   {
     auto url = ToComputedUrl(filter.Url, state.GetDocument());
 
@@ -47,6 +46,6 @@ namespace krys::web::css
     auto fragment = resolved.starts_with(u8'#') ? StringAtom {resolved.substr(1)}
                                                 : StringAtom {url.Resolved.FragmentIdentifier()};
 
-    return css::computed::FilterReference {.Url = krys::move(url), .Fragment = krys::move(fragment)};
+    return computed::FilterReference {.Url = krys::move(url), .Fragment = krys::move(fragment)};
   }
 }

@@ -37,9 +37,9 @@ namespace krys::web
     class StyleBuilderState;
 
     KRYS_NODISCARD TimingFunction CreateTimingFunction(const StyleBuilderState &,
-                                                       const css::specified::StepsEasingFunction &) noexcept;
+                                                       const specified::StepsEasingFunction &) noexcept;
 
     KRYS_NODISCARD TimingFunction
-      CreateTimingFunctionDeprecated(const css::specified::StepsEasingFunction &) noexcept;
+      CreateTimingFunctionDeprecated(const specified::StepsEasingFunction &) noexcept;
   }
 }

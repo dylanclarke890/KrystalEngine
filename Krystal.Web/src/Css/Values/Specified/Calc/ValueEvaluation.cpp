@@ -43,17 +43,17 @@
 
 namespace krys::web::css::specified::calc
 {
-  Ref<Value> Value::Create(const css::computed::calc::Value &value, const RenderStyle &style) noexcept
+  Ref<Value> Value::Create(const computed::calc::Value &value, const RenderStyle &style) noexcept
   {
     auto kind = value.GetKind();
     auto range = value.GetRange();
 
-    auto toSpecifiedOptions = css::computed::calc::ToSpecifiedOptions {
+    auto toSpecifiedOptions = computed::calc::ToSpecifiedOptions {
       .Kind = kind,
       .Range = range,
       .Style = style,
     };
-    return Value::Create(kind, range, css::computed::calc::ToSpecified(value.GetTree(), toSpecifiedOptions));
+    return Value::Create(kind, range, computed::calc::ToSpecified(value.GetTree(), toSpecifiedOptions));
   }
 
   Ref<Value> Value::CopySimplified(const ToLengthConversionData &conversionData) const noexcept
@@ -154,43 +154,40 @@ namespace krys::web::css::specified::calc
                                                                  LengthUnit::Px, conversionData));
   }
 
-  Ref<css::computed::calc::Value>
+  Ref<computed::calc::Value>
     Value::CreateCalculationValue(const ToLengthConversionData &conversionData) const noexcept
   {
     return CreateCalculationValue(conversionData, {});
   }
 
-  Ref<css::computed::calc::Value> Value::CreateCalculationValue(const ToLengthConversionData &conversionData,
-                                                                const SymbolTable &symbolTable) const noexcept
+  Ref<computed::calc::Value> Value::CreateCalculationValue(const ToLengthConversionData &conversionData,
+                                                           const SymbolTable &symbolTable) const noexcept
   {
-    auto toComputedOptions = css::computed::calc::ToComputedOptions {
+    auto toComputedOptions = computed::calc::ToComputedOptions {
       .Kind = _kind,
       .Range = _range,
       .ConversionData = conversionData,
       .SymbolTable = symbolTable,
     };
-    return css::computed::calc::Value::Create(_kind, _range,
-                                              css::computed::calc::ToComputed(_tree, toComputedOptions));
+    return computed::calc::Value::Create(_kind, _range, computed::calc::ToComputed(_tree, toComputedOptions));
   }
 
-  Ref<css::computed::calc::Value>
-    Value::CreateCalculationValue(NoConversionDataRequiredTag tag) const noexcept
+  Ref<computed::calc::Value> Value::CreateCalculationValue(NoConversionDataRequiredTag tag) const noexcept
   {
     return CreateCalculationValue(tag, {});
   }
 
-  Ref<css::computed::calc::Value> Value::CreateCalculationValue(NoConversionDataRequiredTag,
-                                                                const SymbolTable &symbolTable) const noexcept
+  Ref<computed::calc::Value> Value::CreateCalculationValue(NoConversionDataRequiredTag,
+                                                           const SymbolTable &symbolTable) const noexcept
   {
     krys_debug_assert(!_tree.RequiresConversionData);
 
-    auto toComputedOptions = css::computed::calc::ToComputedOptions {
+    auto toComputedOptions = computed::calc::ToComputedOptions {
       .Kind = _kind,
       .Range = _range,
       .ConversionData = null,
       .SymbolTable = symbolTable,
     };
-    return css::computed::calc::Value::Create(_kind, _range,
-                                              css::computed::calc::ToComputed(_tree, toComputedOptions));
+    return computed::calc::Value::Create(_kind, _range, computed::calc::ToComputed(_tree, toComputedOptions));
   }
 }

@@ -126,7 +126,7 @@ namespace krys::web::css::computed
   // MARK: - Concepts
 
   template <typename T>
-  concept TextEdgeDerived = krys::IsBaseOfTemplate<TextEdge, T> && css::VariantLike<T>;
+  concept TextEdgeDerived = krys::IsBaseOfTemplate<TextEdge, T> && VariantLike<T>;
 }
 
 KRYS_DEFINE_VARIANT_LIKE_CONFORMANCE(krys::web::css::computed::TextEdgePair)

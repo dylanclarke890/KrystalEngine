@@ -53,7 +53,7 @@ namespace krys::web::css
     KRYS_NODISCARD Ref<CounterStyle> ResolvedCounterStyle(const CSSOMStringAtom &name) noexcept;
 
     /// @brief The counter style @p style names, with its references resolved.
-    KRYS_NODISCARD Ref<CounterStyle> ResolvedCounterStyle(const css::computed::CounterStyle &style) noexcept;
+    KRYS_NODISCARD Ref<CounterStyle> ResolvedCounterStyle(const computed::CounterStyle &style) noexcept;
 
     void ResolveReferencesIfNeeded() noexcept;
 

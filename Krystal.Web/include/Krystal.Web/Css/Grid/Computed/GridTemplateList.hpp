@@ -82,7 +82,7 @@ namespace krys::web::css::computed
 
     bool Subgrid {false};
 
-    GridTemplateList(css::keywords::None) noexcept
+    GridTemplateList(keywords::None) noexcept
     {
     }
 
@@ -108,7 +108,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::GridTemplateList>
   {
     KRYS_NODISCARD computed::GridTemplateList operator()(const specified::GridTemplateList &,
-                                                         const css::StyleBuilderState &) noexcept;
+                                                         const StyleBuilderState &) noexcept;
   };
 
   template <>

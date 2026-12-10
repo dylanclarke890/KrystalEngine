@@ -36,21 +36,21 @@ namespace krys::web::css
 {
   namespace
   {
-    KRYS_NODISCARD css::specified::FontVariantAlternates
-      SpecifiedFontVariantAlternates(const css::computed::FontVariantAlternates &alternates) noexcept
+    KRYS_NODISCARD specified::FontVariantAlternates
+      SpecifiedFontVariantAlternates(const computed::FontVariantAlternates &alternates) noexcept
     {
       if (alternates.IsNormal())
       {
-        return css::keywords::Normal {};
+        return keywords::Normal {};
       }
 
       const auto &values = alternates.GetPlatform().GetValues();
-      css::specified::FontVariantAlternatesFeatures features;
+      specified::FontVariantAlternatesFeatures features;
       auto setName = []<typename TFunction>(Maybe<TFunction> &function, const Maybe<CSSOMString> &name)
       {
         if (name)
         {
-          function = TFunction {.Parameters = css::CustomIdentifier {CSSOMStringAtom {*name}}};
+          function = TFunction {.Parameters = CustomIdentifier {CSSOMStringAtom {*name}}};
         }
       };
       auto setNames = []<typename TFunction>(Maybe<TFunction> &function, const List<CSSOMString> &names)
@@ -58,11 +58,11 @@ namespace krys::web::css
         if (!names.empty())
         {
           function =
-            TFunction {.Parameters = css::CommaSeparated<SmallList<css::CustomIdentifier, 0>>(
-                         std::from_range, names
-                                            | std::views::transform(
-                                              [](const CSSOMString &name)
-                                              { return css::CustomIdentifier {CSSOMStringAtom {name}}; }))};
+            TFunction {.Parameters = CommaSeparated<SmallList<CustomIdentifier, 0>>(
+                         std::from_range,
+                         names
+                           | std::views::transform([](const CSSOMString &name)
+                                                   { return CustomIdentifier {CSSOMStringAtom {name}}; }))};
         }
       };
       setName(features.Stylistic, values.Stylistic);

@@ -37,7 +37,7 @@ namespace krys::web::css::computed
   // <paint> = none | <url>
   // NOTE: `context-fill` and `context-stroke` are not implemented.
   // https://svgwg.org/svg2-draft/painting.html#SpecifyingPaint
-  struct SVGMarkerResource : css::ValueOrKeyword<css::computed::Url, css::keywords::None>
+  struct SVGMarkerResource : ValueOrKeyword<computed::Url, keywords::None>
   {
     using Base::Base;
 
@@ -51,7 +51,7 @@ namespace krys::web::css::computed
       return IsValue();
     }
 
-    KRYS_NODISCARD Maybe<css::computed::Url> TryUrl() const noexcept
+    KRYS_NODISCARD Maybe<computed::Url> TryUrl() const noexcept
     {
       return TryValue();
     }
@@ -64,7 +64,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::SVGMarkerResource>
   {
     KRYS_NODISCARD computed::SVGMarkerResource operator()(const specified::SVGMarkerResource &,
-                                                          const css::StyleBuilderState &) noexcept;
+                                                          const StyleBuilderState &) noexcept;
   };
 }
 

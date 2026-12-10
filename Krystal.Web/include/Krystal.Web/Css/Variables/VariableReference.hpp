@@ -57,7 +57,7 @@ namespace krys::web::css
     struct SimpleReference
     {
       CSSOMStringAtom Name;
-      css::ValueId FunctionId;
+      ValueId FunctionId;
     };
 
     enum class FallbackResult : uint8
@@ -83,7 +83,7 @@ namespace krys::web::css
     /// @note https://drafts.csswg.org/css-variables/#long-variables
     constexpr static size_t MaxSubstitutionTokens = 65'536uz;
 
-    KRYS_NODISCARD static Ref<VariableReference> Create(const css::TokenRange &range,
+    KRYS_NODISCARD static Ref<VariableReference> Create(const TokenRange &range,
                                                         const ParserContext &context) noexcept;
 
     KRYS_NODISCARD static Ref<VariableReference> Create(Ref<VariableData> &&data) noexcept;
@@ -92,14 +92,14 @@ namespace krys::web::css
 
     KRYS_NODISCARD CSSOMString CssText() const noexcept;
 
-    KRYS_NODISCARD RefPtr<VariableData> ResolveVariableReferences(css::StyleBuilder &builder) const noexcept;
+    KRYS_NODISCARD RefPtr<VariableData> ResolveVariableReferences(StyleBuilder &builder) const noexcept;
 
     KRYS_NODISCARD const ParserContext &Context() const noexcept;
 
     /// @brief The declaration of @p propertyId that substituting the references gives, or null if it's
     /// invalid. It's valid until the references are next resolved.
-    KRYS_NODISCARD const Property *ResolveProperty(css::StyleBuilder &builder,
-                                                   css::PropertyId propertyId) const noexcept;
+    KRYS_NODISCARD const Property *ResolveProperty(StyleBuilder &builder,
+                                                   PropertyId propertyId) const noexcept;
 
     KRYS_NODISCARD const VariableData &Data() const noexcept
     {
@@ -108,29 +108,28 @@ namespace krys::web::css
 
     template <typename TCacheFunction>
     KRYS_NODISCARD bool
-      ResolveAndCacheValue(css::StyleBuilder &builder,
+      ResolveAndCacheValue(StyleBuilder &builder,
                            KRYS_NOESCAPE const TCacheFunction &cacheFunction) const noexcept;
 
   private:
-    KRYS_NODISCARD Maybe<List<Token>> ResolveTokenRange(css::TokenRange range,
-                                                        css::StyleBuilder &builder) const noexcept;
+    KRYS_NODISCARD Maybe<List<Token>> ResolveTokenRange(TokenRange range,
+                                                        StyleBuilder &builder) const noexcept;
 
-    KRYS_NODISCARD bool ResolveVariableReference(css::TokenRange range, css::ValueId functionId,
-                                                 List<Token> &tokens,
-                                                 css::StyleBuilder &builder) const noexcept;
+    KRYS_NODISCARD bool ResolveVariableReference(TokenRange range, ValueId functionId, List<Token> &tokens,
+                                                 StyleBuilder &builder) const noexcept;
 
     KRYS_NODISCARD Pair<FallbackResult, List<Token>>
-      ResolveVariableFallback(const CSSOMStringAtom &variableName, css::TokenRange range,
-                              css::ValueId functionId, css::StyleBuilder &builder) const noexcept;
+      ResolveVariableFallback(const CSSOMStringAtom &variableName, TokenRange range, ValueId functionId,
+                              StyleBuilder &builder) const noexcept;
 
     void CacheSimpleReference() noexcept;
 
-    KRYS_NODISCARD RefPtr<VariableData> TryResolveSimpleReference(css::StyleBuilder &builder) const noexcept;
+    KRYS_NODISCARD RefPtr<VariableData> TryResolveSimpleReference(StyleBuilder &builder) const noexcept;
   };
 
   template <typename TCacheFunction>
   bool
-    VariableReference::ResolveAndCacheValue(css::StyleBuilder &builder,
+    VariableReference::ResolveAndCacheValue(StyleBuilder &builder,
                                             KRYS_NOESCAPE const TCacheFunction &cacheFunction) const noexcept
   {
     if (auto data = TryResolveSimpleReference(builder))
@@ -153,7 +152,7 @@ namespace krys::web::css
 
     if (!_cacheDependencyData || _cacheDependencyData->Tokens() != *resolvedTokens)
     {
-      _cacheDependencyData = VariableData::Create(css::TokenRange(*resolvedTokens), Context());
+      _cacheDependencyData = VariableData::Create(TokenRange(*resolvedTokens), Context());
       cacheFunction(_cacheDependencyData);
     }
     return true;

@@ -74,7 +74,7 @@ namespace krys::web::css
     }
 
     // Properties we don't recognise, but that are legal.
-    if (auto name = css::Parse<CustomIdentifier>(tokens, state))
+    if (auto name = Parse<CustomIdentifier>(tokens, state))
     {
       return krys::move(*name);
     }

@@ -34,42 +34,40 @@ namespace krys::web::css
 {
   // MARK: - Conversion to `calc::Child`.
 
-  KRYS_NODISCARD inline css::computed::calc::Child
-    CopyCalculation(const Ref<css::computed::calc::Value> &value) noexcept
+  KRYS_NODISCARD inline computed::calc::Child
+    CopyCalculation(const Ref<computed::calc::Value> &value) noexcept
   {
     return value->CopyRoot();
   }
 
-  KRYS_NODISCARD inline css::computed::calc::Child
-    CopyCalculation(const css::computed::Calc auto &value) noexcept
+  KRYS_NODISCARD inline computed::calc::Child CopyCalculation(const computed::Calc auto &value) noexcept
   {
     return value.Calculation().CopyRoot();
   }
 
-  KRYS_NODISCARD inline css::computed::calc::Child
-    CopyCalculation(const css::computed::Numeric auto &value) noexcept
+  KRYS_NODISCARD inline computed::calc::Child CopyCalculation(const computed::Numeric auto &value) noexcept
   {
     using T = remove_cvref_t<decltype(value)>;
 
-    if constexpr (css::computed::DimensionPercentageNumeric<T>)
+    if constexpr (computed::DimensionPercentageNumeric<T>)
     {
       return krys::SwitchOn(value, [](const auto &alternative) { return CopyCalculation(alternative); });
     }
-    else if constexpr (T::Kind == css::NumericKind::Number)
+    else if constexpr (T::Kind == NumericKind::Number)
     {
-      return css::computed::calc::CreateNumber(value.Value);
+      return computed::calc::CreateNumber(value.Value);
     }
-    else if constexpr (T::Kind == css::NumericKind::Percentage)
+    else if constexpr (T::Kind == NumericKind::Percentage)
     {
-      return css::computed::calc::CreatePercentage(value.Value);
+      return computed::calc::CreatePercentage(value.Value);
     }
-    else if constexpr (T::Kind == css::NumericKind::Length)
+    else if constexpr (T::Kind == NumericKind::Length)
     {
-      return css::computed::calc::CreateDimension(value.UnresolvedValue());
+      return computed::calc::CreateDimension(value.UnresolvedValue());
     }
     else
     {
-      return css::computed::calc::CreateDimension(value.Value);
+      return computed::calc::CreateDimension(value.Value);
     }
   }
 }

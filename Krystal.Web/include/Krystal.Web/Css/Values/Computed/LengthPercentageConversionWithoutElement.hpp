@@ -33,21 +33,20 @@ namespace krys::web::css
   /// @brief Converts @p value where there's no element to resolve it against; null if it needs one.
   // FIXME: Resolve against the element instead: build the conversion data from its renderer's style, the
   // document element's, the parent's and the render view.
-  template <css::computed::LengthPercentageValue T>
-  KRYS_NODISCARD Maybe<T>
-    ConvertToComputedWithoutElement(const css::specified::LengthPercentage<> &value) noexcept
+  template <computed::LengthPercentageValue T>
+  KRYS_NODISCARD Maybe<T> ConvertToComputedWithoutElement(const specified::LengthPercentage<> &value) noexcept
   {
     const auto literal = value.GetLiteral();
     if (!literal)
     {
       return null;
     }
-    if (literal->Unit == css::LengthPercentageUnit::Px)
+    if (literal->Unit == LengthPercentageUnit::Px)
     {
       return T {typename T::Fixed {css::ClampToRange<T::Fixed::Range, float>(
-        literal->Value, css::MinValueForCssLength, css::MaxValueForCssLength)}};
+        literal->Value, MinValueForCssLength, MaxValueForCssLength)}};
     }
-    if (literal->Unit == css::LengthPercentageUnit::Percentage)
+    if (literal->Unit == LengthPercentageUnit::Percentage)
     {
       return T {typename T::Percentage {css::ClampToRange<T::Percentage::Range, float>(literal->Value)}};
     }

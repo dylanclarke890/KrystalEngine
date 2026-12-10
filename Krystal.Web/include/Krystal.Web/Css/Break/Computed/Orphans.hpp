@@ -34,10 +34,10 @@ namespace krys::web::css::computed
   // <'orphans'> = <integer [1,∞]>
   // https://drafts.csswg.org/css-break-3/#propdef-orphans
   // FIXME: `orphans` should not support `auto`. It doesn't allow parsing `auto`.
-  struct Orphans : ValueOrKeyword<css::computed::Integer<Positive, uint16>, keywords::Auto>
+  struct Orphans : ValueOrKeyword<computed::Integer<Positive, uint16>, keywords::Auto>
   {
     using Base::Base;
-    using Specified = css::specified::Orphans;
+    using Specified = specified::Orphans;
     using Integer = typename Base::Value;
 
     KRYS_NODISCARD bool IsAuto() const noexcept

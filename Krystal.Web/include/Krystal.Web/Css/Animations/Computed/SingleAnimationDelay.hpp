@@ -30,5 +30,5 @@ namespace krys::web::css::computed
 {
   // <single-animation-delay> = <time>
   // https://www.w3.org/TR/css-animations-1/#propdef-animation-delay
-  using SingleAnimationDelay = css::computed::Time<>;
+  using SingleAnimationDelay = computed::Time<>;
 }

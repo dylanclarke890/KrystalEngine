@@ -52,10 +52,10 @@ namespace krys::web::css::computed::calc
   struct ToSpecifiedOptions
   {
     /// @brief The context in which the conversion is taking place.
-    css::NumericKind Kind;
+    NumericKind Kind;
 
     /// @brief The allowed numeric range for the calculated result.
-    css::NumericRange Range;
+    NumericRange Range;
 
     /// @brief The RenderStyle the Tree is from, for zoom calculations.
     const RenderStyle &Style;
@@ -64,21 +64,21 @@ namespace krys::web::css::computed::calc
   struct ToComputedOptions
   {
     /// @brief The context in which the conversion is taking place.
-    css::NumericKind Kind;
+    NumericKind Kind;
 
     /// @brief The allowed numeric range for the calculated result.
-    css::NumericRange Range;
+    NumericRange Range;
 
     /// @brief Contains information needed to convert length units into their canonical forms.
-    Maybe<css::ToLengthConversionData> ConversionData;
+    Maybe<ToLengthConversionData> ConversionData;
 
     /// @brief Contains information needed to convert unresolved symbols into numeric values.
     css::SymbolTable SymbolTable;
   };
 
   /// @brief Converts from `css::computed::calc::Tree` to `css::specified::calc::Tree`.
-  KRYS_NODISCARD css::specified::calc::Tree ToSpecified(const Tree &, const ToSpecifiedOptions &) noexcept;
+  KRYS_NODISCARD specified::calc::Tree ToSpecified(const Tree &, const ToSpecifiedOptions &) noexcept;
 
   /// @brief Converts from `css::specified::calc::Tree` to `css::computed::calc::Tree`.
-  KRYS_NODISCARD Tree ToComputed(const css::specified::calc::Tree &, const ToComputedOptions &) noexcept;
+  KRYS_NODISCARD Tree ToComputed(const specified::calc::Tree &, const ToComputedOptions &) noexcept;
 }

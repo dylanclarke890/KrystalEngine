@@ -45,6 +45,6 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   // NOTE: There is no computed::KeywordColor. It computes to a computed::Color.
-  KRYS_NODISCARD css::computed::Color ToComputedColor(const css::specified::KeywordColor &unresolved,
-                                                      ColorResolutionState &state) noexcept;
+  KRYS_NODISCARD computed::Color ToComputedColor(const specified::KeywordColor &unresolved,
+                                                 ColorResolutionState &state) noexcept;
 }

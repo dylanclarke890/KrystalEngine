@@ -70,9 +70,9 @@ namespace krys::web::css
 
     KRYS_NODISCARD static Maybe<Type> TypeForMatchElement(MatchElement matchElement) noexcept;
 
-    KRYS_NODISCARD static Key MakeKey(const css::Selector &hasSelector) noexcept;
+    KRYS_NODISCARD static Key MakeKey(const Selector &hasSelector) noexcept;
 
-    KRYS_NODISCARD bool Reject(const css::Selector &hasSelector) const noexcept
+    KRYS_NODISCARD bool Reject(const Selector &hasSelector) const noexcept
     {
       return Reject(MakeKey(hasSelector));
     }

@@ -319,20 +319,18 @@ namespace krys::web::css::specified
 
   Colour CreateColor(const Color &value, PlatformColorResolutionState &state) noexcept
   {
-    return krys::SwitchOn(value,
-                          [&](const auto &color) { return css::specified::CreateColor(color, state); });
+    return krys::SwitchOn(value, [&](const auto &color) { return specified::CreateColor(color, state); });
   }
 
   bool ContainsCurrentColor(const Color &value) noexcept
   {
-    return krys::SwitchOn(value,
-                          [&](const auto &color) { return css::specified::ContainsCurrentColor(color); });
+    return krys::SwitchOn(value, [&](const auto &color) { return specified::ContainsCurrentColor(color); });
   }
 
   bool ContainsColorSchemeDependentColor(const Color &value) noexcept
   {
     return krys::SwitchOn(value, [&](const auto &color)
-                          { return css::specified::ContainsColorSchemeDependentColor(color); });
+                          { return specified::ContainsColorSchemeDependentColor(color); });
   }
 }
 

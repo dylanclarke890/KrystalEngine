@@ -43,7 +43,7 @@ namespace krys::web::css
   concept UnitEnum = IsEnum<T> && requires {
     requires Integral<decltype(UnitTraits<T>::Count)>;
     requires SameType<decltype(UnitTraits<T>::Canonical), const T>;
-    requires SameType<decltype(UnitTraits<T>::Kind), const css::NumericKind>;
+    requires SameType<decltype(UnitTraits<T>::Kind), const NumericKind>;
     { UnitTraits<T>::UnitTypes[0] } -> ConvertibleTo<UnitType>;
   };
 

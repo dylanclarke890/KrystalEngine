@@ -186,11 +186,11 @@ namespace krys::web::css::computed::calc
 
   struct ChildOrNone
   {
-    Variant<Child, css::keywords::None> Value;
+    Variant<Child, keywords::None> Value;
 
     ChildOrNone(Child &&) noexcept;
 
-    ChildOrNone(css::keywords::None) noexcept;
+    ChildOrNone(keywords::None) noexcept;
 
     KRYS_FORWARD_VARIANT_FUNCTIONS(ChildOrNone, Value)
 
@@ -255,7 +255,7 @@ namespace krys::web::css::computed::calc
 
   struct Sum
   {
-    constexpr static auto Op = css::specified::calc::Operator::Sum;
+    constexpr static auto Op = specified::calc::Operator::Sum;
 
     calc::Children Children;
 
@@ -264,7 +264,7 @@ namespace krys::web::css::computed::calc
 
   struct Product
   {
-    constexpr static auto Op = css::specified::calc::Operator::Product;
+    constexpr static auto Op = specified::calc::Operator::Product;
 
     calc::Children Children;
 
@@ -273,7 +273,7 @@ namespace krys::web::css::computed::calc
 
   struct Negate
   {
-    constexpr static auto Op = css::specified::calc::Operator::Negate;
+    constexpr static auto Op = specified::calc::Operator::Negate;
 
     Child A;
 
@@ -282,7 +282,7 @@ namespace krys::web::css::computed::calc
 
   struct Invert
   {
-    constexpr static auto Op = css::specified::calc::Operator::Invert;
+    constexpr static auto Op = specified::calc::Operator::Invert;
 
     Child A;
 
@@ -294,7 +294,7 @@ namespace krys::web::css::computed::calc
   // Comparison Functions - https://drafts.csswg.org/css-values-4/#comp-func
   struct Min
   {
-    constexpr static auto Op = css::specified::calc::Operator::Min;
+    constexpr static auto Op = specified::calc::Operator::Min;
 
     calc::Children Children;
 
@@ -303,7 +303,7 @@ namespace krys::web::css::computed::calc
 
   struct Max
   {
-    constexpr static auto Op = css::specified::calc::Operator::Max;
+    constexpr static auto Op = specified::calc::Operator::Max;
 
     calc::Children Children;
 
@@ -312,7 +312,7 @@ namespace krys::web::css::computed::calc
 
   struct Clamp
   {
-    constexpr static auto Op = css::specified::calc::Operator::Clamp;
+    constexpr static auto Op = specified::calc::Operator::Clamp;
 
     ChildOrNone Min;
     Child Val;
@@ -324,7 +324,7 @@ namespace krys::web::css::computed::calc
   // Stepped Value Functions - https://drafts.csswg.org/css-values-4/#round-func
   struct RoundNearest
   {
-    constexpr static auto Op = css::specified::calc::Operator::RoundNearest;
+    constexpr static auto Op = specified::calc::Operator::RoundNearest;
 
     Child A;
     Maybe<Child> B;
@@ -334,7 +334,7 @@ namespace krys::web::css::computed::calc
 
   struct RoundUp
   {
-    constexpr static auto Op = css::specified::calc::Operator::RoundUp;
+    constexpr static auto Op = specified::calc::Operator::RoundUp;
 
     Child A;
     Maybe<Child> B;
@@ -344,7 +344,7 @@ namespace krys::web::css::computed::calc
 
   struct RoundDown
   {
-    constexpr static auto Op = css::specified::calc::Operator::RoundDown;
+    constexpr static auto Op = specified::calc::Operator::RoundDown;
 
     Child A;
     Maybe<Child> B;
@@ -354,7 +354,7 @@ namespace krys::web::css::computed::calc
 
   struct RoundToZero
   {
-    constexpr static auto Op = css::specified::calc::Operator::RoundToZero;
+    constexpr static auto Op = specified::calc::Operator::RoundToZero;
 
     Child A;
     Maybe<Child> B;
@@ -364,7 +364,7 @@ namespace krys::web::css::computed::calc
 
   struct Mod
   {
-    constexpr static auto Op = css::specified::calc::Operator::Mod;
+    constexpr static auto Op = specified::calc::Operator::Mod;
 
     Child A;
     Child B;
@@ -374,7 +374,7 @@ namespace krys::web::css::computed::calc
 
   struct Rem
   {
-    constexpr static auto Op = css::specified::calc::Operator::Rem;
+    constexpr static auto Op = specified::calc::Operator::Rem;
 
     Child A;
     Child B;
@@ -385,7 +385,7 @@ namespace krys::web::css::computed::calc
   // Trigonometric Functions - https://drafts.csswg.org/css-values-4/#trig-funcs
   struct Sin
   {
-    constexpr static auto Op = css::specified::calc::Operator::Sin;
+    constexpr static auto Op = specified::calc::Operator::Sin;
 
     Child A;
 
@@ -394,7 +394,7 @@ namespace krys::web::css::computed::calc
 
   struct Cos
   {
-    constexpr static auto Op = css::specified::calc::Operator::Cos;
+    constexpr static auto Op = specified::calc::Operator::Cos;
 
     Child A;
 
@@ -403,7 +403,7 @@ namespace krys::web::css::computed::calc
 
   struct Tan
   {
-    constexpr static auto Op = css::specified::calc::Operator::Tan;
+    constexpr static auto Op = specified::calc::Operator::Tan;
 
     Child A;
 
@@ -412,7 +412,7 @@ namespace krys::web::css::computed::calc
 
   struct Asin
   {
-    constexpr static auto Op = css::specified::calc::Operator::Asin;
+    constexpr static auto Op = specified::calc::Operator::Asin;
 
     Child A;
 
@@ -421,7 +421,7 @@ namespace krys::web::css::computed::calc
 
   struct Acos
   {
-    constexpr static auto Op = css::specified::calc::Operator::Acos;
+    constexpr static auto Op = specified::calc::Operator::Acos;
 
     Child A;
 
@@ -430,7 +430,7 @@ namespace krys::web::css::computed::calc
 
   struct Atan
   {
-    constexpr static auto Op = css::specified::calc::Operator::Atan;
+    constexpr static auto Op = specified::calc::Operator::Atan;
 
     Child A;
 
@@ -439,7 +439,7 @@ namespace krys::web::css::computed::calc
 
   struct Atan2
   {
-    constexpr static auto Op = css::specified::calc::Operator::Atan2;
+    constexpr static auto Op = specified::calc::Operator::Atan2;
 
     Child A;
     Child B;
@@ -450,7 +450,7 @@ namespace krys::web::css::computed::calc
   // Exponential Functions - https://drafts.csswg.org/css-values-4/#exponent-funcs
   struct Pow
   {
-    constexpr static auto Op = css::specified::calc::Operator::Pow;
+    constexpr static auto Op = specified::calc::Operator::Pow;
 
     Child A;
     Child B;
@@ -460,7 +460,7 @@ namespace krys::web::css::computed::calc
 
   struct Sqrt
   {
-    constexpr static auto Op = css::specified::calc::Operator::Sqrt;
+    constexpr static auto Op = specified::calc::Operator::Sqrt;
 
     Child A;
 
@@ -469,7 +469,7 @@ namespace krys::web::css::computed::calc
 
   struct Hypot
   {
-    constexpr static auto Op = css::specified::calc::Operator::Hypot;
+    constexpr static auto Op = specified::calc::Operator::Hypot;
 
     calc::Children Children;
 
@@ -478,7 +478,7 @@ namespace krys::web::css::computed::calc
 
   struct Log
   {
-    constexpr static auto Op = css::specified::calc::Operator::Log;
+    constexpr static auto Op = specified::calc::Operator::Log;
 
     Child A;
     Maybe<Child> B;
@@ -488,7 +488,7 @@ namespace krys::web::css::computed::calc
 
   struct Exp
   {
-    constexpr static auto Op = css::specified::calc::Operator::Exp;
+    constexpr static auto Op = specified::calc::Operator::Exp;
 
     Child A;
 
@@ -498,7 +498,7 @@ namespace krys::web::css::computed::calc
   // Sign-Related Functions - https://drafts.csswg.org/css-values-4/#sign-funcs
   struct Abs
   {
-    constexpr static auto Op = css::specified::calc::Operator::Abs;
+    constexpr static auto Op = specified::calc::Operator::Abs;
 
     Child A;
 
@@ -507,7 +507,7 @@ namespace krys::web::css::computed::calc
 
   struct Sign
   {
-    constexpr static auto Op = css::specified::calc::Operator::Sign;
+    constexpr static auto Op = specified::calc::Operator::Sign;
 
     Child A;
 
@@ -517,7 +517,7 @@ namespace krys::web::css::computed::calc
   // Progress-Related Functions - https://drafts.csswg.org/css-values-5/#progress
   struct Progress
   {
-    constexpr static auto Op = css::specified::calc::Operator::Progress;
+    constexpr static auto Op = specified::calc::Operator::Progress;
 
     Child CurrentProgress;
     Child From;
@@ -529,7 +529,7 @@ namespace krys::web::css::computed::calc
   // Random Function - https://drafts.csswg.org/css-values-5/#random
   struct Random
   {
-    constexpr static auto Op = css::specified::calc::Operator::Random;
+    constexpr static auto Op = specified::calc::Operator::Random;
 
     struct Fixed
     {
@@ -549,7 +549,7 @@ namespace krys::web::css::computed::calc
   // Non-standard
   struct Blend
   {
-    constexpr static auto Op = css::specified::calc::Operator::Blend;
+    constexpr static auto Op = specified::calc::Operator::Blend;
 
     double Progress;
     Child From;
@@ -978,7 +978,7 @@ namespace krys::web::css::computed::calc
   {
   }
 
-  inline ChildOrNone::ChildOrNone(css::keywords::None none) noexcept : Value(none)
+  inline ChildOrNone::ChildOrNone(keywords::None none) noexcept : Value(none)
   {
   }
 

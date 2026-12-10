@@ -41,7 +41,7 @@ namespace krys::web::css
   {
     KRYS_NODISCARD computed::BackgroundSizeLength
       ComputedBackgroundSizeLength(const specified::BackgroundSizeLength &length,
-                                   const css::StyleBuilderState &state) noexcept
+                                   const StyleBuilderState &state) noexcept
     {
       return krys::SwitchOn(
         length, [](keywords::Auto) -> computed::BackgroundSizeLength { return keywords::Auto {}; },
@@ -67,7 +67,7 @@ namespace krys::web::css::traits
 {
   computed::BackgroundSize
     ToComputed<computed::BackgroundSize>::operator()(const specified::BackgroundSize &value,
-                                                     const css::StyleBuilderState &state) noexcept
+                                                     const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value.Value, [](keywords::Cover) -> computed::BackgroundSize { return keywords::Cover {}; },

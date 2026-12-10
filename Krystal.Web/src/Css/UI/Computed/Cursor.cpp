@@ -38,21 +38,21 @@ namespace krys::web::css
 {
   /// @brief A computed cursor image as the specified one it came from: its image, and the hot spot it was
   /// given.
-  KRYS_NODISCARD static css::specified::CursorImage
-    SpecifiedCursorImage(const css::computed::CursorImage &image, const RenderStyle &style) noexcept
+  KRYS_NODISCARD static specified::CursorImage SpecifiedCursorImage(const computed::CursorImage &image,
+                                                                    const RenderStyle &style) noexcept
   {
     if (const auto *cursorImage = DynamicDowncast<StyleCursorImage>(image.Image.get()))
     {
       return cursorImage->ToSpecifiedCursorImage(style);
     }
-    return css::specified::CursorImage {.Source = image.Image->ToSpecified(style), .HotSpot = {}};
+    return specified::CursorImage {.Source = image.Image->ToSpecified(style), .HotSpot = {}};
   }
 }
 
 namespace krys::web::css::traits
 {
   computed::Cursor ToComputed<computed::Cursor>::operator()(const specified::Cursor &cursor,
-                                                            css::StyleBuilderState &state) noexcept
+                                                            StyleBuilderState &state) noexcept
   {
     auto predefined = *FromValueId<computed::CursorType>(cursor.Predefined.Value);
     if (cursor.Images.empty())

@@ -43,12 +43,12 @@ namespace krys::web::css::computed
   // auto | <color>
   // https://drafts.csswg.org/css-ui-4/#propdef-accent-color
   // https://drafts.csswg.org/css-ui-4/#propdef-caret-color
-  struct ColorOrAuto : css::ValueOrKeyword<css::computed::Color, css::keywords::Auto>
+  struct ColorOrAuto : ValueOrKeyword<computed::Color, keywords::Auto>
   {
     using Base::Base;
 
     /// @brief The typed specified value it converts from.
-    using Specified = css::specified::ColorOrAuto;
+    using Specified = specified::ColorOrAuto;
 
     KRYS_NODISCARD bool IsAuto() const noexcept
     {
@@ -60,13 +60,13 @@ namespace krys::web::css::computed
       return IsValue();
     }
 
-    KRYS_NODISCARD Maybe<css::computed::Color> TryColor() const noexcept
+    KRYS_NODISCARD Maybe<computed::Color> TryColor() const noexcept
     {
       return TryValue();
     }
 
     /// @brief The colour, or `currentcolor` for `auto`.
-    KRYS_NODISCARD const css::computed::Color &ColorOrCurrentColor() const noexcept;
+    KRYS_NODISCARD const computed::Color &ColorOrCurrentColor() const noexcept;
   };
 }
 
@@ -76,7 +76,7 @@ namespace krys::web::css::traits
   struct Blend<computed::ColorOrAuto>
   {
     KRYS_NODISCARD static bool Equals(const computed::ColorOrAuto &, const computed::ColorOrAuto &,
-                                      const css::lerp::Context &) noexcept;
+                                      const lerp::Context &) noexcept;
 
     KRYS_NODISCARD static bool CanBlend(const computed::ColorOrAuto &,
                                         const computed::ColorOrAuto &) noexcept;
@@ -90,7 +90,7 @@ namespace krys::web::css::traits
 
     KRYS_NODISCARD computed::ColorOrAuto operator()(const computed::ColorOrAuto &,
                                                     const computed::ColorOrAuto &,
-                                                    const css::lerp::Context &) noexcept;
+                                                    const lerp::Context &) noexcept;
   };
 }
 

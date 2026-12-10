@@ -54,6 +54,6 @@ namespace krys::web::css
   /// the fonts of @p document's font selector; empty if it names no families.
   /// @note What the canvas 2D context's `font` is resolved with.
   KRYS_NODISCARD Maybe<FontCascade>
-    ResolveForUnresolvedFont(const css::parse_property::UnresolvedFont &unresolvedFont,
+    ResolveForUnresolvedFont(const parse_property::UnresolvedFont &unresolvedFont,
                              FontCascadeDescription &&fontDescription, Document &document) noexcept;
 }

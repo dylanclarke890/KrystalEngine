@@ -46,9 +46,9 @@ namespace krys::web::css
   struct FilterValue;
   class StyleBuilderState;
 
-  KRYS_NODISCARD css::specified::HueRotate ToSpecifiedHueRotate(const krys::FilterFunction &,
-                                                                const RenderStyle &) noexcept;
+  KRYS_NODISCARD specified::HueRotate ToSpecifiedHueRotate(const krys::FilterFunction &,
+                                                           const RenderStyle &) noexcept;
 
-  KRYS_NODISCARD css::computed::FilterValue CreateFilterValue(const css::specified::HueRotate &,
-                                                              const StyleBuilderState &) noexcept;
+  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::HueRotate &,
+                                                         const StyleBuilderState &) noexcept;
 }

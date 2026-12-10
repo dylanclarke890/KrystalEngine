@@ -58,13 +58,12 @@ namespace krys::web::css::lerp
   class StyleTypeWrapper : public WrapperBase
   {
   private:
-    TGetter (web::css::ComputedStyleProperties::*_getter)() const noexcept;
-    void (web::css::ComputedStyleProperties::*_setter)(TSetter) noexcept;
+    TGetter (ComputedStyleProperties::*_getter)() const noexcept;
+    void (ComputedStyleProperties::*_setter)(TSetter) noexcept;
 
   public:
-    StyleTypeWrapper(css::PropertyId property,
-                     TGetter (web::css::ComputedStyleProperties::*getter)() const noexcept,
-                     void (web::css::ComputedStyleProperties::*setter)(TSetter) noexcept) noexcept
+    StyleTypeWrapper(PropertyId property, TGetter (ComputedStyleProperties::*getter)() const noexcept,
+                     void (ComputedStyleProperties::*setter)(TSetter) noexcept) noexcept
         : WrapperBase(property), _getter(getter), _setter(setter)
     {
     }
@@ -108,12 +107,12 @@ namespace krys::web::css::lerp
 
   // Deduction guide for getter/setters that return and take values.
   template <typename T, typename TGetterStyle, typename TSetterStyle>
-  StyleTypeWrapper(css::PropertyId, T (TGetterStyle::*getter)() const noexcept,
+  StyleTypeWrapper(PropertyId, T (TGetterStyle::*getter)() const noexcept,
                    void (TSetterStyle::*setter)(T) noexcept) -> StyleTypeWrapper<T, T, T>;
 
   // Deduction guide for getter/setters that return const references and take values.
   template <typename T, typename TGetterStyle, typename TSetterStyle>
-  StyleTypeWrapper(css::PropertyId, const T &(TGetterStyle::*getter)() const noexcept,
+  StyleTypeWrapper(PropertyId, const T &(TGetterStyle::*getter)() const noexcept,
                    void (TSetterStyle::*setter)(T) noexcept) -> StyleTypeWrapper<T, const T &, T>;
 
   // MARK: - Discrete Wrappers
@@ -122,13 +121,12 @@ namespace krys::web::css::lerp
   class DiscreteWrapper : public WrapperBase
   {
   private:
-    TGetter (web::css::ComputedStyleProperties::*_getter)() const noexcept;
-    void (web::css::ComputedStyleProperties::*_setter)(TSetter) noexcept;
+    TGetter (ComputedStyleProperties::*_getter)() const noexcept;
+    void (ComputedStyleProperties::*_setter)(TSetter) noexcept;
 
   public:
-    DiscreteWrapper(css::PropertyId property,
-                    TGetter (web::css::ComputedStyleProperties::*getter)() const noexcept,
-                    void (web::css::ComputedStyleProperties::*setter)(TSetter) noexcept) noexcept
+    DiscreteWrapper(PropertyId property, TGetter (ComputedStyleProperties::*getter)() const noexcept,
+                    void (ComputedStyleProperties::*setter)(TSetter) noexcept) noexcept
         : WrapperBase(property), _getter(getter), _setter(setter)
     {
     }
@@ -160,17 +158,17 @@ namespace krys::web::css::lerp
 
   // Deduction guide for getter/setters that return and take values.
   template <typename T, typename TGetterStyle, typename TSetterStyle>
-  DiscreteWrapper(css::PropertyId, T (TGetterStyle::*getter)() const noexcept,
+  DiscreteWrapper(PropertyId, T (TGetterStyle::*getter)() const noexcept,
                   void (TSetterStyle::*setter)(T) noexcept) -> DiscreteWrapper<T, T, T>;
 
   // Deduction guide for getter/setters that return values and take const references.
   template <typename T, typename TGetterStyle, typename TSetterStyle>
-  DiscreteWrapper(css::PropertyId, T (TGetterStyle::*getter)() const noexcept,
+  DiscreteWrapper(PropertyId, T (TGetterStyle::*getter)() const noexcept,
                   void (TSetterStyle::*setter)(const T &) noexcept) -> DiscreteWrapper<T, T, const T &>;
 
   // Deduction guide for getter/setters that return const references and take values.
   template <typename T, typename TGetterStyle, typename TSetterStyle>
-  DiscreteWrapper(css::PropertyId, const T &(TGetterStyle::*getter)() const noexcept,
+  DiscreteWrapper(PropertyId, const T &(TGetterStyle::*getter)() const noexcept,
                   void (TSetterStyle::*setter)(T) noexcept) -> DiscreteWrapper<T, const T &, T>;
 
   // MARK: - Font Property Wrappers
@@ -179,7 +177,7 @@ namespace krys::web::css::lerp
   class FontSizeWrapper final : public WrapperBase
   {
   public:
-    FontSizeWrapper() noexcept : WrapperBase(css::PropertyId::FontSize)
+    FontSizeWrapper() noexcept : WrapperBase(PropertyId::FontSize)
     {
     }
 
@@ -219,13 +217,12 @@ namespace krys::web::css::lerp
   class ColorWrapper final : public WrapperBase
   {
   private:
-    const Colour &(web::css::ComputedStyleProperties::*_getter)() const noexcept;
-    void (web::css::ComputedStyleProperties::*_setter)(Colour) noexcept;
+    const Colour &(ComputedStyleProperties::*_getter)() const noexcept;
+    void (ComputedStyleProperties::*_setter)(Colour) noexcept;
 
   public:
-    ColorWrapper(css::PropertyId property,
-                 const Colour &(web::css::ComputedStyleProperties::*getter)() const noexcept,
-                 void (web::css::ComputedStyleProperties::*setter)(Colour) noexcept) noexcept
+    ColorWrapper(PropertyId property, const Colour &(ComputedStyleProperties::*getter)() const noexcept,
+                 void (ComputedStyleProperties::*setter)(Colour) noexcept) noexcept
         : WrapperBase(property), _getter(getter), _setter(setter)
     {
     }
@@ -257,7 +254,7 @@ namespace krys::web::css::lerp
     List<CounterDirective> CounterDirectiveLists::*_list;
 
   public:
-    CounterWrapper(css::PropertyId property, List<CounterDirective> CounterDirectiveLists::*list) noexcept
+    CounterWrapper(PropertyId property, List<CounterDirective> CounterDirectiveLists::*list) noexcept
         : WrapperBase(property), _list(list)
     {
     }
@@ -290,17 +287,17 @@ namespace krys::web::css::lerp
   /// items of a list that other properties share. Each property has its own number of values: the rest of
   /// the items are filled with them, repeated.
   /// @see https://drafts.csswg.org/css-values-4/#linked-properties
-  template <css::PropertyId propertyId, typename TList, bool isDiscrete = false>
+  template <PropertyId propertyId, typename TList, bool isDiscrete = false>
   class CoordinatedValueListPropertyWrapper final : public WrapperBase
   {
   private:
     using ListValue = typename TList::value_type;
-    using Accessor = css::CoordinatedValueListPropertyAccessor<propertyId>;
-    using ConstAccessor = css::CoordinatedValueListPropertyConstAccessor<propertyId>;
+    using Accessor = CoordinatedValueListPropertyAccessor<propertyId>;
+    using ConstAccessor = CoordinatedValueListPropertyConstAccessor<propertyId>;
     using Value = typename ConstAccessor::Type;
 
-    using ListGetter = const TList &(web::css::ComputedStyleBase::*)() const noexcept;
-    using ListAccessor = TList &(web::css::ComputedStyleBase::*)() noexcept;
+    using ListGetter = const TList &(ComputedStyleBase::*)() const noexcept;
+    using ListAccessor = TList &(ComputedStyleBase::*)() noexcept;
 
     /// @brief Whether the property decides how many of the list's items are used.
     constexpr static bool IsBaseProperty = propertyId == ListValue::BaseProperty.value;
@@ -441,7 +438,7 @@ namespace krys::web::css::lerp
     }
   };
 
-  template <css::PropertyId propertyId, typename TList>
+  template <PropertyId propertyId, typename TList>
   using DiscreteCoordinatedValueListPropertyWrapper =
     CoordinatedValueListPropertyWrapper<propertyId, TList, true>;
 
@@ -453,7 +450,7 @@ namespace krys::web::css::lerp
     List<WrapperBase *> _longhandWrappers;
 
   public:
-    ShorthandWrapper(css::PropertyId property, List<WrapperBase *> &&longhandWrappers) noexcept
+    ShorthandWrapper(PropertyId property, List<WrapperBase *> &&longhandWrappers) noexcept
         : WrapperBase(property), _longhandWrappers(krys::move(longhandWrappers))
     {
     }

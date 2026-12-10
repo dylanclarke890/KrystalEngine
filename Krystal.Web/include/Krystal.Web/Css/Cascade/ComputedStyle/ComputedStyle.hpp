@@ -79,13 +79,13 @@ namespace krys::web::css
 
     void SetPageScaleTransform(float) noexcept;
 
-    inline void AddToTextDecorationLineInEffect(css::computed::TextDecorationLine) noexcept;
+    inline void AddToTextDecorationLineInEffect(computed::TextDecorationLine) noexcept;
 
     inline void ContainIntrinsicWidthAddAuto() noexcept;
 
     inline void ContainIntrinsicHeightAddAuto() noexcept;
 
-    inline void SetGridAutoFlowDirection(css::computed::GridAutoFlow::Direction) noexcept;
+    inline void SetGridAutoFlowDirection(computed::GridAutoFlow::Direction) noexcept;
 
     void AdjustAnimations() noexcept;
 
@@ -121,11 +121,11 @@ namespace krys::web::css
 
     KRYS_NODISCARD float ComputedLineHeight() const noexcept;
 
-    KRYS_NODISCARD float ComputeLineHeight(const css::computed::LineHeight &) const noexcept;
+    KRYS_NODISCARD float ComputeLineHeight(const computed::LineHeight &) const noexcept;
 
     // MARK: - Non-property initial values.
 
-    KRYS_NODISCARD constexpr static css::computed::ZIndex InitialUsedZIndex() noexcept;
+    KRYS_NODISCARD constexpr static computed::ZIndex InitialUsedZIndex() noexcept;
 
   protected:
     ComputedStyle(ComputedStyle &&) noexcept;

@@ -35,7 +35,7 @@ namespace krys::web::css::computed
 {
   // <'padding-*'> = <length-percentage [0,∞]>
   // https://drafts.csswg.org/css-box/#padding-physical
-  using PaddingEdge = css::computed::LengthPercentage<NonNegativeUnzoomed>;
+  using PaddingEdge = computed::LengthPercentage<NonNegativeUnzoomed>;
 
   // <'padding'> = <'padding-top'>{1,4}
   // https://drafts.csswg.org/css-box/#propdef-padding

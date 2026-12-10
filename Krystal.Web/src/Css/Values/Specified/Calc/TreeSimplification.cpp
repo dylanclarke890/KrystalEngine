@@ -89,21 +89,21 @@ namespace krys::web::css::specified::calc
   {
     switch (options.Kind)
     {
-      case css::NumericKind::Integer:
-      case css::NumericKind::Number:
-      case css::NumericKind::Length:
-      case css::NumericKind::Percentage:
-      case css::NumericKind::Angle:
-      case css::NumericKind::Time:
-      case css::NumericKind::Frequency:
-      case css::NumericKind::Resolution:
-      case css::NumericKind::Flex:
+      case NumericKind::Integer:
+      case NumericKind::Number:
+      case NumericKind::Length:
+      case NumericKind::Percentage:
+      case NumericKind::Angle:
+      case NumericKind::Time:
+      case NumericKind::Frequency:
+      case NumericKind::Resolution:
+      case NumericKind::Flex:
       {
         return false;
       }
 
-      case css::NumericKind::AnglePercentage:
-      case css::NumericKind::LengthPercentage:
+      case NumericKind::AnglePercentage:
+      case NumericKind::LengthPercentage:
       {
         return true;
       }
@@ -1039,50 +1039,50 @@ namespace krys::web::css::specified::calc
       {
         switch (*kind)
         {
-          case css::NumericKind::Integer:
-          case css::NumericKind::Number:
+          case NumericKind::Integer:
+          case NumericKind::Number:
           {
             return CreateChild(Number {.Value = productResult.Value});
           }
-          case css::NumericKind::Percentage:
+          case NumericKind::Percentage:
           {
             return CreateChild(Percentage {.Value = productResult.Value,
                                            .Hint = calc::Type::DeterminePercentHint(options.Kind)});
           }
-          case css::NumericKind::LengthPercentage:
+          case NumericKind::LengthPercentage:
           {
             return CreateChild(Percentage {.Value = productResult.Value, .Hint = PercentHint::Length});
           }
-          case css::NumericKind::Length:
+          case NumericKind::Length:
           {
             return CreateChild(
               CanonicalDimension {.Value = productResult.Value, .Dimension = calc::Dimension::Length});
           }
-          case css::NumericKind::Angle:
+          case NumericKind::Angle:
           {
             return CreateChild(
               CanonicalDimension {.Value = productResult.Value, .Dimension = calc::Dimension::Angle});
           }
-          case css::NumericKind::AnglePercentage:
+          case NumericKind::AnglePercentage:
           {
             return CreateChild(Percentage {.Value = productResult.Value, .Hint = PercentHint::Angle});
           }
-          case css::NumericKind::Time:
+          case NumericKind::Time:
           {
             return CreateChild(
               CanonicalDimension {.Value = productResult.Value, .Dimension = calc::Dimension::Time});
           }
-          case css::NumericKind::Frequency:
+          case NumericKind::Frequency:
           {
             return CreateChild(
               CanonicalDimension {.Value = productResult.Value, .Dimension = calc::Dimension::Frequency});
           }
-          case css::NumericKind::Resolution:
+          case NumericKind::Resolution:
           {
             return CreateChild(
               CanonicalDimension {.Value = productResult.Value, .Dimension = calc::Dimension::Resolution});
           }
-          case css::NumericKind::Flex:
+          case NumericKind::Flex:
           {
             return CreateChild(
               CanonicalDimension {.Value = productResult.Value, .Dimension = calc::Dimension::Flex});
@@ -1585,10 +1585,9 @@ namespace krys::web::css::specified::calc
           [&](const Random::SharingFixed &sharingFixed) -> Maybe<double>
           {
             return sharingFixed.Value.SwitchOn(
-              [](const css::specified::Number<css::ClosedUnitRange>::Literal &literal) -> Maybe<double>
+              [](const specified::Number<ClosedUnitRange>::Literal &literal) -> Maybe<double>
               { return literal.Value; },
-              [](const css::specified::Number<css::ClosedUnitRange>::Calc &) -> Maybe<double>
-              { return null; });
+              [](const specified::Number<ClosedUnitRange>::Calc &) -> Maybe<double> { return null; });
           });
         if (!randomBaseValue)
         {
@@ -1636,7 +1635,7 @@ namespace krys::web::css::specified::calc
     }
 
     auto evaluationOptions = EvaluationOptions {.Kind = options.Kind,
-                                                .Range = css::All,
+                                                .Range = All,
                                                 .ConversionData = options.ConversionData,
                                                 .SymbolTable = options.SymbolTable};
 
@@ -1668,15 +1667,15 @@ namespace krys::web::css::specified::calc
 
     auto builderState = options.ConversionData->StyleBuilderState();
 
-    Maybe<css::computed::ScopedName> anchorSizeScopedName;
+    Maybe<computed::ScopedName> anchorSizeScopedName;
     if (anchorSize.ElementName != null)
     {
-      anchorSizeScopedName = css::computed::ScopedName {.Name = anchorSize.ElementName,
-                                                        .ScopeOrdinal = builderState->StyleScopeOrdinal()};
+      anchorSizeScopedName = computed::ScopedName {.Name = anchorSize.ElementName,
+                                                   .ScopeOrdinal = builderState->StyleScopeOrdinal()};
     }
 
     auto result =
-      css::AnchorPositionEvaluator::EvaluateSize(*builderState, anchorSizeScopedName, anchorSize.Dimension);
+      AnchorPositionEvaluator::EvaluateSize(*builderState, anchorSizeScopedName, anchorSize.Dimension);
 
     if (!result)
     {

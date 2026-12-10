@@ -44,7 +44,7 @@ namespace krys::web::css
 
   // MARK: - Style adjustment utilities
 
-  inline void ComputedStyle::AddToTextDecorationLineInEffect(css::computed::TextDecorationLine value) noexcept
+  inline void ComputedStyle::AddToTextDecorationLineInEffect(computed::TextDecorationLine value) noexcept
   {
     _inheritedFlags.TextDecorationLineInEffect = TextDecorationLineInEffect().AddOrReplaceIfNotNone(value);
   }
@@ -59,8 +59,7 @@ namespace krys::web::css
     SetContainIntrinsicHeight(ContainIntrinsicHeight().AddingAuto());
   }
 
-  inline void
-    ComputedStyle::SetGridAutoFlowDirection(css::computed::GridAutoFlow::Direction direction) noexcept
+  inline void ComputedStyle::SetGridAutoFlowDirection(computed::GridAutoFlow::Direction direction) noexcept
   {
     if (_nonInheritedData->RareData->Grid->GridAutoFlow.GetDirection() != direction)
     {
@@ -90,12 +89,12 @@ namespace krys::web::css
 
   inline void ComputedStyle::ResetMargin() noexcept
   {
-    SetMarginBox(css::computed::MarginBox {0_css_px});
+    SetMarginBox(computed::MarginBox {0_css_px});
   }
 
   inline void ComputedStyle::ResetPadding() noexcept
   {
-    SetPaddingBox(css::computed::PaddingBox {0_css_px});
+    SetPaddingBox(computed::PaddingBox {0_css_px});
   }
 
   inline void ComputedStyle::ResetBorder() noexcept
@@ -106,7 +105,7 @@ namespace krys::web::css
 
   inline void ComputedStyle::ResetBorderExceptRadius() noexcept
   {
-    SetBorderImage(css::computed::BorderImage {});
+    SetBorderImage(computed::BorderImage {});
     ResetBorderTop();
     ResetBorderRight();
     ResetBorderBottom();

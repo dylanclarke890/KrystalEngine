@@ -50,9 +50,9 @@ namespace krys::web::css::parse_property
     // https://drafts.csswg.org/css-flexbox/#propdef-flex
 
     using css::specified::FlexBasis;
-    using BasisLength = css::specified::LengthPercentage<NonNegativeUnzoomed>;
+    using BasisLength = specified::LengthPercentage<NonNegativeUnzoomed>;
 
-    using Factor = css::specified::Number<NonNegative>;
+    using Factor = specified::Number<NonNegative>;
 
     Maybe<Factor> flexGrow;
     Maybe<Factor> flexShrink;

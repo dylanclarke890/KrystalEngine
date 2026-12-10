@@ -32,16 +32,15 @@ namespace krys::web::css::computed
 {
   // <'perspective'> = none | <length [0,∞]>
   // https://drafts.csswg.org/css-transforms-2/#propdef-perspective
-  struct Perspective
-      : css::ValueOrKeyword<css::computed::Length<css::NonNegative, float>, css::keywords::None>
+  struct Perspective : ValueOrKeyword<computed::Length<NonNegative, float>, keywords::None>
   {
     using Base::Base;
     using Length = typename Base::Value;
-    using Specified = css::specified::Perspective;
+    using Specified = specified::Perspective;
 
     KRYS_NODISCARD float UsedPerspective() const noexcept
     {
-      return std::max(1.0f, TryValue().value_or(1.0f).ResolveZoom(css::ZoomNeeded {}));
+      return std::max(1.0f, TryValue().value_or(1.0f).ResolveZoom(ZoomNeeded {}));
     }
 
     KRYS_NODISCARD bool IsNone() const noexcept

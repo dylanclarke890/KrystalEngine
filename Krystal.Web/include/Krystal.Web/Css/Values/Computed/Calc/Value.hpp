@@ -51,26 +51,25 @@ namespace krys::web::css::computed::calc
   class Value final : public RefCounted<Value>
   {
   private:
-    css::NumericKind _kind;
-    css::NumericRange _range;
+    NumericKind _kind;
+    NumericRange _range;
     calc::Tree _tree;
 
   public:
-    KRYS_NODISCARD static Ref<Value> Create(css::NumericKind, css::NumericRange, calc::Tree &&) noexcept;
+    KRYS_NODISCARD static Ref<Value> Create(NumericKind, NumericRange, calc::Tree &&) noexcept;
 
     ~Value() noexcept;
 
-    KRYS_NODISCARD double Evaluate(double percentResolutionLength,
-                                   const css::ZoomFactor &usedZoom) const noexcept;
+    KRYS_NODISCARD double Evaluate(double percentResolutionLength, const ZoomFactor &usedZoom) const noexcept;
 
-    KRYS_NODISCARD double Evaluate(double percentResolutionLength, const css::ZoomNeeded &) const noexcept;
+    KRYS_NODISCARD double Evaluate(double percentResolutionLength, const ZoomNeeded &) const noexcept;
 
-    KRYS_NODISCARD css::NumericKind GetKind() const noexcept
+    KRYS_NODISCARD NumericKind GetKind() const noexcept
     {
       return _kind;
     }
 
-    KRYS_NODISCARD css::NumericRange GetRange() const noexcept
+    KRYS_NODISCARD NumericRange GetRange() const noexcept
     {
       return _range;
     }
@@ -87,6 +86,6 @@ namespace krys::web::css::computed::calc
     KRYS_NODISCARD bool operator==(const Value &) const noexcept;
 
   private:
-    explicit Value(css::NumericKind, css::NumericRange, calc::Tree &&) noexcept;
+    explicit Value(NumericKind, NumericRange, calc::Tree &&) noexcept;
   };
 }

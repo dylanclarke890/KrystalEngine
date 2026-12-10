@@ -39,11 +39,11 @@ namespace krys::web::css::computed
   // https://www.w3.org/TR/css-overflow-4/#propdef-block-ellipsis
   struct BlockEllipsis
   {
-    BlockEllipsis(css::keywords::None) noexcept
+    BlockEllipsis(keywords::None) noexcept
     {
     }
 
-    BlockEllipsis(css::keywords::Auto) noexcept : _type {Type::Auto}
+    BlockEllipsis(keywords::Auto) noexcept : _type {Type::Auto}
     {
     }
 
@@ -73,8 +73,8 @@ namespace krys::web::css::computed
 
       switch (_type)
       {
-        case Type::None:   return visitor(css::keywords::None {});
-        case Type::Auto:   return visitor(css::keywords::Auto {});
+        case Type::None:   return visitor(keywords::None {});
+        case Type::Auto:   return visitor(keywords::Auto {});
         case Type::String: return visitor(_string);
       }
       krys_unreachable();

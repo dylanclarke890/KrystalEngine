@@ -91,8 +91,8 @@ namespace krys::web::css
     bool _dirtiesAllStyle {false};
 
   public:
-    StyleInvalidator(const List<Ref<css::StyleSheetContents>> &sheets,
-                     const css::mq::MediaQueryEvaluator &mediaQueryEvaluator) noexcept;
+    StyleInvalidator(const List<Ref<StyleSheetContents>> &sheets,
+                     const mq::MediaQueryEvaluator &mediaQueryEvaluator) noexcept;
 
     explicit StyleInvalidator(InvalidationRuleSetVector ruleSets) noexcept;
 

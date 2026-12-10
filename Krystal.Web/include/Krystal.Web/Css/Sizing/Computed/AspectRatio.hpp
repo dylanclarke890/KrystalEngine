@@ -57,12 +57,12 @@ namespace krys::web::css::computed
     {
     }
 
-    AspectRatio(keywords::Auto, css::computed::Ratio ratio) noexcept
+    AspectRatio(keywords::Auto, computed::Ratio ratio) noexcept
         : _type {AspectRatioType::AutoAndRatio}, _ratio {ratio}
     {
     }
 
-    AspectRatio(css::computed::Ratio ratio) noexcept
+    AspectRatio(computed::Ratio ratio) noexcept
         : _type {(!ratio.Numerator.Value || !ratio.Denominator.Value) ? AspectRatioType::AutoZero
                                                                       : AspectRatioType::Ratio},
           _ratio {ratio}
@@ -94,7 +94,7 @@ namespace krys::web::css::computed
       return IsRatio() || IsAutoAndRatio();
     }
 
-    KRYS_NODISCARD Maybe<css::computed::Ratio> TryRatio() const noexcept
+    KRYS_NODISCARD Maybe<computed::Ratio> TryRatio() const noexcept
     {
       if (IsAuto())
       {
@@ -103,12 +103,12 @@ namespace krys::web::css::computed
       return _ratio;
     }
 
-    KRYS_NODISCARD css::computed::Number<NonNegative> Width() const noexcept
+    KRYS_NODISCARD computed::Number<NonNegative> Width() const noexcept
     {
       return _ratio.Numerator;
     }
 
-    KRYS_NODISCARD css::computed::Number<NonNegative> Height() const noexcept
+    KRYS_NODISCARD computed::Number<NonNegative> Height() const noexcept
     {
       return _ratio.Denominator;
     }
@@ -131,14 +131,14 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const AspectRatio &) const noexcept = default;
 
   private:
-    friend struct css::traits::Blend<AspectRatio>;
+    friend struct traits::Blend<AspectRatio>;
 
-    AspectRatio(AspectRatioType type, css::computed::Ratio ratio) noexcept : _type {type}, _ratio {ratio}
+    AspectRatio(AspectRatioType type, computed::Ratio ratio) noexcept : _type {type}, _ratio {ratio}
     {
     }
 
     AspectRatioType _type;
-    css::computed::Ratio _ratio;
+    computed::Ratio _ratio;
   };
 }
 
@@ -148,7 +148,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::AspectRatio>
   {
     KRYS_NODISCARD computed::AspectRatio operator()(const specified::AspectRatio &,
-                                                    const css::StyleBuilderState &) noexcept;
+                                                    const StyleBuilderState &) noexcept;
   };
 
   template <>
@@ -158,7 +158,7 @@ namespace krys::web::css::traits
                                         const computed::AspectRatio &) noexcept;
 
     computed::AspectRatio operator()(const computed::AspectRatio &, const computed::AspectRatio &,
-                                     const css::lerp::Context &) noexcept;
+                                     const lerp::Context &) noexcept;
   };
 }
 

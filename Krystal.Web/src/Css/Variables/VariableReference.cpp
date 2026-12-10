@@ -45,7 +45,7 @@ namespace krys::web::css
     CacheSimpleReference();
   }
 
-  Ref<VariableReference> VariableReference::Create(const css::TokenRange &range,
+  Ref<VariableReference> VariableReference::Create(const TokenRange &range,
                                                    const ParserContext &context) noexcept
   {
     return AdoptRef(*new VariableReference(VariableData::Create(range, context)));
@@ -75,9 +75,8 @@ namespace krys::web::css
     return _data->Context();
   }
 
-  auto VariableReference::ResolveVariableFallback(const CSSOMStringAtom &variableName, css::TokenRange range,
-                                                  css::ValueId functionId,
-                                                  css::StyleBuilder &builder) const noexcept
+  auto VariableReference::ResolveVariableFallback(const CSSOMStringAtom &variableName, TokenRange range,
+                                                  ValueId functionId, StyleBuilder &builder) const noexcept
     -> Pair<FallbackResult, List<Token>>
   {
     krys_debug_assert(range.IsAtEnd() || range.Peek().Type() == TokenType::Comma);
@@ -91,7 +90,7 @@ namespace krys::web::css
 
     auto tokens = ResolveTokenRange(range, builder);
 
-    if (functionId == css::ValueId::Var)
+    if (functionId == ValueId::Var)
     {
       const auto *registered =
         builder.State().GetDocument().StyleScope().GetCustomPropertyRegistry().Get(variableName);
@@ -100,7 +99,7 @@ namespace krys::web::css
         // https://drafts.css-houdini.org/css-properties-values-api/#fallbacks-in-var-references
         // The fallback value must match the syntax definition of the custom property being referenced,
         // otherwise the declaration is invalid at computed-value time
-        if (!tokens || !IsValidCustomPropertyValue(registered->Syntax, css::TokenRange(*tokens), Context()))
+        if (!tokens || !IsValidCustomPropertyValue(registered->Syntax, TokenRange(*tokens), Context()))
         {
           return {FallbackResult::Invalid, {}};
         }
@@ -119,11 +118,11 @@ namespace krys::web::css
 
   namespace
   {
-    KRYS_NODISCARD const css::computed::CustomProperty *
-      PropertyValueForVariableName(const CSSOMStringAtom &variableName, css::ValueId functionId,
-                                   css::StyleBuilder &builder) noexcept
+    KRYS_NODISCARD const computed::CustomProperty *
+      PropertyValueForVariableName(const CSSOMStringAtom &variableName, ValueId functionId,
+                                   StyleBuilder &builder) noexcept
     {
-      if (functionId == css::ValueId::Env)
+      if (functionId == ValueId::Env)
       {
         // FIXME: The document's constant properties (`ConstantPropertyMap`: the safe area and fullscreen
         // insets) come with the page.
@@ -137,11 +136,10 @@ namespace krys::web::css
     }
   }
 
-  bool VariableReference::ResolveVariableReference(css::TokenRange range, css::ValueId functionId,
-                                                   List<Token> &tokens,
-                                                   css::StyleBuilder &builder) const noexcept
+  bool VariableReference::ResolveVariableReference(TokenRange range, ValueId functionId, List<Token> &tokens,
+                                                   StyleBuilder &builder) const noexcept
   {
-    krys_debug_assert(functionId == css::ValueId::Var || functionId == css::ValueId::Env);
+    krys_debug_assert(functionId == ValueId::Var || functionId == ValueId::Env);
 
     range.DiscardWhitespace();
     krys_debug_assert(range.Peek().Type() == TokenType::Ident);
@@ -181,15 +179,15 @@ namespace krys::web::css
     return true;
   }
 
-  Maybe<List<Token>> VariableReference::ResolveTokenRange(css::TokenRange range,
-                                                          css::StyleBuilder &builder) const noexcept
+  Maybe<List<Token>> VariableReference::ResolveTokenRange(TokenRange range,
+                                                          StyleBuilder &builder) const noexcept
   {
     List<Token> tokens;
     bool success = true;
     while (!range.IsAtEnd())
     {
       auto functionId = range.Peek().FunctionId();
-      if (functionId == css::ValueId::Var || functionId == css::ValueId::Env)
+      if (functionId == ValueId::Var || functionId == ValueId::Env)
       {
         if (!ResolveVariableReference(range.ConsumeBlock(), functionId, tokens, builder))
         {
@@ -201,7 +199,7 @@ namespace krys::web::css
     }
     if (!success)
     {
-      return std::nullopt;
+      return null;
     }
 
     return tokens;
@@ -214,7 +212,7 @@ namespace krys::web::css
     auto range = _data->TokenRange();
 
     auto functionId = range.Peek().FunctionId();
-    if (functionId != css::ValueId::Var && functionId != css::ValueId::Env)
+    if (functionId != ValueId::Var && functionId != ValueId::Env)
     {
       return;
     }
@@ -244,7 +242,7 @@ namespace krys::web::css
     _simpleReference = SimpleReference {variableName, functionId};
   }
 
-  RefPtr<VariableData> VariableReference::TryResolveSimpleReference(css::StyleBuilder &builder) const noexcept
+  RefPtr<VariableData> VariableReference::TryResolveSimpleReference(StyleBuilder &builder) const noexcept
   {
     if (!_simpleReference)
     {
@@ -263,7 +261,7 @@ namespace krys::web::css
     return std::get<Ref<VariableData>>(property->GetValue());
   }
 
-  RefPtr<VariableData> VariableReference::ResolveVariableReferences(css::StyleBuilder &builder) const noexcept
+  RefPtr<VariableData> VariableReference::ResolveVariableReferences(StyleBuilder &builder) const noexcept
   {
     if (auto data = TryResolveSimpleReference(builder))
     {
@@ -276,11 +274,11 @@ namespace krys::web::css
       return nullptr;
     }
 
-    return VariableData::Create(css::TokenRange(*resolvedTokens), Context());
+    return VariableData::Create(TokenRange(*resolvedTokens), Context());
   }
 
-  const Property *VariableReference::ResolveProperty(css::StyleBuilder &builder,
-                                                     css::PropertyId propertyId) const noexcept
+  const Property *VariableReference::ResolveProperty(StyleBuilder &builder,
+                                                     PropertyId propertyId) const noexcept
   {
     if (!ResolveAndCacheValue(builder,
                               [this, propertyId](const auto &data)

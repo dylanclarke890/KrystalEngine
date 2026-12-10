@@ -52,9 +52,9 @@ namespace krys::web::css::computed
   //
   // https://drafts.csswg.org/css-sizing-3/#max-size-properties
   // https://drafts.csswg.org/css-sizing-4/#sizing-values (additional values added)
-  struct MaximumSize : css::computed::LengthPercentageOrKeyword<NonNegativeUnzoomed, keywords::None,
-                                                                keywords::MinContent, keywords::MaxContent,
-                                                                keywords::FitContent, keywords::Stretch>
+  struct MaximumSize
+      : computed::LengthPercentageOrKeyword<NonNegativeUnzoomed, keywords::None, keywords::MinContent,
+                                            keywords::MaxContent, keywords::FitContent, keywords::Stretch>
   {
     using Base::Base;
 

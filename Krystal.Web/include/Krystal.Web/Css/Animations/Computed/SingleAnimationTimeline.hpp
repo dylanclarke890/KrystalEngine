@@ -47,69 +47,66 @@ namespace krys::web::css::computed
   // https://www.w3.org/TR/css-animations-2/#typedef-single-animation-timeline
   struct SingleAnimationTimeline
   {
-    SingleAnimationTimeline(css::keywords::Auto keyword) noexcept : _value {keyword}
+    SingleAnimationTimeline(keywords::Auto keyword) noexcept : _value {keyword}
     {
     }
 
-    SingleAnimationTimeline(css::keywords::None keyword) noexcept : _value {keyword}
+    SingleAnimationTimeline(keywords::None keyword) noexcept : _value {keyword}
     {
     }
 
-    SingleAnimationTimeline(css::CustomIdentifier identifier) noexcept : _value {krys::move(identifier)}
+    SingleAnimationTimeline(CustomIdentifier identifier) noexcept : _value {krys::move(identifier)}
     {
     }
 
-    SingleAnimationTimeline(css::computed::ScrollFunction &&scrollFunction) noexcept
+    SingleAnimationTimeline(computed::ScrollFunction &&scrollFunction) noexcept
         : _value {krys::move(scrollFunction)}
     {
     }
 
-    SingleAnimationTimeline(css::computed::ViewFunction &&viewFunction) noexcept
+    SingleAnimationTimeline(computed::ViewFunction &&viewFunction) noexcept
         : _value {krys::move(viewFunction)}
     {
     }
 
     KRYS_NODISCARD bool IsAuto() const noexcept
     {
-      return std::holds_alternative<css::keywords::Auto>(_value);
+      return std::holds_alternative<keywords::Auto>(_value);
     }
 
     KRYS_NODISCARD bool IsNone() const noexcept
     {
-      return std::holds_alternative<css::keywords::None>(_value);
+      return std::holds_alternative<keywords::None>(_value);
     }
 
     KRYS_NODISCARD bool IsCustomIdentifier() const noexcept
     {
-      return std::holds_alternative<css::CustomIdentifier>(_value);
+      return std::holds_alternative<CustomIdentifier>(_value);
     }
 
-    KRYS_NODISCARD Maybe<css::CustomIdentifier> TryCustomIdentifier() const noexcept
+    KRYS_NODISCARD Maybe<CustomIdentifier> TryCustomIdentifier() const noexcept
     {
-      return IsCustomIdentifier() ? std::make_optional(std::get<css::CustomIdentifier>(_value))
-                                  : std::nullopt;
+      return IsCustomIdentifier() ? std::make_optional(std::get<CustomIdentifier>(_value)) : null;
     }
 
     KRYS_NODISCARD bool IsScrollFunction() const noexcept
     {
-      return std::holds_alternative<css::computed::ScrollFunction>(_value);
+      return std::holds_alternative<computed::ScrollFunction>(_value);
     }
 
-    KRYS_NODISCARD Maybe<css::computed::ScrollFunction> TryScrollFunction() const noexcept
+    KRYS_NODISCARD Maybe<computed::ScrollFunction> TryScrollFunction() const noexcept
     {
-      return IsScrollFunction() ? std::make_optional(std::get<css::computed::ScrollFunction>(_value))
-                                : std::nullopt;
+      return IsScrollFunction() ? std::make_optional(std::get<computed::ScrollFunction>(_value)) : null;
     }
 
     KRYS_NODISCARD bool IsViewFunction() const noexcept
     {
-      return std::holds_alternative<css::computed::ViewFunction>(_value);
+      return std::holds_alternative<computed::ViewFunction>(_value);
     }
 
-    KRYS_NODISCARD Maybe<css::computed::ViewFunction> TryViewFunction() const noexcept
+    KRYS_NODISCARD Maybe<computed::ViewFunction> TryViewFunction() const noexcept
     {
-      return IsViewFunction() ? std::make_optional(std::get<css::computed::ViewFunction>(_value))
-                              : std::nullopt;
+      return IsViewFunction() ? std::make_optional(std::get<computed::ViewFunction>(_value)) : null;
     }
 
     template <typename... F>
@@ -121,8 +118,8 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const SingleAnimationTimeline &) const noexcept = default;
 
   private:
-    Variant<css::keywords::Auto, css::keywords::None, css::CustomIdentifier, css::computed::ScrollFunction,
-            css::computed::ViewFunction>
+    Variant<keywords::Auto, keywords::None, CustomIdentifier, computed::ScrollFunction,
+            computed::ViewFunction>
       _value;
   };
 }
@@ -133,7 +130,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::SingleAnimationTimeline>
   {
     KRYS_NODISCARD computed::SingleAnimationTimeline operator()(const specified::SingleAnimationTimeline &,
-                                                                const css::StyleBuilderState &) noexcept;
+                                                                const StyleBuilderState &) noexcept;
   };
 }
 

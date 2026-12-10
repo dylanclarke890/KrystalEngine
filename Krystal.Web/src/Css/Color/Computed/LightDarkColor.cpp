@@ -31,8 +31,8 @@
 
 namespace krys::web::css
 {
-  css::computed::Color ToComputedColor(const css::specified::LightDarkColor &unresolved,
-                                       ColorResolutionState &state) noexcept
+  computed::Color ToComputedColor(const specified::LightDarkColor &unresolved,
+                                  ColorResolutionState &state) noexcept
   {
     ColorResolutionStateNester nester {state};
 

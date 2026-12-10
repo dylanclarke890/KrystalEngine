@@ -133,7 +133,7 @@ namespace krys::web::css::parse_property
   }
 
   // MARK: <unicode-tokens-token> consuming
-  static Maybe<css::specified::UnicodeRange> ConsumeUnicodeRangeTokenUnresolved(TokenRange &tokens) noexcept
+  static Maybe<specified::UnicodeRange> ConsumeUnicodeRangeTokenUnresolved(TokenRange &tokens) noexcept
   {
     auto unicodeRangeString = ConsumeUnicodeRangeString(tokens);
     if (unicodeRangeString.empty())
@@ -219,10 +219,10 @@ namespace krys::web::css::parse_property
       return null;
     }
 
-    return css::specified::UnicodeRange {start, end};
+    return specified::UnicodeRange {start, end};
   }
 
-  Maybe<css::specified::UnicodeRange> ConsumeUnicodeRangeToken(TokenRange &tokens) noexcept
+  Maybe<specified::UnicodeRange> ConsumeUnicodeRangeToken(TokenRange &tokens) noexcept
   {
     auto rangeCopy = tokens;
 

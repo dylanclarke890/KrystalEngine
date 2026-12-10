@@ -355,7 +355,7 @@ namespace krys::web::css
                                       .Value = VariableData::Create(range, parserContext)};
   }
 
-  RefPtr<const css::computed::CustomProperty>
+  RefPtr<const computed::CustomProperty>
     VariableParser::ParseInitialValueForUniversalSyntax(const CSSOMStringAtom &variableName,
                                                         TokenRange range) noexcept
   {
@@ -366,6 +366,6 @@ namespace krys::web::css
       return nullptr;
     }
 
-    return css::computed::CustomProperty::CreateForVariableData(variableName, VariableData::Create(range));
+    return computed::CustomProperty::CreateForVariableData(variableName, VariableData::Create(range));
   }
 }

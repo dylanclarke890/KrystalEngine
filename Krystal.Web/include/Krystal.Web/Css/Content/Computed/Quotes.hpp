@@ -1,26 +1,4 @@
-﻿/*
- * Copyright (C) 2011 Nokia Inc. All rights reserved.
- * Copyright (C) 2012 Google Inc. All rights reserved.
- * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- *
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Web/Css/Values/Generic/SharedFixedList.hpp"
 #include "Krystal.Web/Css/Values/Generic/String.hpp"
@@ -39,13 +17,17 @@ namespace krys::web::css::computed
   // https://www.w3.org/TR/css-content-3/#propdef-quotes
   struct Quotes
   {
-    using Data = css::SpaceSeparated<css::SharedFixedList<CSSOMString>>;
+    using Data = SpaceSeparated<SharedFixedList<CSSOMString>>;
 
-    Quotes(css::keywords::Auto keyword) noexcept : _value {keyword}
+  private:
+    Variant<keywords::Auto, keywords::None, Data> _value;
+
+  public:
+    Quotes(keywords::Auto keyword) noexcept : _value {keyword}
     {
     }
 
-    Quotes(css::keywords::None keyword) noexcept : _value {keyword}
+    Quotes(keywords::None keyword) noexcept : _value {keyword}
     {
     }
 
@@ -55,12 +37,12 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool IsAuto() const noexcept
     {
-      return krys::HoldsAlternative<css::keywords::Auto>(_value);
+      return krys::HoldsAlternative<keywords::Auto>(_value);
     }
 
     KRYS_NODISCARD bool IsNone() const noexcept
     {
-      return krys::HoldsAlternative<css::keywords::None>(_value);
+      return krys::HoldsAlternative<keywords::None>(_value);
     }
 
     KRYS_NODISCARD bool IsQuotes() const noexcept
@@ -79,9 +61,6 @@ namespace krys::web::css::computed
     }
 
     KRYS_NODISCARD bool operator==(const Quotes &) const noexcept = default;
-
-  private:
-    Variant<css::keywords::Auto, css::keywords::None, Data> _value;
   };
 }
 

@@ -33,9 +33,8 @@
 
 namespace krys::web::css::traits
 {
-  computed::ImageOrNone
-    ToComputed<computed::ImageOrNone>::operator()(const specified::ImageOrNone &value,
-                                                  const css::StyleBuilderState &state) noexcept
+  computed::ImageOrNone ToComputed<computed::ImageOrNone>::operator()(const specified::ImageOrNone &value,
+                                                                      const StyleBuilderState &state) noexcept
   {
     const auto *specified = std::get_if<specified::Image>(&value.Value);
     if (!specified)
@@ -60,7 +59,7 @@ namespace krys::web::css::traits
 
   computed::ImageOrNone Blend<computed::ImageOrNone>::operator()(const computed::ImageOrNone &a,
                                                                  const computed::ImageOrNone &b,
-                                                                 const css::lerp::Context &context) noexcept
+                                                                 const lerp::Context &context) noexcept
   {
     krys_debug_assert(CanBlend(a, b));
     return css::Blend(*a.TryImage(), *b.TryImage(), context);

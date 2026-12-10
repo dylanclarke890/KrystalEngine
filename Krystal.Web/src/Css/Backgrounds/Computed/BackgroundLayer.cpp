@@ -54,18 +54,18 @@ namespace krys::web::css::computed
   {
   }
 
-  BackgroundLayer::BackgroundLayer(css::computed::ImageOrNone &&image) noexcept : BackgroundLayer {}
+  BackgroundLayer::BackgroundLayer(computed::ImageOrNone &&image) noexcept : BackgroundLayer {}
   {
     SetImage(krys::move(image));
   }
 
-  BackgroundLayer::BackgroundLayer(css::keywords::None keyword) noexcept
-      : BackgroundLayer {css::computed::ImageOrNone {keyword}}
+  BackgroundLayer::BackgroundLayer(keywords::None keyword) noexcept
+      : BackgroundLayer {computed::ImageOrNone {keyword}}
   {
   }
 
   BackgroundLayer::BackgroundLayer(RefPtr<StyleImage> &&image) noexcept
-      : BackgroundLayer {css::computed::ImageOrNone {krys::move(image)}}
+      : BackgroundLayer {computed::ImageOrNone {krys::move(image)}}
   {
   }
 
@@ -75,7 +75,7 @@ namespace krys::web::css::computed
     return css::AllOfCoordinatedValueListProperties<BackgroundLayer>(
       [this, &other]<auto propertyID>()
       {
-        using PropertyAccessor = css::CoordinatedValueListPropertyConstAccessor<propertyID>;
+        using PropertyAccessor = CoordinatedValueListPropertyConstAccessor<propertyID>;
         return PropertyAccessor {*this} == PropertyAccessor {other};
       });
   }

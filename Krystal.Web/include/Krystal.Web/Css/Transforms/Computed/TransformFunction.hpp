@@ -56,7 +56,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::TransformFunction>
   {
     KRYS_NODISCARD computed::TransformFunction operator()(const specified::TransformFunction &,
-                                                          const css::StyleBuilderState &) noexcept;
+                                                          const StyleBuilderState &) noexcept;
   };
 
   template <>
@@ -84,9 +84,8 @@ namespace krys::web::css::traits
 namespace krys::web::css
 {
   template <>
-  struct ToPlatform<css::computed::TransformFunction>
+  struct ToPlatform<computed::TransformFunction>
   {
-    KRYS_NODISCARD TransformOperation operator()(const css::computed::TransformFunction &,
-                                                 const SizeF &) noexcept;
+    KRYS_NODISCARD TransformOperation operator()(const computed::TransformFunction &, const SizeF &) noexcept;
   };
 }

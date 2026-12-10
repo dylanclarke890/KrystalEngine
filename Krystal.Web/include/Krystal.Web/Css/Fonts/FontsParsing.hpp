@@ -66,27 +66,27 @@ namespace krys::web::css
     // MARK: - Font
 
     // normal | italic | oblique <angle [-90deg,90deg]>?
-    using UnresolvedFontStyleObliqueAngle = css::specified::Angle<NumericRange {-90, 90}>;
+    using UnresolvedFontStyleObliqueAngle = specified::Angle<NumericRange {-90, 90}>;
     using UnresolvedFontStyle = Variant<ValueId, UnresolvedFontStyleObliqueAngle>;
 
     // normal | small-caps
     using UnresolvedFontVariantCaps = ValueId;
 
     // normal | bold | bolder | lighter | <number [1,1000]>
-    using UnresolvedFontWeightNumber = css::specified::Number<NumericRange {1, 1'000}>;
+    using UnresolvedFontWeightNumber = specified::Number<NumericRange {1, 1'000}>;
     using UnresolvedFontWeight = Variant<ValueId, UnresolvedFontWeightNumber>;
 
     // normal | <percentage [0,∞]> | ultra-condensed | extra-condensed | condensed | semi-condensed |
     // semi-expanded | expanded | extra-expanded | ultra-expanded
-    using UnresolvedFontWidthPercentage = css::specified::Percentage<NonNegative>;
+    using UnresolvedFontWidthPercentage = specified::Percentage<NonNegative>;
     using UnresolvedFontWidth = Variant<ValueId, UnresolvedFontWidthPercentage>;
 
     // <absolute-size> | <relative-size> | <length-percentage [0,∞]>
-    using UnresolvedFontSize = Variant<ValueId, css::specified::LengthPercentage<NonNegative>>;
+    using UnresolvedFontSize = Variant<ValueId, specified::LengthPercentage<NonNegative>>;
 
     // normal | <number [0,∞]> | <length-percentage [0,∞]>
     using UnresolvedFontLineHeight =
-      Variant<ValueId, css::specified::Number<NonNegative>, css::specified::LengthPercentage<NonNegative>>;
+      Variant<ValueId, specified::Number<NonNegative>, specified::LengthPercentage<NonNegative>>;
 
     // [ <family-name> | <generic-family> ]#
     using UnresolvedFontFamilyName = Variant<ValueId, CSSOMStringAtom>;

@@ -32,10 +32,10 @@ namespace krys::web::css::computed
 {
   // <'column-count'> = auto | <integer [1,∞]>
   // https://www.w3.org/TR/css-multicol-1/#propdef-column-count
-  struct ColumnCount : css::ValueOrKeyword<css::computed::Integer<css::Positive, uint16>, css::keywords::Auto>
+  struct ColumnCount : ValueOrKeyword<computed::Integer<Positive, uint16>, keywords::Auto>
   {
     using Base::Base;
-    using Specified = css::specified::ColumnCount;
+    using Specified = specified::ColumnCount;
 
     KRYS_NODISCARD bool IsAuto() const noexcept
     {

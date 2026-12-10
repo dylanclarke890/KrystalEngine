@@ -35,7 +35,7 @@ namespace krys::web::css
 {
   namespace
   {
-    KRYS_NODISCARD css::WeakStyleable OriginatingElement(const Ref<ScrollTimeline> &timeline) noexcept
+    KRYS_NODISCARD WeakStyleable OriginatingElement(const Ref<ScrollTimeline> &timeline) noexcept
     {
       if (const auto *viewTimeline = DynamicDowncast<ViewTimeline>(timeline.get()))
       {
@@ -44,31 +44,31 @@ namespace krys::web::css
       return timeline->SourceStyleable();
     }
 
-    KRYS_NODISCARD css::WeakStyleable
+    KRYS_NODISCARD WeakStyleable
       OriginatingStyleableIncludingTimelineScope(const Ref<ScrollTimeline> &timeline) noexcept
     {
       if (const auto &element = timeline->TimelineScopeDeclaredElement())
       {
-        return css::Styleable::FromElement(*element);
+        return Styleable::FromElement(*element);
       }
       return OriginatingElement(timeline);
     }
 
-    KRYS_NODISCARD css::WeakStyleable
+    KRYS_NODISCARD WeakStyleable
       OriginatingElementExcludingTimelineScope(const Ref<ScrollTimeline> &timeline) noexcept
     {
-      return timeline->TimelineScopeDeclaredElement() ? css::WeakStyleable() : OriginatingElement(timeline);
+      return timeline->TimelineScopeDeclaredElement() ? WeakStyleable() : OriginatingElement(timeline);
     }
 
-    KRYS_NODISCARD bool ContainsElement(const List<css::WeakStyleable> &timelineScopeElements,
+    KRYS_NODISCARD bool ContainsElement(const List<WeakStyleable> &timelineScopeElements,
                                         const Element *matchElement) noexcept
     {
-      return std::ranges::any_of(timelineScopeElements, [matchElement](const css::WeakStyleable &entry)
+      return std::ranges::any_of(timelineScopeElements, [matchElement](const WeakStyleable &entry)
                                  { return entry.GetElement().get() == matchElement; });
     }
 
     void UpdateTimelinesForTimelineScope(const List<Ref<ScrollTimeline>> &entries,
-                                         const css::Styleable &styleable) noexcept
+                                         const Styleable &styleable) noexcept
     {
       for (const auto &entry : entries)
       {
@@ -87,16 +87,15 @@ namespace krys::web::css
 
   StyleOriginatedTimelinesController::~StyleOriginatedTimelinesController() noexcept = default;
 
-  List<css::WeakStyleable> StyleOriginatedTimelinesController::RelatedTimelineScopeElements(
-    const css::CustomIdentifier &name) noexcept
+  List<WeakStyleable>
+    StyleOriginatedTimelinesController::RelatedTimelineScopeElements(const CustomIdentifier &name) noexcept
   {
-    List<css::WeakStyleable> timelineScopeElements;
+    List<WeakStyleable> timelineScopeElements;
     for (const auto &scope : _timelineScopeEntries)
     {
       if (scope.second
-          && (scope.first.Type == css::computed::NameScope::Type::All
-              || (scope.first.Type == css::computed::NameScope::Type::Ident
-                  && scope.first.Names.contains(name))))
+          && (scope.first.Type == computed::NameScope::Type::All
+              || (scope.first.Type == computed::NameScope::Type::Ident && scope.first.Names.contains(name))))
       {
         timelineScopeElements.push_back(scope.second);
       }
@@ -113,8 +112,8 @@ namespace krys::web::css
   }
 
   ScrollTimeline *StyleOriginatedTimelinesController::DetermineTreeOrder(
-    const List<Ref<ScrollTimeline>> &ancestorTimelines, const css::Styleable &styleable,
-    const List<css::WeakStyleable> &timelineScopeElements) noexcept
+    const List<Ref<ScrollTimeline>> &ancestorTimelines, const Styleable &styleable,
+    const List<WeakStyleable> &timelineScopeElements) noexcept
   {
     RefPtr element = ShareRefPtr(&styleable.Element);
     while (element)
@@ -167,8 +166,8 @@ namespace krys::web::css
   }
 
   ScrollTimeline *StyleOriginatedTimelinesController::DetermineTimelineForElement(
-    const List<Ref<ScrollTimeline>> &timelines, const css::Styleable &styleable,
-    const List<css::WeakStyleable> &timelineScopeElements) noexcept
+    const List<Ref<ScrollTimeline>> &timelines, const Styleable &styleable,
+    const List<WeakStyleable> &timelineScopeElements) noexcept
   {
     // https://drafts.csswg.org/scroll-animations-1/#timeline-scoping
     // A named scroll progress timeline or view progress timeline is referenceable by:
@@ -209,7 +208,7 @@ namespace krys::web::css
     StyleOriginatedTimelinesController::UpdateTimelineForTimelineScope(const Ref<ScrollTimeline> &timeline,
                                                                        const CSSOMStringAtom &name) noexcept
   {
-    List<css::Styleable> matchedTimelineScopeElements;
+    List<Styleable> matchedTimelineScopeElements;
     auto timelineElement = OriginatingElementExcludingTimelineScope(timeline).GetStyleable();
     if (!timelineElement)
     {
@@ -221,12 +220,11 @@ namespace krys::web::css
       if (auto entryElement = entry.second.GetStyleable())
       {
         if (timelineElement->Element.IsComposedTreeDescendantOf(entryElement->Element)
-            && (entry.first.Type == css::computed::NameScope::Type::All
-                || entry.first.Names.contains(css::CustomIdentifier {name})))
+            && (entry.first.Type == computed::NameScope::Type::All
+                || entry.first.Names.contains(CustomIdentifier {name})))
         {
-          auto alreadyMatched =
-            std::ranges::any_of(matchedTimelineScopeElements,
-                                [&](const css::Styleable &matched) { return matched == *entryElement; });
+          auto alreadyMatched = std::ranges::any_of(
+            matchedTimelineScopeElements, [&](const Styleable &matched) { return matched == *entryElement; });
           if (!alreadyMatched)
           {
             matchedTimelineScopeElements.push_back(*entryElement);
@@ -237,8 +235,8 @@ namespace krys::web::css
     RefPtr element = ShareRefPtr(&timelineElement->Element);
     while (element)
     {
-      auto it = std::ranges::find_if(matchedTimelineScopeElements, [&](const css::Styleable &entry)
-                                     { return &entry.Element == element.get(); });
+      auto it = std::ranges::find_if(matchedTimelineScopeElements,
+                                     [&](const Styleable &entry) { return &entry.Element == element.get(); });
       if (it != matchedTimelineScopeElements.end())
       {
         timeline->SetTimelineScopeElement(it->Element);
@@ -249,14 +247,14 @@ namespace krys::web::css
   }
 
   void StyleOriginatedTimelinesController::RegisterNamedScrollTimeline(const CSSOMStringAtom &name,
-                                                                       const css::Styleable &source,
+                                                                       const Styleable &source,
                                                                        ScrollAxis axis) noexcept
   {
     auto &timelines = TimelinesForName(name);
 
     auto existingTimeline = std::ranges::find_if(
       timelines, [&](const Ref<ScrollTimeline> &timeline)
-      { return !Is<ViewTimeline>(*timeline) && timeline->SourceStyleable() == css::WeakStyleable(source); });
+      { return !Is<ViewTimeline>(*timeline) && timeline->SourceStyleable() == WeakStyleable(source); });
 
     if (existingTimeline != timelines.end())
     {
@@ -346,8 +344,8 @@ namespace krys::web::css
   }
 
   void StyleOriginatedTimelinesController::RegisterNamedViewTimeline(
-    const CSSOMStringAtom &name, const css::Styleable &subject, ScrollAxis axis,
-    const css::computed::SingleViewTimelineInset &insets) noexcept
+    const CSSOMStringAtom &name, const Styleable &subject, ScrollAxis axis,
+    const computed::SingleViewTimelineInset &insets) noexcept
   {
     auto &timelines = TimelinesForName(name);
 
@@ -357,7 +355,7 @@ namespace krys::web::css
                            {
                              if (const auto *viewTimeline = DynamicDowncast<ViewTimeline>(timeline.get()))
                              {
-                               return viewTimeline->SubjectStyleable() == css::WeakStyleable(subject);
+                               return viewTimeline->SubjectStyleable() == WeakStyleable(subject);
                              }
                              return false;
                            });
@@ -385,7 +383,7 @@ namespace krys::web::css
   }
 
   void StyleOriginatedTimelinesController::UnregisterNamedTimeline(const CSSOMStringAtom &name,
-                                                                   const css::Styleable &styleable) noexcept
+                                                                   const Styleable &styleable) noexcept
   {
     auto it = _nameToTimelineMap.find(name);
     if (it == _nameToTimelineMap.end())
@@ -396,7 +394,7 @@ namespace krys::web::css
     auto &timelines = it->second;
 
     auto i = std::ranges::find_if(timelines, [&](const Ref<ScrollTimeline> &entry)
-                                  { return OriginatingElement(entry) == css::WeakStyleable(styleable); });
+                                  { return OriginatingElement(entry) == WeakStyleable(styleable); });
 
     if (i == timelines.end())
     {
@@ -479,7 +477,7 @@ namespace krys::web::css
         for (const auto &timelineScopeElement : timelineScopeElements)
         {
           krys_debug_assert(timelineScopeElement.GetElement());
-          if (css::WeakStyleable(*target) == timelineScopeElement
+          if (WeakStyleable(*target) == timelineScopeElement
               || target->Element.IsComposedTreeDescendantOf(*timelineScopeElement.GetElement()))
           {
             return true;
@@ -527,7 +525,7 @@ namespace krys::web::css
   }
 
   void StyleOriginatedTimelinesController::UpdateNamedTimelineMapForTimelineScope(
-    const css::computed::NameScope &scope, const css::Styleable &styleable) noexcept
+    const computed::NameScope &scope, const Styleable &styleable) noexcept
   {
     // https://drafts.csswg.org/scroll-animations-1/#timeline-scope
     // This property declares the scope of the specified timeline names to extend across this element’s
@@ -536,7 +534,7 @@ namespace krys::web::css
     // example, by siblings, cousins, or ancestors.
     switch (scope.Type)
     {
-      case css::computed::NameScope::Type::None:
+      case computed::NameScope::Type::None:
       {
         ListHashSet<Ref<ScrollTimeline>> namedTimelinesToUnregister;
         for (auto &entry : _nameToTimelineMap)
@@ -552,9 +550,8 @@ namespace krys::web::css
             }
           }
         }
-        std::erase_if(_timelineScopeEntries,
-                      [&](const Pair<css::computed::NameScope, css::WeakStyleable> &entry)
-                      { return entry.second == css::WeakStyleable(styleable); });
+        std::erase_if(_timelineScopeEntries, [&](const Pair<computed::NameScope, WeakStyleable> &entry)
+                      { return entry.second == WeakStyleable(styleable); });
         // We need to unregister all timelines that are no longer within this scope.
         for (const auto &timeline : namedTimelinesToUnregister)
         {
@@ -565,14 +562,14 @@ namespace krys::web::css
         }
         break;
       }
-      case css::computed::NameScope::Type::All:
+      case computed::NameScope::Type::All:
         for (auto &entry : _nameToTimelineMap)
         {
           UpdateTimelinesForTimelineScope(entry.second, styleable);
         }
         _timelineScopeEntries.emplace_back(scope, styleable);
         break;
-      case css::computed::NameScope::Type::Ident:
+      case computed::NameScope::Type::Ident:
         for (const auto &name : scope.Names)
         {
           auto it = _nameToTimelineMap.find(name.Value);
@@ -599,7 +596,7 @@ namespace krys::web::css
   }
 
   void StyleOriginatedTimelinesController::UnregisterNamedTimelinesAssociatedWithElement(
-    const css::Styleable &styleable) noexcept
+    const Styleable &styleable) noexcept
   {
     for (auto it = _nameToTimelineMap.begin(); it != _nameToTimelineMap.end();)
     {
@@ -607,7 +604,7 @@ namespace krys::web::css
       for (size_t i = 0; i < timelines.size(); ++i)
       {
         auto &timeline = timelines[i];
-        if (OriginatingElement(timeline) == css::WeakStyleable(styleable))
+        if (OriginatingElement(timeline) == WeakStyleable(styleable))
         {
           _removedTimelines.insert(timeline);
           timelines.erase(timelines.begin() + static_cast<std::ptrdiff_t>(i--));
@@ -624,12 +621,12 @@ namespace krys::web::css
     }
   }
 
-  void StyleOriginatedTimelinesController::StyleableWasRemoved(const css::Styleable &styleable) noexcept
+  void StyleOriginatedTimelinesController::StyleableWasRemoved(const Styleable &styleable) noexcept
   {
     List<Ref<ScrollTimeline>> removedTimelines(_removedTimelines.begin(), _removedTimelines.end());
     for (const auto &timeline : removedTimelines)
     {
-      if (OriginatingElement(timeline) != css::WeakStyleable(styleable))
+      if (OriginatingElement(timeline) != WeakStyleable(styleable))
       {
         continue;
       }

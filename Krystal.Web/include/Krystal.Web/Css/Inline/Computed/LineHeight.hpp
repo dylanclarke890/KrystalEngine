@@ -32,20 +32,19 @@ namespace krys::web::css::computed
   // <'line-height'> = normal | <number [0,∞]> | <length-percentage [0,∞]>
   // NOTE: <number [0,∞]> gets converted to <length-percentage [0,∞]>.
   // https://drafts.csswg.org/css-inline/#propdef-line-height
-  struct LineHeight
-      : css::computed::LengthPercentageOrKeyword<css::NonNegativeUnzoomed, css::keywords::Normal>
+  struct LineHeight : computed::LengthPercentageOrKeyword<NonNegativeUnzoomed, keywords::Normal>
   {
     using Base::Base;
 
     KRYS_NODISCARD bool IsNormal() const noexcept
     {
-      return HoldsAlternative<css::keywords::Normal>();
+      return HoldsAlternative<keywords::Normal>();
     }
 
     KRYS_NODISCARD size_t ValueForHash() const noexcept
     {
       return SwitchOn(
-        [&](const css::keywords::Normal &) -> size_t { return CombineFastHashes(0); },
+        [&](const keywords::Normal &) -> size_t { return CombineFastHashes(0); },
         [&](const Fixed &fixed) -> size_t { return CombineFastHashes(1, fixed.UnresolvedValue()); },
         [&](const Percentage &percentage) -> size_t { return CombineFastHashes(2, percentage.Value); },
         [&](const Calc &) -> size_t { return CombineFastHashes(3); });
@@ -59,7 +58,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::LineHeight>
   {
     KRYS_NODISCARD computed::LineHeight operator()(const specified::LineHeight &,
-                                                   const css::StyleBuilderState &) noexcept;
+                                                   const StyleBuilderState &) noexcept;
   };
 
   template <>

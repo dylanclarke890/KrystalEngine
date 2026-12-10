@@ -32,8 +32,8 @@
 
 namespace krys::web::css
 {
-  SmallList<PseudoClassInvalidationKey, 4>
-    MakePseudoClassInvalidationKeys(css::SelectorPseudoClass pseudoClass, const Element &element) noexcept
+  SmallList<PseudoClassInvalidationKey, 4> MakePseudoClassInvalidationKeys(SelectorPseudoClass pseudoClass,
+                                                                           const Element &element) noexcept
   {
     SmallList<PseudoClassInvalidationKey, 4> keys;
 
@@ -67,7 +67,7 @@ namespace krys::web::css
     return keys;
   }
 
-  void PseudoClassChangeInvalidation::ComputeInvalidation(css::SelectorPseudoClass pseudoClass, Value value,
+  void PseudoClassChangeInvalidation::ComputeInvalidation(SelectorPseudoClass pseudoClass, Value value,
                                                           InvalidationScope invalidationScope) noexcept
   {
     bool shouldInvalidateCurrent = false;

@@ -48,7 +48,7 @@ namespace krys::web::css
   //      CSS:    [.specified = "foo/bar.png", .resolved = null-url]
   //      Style:  [.resolved = "foo/bar.png"]
 
-  css::computed::Url ToComputedUrl(const css::specified::Url &url, const Document &context) noexcept
+  computed::Url ToComputedUrl(const specified::Url &url, const Document &context) noexcept
   {
     if (url.Resolved.IsNull())
     {
@@ -77,7 +77,7 @@ namespace krys::web::css::traits
   }
 
   computed::Url ToComputed<computed::Url>::operator()(const specified::Url &url,
-                                                      const css::StyleBuilderState &state) noexcept
+                                                      const StyleBuilderState &state) noexcept
   {
     return css::ToComputedUrl(url, state.GetDocument());
   }

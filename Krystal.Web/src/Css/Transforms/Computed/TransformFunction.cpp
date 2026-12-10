@@ -48,8 +48,8 @@
 namespace krys::web::css
 {
   TransformOperation
-    ToPlatform<css::computed::TransformFunction>::operator()(const css::computed::TransformFunction &value,
-                                                             const SizeF &size) noexcept
+    ToPlatform<computed::TransformFunction>::operator()(const computed::TransformFunction &value,
+                                                        const SizeF &size) noexcept
   {
     return value.ToPlatform(size);
   }
@@ -64,7 +64,7 @@ namespace krys::web::css
     // `MaxValueForCssLength`, which breaks translating content off to infinity and back.
     KRYS_NODISCARD computed::TranslateLengthPercentage
       ToTranslateLengthPercentage(const specified::LengthPercentage<> &value,
-                                  const css::StyleBuilderState &state) noexcept
+                                  const StyleBuilderState &state) noexcept
     {
       using Result = computed::TranslateLengthPercentage;
       if (auto literal = value.GetLiteral())
@@ -82,7 +82,7 @@ namespace krys::web::css
     }
 
     KRYS_NODISCARD computed::Length<> ToTranslateLength(const specified::Length<> &value,
-                                                        const css::StyleBuilderState &state) noexcept
+                                                        const StyleBuilderState &state) noexcept
     {
       if (auto literal = value.GetLiteral())
       {
@@ -112,7 +112,7 @@ namespace krys::web::css::traits
 {
   computed::TransformFunction
     ToComputed<computed::TransformFunction>::operator()(const specified::TransformFunction &value,
-                                                        const css::StyleBuilderState &state) noexcept
+                                                        const StyleBuilderState &state) noexcept
   {
     using Type = computed::TransformFunctionType;
     using Function = computed::TransformFunction;

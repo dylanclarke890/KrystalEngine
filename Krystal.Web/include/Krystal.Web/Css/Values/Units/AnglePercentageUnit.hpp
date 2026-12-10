@@ -72,7 +72,7 @@ namespace krys::web::css
                                              UnitType::Percentage};
     constexpr static auto Count = std::size(UnitTypes);
     constexpr static auto Canonical = AnglePercentageUnit::Deg;
-    constexpr static auto Kind = css::NumericKind::AnglePercentage;
+    constexpr static auto Kind = NumericKind::AnglePercentage;
 
     KRYS_NODISCARD consteval static bool IsValidRangeForKind(NumericRange) noexcept
     {

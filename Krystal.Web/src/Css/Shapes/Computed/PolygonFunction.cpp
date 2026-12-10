@@ -56,8 +56,8 @@ namespace krys::web::css
     return cache->Get(points);
   }
 
-  web::Path PathComputation<css::computed::Polygon>::operator()(const css::computed::Polygon &value,
-                                                                const RectF &boundingBox) noexcept
+  web::Path PathComputation<computed::Polygon>::operator()(const computed::Polygon &value,
+                                                           const RectF &boundingBox) noexcept
   {
     auto boundingLocation = boundingBox.Location();
     auto boundingSize = boundingBox.Size();
@@ -65,15 +65,14 @@ namespace krys::web::css
     points.reserve(value.Vertices.size());
     for (const auto &vertex : value.Vertices)
     {
-      points.push_back(Evaluate<PointF>(vertex, boundingSize, css::ZoomNeeded {}) + boundingLocation);
+      points.push_back(Evaluate<PointF>(vertex, boundingSize, ZoomNeeded {}) + boundingLocation);
     }
     return CachedPolygonPath(points);
   }
 
-  WindRule
-    WindRuleComputation<css::computed::Polygon>::operator()(const css::computed::Polygon &value) noexcept
+  WindRule WindRuleComputation<computed::Polygon>::operator()(const computed::Polygon &value) noexcept
   {
-    return (!value.FillRule || std::holds_alternative<css::keywords::Nonzero>(*value.FillRule))
+    return (!value.FillRule || std::holds_alternative<keywords::Nonzero>(*value.FillRule))
              ? WindRule::NonZero
              : WindRule::EvenOdd;
   }

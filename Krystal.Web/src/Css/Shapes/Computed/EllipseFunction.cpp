@@ -63,31 +63,29 @@ namespace krys::web::css
   }
 
   // MARK: - Path Generation
-  KRYS_NODISCARD PointF ResolvePosition(const css::computed::Ellipse &value, SizeF boxSize) noexcept
+  KRYS_NODISCARD PointF ResolvePosition(const computed::Ellipse &value, SizeF boxSize) noexcept
   {
-    return value.Position ? Evaluate<PointF>(*value.Position, boxSize, css::ZoomNeeded {})
+    return value.Position ? Evaluate<PointF>(*value.Position, boxSize, ZoomNeeded {})
                           : PointF {boxSize.Width() / 2, boxSize.Height() / 2};
   }
 
-  KRYS_NODISCARD SizeF ResolveRadii(const css::computed::Ellipse &value, SizeF boxSize,
-                                    PointF center) noexcept
+  KRYS_NODISCARD SizeF ResolveRadii(const computed::Ellipse &value, SizeF boxSize, PointF center) noexcept
   {
     auto sizeForAxis =
-      [&](const css::computed::Ellipse::RadialSize &radius, float centerValue, float dimensionSize)
+      [&](const computed::Ellipse::RadialSize &radius, float centerValue, float dimensionSize)
     {
       return krys::SwitchOn(
-        radius, [&](const css::computed::Ellipse::Length &length) -> float
-        { return Evaluate<float>(length, std::abs(dimensionSize), css::ZoomNeeded {}); },
-        [&](const css::computed::Ellipse::Extent &extent) -> float
+        radius, [&](const computed::Ellipse::Length &length) -> float
+        { return Evaluate<float>(length, std::abs(dimensionSize), ZoomNeeded {}); },
+        [&](const computed::Ellipse::Extent &extent) -> float
         {
           return krys::SwitchOn(
-            extent, [&](css::keywords::ClosestSide) -> float
+            extent, [&](keywords::ClosestSide) -> float
             { return std::min(std::abs(centerValue), std::abs(dimensionSize - centerValue)); },
-            [&](css::keywords::FarthestSide) -> float
+            [&](keywords::FarthestSide) -> float
             { return std::max(std::abs(centerValue), std::abs(dimensionSize - centerValue)); },
-            [&](css::keywords::ClosestCorner) -> float { return DistanceToClosestCorner(center, boxSize); },
-            [&](css::keywords::FarthestCorner) -> float
-            { return DistanceToFarthestCorner(center, boxSize); });
+            [&](keywords::ClosestCorner) -> float { return DistanceToClosestCorner(center, boxSize); },
+            [&](keywords::FarthestCorner) -> float { return DistanceToFarthestCorner(center, boxSize); });
         });
     };
 
@@ -95,8 +93,8 @@ namespace krys::web::css
             sizeForAxis(get<1>(value.Radii), center.Y(), boxSize.Height())};
   }
 
-  KRYS_NODISCARD web::Path PathForCenterCoordinate(const css::computed::Ellipse &value,
-                                                   const RectF &boundingBox, PointF center) noexcept
+  KRYS_NODISCARD web::Path PathForCenterCoordinate(const computed::Ellipse &value, const RectF &boundingBox,
+                                                   PointF center) noexcept
   {
     auto radii = ResolveRadii(value, boundingBox.Size(), center);
     auto bounding =
@@ -105,8 +103,8 @@ namespace krys::web::css
     return CachedEllipsePath(bounding);
   }
 
-  web::Path PathComputation<css::computed::Ellipse>::operator()(const css::computed::Ellipse &value,
-                                                                const RectF &boundingBox) noexcept
+  web::Path PathComputation<computed::Ellipse>::operator()(const computed::Ellipse &value,
+                                                           const RectF &boundingBox) noexcept
   {
     return PathForCenterCoordinate(value, boundingBox, ResolvePosition(value, boundingBox.Size()));
   }

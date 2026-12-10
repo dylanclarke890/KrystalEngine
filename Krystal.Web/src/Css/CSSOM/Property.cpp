@@ -79,9 +79,9 @@ namespace krys::web::css
         }
         break;
       }
-      case Content::VariableReference:   Pointer<css::VariableReference>()->AddRef(); break;
-      case Content::PendingSubstitution: Pointer<css::PendingSubstitution>()->AddRef(); break;
-      case Content::InternalAutoBase:    Pointer<css::InternalAutoBase>()->AddRef(); break;
+      case Content::VariableReference:   Pointer<VariableReference>()->AddRef(); break;
+      case Content::PendingSubstitution: Pointer<PendingSubstitution>()->AddRef(); break;
+      case Content::InternalAutoBase:    Pointer<InternalAutoBase>()->AddRef(); break;
     }
   }
 
@@ -109,9 +109,9 @@ namespace krys::web::css
         }
         break;
       }
-      case Content::VariableReference:   Pointer<css::VariableReference>()->SubRef(); break;
-      case Content::PendingSubstitution: Pointer<css::PendingSubstitution>()->SubRef(); break;
-      case Content::InternalAutoBase:    Pointer<css::InternalAutoBase>()->SubRef(); break;
+      case Content::VariableReference:   Pointer<VariableReference>()->SubRef(); break;
+      case Content::PendingSubstitution: Pointer<PendingSubstitution>()->SubRef(); break;
+      case Content::InternalAutoBase:    Pointer<InternalAutoBase>()->SubRef(); break;
     }
     _content = Content::None;
   }
@@ -146,7 +146,7 @@ namespace krys::web::css
     return property;
   }
 
-  Property Property::WithValue(Ref<css::InternalAutoBase> value) const noexcept
+  Property Property::WithValue(Ref<InternalAutoBase> value) const noexcept
   {
     Property property(_id, krys::move(value));
     property._flags = _flags;
@@ -154,7 +154,7 @@ namespace krys::web::css
     return property;
   }
 
-  css::ValueId Property::Keyword() const noexcept
+  ValueId Property::Keyword() const noexcept
   {
     css::ValueId keyword {};
     std::memcpy(&keyword, _payload.data(), sizeof(keyword));
@@ -166,7 +166,7 @@ namespace krys::web::css
     std::memcpy(_payload.data(), &keyword, sizeof(keyword));
   }
 
-  css::ValueId Property::ValueId() const noexcept
+  ValueId Property::ValueId() const noexcept
   {
     switch (_content)
     {
@@ -178,7 +178,7 @@ namespace krys::web::css
     }
   }
 
-  css::ValueId Property::SerialisedValueId() const noexcept
+  ValueId Property::SerialisedValueId() const noexcept
   {
     return IsImplicitInitial() ? InitialValueIdForLonghand(_id) : ValueId();
   }
@@ -247,10 +247,10 @@ namespace krys::web::css
       case Content::SystemFont:          return CSSOMString(ToString(Keyword()));
       case Content::ImplicitInitial:     return CSSOMString(InitialValueTextForLonghand(_id));
       case Content::Specified:           return VTable().CssText(Specified());
-      case Content::VariableReference:   return Pointer<css::VariableReference>()->CssText();
+      case Content::VariableReference:   return Pointer<VariableReference>()->CssText();
       // The value is the shorthand's to serialise.
       case Content::PendingSubstitution: return {};
-      case Content::InternalAutoBase:    return Pointer<css::InternalAutoBase>()->CssText();
+      case Content::InternalAutoBase:    return Pointer<InternalAutoBase>()->CssText();
     }
     krys_unreachable();
   }
@@ -277,15 +277,15 @@ namespace krys::web::css
       }
       case Content::VariableReference:
       {
-        return *Pointer<css::VariableReference>() == *other.Pointer<css::VariableReference>();
+        return *Pointer<VariableReference>() == *other.Pointer<VariableReference>();
       }
       case Content::PendingSubstitution:
       {
-        return *Pointer<css::PendingSubstitution>() == *other.Pointer<css::PendingSubstitution>();
+        return *Pointer<PendingSubstitution>() == *other.Pointer<PendingSubstitution>();
       }
       case Content::InternalAutoBase:
       {
-        return *Pointer<css::InternalAutoBase>() == *other.Pointer<css::InternalAutoBase>();
+        return *Pointer<InternalAutoBase>() == *other.Pointer<InternalAutoBase>();
       }
     }
     krys_unreachable();

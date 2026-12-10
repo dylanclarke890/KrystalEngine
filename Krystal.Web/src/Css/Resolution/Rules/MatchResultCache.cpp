@@ -49,7 +49,7 @@ namespace krys::web::css
     struct OriginalInlineProperty
     {
       css::PropertyId PropertyId;
-      Maybe<css::Property> PropertyIfUnchanged;
+      Maybe<Property> PropertyIfUnchanged;
     };
 
     KRYS_NODISCARD UnadjustedStyle Copy(const UnadjustedStyle &other) noexcept
@@ -67,11 +67,11 @@ namespace krys::web::css
     // doesn't use them.
     WeakPtr<const web::Element> Element;
     css::UnadjustedStyle UnadjustedStyle;
-    Ref<const css::MutableStyleProperties> InlineStyle;
+    Ref<const MutableStyleProperties> InlineStyle;
     List<OriginalInlineProperty> OriginalInlineProperties;
 
     Entry(const web::Element &element, css::UnadjustedStyle &&unadjustedStyle,
-          const css::MutableStyleProperties &inlineStyle) noexcept
+          const MutableStyleProperties &inlineStyle) noexcept
         : Element(CreateWeakPtr(&element)), UnadjustedStyle(krys::move(unadjustedStyle)),
           InlineStyle(ShareRef(inlineStyle))
     {
@@ -87,9 +87,8 @@ namespace krys::web::css
 
   MatchResultCache::~MatchResultCache() noexcept = default;
 
-  bool
-    MatchResultCache::IsUsableAfterInlineStyleChange(const MatchResultCache::Entry &entry,
-                                                     const css::StyleProperties &currentInlineStyle) noexcept
+  bool MatchResultCache::IsUsableAfterInlineStyleChange(const MatchResultCache::Entry &entry,
+                                                        const StyleProperties &currentInlineStyle) noexcept
   {
     if (entry.InlineStyle.get() != &currentInlineStyle)
     {
@@ -153,7 +152,7 @@ namespace krys::web::css
       // affect values of other properties.
       // FIXME: CSSPropertyLineHeight shouldn't be a low-priority property as others can depend on it via `lh`
       // unit.
-      if (propertyId < css::FirstLowPriorityProperty || propertyId == css::PropertyId::LineHeight)
+      if (propertyId < FirstLowPriorityProperty || propertyId == css::PropertyId::LineHeight)
       {
         return PropertyCascade::NormalProperties();
       }
@@ -225,7 +224,7 @@ namespace krys::web::css
     // selector matching when it gets mutated again.
     auto *styledElement = DynamicDowncast<StyledElement>(element);
     auto *inlineStyle =
-      styledElement ? DynamicDowncast<css::MutableStyleProperties>(styledElement->InlineStyle()) : nullptr;
+      styledElement ? DynamicDowncast<MutableStyleProperties>(styledElement->InlineStyle()) : nullptr;
 
     if (inlineStyle)
     {

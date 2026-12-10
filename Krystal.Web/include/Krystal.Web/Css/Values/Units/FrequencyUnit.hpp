@@ -50,7 +50,7 @@ namespace krys::web::css
     constexpr static UnitType UnitTypes[] = {UnitType::hz, UnitType::khz};
     constexpr static auto Count = std::size(UnitTypes);
     constexpr static auto Canonical = FrequencyUnit::Hz;
-    constexpr static auto Kind = css::NumericKind::Frequency;
+    constexpr static auto Kind = NumericKind::Frequency;
 
     KRYS_NODISCARD consteval static bool IsValidRangeForKind(NumericRange) noexcept
     {

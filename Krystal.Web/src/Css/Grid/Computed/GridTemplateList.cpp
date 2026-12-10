@@ -146,7 +146,7 @@ namespace krys::web::css
     {
       krys::SwitchOn(
         from[i], [&](const computed::GridTrackSize &size)
-        { result.emplace_back(css::Blend(size, std::get<computed::GridTrackSize>(to[i]), context)); },
+        { result.emplace_back(Blend(size, std::get<computed::GridTrackSize>(to[i]), context)); },
         [&](const List<CSSOMString> &names)
         {
           if (context.Progress < 0.5)
@@ -168,7 +168,7 @@ namespace krys::web::css::traits
 {
   computed::GridTemplateList
     ToComputed<computed::GridTemplateList>::operator()(const specified::GridTemplateList &value,
-                                                       const css::StyleBuilderState &state) noexcept
+                                                       const StyleBuilderState &state) noexcept
   {
     using computed::GridTrackList;
 

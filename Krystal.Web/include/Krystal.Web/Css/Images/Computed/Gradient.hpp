@@ -57,7 +57,7 @@ namespace krys::web::css::computed
   // MARK: - Gradient Color Stop Definitions.
 
   template <typename Stop>
-  using GradientColorStopList = css::CommaSeparated<SmallList<Stop, 2>>;
+  using GradientColorStopList = CommaSeparated<SmallList<Stop, 2>>;
 
   template <typename C, typename P>
   struct GradientColorStop
@@ -88,14 +88,14 @@ namespace krys::web::css::computed
     }
   }
 
-  using GradientAngularColorStopColor = Markable<css::computed::Color>;
-  using GradientAngularColorStopPosition = Maybe<css::computed::AnglePercentage<>>;
+  using GradientAngularColorStopColor = Markable<computed::Color>;
+  using GradientAngularColorStopPosition = Maybe<computed::AnglePercentage<>>;
   using GradientAngularColorStop =
     GradientColorStop<GradientAngularColorStopColor, GradientAngularColorStopPosition>;
   using GradientAngularColorStopList = GradientColorStopList<GradientAngularColorStop>;
 
-  using GradientLinearColorStopColor = Markable<css::computed::Color>;
-  using GradientLinearColorStopPosition = Maybe<css::computed::LengthPercentage<>>;
+  using GradientLinearColorStopColor = Markable<computed::Color>;
+  using GradientLinearColorStopPosition = Maybe<computed::LengthPercentage<>>;
   using GradientLinearColorStop =
     GradientColorStop<GradientLinearColorStopColor, GradientLinearColorStopPosition>;
   using GradientLinearColorStopList = GradientColorStopList<GradientLinearColorStop>;
@@ -104,8 +104,8 @@ namespace krys::web::css::computed
 
   struct LinearGradient
   {
-    using GradientLineType = Variant<css::computed::Angle<>, HorizontalSide, VerticalSide,
-                                     css::SpaceSeparated<std::tuple<HorizontalSide, VerticalSide>>>;
+    using GradientLineType = Variant<computed::Angle<>, HorizontalSide, VerticalSide,
+                                     SpaceSeparated<std::tuple<HorizontalSide, VerticalSide>>>;
 
     GradientColorInterpolationMethod ColourInterpolationMethod;
     GradientLineType GradientLine;
@@ -139,18 +139,18 @@ namespace krys::web::css::computed
 
     struct Ellipse
     {
-      using SizeType = css::SpaceSeparated<Array<css::computed::LengthPercentage<css::NonNegative>, 2>>;
+      using SizeType = SpaceSeparated<Array<computed::LengthPercentage<NonNegative>, 2>>;
       Variant<SizeType, Extent> Size;
-      Maybe<css::computed::Position> Position;
+      Maybe<computed::Position> Position;
 
       KRYS_NODISCARD bool operator==(const Ellipse &) const noexcept = default;
     };
 
     struct Circle
     {
-      using Length = css::computed::Length<css::NonNegative>;
+      using Length = computed::Length<NonNegative>;
       Variant<Length, Extent> Size;
-      Maybe<css::computed::Position> Position;
+      Maybe<computed::Position> Position;
 
       KRYS_NODISCARD bool operator==(const Circle &) const noexcept = default;
     };
@@ -213,8 +213,8 @@ namespace krys::web::css::computed
   {
     struct GradientBoxType
     {
-      Maybe<css::computed::Angle<>> Angle;
-      Maybe<css::computed::Position> Position;
+      Maybe<computed::Angle<>> Angle;
+      Maybe<computed::Position> Position;
 
       KRYS_NODISCARD bool operator==(const GradientBoxType &) const noexcept = default;
     };
@@ -260,29 +260,29 @@ namespace krys::web::css::computed
 
   using Gradient = Variant<
     // Linear
-    css::FunctionNotation<css::ValueId::LinearGradient, LinearGradient>,
-    css::FunctionNotation<css::ValueId::RepeatingLinearGradient, LinearGradient>,
+    FunctionNotation<ValueId::LinearGradient, LinearGradient>,
+    FunctionNotation<ValueId::RepeatingLinearGradient, LinearGradient>,
 
     // Radial
-    css::FunctionNotation<css::ValueId::RadialGradient, RadialGradient>,
-    css::FunctionNotation<css::ValueId::RepeatingRadialGradient, RadialGradient>,
+    FunctionNotation<ValueId::RadialGradient, RadialGradient>,
+    FunctionNotation<ValueId::RepeatingRadialGradient, RadialGradient>,
 
     // Conic
-    css::FunctionNotation<css::ValueId::ConicGradient, ConicGradient>,
-    css::FunctionNotation<css::ValueId::RepeatingConicGradient, ConicGradient>>;
+    FunctionNotation<ValueId::ConicGradient, ConicGradient>,
+    FunctionNotation<ValueId::RepeatingConicGradient, ConicGradient>>;
 }
 
 namespace krys::web::css
 {
   // Creates a platform gradient from the style representation.
-  KRYS_NODISCARD Ref<web::Gradient> CreatePlatformGradient(const css::computed::Gradient &, const SizeF &,
+  KRYS_NODISCARD Ref<web::Gradient> CreatePlatformGradient(const computed::Gradient &, const SizeF &,
                                                            const RenderStyle &) noexcept;
 
   // Returns whether it caching based on the gradient's stops is allowed.
-  KRYS_NODISCARD bool StopsAreCacheable(const css::computed::Gradient &) noexcept;
+  KRYS_NODISCARD bool StopsAreCacheable(const computed::Gradient &) noexcept;
 
   // Returns whether the gradient is opaque.
-  KRYS_NODISCARD bool IsOpaque(const css::computed::Gradient &, const RenderStyle &) noexcept;
+  KRYS_NODISCARD bool IsOpaque(const computed::Gradient &, const RenderStyle &) noexcept;
 }
 
 KRYS_DEFINE_TUPLE_LIKE_CONFORMANCE(krys::web::css::computed::LinearGradient, 3)

@@ -56,10 +56,10 @@ namespace krys::web::css::parse_property
     return Parse<CustomIdentifier>(tokens, state);
   }
 
-  Maybe<css::GridNamedAreaMapRow> ConsumeGridTemplateAreasRow(TokenRange &tokens) noexcept
+  Maybe<GridNamedAreaMapRow> ConsumeGridTemplateAreasRow(TokenRange &tokens) noexcept
   {
     // Utilize the NRVO by having all paths return this one `row` instance to avoid unnecessary copies.
-    Maybe<css::GridNamedAreaMapRow> row;
+    Maybe<GridNamedAreaMapRow> row;
 
     if (tokens.Peek().Type() != TokenType::String)
     {
@@ -134,41 +134,41 @@ namespace krys::web::css::parse_property
     return row;
   }
 
-  KRYS_NODISCARD static css::specified::GridTemplateList CreateGridTemplateValue(auto value) noexcept
+  KRYS_NODISCARD static specified::GridTemplateList CreateGridTemplateValue(auto value) noexcept
   {
-    return css::specified::GridTemplateList {krys::move(value)};
+    return specified::GridTemplateList {krys::move(value)};
   }
 
-  Maybe<css::specified::GridLineNames> ConsumeNonEmptyLineNames(TokenRange &tokens,
-                                                                PropertyParserState &state) noexcept
+  Maybe<specified::GridLineNames> ConsumeNonEmptyLineNames(TokenRange &tokens,
+                                                           PropertyParserState &state) noexcept
   {
-    auto lineNames = Parse<css::specified::GridLineNames>(tokens, state);
+    auto lineNames = Parse<specified::GridLineNames>(tokens, state);
     return lineNames && !lineNames->Names.empty() ? krys::move(lineNames) : null;
   }
 
   /// @brief A `grid-auto-columns` or `grid-auto-rows` value of `auto`.
-  KRYS_NODISCARD static css::specified::GridTrackSizes CreateGridAutoTracksAuto() noexcept
+  KRYS_NODISCARD static specified::GridTrackSizes CreateGridAutoTracksAuto() noexcept
   {
-    return css::specified::GridTrackSizes {
-      css::specified::GridTrackSize {css::specified::GridTrackBreadth {keywords::Auto {}}}};
+    return specified::GridTrackSizes {
+      specified::GridTrackSize {specified::GridTrackBreadth {keywords::Auto {}}}};
   }
 
-  KRYS_NODISCARD static css::specified::GridLine CreateGridLineAuto() noexcept
+  KRYS_NODISCARD static specified::GridLine CreateGridLineAuto() noexcept
   {
-    return css::specified::GridLine {keywords::Auto {}};
+    return specified::GridLine {keywords::Auto {}};
   }
 
   /// @brief Whether @p line is only a name, which a shorthand's omitted lines copy.
-  KRYS_NODISCARD static bool IsGridLineOnlyName(const css::specified::GridLine &line) noexcept
+  KRYS_NODISCARD static bool IsGridLineOnlyName(const specified::GridLine &line) noexcept
   {
     return krys::HoldsAlternative<CustomIdentifier>(line.Value);
   }
 
   /// @brief A `grid-auto-flow` value in @p direction, dense or not, as the `grid` shorthand gives it.
-  KRYS_NODISCARD static css::specified::GridAutoFlow CreateGridShorthandAutoFlow(ValueId direction,
-                                                                                 bool dense) noexcept
+  KRYS_NODISCARD static specified::GridAutoFlow CreateGridShorthandAutoFlow(ValueId direction,
+                                                                            bool dense) noexcept
   {
-    css::specified::GridAutoFlowKeywords flow;
+    specified::GridAutoFlowKeywords flow;
     if (direction == ValueId::Column)
     {
       flow.Direction = keywords::Column {};
@@ -181,7 +181,7 @@ namespace krys::web::css::parse_property
     {
       flow.Dense = keywords::Dense {};
     }
-    return css::specified::GridAutoFlow {krys::move(flow)};
+    return specified::GridAutoFlow {krys::move(flow)};
   }
 
   bool ConsumeGridItemPositionShorthand(TokenRange &tokens, PropertyParserState &state,
@@ -190,16 +190,16 @@ namespace krys::web::css::parse_property
     krys_debug_assert(shorthand.Id() == state.CurrentProperty);
     krys_debug_assert(shorthand.Size() == 2uz);
 
-    auto startValue = Parse<css::specified::GridLine>(tokens, state);
+    auto startValue = Parse<specified::GridLine>(tokens, state);
     if (!startValue)
     {
       return false;
     }
 
-    Maybe<css::specified::GridLine> endValue;
+    Maybe<specified::GridLine> endValue;
     if (ConsumeSlash(tokens))
     {
-      endValue = Parse<css::specified::GridLine>(tokens, state);
+      endValue = Parse<specified::GridLine>(tokens, state);
       if (!endValue)
       {
         return false;
@@ -229,14 +229,14 @@ namespace krys::web::css::parse_property
   {
     TokenRange rangeCopy = tokens;
     bool rowsAreNone = tokens.Peek().ValueId() == ValueId::None;
-    auto rowsValue = Parse<css::specified::GridTemplateList>(tokens, state);
+    auto rowsValue = Parse<specified::GridTemplateList>(tokens, state);
 
     // 1- 'none' case.
     if (rowsAreNone && tokens.IsAtEnd())
     {
       result.Add(PropertyId::GridTemplateRows, CreateGridTemplateValue(keywords::None {}));
       result.Add(PropertyId::GridTemplateColumns, CreateGridTemplateValue(keywords::None {}));
-      result.Add(PropertyId::GridTemplateAreas, css::specified::GridTemplateAreas {keywords::None {}});
+      result.Add(PropertyId::GridTemplateAreas, specified::GridTemplateAreas {keywords::None {}});
 
       return true;
     }
@@ -249,7 +249,7 @@ namespace krys::web::css::parse_property
         return false;
       }
 
-      auto columnsValue = Parse<css::specified::GridTemplateList>(tokens, state);
+      auto columnsValue = Parse<specified::GridTemplateList>(tokens, state);
       if (!columnsValue || !tokens.IsAtEnd())
       {
         return false;
@@ -257,7 +257,7 @@ namespace krys::web::css::parse_property
 
       result.Add(PropertyId::GridTemplateRows, krys::move(rowsValue));
       result.Add(PropertyId::GridTemplateColumns, krys::move(columnsValue));
-      result.Add(PropertyId::GridTemplateAreas, css::specified::GridTemplateAreas {keywords::None {}});
+      result.Add(PropertyId::GridTemplateAreas, specified::GridTemplateAreas {keywords::None {}});
 
       return true;
     }
@@ -266,12 +266,12 @@ namespace krys::web::css::parse_property
 
     tokens = rangeCopy;
 
-    css::specified::GridNamedAreaMap gridAreaMap;
-    css::specified::GridTrackList templateRows;
+    specified::GridNamedAreaMap gridAreaMap;
+    specified::GridTrackList templateRows;
 
     // Persists between loop iterations so we can use the same value for
     // consecutive <line-names> values
-    Maybe<css::specified::GridLineNames> lineNames;
+    Maybe<specified::GridLineNames> lineNames;
 
     do
     {
@@ -281,7 +281,7 @@ namespace krys::web::css::parse_property
         if (lineNames)
         {
           // The previous row's trailing names are for the same line.
-          auto &names = std::get<css::specified::GridLineNames>(templateRows->back()).Names;
+          auto &names = std::get<specified::GridLineNames>(templateRows->back()).Names;
           names->append_range(leadingLineNames->Names);
         }
         else
@@ -298,10 +298,10 @@ namespace krys::web::css::parse_property
       }
 
       // Handle template-rows's track-size.
-      auto trackSize = Parse<css::specified::GridTrackSize>(tokens, state);
-      templateRows->push_back(
-        trackSize ? krys::move(*trackSize)
-                  : css::specified::GridTrackSize {css::specified::GridTrackBreadth {keywords::Auto {}}});
+      auto trackSize = Parse<specified::GridTrackSize>(tokens, state);
+      templateRows->push_back(trackSize
+                                ? krys::move(*trackSize)
+                                : specified::GridTrackSize {specified::GridTrackBreadth {keywords::Auto {}}});
 
       // This will handle the trailing/leading <custom-ident>* in the grammar.
       lineNames = ConsumeNonEmptyLineNames(tokens, state);
@@ -312,7 +312,7 @@ namespace krys::web::css::parse_property
     } while (!tokens.IsAtEnd()
              && !(tokens.Peek().Type() == TokenType::Delim && tokens.Peek().Delimiter() == U'/'));
 
-    Maybe<css::specified::GridTemplateList> columnsValue;
+    Maybe<specified::GridTemplateList> columnsValue;
     if (!tokens.IsAtEnd())
     {
       if (!ConsumeSlash(tokens))
@@ -321,12 +321,12 @@ namespace krys::web::css::parse_property
       }
 
       // <explicit-track-list>, which has no repeat().
-      columnsValue = Parse<css::specified::GridTemplateList>(tokens, state);
+      columnsValue = Parse<specified::GridTemplateList>(tokens, state);
       const auto *columns =
-        columnsValue ? std::get_if<css::specified::GridTrackList>(&columnsValue->Value) : nullptr;
+        columnsValue ? std::get_if<specified::GridTrackList>(&columnsValue->Value) : nullptr;
       if (!columns || !tokens.IsAtEnd()
-          || std::ranges::any_of(*columns, [](const css::specified::GridTrackListItem &item)
-                                 { return HoldsAlternative<css::specified::GridRepeatFunction>(item); }))
+          || std::ranges::any_of(*columns, [](const specified::GridTrackListItem &item)
+                                 { return HoldsAlternative<specified::GridRepeatFunction>(item); }))
       {
         return false;
       }
@@ -338,7 +338,7 @@ namespace krys::web::css::parse_property
 
     result.Add(PropertyId::GridTemplateRows, CreateGridTemplateValue(krys::move(templateRows)));
     result.Add(PropertyId::GridTemplateColumns, krys::move(columnsValue));
-    result.Add(PropertyId::GridTemplateAreas, css::specified::GridTemplateAreas {krys::move(gridAreaMap)});
+    result.Add(PropertyId::GridTemplateAreas, specified::GridTemplateAreas {krys::move(gridAreaMap)});
 
     return true;
   }
@@ -350,7 +350,7 @@ namespace krys::web::css::parse_property
     krys_debug_assert(shorthand.Size() == 6);
 
     auto ConsumeImplicitGridAutoFlow = [](TokenRange &tokens,
-                                          ValueId flowDirection) -> Maybe<css::specified::GridAutoFlow>
+                                          ValueId flowDirection) -> Maybe<specified::GridAutoFlow>
     {
       // [ auto-flow && dense? ]
       bool autoFlow = ConsumeIdent<ValueId::AutoFlow>(tokens).has_value();
@@ -380,11 +380,11 @@ namespace krys::web::css::parse_property
 
     tokens = rangeCopy;
 
-    Maybe<css::specified::GridTrackSizes> autoColumnsValue;
-    Maybe<css::specified::GridTrackSizes> autoRowsValue;
-    Maybe<css::specified::GridTemplateList> templateRows;
-    Maybe<css::specified::GridTemplateList> templateColumns;
-    Maybe<css::specified::GridAutoFlow> gridAutoFlow;
+    Maybe<specified::GridTrackSizes> autoColumnsValue;
+    Maybe<specified::GridTrackSizes> autoRowsValue;
+    Maybe<specified::GridTemplateList> templateRows;
+    Maybe<specified::GridTemplateList> templateColumns;
+    Maybe<specified::GridAutoFlow> gridAutoFlow;
 
     if (tokens.Peek().ValueId() == ValueId::AutoFlow || tokens.Peek().ValueId() == ValueId::Dense)
     {
@@ -401,7 +401,7 @@ namespace krys::web::css::parse_property
       }
       else
       {
-        autoRowsValue = Parse<css::specified::GridTrackSizes>(tokens, state);
+        autoRowsValue = Parse<specified::GridTrackSizes>(tokens, state);
         if (!autoRowsValue)
         {
           return false;
@@ -418,7 +418,7 @@ namespace krys::web::css::parse_property
         return false;
       }
 
-      templateColumns = Parse<css::specified::GridTemplateList>(tokens, state);
+      templateColumns = Parse<specified::GridTemplateList>(tokens, state);
       if (!templateColumns)
       {
         return false;
@@ -430,7 +430,7 @@ namespace krys::web::css::parse_property
     else
     {
       // 3- <grid-template-rows> / [ auto-flow && dense? ] <grid-auto-columns>?
-      templateRows = Parse<css::specified::GridTemplateList>(tokens, state);
+      templateRows = Parse<specified::GridTemplateList>(tokens, state);
       if (!templateRows)
       {
         return false;
@@ -453,7 +453,7 @@ namespace krys::web::css::parse_property
       }
       else
       {
-        autoColumnsValue = Parse<css::specified::GridTrackSizes>(tokens, state);
+        autoColumnsValue = Parse<specified::GridTrackSizes>(tokens, state);
         if (!autoColumnsValue)
         {
           return false;
@@ -468,7 +468,7 @@ namespace krys::web::css::parse_property
     // The sub-properties not specified are set to their initial value, as normal for shorthands.
     result.Add(PropertyId::GridTemplateColumns, krys::move(templateColumns));
     result.Add(PropertyId::GridTemplateRows, krys::move(templateRows));
-    result.Add(PropertyId::GridTemplateAreas, css::specified::GridTemplateAreas {keywords::None {}});
+    result.Add(PropertyId::GridTemplateAreas, specified::GridTemplateAreas {keywords::None {}});
     result.Add(PropertyId::GridAutoFlow, krys::move(gridAutoFlow));
     result.Add(PropertyId::GridAutoColumns, krys::move(autoColumnsValue));
     result.Add(PropertyId::GridAutoRows, krys::move(autoRowsValue));
@@ -479,19 +479,19 @@ namespace krys::web::css::parse_property
   bool ConsumeGridAreaShorthand(TokenRange &tokens, PropertyParserState &state, const PropertyShorthand &,
                                 ShorthandResult &result) noexcept
   {
-    auto rowStartValue = Parse<css::specified::GridLine>(tokens, state);
+    auto rowStartValue = Parse<specified::GridLine>(tokens, state);
     if (!rowStartValue)
     {
       return false;
     }
 
-    Maybe<css::specified::GridLine> columnStartValue;
-    Maybe<css::specified::GridLine> rowEndValue;
-    Maybe<css::specified::GridLine> columnEndValue;
+    Maybe<specified::GridLine> columnStartValue;
+    Maybe<specified::GridLine> rowEndValue;
+    Maybe<specified::GridLine> columnEndValue;
 
     if (ConsumeSlash(tokens))
     {
-      columnStartValue = Parse<css::specified::GridLine>(tokens, state);
+      columnStartValue = Parse<specified::GridLine>(tokens, state);
       if (!columnStartValue)
       {
         return false;
@@ -499,7 +499,7 @@ namespace krys::web::css::parse_property
 
       if (ConsumeSlash(tokens))
       {
-        rowEndValue = Parse<css::specified::GridLine>(tokens, state);
+        rowEndValue = Parse<specified::GridLine>(tokens, state);
         if (!rowEndValue)
         {
           return false;
@@ -507,7 +507,7 @@ namespace krys::web::css::parse_property
 
         if (ConsumeSlash(tokens))
         {
-          columnEndValue = Parse<css::specified::GridLine>(tokens, state);
+          columnEndValue = Parse<specified::GridLine>(tokens, state);
           if (!columnEndValue)
           {
             return false;

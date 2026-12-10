@@ -42,8 +42,8 @@
 
 namespace krys::web::css::parse_property
 {
-  Maybe<css::computed::Transform> ParseTransformRaw(const CSSOMString &string,
-                                                    const ParserContext &context) noexcept
+  Maybe<computed::Transform> ParseTransformRaw(const CSSOMString &string,
+                                               const ParserContext &context) noexcept
   {
     InputStream inputStream {string};
     Tokenizer tokenizer(inputStream);
@@ -54,7 +54,7 @@ namespace krys::web::css::parse_property
     range.DiscardWhitespace();
 
     auto state = PropertyParserState {.Context = context};
-    auto parsedValue = Parse<css::specified::Transform>(range, state);
+    auto parsedValue = Parse<specified::Transform>(range, state);
     if (!parsedValue)
     {
       return null;
@@ -69,7 +69,7 @@ namespace krys::web::css::parse_property
     }
 
     auto dummyStyle = RenderStyle::Create();
-    auto dummyState = CreateUnique<css::StyleBuilderState>(dummyStyle);
+    auto dummyState = CreateUnique<StyleBuilderState>(dummyStyle);
 
     if (!CollectDependencies(*parsedValue)
            .CanResolveDependenciesWithConversionData(dummyState->CssToLengthConversionData()))
@@ -77,15 +77,15 @@ namespace krys::web::css::parse_property
       return null;
     }
 
-    return ToComputed<css::computed::Transform>(*parsedValue, *dummyState);
+    return ToComputed<computed::Transform>(*parsedValue, *dummyState);
   }
 
   bool ConsumeTransformOriginShorthand(TokenRange &tokens, PropertyParserState &state,
                                        const PropertyShorthand &, ShorthandResult &result) noexcept
   {
-    if (auto position = Parse<css::specified::TwoComponentPositionHorizontalVertical>(tokens, state))
+    if (auto position = Parse<specified::TwoComponentPositionHorizontalVertical>(tokens, state))
     {
-      auto resultZ = Parse<css::specified::Length<>>(tokens, state);
+      auto resultZ = Parse<specified::Length<>>(tokens, state);
 
       auto [positionX, positionY] = Split(krys::move(*position));
       result.Add(PropertyId::TransformOriginX, krys::move(positionX));
@@ -101,7 +101,7 @@ namespace krys::web::css::parse_property
   bool ConsumePerspectiveOriginShorthand(TokenRange &tokens, PropertyParserState &state,
                                          const PropertyShorthand &, ShorthandResult &result) noexcept
   {
-    if (auto position = Parse<css::specified::Position>(tokens, state))
+    if (auto position = Parse<specified::Position>(tokens, state))
     {
       auto [positionX, positionY] = Split(krys::move(*position));
       result.Add(PropertyId::PerspectiveOriginX, krys::move(positionX));

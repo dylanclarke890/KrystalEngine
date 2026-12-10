@@ -59,7 +59,7 @@ namespace krys::web::css
     // For attributes selectors it contains the simple selectors for fast testing of whether an attribute
     // mutation may have an effect. For :has() it contains the complex argument selectors for testing if
     // adding or removing a node may affect :has() matching. Otherwise the list is empty.
-    css::SelectorList InvalidationSelectors;
+    SelectorList InvalidationSelectors;
     css::MatchElement MatchElement;
     css::IsNegation IsNegation;
   };
@@ -166,7 +166,7 @@ namespace krys::web::css
     void ResetAuthorStyle() noexcept;
 
     void AppendAuthorStyleSheets(Span<const RefPtr<CSSStyleSheet>> styleSheets,
-                                 const css::mq::MediaQueryEvaluator &mediaQueryEvaluator) noexcept;
+                                 const mq::MediaQueryEvaluator &mediaQueryEvaluator) noexcept;
 
     void ResetUserAgentMediaQueryStyle() noexcept;
 
@@ -177,7 +177,7 @@ namespace krys::web::css
     KRYS_NODISCARD bool HasScopeRules() const noexcept;
 
     KRYS_NODISCARD Maybe<DynamicMediaQueryEvaluationChanges>
-      EvaluateDynamicMediaQueryRules(const css::mq::MediaQueryEvaluator &evaluator) noexcept;
+      EvaluateDynamicMediaQueryRules(const mq::MediaQueryEvaluator &evaluator) noexcept;
 
     // FIXME: There should be just the const version.
     KRYS_NODISCARD RuleFeatureSet &MutableFeatures() noexcept;

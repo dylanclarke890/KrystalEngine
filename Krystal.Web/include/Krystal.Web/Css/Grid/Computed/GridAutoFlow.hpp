@@ -53,30 +53,29 @@ namespace krys::web::css::computed
       Sparse,
     };
 
-    constexpr GridAutoFlow(css::keywords::Normal) noexcept
+    constexpr GridAutoFlow(keywords::Normal) noexcept
     {
     }
 
-    constexpr GridAutoFlow(css::keywords::Row) noexcept : _direction {static_cast<uint8>(Direction::Row)}
+    constexpr GridAutoFlow(keywords::Row) noexcept : _direction {static_cast<uint8>(Direction::Row)}
     {
     }
 
-    constexpr GridAutoFlow(css::keywords::Row, css::keywords::Dense) noexcept
+    constexpr GridAutoFlow(keywords::Row, keywords::Dense) noexcept
         : _direction {static_cast<uint8>(Direction::Row)}, _packing {static_cast<uint8>(Packing::Dense)}
     {
     }
 
-    constexpr GridAutoFlow(css::keywords::Column) noexcept
-        : _direction {static_cast<uint8>(Direction::Column)}
+    constexpr GridAutoFlow(keywords::Column) noexcept : _direction {static_cast<uint8>(Direction::Column)}
     {
     }
 
-    constexpr GridAutoFlow(css::keywords::Column, css::keywords::Dense) noexcept
+    constexpr GridAutoFlow(keywords::Column, keywords::Dense) noexcept
         : _direction {static_cast<uint8>(Direction::Column)}, _packing {static_cast<uint8>(Packing::Dense)}
     {
     }
 
-    constexpr GridAutoFlow(css::keywords::Dense) noexcept : _packing {static_cast<uint8>(Packing::Dense)}
+    constexpr GridAutoFlow(keywords::Dense) noexcept : _packing {static_cast<uint8>(Packing::Dense)}
     {
     }
 
@@ -136,21 +135,21 @@ namespace krys::web::css::computed
         switch (GetPacking())
         {
           case Packing::Dense:
-            return visitor(css::CreateSpaceSeparated(css::keywords::Column {}, css::keywords::Dense {}));
-          case Packing::Sparse: return visitor(css::keywords::Column {});
+            return visitor(css::CreateSpaceSeparated(keywords::Column {}, keywords::Dense {}));
+          case Packing::Sparse: return visitor(keywords::Column {});
         }
       case Direction::Row:
         switch (GetPacking())
         {
           case Packing::Dense:
-            return visitor(css::CreateSpaceSeparated(css::keywords::Row {}, css::keywords::Dense {}));
-          case Packing::Sparse: return visitor(css::keywords::Row {});
+            return visitor(css::CreateSpaceSeparated(keywords::Row {}, keywords::Dense {}));
+          case Packing::Sparse: return visitor(keywords::Row {});
         }
       case Direction::Normal:
         switch (GetPacking())
         {
-          case Packing::Dense:  return visitor(css::keywords::Dense {});
-          case Packing::Sparse: return visitor(css::keywords::Normal {});
+          case Packing::Dense:  return visitor(keywords::Dense {});
+          case Packing::Sparse: return visitor(keywords::Normal {});
         }
     }
   }

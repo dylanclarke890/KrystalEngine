@@ -46,8 +46,8 @@ namespace krys::web::css
   {
     /// @brief Parses @p string as a whole `transform` value into its style value, or nothing if it doesn't
     /// parse or its lengths need a style to resolve (`em`, viewport units, ...).
-    KRYS_NODISCARD Maybe<css::computed::Transform> ParseTransformRaw(const CSSOMString &string,
-                                                                     const ParserContext &context) noexcept;
+    KRYS_NODISCARD Maybe<computed::Transform> ParseTransformRaw(const CSSOMString &string,
+                                                                const ParserContext &context) noexcept;
 
     /// @brief Parses the `transform-origin` shorthand into its longhands.
     // https://drafts.csswg.org/css-transforms-1/#propdef-transform-origin

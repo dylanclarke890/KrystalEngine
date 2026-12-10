@@ -35,15 +35,15 @@ namespace krys::web::css
 {
   // NOTE: There is no computed::AbsoluteColor. It computes to a computed::Color.
   template <typename D>
-  KRYS_NODISCARD css::computed::Color ToComputedColor(const css::specified::AbsoluteColor<D> &unresolved,
-                                                      ColorResolutionState &state) noexcept
+  KRYS_NODISCARD computed::Color ToComputedColor(const specified::AbsoluteColor<D> &unresolved,
+                                                 ColorResolutionState &state) noexcept
   {
     ColorResolutionStateNester nester {state};
 
-    auto resolver = css::specified::AbsoluteColorResolver<D> {.Components = unresolved.Components,
-                                                              .NestingLevel = state.NestingLevel};
+    auto resolver = specified::AbsoluteColorResolver<D> {.Components = unresolved.Components,
+                                                         .NestingLevel = state.NestingLevel};
 
-    return css::computed::Color {
-      css::computed::ResolvedColor {css::specified::Resolve(krys::move(resolver), state.ConversionData)}};
+    return computed::Color {
+      computed::ResolvedColor {specified::Resolve(krys::move(resolver), state.ConversionData)}};
   }
 }

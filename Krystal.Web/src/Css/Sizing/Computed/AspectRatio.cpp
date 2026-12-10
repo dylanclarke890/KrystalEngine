@@ -35,7 +35,7 @@ namespace krys::web::css::traits
 {
   computed::AspectRatio
     ToComputed<computed::AspectRatio>::operator()(const specified::AspectRatio &aspectRatio,
-                                                  const css::StyleBuilderState &state) noexcept
+                                                  const StyleBuilderState &state) noexcept
   {
     if (!aspectRatio.Ratio)
     {
@@ -58,7 +58,7 @@ namespace krys::web::css::traits
   computed::AspectRatio
     Blend<computed::AspectRatio>::operator()(const computed::AspectRatio &a,
                                              KRYS_MAYBE_UNUSED const computed::AspectRatio &b,
-                                             const css::lerp::Context &context) noexcept
+                                             const lerp::Context &context) noexcept
   {
     krys_debug_assert(a._type == b._type);
     auto blendedRatio = web::Blend(std::log(context.FromStyle.LogicalAspectRatio()),

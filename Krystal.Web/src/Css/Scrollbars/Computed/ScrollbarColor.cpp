@@ -36,7 +36,7 @@ namespace krys::web::css::traits
 {
   computed::ScrollbarColor
     ToComputed<computed::ScrollbarColor>::operator()(const specified::ScrollbarColor &value,
-                                                     const css::StyleBuilderState &state) noexcept
+                                                     const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value.Value, [](keywords::Auto) -> computed::ScrollbarColor { return keywords::Auto {}; },
@@ -51,7 +51,7 @@ namespace krys::web::css::traits
 
   bool Blend<computed::ScrollbarColor>::Equals(const computed::ScrollbarColor &a,
                                                const computed::ScrollbarColor &b,
-                                               const css::lerp::Context &context) noexcept
+                                               const lerp::Context &context) noexcept
   {
     bool aAuto = a.IsAuto();
     bool bAuto = b.IsAuto();
@@ -72,10 +72,9 @@ namespace krys::web::css::traits
            && css::CanBlend(a.TryValue()->Track, b.TryValue()->Track);
   }
 
-  computed::ScrollbarColor
-    Blend<computed::ScrollbarColor>::operator()(const computed::ScrollbarColor &a,
-                                                const computed::ScrollbarColor &b,
-                                                const css::lerp::Context &context) noexcept
+  computed::ScrollbarColor Blend<computed::ScrollbarColor>::operator()(const computed::ScrollbarColor &a,
+                                                                       const computed::ScrollbarColor &b,
+                                                                       const lerp::Context &context) noexcept
   {
     if (!css::CanBlend(a, b))
     {

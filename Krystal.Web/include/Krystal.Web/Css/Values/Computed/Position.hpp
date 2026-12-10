@@ -98,13 +98,11 @@ namespace krys::web::css::computed
     {
     }
 
-    Position(css::UnitConstant<css::LengthUnit::Px> x, css::UnitConstant<css::LengthUnit::Px> y) noexcept
-        : X {x}, Y {y}
+    Position(UnitConstant<LengthUnit::Px> x, UnitConstant<LengthUnit::Px> y) noexcept : X {x}, Y {y}
     {
     }
 
-    Position(css::UnitConstant<css::PercentageUnit::Percentage> x,
-             css::UnitConstant<css::PercentageUnit::Percentage> y) noexcept
+    Position(UnitConstant<PercentageUnit::Percentage> x, UnitConstant<PercentageUnit::Percentage> y) noexcept
         : X {x}, Y {y}
     {
     }
@@ -139,7 +137,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::TwoComponentPositionHorizontal>
   {
     KRYS_NODISCARD computed::TwoComponentPositionHorizontal
-      operator()(const specified::TwoComponentPositionHorizontal &, const css::StyleBuilderState &) noexcept;
+      operator()(const specified::TwoComponentPositionHorizontal &, const StyleBuilderState &) noexcept;
   };
 
   template <>
@@ -153,7 +151,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::TwoComponentPositionVertical>
   {
     KRYS_NODISCARD computed::TwoComponentPositionVertical
-      operator()(const specified::TwoComponentPositionVertical &, const css::StyleBuilderState &) noexcept;
+      operator()(const specified::TwoComponentPositionVertical &, const StyleBuilderState &) noexcept;
   };
 
   template <>
@@ -166,7 +164,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::Position>
   {
     KRYS_NODISCARD computed::Position operator()(const specified::Position &,
-                                                 const css::StyleBuilderState &) noexcept;
+                                                 const StyleBuilderState &) noexcept;
   };
 
   template <>
@@ -179,7 +177,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::PositionX>
   {
     KRYS_NODISCARD computed::PositionX operator()(const specified::PositionX &,
-                                                  const css::StyleBuilderState &) noexcept;
+                                                  const StyleBuilderState &) noexcept;
   };
 
   template <>
@@ -192,16 +190,16 @@ namespace krys::web::css::traits
   struct ToComputed<computed::PositionY>
   {
     KRYS_NODISCARD computed::PositionY operator()(const specified::PositionY &,
-                                                  const css::StyleBuilderState &) noexcept;
+                                                  const StyleBuilderState &) noexcept;
   };
 }
 
 namespace krys::web::css
 {
   template <>
-  struct Evaluation<css::computed::Position, PointF>
+  struct Evaluation<computed::Position, PointF>
   {
-    KRYS_NODISCARD PointF operator()(const css::computed::Position &, SizeF, ZoomNeeded) noexcept;
+    KRYS_NODISCARD PointF operator()(const computed::Position &, SizeF, ZoomNeeded) noexcept;
   };
 }
 

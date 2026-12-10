@@ -70,10 +70,10 @@ namespace krys::web::css
                                    const css::PropertySpecified<css::PropertyId::property> &) noexcept
 
   /// @brief The initial @p width, such as `medium`, in an element's zoomed pixels.
-  KRYS_NODISCARD inline css::computed::LineWidth ZoomedLineWidth(const css::computed::LineWidth &width,
-                                                                 StyleBuilderState &builderState) noexcept
+  KRYS_NODISCARD inline computed::LineWidth ZoomedLineWidth(const computed::LineWidth &width,
+                                                            StyleBuilderState &builderState) noexcept
   {
-    return css::computed::LineWidth {width.Value.UnresolvedValue() * builderState.Style().UsedZoom()};
+    return computed::LineWidth {width.Value.UnresolvedValue() * builderState.Style().UsedZoom()};
   }
 
   // Note that we assume the CSS parser only allows valid values.
@@ -92,22 +92,20 @@ namespace krys::web::css
     KRYS_DECLARE_PROPERTY_CUSTOM_HANDLERS(Zoom);
 
     // Custom handling of value setting only.
-    static void ApplyValueDirection(StyleBuilderState &, const css::specified::Direction &) noexcept;
+    static void ApplyValueDirection(StyleBuilderState &, const specified::Direction &) noexcept;
 
-    static void ApplyValueTextOrientation(StyleBuilderState &,
-                                          const css::specified::TextOrientation &) noexcept;
+    static void ApplyValueTextOrientation(StyleBuilderState &, const specified::TextOrientation &) noexcept;
 
-    static void ApplyValueWritingMode(StyleBuilderState &, const css::specified::WritingMode &) noexcept;
+    static void ApplyValueWritingMode(StyleBuilderState &, const specified::WritingMode &) noexcept;
 
     /// @brief Applies what the system font @p keyword, set by a `font` shorthand such as `font: caption`,
     /// sets the longhand @p id to; returns false for the longhands it leaves at their initial value.
-    KRYS_NODISCARD static bool ApplySystemFont(css::PropertyId id, StyleBuilderState &,
-                                               css::ValueId keyword) noexcept;
+    KRYS_NODISCARD static bool ApplySystemFont(PropertyId id, StyleBuilderState &, ValueId keyword) noexcept;
 
   private:
     static void ResetUsedZoom(StyleBuilderState &) noexcept;
 
-    static void SetFontFamilies(StyleBuilderState &, css::computed::FontFamily) noexcept;
+    static void SetFontFamilies(StyleBuilderState &, computed::FontFamily) noexcept;
 
     using CounterList = List<CounterDirective> CounterDirectiveLists::*;
 
@@ -116,7 +114,7 @@ namespace krys::web::css
     static void ApplyInheritCounter(StyleBuilderState &, CounterList) noexcept;
 
     static void ApplyValueCounter(StyleBuilderState &, CounterList,
-                                  const css::specified::CounterDirectives &) noexcept;
+                                  const specified::CounterDirectives &) noexcept;
 
     KRYS_NODISCARD static float LargerFontSize(float size) noexcept;
 
@@ -173,9 +171,8 @@ namespace krys::web::css
   }
 
   template <auto propertyID, auto listMutableGetter, typename ItemType, typename ListType, typename Specified>
-  void
-    ApplyValueCoordinatedValueListProperty(StyleBuilderState &builderState,
-                                           const css::CommaSeparated<SmallList<Specified, 0>> &value) noexcept
+  void ApplyValueCoordinatedValueListProperty(StyleBuilderState &builderState,
+                                              const CommaSeparated<SmallList<Specified, 0>> &value) noexcept
   {
     using PropertyAccessor = CoordinatedValueListPropertyAccessor<propertyID>;
 
@@ -189,7 +186,7 @@ namespace krys::web::css
         list.Append(typename ListType::value_type {});
       }
 
-      PropertyAccessor {list[i]}.Set(css::ToComputed<ItemType>(item, builderState));
+      PropertyAccessor {list[i]}.Set(ToComputed<ItemType>(item, builderState));
       ++i;
     }
 
@@ -202,9 +199,9 @@ namespace krys::web::css
   // MARK: - Custom conversions
 
   inline void StyleBuilderCustom::ApplyValueDirection(StyleBuilderState &builderState,
-                                                      const css::specified::Direction &value) noexcept
+                                                      const specified::Direction &value) noexcept
   {
-    builderState.Style().SetDirection(css::ToComputed<text::TextDirection>(value));
+    builderState.Style().SetDirection(ToComputed<text::TextDirection>(value));
     builderState.Style().SetHasExplicitlySetDirection(true);
   }
 
@@ -217,7 +214,7 @@ namespace krys::web::css
   inline void StyleBuilderCustom::ApplyInitialZoom(StyleBuilderState &builderState) noexcept
   {
     ResetUsedZoom(builderState);
-    builderState.SetZoom(css::ComputedStyle::InitialZoom());
+    builderState.SetZoom(ComputedStyle::InitialZoom());
   }
 
   inline void StyleBuilderCustom::ApplyInheritZoom(StyleBuilderState &builderState) noexcept
@@ -227,15 +224,15 @@ namespace krys::web::css
   }
 
   inline void StyleBuilderCustom::ApplyValueZoom(StyleBuilderState &builderState,
-                                                 const css::specified::Zoom &value) noexcept
+                                                 const specified::Zoom &value) noexcept
   {
     ResetUsedZoom(builderState);
 
     auto zoom = krys::SwitchOn(
-      value, [&](const css::computed::Zoom::Number::CSS &number) -> css::computed::Zoom
-      { return css::ToComputed<css::computed::Zoom::Number>(number, builderState); },
-      [&](const css::computed::Zoom::Percentage::CSS &percentage) -> css::computed::Zoom
-      { return css::ToComputed<css::computed::Zoom::Percentage>(percentage, builderState); });
+      value, [&](const computed::Zoom::Number::CSS &number) -> computed::Zoom
+      { return ToComputed<computed::Zoom::Number>(number, builderState); },
+      [&](const computed::Zoom::Percentage::CSS &percentage) -> computed::Zoom
+      { return ToComputed<computed::Zoom::Percentage>(percentage, builderState); });
     // FIXME: The spec says that zoom values of 0 should be treated as 1, not ignored entirely.
     // https://drafts.csswg.org/css-viewport/#valdef-zoom-number
     if (!zoom.IsZero())
@@ -246,7 +243,7 @@ namespace krys::web::css
 
   inline void
     MaybeUpdateFontForLetterSpacingOrWordSpacing(StyleBuilderState &builderState,
-                                                 const css::ComputedStyleDependencies &dependencies) noexcept
+                                                 const ComputedStyleDependencies &dependencies) noexcept
   {
     // This is unfortunate. It's related to https://github.com/w3c/csswg-drafts/issues/5498.
     //
@@ -282,15 +279,15 @@ namespace krys::web::css
 
   inline void StyleBuilderCustom::ApplyInitialWordSpacing(StyleBuilderState &builderState) noexcept
   {
-    builderState.Style().SetWordSpacing(css::ComputedStyle::InitialWordSpacing());
+    builderState.Style().SetWordSpacing(ComputedStyle::InitialWordSpacing());
     builderState.SetFontDirty();
   }
 
   inline void StyleBuilderCustom::ApplyValueWordSpacing(StyleBuilderState &builderState,
-                                                        const css::specified::TextSpacing &value) noexcept
+                                                        const specified::TextSpacing &value) noexcept
   {
-    MaybeUpdateFontForLetterSpacingOrWordSpacing(builderState, css::CollectDependencies(value));
-    builderState.Style().SetWordSpacing(css::ToComputed<css::computed::WordSpacing>(value, builderState));
+    MaybeUpdateFontForLetterSpacingOrWordSpacing(builderState, CollectDependencies(value));
+    builderState.Style().SetWordSpacing(ToComputed<computed::WordSpacing>(value, builderState));
     builderState.SetFontDirty();
   }
 
@@ -302,30 +299,29 @@ namespace krys::web::css
 
   inline void StyleBuilderCustom::ApplyInitialLetterSpacing(StyleBuilderState &builderState) noexcept
   {
-    builderState.Style().SetLetterSpacing(css::ComputedStyle::InitialLetterSpacing());
+    builderState.Style().SetLetterSpacing(ComputedStyle::InitialLetterSpacing());
     builderState.SetFontDirty();
   }
 
   inline void StyleBuilderCustom::ApplyValueLetterSpacing(StyleBuilderState &builderState,
-                                                          const css::specified::TextSpacing &value) noexcept
+                                                          const specified::TextSpacing &value) noexcept
   {
-    MaybeUpdateFontForLetterSpacingOrWordSpacing(builderState, css::CollectDependencies(value));
-    builderState.Style().SetLetterSpacing(css::ToComputed<css::computed::LetterSpacing>(value, builderState));
+    MaybeUpdateFontForLetterSpacingOrWordSpacing(builderState, CollectDependencies(value));
+    builderState.Style().SetLetterSpacing(ToComputed<computed::LetterSpacing>(value, builderState));
     builderState.SetFontDirty();
   }
 
   inline void StyleBuilderCustom::ApplyValueWritingMode(StyleBuilderState &builderState,
-                                                        const css::specified::WritingMode &value) noexcept
+                                                        const specified::WritingMode &value) noexcept
   {
-    builderState.SetWritingMode(css::ToComputed<StyleWritingMode>(value));
+    builderState.SetWritingMode(ToComputed<StyleWritingMode>(value));
     builderState.Style().SetHasExplicitlySetWritingMode(true);
   }
 
-  inline void
-    StyleBuilderCustom::ApplyValueTextOrientation(StyleBuilderState &builderState,
-                                                  const css::specified::TextOrientation &value) noexcept
+  inline void StyleBuilderCustom::ApplyValueTextOrientation(StyleBuilderState &builderState,
+                                                            const specified::TextOrientation &value) noexcept
   {
-    builderState.SetTextOrientation(css::ToComputed<TextOrientation>(value));
+    builderState.SetTextOrientation(ToComputed<TextOrientation>(value));
   }
 
   inline void StyleBuilderCustom::ApplyInitialFontFamily(StyleBuilderState &builderState) noexcept
@@ -336,8 +332,8 @@ namespace krys::web::css
     // We need to adjust the size to account for the generic family change from monospace to non-monospace.
     if (fontDescription.UseFixedDefaultSize())
     {
-      if (css::ValueId sizeIdentifier = fontDescription.KeywordSizeAsIdentifier();
-          sizeIdentifier != css::ValueId::Invalid)
+      if (ValueId sizeIdentifier = fontDescription.KeywordSizeAsIdentifier();
+          sizeIdentifier != ValueId::Invalid)
       {
         builderState.SetFontDescriptionFontSize(
           css::FontSizeForKeyword(static_cast<uint32>(sizeIdentifier), false, builderState.GetDocument()));
@@ -346,8 +342,8 @@ namespace krys::web::css
 
     if (!initialDesc.FirstFamily().View().empty())
     {
-      builderState.SetFontDescriptionFamilies(css::computed::FontFamily {
-        List<CSSOMStringAtom> {initialDesc.Families}, fontDescription.IsSpecifiedFont});
+      builderState.SetFontDescriptionFamilies(
+        computed::FontFamily {List<CSSOMStringAtom> {initialDesc.Families}, fontDescription.IsSpecifiedFont});
     }
   }
 
@@ -357,7 +353,7 @@ namespace krys::web::css
   }
 
   inline void StyleBuilderCustom::SetFontFamilies(StyleBuilderState &builderState,
-                                                  css::computed::FontFamily families) noexcept
+                                                  computed::FontFamily families) noexcept
   {
     auto &fontDescription = builderState.GetFontDescription();
 
@@ -368,8 +364,8 @@ namespace krys::web::css
 
     if (fontDescription.UseFixedDefaultSize() != oldFamilyUsedFixedDefaultSize)
     {
-      if (css::ValueId sizeIdentifier = fontDescription.KeywordSizeAsIdentifier();
-          sizeIdentifier != css::ValueId::Invalid)
+      if (ValueId sizeIdentifier = fontDescription.KeywordSizeAsIdentifier();
+          sizeIdentifier != ValueId::Invalid)
       {
         builderState.SetFontDescriptionFontSize(css::FontSizeForKeyword(
           static_cast<uint32>(sizeIdentifier), !oldFamilyUsedFixedDefaultSize, builderState.GetDocument()));
@@ -378,34 +374,34 @@ namespace krys::web::css
   }
 
   inline void StyleBuilderCustom::ApplyValueFontFamily(StyleBuilderState &builderState,
-                                                       const css::specified::FontFamily &value) noexcept
+                                                       const specified::FontFamily &value) noexcept
   {
-    SetFontFamilies(builderState, css::ToComputed<css::computed::FontFamily>(value, builderState));
+    SetFontFamilies(builderState, ToComputed<computed::FontFamily>(value, builderState));
   }
 
-  inline bool StyleBuilderCustom::ApplySystemFont(css::PropertyId id, StyleBuilderState &builderState,
-                                                  css::ValueId keyword) noexcept
+  inline bool StyleBuilderCustom::ApplySystemFont(PropertyId id, StyleBuilderState &builderState,
+                                                  ValueId keyword) noexcept
   {
-    krys_debug_assert(css::parse_property::IsSystemFontShorthand(keyword));
+    krys_debug_assert(parse_property::IsSystemFontShorthand(keyword));
     const auto &font = builderState.GetDocument()
                          .GetSettings()
-                         .Values.SystemFonts[css::parse_property::LowerFontShorthand(keyword)];
+                         .Values.SystemFonts[parse_property::LowerFontShorthand(keyword)];
     switch (id)
     {
-      case css::PropertyId::FontFamily:
+      case PropertyId::FontFamily:
         // The host's family for the keyword, or else the standard family.
         if (font.Family == null || font.Family.View().empty())
         {
-          SetFontFamilies(builderState, {css::generic_font_family_names::StandardFamily(),
-                                         css::computed::FontFamilyKind::Generic});
+          SetFontFamilies(builderState,
+                          {generic_font_family_names::StandardFamily(), computed::FontFamilyKind::Generic});
         }
         else
         {
-          SetFontFamilies(builderState, {font.Family, css::computed::FontFamilyKind::Specified});
+          SetFontFamilies(builderState, {font.Family, computed::FontFamilyKind::Specified});
         }
         return true;
-      case css::PropertyId::FontSize:
-        builderState.SetFontDescriptionKeywordSizeFromIdentifier(css::ValueId::Invalid);
+      case PropertyId::FontSize:
+        builderState.SetFontDescriptionKeywordSizeFromIdentifier(ValueId::Invalid);
         builderState.SetFontDescriptionIsAbsoluteSize(true);
         if (font.Size >= 0)
         {
@@ -413,8 +409,8 @@ namespace krys::web::css
             std::min(MaximumAllowedFontSize, static_cast<float>(font.Size)));
         }
         return true;
-      case css::PropertyId::FontWeight: builderState.SetFontDescriptionWeight(font.Weight); return true;
-      default:                          return false;
+      case PropertyId::FontWeight: builderState.SetFontDescriptionWeight(font.Weight); return true;
+      default:                     return false;
     }
   }
 
@@ -435,10 +431,9 @@ namespace krys::web::css
   }
 
   inline void StyleBuilderCustom::ApplyValueCounter(StyleBuilderState &builderState, CounterList list,
-                                                    const css::specified::CounterDirectives &value) noexcept
+                                                    const specified::CounterDirectives &value) noexcept
   {
-    const auto *specified =
-      std::get_if<css::SpaceSeparated<SmallList<css::specified::CounterDirective, 0>>>(&value);
+    const auto *specified = std::get_if<SpaceSeparated<SmallList<specified::CounterDirective, 0>>>(&value);
     if (!specified)
     {
       ApplyInitialCounter(builderState, list);
@@ -449,7 +444,7 @@ namespace krys::web::css
     for (const auto &directive : *specified)
     {
       const auto &name = directive.Name.Value;
-      auto counterValue = static_cast<int32>(css::ToComputed(directive.Value, builderState).Value);
+      auto counterValue = static_cast<int32>(ToComputed(directive.Value, builderState).Value);
       auto existing = std::ranges::find(directives, name, &CounterDirective::Name);
       if (existing == directives.end())
       {
@@ -481,7 +476,7 @@ namespace krys::web::css
 
   inline void
     StyleBuilderCustom::ApplyValueCounterIncrement(StyleBuilderState &builderState,
-                                                   const css::specified::CounterIncrement &value) noexcept
+                                                   const specified::CounterIncrement &value) noexcept
   {
     ApplyValueCounter(builderState, &CounterDirectiveLists::Increment, value.Value);
   }
@@ -497,7 +492,7 @@ namespace krys::web::css
   }
 
   inline void StyleBuilderCustom::ApplyValueCounterReset(StyleBuilderState &builderState,
-                                                         const css::specified::CounterReset &value) noexcept
+                                                         const specified::CounterReset &value) noexcept
   {
     ApplyValueCounter(builderState, &CounterDirectiveLists::Reset, value.Value);
   }
@@ -513,7 +508,7 @@ namespace krys::web::css
   }
 
   inline void StyleBuilderCustom::ApplyValueCounterSet(StyleBuilderState &builderState,
-                                                       const css::specified::CounterSet &value) noexcept
+                                                       const specified::CounterSet &value) noexcept
   {
     ApplyValueCounter(builderState, &CounterDirectiveLists::Set, value.Value);
   }
@@ -521,7 +516,7 @@ namespace krys::web::css
   inline void StyleBuilderCustom::ApplyInitialFontSize(StyleBuilderState &builderState) noexcept
   {
     auto fontDescription = builderState.GetFontDescription();
-    float size = css::FontSizeForKeyword(static_cast<uint32>(css::ValueId::Medium),
+    float size = css::FontSizeForKeyword(static_cast<uint32>(ValueId::Medium),
                                          fontDescription.UseFixedDefaultSize(), builderState.GetDocument());
 
     if (size < 0)
@@ -529,7 +524,7 @@ namespace krys::web::css
       return;
     }
 
-    fontDescription.SetKeywordSizeFromIdentifier(css::ValueId::Medium);
+    fontDescription.SetKeywordSizeFromIdentifier(ValueId::Medium);
     builderState.SetFontSize(fontDescription, size);
     builderState.SetFontDescription(krys::move(fontDescription));
   }
@@ -573,7 +568,7 @@ namespace krys::web::css
     }
 
     auto rubyPosition = builderState.Style().RubyPosition();
-    if (rubyPosition == css::computed::RubyPosition::InterCharacter)
+    if (rubyPosition == computed::RubyPosition::InterCharacter)
     {
       // If the writing mode of the enclosing ruby container is vertical, 'inter-character' value has the same
       // effect as over.
@@ -630,27 +625,27 @@ namespace krys::web::css
 
   /// @brief Whether @p size, a `font-size`, depends on the parent's font: a percentage, or in its units.
   KRYS_NODISCARD inline bool
-    IsRelativeToParentFontSize(const css::specified::LengthPercentage<css::NonNegative> &size) noexcept
+    IsRelativeToParentFontSize(const specified::LengthPercentage<NonNegative> &size) noexcept
   {
     if (auto literal = size.GetLiteral())
     {
       return css::SwitchOnUnitType(
-        literal->Unit, [](css::PercentageUnit) { return true; },
-        [](css::LengthUnit unit)
+        literal->Unit, [](PercentageUnit) { return true; },
+        [](LengthUnit unit)
         {
           return css::IsFontRelativeLength(css::ToUnitType(unit))
                  && !css::IsRootFontRelativeLength(css::ToUnitType(unit));
         });
     }
-    return size.GetCalc()->Calc().GetKind() != css::NumericKind::Length
-           || !css::CollectDependencies(size).Properties.empty();
+    return size.GetCalc()->Calc().GetKind() != NumericKind::Length
+           || !CollectDependencies(size).Properties.empty();
   }
 
   inline void StyleBuilderCustom::ApplyValueFontSize(StyleBuilderState &builderState,
-                                                     const css::specified::FontSize &value) noexcept
+                                                     const specified::FontSize &value) noexcept
   {
     auto &fontDescription = builderState.GetFontDescription();
-    builderState.SetFontDescriptionKeywordSizeFromIdentifier(css::ValueId::Invalid);
+    builderState.SetFontDescriptionKeywordSizeFromIdentifier(ValueId::Invalid);
 
     float parentSize = builderState.ParentStyle().GetFontDescription().SpecifiedSize;
     bool parentIsAbsoluteSize = builderState.ParentStyle().GetFontDescription().IsAbsoluteSize;
@@ -661,26 +656,24 @@ namespace krys::web::css
       return size;
     };
     auto size = krys::SwitchOn(
-      value, [&](css::keywords::Larger) { return relativeToParent(LargerFontSize(parentSize)); },
-      [&](css::keywords::Smaller) { return relativeToParent(SmallerFontSize(parentSize)); },
-      [&](css::keywords::Math)
-      { return relativeToParent(DetermineMathDepthScale(builderState) * parentSize); },
-      [&](css::keywords::InternalRubyText)
+      value, [&](keywords::Larger) { return relativeToParent(LargerFontSize(parentSize)); },
+      [&](keywords::Smaller) { return relativeToParent(SmallerFontSize(parentSize)); },
+      [&](keywords::Math) { return relativeToParent(DetermineMathDepthScale(builderState) * parentSize); },
+      [&](keywords::InternalRubyText)
       { return relativeToParent(DetermineRubyTextSizeMultiplier(builderState) * parentSize); },
-      [&]<css::ValueId C>(css::KeywordValueConstant<C>)
+      [&]<ValueId C>(KeywordValueConstant<C>)
       {
         builderState.SetFontDescriptionIsAbsoluteSize(false);
         builderState.SetFontDescriptionKeywordSizeFromIdentifier(C);
         return css::FontSizeForKeyword(static_cast<uint32>(C), fontDescription.UseFixedDefaultSize(),
                                        builderState.GetDocument());
       },
-      [&](const css::specified::LengthPercentage<css::NonNegative> &length)
+      [&](const specified::LengthPercentage<NonNegative> &length)
       {
         builderState.SetFontDescriptionIsAbsoluteSize(parentIsAbsoluteSize
                                                       || !IsRelativeToParentFontSize(length));
-        return Evaluate<float>(
-          css::ToComputed(length, builderState.CssToLengthConversionData().CopyForFontSize()), parentSize,
-          css::ZoomNeeded {});
+        return Evaluate<float>(ToComputed(length, builderState.CssToLengthConversionData().CopyForFontSize()),
+                               parentSize, ZoomNeeded {});
       });
 
     if (size < 0)
@@ -693,9 +686,9 @@ namespace krys::web::css
 
   // For the color property, "currentcolor" is actually the inherited computed color.
   inline void StyleBuilderCustom::ApplyValueColor(StyleBuilderState &builderState,
-                                                  const css::specified::Color &value) noexcept
+                                                  const specified::Color &value) noexcept
   {
-    auto color = css::ToComputed<css::computed::Color>(value, builderState);
+    auto color = ToComputed<computed::Color>(value, builderState);
     builderState.Style().SetColor(color.ResolveColor(builderState.ParentStyle().Color()));
 
     builderState.Style().SetDisallowsFastPathInheritance();
@@ -704,7 +697,7 @@ namespace krys::web::css
 
   inline void StyleBuilderCustom::ApplyInitialColor(StyleBuilderState &builderState) noexcept
   {
-    builderState.Style().SetColor(css::ComputedStyle::InitialColor());
+    builderState.Style().SetColor(ComputedStyle::InitialColor());
 
     builderState.Style().SetDisallowsFastPathInheritance();
     builderState.Style().SetHasExplicitlySetColor(builderState.IsAuthorOrigin());

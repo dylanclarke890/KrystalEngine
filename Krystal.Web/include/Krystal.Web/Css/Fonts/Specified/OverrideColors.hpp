@@ -17,7 +17,7 @@ namespace krys::web::css::specified
   struct OverrideColor
   {
     Integer<NonNegative> Index;
-    css::specified::Color Color;
+    specified::Color Color;
 
     KRYS_NODISCARD bool operator==(const OverrideColor &) const noexcept = default;
   };

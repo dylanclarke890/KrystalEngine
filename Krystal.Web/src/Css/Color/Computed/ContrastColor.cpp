@@ -33,15 +33,15 @@ namespace krys::web::css::computed
 
   Colour ResolveColor(const ContrastColor &contrastColor, const Colour &currentColor) noexcept
   {
-    return css::specified::Resolve(
-      css::specified::ContrastColorResolver {contrastColor.Color.ResolveColor(currentColor)});
+    return specified::Resolve(
+      specified::ContrastColorResolver {contrastColor.Color.ResolveColor(currentColor)});
   }
 
   // MARK: - Current Color
 
   bool ContainsCurrentColor(const ContrastColor &contrastColor) noexcept
   {
-    return css::computed::ContainsCurrentColor(contrastColor.Color);
+    return computed::ContainsCurrentColor(contrastColor.Color);
   }
 
   void SerialisationForCSSTokenization(StringBuilder &builder, const ContrastColor &contrastColor) noexcept
@@ -61,17 +61,17 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
-  css::computed::Color ToComputedColor(const css::specified::ContrastColor &unresolved,
-                                       ColorResolutionState &state) noexcept
+  computed::Color ToComputedColor(const specified::ContrastColor &unresolved,
+                                  ColorResolutionState &state) noexcept
   {
     ColorResolutionStateNester nester {state};
 
     auto color = ToComputedColor(unresolved.Color, state);
     if (!color.IsResolvedColor())
     {
-      return css::computed::Color {css::computed::ContrastColor {krys::move(color)}};
+      return computed::Color {computed::ContrastColor {krys::move(color)}};
     }
 
-    return css::specified::Resolve(css::specified::ContrastColorResolver {color.GetResolvedColor()});
+    return specified::Resolve(specified::ContrastColorResolver {color.GetResolvedColor()});
   }
 }

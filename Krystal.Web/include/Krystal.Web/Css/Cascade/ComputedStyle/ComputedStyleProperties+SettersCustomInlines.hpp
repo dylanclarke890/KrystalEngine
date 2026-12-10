@@ -100,7 +100,7 @@ namespace krys::web::css
     return true;
   }
 
-  inline bool ComputedStyleProperties::SetZoom(css::computed::Zoom zoom) noexcept
+  inline bool ComputedStyleProperties::SetZoom(computed::Zoom zoom) noexcept
   {
     // Clamp the effective zoom value to avoid overflow in derived computations.
     // This matches other engines values for compatibility.
@@ -119,7 +119,7 @@ namespace krys::web::css
 
   // FIXME: Support properties that set more than one value when set.
 
-  inline void ComputedStyleProperties::SetAppearance(css::computed::Appearance appearance) noexcept
+  inline void ComputedStyleProperties::SetAppearance(computed::Appearance appearance) noexcept
   {
     KRYS_SET_NESTED_PAIR(_nonInheritedData, MiscData, Appearance, static_cast<unsigned>(appearance),
                          UsedAppearance, static_cast<unsigned>(appearance));
@@ -131,7 +131,7 @@ namespace krys::web::css
     KRYS_SET(_rareInheritedData, IsInSubtreeWithBlendMode, mode != BlendMode::Normal);
   }
 
-  inline void ComputedStyleProperties::SetDisplay(css::computed::Display value) noexcept
+  inline void ComputedStyleProperties::SetDisplay(computed::Display value) noexcept
   {
     _nonInheritedFlags.OriginalDisplay = static_cast<unsigned>(value);
     _nonInheritedFlags.EffectiveDisplay = static_cast<unsigned>(value);
@@ -139,13 +139,13 @@ namespace krys::web::css
 
   // FIXME: Support generating properties that have their storage spread out
 
-  inline void ComputedStyleProperties::SetSpecifiedZIndex(css::computed::ZIndex index) noexcept
+  inline void ComputedStyleProperties::SetSpecifiedZIndex(computed::ZIndex index) noexcept
   {
     KRYS_SET_NESTED_PAIR(_nonInheritedData, BoxData, HasAutoSpecifiedZIndex,
                          static_cast<uint8>(index._isAuto), SpecifiedZIndexValue, index._value);
   }
 
-  inline void ComputedStyleProperties::SetCursor(css::computed::Cursor cursor) noexcept
+  inline void ComputedStyleProperties::SetCursor(computed::Cursor cursor) noexcept
   {
     _inheritedFlags.CursorType = static_cast<unsigned>(cursor.Predefined);
     KRYS_SET(_rareInheritedData, CursorImages, krys::move(cursor.Images));
@@ -153,12 +153,12 @@ namespace krys::web::css
 
   // MARK: Support Font properties
 
-  inline void ComputedStyleProperties::SetTextSpacingTrim(css::computed::TextSpacingTrim value) noexcept
+  inline void ComputedStyleProperties::SetTextSpacingTrim(computed::TextSpacingTrim value) noexcept
   {
     UpdateFontDescription([&](FontCascadeDescription &font) { font.SpacingTrim = value.Platform(); });
   }
 
-  inline void ComputedStyleProperties::SetTextAutospace(css::computed::TextAutospace value) noexcept
+  inline void ComputedStyleProperties::SetTextAutospace(computed::TextAutospace value) noexcept
   {
     UpdateFontDescription([&](FontCascadeDescription &font) { font.Autospace = ConvertToPlatform(value); });
   }
@@ -191,7 +191,7 @@ namespace krys::web::css
     SynchronizeWordSpacingWithFontCascade();
   }
 
-  inline void ComputedStyleProperties::SetFontSizeAdjust(css::computed::FontSizeAdjust sizeAdjust) noexcept
+  inline void ComputedStyleProperties::SetFontSizeAdjust(computed::FontSizeAdjust sizeAdjust) noexcept
   {
     UpdateFontDescription([&](FontCascadeDescription &font) { font.SizeAdjust = sizeAdjust.Platform(); });
   }
@@ -201,36 +201,35 @@ namespace krys::web::css
     UpdateFontDescription([&](FontCascadeDescription &font) { font.OpticalSizing = opticalSizing; });
   }
 
-  inline void ComputedStyleProperties::SetFontFamily(css::computed::FontFamily families) noexcept
+  inline void ComputedStyleProperties::SetFontFamily(computed::FontFamily families) noexcept
   {
     UpdateFontDescription([&](FontCascadeDescription &font) { font.Families = families.TakePlatform(); });
   }
 
-  inline void
-    ComputedStyleProperties::SetFontFeatureSettings(css::computed::FontFeatureSettings settings) noexcept
+  inline void ComputedStyleProperties::SetFontFeatureSettings(computed::FontFeatureSettings settings) noexcept
   {
     UpdateFontDescription([&](FontCascadeDescription &font)
                           { font.FeatureSettings = settings.TakePlatform(); });
   }
 
   inline void
-    ComputedStyleProperties::SetFontVariationSettings(css::computed::FontVariationSettings settings) noexcept
+    ComputedStyleProperties::SetFontVariationSettings(computed::FontVariationSettings settings) noexcept
   {
     UpdateFontDescription([&](FontCascadeDescription &font)
                           { font.VariationSettings = settings.TakePlatform(); });
   }
 
-  inline void ComputedStyleProperties::SetFontWeight(css::computed::FontWeight value) noexcept
+  inline void ComputedStyleProperties::SetFontWeight(computed::FontWeight value) noexcept
   {
     UpdateFontDescription([&](FontCascadeDescription &font) { font.Selection.Weight = value.Platform(); });
   }
 
-  inline void ComputedStyleProperties::SetFontWidth(css::computed::FontWidth value) noexcept
+  inline void ComputedStyleProperties::SetFontWidth(computed::FontWidth value) noexcept
   {
     UpdateFontDescription([&](FontCascadeDescription &font) { font.Selection.Width = value.Platform(); });
   }
 
-  inline void ComputedStyleProperties::SetFontStyle(css::computed::FontStyle style) noexcept
+  inline void ComputedStyleProperties::SetFontStyle(computed::FontStyle style) noexcept
   {
     UpdateFontDescription(
       [&](FontCascadeDescription &font)
@@ -240,7 +239,7 @@ namespace krys::web::css
       });
   }
 
-  inline void ComputedStyleProperties::SetFontPalette(css::computed::FontPalette value) noexcept
+  inline void ComputedStyleProperties::SetFontPalette(computed::FontPalette value) noexcept
   {
     UpdateFontDescription([&](FontCascadeDescription &font) { font.Palette = value.TakePlatform(); });
   }
@@ -266,7 +265,7 @@ namespace krys::web::css
   }
 
   inline void
-    ComputedStyleProperties::SetFontVariantAlternates(css::computed::FontVariantAlternates value) noexcept
+    ComputedStyleProperties::SetFontVariantAlternates(computed::FontVariantAlternates value) noexcept
   {
     UpdateFontDescription([&](FontCascadeDescription &font)
                           { font.Variants.Alternates = value.TakePlatform(); });
@@ -277,8 +276,7 @@ namespace krys::web::css
     UpdateFontDescription([&](FontCascadeDescription &font) { font.Variants.Caps = value; });
   }
 
-  inline void
-    ComputedStyleProperties::SetFontVariantEastAsian(css::computed::FontVariantEastAsian value) noexcept
+  inline void ComputedStyleProperties::SetFontVariantEastAsian(computed::FontVariantEastAsian value) noexcept
   {
     UpdateFontDescription([&](FontCascadeDescription &font)
                           { font.Variants.SetEastAsian(value.GetPlatform()); });
@@ -289,14 +287,13 @@ namespace krys::web::css
     UpdateFontDescription([&](FontCascadeDescription &font) { font.Variants.Emoji = value; });
   }
 
-  inline void
-    ComputedStyleProperties::SetFontVariantLigatures(css::computed::FontVariantLigatures value) noexcept
+  inline void ComputedStyleProperties::SetFontVariantLigatures(computed::FontVariantLigatures value) noexcept
   {
     UpdateFontDescription([&](FontCascadeDescription &font)
                           { font.Variants.SetLigatures(value.GetPlatform()); });
   }
 
-  inline void ComputedStyleProperties::SetFontVariantNumeric(css::computed::FontVariantNumeric value) noexcept
+  inline void ComputedStyleProperties::SetFontVariantNumeric(computed::FontVariantNumeric value) noexcept
   {
     UpdateFontDescription([&](FontCascadeDescription &font)
                           { font.Variants.SetNumeric(value.GetPlatform()); });
@@ -307,7 +304,7 @@ namespace krys::web::css
     UpdateFontDescription([&](FontCascadeDescription &font) { font.Variants.Position = value; });
   }
 
-  inline void ComputedStyleProperties::SetLocale(css::computed::ContentLanguage value) noexcept
+  inline void ComputedStyleProperties::SetLocale(computed::ContentLanguage value) noexcept
   {
     UpdateFontDescription([&](FontCascadeDescription &font)
                           { font.Locale = FontLocale {value.TakePlatform()}; });

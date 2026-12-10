@@ -35,13 +35,13 @@ namespace krys::web::css::computed
 {
   // MARK: WillChangeAnimatableFeature
   WillChangeAnimatableFeature::WillChangeAnimatableFeature(Feature willChange,
-                                                           css::PropertyId willChangeProperty) noexcept
+                                                           PropertyId willChangeProperty) noexcept
   {
     switch (willChange)
     {
       case Feature::Property:
       {
-        krys_debug_assert(willChangeProperty != css::PropertyId::Invalid);
+        krys_debug_assert(willChangeProperty != PropertyId::Invalid);
         _cssPropertyId = static_cast<uint16>(willChangeProperty);
         KRYS_FALLTHROUGH;
       }
@@ -56,57 +56,57 @@ namespace krys::web::css::computed
 
   // "If any non-initial value of a property would create a stacking context on the element,
   // specifying that property in will-change must create a stacking context on the element."
-  bool WillChangeAnimatableFeature::PropertyCreatesStackingContext(css::PropertyId property) noexcept
+  bool WillChangeAnimatableFeature::PropertyCreatesStackingContext(PropertyId property) noexcept
   {
     switch (property)
     {
-      case css::PropertyId::Perspective:
-      case css::PropertyId::Scale:
-      case css::PropertyId::Rotate:
-      case css::PropertyId::Translate:
-      case css::PropertyId::Transform:
-      case css::PropertyId::TransformStyle:
-      case css::PropertyId::OffsetPath:
-      case css::PropertyId::ClipPath:
-      case css::PropertyId::Mask:
-      case css::PropertyId::Opacity:
-      case css::PropertyId::Position:
-      case css::PropertyId::ZIndex:
-      case css::PropertyId::MixBlendMode:
-      case css::PropertyId::Isolation:
-      case css::PropertyId::Filter:
-      case css::PropertyId::BackdropFilter:
-      case css::PropertyId::MaskImage:
-      case css::PropertyId::MaskBorder:
-      case css::PropertyId::Contain:        return true;
-      default:                              return false;
+      case PropertyId::Perspective:
+      case PropertyId::Scale:
+      case PropertyId::Rotate:
+      case PropertyId::Translate:
+      case PropertyId::Transform:
+      case PropertyId::TransformStyle:
+      case PropertyId::OffsetPath:
+      case PropertyId::ClipPath:
+      case PropertyId::Mask:
+      case PropertyId::Opacity:
+      case PropertyId::Position:
+      case PropertyId::ZIndex:
+      case PropertyId::MixBlendMode:
+      case PropertyId::Isolation:
+      case PropertyId::Filter:
+      case PropertyId::BackdropFilter:
+      case PropertyId::MaskImage:
+      case PropertyId::MaskBorder:
+      case PropertyId::Contain:        return true;
+      default:                         return false;
     }
   }
 
-  bool WillChangeAnimatableFeature::PropertyTriggersCompositing(css::PropertyId property) noexcept
+  bool WillChangeAnimatableFeature::PropertyTriggersCompositing(PropertyId property) noexcept
   {
     switch (property)
     {
-      case css::PropertyId::Opacity:
-      case css::PropertyId::Filter:
-      case css::PropertyId::BackdropFilter: return true;
-      default:                              return false;
+      case PropertyId::Opacity:
+      case PropertyId::Filter:
+      case PropertyId::BackdropFilter: return true;
+      default:                         return false;
     }
   }
 
-  bool WillChangeAnimatableFeature::PropertyTriggersCompositingOnBoxesOnly(css::PropertyId property) noexcept
+  bool WillChangeAnimatableFeature::PropertyTriggersCompositingOnBoxesOnly(PropertyId property) noexcept
   {
     // Don't trigger for perspective and transform-style, because those
     // only do compositing if they have a 3d-transformed descendant and
     // we don't want to do compositing all the time.
     switch (property)
     {
-      case css::PropertyId::Scale:
-      case css::PropertyId::Rotate:
-      case css::PropertyId::Translate:
-      case css::PropertyId::Transform:
-      case css::PropertyId::OffsetPath: return true;
-      default:                          return false;
+      case PropertyId::Scale:
+      case PropertyId::Rotate:
+      case PropertyId::Translate:
+      case PropertyId::Transform:
+      case PropertyId::OffsetPath: return true;
+      default:                     return false;
     }
   }
 
@@ -122,7 +122,7 @@ namespace krys::web::css::computed
                                [](const auto &feature) { return feature.GetFeature() == Feature::Contents; });
   }
 
-  bool WillChangeAnimatableFeatures::Data::ContainsProperty(css::PropertyId property) const noexcept
+  bool WillChangeAnimatableFeatures::Data::ContainsProperty(PropertyId property) const noexcept
   {
     return std::ranges::any_of(_animatableFeatures,
                                [&](const auto &feature) { return feature.Property() == property; });
@@ -132,36 +132,35 @@ namespace krys::web::css::computed
     bool isRootElement) const noexcept
   {
     return CreatesContainingBlockForOutOfFlowPositioned(isRootElement)
-           || ContainsProperty(css::PropertyId::Position);
+           || ContainsProperty(PropertyId::Position);
   }
 
   bool WillChangeAnimatableFeatures::Data::CreatesContainingBlockForOutOfFlowPositioned(
     bool isRootElement) const noexcept
   {
-    return ContainsProperty(css::PropertyId::Perspective)
+    return ContainsProperty(PropertyId::Perspective)
            // CSS transforms
-           || ContainsProperty(css::PropertyId::Transform)
-           || ContainsProperty(css::PropertyId::TransformStyle)
-           || ContainsProperty(css::PropertyId::Translate) || ContainsProperty(css::PropertyId::Rotate)
-           || ContainsProperty(css::PropertyId::Scale)
-           || ContainsProperty(css::PropertyId::OffsetPath)
+           || ContainsProperty(PropertyId::Transform) || ContainsProperty(PropertyId::TransformStyle)
+           || ContainsProperty(PropertyId::Translate) || ContainsProperty(PropertyId::Rotate)
+           || ContainsProperty(PropertyId::Scale)
+           || ContainsProperty(PropertyId::OffsetPath)
            // CSS containment
-           || ContainsProperty(css::PropertyId::Contain)
+           || ContainsProperty(PropertyId::Contain)
            // CSS filter & backdrop-filter
-           || (ContainsProperty(css::PropertyId::BackdropFilter) && !isRootElement)
-           || (ContainsProperty(css::PropertyId::Filter) && !isRootElement);
+           || (ContainsProperty(PropertyId::BackdropFilter) && !isRootElement)
+           || (ContainsProperty(PropertyId::Filter) && !isRootElement);
   }
 
   bool WillChangeAnimatableFeatures::Data::CanBeBackdropRoot() const noexcept
   {
-    return ContainsProperty(css::PropertyId::Opacity) || ContainsProperty(css::PropertyId::BackdropFilter)
-           || ContainsProperty(css::PropertyId::ClipPath) || ContainsProperty(css::PropertyId::Filter)
-           || ContainsProperty(css::PropertyId::MixBlendMode) || ContainsProperty(css::PropertyId::Mask);
+    return ContainsProperty(PropertyId::Opacity) || ContainsProperty(PropertyId::BackdropFilter)
+           || ContainsProperty(PropertyId::ClipPath) || ContainsProperty(PropertyId::Filter)
+           || ContainsProperty(PropertyId::MixBlendMode) || ContainsProperty(PropertyId::Mask);
   }
 
-  void WillChangeAnimatableFeatures::Data::AddFeature(Feature feature, css::PropertyId propertyId) noexcept
+  void WillChangeAnimatableFeatures::Data::AddFeature(Feature feature, PropertyId propertyId) noexcept
   {
-    krys_debug_assert(feature == Feature::Property || propertyId == css::PropertyId::Invalid);
+    krys_debug_assert(feature == Feature::Property || propertyId == PropertyId::Invalid);
     _animatableFeatures.emplace_back(feature, propertyId);
 
     _canCreateStackingContext |= WillChangeAnimatableFeature::PropertyCreatesStackingContext(propertyId);
@@ -181,9 +180,8 @@ namespace krys::web::css::computed
 
 namespace krys::web::css::traits
 {
-  computed::WillChange
-    ToComputed<computed::WillChange>::operator()(const specified::WillChange &value,
-                                                 const css::StyleBuilderState &state) noexcept
+  computed::WillChange ToComputed<computed::WillChange>::operator()(const specified::WillChange &value,
+                                                                    const StyleBuilderState &state) noexcept
   {
     // FIXME: This should also be storing <custom-ident> values that aren't valid PropertyIds for
     // computed value serialization.

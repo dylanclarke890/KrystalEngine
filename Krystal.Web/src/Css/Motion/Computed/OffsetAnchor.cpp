@@ -33,7 +33,7 @@ namespace krys::web::css::traits
 {
   computed::OffsetAnchor
     ToComputed<computed::OffsetAnchor>::operator()(const specified::OffsetAnchor &value,
-                                                   const css::StyleBuilderState &state) noexcept
+                                                   const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value.Value, [&](const specified::Position &position) -> computed::OffsetAnchor

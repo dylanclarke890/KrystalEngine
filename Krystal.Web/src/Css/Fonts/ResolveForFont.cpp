@@ -51,27 +51,26 @@
 namespace krys::web::css
 {
   static FontSelectionValue
-    FontWeightFromUnresolvedFontWeight(const css::parse_property::UnresolvedFontWeight &unresolvedWeight,
+    FontWeightFromUnresolvedFontWeight(const parse_property::UnresolvedFontWeight &unresolvedWeight,
                                        const FontCascadeDescription &fontDescription) noexcept
   {
     return krys::SwitchOn(
       unresolvedWeight,
-      [&](css::ValueId ident)
+      [&](ValueId ident)
       {
         switch (ident)
         {
-          case css::ValueId::Normal: return NormalWeightValue();
-          case css::ValueId::Bold:   return BoldWeightValue();
-          case css::ValueId::Bolder:
-            return FontCascadeDescription::BolderWeight(fontDescription.Selection.Weight);
-          case css::ValueId::Lighter:
+          case ValueId::Normal: return NormalWeightValue();
+          case ValueId::Bold:   return BoldWeightValue();
+          case ValueId::Bolder: return FontCascadeDescription::BolderWeight(fontDescription.Selection.Weight);
+          case ValueId::Lighter:
             return FontCascadeDescription::LighterWeight(fontDescription.Selection.Weight);
           default: break;
         }
         krys_debug_assert(false);
         return NormalWeightValue();
       },
-      [&](const css::parse_property::UnresolvedFontWeightNumber &weight)
+      [&](const parse_property::UnresolvedFontWeightNumber &weight)
       {
         // FIXME: Figure out correct behavior when conversion data is required.
         if (css::RequiresConversionData(weight))
@@ -79,16 +78,16 @@ namespace krys::web::css
           return NormalWeightValue();
         }
         return FontSelectionValue::ClampFloat(
-          static_cast<float>(css::ToComputed(weight, css::NoConversionDataRequiredTag {}).Value));
+          static_cast<float>(ToComputed(weight, NoConversionDataRequiredTag {}).Value));
       });
   }
 
   static FontSelectionValue
-    FontWidthFromUnresolvedFontWidth(const css::parse_property::UnresolvedFontWidth &unresolvedWidth) noexcept
+    FontWidthFromUnresolvedFontWidth(const parse_property::UnresolvedFontWidth &unresolvedWidth) noexcept
   {
     return krys::SwitchOn(
       unresolvedWidth,
-      [&](css::ValueId ident)
+      [&](ValueId ident)
       {
         if (auto value = FontWidthValue(ident))
         {
@@ -96,7 +95,7 @@ namespace krys::web::css
         }
         return NormalWidthValue();
       },
-      [&](const css::parse_property::UnresolvedFontWidthPercentage &percentage)
+      [&](const parse_property::UnresolvedFontWidthPercentage &percentage)
       {
         // FIXME: Figure out correct behavior when conversion data is required.
         if (css::RequiresConversionData(percentage))
@@ -104,7 +103,7 @@ namespace krys::web::css
           return NormalWidthValue();
         }
         return FontSelectionValue::ClampFloat(
-          static_cast<float>(css::ToComputed(percentage, css::NoConversionDataRequiredTag {}).Value));
+          static_cast<float>(ToComputed(percentage, NoConversionDataRequiredTag {}).Value));
       });
   }
 
@@ -118,25 +117,25 @@ namespace krys::web::css
   }
 
   static ResolvedFontStyle
-    FontStyleFromUnresolvedFontStyle(const css::parse_property::UnresolvedFontStyle &unresolvedStyle) noexcept
+    FontStyleFromUnresolvedFontStyle(const parse_property::UnresolvedFontStyle &unresolvedStyle) noexcept
   {
     // Font style applied in the same way as BuilderConverter::ConvertFontStyleFromValue
     return krys::SwitchOn(
       unresolvedStyle,
-      [](css::ValueId ident) -> ResolvedFontStyle
+      [](ValueId ident) -> ResolvedFontStyle
       {
         switch (ident)
         {
-          case css::ValueId::Normal:  return {.Slope = null, .Axis = FontStyleAxis::slnt};
-          case css::ValueId::Italic:  return {.Slope = ItalicValue(), .Axis = FontStyleAxis::ital};
-          case css::ValueId::Oblique: return {.Slope = FontSelectionValue(0.0f), .Axis = FontStyleAxis::slnt};
-          default:                    break;
+          case ValueId::Normal:  return {.Slope = null, .Axis = FontStyleAxis::slnt};
+          case ValueId::Italic:  return {.Slope = ItalicValue(), .Axis = FontStyleAxis::ital};
+          case ValueId::Oblique: return {.Slope = FontSelectionValue(0.0f), .Axis = FontStyleAxis::slnt};
+          default:               break;
         }
 
         krys_debug_assert(false);
         return {.Slope = null, .Axis = FontStyleAxis::slnt};
       },
-      [](const css::parse_property::UnresolvedFontStyleObliqueAngle &angle) -> ResolvedFontStyle
+      [](const parse_property::UnresolvedFontStyleObliqueAngle &angle) -> ResolvedFontStyle
       {
         // FIXME: Figure out correct behavior when conversion data is required.
         if (css::RequiresConversionData(angle))
@@ -145,7 +144,7 @@ namespace krys::web::css
         }
 
         return {.Slope = FontSelectionValue::ClampFloat(
-                  static_cast<float>(css::ToComputed(angle, css::NoConversionDataRequiredTag {}).Value)),
+                  static_cast<float>(ToComputed(angle, NoConversionDataRequiredTag {}).Value)),
                 .Axis = FontStyleAxis::slnt};
       });
   }
@@ -155,63 +154,62 @@ namespace krys::web::css
     struct ResolvedFontSize
     {
       float Size;
-      css::ValueId Keyword;
+      ValueId Keyword;
     };
   }
 
   static ResolvedFontSize
-    FontSizeFromUnresolvedFontSize(const css::parse_property::UnresolvedFontSize &unresolvedSize,
-                                   float parentSize, const FontCascadeDescription &fontDescription,
-                                   Document &document) noexcept
+    FontSizeFromUnresolvedFontSize(const parse_property::UnresolvedFontSize &unresolvedSize, float parentSize,
+                                   const FontCascadeDescription &fontDescription, Document &document) noexcept
   {
     return krys::SwitchOn(
       unresolvedSize,
-      [&](css::ValueId ident) -> ResolvedFontSize
+      [&](ValueId ident) -> ResolvedFontSize
       {
         switch (ident)
         {
-          case css::ValueId::XxSmall:
-          case css::ValueId::XSmall:
-          case css::ValueId::Small:
-          case css::ValueId::Medium:
-          case css::ValueId::Large:
-          case css::ValueId::XLarge:
-          case css::ValueId::XxLarge:
-          case css::ValueId::XxxLarge:
+          case ValueId::XxSmall:
+          case ValueId::XSmall:
+          case ValueId::Small:
+          case ValueId::Medium:
+          case ValueId::Large:
+          case ValueId::XLarge:
+          case ValueId::XxLarge:
+          case ValueId::XxxLarge:
             return {.Size = FontSizeForKeyword(ToUnderlying(ident), fontDescription.UseFixedDefaultSize(),
                                                document.GetSettings().Values),
                     .Keyword = ident};
 
           // As the style builder resolves them (StyleBuilderCustom::LargerFontSize and SmallerFontSize).
-          case css::ValueId::Larger:  return {.Size = parentSize * 1.2f, .Keyword = css::ValueId::Invalid};
+          case ValueId::Larger:  return {.Size = parentSize * 1.2f, .Keyword = ValueId::Invalid};
 
-          case css::ValueId::Smaller: return {.Size = parentSize / 1.2f, .Keyword = css::ValueId::Invalid};
+          case ValueId::Smaller: return {.Size = parentSize / 1.2f, .Keyword = ValueId::Invalid};
 
-          case css::ValueId::Math:    return {.Size = 0.0f, .Keyword = css::ValueId::Invalid};
+          case ValueId::Math:    return {.Size = 0.0f, .Keyword = ValueId::Invalid};
 
-          default:                    break;
+          default:               break;
         }
 
         krys_debug_assert(false);
-        return {.Size = 0.0f, .Keyword = css::ValueId::Invalid};
+        return {.Size = 0.0f, .Keyword = ValueId::Invalid};
       },
-      [&](const css::specified::LengthPercentage<css::NonNegative> &lengthPercentage) -> ResolvedFontSize
+      [&](const specified::LengthPercentage<NonNegative> &lengthPercentage) -> ResolvedFontSize
       {
         // FIXME: Figure out correct behavior when conversion data is required.
         if (css::RequiresConversionData(lengthPercentage) && css::IsUnevaluatedCalc(lengthPercentage))
         {
-          return {.Size = 0.0f, .Keyword = css::ValueId::Invalid};
+          return {.Size = 0.0f, .Keyword = ValueId::Invalid};
         }
         if (auto literal = lengthPercentage.GetLiteral())
         {
           return css::SwitchOnUnitType(
             literal->Unit,
-            [&](css::PercentageUnit) -> ResolvedFontSize
+            [&](PercentageUnit) -> ResolvedFontSize
             {
               return {.Size = parentSize * static_cast<float>(literal->Value) / 100.0f,
-                      .Keyword = css::ValueId::Invalid};
+                      .Keyword = ValueId::Invalid};
             },
-            [&](css::LengthUnit lengthUnit) -> ResolvedFontSize
+            [&](LengthUnit lengthUnit) -> ResolvedFontSize
             {
               auto fontCascade = FontCascade(FontCascadeDescription(fontDescription));
               fontCascade.Update(ShareRefPtr(&document.GetFontSelector()));
@@ -219,15 +217,14 @@ namespace krys::web::css
               // FIXME: Passing null for the RenderView parameter means that vw and vh units will evaluate to
               //        zero and vmin and vmax units will evaluate as if they were px units.
               return {.Size = static_cast<float>(ComputeUnzoomedNonCalcLengthDouble(
-                        literal->Value, lengthUnit, css::PropertyId::FontSize, &fontCascade,
-                        css::NumericRangeZoomOptions::Default, document.GetRenderView())),
-                      .Keyword = css::ValueId::Invalid};
+                        literal->Value, lengthUnit, PropertyId::FontSize, &fontCascade,
+                        NumericRangeZoomOptions::Default, document.GetRenderView())),
+                      .Keyword = ValueId::Invalid};
             });
         }
-        return {.Size =
-                  Evaluate<float>(css::ToComputed(lengthPercentage, css::NoConversionDataRequiredTag {}),
-                                  parentSize, ZoomNeeded {}),
-                .Keyword = css::ValueId::Invalid};
+        return {.Size = Evaluate<float>(ToComputed(lengthPercentage, NoConversionDataRequiredTag {}),
+                                        parentSize, ZoomNeeded {}),
+                .Keyword = ValueId::Invalid};
       });
   }
 
@@ -240,8 +237,8 @@ namespace krys::web::css
     };
   }
 
-  static ResolvedFontFamily FontFamilyFromUnresolvedFontFamily(
-    const css::parse_property::UnresolvedFontFamily &unresolvedFamily) noexcept
+  static ResolvedFontFamily
+    FontFamilyFromUnresolvedFontFamily(const parse_property::UnresolvedFontFamily &unresolvedFamily) noexcept
   {
     bool isFirstFont = true;
     bool isSpecifiedFont = false;
@@ -251,16 +248,14 @@ namespace krys::web::css
     {
       auto [family, isGenericFamily] = krys::SwitchOn(
         item,
-        [&](css::ValueId ident) -> std::pair<StringAtom, bool>
+        [&](ValueId ident) -> std::pair<StringAtom, bool>
         {
           // FIXME: Treat system-ui like other generic font families
-          if (ident == css::ValueId::SystemUi)
+          if (ident == ValueId::SystemUi)
           {
-            return {css::generic_font_family_names::SystemUiFamily(), true};
+            return {generic_font_family_names::SystemUiFamily(), true};
           }
-          return {
-            css::generic_font_family_names::FamilyName(css::parse_property::GenericFontFamilyIndex(ident)),
-            true};
+          return {generic_font_family_names::FamilyName(parse_property::GenericFontFamilyIndex(ident)), true};
         },
         [&](const CSSOMStringAtom &familyString) -> std::pair<StringAtom, bool>
         { return {familyString, false}; });
@@ -283,7 +278,7 @@ namespace krys::web::css
 
   // MARK: - Unresolved Font Shorthand Resolution
 
-  Maybe<FontCascade> ResolveForUnresolvedFont(const css::parse_property::UnresolvedFont &unresolvedFont,
+  Maybe<FontCascade> ResolveForUnresolvedFont(const parse_property::UnresolvedFont &unresolvedFont,
                                               FontCascadeDescription &&fontDescription,
                                               Document &document) noexcept
   {
@@ -305,8 +300,7 @@ namespace krys::web::css
     const auto &settings = document.GetSettings().Values;
     if (fontDescription.UseFixedDefaultSize() != oldFamilyUsedFixedDefaultSize)
     {
-      if (auto sizeIdentifier = fontDescription.KeywordSizeAsIdentifier();
-          sizeIdentifier != css::ValueId::Invalid)
+      if (auto sizeIdentifier = fontDescription.KeywordSizeAsIdentifier(); sizeIdentifier != ValueId::Invalid)
       {
         auto size =
           FontSizeForKeyword(ToUnderlying(sizeIdentifier), !oldFamilyUsedFixedDefaultSize, settings);

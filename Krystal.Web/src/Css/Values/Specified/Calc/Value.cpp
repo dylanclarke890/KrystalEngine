@@ -40,12 +40,12 @@
 
 namespace krys::web::css::specified::calc
 {
-  Ref<Value> Value::Create(css::NumericKind kind, css::NumericRange range, calc::Tree &&tree) noexcept
+  Ref<Value> Value::Create(NumericKind kind, NumericRange range, calc::Tree &&tree) noexcept
   {
     return AdoptRef(*new Value(kind, range, krys::move(tree)));
   }
 
-  Value::Value(css::NumericKind kind, css::NumericRange range, calc::Tree &&tree) noexcept
+  Value::Value(NumericKind kind, NumericRange range, calc::Tree &&tree) noexcept
       : _kind {kind}, _range {range}, _tree {krys::move(tree)}
   {
   }
@@ -54,7 +54,7 @@ namespace krys::web::css::specified::calc
 
   bool Value::IsPercentageWithLength() const noexcept
   {
-    return _kind == css::NumericKind::LengthPercentage && _tree.Type.PercentHint
+    return _kind == NumericKind::LengthPercentage && _tree.Type.PercentHint
            && !krys::HoldsAlternative<Percentage>(_tree.Root);
   }
 
@@ -62,43 +62,43 @@ namespace krys::web::css::specified::calc
   {
     switch (_kind)
     {
-      case css::NumericKind::Integer:
+      case NumericKind::Integer:
       {
         return UnitType::Integer;
       }
-      case css::NumericKind::Number:
+      case NumericKind::Number:
       {
         return UnitType::Number;
       }
-      case css::NumericKind::Percentage:
+      case NumericKind::Percentage:
       {
         return UnitType::Percentage;
       }
-      case css::NumericKind::Length:
+      case NumericKind::Length:
       {
         return UnitType::px;
       }
-      case css::NumericKind::Angle:
+      case NumericKind::Angle:
       {
         return UnitType::deg;
       }
-      case css::NumericKind::Time:
+      case NumericKind::Time:
       {
         return UnitType::s;
       }
-      case css::NumericKind::Frequency:
+      case NumericKind::Frequency:
       {
         return UnitType::hz;
       }
-      case css::NumericKind::Resolution:
+      case NumericKind::Resolution:
       {
         return UnitType::dppx;
       }
-      case css::NumericKind::Flex:
+      case NumericKind::Flex:
       {
         return UnitType::fr;
       }
-      case css::NumericKind::LengthPercentage:
+      case NumericKind::LengthPercentage:
       {
         if (!_tree.Type.PercentHint)
         {
@@ -112,7 +112,7 @@ namespace krys::web::css::specified::calc
 
         return UnitType::Unknown;
       }
-      case css::NumericKind::AnglePercentage:
+      case NumericKind::AnglePercentage:
       {
         if (!_tree.Type.PercentHint)
         {
@@ -157,12 +157,12 @@ namespace krys::web::css::specified::calc
 
     // If an <angle> must be converted due to exceeding the implementation-defined range of supported values,
     // it must be clamped to the nearest supported multiple of 360deg.
-    if (_kind == css::NumericKind::Angle && std::isinf(value))
+    if (_kind == NumericKind::Angle && std::isinf(value))
     {
       return 0;
     }
 
-    if (_kind == css::NumericKind::Integer)
+    if (_kind == NumericKind::Integer)
     {
       value = std::floor(value + 0.5);
     }

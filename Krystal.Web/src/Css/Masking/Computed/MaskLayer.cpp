@@ -53,18 +53,17 @@ namespace krys::web::css::computed
   {
   }
 
-  MaskLayer::MaskLayer(css::computed::ImageOrNone &&image) noexcept : MaskLayer {}
+  MaskLayer::MaskLayer(computed::ImageOrNone &&image) noexcept : MaskLayer {}
   {
     SetImage(krys::move(image));
   }
 
-  MaskLayer::MaskLayer(css::keywords::None keyword) noexcept
-      : MaskLayer {css::computed::ImageOrNone {keyword}}
+  MaskLayer::MaskLayer(keywords::None keyword) noexcept : MaskLayer {computed::ImageOrNone {keyword}}
   {
   }
 
   MaskLayer::MaskLayer(RefPtr<StyleImage> &&image) noexcept
-      : MaskLayer {css::computed::ImageOrNone {krys::move(image)}}
+      : MaskLayer {computed::ImageOrNone {krys::move(image)}}
   {
   }
 
@@ -74,7 +73,7 @@ namespace krys::web::css::computed
     return css::AllOfCoordinatedValueListProperties<MaskLayer>(
       [this, &other]<auto propertyID>()
       {
-        using PropertyAccessor = css::CoordinatedValueListPropertyConstAccessor<propertyID>;
+        using PropertyAccessor = CoordinatedValueListPropertyConstAccessor<propertyID>;
         return PropertyAccessor {*this} == PropertyAccessor {other};
       });
   }

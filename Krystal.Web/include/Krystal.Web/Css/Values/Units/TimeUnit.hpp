@@ -50,7 +50,7 @@ namespace krys::web::css
     constexpr static UnitType UnitTypes[] = {UnitType::s, UnitType::ms};
     constexpr static auto Count = std::size(UnitTypes);
     constexpr static auto Canonical = TimeUnit::S;
-    constexpr static auto Kind = css::NumericKind::Time;
+    constexpr static auto Kind = NumericKind::Time;
 
     KRYS_NODISCARD consteval static bool IsValidRangeForKind(NumericRange) noexcept
     {

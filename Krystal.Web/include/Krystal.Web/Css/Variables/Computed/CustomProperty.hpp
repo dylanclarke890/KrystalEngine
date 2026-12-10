@@ -53,10 +53,9 @@ namespace krys::web::css::computed
   struct CustomPropertyValue
   {
     using Kind =
-      Variant<css::computed::LengthPercentage<>, css::computed::Length<>, css::computed::Number<>,
-              css::computed::Percentage<>, css::computed::Angle<>, css::computed::Time<>,
-              css::computed::Resolution<>, css::computed::ImageWrapper, css::computed::Color,
-              css::computed::Url, css::CustomIdentifier, CSSOMString, css::computed::TransformFunction>;
+      Variant<computed::LengthPercentage<>, computed::Length<>, computed::Number<>, computed::Percentage<>,
+              computed::Angle<>, computed::Time<>, computed::Resolution<>, computed::ImageWrapper,
+              computed::Color, computed::Url, CustomIdentifier, CSSOMString, computed::TransformFunction>;
 
     Kind Value;
 
@@ -75,7 +74,7 @@ namespace krys::web::css::computed
   struct CustomPropertyValueList
   {
     List<CustomPropertyValue> Values;
-    css::ValueSeparator Separator;
+    ValueSeparator Separator;
 
     KRYS_NODISCARD bool operator==(const CustomPropertyValueList &) const noexcept = default;
   };
@@ -90,20 +89,19 @@ namespace krys::web::css::computed
       KRYS_NODISCARD constexpr bool operator==(const GuaranteedInvalid &) const noexcept = default;
     };
 
-    using Kind =
-      Variant<GuaranteedInvalid, Ref<css::VariableData>, CustomPropertyValue, CustomPropertyValueList>;
+    using Kind = Variant<GuaranteedInvalid, Ref<VariableData>, CustomPropertyValue, CustomPropertyValueList>;
 
   private:
     const CSSOMStringAtom _name;
     const Kind _value;
-    mutable RefPtr<css::VariableData> _cachedTokens;
+    mutable RefPtr<VariableData> _cachedTokens;
 
   public:
     KRYS_NODISCARD static Ref<const CustomProperty>
       CreateForGuaranteedInvalid(const CSSOMStringAtom &name) noexcept;
 
     KRYS_NODISCARD static Ref<const CustomProperty> CreateForVariableData(const CSSOMStringAtom &name,
-                                                                          Ref<css::VariableData> &&) noexcept;
+                                                                          Ref<VariableData> &&) noexcept;
 
     KRYS_NODISCARD static Ref<const CustomProperty> CreateForValue(const CSSOMStringAtom &name,
                                                                    CustomPropertyValue &&) noexcept;
@@ -121,7 +119,7 @@ namespace krys::web::css::computed
       return _value;
     }
 
-    KRYS_NODISCARD const List<css::Token> &Tokens() const noexcept;
+    KRYS_NODISCARD const List<Token> &Tokens() const noexcept;
 
     KRYS_NODISCARD bool IsGuaranteedInvalid() const noexcept;
 
@@ -156,12 +154,11 @@ namespace krys::web::css::computed
     return AdoptRef(*new CustomProperty(name, Kind {GuaranteedInvalid {}}));
   }
 
-  inline Ref<const CustomProperty>
-    CustomProperty::CreateForVariableData(const CSSOMStringAtom &name,
-                                          Ref<css::VariableData> &&value) noexcept
+  inline Ref<const CustomProperty> CustomProperty::CreateForVariableData(const CSSOMStringAtom &name,
+                                                                         Ref<VariableData> &&value) noexcept
   {
     return AdoptRef(
-      *new CustomProperty(name, Kind {std::in_place_type<Ref<css::VariableData>>, krys::move(value)}));
+      *new CustomProperty(name, Kind {std::in_place_type<Ref<VariableData>>, krys::move(value)}));
   }
 
   inline Ref<const CustomProperty> CustomProperty::CreateForValue(const CSSOMStringAtom &name,
@@ -186,7 +183,7 @@ namespace krys::web::css::computed
 
   inline bool CustomProperty::IsVariableData() const noexcept
   {
-    return std::holds_alternative<Ref<css::VariableData>>(_value);
+    return std::holds_alternative<Ref<VariableData>>(_value);
   }
 
   inline bool CustomProperty::IsValue() const noexcept

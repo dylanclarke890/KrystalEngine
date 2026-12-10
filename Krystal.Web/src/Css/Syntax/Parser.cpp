@@ -562,7 +562,7 @@ namespace krys::web::css
     {
       auto rangeCopyForDashedIdent = initialRange;
       auto state = PropertyParserState {.Context = _context};
-      auto customProperty = css::Parse<DashedIdentifier>(rangeCopyForDashedIdent, state);
+      auto customProperty = Parse<DashedIdentifier>(rangeCopyForDashedIdent, state);
       // This rule is ambigous with a custom property because it looks like "--ident: ...."
       if (customProperty && rangeCopyForDashedIdent.Peek().Type() == TokenType::Colon)
       {
@@ -904,13 +904,13 @@ namespace krys::web::css
       List<uint32> values;
       while (!tokens.IsAtEnd())
       {
-        auto value = css::Parse<css::specified::Integer<NonNegative>>(tokens, state);
+        auto value = Parse<specified::Integer<NonNegative>>(tokens, state);
         if (!value)
         {
           return null;
         }
         values.push_back(
-          static_cast<uint32>(ToComputed(*value, css::ToLengthConversionData::WithoutElement()).Value));
+          static_cast<uint32>(ToComputed(*value, ToLengthConversionData::WithoutElement()).Value));
         if (maxValues && values.size() > *maxValues)
         {
           return null;
@@ -992,7 +992,7 @@ namespace krys::web::css
                                                                      TokenRange block) noexcept
   {
     auto state = PropertyParserState {.Context = _context};
-    auto name = css::Parse<DashedIdentifier>(prelude, state);
+    auto name = Parse<DashedIdentifier>(prelude, state);
     if (!name || !prelude.IsAtEnd())
     {
       return nullptr; // Parse error; expected custom ident in @font-palette-values header
@@ -1016,10 +1016,10 @@ namespace krys::web::css
         *descriptors.BasePalette,
         [](keywords::Light) { return FontPaletteIndex(FontPaletteIndex::Type::Light); },
         [](keywords::Dark) { return FontPaletteIndex(FontPaletteIndex::Type::Dark); },
-        [](const css::specified::Integer<NonNegative> &index)
+        [](const specified::Integer<NonNegative> &index)
         {
           return FontPaletteIndex(
-            static_cast<uint32>(ToComputed(index, css::ToLengthConversionData::WithoutElement()).Value));
+            static_cast<uint32>(ToComputed(index, ToLengthConversionData::WithoutElement()).Value));
         });
     }
 
@@ -1029,7 +1029,7 @@ namespace krys::web::css
       for (const auto &item : descriptors.OverrideColors->Value)
       {
         auto key =
-          static_cast<uint32>(ToComputed(item.Index, css::ToLengthConversionData::WithoutElement()).Value);
+          static_cast<uint32>(ToComputed(item.Index, ToLengthConversionData::WithoutElement()).Value);
         auto color = item.Color.GetAbsoluteColor();
         if (!color.IsValid())
         {
@@ -1099,7 +1099,7 @@ namespace krys::web::css
   {
     // Prelude should ONLY be a <dashed-ident>.
     auto state = PropertyParserState {.Context = _context};
-    auto ruleName = css::Parse<DashedIdentifier>(prelude, state);
+    auto ruleName = Parse<DashedIdentifier>(prelude, state);
     if (!ruleName)
     {
       return nullptr;

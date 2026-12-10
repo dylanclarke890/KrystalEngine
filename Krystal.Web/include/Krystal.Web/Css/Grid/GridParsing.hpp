@@ -54,11 +54,11 @@ namespace krys::web::css
                                                                PropertyParserState &state) noexcept;
 
     /// @brief The names of a line, if there are any: `[]` is skipped.
-    KRYS_NODISCARD Maybe<css::specified::GridLineNames>
+    KRYS_NODISCARD Maybe<specified::GridLineNames>
       ConsumeNonEmptyLineNames(TokenRange &tokens, PropertyParserState &state) noexcept;
 
     // Parses a single <string> token from a <'grid-template-areas'> production.
-    KRYS_NODISCARD Maybe<css::GridNamedAreaMapRow> ConsumeGridTemplateAreasRow(TokenRange &tokens) noexcept;
+    KRYS_NODISCARD Maybe<GridNamedAreaMapRow> ConsumeGridTemplateAreasRow(TokenRange &tokens) noexcept;
 
     /// @brief Parses the `grid-row` or `grid-column` shorthand into its longhands.
     // https://drafts.csswg.org/css-grid-2/#propdef-grid-row

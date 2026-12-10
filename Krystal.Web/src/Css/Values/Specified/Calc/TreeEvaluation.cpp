@@ -285,10 +285,10 @@ namespace krys::web::css::specified::calc
       [&](const Random::SharingFixed &sharingFixed) -> Maybe<double>
       {
         return sharingFixed.Value.SwitchOn(
-          [&](const css::specified::Number<css::ClosedUnitRange>::Literal &literal) -> Maybe<double>
+          [&](const specified::Number<ClosedUnitRange>::Literal &literal) -> Maybe<double>
           { return literal.Value; },
-          [&](const css::specified::Number<css::ClosedUnitRange>::Calc &calc) -> Maybe<double>
-          { return calc.Evaluate(css::NumericKind::Number, *options.ConversionData->StyleBuilderState()); });
+          [&](const specified::Number<ClosedUnitRange>::Calc &calc) -> Maybe<double>
+          { return calc.Evaluate(NumericKind::Number, *options.ConversionData->StyleBuilderState()); });
       });
     if (!randomBaseValue)
     {
@@ -334,15 +334,15 @@ namespace krys::web::css::specified::calc
 
     auto builderState = options.ConversionData->StyleBuilderState();
 
-    Maybe<css::computed::ScopedName> anchorSizeScopedName;
+    Maybe<computed::ScopedName> anchorSizeScopedName;
     if (anchorSize->ElementName != null)
     {
-      anchorSizeScopedName = css::computed::ScopedName {.Name = anchorSize->ElementName,
-                                                        .ScopeOrdinal = builderState->StyleScopeOrdinal()};
+      anchorSizeScopedName = computed::ScopedName {.Name = anchorSize->ElementName,
+                                                   .ScopeOrdinal = builderState->StyleScopeOrdinal()};
     }
 
     auto result =
-      css::AnchorPositionEvaluator::EvaluateSize(*builderState, anchorSizeScopedName, anchorSize->Dimension);
+      AnchorPositionEvaluator::EvaluateSize(*builderState, anchorSizeScopedName, anchorSize->Dimension);
 
     if (!result && anchorSize->Fallback)
     {
@@ -406,17 +406,17 @@ namespace krys::web::css::specified::calc
     auto builderState = options.ConversionData->StyleBuilderState();
 
     auto side = krys::SwitchOn(
-      anchor.Side, [&](const Child &percentage) -> css::AnchorPositionEvaluator::Side
+      anchor.Side, [&](const Child &percentage) -> AnchorPositionEvaluator::Side
       { return Evaluate(percentage, options).value_or(0) / 100; },
-      [&](ValueId sideId) -> css::AnchorPositionEvaluator::Side { return sideId; });
+      [&](ValueId sideId) -> AnchorPositionEvaluator::Side { return sideId; });
 
-    Maybe<css::computed::ScopedName> anchorScopedName;
+    Maybe<computed::ScopedName> anchorScopedName;
     if (anchor.ElementName != null)
     {
-      anchorScopedName = css::computed::ScopedName {.Name = anchor.ElementName,
-                                                    .ScopeOrdinal = builderState->StyleScopeOrdinal()};
+      anchorScopedName =
+        computed::ScopedName {.Name = anchor.ElementName, .ScopeOrdinal = builderState->StyleScopeOrdinal()};
     }
 
-    return css::AnchorPositionEvaluator::Evaluate(*builderState, anchorScopedName, side);
+    return AnchorPositionEvaluator::Evaluate(*builderState, anchorScopedName, side);
   }
 }

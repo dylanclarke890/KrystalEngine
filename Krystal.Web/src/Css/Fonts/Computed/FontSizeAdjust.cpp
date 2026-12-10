@@ -52,7 +52,7 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
-  constexpr auto DefaultMetric = css::computed::FontSizeAdjust::Metric::ExHeight;
+  constexpr auto DefaultMetric = computed::FontSizeAdjust::Metric::ExHeight;
 }
 
 namespace krys::web::css
@@ -66,7 +66,7 @@ namespace krys::web::css
     {
       if (!metric)
       {
-        return css::DefaultMetric;
+        return DefaultMetric;
       }
       return krys::SwitchOn(
         *metric, [](keywords::ExHeight) { return FontSizeAdjustMetric::ExHeight; },
@@ -96,7 +96,7 @@ namespace krys::web::css::traits
 {
   computed::FontSizeAdjust
     ToComputed<computed::FontSizeAdjust>::operator()(const specified::FontSizeAdjust &value,
-                                                     const css::StyleBuilderState &state) noexcept
+                                                     const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value.Value, [](keywords::None) -> computed::FontSizeAdjust { return keywords::None {}; },
@@ -136,7 +136,7 @@ namespace krys::web::css::traits
       return;
     }
 
-    if (metric == css::DefaultMetric)
+    if (metric == DefaultMetric)
     {
       css::Serialise(builder, computed::FontSizeAdjust::Number {*metricValue}, style);
       return;

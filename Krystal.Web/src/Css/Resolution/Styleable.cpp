@@ -148,16 +148,16 @@ namespace krys::web::css
       return true;
     }
 
-    if (renderer->Style().WillChange().ContainsProperty(css::PropertyId::Opacity))
+    if (renderer->Style().WillChange().ContainsProperty(PropertyId::Opacity))
     {
       return true;
     }
 
     auto *effectStack = GetKeyframeEffectStack();
-    return effectStack && effectStack->ContainsProperty(css::PropertyId::Opacity);
+    return effectStack && effectStack->ContainsProperty(PropertyId::Opacity);
   }
 
-  bool Styleable::IsRunningAcceleratedAnimationOfProperty(css::PropertyId property) const noexcept
+  bool Styleable::IsRunningAcceleratedAnimationOfProperty(PropertyId property) const noexcept
   {
     auto *effectStack = GetKeyframeEffectStack();
     return effectStack
@@ -284,7 +284,7 @@ namespace krys::web::css
 
   namespace
   {
-    bool RemoveCSSTransitionFromMap(css::CSSTransition &transition,
+    bool RemoveCSSTransitionFromMap(CSSTransition &transition,
                                     AnimatableCSSPropertyToTransitionMap &cssTransitionsByProperty) noexcept
     {
       auto transitionIterator = cssTransitionsByProperty.find(transition.Property());
@@ -302,9 +302,9 @@ namespace krys::web::css
   void
     Styleable::RemoveStyleOriginatedAnimationFromListsForOwningElement(WebAnimation &animation) const noexcept
   {
-    krys_debug_assert(Is<css::StyleOriginatedAnimation>(animation));
+    krys_debug_assert(Is<StyleOriginatedAnimation>(animation));
 
-    if (auto *transition = DynamicDowncast<css::CSSTransition>(&animation))
+    if (auto *transition = DynamicDowncast<CSSTransition>(&animation))
     {
       if (!RemoveCSSTransitionFromMap(*transition, EnsureRunningTransitionsByProperty()))
       {
@@ -321,7 +321,7 @@ namespace krys::web::css
     // need to do this for CSS Animations because their timing can be set via CSS to end, which would cause
     // this function to be called, but they should remain associated with their owning element until this is
     // changed via a call to the JS API or changing the target element's animation-name property.
-    if (Is<css::CSSTransition>(animation))
+    if (Is<CSSTransition>(animation))
     {
       RemoveStyleOriginatedAnimationFromListsForOwningElement(animation);
     }
@@ -376,7 +376,7 @@ namespace krys::web::css
       List<Ref<WebAnimation>> animationsToCancel(animations->begin(), animations->end());
       for (auto &animation : animationsToCancel)
       {
-        if (auto *styleOriginatedAnimation = DynamicDowncast<css::StyleOriginatedAnimation>(animation.get()))
+        if (auto *styleOriginatedAnimation = DynamicDowncast<StyleOriginatedAnimation>(animation.get()))
         {
           auto silently = std::ranges::any_of(animationsToCancelSilently, [&](const auto &weakAnimation)
                                               { return weakAnimation.get() == styleOriginatedAnimation; });
@@ -408,7 +408,7 @@ namespace krys::web::css
       RefPtr keyframeEffect = ShareRefPtr(animation->GetKeyframeEffect());
       if (keyframeEffect && keyframeEffect->GetBlendingKeyframes().UsesContainerUnits())
       {
-        if (auto *cssAnimation = DynamicDowncast<css::CSSAnimation>(animation.get()))
+        if (auto *cssAnimation = DynamicDowncast<CSSAnimation>(animation.get()))
         {
           cssAnimation->KeyframesRuleDidChange();
         }

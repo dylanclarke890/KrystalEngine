@@ -32,7 +32,7 @@
 
 namespace krys::web::css
 {
-  const Property *PendingSubstitution::ResolveProperty(css::StyleBuilder &builder,
+  const Property *PendingSubstitution::ResolveProperty(StyleBuilder &builder,
                                                        PropertyId propertyId) const noexcept
   {
     if (!_shorthandValue->ResolveAndCacheValue(

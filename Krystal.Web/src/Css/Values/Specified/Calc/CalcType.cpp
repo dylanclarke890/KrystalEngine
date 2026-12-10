@@ -353,27 +353,27 @@ namespace krys::web::css::specified::calc
     krys_unreachable();
   }
 
-  Type::PercentHintValue Type::DeterminePercentHint(css::NumericKind kind) noexcept
+  Type::PercentHintValue Type::DeterminePercentHint(NumericKind kind) noexcept
   {
     switch (kind)
     {
-      case css::NumericKind::Integer:
-      case css::NumericKind::Number:
-      case css::NumericKind::Percentage:
-      case css::NumericKind::Length:
-      case css::NumericKind::Angle:
-      case css::NumericKind::Time:
-      case css::NumericKind::Frequency:
-      case css::NumericKind::Resolution:
-      case css::NumericKind::Flex:
+      case NumericKind::Integer:
+      case NumericKind::Number:
+      case NumericKind::Percentage:
+      case NumericKind::Length:
+      case NumericKind::Angle:
+      case NumericKind::Time:
+      case NumericKind::Frequency:
+      case NumericKind::Resolution:
+      case NumericKind::Flex:
       {
         return {};
       }
-      case css::NumericKind::LengthPercentage:
+      case NumericKind::LengthPercentage:
       {
         return calc::PercentHint::Length;
       }
-      case css::NumericKind::AnglePercentage:
+      case NumericKind::AnglePercentage:
       {
         return calc::PercentHint::Angle;
       }
@@ -382,48 +382,48 @@ namespace krys::web::css::specified::calc
     krys_unreachable();
   }
 
-  bool Type::Matches(css::NumericKind kind) const noexcept
+  bool Type::Matches(NumericKind kind) const noexcept
   {
     switch (kind)
     {
-      case css::NumericKind::Integer:
-      case css::NumericKind::Number:
+      case NumericKind::Integer:
+      case NumericKind::Number:
       {
         return MatchesAny<Match::Number>();
       }
-      case css::NumericKind::Percentage:
+      case NumericKind::Percentage:
       {
         return MatchesAny<Match::Percent>();
       }
-      case css::NumericKind::Length:
+      case NumericKind::Length:
       {
         return MatchesAny<Match::Length>();
       }
-      case css::NumericKind::Angle:
+      case NumericKind::Angle:
       {
         return MatchesAny<Match::Angle>();
       }
-      case css::NumericKind::Time:
+      case NumericKind::Time:
       {
         return MatchesAny<Match::Time>();
       }
-      case css::NumericKind::Frequency:
+      case NumericKind::Frequency:
       {
         return MatchesAny<Match::Frequency>();
       }
-      case css::NumericKind::Resolution:
+      case NumericKind::Resolution:
       {
         return MatchesAny<Match::Resolution>();
       }
-      case css::NumericKind::Flex:
+      case NumericKind::Flex:
       {
         return MatchesAny<Match::Flex>();
       }
-      case css::NumericKind::LengthPercentage:
+      case NumericKind::LengthPercentage:
       {
         return MatchesAny<Match::Length, Match::Percent>({.AllowsPercentHint = true});
       }
-      case css::NumericKind::AnglePercentage:
+      case NumericKind::AnglePercentage:
       {
         return MatchesAny<Match::Angle, Match::Percent>({.AllowsPercentHint = true});
       }
@@ -432,7 +432,7 @@ namespace krys::web::css::specified::calc
     krys_unreachable();
   }
 
-  Maybe<css::NumericKind> Type::CalculationKind() const noexcept
+  Maybe<NumericKind> Type::CalculationKind() const noexcept
   {
     Maybe<BaseType> matchingUnit;
     for (auto unit : Type::AllBaseTypes())
@@ -460,7 +460,7 @@ namespace krys::web::css::specified::calc
 
     if (!matchingUnit)
     {
-      return css::NumericKind::Number;
+      return NumericKind::Number;
     }
 
     switch (*matchingUnit)
@@ -469,43 +469,43 @@ namespace krys::web::css::specified::calc
       {
         if (PercentHint)
         {
-          return css::NumericKind::LengthPercentage;
+          return NumericKind::LengthPercentage;
         }
 
-        return css::NumericKind::Length;
+        return NumericKind::Length;
       }
       case BaseType::Angle:
       {
         if (PercentHint)
         {
-          return css::NumericKind::AnglePercentage;
+          return NumericKind::AnglePercentage;
         }
-        return css::NumericKind::Angle;
+        return NumericKind::Angle;
       }
       case BaseType::Time:
       {
         krys_assert(!PercentHint);
-        return css::NumericKind::Time;
+        return NumericKind::Time;
       }
       case BaseType::Frequency:
       {
         krys_assert(!PercentHint);
-        return css::NumericKind::Frequency;
+        return NumericKind::Frequency;
       }
       case BaseType::Resolution:
       {
         krys_assert(!PercentHint);
-        return css::NumericKind::Resolution;
+        return NumericKind::Resolution;
       }
       case BaseType::Flex:
       {
         krys_assert(!PercentHint);
-        return css::NumericKind::Flex;
+        return NumericKind::Flex;
       }
       case BaseType::Percent:
       {
         krys_assert(!PercentHint);
-        return css::NumericKind::Percentage;
+        return NumericKind::Percentage;
       }
     }
 

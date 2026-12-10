@@ -39,9 +39,8 @@
 
 namespace krys::web::css::traits
 {
-  computed::LineHeight
-    ToComputed<computed::LineHeight>::operator()(const specified::LineHeight &value,
-                                                 const css::StyleBuilderState &state) noexcept
+  computed::LineHeight ToComputed<computed::LineHeight>::operator()(const specified::LineHeight &value,
+                                                                    const StyleBuilderState &state) noexcept
   {
     auto conversionData = state.CssToLengthConversionData().CopyForLineHeight(state.ZoomWithTextZoomFactor());
     auto fontSize =
@@ -49,7 +48,7 @@ namespace krys::web::css::traits
     auto fixed = [](double length) -> computed::LineHeight
     {
       return computed::LineHeight::Fixed {ClampToRange<computed::LineHeight::Fixed::Range, float>(
-        length, css::MinValueForCssLength, css::MaxValueForCssLength)};
+        length, MinValueForCssLength, MaxValueForCssLength)};
     };
 
     // Line-height percentages need to inherit as if they were Fixed pixel values. In the example:
@@ -82,8 +81,8 @@ namespace krys::web::css::traits
           {
             // Without evaluation-time zoom the calc()'s lengths are already zoomed.
             auto zoom = state.Style().EvaluationTimeZoomEnabled() ? conversionData.Zoom() : 1.0f;
-            return fixed(calc.Calculation().Evaluate(
-              fontSize, css::ZoomFactor {zoom, state.Style().DeviceScaleFactor()}));
+            return fixed(
+              calc.Calculation().Evaluate(fontSize, ZoomFactor {zoom, state.Style().DeviceScaleFactor()}));
           });
       });
   }

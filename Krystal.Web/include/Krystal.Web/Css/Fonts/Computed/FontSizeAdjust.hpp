@@ -42,16 +42,15 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-fonts-4/#propdef-font-size-adjust
   struct FontSizeAdjust
   {
-    using Number = css::computed::Number<css::NonNegative, float>;
+    using Number = computed::Number<NonNegative, float>;
     using Metric = web::FontSizeAdjust::Metric;
     using ValueType = web::FontSizeAdjust::ValueType;
 
-    FontSizeAdjust(css::keywords::None) noexcept : _platform {Metric::ExHeight}
+    FontSizeAdjust(keywords::None) noexcept : _platform {Metric::ExHeight}
     {
     }
 
-    FontSizeAdjust(Metric metric, css::keywords::FromFont) noexcept
-        : _platform {metric, ValueType::FromFont, std::nullopt}
+    FontSizeAdjust(Metric metric, keywords::FromFont) noexcept : _platform {metric, ValueType::FromFont, null}
     {
     }
 
@@ -81,7 +80,7 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD Maybe<float> MetricValue() const noexcept
     {
-      return _platform.Value ? Maybe<float> {*_platform.Value} : std::nullopt;
+      return _platform.Value ? Maybe<float> {*_platform.Value} : null;
     }
 
     KRYS_NODISCARD Maybe<float> ResolvedMetricValue(const RenderStyle &) const noexcept;
@@ -104,7 +103,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::FontSizeAdjust>
   {
     KRYS_NODISCARD computed::FontSizeAdjust operator()(const specified::FontSizeAdjust &,
-                                                       const css::StyleBuilderState &) noexcept;
+                                                       const StyleBuilderState &) noexcept;
   };
 
   template <>

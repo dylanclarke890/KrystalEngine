@@ -43,11 +43,10 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-masking-1/#propdef-mask-border-repeat
   struct MaskBorderRepeat
   {
-    css::SpaceSeparated<css::Coalescing<css::WidthAndHeight<NinePieceImageRule>>> Values {
-      NinePieceImageRule::Stretch, NinePieceImageRule::Stretch};
+    SpaceSeparated<Coalescing<WidthAndHeight<NinePieceImageRule>>> Values {NinePieceImageRule::Stretch,
+                                                                           NinePieceImageRule::Stretch};
 
-    constexpr MaskBorderRepeat(
-      css::SpaceSeparated<css::Coalescing<css::WidthAndHeight<NinePieceImageRule>>> values) noexcept
+    constexpr MaskBorderRepeat(SpaceSeparated<Coalescing<WidthAndHeight<NinePieceImageRule>>> values) noexcept
         : Values {values}
     {
     }
@@ -61,20 +60,19 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr MaskBorderRepeat(css::keywords::Stretch) noexcept
-        : MaskBorderRepeat {NinePieceImageRule::Stretch}
+    constexpr MaskBorderRepeat(keywords::Stretch) noexcept : MaskBorderRepeat {NinePieceImageRule::Stretch}
     {
     }
 
-    constexpr MaskBorderRepeat(css::keywords::Repeat) noexcept : MaskBorderRepeat {NinePieceImageRule::Repeat}
+    constexpr MaskBorderRepeat(keywords::Repeat) noexcept : MaskBorderRepeat {NinePieceImageRule::Repeat}
     {
     }
 
-    constexpr MaskBorderRepeat(css::keywords::Round) noexcept : MaskBorderRepeat {NinePieceImageRule::Round}
+    constexpr MaskBorderRepeat(keywords::Round) noexcept : MaskBorderRepeat {NinePieceImageRule::Round}
     {
     }
 
-    constexpr MaskBorderRepeat(css::keywords::Space) noexcept : MaskBorderRepeat {NinePieceImageRule::Space}
+    constexpr MaskBorderRepeat(keywords::Space) noexcept : MaskBorderRepeat {NinePieceImageRule::Space}
     {
     }
 

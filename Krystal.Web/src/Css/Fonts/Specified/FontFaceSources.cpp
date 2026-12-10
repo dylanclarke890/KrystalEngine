@@ -160,7 +160,7 @@ namespace krys::web::css::traits
 
 namespace krys::web::css::parse_property
 {
-  KRYS_NODISCARD static Maybe<css::specified::FontFaceSrcUrl>
+  KRYS_NODISCARD static Maybe<specified::FontFaceSrcUrl>
     ConsumeFontFaceSrcUrl(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <font-src-uri>       = <url> [ format( <font-format> ) ]? [ tech( <font-tech># ) ]?
@@ -173,7 +173,7 @@ namespace krys::web::css::parse_property
 
     // https://drafts.csswg.org/css-fonts-4/#typedef-font-src
 
-    auto location = Parse<css::specified::Url>(tokens, state);
+    auto location = Parse<specified::Url>(tokens, state);
     if (!location)
     {
       return null;
@@ -203,23 +203,22 @@ namespace krys::web::css::parse_property
       return null;
     }
 
-    return css::specified::FontFaceSrcUrl {krys::move(*location), krys::move(format),
-                                           krys::move(technologies)};
+    return specified::FontFaceSrcUrl {krys::move(*location), krys::move(format), krys::move(technologies)};
   }
 
-  KRYS_NODISCARD static Maybe<css::specified::FontFaceSrcLocal>
+  KRYS_NODISCARD static Maybe<specified::FontFaceSrcLocal>
     ConsumeFontFaceSrcLocal(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // <font-src-local>     = local( <family-name> )
     // https://drafts.csswg.org/css-fonts-4/#typedef-font-src
 
     TokenRange args = ConsumeFunction(tokens);
-    auto familyName = Parse<css::specified::FontFamilyName>(args, state);
+    auto familyName = Parse<specified::FontFamilyName>(args, state);
     if (!familyName || !args.IsAtEnd() || !tokens.IsAtEnd())
     {
       return null;
     }
-    return css::specified::FontFaceSrcLocal {krys::move(familyName->Value)};
+    return specified::FontFaceSrcLocal {krys::move(familyName->Value)};
   }
 }
 

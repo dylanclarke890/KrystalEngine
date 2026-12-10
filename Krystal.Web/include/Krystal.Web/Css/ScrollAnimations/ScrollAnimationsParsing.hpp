@@ -54,12 +54,12 @@ namespace krys::web::css
   {
     KRYS_NODISCARD bool IsAnimationRangeKeyword(ValueId id) noexcept;
 
-    KRYS_NODISCARD Maybe<css::specified::SingleViewTimelineInset>
+    KRYS_NODISCARD Maybe<specified::SingleViewTimelineInset>
       ParseSingleViewTimelineInsetItem(const CSSOMString &input, const ParserContext &context) noexcept;
 
-    KRYS_NODISCARD Maybe<css::specified::SingleAnimationRange>
+    KRYS_NODISCARD Maybe<specified::SingleAnimationRange>
       ParseSingleAnimationRange(const CSSOMString &input, const ParserContext &context,
-                                css::computed::SingleAnimationRangeType type) noexcept;
+                                computed::SingleAnimationRangeType type) noexcept;
 
     /// @brief Parses the `scroll-timeline` shorthand into its longhands.
     // https://drafts.csswg.org/scroll-animations-1/#propdef-scroll-timeline

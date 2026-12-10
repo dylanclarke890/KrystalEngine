@@ -45,17 +45,17 @@ namespace krys::web::css
 
 namespace krys::web::css::computed
 {
-  using TextIndentLength = css::computed::LengthPercentage<css::AllUnzoomed>;
+  using TextIndentLength = computed::LengthPercentage<AllUnzoomed>;
 
   // <'text-indent'> = <length-percentage> && hanging? && each-line?
   // https://drafts.csswg.org/css-text-3/#propdef-text-indent
   struct TextIndent
   {
-    TextIndent(css::UnitConstant<css::LengthUnit::Px> constant) noexcept : Length {constant}
+    TextIndent(UnitConstant<LengthUnit::Px> constant) noexcept : Length {constant}
     {
     }
 
-    TextIndent(css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept : Length {constant}
+    TextIndent(UnitConstant<PercentageUnit::Percentage> constant) noexcept : Length {constant}
     {
     }
 
@@ -63,25 +63,25 @@ namespace krys::web::css::computed
     {
     }
 
-    TextIndent(TextIndentLength &&length, css::keywords::Hanging hanging) noexcept
+    TextIndent(TextIndentLength &&length, keywords::Hanging hanging) noexcept
         : Length {krys::move(length)}, Hanging {hanging}
     {
     }
 
-    TextIndent(TextIndentLength &&length, css::keywords::EachLine eachLine) noexcept
+    TextIndent(TextIndentLength &&length, keywords::EachLine eachLine) noexcept
         : Length {krys::move(length)}, EachLine {eachLine}
     {
     }
 
-    TextIndent(TextIndentLength &&length, Maybe<css::keywords::Hanging> hanging,
-               Maybe<css::keywords::EachLine> eachLine) noexcept
+    TextIndent(TextIndentLength &&length, Maybe<keywords::Hanging> hanging,
+               Maybe<keywords::EachLine> eachLine) noexcept
         : Length {krys::move(length)}, Hanging {hanging}, EachLine {eachLine}
     {
     }
 
     TextIndentLength Length;
-    Maybe<css::keywords::Hanging> Hanging;
-    Maybe<css::keywords::EachLine> EachLine;
+    Maybe<keywords::Hanging> Hanging;
+    Maybe<keywords::EachLine> EachLine;
 
     KRYS_NODISCARD bool operator==(const TextIndent &) const noexcept = default;
   };
@@ -115,7 +115,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::TextIndent>
   {
     KRYS_NODISCARD computed::TextIndent operator()(const specified::TextIndent &,
-                                                   const css::StyleBuilderState &) noexcept;
+                                                   const StyleBuilderState &) noexcept;
   };
 
   template <>

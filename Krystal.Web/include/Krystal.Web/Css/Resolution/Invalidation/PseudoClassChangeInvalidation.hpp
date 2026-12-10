@@ -65,20 +65,19 @@ namespace krys::web::css
 
   public:
     /// @param value The state after the change.
-    PseudoClassChangeInvalidation(Element &element, css::SelectorPseudoClass pseudoClass, bool value,
+    PseudoClassChangeInvalidation(Element &element, SelectorPseudoClass pseudoClass, bool value,
                                   InvalidationScope invalidationScope = InvalidationScope::All) noexcept;
 
     /// @brief For a change whose state after the change isn't known: invalidates both ways.
-    PseudoClassChangeInvalidation(Element &element, css::SelectorPseudoClass pseudoClass,
-                                  AnyValueTag) noexcept;
+    PseudoClassChangeInvalidation(Element &element, SelectorPseudoClass pseudoClass, AnyValueTag) noexcept;
 
     PseudoClassChangeInvalidation(
-      Element &element, std::initializer_list<Pair<css::SelectorPseudoClass, bool>> pseudoClasses) noexcept;
+      Element &element, std::initializer_list<Pair<SelectorPseudoClass, bool>> pseudoClasses) noexcept;
 
     ~PseudoClassChangeInvalidation() noexcept;
 
   private:
-    void ComputeInvalidation(css::SelectorPseudoClass pseudoClass, Value value,
+    void ComputeInvalidation(SelectorPseudoClass pseudoClass, Value value,
                              InvalidationScope invalidationScope) noexcept;
 
     void CollectRuleSets(const PseudoClassInvalidationKey &key, Value value,
@@ -91,10 +90,10 @@ namespace krys::web::css
 
   /// @brief The keys of the invalidation rule sets for @p pseudoClass that may match @p element.
   KRYS_NODISCARD SmallList<PseudoClassInvalidationKey, 4>
-    MakePseudoClassInvalidationKeys(css::SelectorPseudoClass pseudoClass, const Element &element) noexcept;
+    MakePseudoClassInvalidationKeys(SelectorPseudoClass pseudoClass, const Element &element) noexcept;
 
   inline PseudoClassChangeInvalidation::PseudoClassChangeInvalidation(
-    Element &element, css::SelectorPseudoClass pseudoClass, bool value,
+    Element &element, SelectorPseudoClass pseudoClass, bool value,
     InvalidationScope invalidationScope) noexcept
       : _isEnabled(element.NeedsStyleInvalidation()), _element(element)
   {
@@ -107,7 +106,7 @@ namespace krys::web::css
   }
 
   inline PseudoClassChangeInvalidation::PseudoClassChangeInvalidation(Element &element,
-                                                                      css::SelectorPseudoClass pseudoClass,
+                                                                      SelectorPseudoClass pseudoClass,
                                                                       AnyValueTag) noexcept
       : _isEnabled(element.NeedsStyleInvalidation()), _element(element)
   {
@@ -120,7 +119,7 @@ namespace krys::web::css
   }
 
   inline PseudoClassChangeInvalidation::PseudoClassChangeInvalidation(
-    Element &element, std::initializer_list<Pair<css::SelectorPseudoClass, bool>> pseudoClasses) noexcept
+    Element &element, std::initializer_list<Pair<SelectorPseudoClass, bool>> pseudoClasses) noexcept
       : _isEnabled(element.NeedsStyleInvalidation()), _element(element)
   {
     if (!_isEnabled)

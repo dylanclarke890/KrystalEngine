@@ -37,7 +37,7 @@ namespace krys::web::css::traits
 {
   computed::GridTrackSize
     ToComputed<computed::GridTrackSize>::operator()(const specified::GridTrackSize &value,
-                                                    const css::StyleBuilderState &state) noexcept
+                                                    const StyleBuilderState &state) noexcept
   {
     using computed::GridTrackBreadth;
     using computed::GridTrackSize;

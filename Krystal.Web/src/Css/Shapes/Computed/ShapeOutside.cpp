@@ -33,7 +33,7 @@
 
 namespace krys::web::css::computed
 {
-  bool css::computed::ShapeOutside::Image::IsValid() const noexcept
+  bool computed::ShapeOutside::Image::IsValid() const noexcept
   {
     const auto &styleImage = Value.Value;
     if (styleImage->HasCachedImage())
@@ -49,7 +49,7 @@ namespace krys::web::css::traits
 {
   computed::ShapeOutside
     ToComputed<computed::ShapeOutside>::operator()(const specified::ShapeOutside &shapeOutside,
-                                                   const css::StyleBuilderState &state) noexcept
+                                                   const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       shapeOutside.Value, [](keywords::None) -> computed::ShapeOutside { return keywords::None {}; },

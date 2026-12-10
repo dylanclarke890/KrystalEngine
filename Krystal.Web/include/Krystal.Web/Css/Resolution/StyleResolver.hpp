@@ -91,12 +91,12 @@ namespace krys::web::css
     // available via DOM.
     const RenderStyle *DocumentElementStyle {nullptr};
     css::SelectorMatchingState *SelectorMatchingState {nullptr};
-    css::StyleTreeResolutionState *TreeResolutionState {nullptr};
+    StyleTreeResolutionState *TreeResolutionState {nullptr};
 
     bool IsSVGUseTreeRoot {false};
   };
 
-  using KeyframesRuleMap = HashMap<CSSOMStringAtom, RefPtr<css::KeyframesRule>>;
+  using KeyframesRuleMap = HashMap<CSSOMStringAtom, RefPtr<KeyframesRule>>;
 
   /// @brief Resolves the style of the elements of a document or of shadow trees from the rule sets of their
   /// style sheets.
@@ -133,7 +133,7 @@ namespace krys::web::css
 
     KeyframesRuleMap _keyframesRuleMap;
 
-    css::mq::MediaQueryEvaluator _mediaQueryEvaluator;
+    mq::MediaQueryEvaluator _mediaQueryEvaluator;
     UniquePtr<RenderStyle> _rootDefaultStyle;
 
     MatchedDeclarationsCache _matchedDeclarationsCache;
@@ -184,7 +184,7 @@ namespace krys::web::css
       return _ruleSets;
     }
 
-    KRYS_NODISCARD const css::mq::MediaQueryEvaluator &MediaQueryEvaluator() const noexcept
+    KRYS_NODISCARD const mq::MediaQueryEvaluator &MediaQueryEvaluator() const noexcept
     {
       return _mediaQueryEvaluator;
     }
@@ -201,13 +201,13 @@ namespace krys::web::css
     /// animates to @p blendingKeyframe.
     KRYS_NODISCARD UniquePtr<RenderStyle> StyleForKeyframe(Element &element, const RenderStyle &elementStyle,
                                                            const StyleResolutionContext &context,
-                                                           const css::KeyframeRule &keyframe,
+                                                           const KeyframeRule &keyframe,
                                                            BlendingKeyframe &blendingKeyframe) const noexcept;
 
-    KRYS_NODISCARD List<RefPtr<const css::StyleRule>>
+    KRYS_NODISCARD List<RefPtr<const StyleRule>>
       StyleRulesForElement(const Element *element, uint32 rulesToInclude = AllButEmptyCSSRules) noexcept;
 
-    KRYS_NODISCARD List<RefPtr<const css::StyleRule>>
+    KRYS_NODISCARD List<RefPtr<const StyleRule>>
       PseudoStyleRulesForElement(const Element *element,
                                  const Maybe<PseudoElementRequest> &pseudoElementIdentifier,
                                  uint32 rulesToInclude = AllButEmptyCSSRules) noexcept;
@@ -223,11 +223,11 @@ namespace krys::web::css
 
     KRYS_NODISCARD static KeyframesRuleMap &UserAgentKeyframes() noexcept;
 
-    static void AddUserAgentKeyframeStyle(Ref<css::KeyframesRule> &&rule) noexcept;
+    static void AddUserAgentKeyframeStyle(Ref<KeyframesRule> &&rule) noexcept;
 
-    void AddKeyframeStyle(Ref<css::KeyframesRule> &&rule) noexcept;
+    void AddKeyframeStyle(Ref<KeyframesRule> &&rule) noexcept;
 
-    KRYS_NODISCARD List<Ref<css::KeyframeRule>>
+    KRYS_NODISCARD List<Ref<KeyframeRule>>
       KeyframeRulesForName(const CSSOMStringAtom &animationName,
                            const TimingFunction *defaultTimingFunction) const noexcept;
 

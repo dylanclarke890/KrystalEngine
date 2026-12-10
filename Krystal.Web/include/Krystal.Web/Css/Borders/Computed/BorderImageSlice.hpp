@@ -41,14 +41,14 @@ namespace krys::web::css::computed
   // <border-image-slice-value> = <number [0,∞]> | <percentage [0,∞]>
   struct BorderImageSliceValue
   {
-    using Number = css::computed::Number<css::NonNegative, float>;
-    using Percentage = css::computed::Percentage<css::NonNegative, float>;
+    using Number = computed::Number<NonNegative, float>;
+    using Percentage = computed::Percentage<NonNegative, float>;
 
     constexpr BorderImageSliceValue(Number number) noexcept : _value {number}
     {
     }
 
-    constexpr BorderImageSliceValue(css::UnitConstant<css::NumberUnit::Number> constant) noexcept
+    constexpr BorderImageSliceValue(UnitConstant<NumberUnit::Number> constant) noexcept
         : _value {Number {constant}}
     {
     }
@@ -57,7 +57,7 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr BorderImageSliceValue(css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept
+    constexpr BorderImageSliceValue(UnitConstant<PercentageUnit::Percentage> constant) noexcept
         : _value {Percentage {constant}}
     {
     }
@@ -86,7 +86,7 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct css::traits::Blend<BorderImageSliceValue>;
+    friend struct traits::Blend<BorderImageSliceValue>;
 
     Variant<Number, Percentage> _value {Percentage {100}};
   };
@@ -96,44 +96,43 @@ namespace krys::web::css::computed
   struct BorderImageSlice
   {
     using Value = BorderImageSliceValue;
-    using Edges = css::SpaceSeparated<css::Coalescing<RectEdges<Value>>>;
+    using Edges = SpaceSeparated<Coalescing<RectEdges<Value>>>;
 
     Edges Values {Value::Percentage {100}};
-    Maybe<css::keywords::Fill> Fill;
+    Maybe<keywords::Fill> Fill;
 
-    BorderImageSlice(Edges values, Maybe<css::keywords::Fill> fill = {}) noexcept
+    BorderImageSlice(Edges values, Maybe<keywords::Fill> fill = {}) noexcept
         : Values {krys::move(values)}, Fill {fill}
     {
     }
 
     BorderImageSlice(Value top, Value right, Value bottom, Value left,
-                     Maybe<css::keywords::Fill> fill = {}) noexcept
+                     Maybe<keywords::Fill> fill = {}) noexcept
         : Values {top, right, bottom, left}, Fill {fill}
     {
     }
 
-    BorderImageSlice(Value value, Maybe<css::keywords::Fill> fill = {}) noexcept : Values {value}, Fill {fill}
+    BorderImageSlice(Value value, Maybe<keywords::Fill> fill = {}) noexcept : Values {value}, Fill {fill}
     {
     }
 
-    BorderImageSlice(Value::Number number, Maybe<css::keywords::Fill> fill = {}) noexcept
+    BorderImageSlice(Value::Number number, Maybe<keywords::Fill> fill = {}) noexcept
         : Values {number}, Fill {fill}
     {
     }
 
-    BorderImageSlice(css::UnitConstant<css::NumberUnit::Number> constant,
-                     Maybe<css::keywords::Fill> fill = {}) noexcept
+    BorderImageSlice(UnitConstant<NumberUnit::Number> constant, Maybe<keywords::Fill> fill = {}) noexcept
         : Values {Value::Number {constant}}, Fill {fill}
     {
     }
 
-    BorderImageSlice(Value::Percentage percentage, Maybe<css::keywords::Fill> fill = {}) noexcept
+    BorderImageSlice(Value::Percentage percentage, Maybe<keywords::Fill> fill = {}) noexcept
         : Values {percentage}, Fill {fill}
     {
     }
 
-    BorderImageSlice(css::UnitConstant<css::PercentageUnit::Percentage> constant,
-                     Maybe<css::keywords::Fill> fill = {}) noexcept
+    BorderImageSlice(UnitConstant<PercentageUnit::Percentage> constant,
+                     Maybe<keywords::Fill> fill = {}) noexcept
         : Values {Value::Percentage {constant}}, Fill {fill}
     {
     }
@@ -166,7 +165,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::BorderImageSlice>
   {
     KRYS_NODISCARD computed::BorderImageSlice operator()(const specified::BorderImageSlice &,
-                                                         const css::StyleBuilderState &) noexcept;
+                                                         const StyleBuilderState &) noexcept;
   };
 
   template <>

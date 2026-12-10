@@ -31,7 +31,7 @@ namespace krys::web::css
   struct UnadjustedStyle
   {
     UniquePtr<RenderStyle> Style;
-    UniquePtr<css::StyleRelationList> Relations;
+    UniquePtr<StyleRelationList> Relations;
     RefPtr<const css::MatchResult> MatchResult;
   };
 
@@ -39,7 +39,7 @@ namespace krys::web::css
   struct ResolvedStyle
   {
     UniquePtr<RenderStyle> Style;
-    UniquePtr<css::StyleRelationList> Relations;
+    UniquePtr<StyleRelationList> Relations;
     RefPtr<const css::MatchResult> MatchResult;
   };
 }

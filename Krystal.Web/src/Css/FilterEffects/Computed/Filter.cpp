@@ -50,14 +50,13 @@ namespace krys::web::css
   namespace
   {
     /// @brief @p shadow as a Krystal.Paint function, which knows its effects; its colour doesn't matter.
-    KRYS_NODISCARD krys::FilterFunction
-      ShadowFunctionOf(const css::computed::DropShadowFilter &shadow) noexcept
+    KRYS_NODISCARD krys::FilterFunction ShadowFunctionOf(const computed::DropShadowFilter &shadow) noexcept
     {
       return krys::FilterFunction::DropShadow(shadow.Location, shadow.StdDeviation, {});
     }
   }
 
-  Maybe<List<krys::FilterFunction>> ToFilterFunctions(const css::computed::Filter &filter,
+  Maybe<List<krys::FilterFunction>> ToFilterFunctions(const computed::Filter &filter,
                                                       const RenderStyle &style) noexcept
   {
     List<krys::FilterFunction> functions;
@@ -180,7 +179,7 @@ namespace krys::web::css
     /// @brief @p from blended into @p to, either of which is missing (not both), which is the identity.
     KRYS_NODISCARD computed::FilterValue BlendFilterValues(const computed::FilterValue *from,
                                                            const computed::FilterValue *to,
-                                                           const css::lerp::Context &context) noexcept
+                                                           const lerp::Context &context) noexcept
     {
       krys_debug_assert(from || to);
       if (from && to && !from->IsSameKind(*to))
@@ -272,9 +271,8 @@ namespace krys::web::css::traits
       });
   }
 
-  computed::FilterValue
-    ToComputed<computed::FilterValue>::operator()(const specified::FilterData &value,
-                                                  const css::StyleBuilderState &state) noexcept
+  computed::FilterValue ToComputed<computed::FilterValue>::operator()(const specified::FilterData &value,
+                                                                      const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(value, [&](const auto &function) -> computed::FilterValue
                           { return css::CreateFilterValue(function, state); });
@@ -296,7 +294,7 @@ namespace krys::web::css::traits
   }
 
   computed::Filter ToComputed<computed::Filter>::operator()(const specified::Filter &value,
-                                                            const css::StyleBuilderState &state) noexcept
+                                                            const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [&](keywords::None keyword) -> computed::Filter { return keyword; },
@@ -347,7 +345,7 @@ namespace krys::web::css::traits
 
   computed::Filter Blend<computed::Filter>::operator()(const computed::Filter &from,
                                                        const computed::Filter &to,
-                                                       const css::lerp::Context &context) noexcept
+                                                       const lerp::Context &context) noexcept
   {
     using FilterList = std::remove_cvref_t<decltype(from._value)>;
     const auto &fromList = from._value;

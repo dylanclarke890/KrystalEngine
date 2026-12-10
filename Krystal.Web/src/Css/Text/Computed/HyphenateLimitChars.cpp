@@ -9,7 +9,7 @@ namespace krys::web::css::traits
 {
   computed::HyphenateLimitChars
     ToComputed<computed::HyphenateLimitChars>::operator()(const specified::HyphenateLimitChars &value,
-                                                          const css::StyleBuilderState &state) noexcept
+                                                          const StyleBuilderState &state) noexcept
   {
     using Edge = computed::HyphenateLimitEdge;
     auto convert = [&](const specified::HyphenateLimitEdge &edge)

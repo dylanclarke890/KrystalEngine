@@ -34,9 +34,9 @@
 
 namespace krys::web::css
 {
-  Ref<CSSTransition> CSSTransition::Create(const css::Styleable &owningElement,
+  Ref<CSSTransition> CSSTransition::Create(const Styleable &owningElement,
                                            const AnimatableCSSProperty &property, Seconds generationTime,
-                                           const css::computed::Transition &backingStyleTransition,
+                                           const computed::Transition &backingStyleTransition,
                                            const RenderStyle &oldStyle, const RenderStyle &newStyle,
                                            Seconds delay, Seconds duration,
                                            const RenderStyle &reversingAdjustedStartStyle,
@@ -50,8 +50,8 @@ namespace krys::web::css
     return result;
   }
 
-  CSSTransition::CSSTransition(const css::Styleable &styleable, AnimatableCSSProperty property,
-                               Seconds generationTime, css::computed::Transition backingStyleTransition,
+  CSSTransition::CSSTransition(const Styleable &styleable, AnimatableCSSProperty property,
+                               Seconds generationTime, computed::Transition backingStyleTransition,
                                const RenderStyle &targetStyle, const RenderStyle &reversingAdjustedStartStyle,
                                double reversingShorteningFactor) noexcept
       : StyleOriginatedAnimation(styleable), _property(krys::move(property)), _generationTime(generationTime),
@@ -94,7 +94,7 @@ namespace krys::web::css
 
   Ref<StyleOriginatedAnimationEvent>
     CSSTransition::CreateEvent(DOMStringAtom eventType, Maybe<Seconds> scheduledTime, double elapsedTime,
-                               const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
+                               const Maybe<PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
   {
     return CreateRef<CSSTransitionEvent>(eventType, this, scheduledTime, elapsedTime, pseudoElementIdentifier,
                                          TransitionProperty().ToString());
@@ -105,9 +105,9 @@ namespace krys::web::css
     return AnimatablePropertyAsString(_property);
   }
 
-  css::computed::AnimationPlayState CSSTransition::BackingAnimationPlayState() const noexcept
+  computed::AnimationPlayState CSSTransition::BackingAnimationPlayState() const noexcept
   {
-    return css::computed::AnimationPlayState::Running;
+    return computed::AnimationPlayState::Running;
   }
 
   const TimingFunction &CSSTransition::BackingAnimationTimingFunction() const noexcept

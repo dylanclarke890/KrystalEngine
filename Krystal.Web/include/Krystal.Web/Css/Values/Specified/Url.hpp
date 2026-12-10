@@ -103,9 +103,9 @@ namespace krys::web::css::traits
   };
 
   template <>
-  struct Serialise<css::specified::Url>
+  struct Serialise<specified::Url>
   {
-    void operator()(StringBuilder &builder, const css::specified::Url &value) noexcept;
+    void operator()(StringBuilder &builder, const specified::Url &value) noexcept;
   };
 }
 

@@ -35,37 +35,36 @@
 
 namespace krys::web::css
 {
-  KRYS_NODISCARD css::specified::DropShadow
-    ToSpecifiedDropShadow(const css::computed::DropShadowFilter &shadow, const RenderStyle &style) noexcept
+  KRYS_NODISCARD specified::DropShadow ToSpecifiedDropShadow(const computed::DropShadowFilter &shadow,
+                                                             const RenderStyle &style) noexcept
   {
     return {
-      .Color = css::ToSpecified<css::specified::Color>(shadow.Colour, style),
-      .Location =
-        {css::ToSpecified(css::computed::Length<css::AllUnzoomed> {static_cast<float>(shadow.Location.X())},
-                          style),
-         css::ToSpecified(css::computed::Length<css::AllUnzoomed> {static_cast<float>(shadow.Location.Y())},
-                          style)},
-      .StdDeviation = css::ToSpecified(
-        css::computed::Length<css::NonNegativeUnzoomed> {static_cast<float>(shadow.StdDeviation)}, style),
+      .Color = ToSpecified<specified::Color>(shadow.Colour, style),
+      .Location = {ToSpecified(computed::Length<AllUnzoomed> {static_cast<float>(shadow.Location.X())},
+                               style),
+                   ToSpecified(computed::Length<AllUnzoomed> {static_cast<float>(shadow.Location.Y())},
+                               style)},
+      .StdDeviation =
+        ToSpecified(computed::Length<NonNegativeUnzoomed> {static_cast<float>(shadow.StdDeviation)}, style),
     };
   }
 
-  KRYS_NODISCARD css::computed::FilterValue CreateFilterValue(const css::specified::DropShadow &filter,
-                                                              const StyleBuilderState &state) noexcept
+  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::DropShadow &filter,
+                                                         const StyleBuilderState &state) noexcept
   {
     const auto &zoomFactor = state.Style().UsedZoomForLength();
     int x = css::RoundForImpreciseConversion<int>(
-      css::ToComputed(get<0>(filter.Location), state).ResolveZoom(zoomFactor));
+      ToComputed(get<0>(filter.Location), state).ResolveZoom(zoomFactor));
     int y = css::RoundForImpreciseConversion<int>(
-      css::ToComputed(get<1>(filter.Location), state).ResolveZoom(zoomFactor));
+      ToComputed(get<1>(filter.Location), state).ResolveZoom(zoomFactor));
     int stdDeviation = filter.StdDeviation
                          ? css::RoundForImpreciseConversion<int>(
-                             css::ToComputed(*filter.StdDeviation, state).ResolveZoom(zoomFactor))
+                             ToComputed(*filter.StdDeviation, state).ResolveZoom(zoomFactor))
                          : 0;
-    auto color = filter.Color ? ToComputedColor(*filter.Color, state)
-                              : css::computed::Color {css::computed::CurrentColor {}};
+    auto color =
+      filter.Color ? ToComputedColor(*filter.Color, state) : computed::Color {computed::CurrentColor {}};
 
-    return css::computed::DropShadowFilter {
+    return computed::DropShadowFilter {
       .Location = {x, y}, .StdDeviation = stdDeviation, .Colour = krys::move(color)};
   }
 }

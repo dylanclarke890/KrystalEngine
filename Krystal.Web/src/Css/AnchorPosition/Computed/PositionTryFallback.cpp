@@ -46,9 +46,9 @@ namespace krys::web::css::computed
         return true;
       }
 
-      auto lhsPositionArea = Properties->GetProperty(css::PropertyId::PositionArea);
+      auto lhsPositionArea = Properties->GetProperty(PropertyId::PositionArea);
       krys_debug_assert(lhsPositionArea);
-      auto rhsPositionArea = other.Properties->GetProperty(css::PropertyId::PositionArea);
+      auto rhsPositionArea = other.Properties->GetProperty(PropertyId::PositionArea);
       krys_debug_assert(rhsPositionArea);
 
       return lhsPositionArea->HasSameValueAs(*rhsPositionArea);
@@ -79,7 +79,7 @@ namespace krys::web::css::traits
 {
   computed::PositionTryFallback
     ToComputed<computed::PositionTryFallback>::operator()(const specified::PositionTryFallback &value,
-                                                          const css::StyleBuilderState &state) noexcept
+                                                          const StyleBuilderState &state) noexcept
   {
     using Tactic = computed::PositionTryFallbackTactic;
     return krys::SwitchOn(
@@ -90,7 +90,7 @@ namespace krys::web::css::traits
         if (fallback.Rule)
         {
           result.RuleAndTacticsFallback.Rule =
-            css::computed::ScopedName {fallback.Rule->Value, state.StyleScopeOrdinal()};
+            computed::ScopedName {fallback.Rule->Value, state.StyleScopeOrdinal()};
         }
         if (fallback.Tactics)
         {

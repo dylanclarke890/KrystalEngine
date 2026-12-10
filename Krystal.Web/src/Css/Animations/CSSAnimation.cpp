@@ -37,10 +37,10 @@
 
 namespace krys::web::css
 {
-  Ref<CSSAnimation> CSSAnimation::Create(const css::Styleable &owningElement,
-                                         css::computed::Animation &&backingStyleAnimation,
+  Ref<CSSAnimation> CSSAnimation::Create(const Styleable &owningElement,
+                                         computed::Animation &&backingStyleAnimation,
                                          const RenderStyle *oldStyle, const RenderStyle &newStyle,
-                                         const css::StyleResolutionContext &resolutionContext) noexcept
+                                         const StyleResolutionContext &resolutionContext) noexcept
   {
     // CSSAnimation should only ever be created with non-"none" animation names.
     auto name = backingStyleAnimation.GetName().TryKeyframesName();
@@ -51,8 +51,8 @@ namespace krys::web::css
     return result;
   }
 
-  CSSAnimation::CSSAnimation(const css::Styleable &styleable, css::computed::ScopedName &&animationName,
-                             css::computed::Animation &&backingStyleAnimation) noexcept
+  CSSAnimation::CSSAnimation(const Styleable &styleable, computed::ScopedName &&animationName,
+                             computed::Animation &&backingStyleAnimation) noexcept
       : StyleOriginatedAnimation(styleable), _animationName(krys::move(animationName)),
         _backingStyleAnimation(krys::move(backingStyleAnimation))
   {
@@ -60,7 +60,7 @@ namespace krys::web::css
 
   CSSAnimation::~CSSAnimation() noexcept = default;
 
-  void CSSAnimation::SetBackingStyleAnimation(const css::computed::Animation &backingStyleAnimation) noexcept
+  void CSSAnimation::SetBackingStyleAnimation(const computed::Animation &backingStyleAnimation) noexcept
   {
     _backingStyleAnimation = backingStyleAnimation;
     SyncPropertiesWithBackingAnimation();
@@ -97,12 +97,10 @@ namespace krys::web::css
     {
       switch (animation.GetFillMode())
       {
-        case css::computed::AnimationFillMode::None: animationEffect->SetFill(FillMode::None); break;
-        case css::computed::AnimationFillMode::Backwards:
-          animationEffect->SetFill(FillMode::Backwards);
-          break;
-        case css::computed::AnimationFillMode::Forwards: animationEffect->SetFill(FillMode::Forwards); break;
-        case css::computed::AnimationFillMode::Both:     animationEffect->SetFill(FillMode::Both); break;
+        case computed::AnimationFillMode::None:      animationEffect->SetFill(FillMode::None); break;
+        case computed::AnimationFillMode::Backwards: animationEffect->SetFill(FillMode::Backwards); break;
+        case computed::AnimationFillMode::Forwards:  animationEffect->SetFill(FillMode::Forwards); break;
+        case computed::AnimationFillMode::Both:      animationEffect->SetFill(FillMode::Both); break;
       }
     }
 
@@ -110,16 +108,16 @@ namespace krys::web::css
     {
       switch (animation.GetDirection())
       {
-        case css::computed::AnimationDirection::Normal:
+        case computed::AnimationDirection::Normal:
           animationEffect->SetDirection(PlaybackDirection::Normal);
           break;
-        case css::computed::AnimationDirection::Alternate:
+        case computed::AnimationDirection::Alternate:
           animationEffect->SetDirection(PlaybackDirection::Alternate);
           break;
-        case css::computed::AnimationDirection::Reverse:
+        case computed::AnimationDirection::Reverse:
           animationEffect->SetDirection(PlaybackDirection::Reverse);
           break;
-        case css::computed::AnimationDirection::AlternateReverse:
+        case computed::AnimationDirection::AlternateReverse:
           animationEffect->SetDirection(PlaybackDirection::AlternateReverse);
           break;
       }
@@ -164,12 +162,11 @@ namespace krys::web::css
 
     if (!_overriddenProperties.contains(Property::RangeStart))
     {
-      SetRangeStartWithoutOverridingStyle(
-        css::computed::SingleAnimationRangeStart {animation.GetRange().Start});
+      SetRangeStartWithoutOverridingStyle(computed::SingleAnimationRangeStart {animation.GetRange().Start});
     }
     if (!_overriddenProperties.contains(Property::RangeEnd))
     {
-      SetRangeEndWithoutOverridingStyle(css::computed::SingleAnimationRangeEnd {animation.GetRange().End});
+      SetRangeEndWithoutOverridingStyle(computed::SingleAnimationRangeEnd {animation.GetRange().End});
     }
 
     EffectTimingDidChange();
@@ -180,12 +177,12 @@ namespace krys::web::css
       auto styleOriginatedPlayState = animation.GetPlayState();
       if (_lastStyleOriginatedPlayState != styleOriginatedPlayState)
       {
-        if (styleOriginatedPlayState == css::computed::AnimationPlayState::Running
+        if (styleOriginatedPlayState == computed::AnimationPlayState::Running
             && PlayStateIgnoringPendingStyle() == WebAnimation::PlayState::Paused)
         {
           (void)PlayWithoutOverridingStyle();
         }
-        else if (styleOriginatedPlayState == css::computed::AnimationPlayState::Paused
+        else if (styleOriginatedPlayState == computed::AnimationPlayState::Paused
                  && PlayStateIgnoringPendingStyle() == WebAnimation::PlayState::Running)
         {
           (void)PauseWithoutOverridingStyle();
@@ -197,7 +194,7 @@ namespace krys::web::css
     UnsuspendEffectInvalidation();
   }
 
-  css::computed::AnimationPlayState CSSAnimation::BackingAnimationPlayState() const noexcept
+  computed::AnimationPlayState CSSAnimation::BackingAnimationPlayState() const noexcept
   {
     return _backingStyleAnimation.GetPlayState();
   }
@@ -220,21 +217,21 @@ namespace krys::web::css
     Ref document = ShareRef(OwningElement()->Element.NodeDocument());
 
     _backingStyleAnimation.GetTimeline().SwitchOn(
-      [&](const css::keywords::Auto &)
+      [&](const keywords::Auto &)
       { SetTimelineWithoutOverridingStyle(ShareRefPtr<AnimationTimeline>(document->ExistingTimeline())); },
-      [&](const css::keywords::None &) { SetTimelineWithoutOverridingStyle(nullptr); },
-      [&](const css::CustomIdentifier &)
+      [&](const keywords::None &) { SetTimelineWithoutOverridingStyle(nullptr); },
+      [&](const CustomIdentifier &)
       {
         auto &styleOriginatedTimelinesController = document->EnsureStyleOriginatedTimelinesController();
         styleOriginatedTimelinesController.AttachAnimation(*this);
       },
-      [&](const css::computed::ScrollFunction &scrollFunction)
+      [&](const computed::ScrollFunction &scrollFunction)
       {
         auto scrollTimeline = ScrollTimeline::Create(scrollFunction->Scroller, scrollFunction->Axis);
         scrollTimeline->SetSource(*OwningElement());
         SetTimelineWithoutOverridingStyle(krys::move(scrollTimeline));
       },
-      [&](const css::computed::ViewFunction &viewFunction)
+      [&](const computed::ViewFunction &viewFunction)
       {
         auto viewTimeline = ViewTimeline::Create(null, viewFunction->Axis, viewFunction->Insets);
         viewTimeline->SetSubject(*OwningElement());
@@ -458,7 +455,7 @@ namespace krys::web::css
   }
 
   void CSSAnimation::UpdateKeyframesIfNeeded(const RenderStyle *oldStyle, const RenderStyle &newStyle,
-                                             const css::StyleResolutionContext &resolutionContext) noexcept
+                                             const StyleResolutionContext &resolutionContext) noexcept
   {
     RefPtr keyframeEffect = ShareRefPtr(GetKeyframeEffect());
     if (!keyframeEffect)
@@ -474,7 +471,7 @@ namespace krys::web::css
 
   Ref<StyleOriginatedAnimationEvent>
     CSSAnimation::CreateEvent(DOMStringAtom eventType, Maybe<Seconds> scheduledTime, double elapsedTime,
-                              const Maybe<css::PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
+                              const Maybe<PseudoElementIdentifier> &pseudoElementIdentifier) noexcept
   {
     return CreateRef<CSSAnimationEvent>(eventType, this, scheduledTime, elapsedTime, pseudoElementIdentifier,
                                         _animationName.Name.ToString());

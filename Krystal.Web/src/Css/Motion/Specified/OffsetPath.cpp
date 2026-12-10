@@ -37,8 +37,8 @@
 
 namespace krys::web::css::parse_property
 {
-  KRYS_NODISCARD static Maybe<css::specified::RayFunction>
-    ConsumeRayFunction(TokenRange &tokens, PropertyParserState &state) noexcept
+  KRYS_NODISCARD static Maybe<specified::RayFunction> ConsumeRayFunction(TokenRange &tokens,
+                                                                         PropertyParserState &state) noexcept
   {
     // ray( <angle> && <ray-size>? && contain? && [at <position>]? )
     // <ray-size> = closest-side | closest-corner | farthest-side | farthest-corner | sides
@@ -52,10 +52,10 @@ namespace krys::web::css::parse_property
     auto copy = tokens;
     auto args = ConsumeFunction(copy);
 
-    Maybe<css::specified::Angle<>> angle;
-    Maybe<css::specified::RaySize> size;
+    Maybe<specified::Angle<>> angle;
+    Maybe<specified::RaySize> size;
     Maybe<keywords::Contain> contain;
-    Maybe<css::specified::Position> position;
+    Maybe<specified::Position> position;
 
     auto ConsumeAngle = [&] -> bool
     {
@@ -64,7 +64,7 @@ namespace krys::web::css::parse_property
         return false;
       }
 
-      angle = Parse<css::specified::Angle<>>(args, state);
+      angle = Parse<specified::Angle<>>(args, state);
       return angle.has_value();
     };
 
@@ -75,7 +75,7 @@ namespace krys::web::css::parse_property
         return false;
       }
 
-      size = Parse<css::specified::RaySize>(args, state);
+      size = Parse<specified::RaySize>(args, state);
       return size.has_value();
     };
 
@@ -97,7 +97,7 @@ namespace krys::web::css::parse_property
         return false;
       }
 
-      position = Parse<css::specified::Position>(args, state);
+      position = Parse<specified::Position>(args, state);
       return position.has_value();
     };
 
@@ -118,10 +118,10 @@ namespace krys::web::css::parse_property
     }
 
     tokens = copy;
-    return css::specified::RayFunction {
-      .Parameters = css::specified::Ray {krys::move(*angle),
-                                         size.value_or(css::specified::RaySize {keywords::ClosestSide {}}),
-                                         krys::move(contain), krys::move(position)}};
+    return specified::RayFunction {
+      .Parameters =
+        specified::Ray {krys::move(*angle), size.value_or(specified::RaySize {keywords::ClosestSide {}}),
+                        krys::move(contain), krys::move(position)}};
   }
 }
 

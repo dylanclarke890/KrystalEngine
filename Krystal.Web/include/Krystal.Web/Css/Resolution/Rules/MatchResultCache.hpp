@@ -85,9 +85,8 @@ namespace krys::web::css
 
     void PruneDeadEntries() noexcept;
 
-    KRYS_NODISCARD static bool
-      IsUsableAfterInlineStyleChange(const MatchResultCache::Entry &,
-                                     const css::StyleProperties &inlineStyle) noexcept;
+    KRYS_NODISCARD static bool IsUsableAfterInlineStyleChange(const MatchResultCache::Entry &,
+                                                              const StyleProperties &inlineStyle) noexcept;
 
     KRYS_NODISCARD static PropertyCascade::IncludedProperties
       ComputeAndUpdateChangedProperties(MatchResultCache::Entry &) noexcept;

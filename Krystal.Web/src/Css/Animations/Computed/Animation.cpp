@@ -40,7 +40,7 @@ namespace krys::web::css::computed
       : _name {Animation::InitialName()}, _delay {Animation::InitialDelay()},
         _duration {Animation::InitialDuration()}, _iterationCount {Animation::InitialIterationCount()},
         _timeline {Animation::InitialTimeline()}, _timingFunction {Animation::InitialTimingFunction()},
-        _defaultTimingFunctionForKeyframes {std::nullopt}, _rangeStart {Animation::InitialRangeStart()},
+        _defaultTimingFunctionForKeyframes {null}, _rangeStart {Animation::InitialRangeStart()},
         _rangeEnd {Animation::InitialRangeEnd()},
         _direction {static_cast<uint8>(Animation::InitialDirection())},
         _fillMode {static_cast<uint8>(Animation::InitialFillMode())},

@@ -47,7 +47,7 @@ namespace krys::web::css::specified
       KRYS_NODISCARD bool operator==(const PathData &) const noexcept = default;
     };
 
-    Maybe<web::css::specified::FillRule> FillRule;
+    Maybe<specified::FillRule> FillRule;
     PathData Data;
 
     KRYS_NODISCARD bool operator==(const Path &) const noexcept = default;

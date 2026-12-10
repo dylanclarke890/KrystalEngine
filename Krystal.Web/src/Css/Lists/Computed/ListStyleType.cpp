@@ -34,25 +34,22 @@ namespace krys::web::css::computed
 {
   bool ListStyleType::IsCircle() const noexcept
   {
-    return _type == Type::CounterStyle
-           && _identifier == CSSOMStringAtom {css::ToString(css::ValueId::Circle)};
+    return _type == Type::CounterStyle && _identifier == CSSOMStringAtom {css::ToString(ValueId::Circle)};
   }
 
   bool ListStyleType::IsDecimal() const noexcept
   {
-    return _type == Type::CounterStyle
-           && _identifier == CSSOMStringAtom {css::ToString(css::ValueId::Decimal)};
+    return _type == Type::CounterStyle && _identifier == CSSOMStringAtom {css::ToString(ValueId::Decimal)};
   }
 
   bool ListStyleType::IsDisc() const noexcept
   {
-    return _type == Type::CounterStyle && _identifier == CSSOMStringAtom {css::ToString(css::ValueId::Disc)};
+    return _type == Type::CounterStyle && _identifier == CSSOMStringAtom {css::ToString(ValueId::Disc)};
   }
 
   bool ListStyleType::IsSquare() const noexcept
   {
-    return _type == Type::CounterStyle
-           && _identifier == CSSOMStringAtom {css::ToString(css::ValueId::Square)};
+    return _type == Type::CounterStyle && _identifier == CSSOMStringAtom {css::ToString(ValueId::Square)};
   }
 }
 

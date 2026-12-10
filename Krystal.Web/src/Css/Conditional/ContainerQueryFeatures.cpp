@@ -52,7 +52,7 @@ namespace krys::web::css::cq
 
   namespace
   {
-    KRYS_NODISCARD LayoutUnit UnscaledSizeForPrincipleBox(const css::computed::PreferredSize &computedSize,
+    KRYS_NODISCARD LayoutUnit UnscaledSizeForPrincipleBox(const computed::PreferredSize &computedSize,
                                                           LayoutUnit usedSize,
                                                           UsesSVGZoomRulesForLength usesSVGZoomRulesForLength,
                                                           float usedZoom) noexcept
@@ -308,7 +308,7 @@ namespace krys::web::css::cq
         {
           // A custom property name is substituted as if it were var(), and other values have their
           // substitution functions replaced.
-          auto substituted = [&]() -> RefPtr<const css::computed::CustomProperty>
+          auto substituted = [&]() -> RefPtr<const computed::CustomProperty>
           {
             if (!rangeValue.Value)
             {
@@ -328,8 +328,8 @@ namespace krys::web::css::cq
           tokens.DiscardWhitespace();
           auto state = PropertyParserState {.Context = StrictParserContext()};
           auto value =
-            css::Parse<specified::Number<>, specified::Percentage<>, specified::Length<>, specified::Angle<>,
-                       specified::Time<>, specified::Frequency<>, specified::Resolution<>>(tokens, state);
+            Parse<specified::Number<>, specified::Percentage<>, specified::Length<>, specified::Angle<>,
+                  specified::Time<>, specified::Frequency<>, specified::Resolution<>>(tokens, state);
           tokens.DiscardWhitespace();
           if (!value || !tokens.IsAtEnd())
           {
@@ -393,19 +393,19 @@ namespace krys::web::css::cq
       }
 
       /// @brief Resolves a queried value for var() references, CSS-wide keywords and registered properties.
-      KRYS_NODISCARD static RefPtr<const css::computed::CustomProperty>
+      KRYS_NODISCARD static RefPtr<const computed::CustomProperty>
         ResolveQueriedValue(const specified::CustomProperty &value,
                             const mq::FeatureEvaluationContext &context) noexcept
       {
         auto builderContext =
-          css::StyleBuilderContext {ShareRefPtr(context.Document.get()), context.ConversionData.ParentStyle(),
-                                    context.ConversionData.RootStyle(),
-                                    ShareRefPtr(context.ConversionData.ElementForContainerUnitResolution())};
+          StyleBuilderContext {ShareRefPtr(context.Document.get()), context.ConversionData.ParentStyle(),
+                               context.ConversionData.RootStyle(),
+                               ShareRefPtr(context.ConversionData.ElementForContainerUnitResolution())};
 
         auto dummyStyle = RenderStyle::Clone(*context.ConversionData.Style());
-        auto dummyMatchResult = css::MatchResult::Create();
+        auto dummyMatchResult = MatchResult::Create();
 
-        auto styleBuilder = css::StyleBuilder {dummyStyle, krys::move(builderContext), *dummyMatchResult};
+        auto styleBuilder = StyleBuilder {dummyStyle, krys::move(builderContext), *dummyMatchResult};
         return styleBuilder.ResolveCustomPropertyForContainerQueries(value);
       }
     };

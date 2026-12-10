@@ -59,7 +59,7 @@ namespace krys::web::css::computed
     });
   }
 
-  using TextEmphasisPositionValueEnumSet = css::SpaceSeparated<EnumSet<TextEmphasisPositionValue>>;
+  using TextEmphasisPositionValueEnumSet = SpaceSeparated<EnumSet<TextEmphasisPositionValue>>;
 
   // FIXME: This could be packed into 2 bits if we didn't use an EnumSet.
   struct TextEmphasisPosition
@@ -120,16 +120,16 @@ namespace krys::web::css::computed
       {
         if (Contains(TextEmphasisPositionValue::Left))
         {
-          return visitor(css::CreateSpaceSeparated(css::keywords::Over {}, css::keywords::Left {}));
+          return visitor(css::CreateSpaceSeparated(keywords::Over {}, keywords::Left {}));
         }
-        return visitor(css::CreateSpaceSeparated(css::keywords::Over {}));
+        return visitor(css::CreateSpaceSeparated(keywords::Over {}));
       }
 
       if (Contains(TextEmphasisPositionValue::Left))
       {
-        return visitor(css::CreateSpaceSeparated(css::keywords::Under {}, css::keywords::Left {}));
+        return visitor(css::CreateSpaceSeparated(keywords::Under {}, keywords::Left {}));
       }
-      return visitor(css::CreateSpaceSeparated(css::keywords::Under {}));
+      return visitor(css::CreateSpaceSeparated(keywords::Under {}));
     }
 
     KRYS_NODISCARD constexpr bool operator==(const TextEmphasisPosition &) const noexcept = default;

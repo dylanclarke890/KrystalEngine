@@ -36,9 +36,7 @@ namespace krys::web::css::computed::calc
 {
   struct Tree;
 
-  KRYS_NODISCARD double Evaluate(const Tree &, double percentResolutionLength,
-                                 const css::ZoomFactor &) noexcept;
+  KRYS_NODISCARD double Evaluate(const Tree &, double percentResolutionLength, const ZoomFactor &) noexcept;
 
-  KRYS_NODISCARD double Evaluate(const Tree &, double percentResolutionLength,
-                                 const css::ZoomNeeded &) noexcept;
+  KRYS_NODISCARD double Evaluate(const Tree &, double percentResolutionLength, const ZoomNeeded &) noexcept;
 }

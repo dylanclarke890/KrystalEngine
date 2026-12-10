@@ -29,7 +29,7 @@
 
 namespace krys::web::css::computed
 {
-  using VerticalAlignLength = css::computed::LengthPercentage<>;
+  using VerticalAlignLength = computed::LengthPercentage<>;
 
   // <'vertical-align'> = baseline | sub | super | top | text-top | middle | bottom | text-bottom |
   // -webkit-baseline-middle | <length-percentage>
@@ -43,39 +43,39 @@ namespace krys::web::css::computed
   {
     using Length = VerticalAlignLength;
 
-    VerticalAlign(css::keywords::Baseline keyword) noexcept : _value {keyword}
+    VerticalAlign(keywords::Baseline keyword) noexcept : _value {keyword}
     {
     }
 
-    VerticalAlign(css::keywords::Sub keyword) noexcept : _value {keyword}
+    VerticalAlign(keywords::Sub keyword) noexcept : _value {keyword}
     {
     }
 
-    VerticalAlign(css::keywords::Super keyword) noexcept : _value {keyword}
+    VerticalAlign(keywords::Super keyword) noexcept : _value {keyword}
     {
     }
 
-    VerticalAlign(css::keywords::Top keyword) noexcept : _value {keyword}
+    VerticalAlign(keywords::Top keyword) noexcept : _value {keyword}
     {
     }
 
-    VerticalAlign(css::keywords::TextTop keyword) noexcept : _value {keyword}
+    VerticalAlign(keywords::TextTop keyword) noexcept : _value {keyword}
     {
     }
 
-    VerticalAlign(css::keywords::Middle keyword) noexcept : _value {keyword}
+    VerticalAlign(keywords::Middle keyword) noexcept : _value {keyword}
     {
     }
 
-    VerticalAlign(css::keywords::Bottom keyword) noexcept : _value {keyword}
+    VerticalAlign(keywords::Bottom keyword) noexcept : _value {keyword}
     {
     }
 
-    VerticalAlign(css::keywords::TextBottom keyword) noexcept : _value {keyword}
+    VerticalAlign(keywords::TextBottom keyword) noexcept : _value {keyword}
     {
     }
 
-    VerticalAlign(css::keywords::InternalBaselineMiddle keyword) noexcept : _value {keyword}
+    VerticalAlign(keywords::InternalBaselineMiddle keyword) noexcept : _value {keyword}
     {
     }
 
@@ -85,47 +85,47 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool IsBaseline() const noexcept
     {
-      return krys::HoldsAlternative<css::keywords::Baseline>(_value);
+      return krys::HoldsAlternative<keywords::Baseline>(_value);
     }
 
     KRYS_NODISCARD bool IsSub() const noexcept
     {
-      return krys::HoldsAlternative<css::keywords::Sub>(_value);
+      return krys::HoldsAlternative<keywords::Sub>(_value);
     }
 
     KRYS_NODISCARD bool IsSuper() const noexcept
     {
-      return krys::HoldsAlternative<css::keywords::Super>(_value);
+      return krys::HoldsAlternative<keywords::Super>(_value);
     }
 
     KRYS_NODISCARD bool IsTop() const noexcept
     {
-      return krys::HoldsAlternative<css::keywords::Top>(_value);
+      return krys::HoldsAlternative<keywords::Top>(_value);
     }
 
     KRYS_NODISCARD bool IsTextTop() const noexcept
     {
-      return krys::HoldsAlternative<css::keywords::TextTop>(_value);
+      return krys::HoldsAlternative<keywords::TextTop>(_value);
     }
 
     KRYS_NODISCARD bool IsMiddle() const noexcept
     {
-      return krys::HoldsAlternative<css::keywords::Middle>(_value);
+      return krys::HoldsAlternative<keywords::Middle>(_value);
     }
 
     KRYS_NODISCARD bool IsBottom() const noexcept
     {
-      return krys::HoldsAlternative<css::keywords::Bottom>(_value);
+      return krys::HoldsAlternative<keywords::Bottom>(_value);
     }
 
     KRYS_NODISCARD bool IsTextBottom() const noexcept
     {
-      return krys::HoldsAlternative<css::keywords::TextBottom>(_value);
+      return krys::HoldsAlternative<keywords::TextBottom>(_value);
     }
 
     KRYS_NODISCARD bool IsWebkitBaselineMiddle() const noexcept
     {
-      return krys::HoldsAlternative<css::keywords::InternalBaselineMiddle>(_value);
+      return krys::HoldsAlternative<keywords::InternalBaselineMiddle>(_value);
     }
 
     KRYS_NODISCARD bool IsLength() const noexcept
@@ -153,11 +153,11 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const VerticalAlign &) const noexcept = default;
 
   private:
-    friend struct css::traits::Blend<VerticalAlign>;
+    friend struct traits::Blend<VerticalAlign>;
 
-    Variant<css::keywords::Baseline, css::keywords::Sub, css::keywords::Super, css::keywords::Top,
-            css::keywords::TextTop, css::keywords::Middle, css::keywords::Bottom, css::keywords::TextBottom,
-            css::keywords::InternalBaselineMiddle, VerticalAlignLength>
+    Variant<keywords::Baseline, keywords::Sub, keywords::Super, keywords::Top, keywords::TextTop,
+            keywords::Middle, keywords::Bottom, keywords::TextBottom, keywords::InternalBaselineMiddle,
+            VerticalAlignLength>
       _value;
   };
 }
@@ -168,7 +168,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::VerticalAlign>
   {
     KRYS_NODISCARD computed::VerticalAlign operator()(const specified::VerticalAlign &,
-                                                      const css::StyleBuilderState &) noexcept;
+                                                      const StyleBuilderState &) noexcept;
   };
 
   template <>

@@ -53,7 +53,7 @@ namespace krys::web::css::specified
 namespace krys::web::css::computed
 {
   // <clip-edge> = <length> | auto
-  struct ClipEdge : css::ValueOrKeyword<css::computed::Length<>, css::keywords::Auto>
+  struct ClipEdge : ValueOrKeyword<computed::Length<>, keywords::Auto>
   {
     using Base::Base;
     using Length = typename Base::Value;
@@ -77,17 +77,17 @@ namespace krys::web::css::computed
   // <rect()> = rect( <clip-edge> , <clip-edge> , <clip-edge> , <clip-edge> )
   struct ClipRect
   {
-    css::FunctionNotation<css::ValueId::Rect, css::CommaSeparated<RectEdges<ClipEdge>>> Value;
+    FunctionNotation<ValueId::Rect, CommaSeparated<RectEdges<ClipEdge>>> Value;
 
-    ClipRect(css::keywords::Auto keyword) noexcept
-        : Value {css::CommaSeparated<RectEdges<ClipEdge>> {RectEdges<ClipEdge> {ClipEdge {keyword}}}}
+    ClipRect(keywords::Auto keyword) noexcept
+        : Value {CommaSeparated<RectEdges<ClipEdge>> {RectEdges<ClipEdge> {ClipEdge {keyword}}}}
     {
     }
 
     template <typename T>
     ClipRect(T top, T right, T bottom, T left) noexcept
-        : Value {css::CommaSeparated<RectEdges<ClipEdge>> {krys::move(top), krys::move(right),
-                                                           krys::move(bottom), krys::move(left)}}
+        : Value {CommaSeparated<RectEdges<ClipEdge>> {krys::move(top), krys::move(right), krys::move(bottom),
+                                                      krys::move(left)}}
     {
     }
 
@@ -110,7 +110,7 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-masking-1/#propdef-clip
   struct Clip
   {
-    Clip(css::keywords::Auto) noexcept
+    Clip(keywords::Auto) noexcept
     {
     }
 
@@ -139,7 +139,7 @@ namespace krys::web::css::computed
 
       if (IsAuto() || _value->IsAllAuto())
       {
-        return visitor(css::keywords::Auto {});
+        return visitor(keywords::Auto {});
       }
       return visitor(*_value);
     }
@@ -147,7 +147,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const Clip &) const noexcept = default;
 
   private:
-    friend struct css::traits::Blend<Clip>;
+    friend struct traits::Blend<Clip>;
 
     Maybe<ClipRect> _value;
   };
@@ -158,8 +158,7 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::Clip>
   {
-    KRYS_NODISCARD computed::Clip operator()(const specified::Clip &,
-                                             const css::StyleBuilderState &) noexcept;
+    KRYS_NODISCARD computed::Clip operator()(const specified::Clip &, const StyleBuilderState &) noexcept;
   };
 
   template <>

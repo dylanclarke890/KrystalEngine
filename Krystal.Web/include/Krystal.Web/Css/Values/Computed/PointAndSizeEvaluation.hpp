@@ -37,11 +37,11 @@ namespace krys::web::css
 {
   /// @brief Evaluates an `XAndY` against a reference box, in the box's units.
   template <typename T, typename U>
-  struct Evaluation<css::SpaceSeparated<T>, krys::Point<U>>
+  struct Evaluation<SpaceSeparated<T>, krys::Point<U>>
   {
     /// @param zoom The `ZoomNeeded` or `ZoomFactor` that the point's lengths need, if any.
     template <typename... TZoom>
-    KRYS_NODISCARD krys::Point<U> operator()(const css::SpaceSeparated<T> &value, krys::Size<U> referenceBox,
+    KRYS_NODISCARD krys::Point<U> operator()(const SpaceSeparated<T> &value, krys::Size<U> referenceBox,
                                              TZoom... zoom) noexcept
     {
       return {Evaluate<U>(value->x(), referenceBox.Width(), zoom...),
@@ -52,11 +52,11 @@ namespace krys::web::css
   /// @brief Evaluates a `WidthAndHeight`, which may be `Coalescing`, against a reference box, in the box's
   /// units.
   template <typename T, typename U>
-  struct Evaluation<css::SpaceSeparated<T>, krys::Size<U>>
+  struct Evaluation<SpaceSeparated<T>, krys::Size<U>>
   {
     /// @param zoom The `ZoomNeeded` or `ZoomFactor` that the size's lengths need, if any.
     template <typename... TZoom>
-    KRYS_NODISCARD krys::Size<U> operator()(const css::SpaceSeparated<T> &value, krys::Size<U> referenceBox,
+    KRYS_NODISCARD krys::Size<U> operator()(const SpaceSeparated<T> &value, krys::Size<U> referenceBox,
                                             TZoom... zoom) noexcept
     {
       return {Evaluate<U>(value->Width(), referenceBox.Width(), zoom...),

@@ -33,7 +33,7 @@ namespace krys::web::css::traits
 {
   computed::InitialLetter
     ToComputed<computed::InitialLetter>::operator()(const specified::InitialLetter &value,
-                                                    const css::StyleBuilderState &state) noexcept
+                                                    const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value.Value, [](keywords::Normal) -> computed::InitialLetter { return keywords::Normal {}; },

@@ -35,8 +35,7 @@ namespace krys::web::css::computed
   // NOTE: There is no standard associated with these specific properties, but there is
   // `hyphenate-limit-chars` which offers a superset of the functionality. See
   // https://www.w3.org/TR/css-text-4/#propdef-hyphenate-limit-chars.
-  struct HyphenateLimitEdge
-      : css::ValueOrKeyword<css::computed::Integer<css::NonNegative, short>, css::keywords::Auto>
+  struct HyphenateLimitEdge : ValueOrKeyword<computed::Integer<NonNegative, short>, keywords::Auto>
   {
     using Base::Base;
 

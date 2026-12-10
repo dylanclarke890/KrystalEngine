@@ -40,14 +40,14 @@ namespace krys::web::css::computed
   // <border-image-outset-value> = <length [0,∞]> | <number [0,∞]>
   struct BorderImageOutsetValue
   {
-    using Length = css::computed::Length<css::NonNegative, float>;
-    using Number = css::computed::Number<css::NonNegative, float>;
+    using Length = computed::Length<NonNegative, float>;
+    using Number = computed::Number<NonNegative, float>;
 
     constexpr BorderImageOutsetValue(Length length) noexcept : _value {length}
     {
     }
 
-    constexpr BorderImageOutsetValue(css::UnitConstant<css::LengthUnit::Px> constant) noexcept
+    constexpr BorderImageOutsetValue(UnitConstant<LengthUnit::Px> constant) noexcept
         : _value {Length {constant}}
     {
     }
@@ -56,7 +56,7 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr BorderImageOutsetValue(css::UnitConstant<css::NumberUnit::Number> constant) noexcept
+    constexpr BorderImageOutsetValue(UnitConstant<NumberUnit::Number> constant) noexcept
         : _value {Number {constant}}
     {
     }
@@ -90,7 +90,7 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct css::traits::Blend<BorderImageOutsetValue>;
+    friend struct traits::Blend<BorderImageOutsetValue>;
 
     Variant<Length, Number> _value {Number {0}};
   };
@@ -100,7 +100,7 @@ namespace krys::web::css::computed
   struct BorderImageOutset
   {
     using Value = BorderImageOutsetValue;
-    using Edges = css::SpaceSeparated<css::Coalescing<RectEdges<Value>>>;
+    using Edges = SpaceSeparated<Coalescing<RectEdges<Value>>>;
 
     Edges Values {Value {Value::Number {0}}};
 
@@ -121,8 +121,7 @@ namespace krys::web::css::computed
     {
     }
 
-    BorderImageOutset(css::UnitConstant<css::LengthUnit::Px> constant) noexcept
-        : Values {Value::Length {constant}}
+    BorderImageOutset(UnitConstant<LengthUnit::Px> constant) noexcept : Values {Value::Length {constant}}
     {
     }
 
@@ -130,8 +129,7 @@ namespace krys::web::css::computed
     {
     }
 
-    BorderImageOutset(css::UnitConstant<css::NumberUnit::Number> constant) noexcept
-        : Values {Value::Number {constant}}
+    BorderImageOutset(UnitConstant<NumberUnit::Number> constant) noexcept : Values {Value::Number {constant}}
     {
     }
 
@@ -152,7 +150,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::BorderImageOutset>
   {
     KRYS_NODISCARD computed::BorderImageOutset operator()(const specified::BorderImageOutset &,
-                                                          const css::StyleBuilderState &) noexcept;
+                                                          const StyleBuilderState &) noexcept;
   };
 
   template <>

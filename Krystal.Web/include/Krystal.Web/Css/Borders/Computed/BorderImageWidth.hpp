@@ -37,15 +37,15 @@ namespace krys::web::css::specified
 
 namespace krys::web::css::computed
 {
-  using BorderImageWidthValueLength = css::computed::LengthPercentage<css::NonNegative>;
+  using BorderImageWidthValueLength = computed::LengthPercentage<NonNegative>;
 
   // <border-image-width-value> = <length-percentage [0,∞]> | <number [0,∞]> | auto
   struct BorderImageWidthValue
   {
     using LengthPercentage = BorderImageWidthValueLength;
-    using Number = css::computed::Number<css::NonNegative, float>;
+    using Number = computed::Number<NonNegative, float>;
 
-    BorderImageWidthValue(css::keywords::Auto keyword) noexcept : _value {keyword}
+    BorderImageWidthValue(keywords::Auto keyword) noexcept : _value {keyword}
     {
     }
 
@@ -53,12 +53,12 @@ namespace krys::web::css::computed
     {
     }
 
-    BorderImageWidthValue(css::UnitConstant<css::LengthUnit::Px> constant) noexcept
+    BorderImageWidthValue(UnitConstant<LengthUnit::Px> constant) noexcept
         : _value {LengthPercentage {constant}}
     {
     }
 
-    BorderImageWidthValue(css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept
+    BorderImageWidthValue(UnitConstant<PercentageUnit::Percentage> constant) noexcept
         : _value {LengthPercentage {constant}}
     {
     }
@@ -67,14 +67,13 @@ namespace krys::web::css::computed
     {
     }
 
-    BorderImageWidthValue(css::UnitConstant<css::NumberUnit::Number> constant) noexcept
-        : _value {Number {constant}}
+    BorderImageWidthValue(UnitConstant<NumberUnit::Number> constant) noexcept : _value {Number {constant}}
     {
     }
 
     KRYS_NODISCARD bool IsAuto() const noexcept
     {
-      return krys::HoldsAlternative<css::keywords::Auto>(_value);
+      return krys::HoldsAlternative<keywords::Auto>(_value);
     }
 
     KRYS_NODISCARD bool IsLengthPercentage() const noexcept
@@ -128,9 +127,9 @@ namespace krys::web::css::computed
     }
 
   private:
-    friend struct css::traits::Blend<BorderImageWidthValue>;
+    friend struct traits::Blend<BorderImageWidthValue>;
 
-    Variant<css::keywords::Auto, LengthPercentage, Number> _value {Number {1}};
+    Variant<keywords::Auto, LengthPercentage, Number> _value {Number {1}};
   };
 
   // <'border-image-width'> = [ <length-percentage [0,∞]> | <number [0,∞]> | auto ]{1,4}
@@ -138,7 +137,7 @@ namespace krys::web::css::computed
   struct BorderImageWidth
   {
     using Value = BorderImageWidthValue;
-    using Edges = css::SpaceSeparated<css::Coalescing<RectEdges<Value>>>;
+    using Edges = SpaceSeparated<Coalescing<RectEdges<Value>>>;
 
     Edges Values {Value::Number {1}};
 
@@ -155,7 +154,7 @@ namespace krys::web::css::computed
     {
     }
 
-    BorderImageWidth(css::keywords::Auto keyword) noexcept : Values {keyword}
+    BorderImageWidth(keywords::Auto keyword) noexcept : Values {keyword}
     {
     }
 
@@ -164,11 +163,11 @@ namespace krys::web::css::computed
     {
     }
 
-    BorderImageWidth(css::UnitConstant<css::LengthUnit::Px> constant) noexcept : Values {constant}
+    BorderImageWidth(UnitConstant<LengthUnit::Px> constant) noexcept : Values {constant}
     {
     }
 
-    BorderImageWidth(css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept : Values {constant}
+    BorderImageWidth(UnitConstant<PercentageUnit::Percentage> constant) noexcept : Values {constant}
     {
     }
 
@@ -176,7 +175,7 @@ namespace krys::web::css::computed
     {
     }
 
-    BorderImageWidth(css::UnitConstant<css::NumberUnit::Number> constant) noexcept : Values {constant}
+    BorderImageWidth(UnitConstant<NumberUnit::Number> constant) noexcept : Values {constant}
     {
     }
 
@@ -192,7 +191,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::BorderImageWidth>
   {
     KRYS_NODISCARD computed::BorderImageWidth operator()(const specified::BorderImageWidth &,
-                                                         const css::StyleBuilderState &) noexcept;
+                                                         const StyleBuilderState &) noexcept;
   };
 
   template <>

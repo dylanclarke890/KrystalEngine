@@ -52,31 +52,31 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/motion-1/#propdef-offset-anchor
   struct OffsetAnchor
   {
-    OffsetAnchor(css::keywords::Auto keyword) noexcept : _value {keyword}
+    OffsetAnchor(keywords::Auto keyword) noexcept : _value {keyword}
     {
     }
 
-    OffsetAnchor(css::computed::Position &&position) noexcept : _value {krys::move(position)}
+    OffsetAnchor(computed::Position &&position) noexcept : _value {krys::move(position)}
     {
     }
 
-    OffsetAnchor(const css::computed::Position &position) noexcept : _value {position}
+    OffsetAnchor(const computed::Position &position) noexcept : _value {position}
     {
     }
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsAuto() const noexcept
     {
-      return HoldsAlternative<css::keywords::Auto>();
+      return HoldsAlternative<keywords::Auto>();
     }
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsPosition() const noexcept
     {
-      return HoldsAlternative<css::computed::Position>();
+      return HoldsAlternative<computed::Position>();
     }
 
-    KRYS_NODISCARD Maybe<css::computed::Position> TryPosition() const noexcept
+    KRYS_NODISCARD Maybe<computed::Position> TryPosition() const noexcept
     {
-      return IsPosition() ? Maybe(std::get<css::computed::Position>(_value)) : std::nullopt;
+      return IsPosition() ? Maybe(std::get<computed::Position>(_value)) : null;
     }
 
     template <typename>
@@ -88,7 +88,7 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const OffsetAnchor &) const noexcept = default;
 
   private:
-    Variant<css::keywords::Auto, css::computed::Position> _value;
+    Variant<keywords::Auto, computed::Position> _value;
   };
 
   template <typename T>
@@ -110,7 +110,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::OffsetAnchor>
   {
     KRYS_NODISCARD computed::OffsetAnchor operator()(const specified::OffsetAnchor &,
-                                                     const css::StyleBuilderState &) noexcept;
+                                                     const StyleBuilderState &) noexcept;
   };
 
   template <>

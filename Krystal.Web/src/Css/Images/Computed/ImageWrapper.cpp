@@ -64,10 +64,10 @@ namespace krys::web::css
     KRYS_NODISCARD computed::ImageWrapper FilterBlend(RefPtr<StyleImage> inputImage,
                                                       const computed::Filter &from,
                                                       const computed::Filter &to,
-                                                      const css::lerp::Context &context) noexcept
+                                                      const lerp::Context &context) noexcept
     {
       return computed::ImageWrapper {
-        StyleFilterImage::Create(krys::move(inputImage), css::Blend(from, to, context))};
+        StyleFilterImage::Create(krys::move(inputImage), Blend(from, to, context))};
     }
   }
 }
@@ -83,7 +83,7 @@ namespace krys::web::css::traits
 
   computed::ImageWrapper Blend<computed::ImageWrapper>::operator()(const computed::ImageWrapper &a,
                                                                    const computed::ImageWrapper &b,
-                                                                   const css::lerp::Context &context) noexcept
+                                                                   const lerp::Context &context) noexcept
   {
     if (!context.Progress)
     {

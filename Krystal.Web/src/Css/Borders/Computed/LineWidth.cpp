@@ -35,8 +35,9 @@
 
 namespace krys::web::css
 {
-  FloatBoxExtent Evaluation<css::computed::LineWidthBox, FloatBoxExtent>::operator()(
-    const css::computed::LineWidthBox &value, ZoomNeeded zoom) noexcept
+  FloatBoxExtent
+    Evaluation<computed::LineWidthBox, FloatBoxExtent>::operator()(const computed::LineWidthBox &value,
+                                                                   ZoomNeeded zoom) noexcept
   {
     return {
       Evaluate<float>(value->Top(), zoom),
@@ -46,8 +47,9 @@ namespace krys::web::css
     };
   }
 
-  LayoutBoxExtent Evaluation<css::computed::LineWidthBox, LayoutBoxExtent>::operator()(
-    const css::computed::LineWidthBox &value, ZoomNeeded zoom) noexcept
+  LayoutBoxExtent
+    Evaluation<computed::LineWidthBox, LayoutBoxExtent>::operator()(const computed::LineWidthBox &value,
+                                                                    ZoomNeeded zoom) noexcept
   {
     return {
       Evaluate<LayoutUnit>(value->Top(), zoom),
@@ -60,9 +62,8 @@ namespace krys::web::css
 
 namespace krys::web::css::traits
 {
-  computed::LineWidth
-    ToComputed<computed::LineWidth>::operator()(const specified::LineWidth &value,
-                                                const css::StyleBuilderState &state) noexcept
+  computed::LineWidth ToComputed<computed::LineWidth>::operator()(const specified::LineWidth &value,
+                                                                  const StyleBuilderState &state) noexcept
   {
     auto zoom = state.Style().UsedZoom();
     auto deviceScaleFactor = state.Style().DeviceScaleFactor();

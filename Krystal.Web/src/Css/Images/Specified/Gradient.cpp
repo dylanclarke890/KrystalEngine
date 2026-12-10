@@ -135,11 +135,11 @@ namespace krys::web::css::traits
 
     krys::SwitchOn(
       gradient.GradientLine,
-      [&](const css::specified::Angle<> &angle)
+      [&](const specified::Angle<> &angle)
       {
         krys::SwitchOn(
           angle,
-          [&](const css::specified::Angle<>::Literal &angle)
+          [&](const specified::Angle<>::Literal &angle)
           {
             if (ConvertToValueInUnitsOf<AngleUnit::Deg>(angle) == 180)
             {
@@ -149,7 +149,7 @@ namespace krys::web::css::traits
             css::Serialise(builder, angle);
             wroteSomething = true;
           },
-          [&](const css::specified::Angle<>::Calc &angleCalc)
+          [&](const specified::Angle<>::Calc &angleCalc)
           {
             css::Serialise(builder, angleCalc);
             wroteSomething = true;
@@ -284,7 +284,7 @@ namespace krys::web::css::traits
     {
       krys::SwitchOn(
         *gradientBox.Angle,
-        [&](const css::specified::Angle<>::Literal &angle)
+        [&](const specified::Angle<>::Literal &angle)
         {
           if (angle.Value)
           {
@@ -293,7 +293,7 @@ namespace krys::web::css::traits
             wroteSomething = true;
           }
         },
-        [&](const css::specified::Angle<>::Calc &angleCalc)
+        [&](const specified::Angle<>::Calc &angleCalc)
         {
           builder.Append(u8"from ");
           css::Serialise(builder, angleCalc);
@@ -336,17 +336,17 @@ namespace krys::web::css::traits
 namespace krys::web::css::parse_property
 {
   template <typename TStop, typename TConsumer>
-  KRYS_NODISCARD static Maybe<css::specified::GradientColorStopList<TStop>>
+  KRYS_NODISCARD static Maybe<specified::GradientColorStopList<TStop>>
     ConsumeColorStopList(TokenRange &tokens, PropertyParserState &state,
                          TConsumer consumeStopPosition) noexcept
   {
-    typename css::specified::GradientColorStopList<TStop>::Container stops;
+    typename specified::GradientColorStopList<TStop>::Container stops;
 
     // The first color stop cannot be a color hint.
     bool previousStopWasColorHint = true;
     do
     {
-      TStop stop {Parse<css::specified::Color>(tokens, state), consumeStopPosition(tokens)};
+      TStop stop {Parse<specified::Color>(tokens, state), consumeStopPosition(tokens)};
       if (!stop.Color && !stop.Position)
       {
         return null;
@@ -383,43 +383,41 @@ namespace krys::web::css::parse_property
       return null;
     }
 
-    return css::specified::GradientColorStopList<TStop> {krys::move(stops)};
+    return specified::GradientColorStopList<TStop> {krys::move(stops)};
   }
 
-  KRYS_NODISCARD static Maybe<css::specified::GradientLinearColorStopList>
+  KRYS_NODISCARD static Maybe<specified::GradientLinearColorStopList>
     ConsumeLinearColorStopList(TokenRange &tokens, PropertyParserState &state) noexcept
   {
-    return ConsumeColorStopList<css::specified::GradientLinearColorStop>(
-      tokens, state,
-      [&](TokenRange &tokens) { return Parse<css::specified::LengthPercentage<>>(tokens, state); });
+    return ConsumeColorStopList<specified::GradientLinearColorStop>(
+      tokens, state, [&](TokenRange &tokens) { return Parse<specified::LengthPercentage<>>(tokens, state); });
   }
 
-  KRYS_NODISCARD static Maybe<css::specified::GradientAngularColorStopList>
+  KRYS_NODISCARD static Maybe<specified::GradientAngularColorStopList>
     ConsumeAngularColorStopList(TokenRange &tokens, PropertyParserState &state) noexcept
   {
     // NOTE: Angular color stops accept unitless zero values.
     // https://drafts.csswg.org/css-images-4/#typedef-color-stop-angle
 
-    return ConsumeColorStopList<css::specified::GradientAngularColorStop>(
+    return ConsumeColorStopList<specified::GradientAngularColorStop>(
       tokens, state, [&](TokenRange &tokens)
-      { return Parse<css::specified::AnglePercentage<>>(tokens, state, {.AllowUnitlessZeroAngle = true}); });
+      { return Parse<specified::AnglePercentage<>>(tokens, state, {.AllowUnitlessZeroAngle = true}); });
   }
 
-  KRYS_NODISCARD static bool StopColorIs8Bit(const css::specified::Color &color) noexcept
+  KRYS_NODISCARD static bool StopColorIs8Bit(const specified::Color &color) noexcept
   {
     return color.IsKeyword() || color.GetAbsoluteColor().TryGetAsSRGBABytes();
   }
 
-  KRYS_NODISCARD static bool StopColorIs8Bit(const Markable<css::specified::Color> &color) noexcept
+  KRYS_NODISCARD static bool StopColorIs8Bit(const Markable<specified::Color> &color) noexcept
   {
     return !color || StopColorIs8Bit(*color);
   }
 
   template <typename TStop>
-  KRYS_NODISCARD static css::specified::GradientColorInterpolationMethod
-    ComputeGradientColorInterpolationMethod(
-      Maybe<ColourInterpolationMethod> parsedColorInterpolationMethod,
-      const css::specified::GradientColorStopList<TStop> &stops) noexcept
+  KRYS_NODISCARD static specified::GradientColorInterpolationMethod
+    ComputeGradientColorInterpolationMethod(Maybe<ColourInterpolationMethod> parsedColorInterpolationMethod,
+                                            const specified::GradientColorStopList<TStop> &stops) noexcept
   {
     // We detect whether stops use legacy vs. non-legacy CSS color syntax using the following rules:
     //  - A ValueId is always considered legacy since all keyword based colors are considered legacy by the
@@ -429,7 +427,7 @@ namespace krys::web::css::parse_property
     // While this is accurate now, we should consider a more robust mechanism to detect this at parse
     // time, perhaps keeping this information in the Color itself.
 
-    auto defaultColorInterpolationMethod = css::specified::GradientColorInterpolationMethod::Default::SRGB;
+    auto defaultColorInterpolationMethod = specified::GradientColorInterpolationMethod::Default::SRGB;
     for (auto &stop : stops)
     {
       if (StopColorIs8Bit(stop.Color))
@@ -437,7 +435,7 @@ namespace krys::web::css::parse_property
         continue;
       }
 
-      defaultColorInterpolationMethod = css::specified::GradientColorInterpolationMethod::Default::OKLab;
+      defaultColorInterpolationMethod = specified::GradientColorInterpolationMethod::Default::OKLab;
       break;
     }
 
@@ -448,12 +446,12 @@ namespace krys::web::css::parse_property
 
     switch (defaultColorInterpolationMethod)
     {
-      case css::specified::GradientColorInterpolationMethod::Default::SRGB:
+      case specified::GradientColorInterpolationMethod::Default::SRGB:
       {
         return {{ColourInterpolationMethod::SRGB {}, AlphaPremultiplication::Premultiplied},
                 defaultColorInterpolationMethod};
       }
-      case css::specified::GradientColorInterpolationMethod::Default::OKLab:
+      case specified::GradientColorInterpolationMethod::Default::OKLab:
       {
         return {{ColourInterpolationMethod::OKLab {}, AlphaPremultiplication::Premultiplied},
                 defaultColorInterpolationMethod};

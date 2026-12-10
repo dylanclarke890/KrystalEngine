@@ -78,6 +78,6 @@ namespace krys::web::css::traits
   struct ToComputed<computed::TextAlign>
   {
     KRYS_NODISCARD computed::TextAlign operator()(const specified::TextAlign &,
-                                                  const css::StyleBuilderState &) noexcept;
+                                                  const StyleBuilderState &) noexcept;
   };
 }

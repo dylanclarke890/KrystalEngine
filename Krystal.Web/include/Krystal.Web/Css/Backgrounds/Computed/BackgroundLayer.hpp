@@ -77,9 +77,9 @@ namespace krys::web::css::computed
   struct BackgroundLayer
   {
   private:
-    css::computed::ImageOrNone _image;
-    css::computed::PositionX _positionX;
-    css::computed::PositionY _positionY;
+    computed::ImageOrNone _image;
+    computed::PositionX _positionX;
+    computed::PositionY _positionY;
     BackgroundSize _size;
     RepeatStyle _repeat;
     uint8 _attachment : 2;
@@ -93,23 +93,23 @@ namespace krys::web::css::computed
   public:
     BackgroundLayer() noexcept;
 
-    BackgroundLayer(css::keywords::None) noexcept;
+    BackgroundLayer(keywords::None) noexcept;
 
-    BackgroundLayer(css::computed::ImageOrNone &&) noexcept;
+    BackgroundLayer(computed::ImageOrNone &&) noexcept;
 
     BackgroundLayer(RefPtr<StyleImage> &&) noexcept;
 
-    KRYS_NODISCARD const css::computed::ImageOrNone &GetImage() const noexcept
+    KRYS_NODISCARD const computed::ImageOrNone &GetImage() const noexcept
     {
       return _image;
     }
 
-    KRYS_NODISCARD const css::computed::PositionX &GetPositionX() const noexcept
+    KRYS_NODISCARD const computed::PositionX &GetPositionX() const noexcept
     {
       return _positionX;
     }
 
-    KRYS_NODISCARD const css::computed::PositionY &GetPositionY() const noexcept
+    KRYS_NODISCARD const computed::PositionY &GetPositionY() const noexcept
     {
       return _positionY;
     }
@@ -124,19 +124,19 @@ namespace krys::web::css::computed
       return _repeat;
     }
 
-    KRYS_NODISCARD css::computed::FillAttachment GetAttachment() const noexcept
+    KRYS_NODISCARD computed::FillAttachment GetAttachment() const noexcept
     {
-      return static_cast<css::computed::FillAttachment>(_attachment);
+      return static_cast<computed::FillAttachment>(_attachment);
     }
 
-    KRYS_NODISCARD css::computed::FillBox GetClip() const noexcept
+    KRYS_NODISCARD computed::FillBox GetClip() const noexcept
     {
-      return static_cast<css::computed::FillBox>(_clip);
+      return static_cast<computed::FillBox>(_clip);
     }
 
-    KRYS_NODISCARD css::computed::FillBox GetOrigin() const noexcept
+    KRYS_NODISCARD computed::FillBox GetOrigin() const noexcept
     {
-      return static_cast<css::computed::FillBox>(_origin);
+      return static_cast<computed::FillBox>(_origin);
     }
 
     KRYS_NODISCARD BlendMode GetBlendMode() const noexcept
@@ -149,9 +149,9 @@ namespace krys::web::css::computed
       return CompositeOperator::SourceOver;
     }
 
-    KRYS_NODISCARD constexpr static css::computed::MaskMode GetMaskMode() noexcept
+    KRYS_NODISCARD constexpr static computed::MaskMode GetMaskMode() noexcept
     {
-      return css::computed::MaskMode::MatchSource;
+      return computed::MaskMode::MatchSource;
     }
 
     KRYS_NODISCARD static CompositeOperator CompositeForPainting(bool /* isLastLayer */) noexcept
@@ -159,18 +159,18 @@ namespace krys::web::css::computed
       return GetComposite();
     }
 
-    KRYS_NODISCARD static css::computed::ImageOrNone InitialImage() noexcept
+    KRYS_NODISCARD static computed::ImageOrNone InitialImage() noexcept
     {
-      return css::keywords::None {};
+      return keywords::None {};
     }
 
-    KRYS_NODISCARD static css::computed::PositionX InitialPositionX() noexcept
+    KRYS_NODISCARD static computed::PositionX InitialPositionX() noexcept
     {
       using namespace css::literals;
       return 0_css_percentage;
     }
 
-    KRYS_NODISCARD static css::computed::PositionY InitialPositionY() noexcept
+    KRYS_NODISCARD static computed::PositionY InitialPositionY() noexcept
     {
       using namespace css::literals;
       return 0_css_percentage;
@@ -178,7 +178,7 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD static BackgroundSize InitialSize() noexcept
     {
-      return css::keywords::Auto {};
+      return keywords::Auto {};
     }
 
     KRYS_NODISCARD constexpr static RepeatStyle InitialRepeat() noexcept
@@ -186,19 +186,19 @@ namespace krys::web::css::computed
       return {.Values {web::FillRepeat::Repeat, web::FillRepeat::Repeat}};
     }
 
-    KRYS_NODISCARD constexpr static css::computed::FillAttachment InitialAttachment() noexcept
+    KRYS_NODISCARD constexpr static computed::FillAttachment InitialAttachment() noexcept
     {
-      return css::computed::FillAttachment::ScrollBackground;
+      return computed::FillAttachment::ScrollBackground;
     }
 
-    KRYS_NODISCARD constexpr static css::computed::FillBox InitialClip() noexcept
+    KRYS_NODISCARD constexpr static computed::FillBox InitialClip() noexcept
     {
-      return css::computed::FillBox::BorderBox;
+      return computed::FillBox::BorderBox;
     }
 
-    KRYS_NODISCARD constexpr static css::computed::FillBox InitialOrigin() noexcept
+    KRYS_NODISCARD constexpr static computed::FillBox InitialOrigin() noexcept
     {
-      return css::computed::FillBox::PaddingBox;
+      return computed::FillBox::PaddingBox;
     }
 
     KRYS_NODISCARD constexpr static BlendMode InitialBlendMode() noexcept
@@ -224,7 +224,7 @@ namespace krys::web::css::computed
       return _clip == _clipMax;
     }
 
-    void SetClipMax(css::computed::FillBox clipMax) const noexcept
+    void SetClipMax(computed::FillBox clipMax) const noexcept
     {
       _clipMax = static_cast<uint8>(clipMax);
     }
@@ -235,23 +235,23 @@ namespace krys::web::css::computed
     KRYS_FOR_EACH_BACKGROUND_LAYER_ENUM(KRYS_DECLARE_COORDINATED_VALUE_LIST_GETTER_AND_SETTERS_ENUM)
 
     // Support for the `background-position` shorthand.
-    KRYS_NODISCARD static css::computed::Position InitialPosition() noexcept
+    KRYS_NODISCARD static computed::Position InitialPosition() noexcept
     {
       return {InitialPositionX(), InitialPositionY()};
     }
 
-    KRYS_NODISCARD css::computed::Position GetPosition() const noexcept
+    KRYS_NODISCARD computed::Position GetPosition() const noexcept
     {
       return {_positionX, _positionY};
     }
 
-    void SetPosition(css::computed::Position position) noexcept
+    void SetPosition(computed::Position position) noexcept
     {
       SetPositionX(krys::move(position.X));
       SetPositionY(krys::move(position.Y));
     }
 
-    void FillPosition(css::computed::Position &&position) noexcept
+    void FillPosition(computed::Position &&position) noexcept
     {
       FillPositionX(krys::move(position.X));
       FillPositionY(krys::move(position.Y));
@@ -280,7 +280,7 @@ namespace krys::web::css::computed
 
     // CoordinatedValueList interface.
     constexpr static auto ComputedValueUsesUsedValues = true;
-    constexpr static auto BaseProperty = css::PropertyNameConstant<css::PropertyId::BackgroundImage> {};
+    constexpr static auto BaseProperty = PropertyNameConstant<PropertyId::BackgroundImage> {};
     constexpr static auto Properties =
       std::tuple {KRYS_FOR_EACH_BACKGROUND_LAYER_PROPERTY(KRYS_DECLARE_COORDINATED_VALUE_LIST_PROPERTY)};
 

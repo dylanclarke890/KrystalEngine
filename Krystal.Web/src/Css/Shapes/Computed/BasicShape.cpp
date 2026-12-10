@@ -32,19 +32,18 @@
 
 namespace krys::web::css
 {
-  web::Path PathComputation<css::computed::BasicShape>::operator()(const css::computed::BasicShape &shape,
-                                                                   const RectF &rect) noexcept
+  web::Path PathComputation<computed::BasicShape>::operator()(const computed::BasicShape &shape,
+                                                              const RectF &rect) noexcept
   {
     return krys::SwitchOn(shape, [&](const auto &shape) { return krys::web::css::ComputePath(shape, rect); });
   }
 
-  WindRule WindRuleComputation<css::computed::BasicShape>::operator()(
-    const css::computed::BasicShape &shape) noexcept
+  WindRule WindRuleComputation<computed::BasicShape>::operator()(const computed::BasicShape &shape) noexcept
   {
     return krys::SwitchOn(
-      shape, [&](const css::computed::PathFunction &path) { return krys::web::css::ComputeWindRule(path); },
-      [&](const css::computed::PolygonFunction &polygon) { return krys::web::css::ComputeWindRule(polygon); },
-      [&](const css::computed::ShapeFunction &shape) { return krys::web::css::ComputeWindRule(shape); },
+      shape, [&](const computed::PathFunction &path) { return krys::web::css::ComputeWindRule(path); },
+      [&](const computed::PolygonFunction &polygon) { return krys::web::css::ComputeWindRule(polygon); },
+      [&](const computed::ShapeFunction &shape) { return krys::web::css::ComputeWindRule(shape); },
       [&](const auto &) { return WindRule::NonZero; });
   }
 }
@@ -52,7 +51,7 @@ namespace krys::web::css
 namespace krys::web::css::traits
 {
   computed::BasicShape ToComputed<computed::BasicShape>::operator()(const specified::BasicShape &value,
-                                                                    const css::StyleBuilderState &state,
+                                                                    const StyleBuilderState &state,
                                                                     Maybe<float> zoom) noexcept
   {
     using computed::BasicShape;

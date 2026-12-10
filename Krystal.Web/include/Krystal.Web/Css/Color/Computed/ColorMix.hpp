@@ -46,9 +46,9 @@ namespace krys::web::css::computed
   {
     struct Component
     {
-      using PercentageType = css::computed::Percentage<css::NumericRange {0, 100}>;
+      using PercentageType = computed::Percentage<NumericRange {0, 100}>;
 
-      css::computed::Color Color;
+      computed::Color Color;
       Maybe<PercentageType> Percentage;
 
       KRYS_NODISCARD bool operator==(const Component &) const noexcept = default;
@@ -72,6 +72,6 @@ namespace krys::web::css::computed
 
 namespace krys::web::css
 {
-  KRYS_NODISCARD css::computed::Color ToComputedColor(const css::specified::ColorMix &unresolved,
-                                                      ColorResolutionState &state) noexcept;
+  KRYS_NODISCARD computed::Color ToComputedColor(const specified::ColorMix &unresolved,
+                                                 ColorResolutionState &state) noexcept;
 }

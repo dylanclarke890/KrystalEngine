@@ -40,8 +40,7 @@
 namespace krys::web::css
 {
   KRYS_NODISCARD static computed::StrokeDasharrayValue
-    ConvertDash(const css::StyleBuilderState &state,
-                const specified::StrokeLength<NonNegative> &dash) noexcept
+    ConvertDash(const StyleBuilderState &state, const specified::StrokeLength<NonNegative> &dash) noexcept
   {
     using Length = computed::StrokeDasharrayValueLength;
     return krys::SwitchOn(
@@ -60,7 +59,7 @@ namespace krys::web::css::traits
 {
   computed::StrokeDasharray
     ToComputed<computed::StrokeDasharray>::operator()(const specified::StrokeDasharray &value,
-                                                      const css::StyleBuilderState &state) noexcept
+                                                      const StyleBuilderState &state) noexcept
   {
     using Dashes = CommaSeparated<SmallList<specified::StrokeLength<NonNegative>, 0>>;
     const auto *dashes = std::get_if<Dashes>(&value.Value);

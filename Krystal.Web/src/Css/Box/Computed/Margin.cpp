@@ -36,7 +36,7 @@
 namespace krys::web::css
 {
   /// @brief Margins in font-relative units grow with the text zoom, and those in absolute ones don't.
-  KRYS_NODISCARD static ToLengthConversionData MarginConversionData(const css::StyleBuilderState &state,
+  KRYS_NODISCARD static ToLengthConversionData MarginConversionData(const StyleBuilderState &state,
                                                                     bool isFontIndependentLength) noexcept
   {
     if (state.UseSVGZoomRulesForLength())
@@ -60,9 +60,8 @@ namespace krys::web::css
 
 namespace krys::web::css::traits
 {
-  computed::MarginEdge
-    ToComputed<computed::MarginEdge>::operator()(const specified::MarginEdge &value,
-                                                 const css::StyleBuilderState &state) noexcept
+  computed::MarginEdge ToComputed<computed::MarginEdge>::operator()(const specified::MarginEdge &value,
+                                                                    const StyleBuilderState &state) noexcept
   {
     using computed::MarginEdge;
     using SpecifiedNumeric = MarginEdge::LengthPercentage::CSS;

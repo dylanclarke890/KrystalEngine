@@ -82,7 +82,7 @@ namespace krys::web::css::computed
 
     struct Image
     {
-      css::computed::ImageWrapper Value;
+      computed::ImageWrapper Value;
 
       KRYS_NODISCARD bool operator==(const Image &) const noexcept = default;
     };
@@ -91,7 +91,7 @@ namespace krys::web::css::computed
     {
       CSSOMStringAtom Identifier;
       CSSOMStringAtom Separator;
-      css::computed::CounterStyle Style;
+      computed::CounterStyle Style;
 
       template <typename... F>
       decltype(auto) SwitchOn(F &&...) const noexcept;
@@ -107,7 +107,7 @@ namespace krys::web::css::computed
     };
 
     using ListItem = Variant<Text, Image, Counter, Quote>;
-    using ListType = css::SpaceSeparated<FixedList<ListItem>>;
+    using ListType = SpaceSeparated<FixedList<ListItem>>;
 
     // FIXME: This struct could be optimized down to a pointer when unused by using TrailingArray.
     struct Data
@@ -118,11 +118,11 @@ namespace krys::web::css::computed
       KRYS_NODISCARD bool operator==(const Data &) const noexcept = default;
     };
 
-    Content(css::keywords::None keyword) noexcept : _value {keyword}
+    Content(keywords::None keyword) noexcept : _value {keyword}
     {
     }
 
-    Content(css::keywords::Normal keyword) noexcept : _value {keyword}
+    Content(keywords::Normal keyword) noexcept : _value {keyword}
     {
     }
 
@@ -132,12 +132,12 @@ namespace krys::web::css::computed
 
     KRYS_NODISCARD bool IsNone() const noexcept
     {
-      return krys::HoldsAlternative<css::keywords::None>(_value);
+      return krys::HoldsAlternative<keywords::None>(_value);
     }
 
     KRYS_NODISCARD bool IsNormal() const noexcept
     {
-      return krys::HoldsAlternative<css::keywords::Normal>(_value);
+      return krys::HoldsAlternative<keywords::Normal>(_value);
     }
 
     KRYS_NODISCARD bool IsData() const noexcept
@@ -161,7 +161,7 @@ namespace krys::web::css::computed
   private:
     // FIXME: If Data is converted to be pointer sized when unused using TrailingArray (see above), this can
     // be converted to use a CompactVariant.
-    Variant<css::keywords::None, css::keywords::Normal, Data> _value;
+    Variant<keywords::None, keywords::Normal, Data> _value;
   };
 
   template <size_t I>
@@ -186,28 +186,27 @@ namespace krys::web::css::computed
   {
     auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
 
-    using CounterFunction = css::FunctionNotation<
-      css::ValueId::Counter,
-      css::CommaSeparated<std::tuple<css::CustomIdentifier, Maybe<css::computed::CounterStyle>>>>;
-    using CountersFunction =
-      css::FunctionNotation<css::ValueId::Counters,
-                            css::CommaSeparated<std::tuple<css::CustomIdentifier, CSSOMStringAtom,
-                                                           Maybe<css::computed::CounterStyle>>>>;
+    using CounterFunction =
+      FunctionNotation<ValueId::Counter,
+                       CommaSeparated<std::tuple<CustomIdentifier, Maybe<computed::CounterStyle>>>>;
+    using CountersFunction = FunctionNotation<
+      ValueId::Counters,
+      CommaSeparated<std::tuple<CustomIdentifier, CSSOMStringAtom, Maybe<computed::CounterStyle>>>>;
 
     if (Separator.View().empty())
     {
       return visitor(CounterFunction {
-        .Parameters = {css::CustomIdentifier {Identifier},
-                       Style != css::CustomIdentifier {CSSOMStringAtom {css::ToString(css::ValueId::Decimal)}}
-                         ? Maybe<css::computed::CounterStyle> {Style}
-                         : std::nullopt}});
+        .Parameters = {CustomIdentifier {Identifier},
+                       Style != CustomIdentifier {CSSOMStringAtom {css::ToString(ValueId::Decimal)}}
+                         ? Maybe<computed::CounterStyle> {Style}
+                         : null}});
     }
 
     return visitor(CountersFunction {
-      .Parameters = {css::CustomIdentifier {Identifier}, Separator,
-                     Style != css::CustomIdentifier {CSSOMStringAtom {css::ToString(css::ValueId::Decimal)}}
-                       ? Maybe<css::computed::CounterStyle> {Style}
-                       : std::nullopt}});
+      .Parameters = {CustomIdentifier {Identifier}, Separator,
+                     Style != CustomIdentifier {CSSOMStringAtom {css::ToString(ValueId::Decimal)}}
+                       ? Maybe<computed::CounterStyle> {Style}
+                       : null}});
   }
 }
 
@@ -221,8 +220,7 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::Content>
   {
-    KRYS_NODISCARD computed::Content operator()(const specified::Content &,
-                                                css::StyleBuilderState &) noexcept;
+    KRYS_NODISCARD computed::Content operator()(const specified::Content &, StyleBuilderState &) noexcept;
   };
 }
 

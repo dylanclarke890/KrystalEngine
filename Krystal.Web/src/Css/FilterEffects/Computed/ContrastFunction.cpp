@@ -34,27 +34,27 @@
 
 namespace krys::web::css
 {
-  KRYS_NODISCARD css::specified::Contrast ToSpecifiedContrast(const krys::FilterFunction &function,
-                                                              const RenderStyle &style) noexcept
+  KRYS_NODISCARD specified::Contrast ToSpecifiedContrast(const krys::FilterFunction &function,
+                                                         const RenderStyle &style) noexcept
   {
-    return {css::specified::Contrast::Parameter {
-      css::ToSpecified(css::computed::Number<css::NonNegative> {function.Amount}, style)}};
+    return {
+      specified::Contrast::Parameter {ToSpecified(computed::Number<NonNegative> {function.Amount}, style)}};
   }
 
-  KRYS_NODISCARD css::computed::FilterValue CreateFilterValue(const css::specified::Contrast &filter,
-                                                              const StyleBuilderState &state) noexcept
+  KRYS_NODISCARD computed::FilterValue CreateFilterValue(const specified::Contrast &filter,
+                                                         const StyleBuilderState &state) noexcept
   {
     double value;
     if (auto parameter = filter.Value)
     {
-      value = Evaluate<double>(css::ToComputed(*parameter, state));
+      value = Evaluate<double>(ToComputed(*parameter, state));
     }
     else
     {
-      value = css::FilterFunctionDefaultValue<css::specified::ContrastFunction::Name>().Value;
+      value = css::FilterFunctionDefaultValue<specified::ContrastFunction::Name>().Value;
     }
 
     return krys::FilterFunction::ColourFunction(
-      css::FilterFunctionOperationType<css::specified::ContrastFunction::Name>(), value);
+      css::FilterFunctionOperationType<specified::ContrastFunction::Name>(), value);
   }
 }

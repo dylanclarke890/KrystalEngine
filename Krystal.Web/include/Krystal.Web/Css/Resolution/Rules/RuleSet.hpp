@@ -117,12 +117,12 @@ namespace krys::web::css
     {
       bool RequiredFullReset {false};
       List<size_t> ChangedQueryIndexes;
-      List<List<Ref<const css::StyleRule>> *> AffectedRules;
+      List<List<Ref<const StyleRule>> *> AffectedRules;
     };
 
     struct CascadeLayer
     {
-      css::CascadeLayerName ResolvedName;
+      CascadeLayerName ResolvedName;
       CascadeLayerIdentifier ParentIdentifier;
       CascadeLayerPriority Priority {0};
     };
@@ -141,9 +141,9 @@ namespace krys::web::css
 
     struct DynamicMediaQueryRules
     {
-      List<css::mq::MediaQueryList> MediaQueries;
+      List<mq::MediaQueryList> MediaQueries;
       List<size_t> AffectedRulePositions;
-      List<Ref<const css::StyleRule>> AffectedRules;
+      List<Ref<const StyleRule>> AffectedRules;
       bool RequiresFullReset {false};
       bool Result {true};
 
@@ -203,7 +203,7 @@ namespace krys::web::css
     List<ScopeRuleIdentifier> _scopeRuleIdentifierForRulePosition;
 
     // @position-try
-    HashMap<CSSOMStringAtom, RefPtr<const css::PositionTryRule>> _positionTryRules;
+    HashMap<CSSOMStringAtom, RefPtr<const PositionTryRule>> _positionTryRules;
 
     bool _hasHostPseudoClassRulesMatchingInShadowTree {false};
     bool _hasViewportDependentMediaQueries {false};
@@ -216,7 +216,7 @@ namespace krys::web::css
 
     KRYS_NODISCARD static Ref<RuleSet> Create() noexcept;
 
-    void AddRule(const css::StyleRule &rule, uint32 selectorIndex, uint32 selectorListIndex) noexcept;
+    void AddRule(const StyleRule &rule, uint32 selectorIndex, uint32 selectorListIndex) noexcept;
 
     static void AddToRuleSet(const CSSOMStringAtom &key, AtomRuleMap &map, const RuleData &ruleData) noexcept;
 
@@ -228,7 +228,7 @@ namespace krys::web::css
     }
 
     KRYS_NODISCARD Maybe<DynamicMediaQueryEvaluationChanges>
-      EvaluateDynamicMediaQueryRules(const css::mq::MediaQueryEvaluator &evaluator) noexcept;
+      EvaluateDynamicMediaQueryRules(const mq::MediaQueryEvaluator &evaluator) noexcept;
 
     KRYS_NODISCARD const RuleFeatureSet &Features() const noexcept
     {
@@ -334,7 +334,7 @@ namespace krys::web::css
 
     /// @brief The query lists of the `@container` rules around @p ruleData, innermost first: each must have a
     /// true query for the rule to apply.
-    KRYS_NODISCARD List<const css::cq::ContainerQueryList *>
+    KRYS_NODISCARD List<const cq::ContainerQueryList *>
       ContainerQueriesFor(const RuleData &ruleData) const noexcept;
 
     KRYS_NODISCARD List<Ref<const css::ContainerRule>> ContainerQueryRules() const noexcept;
@@ -346,7 +346,7 @@ namespace krys::web::css
 
     KRYS_NODISCARD List<Ref<const css::ScopeRule>> ScopeRulesFor(const RuleData &ruleData) const noexcept;
 
-    KRYS_NODISCARD RefPtr<const css::PositionTryRule>
+    KRYS_NODISCARD RefPtr<const PositionTryRule>
       PositionTryRuleForName(const CSSOMStringAtom &name) const noexcept;
 
   private:
@@ -354,8 +354,8 @@ namespace krys::web::css
                  ContainerQueryIdentifier containerQueryIdentifier, ScopeRuleIdentifier scopeRuleIdentifier,
                  RuleFeatureSet::CollectionContext *featureCollectionContext) noexcept;
 
-    KRYS_NODISCARD CollectedMediaQueryChanges EvaluateDynamicMediaQueryRules(
-      const css::mq::MediaQueryEvaluator &evaluator, size_t startIndex) noexcept;
+    KRYS_NODISCARD CollectedMediaQueryChanges
+      EvaluateDynamicMediaQueryRules(const mq::MediaQueryEvaluator &evaluator, size_t startIndex) noexcept;
 
     template <typename TFunction>
     void TraverseRuleDatas(TFunction function) noexcept;
@@ -419,7 +419,7 @@ namespace krys::web::css
     return CascadeLayerPriorityForIdentifier(identifier);
   }
 
-  inline List<const css::cq::ContainerQueryList *>
+  inline List<const cq::ContainerQueryList *>
     RuleSet::ContainerQueriesFor(const RuleData &ruleData) const noexcept
   {
     if (_containerQueryIdentifierForRulePosition.size() <= ruleData.Position())
@@ -427,7 +427,7 @@ namespace krys::web::css
       return {};
     }
 
-    List<const css::cq::ContainerQueryList *> queries;
+    List<const cq::ContainerQueryList *> queries;
 
     auto identifier = _containerQueryIdentifierForRulePosition[ruleData.Position()];
     while (identifier)

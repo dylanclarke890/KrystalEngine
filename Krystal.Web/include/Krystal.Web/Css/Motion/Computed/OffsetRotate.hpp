@@ -54,13 +54,13 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/motion-1/#propdef-offset-rotate
   struct OffsetRotate
   {
-    using Angle = css::computed::Angle<css::All, float>;
+    using Angle = computed::Angle<All, float>;
 
-    constexpr OffsetRotate(css::keywords::Auto keyword) noexcept : _angle {0}, _autoKeyword {keyword}
+    constexpr OffsetRotate(keywords::Auto keyword) noexcept : _angle {0}, _autoKeyword {keyword}
     {
     }
 
-    constexpr OffsetRotate(Maybe<css::keywords::Auto> autoKeyword, Angle angle) noexcept
+    constexpr OffsetRotate(Maybe<keywords::Auto> autoKeyword, Angle angle) noexcept
         : _angle(angle), _autoKeyword(autoKeyword)
     {
     }
@@ -70,7 +70,7 @@ namespace krys::web::css::computed
       return _autoKeyword.has_value();
     }
 
-    KRYS_NODISCARD Maybe<css::keywords::Auto> AutoKeyword() const noexcept
+    KRYS_NODISCARD Maybe<keywords::Auto> AutoKeyword() const noexcept
     {
       return _autoKeyword;
     }
@@ -96,7 +96,7 @@ namespace krys::web::css::computed
 
   private:
     Angle _angle;
-    Maybe<css::keywords::Auto> _autoKeyword;
+    Maybe<keywords::Auto> _autoKeyword;
   };
 }
 
@@ -106,7 +106,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::OffsetRotate>
   {
     KRYS_NODISCARD computed::OffsetRotate operator()(const specified::OffsetRotate &,
-                                                     const css::StyleBuilderState &) noexcept;
+                                                     const StyleBuilderState &) noexcept;
   };
 
   template <>

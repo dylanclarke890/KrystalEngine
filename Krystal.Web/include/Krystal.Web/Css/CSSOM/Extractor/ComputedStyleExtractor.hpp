@@ -55,16 +55,16 @@ namespace krys::web::css
   {
   private:
     RefPtr<Element> _element;
-    Maybe<css::PseudoElementIdentifier> _pseudoElementIdentifier;
+    Maybe<PseudoElementIdentifier> _pseudoElementIdentifier;
 
   public:
     explicit ComputedStyleExtractor(Node *) noexcept;
 
-    ComputedStyleExtractor(Node *, const Maybe<css::PseudoElementIdentifier> &) noexcept;
+    ComputedStyleExtractor(Node *, const Maybe<PseudoElementIdentifier> &) noexcept;
 
     explicit ComputedStyleExtractor(Element *) noexcept;
 
-    ComputedStyleExtractor(Element *, const Maybe<css::PseudoElementIdentifier> &) noexcept;
+    ComputedStyleExtractor(Element *, const Maybe<PseudoElementIdentifier> &) noexcept;
 
     enum class UpdateLayout : bool
     {
@@ -73,21 +73,21 @@ namespace krys::web::css
     };
 
     /// @brief The value of the specified longhand, as a declaration of it, or null if it has none.
-    KRYS_NODISCARD Maybe<css::Property>
-      GetProperty(css::PropertyId, UpdateLayout = UpdateLayout::Yes,
+    KRYS_NODISCARD Maybe<Property>
+      GetProperty(PropertyId, UpdateLayout = UpdateLayout::Yes,
                   ComputedStyleExtractorState::PropertyValueType =
                     ComputedStyleExtractorState::PropertyValueType::Resolved) const noexcept;
 
     /// @brief Extract a serialised value for the specified property.
     KRYS_NODISCARD CSSOMString
-      PropertyValueSerialisation(css::PropertyId, UpdateLayout = UpdateLayout::Yes,
+      PropertyValueSerialisation(PropertyId, UpdateLayout = UpdateLayout::Yes,
                                  ComputedStyleExtractorState::PropertyValueType =
                                    ComputedStyleExtractorState::PropertyValueType::Resolved) const noexcept;
 
     /// @brief Extract a serialised value for the specified property using the provided RenderStyle and
     /// RenderElement.
     KRYS_NODISCARD CSSOMString PropertyValueSerialisationInStyle(
-      const RenderStyle &, css::PropertyId, const RenderElement * = nullptr,
+      const RenderStyle &, PropertyId, const RenderElement * = nullptr,
       ComputedStyleExtractorState::PropertyValueType =
         ComputedStyleExtractorState::PropertyValueType::Resolved) const noexcept;
 
@@ -106,26 +106,25 @@ namespace krys::web::css
                                               const CSSOMStringAtom &propertyName) noexcept;
 
     // Helper methods for HTML editing.
-    KRYS_NODISCARD Ref<css::MutableStyleProperties>
-      CopyProperties(Span<const css::PropertyId>) const noexcept;
+    KRYS_NODISCARD Ref<MutableStyleProperties> CopyProperties(Span<const PropertyId>) const noexcept;
 
-    KRYS_NODISCARD Ref<css::MutableStyleProperties> CopyProperties() const noexcept;
+    KRYS_NODISCARD Ref<MutableStyleProperties> CopyProperties() const noexcept;
 
     KRYS_NODISCARD CSSOMString FontSizeTextPreferringKeyword() const noexcept;
 
     KRYS_NODISCARD bool UseFixedFontDefaultSize() const noexcept;
 
     /// @brief Whether the computed value of @p property's longhand is the one it declares.
-    KRYS_NODISCARD bool HasSameValue(const css::Property &property) const noexcept;
+    KRYS_NODISCARD bool HasSameValue(const Property &property) const noexcept;
 
-    static bool UpdateStyleIfNeededForProperty(Element &, css::PropertyId) noexcept;
+    static bool UpdateStyleIfNeededForProperty(Element &, PropertyId) noexcept;
 
   private:
     /// @brief The renderer we should use for resolving layout-dependent properties.
     KRYS_NODISCARD const RenderElement *ComputeRenderer() const noexcept;
 
     /// @brief The RenderStyle we should use for resolving non-layout-dependent properties.
-    KRYS_NODISCARD const RenderStyle *ComputeStyle(css::PropertyId, UpdateLayout,
+    KRYS_NODISCARD const RenderStyle *ComputeStyle(PropertyId, UpdateLayout,
                                                    UniquePtr<RenderStyle> &) const noexcept;
   };
 }

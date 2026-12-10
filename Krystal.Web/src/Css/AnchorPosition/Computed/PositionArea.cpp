@@ -38,27 +38,27 @@
 
 namespace krys::web::css
 {
-  [[maybe_unused]] static bool AxisIsBlockOrX(css::computed::PositionAreaAxis axis)
+  [[maybe_unused]] static bool AxisIsBlockOrX(computed::PositionAreaAxis axis)
   {
     switch (axis)
     {
-      case css::computed::PositionAreaAxis::Horizontal:
-      case css::computed::PositionAreaAxis::X:
-      case css::computed::PositionAreaAxis::Block:      return true;
+      case computed::PositionAreaAxis::Horizontal:
+      case computed::PositionAreaAxis::X:
+      case computed::PositionAreaAxis::Block:      return true;
 
-      default:                                          return false;
+      default:                                     return false;
     }
   }
 
-  [[maybe_unused]] static bool AxisIsInlineOrY(css::computed::PositionAreaAxis axis)
+  [[maybe_unused]] static bool AxisIsInlineOrY(computed::PositionAreaAxis axis)
   {
     switch (axis)
     {
-      case css::computed::PositionAreaAxis::Vertical:
-      case css::computed::PositionAreaAxis::Y:
-      case css::computed::PositionAreaAxis::Inline:   return true;
+      case computed::PositionAreaAxis::Vertical:
+      case computed::PositionAreaAxis::Y:
+      case computed::PositionAreaAxis::Inline:   return true;
 
-      default:                                        return false;
+      default:                                   return false;
     }
   }
 
@@ -67,7 +67,7 @@ namespace krys::web::css
     return ItemPosition::Start == alignment ? ItemPosition::End : ItemPosition::Start;
   }
 
-  KRYS_NODISCARD static css::ValueId KeywordForPositionAreaSpan(css::computed::PositionAreaSpan span) noexcept
+  KRYS_NODISCARD static ValueId KeywordForPositionAreaSpan(computed::PositionAreaSpan span) noexcept
   {
     auto axis = span.Axis();
     auto track = span.Track();
@@ -75,113 +75,102 @@ namespace krys::web::css
 
     switch (axis)
     {
-      case css::computed::PositionAreaAxis::Horizontal:
-        krys_debug_assert(self == css::computed::PositionAreaSelf::No);
+      case computed::PositionAreaAxis::Horizontal:
+        krys_debug_assert(self == computed::PositionAreaSelf::No);
         switch (track)
         {
-          case css::computed::PositionAreaTrack::Start:     return css::ValueId::Left;
-          case css::computed::PositionAreaTrack::SpanStart: return css::ValueId::SpanLeft;
-          case css::computed::PositionAreaTrack::End:       return css::ValueId::Right;
-          case css::computed::PositionAreaTrack::SpanEnd:   return css::ValueId::SpanRight;
-          case css::computed::PositionAreaTrack::Center:    return css::ValueId::Center;
-          case css::computed::PositionAreaTrack::SpanAll:   return css::ValueId::SpanAll;
-          default:                                          krys_debug_assert_msg(false, "Unreachable"); return css::ValueId::Left;
+          case computed::PositionAreaTrack::Start:     return ValueId::Left;
+          case computed::PositionAreaTrack::SpanStart: return ValueId::SpanLeft;
+          case computed::PositionAreaTrack::End:       return ValueId::Right;
+          case computed::PositionAreaTrack::SpanEnd:   return ValueId::SpanRight;
+          case computed::PositionAreaTrack::Center:    return ValueId::Center;
+          case computed::PositionAreaTrack::SpanAll:   return ValueId::SpanAll;
+          default:                                     krys_debug_assert_msg(false, "Unreachable"); return ValueId::Left;
         }
 
-      case css::computed::PositionAreaAxis::Vertical:
-        krys_debug_assert(self == css::computed::PositionAreaSelf::No);
+      case computed::PositionAreaAxis::Vertical:
+        krys_debug_assert(self == computed::PositionAreaSelf::No);
         switch (track)
         {
-          case css::computed::PositionAreaTrack::Start:     return css::ValueId::Top;
-          case css::computed::PositionAreaTrack::SpanStart: return css::ValueId::SpanTop;
-          case css::computed::PositionAreaTrack::End:       return css::ValueId::Bottom;
-          case css::computed::PositionAreaTrack::SpanEnd:   return css::ValueId::SpanBottom;
-          case css::computed::PositionAreaTrack::Center:    return css::ValueId::Center;
-          case css::computed::PositionAreaTrack::SpanAll:   return css::ValueId::SpanAll;
-          default:                                          krys_debug_assert_msg(false, "Unreachable"); return css::ValueId::Top;
+          case computed::PositionAreaTrack::Start:     return ValueId::Top;
+          case computed::PositionAreaTrack::SpanStart: return ValueId::SpanTop;
+          case computed::PositionAreaTrack::End:       return ValueId::Bottom;
+          case computed::PositionAreaTrack::SpanEnd:   return ValueId::SpanBottom;
+          case computed::PositionAreaTrack::Center:    return ValueId::Center;
+          case computed::PositionAreaTrack::SpanAll:   return ValueId::SpanAll;
+          default:                                     krys_debug_assert_msg(false, "Unreachable"); return ValueId::Top;
         }
 
-      case css::computed::PositionAreaAxis::X:
+      case computed::PositionAreaAxis::X:
         switch (track)
         {
-          case css::computed::PositionAreaTrack::Start:
-            return self == css::computed::PositionAreaSelf::No ? css::ValueId::XStart
-                                                               : css::ValueId::SelfXStart;
-          case css::computed::PositionAreaTrack::SpanStart:
-            return self == css::computed::PositionAreaSelf::No ? css::ValueId::SpanXStart
-                                                               : css::ValueId::SpanSelfXStart;
-          case css::computed::PositionAreaTrack::End:
-            return self == css::computed::PositionAreaSelf::No ? css::ValueId::XEnd : css::ValueId::SelfXEnd;
-          case css::computed::PositionAreaTrack::SpanEnd:
-            return self == css::computed::PositionAreaSelf::No ? css::ValueId::SpanXEnd
-                                                               : css::ValueId::SpanSelfXEnd;
-          case css::computed::PositionAreaTrack::Center:  return css::ValueId::Center;
-          case css::computed::PositionAreaTrack::SpanAll: return css::ValueId::SpanAll;
-          default:                                        krys_debug_assert_msg(false, "Unreachable"); return css::ValueId::XStart;
+          case computed::PositionAreaTrack::Start:
+            return self == computed::PositionAreaSelf::No ? ValueId::XStart : ValueId::SelfXStart;
+          case computed::PositionAreaTrack::SpanStart:
+            return self == computed::PositionAreaSelf::No ? ValueId::SpanXStart : ValueId::SpanSelfXStart;
+          case computed::PositionAreaTrack::End:
+            return self == computed::PositionAreaSelf::No ? ValueId::XEnd : ValueId::SelfXEnd;
+          case computed::PositionAreaTrack::SpanEnd:
+            return self == computed::PositionAreaSelf::No ? ValueId::SpanXEnd : ValueId::SpanSelfXEnd;
+          case computed::PositionAreaTrack::Center:  return ValueId::Center;
+          case computed::PositionAreaTrack::SpanAll: return ValueId::SpanAll;
+          default:                                   krys_debug_assert_msg(false, "Unreachable"); return ValueId::XStart;
         }
 
-      case css::computed::PositionAreaAxis::Y:
+      case computed::PositionAreaAxis::Y:
         switch (track)
         {
-          case css::computed::PositionAreaTrack::Start:
-            return self == css::computed::PositionAreaSelf::No ? css::ValueId::YStart
-                                                               : css::ValueId::SelfYStart;
-          case css::computed::PositionAreaTrack::SpanStart:
-            return self == css::computed::PositionAreaSelf::No ? css::ValueId::SpanYStart
-                                                               : css::ValueId::SpanSelfYStart;
-          case css::computed::PositionAreaTrack::End:
-            return self == css::computed::PositionAreaSelf::No ? css::ValueId::YEnd : css::ValueId::SelfYEnd;
-          case css::computed::PositionAreaTrack::SpanEnd:
-            return self == css::computed::PositionAreaSelf::No ? css::ValueId::SpanYEnd
-                                                               : css::ValueId::SpanSelfYEnd;
-          case css::computed::PositionAreaTrack::Center:  return css::ValueId::Center;
-          case css::computed::PositionAreaTrack::SpanAll: return css::ValueId::SpanAll;
-          default:                                        krys_debug_assert_msg(false, "Unreachable"); return css::ValueId::YStart;
+          case computed::PositionAreaTrack::Start:
+            return self == computed::PositionAreaSelf::No ? ValueId::YStart : ValueId::SelfYStart;
+          case computed::PositionAreaTrack::SpanStart:
+            return self == computed::PositionAreaSelf::No ? ValueId::SpanYStart : ValueId::SpanSelfYStart;
+          case computed::PositionAreaTrack::End:
+            return self == computed::PositionAreaSelf::No ? ValueId::YEnd : ValueId::SelfYEnd;
+          case computed::PositionAreaTrack::SpanEnd:
+            return self == computed::PositionAreaSelf::No ? ValueId::SpanYEnd : ValueId::SpanSelfYEnd;
+          case computed::PositionAreaTrack::Center:  return ValueId::Center;
+          case computed::PositionAreaTrack::SpanAll: return ValueId::SpanAll;
+          default:                                   krys_debug_assert_msg(false, "Unreachable"); return ValueId::YStart;
         }
 
-      case css::computed::PositionAreaAxis::Block:
+      case computed::PositionAreaAxis::Block:
         switch (track)
         {
-          case css::computed::PositionAreaTrack::Start:
-            return self == css::computed::PositionAreaSelf::No ? css::ValueId::BlockStart
-                                                               : css::ValueId::SelfBlockStart;
-          case css::computed::PositionAreaTrack::SpanStart:
-            return self == css::computed::PositionAreaSelf::No ? css::ValueId::SpanBlockStart
-                                                               : css::ValueId::SpanSelfBlockStart;
-          case css::computed::PositionAreaTrack::End:
-            return self == css::computed::PositionAreaSelf::No ? css::ValueId::BlockEnd
-                                                               : css::ValueId::SelfBlockEnd;
-          case css::computed::PositionAreaTrack::SpanEnd:
-            return self == css::computed::PositionAreaSelf::No ? css::ValueId::SpanBlockEnd
-                                                               : css::ValueId::SpanSelfBlockEnd;
-          case css::computed::PositionAreaTrack::Center:  return css::ValueId::Center;
-          case css::computed::PositionAreaTrack::SpanAll: return css::ValueId::SpanAll;
-          default:                                        krys_debug_assert_msg(false, "Unreachable"); return css::ValueId::BlockStart;
+          case computed::PositionAreaTrack::Start:
+            return self == computed::PositionAreaSelf::No ? ValueId::BlockStart : ValueId::SelfBlockStart;
+          case computed::PositionAreaTrack::SpanStart:
+            return self == computed::PositionAreaSelf::No ? ValueId::SpanBlockStart
+                                                          : ValueId::SpanSelfBlockStart;
+          case computed::PositionAreaTrack::End:
+            return self == computed::PositionAreaSelf::No ? ValueId::BlockEnd : ValueId::SelfBlockEnd;
+          case computed::PositionAreaTrack::SpanEnd:
+            return self == computed::PositionAreaSelf::No ? ValueId::SpanBlockEnd : ValueId::SpanSelfBlockEnd;
+          case computed::PositionAreaTrack::Center:  return ValueId::Center;
+          case computed::PositionAreaTrack::SpanAll: return ValueId::SpanAll;
+          default:                                   krys_debug_assert_msg(false, "Unreachable"); return ValueId::BlockStart;
         }
 
-      case css::computed::PositionAreaAxis::Inline:
+      case computed::PositionAreaAxis::Inline:
         switch (track)
         {
-          case css::computed::PositionAreaTrack::Start:
-            return self == css::computed::PositionAreaSelf::No ? css::ValueId::InlineStart
-                                                               : css::ValueId::SelfInlineStart;
-          case css::computed::PositionAreaTrack::SpanStart:
-            return self == css::computed::PositionAreaSelf::No ? css::ValueId::SpanInlineStart
-                                                               : css::ValueId::SpanSelfInlineStart;
-          case css::computed::PositionAreaTrack::End:
-            return self == css::computed::PositionAreaSelf::No ? css::ValueId::InlineEnd
-                                                               : css::ValueId::SelfInlineEnd;
-          case css::computed::PositionAreaTrack::SpanEnd:
-            return self == css::computed::PositionAreaSelf::No ? css::ValueId::SpanInlineEnd
-                                                               : css::ValueId::SpanSelfInlineEnd;
-          case css::computed::PositionAreaTrack::Center:  return css::ValueId::Center;
-          case css::computed::PositionAreaTrack::SpanAll: return css::ValueId::SpanAll;
-          default:                                        krys_debug_assert_msg(false, "Unreachable"); return css::ValueId::InlineStart;
+          case computed::PositionAreaTrack::Start:
+            return self == computed::PositionAreaSelf::No ? ValueId::InlineStart : ValueId::SelfInlineStart;
+          case computed::PositionAreaTrack::SpanStart:
+            return self == computed::PositionAreaSelf::No ? ValueId::SpanInlineStart
+                                                          : ValueId::SpanSelfInlineStart;
+          case computed::PositionAreaTrack::End:
+            return self == computed::PositionAreaSelf::No ? ValueId::InlineEnd : ValueId::SelfInlineEnd;
+          case computed::PositionAreaTrack::SpanEnd:
+            return self == computed::PositionAreaSelf::No ? ValueId::SpanInlineEnd
+                                                          : ValueId::SpanSelfInlineEnd;
+          case computed::PositionAreaTrack::Center:  return ValueId::Center;
+          case computed::PositionAreaTrack::SpanAll: return ValueId::SpanAll;
+          default:                                   krys_debug_assert_msg(false, "Unreachable"); return ValueId::InlineStart;
         }
     }
 
     krys_debug_assert_msg(false, "Unreachable");
-    return css::ValueId::Left;
+    return ValueId::Left;
   }
 }
 
@@ -587,7 +576,7 @@ namespace krys::web::css::traits
 {
   computed::PositionArea
     ToComputed<computed::PositionArea>::operator()(const specified::PositionArea &value,
-                                                   const css::StyleBuilderState &state) noexcept
+                                                   const StyleBuilderState &state) noexcept
   {
     const auto *keywords = std::get_if<specified::PositionAreaKeywords>(&value.Value);
     if (!keywords)

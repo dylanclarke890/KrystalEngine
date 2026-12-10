@@ -30,5 +30,5 @@ namespace krys::web::css::computed
 {
   // <single-transition-delay> = <time>
   // https://www.w3.org/TR/css-transitions-1/#propdef-transition-delay
-  using SingleTransitionDelay = css::computed::Time<>;
+  using SingleTransitionDelay = computed::Time<>;
 }

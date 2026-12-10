@@ -494,8 +494,8 @@ namespace krys::web::css
     }
 
     // https://drafts.csswg.org/css-grid-2/#indefinite-grid-span
-    KRYS_NODISCARD bool IsIndefiniteSpan(const css::computed::GridPosition &initialPosition,
-                                         const css::computed::GridPosition &finalPosition) noexcept
+    KRYS_NODISCARD bool IsIndefiniteSpan(const computed::GridPosition &initialPosition,
+                                         const computed::GridPosition &finalPosition) noexcept
     {
       if (initialPosition.IsAuto())
       {
@@ -508,23 +508,23 @@ namespace krys::web::css
       return false;
     }
 
-    KRYS_NODISCARD bool HasNamedGridLine(const css::computed::GridPosition &position) noexcept
+    KRYS_NODISCARD bool HasNamedGridLine(const computed::GridPosition &position) noexcept
     {
-      return position.SwitchOn([](const css::computed::GridPosition::Explicit &explicitPosition)
+      return position.SwitchOn([](const computed::GridPosition::Explicit &explicitPosition)
                                { return explicitPosition.Name.Value != null; },
-                               [](const css::computed::GridPosition::Span &spanPosition)
-                               { return spanPosition.Name.Value != null; }, [](const css::CustomIdentifier &)
-                               { return true; }, [](const css::keywords::Auto &) { return false; });
+                               [](const computed::GridPosition::Span &spanPosition)
+                               { return spanPosition.Name.Value != null; }, [](const CustomIdentifier &)
+                               { return true; }, [](const keywords::Auto &) { return false; });
     }
 
-    KRYS_NODISCARD css::computed::GridPosition SpanPosition(int span) noexcept
+    KRYS_NODISCARD computed::GridPosition SpanPosition(int span) noexcept
     {
-      auto spanPosition = css::computed::GridPosition::Span {};
-      spanPosition.Position = css::computed::GridPosition::Span::PositionType {span};
-      return css::computed::GridPosition {spanPosition};
+      auto spanPosition = computed::GridPosition::Span {};
+      spanPosition.Position = computed::GridPosition::Span::PositionType {span};
+      return computed::GridPosition {spanPosition};
     }
 
-    KRYS_NODISCARD Pair<css::computed::GridPosition, css::computed::GridPosition>
+    KRYS_NODISCARD Pair<computed::GridPosition, computed::GridPosition>
       AdjustGridPositionsFromStyle(const RenderBox &gridItem, GridTrackSizingDirection direction) noexcept
     {
       auto initialPosition = gridItem.Style().GridItemStart(direction);
@@ -534,7 +534,7 @@ namespace krys::web::css
       // don't want to overwrite the specified values.
       if (initialPosition.IsSpan() && finalPosition.IsSpan())
       {
-        finalPosition = css::keywords::Auto {};
+        finalPosition = keywords::Auto {};
       }
 
       // If the grid item has an automatic position and a grid span for a named line in a given dimension,
@@ -624,13 +624,13 @@ namespace krys::web::css
       return start + 1;
     }
 
-    KRYS_NODISCARD CSSOMString NameOf(const css::CustomIdentifier &name) noexcept
+    KRYS_NODISCARD CSSOMString NameOf(const CustomIdentifier &name) noexcept
     {
       return name.Value.ToString();
     }
 
     KRYS_NODISCARD int ResolveNamedGridLinePositionFromStyle(const RenderGrid &gridContainer,
-                                                             const css::CustomIdentifier &name, int position,
+                                                             const CustomIdentifier &name, int position,
                                                              GridPositionSide side) noexcept
     {
       NamedLineCollection linesCollection(gridContainer, NameOf(name), side);
@@ -667,7 +667,7 @@ namespace krys::web::css
     }
 
     KRYS_NODISCARD GridSpan ResolveNamedGridLinePositionAgainstOppositePosition(
-      const RenderGrid &gridContainer, int oppositeLine, const css::CustomIdentifier &name, int spanPosition,
+      const RenderGrid &gridContainer, int oppositeLine, const CustomIdentifier &name, int spanPosition,
       GridPositionSide side) noexcept
     {
       NamedLineCollection linesCollection(gridContainer, NameOf(name), side);
@@ -676,14 +676,15 @@ namespace krys::web::css
                                                               linesCollection);
     }
 
-    KRYS_NODISCARD GridSpan ResolveGridPositionAgainstOppositePosition(
-      const RenderGrid &gridContainer, int oppositeLine, const css::computed::GridPosition &position,
-      GridPositionSide side) noexcept
+    KRYS_NODISCARD GridSpan ResolveGridPositionAgainstOppositePosition(const RenderGrid &gridContainer,
+                                                                       int oppositeLine,
+                                                                       const computed::GridPosition &position,
+                                                                       GridPositionSide side) noexcept
     {
       krys_debug_assert(position.ShouldBeResolvedAgainstOppositePosition());
 
       return position.SwitchOn(
-        [&](const css::keywords::Auto &) -> GridSpan
+        [&](const keywords::Auto &) -> GridSpan
         {
           if (IsStartSide(side))
           {
@@ -691,7 +692,7 @@ namespace krys::web::css
           }
           return GridSpan::UntranslatedDefiniteGridSpan(oppositeLine, oppositeLine + 1);
         },
-        [&](const css::computed::GridPosition::Span &spanPosition) -> GridSpan
+        [&](const computed::GridPosition::Span &spanPosition) -> GridSpan
         {
           if (spanPosition.Name.Value != null)
           {
@@ -709,12 +710,12 @@ namespace krys::web::css
           }
           return GridSpan::UntranslatedDefiniteGridSpan(oppositeLine, oppositeLine + positionOffset);
         },
-        [&](const css::computed::GridPosition::Explicit &) -> GridSpan
+        [&](const computed::GridPosition::Explicit &) -> GridSpan
         {
           krys_debug_assert(false);
           return GridSpan::IndefiniteGridSpan();
         },
-        [&](const css::CustomIdentifier &) -> GridSpan
+        [&](const CustomIdentifier &) -> GridSpan
         {
           krys_debug_assert(false);
           return GridSpan::IndefiniteGridSpan();
@@ -722,11 +723,11 @@ namespace krys::web::css
     }
 
     KRYS_NODISCARD int ResolveGridPositionFromStyle(const RenderGrid &gridContainer,
-                                                    const css::computed::GridPosition &position,
+                                                    const computed::GridPosition &position,
                                                     GridPositionSide side) noexcept
     {
       return position.SwitchOn(
-        [&](const css::computed::GridPosition::Explicit &explicitPosition) -> int
+        [&](const computed::GridPosition::Explicit &explicitPosition) -> int
         {
           krys_debug_assert(explicitPosition.Position.Value != 0);
 
@@ -747,7 +748,7 @@ namespace krys::web::css
 
           return static_cast<int>(endOfTrack) - static_cast<int>(resolvedPosition);
         },
-        [&](const css::CustomIdentifier &namedGridAreaPosition) -> int
+        [&](const CustomIdentifier &namedGridAreaPosition) -> int
         {
           // First attempt to match the grid area's edge to a named grid area: if there is a named line with
           // the name
@@ -774,13 +775,13 @@ namespace krys::web::css
           // this name.
           return static_cast<int>(ExplicitGridSizeForSide(gridContainer, side)) + 1;
         },
-        [&](const css::keywords::Auto &) -> int
+        [&](const keywords::Auto &) -> int
         {
           // 'auto' depends on the opposite position for resolution (e.g. `grid-row: auto / 1`).
           krys_debug_assert(false);
           return 0;
         },
-        [&](const css::computed::GridPosition::Span &) -> int
+        [&](const computed::GridPosition::Span &) -> int
         {
           // `span` depends on the opposite position for resolution (e.g. `grid-column: span 3 / "myHeader"`).
           krys_debug_assert(false);
@@ -804,7 +805,7 @@ namespace krys::web::css
       std::max(static_cast<uint32>(style.GridTemplateList(direction).Sizes.size()
                                    + gridContainer.AutoRepeatCountForDirection(direction)),
                static_cast<uint32>(style.GridTemplateAreas().Count(direction))),
-      static_cast<uint32>(css::computed::GridPosition::Max()));
+      static_cast<uint32>(computed::GridPosition::Max()));
   }
 
   GridPositionSide GridPositionsResolver::InitialPositionSide(GridTrackSizingDirection direction) noexcept

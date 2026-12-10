@@ -787,7 +787,7 @@ namespace krys::web::css::specified::calc
 
     struct SharingFixed
     {
-      css::specified::Number<css::ClosedUnitRange> Value;
+      specified::Number<ClosedUnitRange> Value;
 
       bool operator==(const SharingFixed &) const noexcept = default;
     };
@@ -870,8 +870,8 @@ namespace krys::web::css::specified::calc
 
     // Can't use Style::ScopedName here, since the scope ordinal is not available at
     // parsing time.
-    CSSOMStringAtom ElementName;                          // <anchor-element>
-    Maybe<css::specified::AnchorSizeDimension> Dimension; // <anchor-size>
+    CSSOMStringAtom ElementName;                     // <anchor-element>
+    Maybe<specified::AnchorSizeDimension> Dimension; // <anchor-size>
     Maybe<Child> Fallback;
 
     bool operator==(const AnchorSize &) const noexcept = default;

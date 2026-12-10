@@ -32,7 +32,7 @@ namespace krys::web::css::traits
 {
   computed::LetterSpacing
     ToComputed<computed::LetterSpacing>::operator()(const specified::LetterSpacing &value,
-                                                    const css::StyleBuilderState &state) noexcept
+                                                    const StyleBuilderState &state) noexcept
   {
     auto conversionData = [&]() -> ToLengthConversionData
     {

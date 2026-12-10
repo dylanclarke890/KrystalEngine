@@ -29,5 +29,5 @@
 
 namespace krys::web::css::computed
 {
-  using MaskLayers = css::computed::CoordinatedValueList<MaskLayer>;
+  using MaskLayers = computed::CoordinatedValueList<MaskLayer>;
 }

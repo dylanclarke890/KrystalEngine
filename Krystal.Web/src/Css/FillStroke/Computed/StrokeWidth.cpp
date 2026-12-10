@@ -32,9 +32,8 @@
 
 namespace krys::web::css::traits
 {
-  computed::StrokeWidth
-    ToComputed<computed::StrokeWidth>::operator()(const specified::StrokeWidth &value,
-                                                  const css::StyleBuilderState &state) noexcept
+  computed::StrokeWidth ToComputed<computed::StrokeWidth>::operator()(const specified::StrokeWidth &value,
+                                                                      const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [&](const specified::LengthPercentage<NonNegative> &length) -> computed::StrokeWidth

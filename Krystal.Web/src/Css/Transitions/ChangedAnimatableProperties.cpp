@@ -50,7 +50,7 @@ namespace krys::web::css
       changingProperties.Merge(css::PhysicalProperties());
       if (a.GetWritingMode().IsVerticalTypographic() != b.GetWritingMode().IsVerticalTypographic())
       {
-        changingProperties.Set(css::PropertyId::TextEmphasisStyle);
+        changingProperties.Set(PropertyId::TextEmphasisStyle);
       }
     }
   }

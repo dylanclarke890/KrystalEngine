@@ -52,9 +52,9 @@ namespace krys::web::css::computed
 {
   // <'transform'> = none | <transform-list>
   // https://drafts.csswg.org/css-transforms-1/#propdef-transform
-  struct Transform : css::ListOrNone<TransformList>
+  struct Transform : ListOrNone<TransformList>
   {
-    friend struct css::traits::Blend<Transform>;
+    friend struct traits::Blend<Transform>;
 
     using css::ListOrNone<TransformList>::ListOrNone;
 
@@ -134,7 +134,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::Transform>
   {
     KRYS_NODISCARD computed::Transform operator()(const specified::Transform &,
-                                                  const css::StyleBuilderState &) noexcept;
+                                                  const StyleBuilderState &) noexcept;
   };
 
   template <>
@@ -151,16 +151,16 @@ namespace krys::web::css::traits
     }
 
     KRYS_NODISCARD computed::Transform operator()(const computed::Transform &, const computed::Transform &,
-                                                  const css::lerp::Context &) noexcept;
+                                                  const lerp::Context &) noexcept;
   };
 }
 
 namespace krys::web::css
 {
   template <>
-  struct ToPlatform<css::computed::Transform>
+  struct ToPlatform<computed::Transform>
   {
-    KRYS_NODISCARD TransformOperations operator()(const css::computed::Transform &, const SizeF &) noexcept;
+    KRYS_NODISCARD TransformOperations operator()(const computed::Transform &, const SizeF &) noexcept;
   };
 }
 

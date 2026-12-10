@@ -76,7 +76,7 @@ namespace krys::web::css
     _document->StyleScope().UpdateAnchorPositioningStateAfterStyleResolution();
   }
 
-  StyleTreeResolver::Scope::Scope(Document &document, css::StyleUpdate &update) noexcept
+  StyleTreeResolver::Scope::Scope(Document &document, StyleUpdate &update) noexcept
       : Resolver(ShareRef(document.StyleScope().GetResolver()))
   {
     document.SetIsResolvingTreeStyle(true);
@@ -298,7 +298,7 @@ namespace krys::web::css
 
   static bool AffectsRenderedSubtree(web::Element &element, const RenderStyle &newStyle) noexcept
   {
-    if (newStyle.Display() != css::computed::Display::None)
+    if (newStyle.Display() != computed::Display::None)
     {
       return true;
     }
@@ -408,7 +408,7 @@ namespace krys::web::css
     if (!AffectsRenderedSubtree(element, *update.Style))
     {
       // FIXME: Clear the last style change event style.
-      if (update.Style->Display() == css::computed::Display::None && element.HasDisplayNone())
+      if (update.Style->Display() == computed::Display::None && element.HasDisplayNone())
       {
         return {krys::move(update), DescendantsToResolve::None};
       }
@@ -435,14 +435,14 @@ namespace krys::web::css
     // FIXME: We shouldn't mutate document when resolving style.
     if (&element == _document->Body().get())
     {
-      _document->SetTextColor(update.Style->ColorResolvingCurrentColor(css::PropertyId::Color));
+      _document->SetTextColor(update.Style->ColorResolvingCurrentColor(PropertyId::Color));
     }
 
     // What the contents of a select match depends on its appearance, so it's known before they're resolved.
     if (auto *select = DynamicDowncast<HTMLSelectElement>(element);
         select
         && select->SetContentsUseBaseAppearance(update.Style->UsedAppearance()
-                                                == css::computed::Appearance::BaseSelect))
+                                                == computed::Appearance::BaseSelect))
     {
       descendantsToResolve = DescendantsToResolve::All;
     }
@@ -526,10 +526,10 @@ namespace krys::web::css
 
   Maybe<ElementStyleUpdate> StyleTreeResolver::ResolvePseudoElement(
     web::Element &element, const PseudoElementIdentifier &pseudoElementIdentifier,
-    const ElementStyleUpdate &elementUpdate, css::IsInDisplayNoneTree isInDisplayNoneTree,
+    const ElementStyleUpdate &elementUpdate, IsInDisplayNoneTree isInDisplayNoneTree,
     const RenderStyle *existingStyle) noexcept
   {
-    if (elementUpdate.Style->Display() == css::computed::Display::None)
+    if (elementUpdate.Style->Display() == computed::Display::None)
     {
       return null;
     }
@@ -539,7 +539,7 @@ namespace krys::web::css
       return null;
     }
     if (pseudoElementIdentifier.Type == PseudoElementType::Marker
-        && elementUpdate.Style->Display() != css::computed::Display::ListItem)
+        && elementUpdate.Style->Display() != computed::Display::ListItem)
     {
       return null;
     }
@@ -704,8 +704,7 @@ namespace krys::web::css
   static bool IsChildInBlockFormattingContext(const RenderStyle &style) noexcept
   {
     // FIXME: Incomplete. There should be shared code with layout for this.
-    if (style.Display() != css::computed::Display::Block
-        && style.Display() != css::computed::Display::ListItem)
+    if (style.Display() != computed::Display::Block && style.Display() != computed::Display::ListItem)
     {
       return false;
     }
@@ -713,12 +712,11 @@ namespace krys::web::css
     {
       return false;
     }
-    if (style.Floating() != css::computed::Float::None)
+    if (style.Floating() != computed::Float::None)
     {
       return false;
     }
-    if (style.OverflowX() != css::computed::Overflow::Visible
-        || style.OverflowY() != css::computed::Overflow::Visible)
+    if (style.OverflowX() != computed::Overflow::Visible || style.OverflowY() != computed::Overflow::Visible)
     {
       return false;
     }
@@ -729,7 +727,7 @@ namespace krys::web::css
     StyleTreeResolver::ResolveAncestorFirstLinePseudoElement(web::Element &element,
                                                              const ElementStyleUpdate &elementUpdate) noexcept
   {
-    if (elementUpdate.Style->Display() == css::computed::Display::Inline)
+    if (elementUpdate.Style->Display() == computed::Display::Inline)
     {
       auto *parent = BoxGeneratingParent();
       if (!parent)
@@ -764,7 +762,7 @@ namespace krys::web::css
 
       for (auto &parent : _parentStack | std::views::reverse)
       {
-        if (parent.Style.Display() == css::computed::Display::Contents)
+        if (parent.Style.Display() == computed::Display::Contents)
         {
           continue;
         }
@@ -817,7 +815,7 @@ namespace krys::web::css
         return nullptr;
       }
 
-      bool skipInlines = elementUpdate.Style->Display() == css::computed::Display::Inline;
+      bool skipInlines = elementUpdate.Style->Display() == computed::Display::Inline;
       if (!skipInlines && !IsChildInBlockFormattingContext(*elementUpdate.Style))
       {
         return nullptr;
@@ -825,11 +823,11 @@ namespace krys::web::css
 
       for (auto &parent : _parentStack | std::views::reverse)
       {
-        if (parent.Style.Display() == css::computed::Display::Contents)
+        if (parent.Style.Display() == computed::Display::Contents)
         {
           continue;
         }
-        if (skipInlines && parent.Style.Display() == css::computed::Display::Inline)
+        if (skipInlines && parent.Style.Display() == computed::Display::Inline)
         {
           continue;
         }
@@ -926,11 +924,11 @@ namespace krys::web::css
     // 'display: contents' doesn't generate boxes.
     for (auto &parent : _parentStack | std::views::reverse)
     {
-      if (parent.Style.Display() == css::computed::Display::None)
+      if (parent.Style.Display() == computed::Display::None)
       {
         return nullptr;
       }
-      if (parent.Style.Display() != css::computed::Display::Contents)
+      if (parent.Style.Display() != computed::Display::Contents)
       {
         return &parent;
       }
@@ -949,15 +947,15 @@ namespace krys::web::css
   {
     switch (elementUpdate.Style->Display())
     {
-      case css::computed::Display::None:     return nullptr;
-      case css::computed::Display::Contents: return ParentBoxStyle();
-      default:                               return elementUpdate.Style.get();
+      case computed::Display::None:     return nullptr;
+      case computed::Display::Contents: return ParentBoxStyle();
+      default:                          return elementUpdate.Style.get();
     }
   }
 
   ElementStyleUpdate StyleTreeResolver::CreateAnimatedElementUpdate(
     ResolvedStyle resolvedStyle, const Styleable &styleable, EnumSet<StyleChange> parentChanges,
-    const StyleResolutionContext &resolutionContext, css::IsInDisplayNoneTree isInDisplayNoneTree) noexcept
+    const StyleResolutionContext &resolutionContext, IsInDisplayNoneTree isInDisplayNoneTree) noexcept
   {
     auto &element = styleable.Element;
     auto *currentStyle = element.RenderOrDisplayContentsStyle(styleable.PseudoElementIdentifier);
@@ -1010,8 +1008,8 @@ namespace krys::web::css
         UpdateCSSViewTimelines(styleable, oldStyle, *resolvedStyle.Style);
       }
 
-      if ((oldStyle && oldStyle->TimelineScope().Type != css::computed::NameScope::Type::None)
-          || resolvedStyle.Style->TimelineScope().Type != css::computed::NameScope::Type::None)
+      if ((oldStyle && oldStyle->TimelineScope().Type != computed::NameScope::Type::None)
+          || resolvedStyle.Style->TimelineScope().Type != computed::NameScope::Type::None)
       {
         auto &styleOriginatedTimelinesController =
           element.NodeDocument().EnsureStyleOriginatedTimelinesController();
@@ -1044,8 +1042,8 @@ namespace krys::web::css
         // we manually patch display to be the old value if:
         // 1. the old style's display is not none, and
         // 2. the new style has display: none and specifies a transition on display.
-        if (oldStyle && oldStyle->HasTransitions() && oldStyle->Display() != css::computed::Display::None
-            && StyleHasDisplayTransition(*newStyle) && newStyle->Display() == css::computed::Display::None)
+        if (oldStyle && oldStyle->HasTransitions() && oldStyle->Display() != computed::Display::None
+            && StyleHasDisplayTransition(*newStyle) && newStyle->Display() == computed::Display::None)
         {
           newStyle->SetDisplay(oldStyle->Display());
         }
@@ -1144,7 +1142,7 @@ namespace krys::web::css
       {
         return true;
       }
-      return keyframeEffectStack->ContainsProperty(css::PropertyId::Display);
+      return keyframeEffectStack->ContainsProperty(PropertyId::Display);
     }();
 
     if (!AffectsRenderedSubtree(styleable.Element, *newStyle) && !animationsAffectedDisplay)
@@ -1274,7 +1272,7 @@ namespace krys::web::css
 
     styleBuilder.ApplyAllProperties();
 
-    if (newStyle->Display() == css::computed::Display::None)
+    if (newStyle->Display() == computed::Display::None)
     {
       return nullptr;
     }
@@ -1328,10 +1326,10 @@ namespace krys::web::css
 
   void StyleTreeResolver::PushParent(web::Element &element, const RenderStyle &style,
                                      EnumSet<StyleChange> changes, DescendantsToResolve descendantsToResolve,
-                                     css::IsInDisplayNoneTree isInDisplayNoneTree) noexcept
+                                     IsInDisplayNoneTree isInDisplayNoneTree) noexcept
   {
     GetScope().SelectorMatchingState.SelectorFilter.PushParent(element);
-    if (style.ContainerType() != css::computed::ContainerType::Normal)
+    if (style.ContainerType() != computed::ContainerType::Normal)
     {
       GetScope().SelectorMatchingState.ContainerQueryEvaluationState.SizeQueryContainers.push_back(
         ShareRef<const web::Element>(element));
@@ -1527,7 +1525,7 @@ namespace krys::web::css
     CreateInheritedDisplayContentsStyleIfNeeded(const RenderStyle &parentElementStyle,
                                                 const RenderStyle *parentBoxStyle) noexcept
   {
-    if (parentElementStyle.Display() != css::computed::Display::Contents)
+    if (parentElementStyle.Display() != computed::Display::Contents)
     {
       return nullptr;
     }
@@ -1579,7 +1577,7 @@ namespace krys::web::css
         auto needsTextUpdate = [&]
         {
           if ((text->HasInvalidRenderer() && parent.Changes != EnumSet<StyleChange> {StyleChange::Renderer})
-              || parent.Style.Display() == css::computed::Display::Contents)
+              || parent.Style.Display() == computed::Display::Contents)
           {
             return true;
           }
@@ -1716,10 +1714,10 @@ namespace krys::web::css
 
       ResetDescendantStyleRelations(element, descendantsToResolve);
 
-      auto isInDisplayNoneTree = parent.IsInDisplayNoneTree == css::IsInDisplayNoneTree::Yes || !style
-                                 || style->Display() == css::computed::Display::None;
+      auto isInDisplayNoneTree = parent.IsInDisplayNoneTree == IsInDisplayNoneTree::Yes || !style
+                                 || style->Display() == computed::Display::None;
       PushParent(element, *style, changes, descendantsToResolve,
-                 isInDisplayNoneTree ? css::IsInDisplayNoneTree::Yes : css::IsInDisplayNoneTree::No);
+                 isInDisplayNoneTree ? IsInDisplayNoneTree::Yes : IsInDisplayNoneTree::No);
       it.TraverseNext();
     }
 
@@ -1785,8 +1783,8 @@ namespace krys::web::css
     }
 
     auto *existingStyle = element.RenderOrDisplayContentsStyle();
-    if (style->ContainerType() != css::computed::ContainerType::Normal
-        || (existingStyle && existingStyle->ContainerType() != css::computed::ContainerType::Normal))
+    if (style->ContainerType() != computed::ContainerType::Normal
+        || (existingStyle && existingStyle->ContainerType() != computed::ContainerType::Normal))
     {
       // If any of the queries use font-size relative units then a font size change
       // may affect their evaluation, so force re-evaluating all descendants.
@@ -2108,7 +2106,7 @@ namespace krys::web::css
   }
 
   UniquePtr<RenderStyle>
-    StyleTreeResolver::GeneratePositionOption(const css::computed::PositionTryFallback &fallback,
+    StyleTreeResolver::GeneratePositionOption(const computed::PositionTryFallback &fallback,
                                               const ResolvedStyle &resolvedStyle, const Styleable &styleable,
                                               const StyleResolutionContext &resolutionContext) noexcept
   {
@@ -2119,7 +2117,7 @@ namespace krys::web::css
       return nullptr;
     }
 
-    auto resolveFallbackProperties = [&] -> RefPtr<const css::StyleProperties>
+    auto resolveFallbackProperties = [&] -> RefPtr<const StyleProperties>
     {
       if (fallback.PositionAreaFallback.Properties)
       {
@@ -2134,9 +2132,9 @@ namespace krys::web::css
 
       // "If an at-rule or property defines a name that other CSS constructs can refer to it by, ... it must
       // be defined as a tree-scoped name." https://drafts.csswg.org/css-scoping-1/#shadow-names
-      return css::StyleScope::ResolveTreeScopedReference(
+      return StyleScope::ResolveTreeScopedReference(
         styleable.Element, *fallback.RuleAndTacticsFallback.Rule,
-        [](const css::StyleScope &scope, const CSSOMStringAtom &name) -> RefPtr<const css::StyleProperties>
+        [](const StyleScope &scope, const CSSOMStringAtom &name) -> RefPtr<const StyleProperties>
         {
           const auto &ruleSet = scope.ResolverIfExists()->RuleSets().AuthorStyle();
           auto rule = ruleSet.PositionTryRuleForName(name);
@@ -2189,7 +2187,7 @@ namespace krys::web::css
     }
 
     auto order = options.OriginalStyle().PositionTryOrder();
-    if (order != css::computed::PositionTryOrder::Normal && options.OptionStyles.size() > 2)
+    if (order != computed::PositionTryOrder::Normal && options.OptionStyles.size() > 2)
     {
       // "For each entry in the position options list, apply that position option to the box, and find the
       // specified inset-modified containing block size that results from those styles."
@@ -2376,7 +2374,7 @@ namespace krys::web::css
         return false;
       }
 
-      if (style.PositionVisibility().contains(css::computed::PositionVisibilityValue::AnchorsVisible))
+      if (style.PositionVisibility().contains(computed::PositionVisibilityValue::AnchorsVisible))
       {
         // "If the box has a default anchor box but that anchor box is invisible or clipped by intervening
         // boxes, the box’s visibility property computes to force-hidden."
@@ -2385,14 +2383,14 @@ namespace krys::web::css
           return true;
         }
       }
-      if (style.PositionVisibility().contains(css::computed::PositionVisibilityValue::NoOverflow))
+      if (style.PositionVisibility().contains(computed::PositionVisibilityValue::NoOverflow))
       {
         if (AnchorPositionEvaluator::OverflowsInsetModifiedContainingBlock(*anchored))
         {
           return true;
         }
       }
-      if (style.PositionVisibility().contains(css::computed::PositionVisibilityValue::AnchorsValid))
+      if (style.PositionVisibility().contains(computed::PositionVisibilityValue::AnchorsValid))
       {
         auto stateIt = _treeResolutionState.AnchorPositionedStates.find(
           {ShareRefPtr<const web::Element>(&styleable.Element), styleable.PseudoElementIdentifier});
@@ -2464,12 +2462,12 @@ namespace krys::web::css
       {
         switch (style.AnchorScope().Type)
         {
-          case css::computed::NameScope::Type::None: break;
-          case css::computed::NameScope::Type::All:
+          case computed::NameScope::Type::None: break;
+          case computed::NameScope::Type::All:
             // This affects desdendants too so lets just say all names are invalid.
             _allAnchorNamesInvalid = true;
             break;
-          case css::computed::NameScope::Type::Ident:
+          case computed::NameScope::Type::Ident:
             // A scope change changes interpretation of these names.
             for (const auto &name : style.AnchorScope().Names)
             {

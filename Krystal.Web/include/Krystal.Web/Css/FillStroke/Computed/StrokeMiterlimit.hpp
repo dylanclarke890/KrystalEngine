@@ -34,7 +34,7 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/fill-stroke-3/#propdef-stroke-miterlimit
   struct StrokeMiterlimit
   {
-    using Number = css::computed::Number<css::NonNegative, float>;
+    using Number = computed::Number<NonNegative, float>;
 
     Number Value;
 
@@ -46,8 +46,7 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr StrokeMiterlimit(css::UnitConstant<css::NumberUnit::Number> constant) noexcept
-        : Value {constant}
+    constexpr StrokeMiterlimit(UnitConstant<NumberUnit::Number> constant) noexcept : Value {constant}
     {
     }
 

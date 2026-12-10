@@ -37,7 +37,7 @@ namespace krys::web::css::traits
 {
   computed::BorderImageWidth
     ToComputed<computed::BorderImageWidth>::operator()(const specified::BorderImageWidth &width,
-                                                       const css::StyleBuilderState &state) noexcept
+                                                       const StyleBuilderState &state) noexcept
   {
     auto convert = [&](const specified::BorderImageWidthValue &edge) -> computed::BorderImageWidthValue
     {

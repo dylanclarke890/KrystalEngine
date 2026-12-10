@@ -47,7 +47,7 @@ namespace krys::web::css
   enum class IsInDisplayNoneTree : bool;
   struct StyleResolutionContext;
 
-  using WeakStyleOriginatedAnimations = List<WeakPtr<css::StyleOriginatedAnimation>>;
+  using WeakStyleOriginatedAnimations = List<WeakPtr<StyleOriginatedAnimation>>;
 
   /// @brief An element, or one of its pseudo-elements: something that is styled.
   struct Styleable
@@ -91,7 +91,7 @@ namespace krys::web::css
       return Element.EnsureKeyframeEffectStack(PseudoElementIdentifier);
     }
 
-    KRYS_NODISCARD bool IsRunningAcceleratedAnimationOfProperty(css::PropertyId property) const noexcept;
+    KRYS_NODISCARD bool IsRunningAcceleratedAnimationOfProperty(PropertyId property) const noexcept;
 
     KRYS_NODISCARD bool IsRunningAcceleratedTransformRelatedAnimation() const noexcept;
 

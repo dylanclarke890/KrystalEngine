@@ -50,7 +50,7 @@ namespace krys::web::css::computed
   /// `LengthPercentage` and `LengthPercentageOrKeyword` have in common.
   /// @tparam AllowsQuirk Whether a dimension can be quirky, which only `HasQuirk` and equality show.
   template <typename TFixed, typename TPercentage, typename TCalc, bool AllowsQuirk,
-            css::specified::PrimitiveKeyword... Ks>
+            specified::PrimitiveKeyword... Ks>
   struct DimensionPercentageVariant
   {
     using Fixed = TFixed;
@@ -90,12 +90,12 @@ namespace krys::web::css::computed
     {
     }
 
-    DimensionPercentageVariant(css::UnitConstant<Fixed::UnitTraits::Canonical> constant) noexcept
+    DimensionPercentageVariant(UnitConstant<Fixed::UnitTraits::Canonical> constant) noexcept
         : DimensionPercentageVariant {Fixed {constant}}
     {
     }
 
-    DimensionPercentageVariant(css::UnitConstant<Percentage::UnitTraits::Canonical> constant) noexcept
+    DimensionPercentageVariant(UnitConstant<Percentage::UnitTraits::Canonical> constant) noexcept
         : DimensionPercentageVariant {Percentage {constant}}
     {
     }

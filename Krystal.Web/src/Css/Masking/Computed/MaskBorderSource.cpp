@@ -34,7 +34,7 @@ namespace krys::web::css::traits
 {
   computed::MaskBorderSource
     ToComputed<computed::MaskBorderSource>::operator()(const specified::ImageOrNone &value,
-                                                       const css::StyleBuilderState &state) noexcept
+                                                       const StyleBuilderState &state) noexcept
   {
     const auto *specified = std::get_if<specified::Image>(&value.Value);
     if (!specified)
@@ -60,7 +60,7 @@ namespace krys::web::css::traits
   computed::MaskBorderSource
     Blend<computed::MaskBorderSource>::operator()(const computed::MaskBorderSource &a,
                                                   const computed::MaskBorderSource &b,
-                                                  const css::lerp::Context &context) noexcept
+                                                  const lerp::Context &context) noexcept
   {
     krys_debug_assert(CanBlend(a, b));
     return css::Blend(*a.TryImage(), *b.TryImage(), context);

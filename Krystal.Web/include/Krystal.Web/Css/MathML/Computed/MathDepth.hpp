@@ -31,9 +31,9 @@ namespace krys::web::css::computed
 {
   // <'math-depth'> = auto-add | add(<integer>) | <integer>
   // https://w3c.github.io/mathml-core/#propdef-math-depth
-  struct MathDepth : css::computed::Integer<>
+  struct MathDepth : computed::Integer<>
   {
-    using Base = css::computed::Integer<>;
+    using Base = computed::Integer<>;
     using Base::Base;
   };
 }
@@ -44,6 +44,6 @@ namespace krys::web::css::traits
   struct ToComputed<computed::MathDepth>
   {
     KRYS_NODISCARD computed::MathDepth operator()(const specified::MathDepth &,
-                                                  const css::StyleBuilderState &) noexcept;
+                                                  const StyleBuilderState &) noexcept;
   };
 }

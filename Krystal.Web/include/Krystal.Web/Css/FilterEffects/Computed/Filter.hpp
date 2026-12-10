@@ -80,13 +80,13 @@ namespace krys::web::css::computed
 {
   // <filter-value-list> = [ <filter-function> | <url> ]+
   // https://drafts.csswg.org/filter-effects-1/#typedef-filter-value-list
-  using FilterValueList = css::SpaceSeparated<FixedList<FilterValue>>;
+  using FilterValueList = SpaceSeparated<FixedList<FilterValue>>;
 
   // <'filter'> = none | <filter-value-list>
   // https://drafts.csswg.org/filter-effects-1/#propdef-filter
-  struct Filter : css::ListOrNone<FilterValueList>
+  struct Filter : ListOrNone<FilterValueList>
   {
-    friend struct css::traits::Blend<Filter>;
+    friend struct traits::Blend<Filter>;
 
     using css::ListOrNone<FilterValueList>::ListOrNone;
 
@@ -118,8 +118,7 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::Filter>
   {
-    KRYS_NODISCARD computed::Filter operator()(const specified::Filter &,
-                                               const css::StyleBuilderState &) noexcept;
+    KRYS_NODISCARD computed::Filter operator()(const specified::Filter &, const StyleBuilderState &) noexcept;
   };
 
   template <>
@@ -142,7 +141,7 @@ namespace krys::web::css::traits
     }
 
     KRYS_NODISCARD computed::Filter operator()(const computed::Filter &, const computed::Filter &,
-                                               const css::lerp::Context &) noexcept;
+                                               const lerp::Context &) noexcept;
   };
 }
 
@@ -150,7 +149,7 @@ namespace krys::web::css
 {
   /// @brief The filter functions @p filter applies, its shadows' colours resolved in @p style; none when it
   /// refers to an SVG filter, which only painting applies.
-  KRYS_NODISCARD Maybe<List<krys::FilterFunction>> ToFilterFunctions(const css::computed::Filter &filter,
+  KRYS_NODISCARD Maybe<List<krys::FilterFunction>> ToFilterFunctions(const computed::Filter &filter,
                                                                      const RenderStyle &style) noexcept;
 }
 

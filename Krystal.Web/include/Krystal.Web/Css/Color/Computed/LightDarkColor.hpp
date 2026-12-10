@@ -45,6 +45,6 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   // NOTE: There is no computed::LightDarkColor. It computes to a computed::Color.
-  KRYS_NODISCARD css::computed::Color ToComputedColor(const css::specified::LightDarkColor &unresolved,
-                                                      ColorResolutionState &state) noexcept;
+  KRYS_NODISCARD computed::Color ToComputedColor(const specified::LightDarkColor &unresolved,
+                                                 ColorResolutionState &state) noexcept;
 }

@@ -34,8 +34,8 @@ namespace krys::web::css::computed
     return krys::SwitchOn(*this, [&](const auto &value) { return MinimumSize {value}; });
   }
 
-  css::computed::FlexBasis PreferredSize::AsFlexBasis() const noexcept
+  computed::FlexBasis PreferredSize::AsFlexBasis() const noexcept
   {
-    return krys::SwitchOn(*this, [&](const auto &value) { return css::computed::FlexBasis {value}; });
+    return krys::SwitchOn(*this, [&](const auto &value) { return computed::FlexBasis {value}; });
   }
 }

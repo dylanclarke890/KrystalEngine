@@ -61,7 +61,7 @@ namespace krys::web::css::traits
 {
   computed::SingleTextShadow
     ToComputed<computed::SingleTextShadow>::operator()(const specified::SingleTextShadow &value,
-                                                       const css::StyleBuilderState &state) noexcept
+                                                       const StyleBuilderState &state) noexcept
   {
     return {
       .Color = value.Color ? css::ToComputed<computed::Color>(*value.Color, state)
@@ -72,9 +72,8 @@ namespace krys::web::css::traits
     };
   }
 
-  computed::TextShadow
-    ToComputed<computed::TextShadow>::operator()(const specified::TextShadow &value,
-                                                 const css::StyleBuilderState &state) noexcept
+  computed::TextShadow ToComputed<computed::TextShadow>::operator()(const specified::TextShadow &value,
+                                                                    const StyleBuilderState &state) noexcept
   {
     return krys::SwitchOn(
       value, [&](const keywords::None &) -> computed::TextShadow { return keywords::None {}; },
@@ -98,7 +97,7 @@ namespace krys::web::css::traits
   computed::SingleTextShadow
     Blend<computed::SingleTextShadow>::operator()(const computed::SingleTextShadow &a,
                                                   const computed::SingleTextShadow &b,
-                                                  const css::lerp::Context &context) noexcept
+                                                  const lerp::Context &context) noexcept
   {
     return {
       .Color = web::Blend(context.FromStyle.ColorResolvingCurrentColor(a.Color),
@@ -117,7 +116,7 @@ namespace krys::web::css::traits
 
   computed::TextShadow Blend<computed::TextShadow>::operator()(const computed::TextShadow &from,
                                                                const computed::TextShadow &to,
-                                                               const css::lerp::Context &context) noexcept
+                                                               const lerp::Context &context) noexcept
   {
     return ShadowInterpolation<computed::TextShadow, MatchingTextShadows>::Interpolate(from, to, context);
   }

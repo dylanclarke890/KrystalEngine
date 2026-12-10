@@ -30,8 +30,7 @@
 
 namespace krys::web::css
 {
-  computed::Inset ToComputedInset(const specified::RectShape &value,
-                                  const css::StyleBuilderState &state) noexcept
+  computed::Inset ToComputedInset(const specified::RectShape &value, const StyleBuilderState &state) noexcept
   {
     // "An auto value makes the edge of the box coincide with the corresponding edge of the
     //  reference box: it’s equivalent to 0% as the first (top) or fourth (left) value, and

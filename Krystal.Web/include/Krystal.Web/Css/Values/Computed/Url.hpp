@@ -52,7 +52,7 @@ namespace krys::web::css::computed
   struct Url
   {
     net::Url Resolved;
-    css::specified::UrlModifiers Modifiers;
+    specified::UrlModifiers Modifiers;
 
     KRYS_NODISCARD bool operator==(const Url &) const noexcept = default;
   };
@@ -74,7 +74,7 @@ namespace krys::web::css::computed
 namespace krys::web::css
 {
   /// @brief Special conversion function for use by filters and font-face code.
-  KRYS_NODISCARD css::computed::Url ToComputedUrl(const css::specified::Url &, const Document &) noexcept;
+  KRYS_NODISCARD computed::Url ToComputedUrl(const specified::Url &, const Document &) noexcept;
 }
 
 namespace krys::web::css::traits
@@ -88,7 +88,7 @@ namespace krys::web::css::traits
   template <>
   struct ToComputed<computed::Url>
   {
-    KRYS_NODISCARD computed::Url operator()(const specified::Url &, const css::StyleBuilderState &) noexcept;
+    KRYS_NODISCARD computed::Url operator()(const specified::Url &, const StyleBuilderState &) noexcept;
   };
 
   template <>

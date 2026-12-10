@@ -734,10 +734,10 @@ namespace krys::web::css
       }
 
       auto parsedColor = StyleColorParseType<HSLFunctionLegacy> {
-        css::computed::Angle<> {static_cast<float>(ConvertUnit<AngleUnit::Deg>(hue, angleUnit))},
-        css::computed::Percentage<> {static_cast<float>(*saturation)},
-        css::computed::Percentage<> {static_cast<float>(*lightness)},
-        css::computed::Number<> {static_cast<float>(alpha)},
+        computed::Angle<> {static_cast<float>(ConvertUnit<AngleUnit::Deg>(hue, angleUnit))},
+        computed::Percentage<> {static_cast<float>(*saturation)},
+        computed::Percentage<> {static_cast<float>(*lightness)},
+        computed::Number<> {static_cast<float>(alpha)},
       };
       auto typedColor = ConvertToTypedColor<HSLFunctionLegacy>(parsedColor, 1.0);
       auto resultColor = ConvertToColor<HSLFunctionLegacy, ColorFunctionForm::Absolute>(typedColor, 0);
@@ -901,7 +901,7 @@ namespace krys::web::css
         case PropertyId::Right:
         case PropertyId::Top:
         {
-          return create(std::type_identity<css::specified::InsetEdge> {});
+          return create(std::type_identity<specified::InsetEdge> {});
         }
         case PropertyId::MarginBlockEnd:
         case PropertyId::MarginBlockStart:
@@ -912,7 +912,7 @@ namespace krys::web::css
         case PropertyId::MarginRight:
         case PropertyId::MarginTop:
         {
-          return create(std::type_identity<css::specified::MarginEdge> {});
+          return create(std::type_identity<specified::MarginEdge> {});
         }
         case PropertyId::PaddingBlockEnd:
         case PropertyId::PaddingBlockStart:
@@ -923,7 +923,7 @@ namespace krys::web::css
         case PropertyId::PaddingRight:
         case PropertyId::PaddingTop:
         {
-          return create(std::type_identity<css::specified::LengthPercentage<NonNegativeUnzoomed>> {});
+          return create(std::type_identity<specified::LengthPercentage<NonNegativeUnzoomed>> {});
         }
         case PropertyId::BlockSize:
         case PropertyId::Height:
@@ -934,31 +934,31 @@ namespace krys::web::css
         case PropertyId::MinWidth:
         case PropertyId::Width:
         {
-          return create(std::type_identity<css::specified::PreferredSize> {});
+          return create(std::type_identity<specified::PreferredSize> {});
         }
         case PropertyId::Rx:
         case PropertyId::Ry:
         {
-          return create(std::type_identity<css::specified::LengthPercentageOrAuto<NonNegative>> {});
+          return create(std::type_identity<specified::LengthPercentageOrAuto<NonNegative>> {});
         }
         case PropertyId::R:
         case PropertyId::ShapeMargin:
         {
-          return create(std::type_identity<css::specified::LengthPercentage<NonNegative>> {});
+          return create(std::type_identity<specified::LengthPercentage<NonNegative>> {});
         }
         case PropertyId::Cx:
         case PropertyId::Cy:
         case PropertyId::X:
         case PropertyId::Y:
         {
-          return create(std::type_identity<css::specified::LengthPercentage<All>> {});
+          return create(std::type_identity<specified::LengthPercentage<All>> {});
         }
         case PropertyId::FontSize:
         {
           auto typedUnit =
             unit == UnitType::Percentage ? LengthPercentageUnit::Percentage : LengthPercentageUnit::Px;
-          return Property(property, css::specified::FontSize {
-                                      css::specified::LengthPercentage<NonNegative> {typedUnit, number}});
+          return Property(property,
+                          specified::FontSize {specified::LengthPercentage<NonNegative> {typedUnit, number}});
         }
         default:
         {
@@ -1004,25 +1004,25 @@ namespace krys::web::css
       return CreateSimpleLengthValue(property, number, unit);
     }
 
-    KRYS_NODISCARD Maybe<css::specified::Color> ParseColorRaw(CSSOMStringView string,
-                                                              const ParserContext &context) noexcept
+    KRYS_NODISCARD Maybe<specified::Color> ParseColorRaw(CSSOMStringView string,
+                                                         const ParserContext &context) noexcept
     {
       krys_debug_assert(!string.empty());
 
       auto valueId = ValueIdFromName(string);
-      if (css::specified::IsColorKeyword(valueId))
+      if (specified::IsColorKeyword(valueId))
       {
         if (!parse_property::IsColorKeywordAllowed(valueId, context))
         {
           return null;
         }
 
-        return css::specified::Color {css::specified::KeywordColor {valueId}};
+        return specified::Color {specified::KeywordColor {valueId}};
       }
 
       if (auto color = ParseNumericColor(string, context))
       {
-        return css::specified::Color {css::specified::ResolvedColor {*color}};
+        return specified::Color {specified::ResolvedColor {*color}};
       }
 
       return null;
@@ -1103,7 +1103,7 @@ namespace krys::web::css
     }
 
     /// @brief A length in pixels or a percentage.
-    KRYS_NODISCARD Maybe<css::specified::LengthPercentage<>>
+    KRYS_NODISCARD Maybe<specified::LengthPercentage<>>
       ParseTransformLengthPercentageArgument(CSSOMStringView &buffer, bool isLast) noexcept
     {
       auto argument = TakeTransformArgument(buffer, isLast);
@@ -1113,13 +1113,12 @@ namespace krys::web::css
       {
         return null;
       }
-      return css::specified::LengthPercentage<> {
+      return specified::LengthPercentage<> {
         unit == UnitType::Percentage ? LengthPercentageUnit::Percentage : LengthPercentageUnit::Px, number};
     }
 
     /// @brief A length in pixels.
-    KRYS_NODISCARD Maybe<css::specified::Length<>>
-      ParseTransformLengthArgument(CSSOMStringView &buffer) noexcept
+    KRYS_NODISCARD Maybe<specified::Length<>> ParseTransformLengthArgument(CSSOMStringView &buffer) noexcept
     {
       auto length = ParseTransformLengthPercentageArgument(buffer, true);
       auto literal = length ? length->GetLiteral() : null;
@@ -1127,11 +1126,10 @@ namespace krys::web::css
       {
         return null;
       }
-      return css::specified::Length<> {LengthUnit::Px, literal->Value};
+      return specified::Length<> {LengthUnit::Px, literal->Value};
     }
 
-    KRYS_NODISCARD Maybe<css::specified::Angle<>>
-      ParseTransformAngleArgument(CSSOMStringView &buffer) noexcept
+    KRYS_NODISCARD Maybe<specified::Angle<>> ParseTransformAngleArgument(CSSOMStringView &buffer) noexcept
     {
       auto argument = TakeTransformArgument(buffer, true);
       auto angleUnit = AngleUnit::Deg;
@@ -1140,7 +1138,7 @@ namespace krys::web::css
       {
         return null;
       }
-      return css::specified::Angle<> {angleUnit, number};
+      return specified::Angle<> {angleUnit, number};
     }
 
     template <typename T, size_t N>
@@ -1160,7 +1158,7 @@ namespace krys::web::css
       }
       return [&]<size_t... Is>(std::index_sequence<Is...>)
       {
-        return CommaSeparated<Array<T, N>> {T {css::specified::Number<>::Literal {numbers[Is]}}...};
+        return CommaSeparated<Array<T, N>> {T {specified::Number<>::Literal {numbers[Is]}}...};
       }(std::make_index_sequence<N> {});
     }
 
@@ -1172,7 +1170,7 @@ namespace krys::web::css
              && text::IsASCIICaselessEqual(buffer.substr(0, prefix.size()), prefix);
     }
 
-    KRYS_NODISCARD Maybe<css::specified::TransformFunction>
+    KRYS_NODISCARD Maybe<specified::TransformFunction>
       ParseSimpleTransformFunction(CSSOMStringView &buffer) noexcept
     {
       // Also guarantees indexes up to buffer[8] are safe to access below.
@@ -1204,9 +1202,9 @@ namespace krys::web::css
           // As the full parser leaves it out.
           if (y->IsKnownZero())
           {
-            return css::specified::TranslateFunction {{krys::move(*x), null}};
+            return specified::TranslateFunction {{krys::move(*x), null}};
           }
-          return css::specified::TranslateFunction {{krys::move(*x), krys::move(y)}};
+          return specified::TranslateFunction {{krys::move(*x), krys::move(y)}};
         }
         if (c9 == u8'3' && text::ToASCIILower(buffer[10]) == u8'd' && buffer[11] == u8'(')
         {
@@ -1218,7 +1216,7 @@ namespace krys::web::css
           {
             return null;
           }
-          return css::specified::Translate3DFunction {{krys::move(*x), krys::move(*y), krys::move(*z)}};
+          return specified::Translate3DFunction {{krys::move(*x), krys::move(*y), krys::move(*z)}};
         }
         if (buffer[10] != u8'(')
         {
@@ -1228,8 +1226,7 @@ namespace krys::web::css
         if (c9 == u8'z')
         {
           auto z = ParseTransformLengthArgument(buffer);
-          return z ? Maybe<css::specified::TransformFunction> {css::specified::TranslateZFunction {
-                       krys::move(*z)}}
+          return z ? Maybe<specified::TransformFunction> {specified::TranslateZFunction {krys::move(*z)}}
                    : null;
         }
         if (c9 != u8'x' && c9 != u8'y')
@@ -1243,33 +1240,33 @@ namespace krys::web::css
         }
         if (c9 == u8'x')
         {
-          return css::specified::TranslateXFunction {krys::move(*length)};
+          return specified::TranslateXFunction {krys::move(*length)};
         }
-        return css::specified::TranslateYFunction {krys::move(*length)};
+        return specified::TranslateYFunction {krys::move(*length)};
       }
 
       if (StartsWithLettersIgnoringASCIICase(buffer, u8"matrix3d("))
       {
         buffer.remove_prefix(9);
-        auto numbers = ParseTransformNumberArguments<css::specified::Number<>, 16uz>(buffer);
+        auto numbers = ParseTransformNumberArguments<specified::Number<>, 16uz>(buffer);
         if (!numbers)
         {
           return null;
         }
 
-        return css::specified::Matrix3DFunction {krys::move(*numbers)};
+        return specified::Matrix3DFunction {krys::move(*numbers)};
       }
 
       if (StartsWithLettersIgnoringASCIICase(buffer, u8"scale3d("))
       {
         buffer.remove_prefix(8);
-        auto factors = ParseTransformNumberArguments<css::specified::ScaleFactor, 3uz>(buffer);
+        auto factors = ParseTransformNumberArguments<specified::ScaleFactor, 3uz>(buffer);
         if (!factors)
         {
           return null;
         }
 
-        return css::specified::Scale3DFunction {krys::move(*factors)};
+        return specified::Scale3DFunction {krys::move(*factors)};
       }
 
       if (StartsWithLettersIgnoringASCIICase(buffer, u8"rotate"))
@@ -1289,9 +1286,9 @@ namespace krys::web::css
 
         if (isRotateZ)
         {
-          return css::specified::RotateZFunction {krys::move(*angle)};
+          return specified::RotateZFunction {krys::move(*angle)};
         }
-        return css::specified::RotateFunction {krys::move(*angle)};
+        return specified::RotateFunction {krys::move(*angle)};
       }
 
       return null;
@@ -1301,7 +1298,7 @@ namespace krys::web::css
     {
       krys_debug_assert(!buffer.empty());
 
-      css::specified::TransformList list;
+      specified::TransformList list;
       while (!buffer.empty())
       {
         SkipWhile(buffer, [](char8_t c) { return IsCSSSpace(c); });
@@ -1324,7 +1321,7 @@ namespace krys::web::css
         return null;
       }
 
-      return Property(PropertyId::Transform, css::specified::Transform {krys::move(list)});
+      return Property(PropertyId::Transform, specified::Transform {krys::move(list)});
     }
 
     KRYS_NODISCARD Maybe<Property> ParseDisplay(CSSOMStringView string) noexcept
@@ -1385,7 +1382,7 @@ namespace krys::web::css
       }
 
       using css::specified::OpacityValue;
-      return Property(PropertyId::Opacity, OpacityValue {css::specified::Number<> {number}});
+      return Property(PropertyId::Opacity, OpacityValue {specified::Number<> {number}});
     }
 
     KRYS_NODISCARD Maybe<Property> ParseColorWithAuto(PropertyId property, CSSOMStringView string,
@@ -1395,12 +1392,12 @@ namespace krys::web::css
 
       if (ValueIdFromName(string) == ValueId::Auto)
       {
-        return Property(property, css::specified::ColorOrAuto {keywords::Auto {}});
+        return Property(property, specified::ColorOrAuto {keywords::Auto {}});
       }
 
       if (auto color = ParseColorRaw(string, context))
       {
-        return Property(property, css::specified::ColorOrAuto {krys::move(*color)});
+        return Property(property, specified::ColorOrAuto {krys::move(*color)});
       }
       return null;
     }
@@ -1460,7 +1457,7 @@ namespace krys::web::css
       {
         if (auto color = ParseColorRaw(string, context))
         {
-          return Property(property, css::specified::SVGPaint {krys::move(*color)});
+          return Property(property, specified::SVGPaint {krys::move(*color)});
         }
         return null;
       }

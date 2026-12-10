@@ -29,7 +29,7 @@
 
 namespace krys::web::css::computed
 {
-  using StrokeDashoffsetLength = css::computed::LengthPercentage<>;
+  using StrokeDashoffsetLength = computed::LengthPercentage<>;
 
   // <'stroke-dashoffset'> = <length-percentage> | <number>@(converted-to-px)
   // NOTE: Unitless numbers come from SVG 2's definition; fill-stroke-3 takes only <length-percentage>.
@@ -46,16 +46,16 @@ namespace krys::web::css::computed
     {
     }
 
-    StrokeDashoffset(css::UnitConstant<css::NumberUnit::Number> constant) noexcept
+    StrokeDashoffset(UnitConstant<NumberUnit::Number> constant) noexcept
         : Value {Fixed {static_cast<float>(constant.Value)}}
     {
     }
 
-    StrokeDashoffset(css::UnitConstant<css::LengthUnit::Px> constant) noexcept : Value {constant}
+    StrokeDashoffset(UnitConstant<LengthUnit::Px> constant) noexcept : Value {constant}
     {
     }
 
-    StrokeDashoffset(css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept : Value {constant}
+    StrokeDashoffset(UnitConstant<PercentageUnit::Percentage> constant) noexcept : Value {constant}
     {
     }
 
@@ -77,7 +77,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::StrokeDashoffset>
   {
     KRYS_NODISCARD computed::StrokeDashoffset operator()(const specified::StrokeDashoffset &,
-                                                         const css::StyleBuilderState &) noexcept;
+                                                         const StyleBuilderState &) noexcept;
   };
 }
 

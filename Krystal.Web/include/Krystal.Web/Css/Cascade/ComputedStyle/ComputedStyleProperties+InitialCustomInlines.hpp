@@ -79,44 +79,43 @@ namespace krys::web::css
     return Colour::black;
   }
 
-  constexpr css::computed::LineWidth ComputedStyleProperties::InitialBorderBottomWidth() noexcept
+  constexpr computed::LineWidth ComputedStyleProperties::InitialBorderBottomWidth() noexcept
   {
-    return css::computed::LineWidth {3.0f};
+    return computed::LineWidth {3.0f};
   }
 
-  constexpr css::computed::LineWidth ComputedStyleProperties::InitialBorderLeftWidth() noexcept
+  constexpr computed::LineWidth ComputedStyleProperties::InitialBorderLeftWidth() noexcept
   {
-    return css::computed::LineWidth {3.0f};
+    return computed::LineWidth {3.0f};
   }
 
-  constexpr css::computed::LineWidth ComputedStyleProperties::InitialBorderRightWidth() noexcept
+  constexpr computed::LineWidth ComputedStyleProperties::InitialBorderRightWidth() noexcept
   {
-    return css::computed::LineWidth {3.0f};
+    return computed::LineWidth {3.0f};
   }
 
-  constexpr css::computed::LineWidth ComputedStyleProperties::InitialBorderTopWidth() noexcept
+  constexpr computed::LineWidth ComputedStyleProperties::InitialBorderTopWidth() noexcept
   {
-    return css::computed::LineWidth {3.0f};
+    return computed::LineWidth {3.0f};
   }
 
-  constexpr css::computed::LineWidth ComputedStyleProperties::InitialColumnRuleWidth() noexcept
+  constexpr computed::LineWidth ComputedStyleProperties::InitialColumnRuleWidth() noexcept
   {
-    return css::computed::LineWidth {3.0f};
+    return computed::LineWidth {3.0f};
   }
 
-  constexpr css::computed::LineWidth ComputedStyleProperties::InitialOutlineWidth() noexcept
+  constexpr computed::LineWidth ComputedStyleProperties::InitialOutlineWidth() noexcept
   {
-    return css::computed::LineWidth {3.0f};
+    return computed::LineWidth {3.0f};
   }
 
-  constexpr css::computed::TextEmphasisPosition
-    ComputedStyleProperties::InitialTextEmphasisPosition() noexcept
+  constexpr computed::TextEmphasisPosition ComputedStyleProperties::InitialTextEmphasisPosition() noexcept
   {
-    return {css::computed::TextEmphasisPositionValue::Over, css::computed::TextEmphasisPositionValue::Right};
+    return {computed::TextEmphasisPositionValue::Over, computed::TextEmphasisPositionValue::Right};
   }
 
-  constexpr css::computed::PositionVisibility ComputedStyleProperties::InitialPositionVisibility() noexcept
+  constexpr computed::PositionVisibility ComputedStyleProperties::InitialPositionVisibility() noexcept
   {
-    return css::computed::PositionVisibilityValue::AnchorsVisible;
+    return computed::PositionVisibilityValue::AnchorsVisible;
   }
 }

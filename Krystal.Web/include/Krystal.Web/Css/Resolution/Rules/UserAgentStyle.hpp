@@ -48,22 +48,22 @@ namespace krys::web::css
     static RuleSet *DefaultPrintStyle;
     static uint32 DefaultStyleVersion;
 
-    static css::StyleSheetContents *DefaultStyleSheet;
-    static css::StyleSheetContents *QuirksStyleSheet;
-    static css::StyleSheetContents *SVGStyleSheet;
-    static css::StyleSheetContents *MathMLStyleSheet;
-    static css::StyleSheetContents *MathMLCoreExtrasStyleSheet;
-    static css::StyleSheetContents *MathMLFontSizeMathStyleSheet;
-    static css::StyleSheetContents *MediaQueryStyleSheet;
-    static css::StyleSheetContents *HorizontalFormControlsStyleSheet;
-    static css::StyleSheetContents *PopoverStyleSheet;
-    static css::StyleSheetContents *CounterStylesStyleSheet;
+    static StyleSheetContents *DefaultStyleSheet;
+    static StyleSheetContents *QuirksStyleSheet;
+    static StyleSheetContents *SVGStyleSheet;
+    static StyleSheetContents *MathMLStyleSheet;
+    static StyleSheetContents *MathMLCoreExtrasStyleSheet;
+    static StyleSheetContents *MathMLFontSizeMathStyleSheet;
+    static StyleSheetContents *MediaQueryStyleSheet;
+    static StyleSheetContents *HorizontalFormControlsStyleSheet;
+    static StyleSheetContents *PopoverStyleSheet;
+    static StyleSheetContents *CounterStylesStyleSheet;
 
     static void InitDefaultStyleSheet() noexcept;
 
     static void EnsureDefaultStyleSheetsForElement(const Element &element) noexcept;
 
   private:
-    static void AddToDefaultStyle(css::StyleSheetContents &sheet) noexcept;
+    static void AddToDefaultStyle(StyleSheetContents &sheet) noexcept;
   };
 }

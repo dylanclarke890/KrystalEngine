@@ -31,12 +31,12 @@
 namespace krys::web::css
 {
   img::ImageOrientation
-    ToPlatform<css::computed::ImageOrientation>::operator()(css::computed::ImageOrientation value) noexcept
+    ToPlatform<computed::ImageOrientation>::operator()(computed::ImageOrientation value) noexcept
   {
     switch (value)
     {
-      case css::computed::ImageOrientation::FromImage: return img::ImageOrientation::Orientation::FromImage;
-      case css::computed::ImageOrientation::None:      return img::ImageOrientation::Orientation::None;
+      case computed::ImageOrientation::FromImage: return img::ImageOrientation::Orientation::FromImage;
+      case computed::ImageOrientation::None:      return img::ImageOrientation::Orientation::None;
     }
     krys_unreachable();
   }

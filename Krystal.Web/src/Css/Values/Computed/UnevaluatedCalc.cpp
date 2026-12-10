@@ -27,20 +27,19 @@
 
 namespace krys::web::css::computed
 {
-  UnevaluatedCalcBase::UnevaluatedCalcBase(css::computed::calc::Value &value) noexcept
-      : _calc {ShareRef(value)}
+  UnevaluatedCalcBase::UnevaluatedCalcBase(computed::calc::Value &value) noexcept : _calc {ShareRef(value)}
   {
   }
 
-  UnevaluatedCalcBase::UnevaluatedCalcBase(Ref<css::computed::calc::Value> &&value) noexcept
+  UnevaluatedCalcBase::UnevaluatedCalcBase(Ref<computed::calc::Value> &&value) noexcept
       : _calc {krys::move(value)}
   {
   }
 
-  UnevaluatedCalcBase::UnevaluatedCalcBase(css::computed::calc::Child &&root, css::NumericKind kind,
-                                           css::NumericRange range) noexcept
-      : _calc {css::computed::calc::Value::Create(kind, css::NumericRange {range.Min, range.Max},
-                                                  css::computed::calc::Tree {krys::move(root)})}
+  UnevaluatedCalcBase::UnevaluatedCalcBase(computed::calc::Child &&root, NumericKind kind,
+                                           NumericRange range) noexcept
+      : _calc {computed::calc::Value::Create(kind, NumericRange {range.Min, range.Max},
+                                             computed::calc::Tree {krys::move(root)})}
   {
   }
 
@@ -54,19 +53,17 @@ namespace krys::web::css::computed
 
   UnevaluatedCalcBase::~UnevaluatedCalcBase() noexcept = default;
 
-  css::computed::calc::Value &UnevaluatedCalcBase::Calculation() const noexcept
+  computed::calc::Value &UnevaluatedCalcBase::Calculation() const noexcept
   {
     return *_calc;
   }
 
-  double UnevaluatedCalcBase::Evaluate(double percentResolutionLength,
-                                       const css::ZoomFactor &zoom) const noexcept
+  double UnevaluatedCalcBase::Evaluate(double percentResolutionLength, const ZoomFactor &zoom) const noexcept
   {
     return _calc->Evaluate(percentResolutionLength, zoom);
   }
 
-  double UnevaluatedCalcBase::Evaluate(double percentResolutionLength,
-                                       const css::ZoomNeeded &token) const noexcept
+  double UnevaluatedCalcBase::Evaluate(double percentResolutionLength, const ZoomNeeded &token) const noexcept
   {
     return _calc->Evaluate(percentResolutionLength, token);
   }

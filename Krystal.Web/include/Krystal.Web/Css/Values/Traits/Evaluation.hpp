@@ -93,7 +93,7 @@ namespace krys::web::css
   constexpr EvaluationInvoker<Result> Evaluate {};
 
   // Constrained for `TreatAsVariantLike`.
-  template <css::VariantLike StyleType, typename Result>
+  template <VariantLike StyleType, typename Result>
   struct Evaluation<StyleType, Result>
   {
     template <typename... Rest>
@@ -105,7 +105,7 @@ namespace krys::web::css
   };
 
   // Specialization for `css::TupleLike` (wrapper).
-  template <css::TupleLike StyleType, typename Result>
+  template <TupleLike StyleType, typename Result>
   requires(std::tuple_size_v<StyleType> == 1)
   struct Evaluation<StyleType, Result>
   {

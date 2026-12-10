@@ -47,11 +47,11 @@ namespace krys::web::css
 {
   namespace
   {
-    KRYS_NODISCARD bool ShouldDirtyAllStyle(const List<Ref<css::Rule>> &rules) noexcept
+    KRYS_NODISCARD bool ShouldDirtyAllStyle(const List<Ref<Rule>> &rules) noexcept
     {
       for (auto &rule : rules)
       {
-        if (auto *styleRuleMedia = DynamicDowncast<css::MediaRule>(rule.get()))
+        if (auto *styleRuleMedia = DynamicDowncast<MediaRule>(rule.get()))
         {
           if (ShouldDirtyAllStyle(styleRuleMedia->ChildRules()))
           {
@@ -59,7 +59,7 @@ namespace krys::web::css
           }
           continue;
         }
-        if (auto *styleRuleWithNesting = DynamicDowncast<css::StyleRuleWithNesting>(rule.get()))
+        if (auto *styleRuleWithNesting = DynamicDowncast<StyleRuleWithNesting>(rule.get()))
         {
           if (ShouldDirtyAllStyle(styleRuleWithNesting->NestedRules()))
           {
@@ -68,7 +68,7 @@ namespace krys::web::css
           continue;
         }
         // FIXME: At least font faces don't need full recalc in all cases.
-        if (!Is<css::StyleRule>(rule.get()))
+        if (!Is<StyleRule>(rule.get()))
         {
           return true;
         }
@@ -76,7 +76,7 @@ namespace krys::web::css
       return false;
     }
 
-    KRYS_NODISCARD bool ShouldDirtyAllStyle(const css::StyleSheetContents &sheet) noexcept
+    KRYS_NODISCARD bool ShouldDirtyAllStyle(const StyleSheetContents &sheet) noexcept
     {
       for (auto &import : sheet.ImportRules())
       {
@@ -96,7 +96,7 @@ namespace krys::web::css
       return false;
     }
 
-    KRYS_NODISCARD bool ShouldDirtyAllStyle(const List<Ref<css::StyleSheetContents>> &sheets) noexcept
+    KRYS_NODISCARD bool ShouldDirtyAllStyle(const List<Ref<StyleSheetContents>> &sheets) noexcept
     {
       for (auto &sheet : sheets)
       {
@@ -143,8 +143,8 @@ namespace krys::web::css
     }
   }
 
-  StyleInvalidator::StyleInvalidator(const List<Ref<css::StyleSheetContents>> &sheets,
-                                     const css::mq::MediaQueryEvaluator &mediaQueryEvaluator) noexcept
+  StyleInvalidator::StyleInvalidator(const List<Ref<StyleSheetContents>> &sheets,
+                                     const mq::MediaQueryEvaluator &mediaQueryEvaluator) noexcept
       : _ownedRuleSet(RuleSet::Create()), _ruleSets({{_ownedRuleSet}}),
         _dirtiesAllStyle(ShouldDirtyAllStyle(sheets))
   {
@@ -228,7 +228,7 @@ namespace krys::web::css
         for (auto &ruleSet : _ruleSets)
         {
           ElementRuleCollector ruleCollector(element, *ruleSet.RuleSet, selectorMatchingState,
-                                             css::SelectorChecker::Mode::StyleInvalidation);
+                                             SelectorChecker::Mode::StyleInvalidation);
 
           auto matches = ruleCollector.MatchesAnyAuthorRules();
           if (ruleSet.IsNegation == IsNegation::No ? matches : !matches)

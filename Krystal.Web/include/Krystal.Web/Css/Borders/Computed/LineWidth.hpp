@@ -45,7 +45,7 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/css-backgrounds/#typedef-line-width
   struct LineWidth
   {
-    using Length = css::computed::Length<css::NonNegative>;
+    using Length = computed::Length<NonNegative>;
 
     Length Value;
 
@@ -53,7 +53,7 @@ namespace krys::web::css::computed
     {
     }
 
-    constexpr LineWidth(css::UnitConstant<css::LengthUnit::Px> constant) noexcept : Value {constant}
+    constexpr LineWidth(UnitConstant<LengthUnit::Px> constant) noexcept : Value {constant}
     {
     }
 
@@ -79,7 +79,7 @@ namespace krys::web::css::computed
 
   KRYS_DEFINE_TYPE_WRAPPER_GET(LineWidth, Value);
 
-  using LineWidthBox = css::SpaceSeparated<css::Coalescing<RectEdges<css::computed::LineWidth>>>;
+  using LineWidthBox = SpaceSeparated<Coalescing<RectEdges<computed::LineWidth>>>;
 }
 
 namespace krys::web::css::traits
@@ -88,32 +88,31 @@ namespace krys::web::css::traits
   struct ToComputed<computed::LineWidth>
   {
     KRYS_NODISCARD computed::LineWidth operator()(const specified::LineWidth &,
-                                                  const css::StyleBuilderState &) noexcept;
+                                                  const StyleBuilderState &) noexcept;
   };
 }
 
 namespace krys::web::css
 {
   template <typename Result>
-  struct Evaluation<css::computed::LineWidth, Result>
+  struct Evaluation<computed::LineWidth, Result>
   {
-    KRYS_NODISCARD constexpr Result operator()(const css::computed::LineWidth &value,
-                                               ZoomNeeded zoom) noexcept
+    KRYS_NODISCARD constexpr Result operator()(const computed::LineWidth &value, ZoomNeeded zoom) noexcept
     {
       return Result(value.Value.ResolveZoom(zoom));
     }
   };
 
   template <>
-  struct Evaluation<css::computed::LineWidthBox, FloatBoxExtent>
+  struct Evaluation<computed::LineWidthBox, FloatBoxExtent>
   {
-    KRYS_NODISCARD FloatBoxExtent operator()(const css::computed::LineWidthBox &, ZoomNeeded) noexcept;
+    KRYS_NODISCARD FloatBoxExtent operator()(const computed::LineWidthBox &, ZoomNeeded) noexcept;
   };
 
   template <>
-  struct Evaluation<css::computed::LineWidthBox, LayoutBoxExtent>
+  struct Evaluation<computed::LineWidthBox, LayoutBoxExtent>
   {
-    KRYS_NODISCARD LayoutBoxExtent operator()(const css::computed::LineWidthBox &, ZoomNeeded) noexcept;
+    KRYS_NODISCARD LayoutBoxExtent operator()(const computed::LineWidthBox &, ZoomNeeded) noexcept;
   };
 }
 

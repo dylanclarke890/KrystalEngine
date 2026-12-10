@@ -36,7 +36,7 @@ namespace krys::web::css::computed
 {
   const SingleViewTimelineInset &ViewTimelineInsetDefaulter::operator()() const noexcept
   {
-    static NeverDestroyed<SingleViewTimelineInset> staticValue {css::keywords::Auto {}};
+    static NeverDestroyed<SingleViewTimelineInset> staticValue {keywords::Auto {}};
     return *staticValue;
   }
 }
@@ -45,33 +45,30 @@ namespace krys::web::css
 {
   namespace
   {
-    KRYS_NODISCARD css::computed::SingleViewTimelineInset::Length
+    KRYS_NODISCARD computed::SingleViewTimelineInset::Length
       ComputedViewTimelineInset(const css::specified::SingleViewTimelineInset::Inset &inset,
                                 const StyleBuilderState &state) noexcept
     {
       return krys::SwitchOn(
-        inset, [](css::keywords::Auto) -> css::computed::SingleViewTimelineInset::Length
-        { return css::keywords::Auto {}; },
+        inset, [](keywords::Auto) -> computed::SingleViewTimelineInset::Length { return keywords::Auto {}; },
         [&](const css::specified::LengthPercentage<> &lengthPercentage)
-          -> css::computed::SingleViewTimelineInset::Length
-        { return {css::ToComputed(lengthPercentage, state)}; });
+          -> computed::SingleViewTimelineInset::Length { return {ToComputed(lengthPercentage, state)}; });
     }
 
     KRYS_NODISCARD css::specified::SingleViewTimelineInset::Inset
-      SpecifiedViewTimelineInset(const css::computed::SingleViewTimelineInset::Length &inset,
+      SpecifiedViewTimelineInset(const computed::SingleViewTimelineInset::Length &inset,
                                  const RenderStyle &style) noexcept
     {
       if (auto lengthPercentage = inset.TryLengthPercentage())
       {
-        return css::ToSpecified(*lengthPercentage, style);
+        return ToSpecified(*lengthPercentage, style);
       }
-      return css::keywords::Auto {};
+      return keywords::Auto {};
     }
   }
 
-  css::computed::SingleViewTimelineInset
-    ToComputedInsetItem(const css::specified::SingleViewTimelineInset &item,
-                        const StyleBuilderState &state) noexcept
+  computed::SingleViewTimelineInset ToComputedInsetItem(const css::specified::SingleViewTimelineInset &item,
+                                                        const StyleBuilderState &state) noexcept
   {
     auto start = ComputedViewTimelineInset(item.Start, state);
     if (!item.End)
@@ -81,9 +78,8 @@ namespace krys::web::css
     return {krys::move(start), ComputedViewTimelineInset(*item.End, state)};
   }
 
-  css::specified::SingleViewTimelineInset
-    ToSpecifiedInsetItem(const css::computed::SingleViewTimelineInset &item,
-                         const RenderStyle &style) noexcept
+  css::specified::SingleViewTimelineInset ToSpecifiedInsetItem(const computed::SingleViewTimelineInset &item,
+                                                               const RenderStyle &style) noexcept
   {
     css::specified::SingleViewTimelineInset specified {.Start =
                                                          SpecifiedViewTimelineInset(item.Start(), style)};
@@ -99,14 +95,14 @@ namespace krys::web::css::traits
 {
   computed::SingleViewTimelineInset
     ToComputed<computed::SingleViewTimelineInset>::operator()(const specified::SingleViewTimelineInset &value,
-                                                              const css::StyleBuilderState &state) noexcept
+                                                              const StyleBuilderState &state) noexcept
   {
     return css::ToComputedInsetItem(value, state);
   }
 
   computed::ViewTimelineInset ToComputed<computed::ViewTimelineInset>::operator()(
     const CommaSeparated<SmallList<specified::SingleViewTimelineInset, 0>> &value,
-    const css::StyleBuilderState &state) noexcept
+    const StyleBuilderState &state) noexcept
   {
     return computed::ViewTimelineInsetList(
       std::from_range,

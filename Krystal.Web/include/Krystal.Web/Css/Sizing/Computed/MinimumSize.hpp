@@ -54,9 +54,9 @@ namespace krys::web::css::computed
   //
   // https://drafts.csswg.org/css-sizing-3/#min-size-properties
   // https://drafts.csswg.org/css-sizing-4/#sizing-values (additional values added)
-  struct MinimumSize : css::computed::LengthPercentageOrKeyword<NonNegativeUnzoomed, keywords::Auto,
-                                                                keywords::MinContent, keywords::MaxContent,
-                                                                keywords::FitContent, keywords::Stretch>
+  struct MinimumSize
+      : computed::LengthPercentageOrKeyword<NonNegativeUnzoomed, keywords::Auto, keywords::MinContent,
+                                            keywords::MaxContent, keywords::FitContent, keywords::Stretch>
   {
     using Base::Base;
 

@@ -35,7 +35,7 @@ namespace krys::web::css::computed
   using ProgressTimelineAxis = ScrollAxis;
 
   // <progress-timeline-axis-list> = <single-progress-timeline-axis>#
-  using ProgressTimelineAxisList = css::CommaSeparated<FixedList<ProgressTimelineAxis>>;
+  using ProgressTimelineAxisList = CommaSeparated<FixedList<ProgressTimelineAxis>>;
 
   // Default value for <'scroll-timeline-axis'> and <'view-timeline-axis'> is 'block'.
   struct ProgressTimelineAxisDefaulter
@@ -53,12 +53,12 @@ namespace krys::web::css::computed
   // https://drafts.csswg.org/scroll-animations-1/#propdef-scroll-timeline-axis
   // <'view-timeline-axis'> = <progress-timeline-axis-list>
   // https://drafts.csswg.org/scroll-animations-1/#propdef-view-timeline-axis
-  struct ProgressTimelineAxes : css::ListOrDefault<ProgressTimelineAxisList, ProgressTimelineAxisDefaulter>
+  struct ProgressTimelineAxes : ListOrDefault<ProgressTimelineAxisList, ProgressTimelineAxisDefaulter>
   {
     using css::ListOrDefault<ProgressTimelineAxisList, ProgressTimelineAxisDefaulter>::ListOrDefault;
 
     // Special constructor for use constructing initial 'block' value.
-    ProgressTimelineAxes(css::keywords::Block) noexcept
+    ProgressTimelineAxes(keywords::Block) noexcept
         : css::ListOrDefault<ProgressTimelineAxisList, ProgressTimelineAxisDefaulter> {DefaultValue}
     {
     }

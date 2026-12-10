@@ -43,7 +43,7 @@ namespace krys::web::css::specified
     using Edge = Variant<LengthPercentage<>, keywords::Auto>;
 
     SpaceSeparated<RectEdges<Edge>> Edges;
-    css::specified::BorderRadius Radii;
+    specified::BorderRadius Radii;
 
     KRYS_NODISCARD bool operator==(const RectShape &) const noexcept = default;
   };

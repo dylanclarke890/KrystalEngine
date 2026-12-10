@@ -43,7 +43,7 @@ namespace krys::web::css
   {
     // MARK: <'position-try-fallbacks'>
     // https://drafts.csswg.org/css-anchor-position-1/#propdef-position-try-fallbacks
-    KRYS_NODISCARD Maybe<CommaSeparated<SmallList<css::specified::PositionTryFallback, 0>>>
+    KRYS_NODISCARD Maybe<CommaSeparated<SmallList<specified::PositionTryFallback, 0>>>
       ConsumePositionTryFallbacks(TokenRange &tokens, PropertyParserState &state) noexcept;
   }
 }

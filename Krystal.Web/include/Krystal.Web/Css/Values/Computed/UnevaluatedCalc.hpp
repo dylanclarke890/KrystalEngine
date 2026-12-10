@@ -47,14 +47,14 @@ namespace krys::web::css::computed
   struct UnevaluatedCalcBase
   {
   private:
-    Ref<css::computed::calc::Value> _calc;
+    Ref<computed::calc::Value> _calc;
 
   public:
-    explicit UnevaluatedCalcBase(css::computed::calc::Value &) noexcept;
+    explicit UnevaluatedCalcBase(computed::calc::Value &) noexcept;
 
-    explicit UnevaluatedCalcBase(Ref<css::computed::calc::Value> &&) noexcept;
+    explicit UnevaluatedCalcBase(Ref<computed::calc::Value> &&) noexcept;
 
-    explicit UnevaluatedCalcBase(css::computed::calc::Child &&, css::NumericKind, css::NumericRange) noexcept;
+    explicit UnevaluatedCalcBase(computed::calc::Child &&, NumericKind, NumericRange) noexcept;
 
     UnevaluatedCalcBase(const UnevaluatedCalcBase &) noexcept;
 
@@ -67,18 +67,18 @@ namespace krys::web::css::computed
     ~UnevaluatedCalcBase() noexcept;
 
     /// @brief The calculation. It doesn't change once built, so holders share it with `ShareRef`.
-    KRYS_NODISCARD css::computed::calc::Value &Calculation() const noexcept;
+    KRYS_NODISCARD computed::calc::Value &Calculation() const noexcept;
 
     /// @brief The result, with percentages of @p percentResolutionLength.
-    KRYS_NODISCARD double Evaluate(double percentResolutionLength, const css::ZoomFactor &) const noexcept;
+    KRYS_NODISCARD double Evaluate(double percentResolutionLength, const ZoomFactor &) const noexcept;
 
-    KRYS_NODISCARD double Evaluate(double percentResolutionLength, const css::ZoomNeeded &) const noexcept;
+    KRYS_NODISCARD double Evaluate(double percentResolutionLength, const ZoomNeeded &) const noexcept;
 
     KRYS_NODISCARD bool Equal(const UnevaluatedCalcBase &) const noexcept;
   };
 
   // Wrapper for `Ref<calc::Value>` that includes range and kind as part of the type.
-  template <css::specified::Numeric CSSType>
+  template <specified::Numeric CSSType>
   struct UnevaluatedCalc : UnevaluatedCalcBase
   {
     using UnevaluatedCalcBase::UnevaluatedCalcBase;
@@ -88,12 +88,12 @@ namespace krys::web::css::computed
     constexpr static auto Range = CSS::Range;
     constexpr static auto Kind = CSS::Kind;
 
-    explicit UnevaluatedCalc(css::computed::calc::Value &calculationValue) noexcept
+    explicit UnevaluatedCalc(computed::calc::Value &calculationValue) noexcept
         : UnevaluatedCalcBase(calculationValue)
     {
     }
 
-    explicit UnevaluatedCalc(css::computed::calc::Child &&child) noexcept
+    explicit UnevaluatedCalc(computed::calc::Child &&child) noexcept
         : UnevaluatedCalcBase(krys::move(child), Kind, Range)
     {
     }

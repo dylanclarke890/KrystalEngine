@@ -42,7 +42,7 @@ namespace krys::web::css
   {
     /// @brief The corners of a shape.
     // [ round <'border-radius'> ]?
-    KRYS_NODISCARD Maybe<css::specified::BorderRadius> ConsumeRound(TokenRange &tokens,
-                                                                    PropertyParserState &state) noexcept;
+    KRYS_NODISCARD Maybe<specified::BorderRadius> ConsumeRound(TokenRange &tokens,
+                                                               PropertyParserState &state) noexcept;
   }
 }

@@ -30,9 +30,8 @@
 
 namespace krys::web::css::traits
 {
-  computed::WordSpacing
-    ToComputed<computed::WordSpacing>::operator()(const specified::WordSpacing &value,
-                                                  const css::StyleBuilderState &state) noexcept
+  computed::WordSpacing ToComputed<computed::WordSpacing>::operator()(const specified::WordSpacing &value,
+                                                                      const StyleBuilderState &state) noexcept
   {
     auto conversionData = [&]() -> ToLengthConversionData
     {

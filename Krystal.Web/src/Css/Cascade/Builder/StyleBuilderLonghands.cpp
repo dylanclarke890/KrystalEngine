@@ -128,7 +128,7 @@ namespace krys::web::css
         }
         else
         {
-          SetLonghandValue<TLonghand>(state, css::ToComputed<typename TLonghand::Computed>(value, state));
+          SetLonghandValue<TLonghand>(state, ToComputed<typename TLonghand::Computed>(value, state));
         }
 
         if constexpr (HasExplicitlySetFlag<TLonghand>)

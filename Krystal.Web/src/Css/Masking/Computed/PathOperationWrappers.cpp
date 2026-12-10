@@ -36,34 +36,34 @@
 
 namespace krys::web::css
 {
-  CSSBoxType ToCSSBoxType(const css::specified::GeometryBox &box) noexcept
+  CSSBoxType ToCSSBoxType(const specified::GeometryBox &box) noexcept
   {
     return krys::SwitchOn(
-      box, [](css::keywords::ContentBox) { return CSSBoxType::ContentBox; }, [](css::keywords::PaddingBox)
-      { return CSSBoxType::PaddingBox; }, [](css::keywords::BorderBox) { return CSSBoxType::BorderBox; },
-      [](css::keywords::MarginBox) { return CSSBoxType::MarginBox; }, [](css::keywords::FillBox)
-      { return CSSBoxType::FillBox; }, [](css::keywords::StrokeBox) { return CSSBoxType::StrokeBox; },
-      [](css::keywords::ViewBox) { return CSSBoxType::ViewBox; });
+      box, [](keywords::ContentBox) { return CSSBoxType::ContentBox; }, [](keywords::PaddingBox)
+      { return CSSBoxType::PaddingBox; }, [](keywords::BorderBox) { return CSSBoxType::BorderBox; },
+      [](keywords::MarginBox) { return CSSBoxType::MarginBox; }, [](keywords::FillBox)
+      { return CSSBoxType::FillBox; }, [](keywords::StrokeBox) { return CSSBoxType::StrokeBox; },
+      [](keywords::ViewBox) { return CSSBoxType::ViewBox; });
   }
 
-  Maybe<css::specified::GeometryBox> ToGeometryBox(CSSBoxType box) noexcept
+  Maybe<specified::GeometryBox> ToGeometryBox(CSSBoxType box) noexcept
   {
     switch (box)
     {
       case CSSBoxType::BoxMissing: return null;
-      case CSSBoxType::ContentBox: return css::specified::GeometryBox {css::keywords::ContentBox {}};
-      case CSSBoxType::PaddingBox: return css::specified::GeometryBox {css::keywords::PaddingBox {}};
-      case CSSBoxType::BorderBox:  return css::specified::GeometryBox {css::keywords::BorderBox {}};
-      case CSSBoxType::MarginBox:  return css::specified::GeometryBox {css::keywords::MarginBox {}};
-      case CSSBoxType::FillBox:    return css::specified::GeometryBox {css::keywords::FillBox {}};
-      case CSSBoxType::StrokeBox:  return css::specified::GeometryBox {css::keywords::StrokeBox {}};
-      case CSSBoxType::ViewBox:    return css::specified::GeometryBox {css::keywords::ViewBox {}};
+      case CSSBoxType::ContentBox: return specified::GeometryBox {keywords::ContentBox {}};
+      case CSSBoxType::PaddingBox: return specified::GeometryBox {keywords::PaddingBox {}};
+      case CSSBoxType::BorderBox:  return specified::GeometryBox {keywords::BorderBox {}};
+      case CSSBoxType::MarginBox:  return specified::GeometryBox {keywords::MarginBox {}};
+      case CSSBoxType::FillBox:    return specified::GeometryBox {keywords::FillBox {}};
+      case CSSBoxType::StrokeBox:  return specified::GeometryBox {keywords::StrokeBox {}};
+      case CSSBoxType::ViewBox:    return specified::GeometryBox {keywords::ViewBox {}};
     }
     krys_unreachable();
   }
 
   Ref<PathOperation> ReferencePathOperationFor(const StyleBuilderState &state,
-                                               const css::specified::Url &url) noexcept
+                                               const specified::Url &url) noexcept
   {
     auto styleUrl = ToComputedUrl(url, state.GetDocument());
     auto fragment = SVGURIReference::FragmentIdentifierFromIRIString(styleUrl, state.GetDocument());

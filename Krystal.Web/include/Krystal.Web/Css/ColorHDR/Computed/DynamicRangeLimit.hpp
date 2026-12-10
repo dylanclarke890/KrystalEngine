@@ -68,17 +68,17 @@ namespace krys::web::css::computed
   {
   private:
     // The mix function is never null, except after a move.
-    using Kind = CompactVariant<css::keywords::Standard, css::keywords::Constrained, css::keywords::NoLimit,
+    using Kind = CompactVariant<keywords::Standard, keywords::Constrained, keywords::NoLimit,
                                 UniquePtr<DynamicRangeLimitMixFunction>>;
 
     Kind _value;
 
   public:
-    DynamicRangeLimit(css::keywords::Standard keyword) noexcept;
+    DynamicRangeLimit(keywords::Standard keyword) noexcept;
 
-    DynamicRangeLimit(css::keywords::Constrained keyword) noexcept;
+    DynamicRangeLimit(keywords::Constrained keyword) noexcept;
 
-    DynamicRangeLimit(css::keywords::NoLimit keyword) noexcept;
+    DynamicRangeLimit(keywords::NoLimit keyword) noexcept;
 
     DynamicRangeLimit(DynamicRangeLimitMixFunction &&mix) noexcept;
 
@@ -101,15 +101,15 @@ namespace krys::web::css::computed
     KRYS_NODISCARD static Kind CopyKind(const Kind &other) noexcept;
   };
 
-  inline DynamicRangeLimit::DynamicRangeLimit(css::keywords::Standard keyword) noexcept : _value {keyword}
+  inline DynamicRangeLimit::DynamicRangeLimit(keywords::Standard keyword) noexcept : _value {keyword}
   {
   }
 
-  inline DynamicRangeLimit::DynamicRangeLimit(css::keywords::Constrained keyword) noexcept : _value {keyword}
+  inline DynamicRangeLimit::DynamicRangeLimit(keywords::Constrained keyword) noexcept : _value {keyword}
   {
   }
 
-  inline DynamicRangeLimit::DynamicRangeLimit(css::keywords::NoLimit keyword) noexcept : _value {keyword}
+  inline DynamicRangeLimit::DynamicRangeLimit(keywords::NoLimit keyword) noexcept : _value {keyword}
   {
   }
 
@@ -138,18 +138,18 @@ namespace krys::web::css::computed
   decltype(auto) DynamicRangeLimit::SwitchOn(F &&...f) const
   {
     auto visitor = CreateVisitor(std::forward<F>(f)...);
-    using ResultType = decltype(visitor(std::declval<css::keywords::Standard>()));
+    using ResultType = decltype(visitor(std::declval<keywords::Standard>()));
 
     return krys::SwitchOn(
-      _value, [&]<css::ValueId Id>(const css::KeywordValueConstant<Id> &keyword) -> ResultType
-      { return visitor(keyword); },
+      _value,
+      [&]<ValueId Id>(const KeywordValueConstant<Id> &keyword) -> ResultType { return visitor(keyword); },
       [&](const UniquePtr<DynamicRangeLimitMixFunction> &mix) -> ResultType { return visitor(*mix); });
   }
 
   inline DynamicRangeLimit::Kind DynamicRangeLimit::CopyKind(const Kind &other) noexcept
   {
     return krys::SwitchOn(
-      other, []<css::ValueId Id>(const css::KeywordValueConstant<Id> &keyword) { return Kind {keyword}; },
+      other, []<ValueId Id>(const KeywordValueConstant<Id> &keyword) { return Kind {keyword}; },
       [](const UniquePtr<DynamicRangeLimitMixFunction> &mix)
       { return Kind {CreateUnique<DynamicRangeLimitMixFunction>(*mix)}; });
   }
@@ -161,7 +161,7 @@ namespace krys::web::css::traits
   struct ToComputed<computed::DynamicRangeLimit>
   {
     KRYS_NODISCARD computed::DynamicRangeLimit operator()(const specified::DynamicRangeLimit &,
-                                                          const css::StyleBuilderState &) noexcept;
+                                                          const StyleBuilderState &) noexcept;
 
     KRYS_NODISCARD computed::DynamicRangeLimit operator()(const specified::DynamicRangeLimit &,
                                                           const ToLengthConversionData &) noexcept;

@@ -61,7 +61,7 @@ namespace krys::web::css::specified::calc
 
       GroupingParenthesis Grouping = GroupingParenthesis::Include;
       calc::Stage Stage = calc::Stage::Specified;
-      css::NumericRange Range = css::All;
+      NumericRange Range = All;
     };
 
     struct ParenthesisSaver
@@ -329,7 +329,7 @@ namespace krys::web::css::specified::calc
   // MARK: Math Function
   // https://drafts.csswg.org/css-values-4/#serialize-a-math-function
 
-  static double ClampValue(double value, css::NumericRange range) noexcept
+  static double ClampValue(double value, NumericRange range) noexcept
   {
     value = std::isnan(value) ? 0 : value;
     return std::clamp(value, range.Min, range.Max);
@@ -586,36 +586,36 @@ namespace krys::web::css::specified::calc
   }
 
   static void SerialiseAnchorSizeDimension(StringBuilder &builder,
-                                           css::specified::AnchorSizeDimension dimension) noexcept
+                                           specified::AnchorSizeDimension dimension) noexcept
   {
     switch (dimension)
     {
-      case css::specified::AnchorSizeDimension::Width:
+      case specified::AnchorSizeDimension::Width:
       {
         builder.Append(u8"width");
         break;
       }
-      case css::specified::AnchorSizeDimension::Height:
+      case specified::AnchorSizeDimension::Height:
       {
         builder.Append(u8"height");
         break;
       }
-      case css::specified::AnchorSizeDimension::Block:
+      case specified::AnchorSizeDimension::Block:
       {
         builder.Append(u8"block");
         break;
       }
-      case css::specified::AnchorSizeDimension::Inline:
+      case specified::AnchorSizeDimension::Inline:
       {
         builder.Append(u8"inline");
         break;
       }
-      case css::specified::AnchorSizeDimension::SelfBlock:
+      case specified::AnchorSizeDimension::SelfBlock:
       {
         builder.Append(u8"self-block");
         break;
       }
-      case css::specified::AnchorSizeDimension::SelfInline:
+      case specified::AnchorSizeDimension::SelfInline:
       {
         builder.Append(u8"self-inline");
         break;

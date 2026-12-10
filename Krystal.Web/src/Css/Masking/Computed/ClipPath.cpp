@@ -32,7 +32,7 @@
 namespace krys::web::css::traits
 {
   computed::ClipPath ToComputed<computed::ClipPath>::operator()(const specified::ClipPath &clipPath,
-                                                                const css::StyleBuilderState &state) noexcept
+                                                                const StyleBuilderState &state) noexcept
   {
     auto clipPathOf = [](RefPtr<PathOperation> operation)
     {
@@ -49,7 +49,7 @@ namespace krys::web::css::traits
         if (shapeAndBox.Shape)
         {
           return clipPathOf(ShapePathOperation::Create(
-            css::ToComputed<computed::BasicShape>(*shapeAndBox.Shape, state, std::nullopt), box));
+            css::ToComputed<computed::BasicShape>(*shapeAndBox.Shape, state, null), box));
         }
         return clipPathOf(BoxPathOperation::Create(box));
       });

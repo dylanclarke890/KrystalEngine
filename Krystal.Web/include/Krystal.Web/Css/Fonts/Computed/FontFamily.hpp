@@ -55,38 +55,38 @@ namespace krys::web::css::computed
     template <typename... F>
     decltype(auto) SwitchOn(F &&...f) const noexcept
     {
-      using namespace css::generic_font_family_names;
+      using namespace generic_font_family_names;
 
       auto visitor = krys::CreateVisitor(std::forward<F>(f)...);
 
       // <generic-family>
       if (Value == CursiveFamily())
       {
-        return visitor(css::keywords::Cursive {});
+        return visitor(keywords::Cursive {});
       }
       if (Value == FantasyFamily())
       {
-        return visitor(css::keywords::Fantasy {});
+        return visitor(keywords::Fantasy {});
       }
       if (Value == MonospaceFamily())
       {
-        return visitor(css::keywords::Monospace {});
+        return visitor(keywords::Monospace {});
       }
       if (Value == MathFamily())
       {
-        return visitor(css::keywords::Math {});
+        return visitor(keywords::Math {});
       }
       if (Value == SansSerifFamily())
       {
-        return visitor(css::keywords::SansSerif {});
+        return visitor(keywords::SansSerif {});
       }
       if (Value == SerifFamily())
       {
-        return visitor(css::keywords::Serif {});
+        return visitor(keywords::Serif {});
       }
       if (Value == SystemUiFamily())
       {
-        return visitor(css::keywords::SystemUi {});
+        return visitor(keywords::SystemUi {});
       }
       // <family-name>
       return visitor(FontFamilyName {Value});

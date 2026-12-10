@@ -12,11 +12,11 @@
 
 namespace krys::web::css
 {
-  using namespace css::literals;
+  using namespace literals;
 
   namespace
   {
-    using Type = css::computed::TransformFunctionType;
+    using Type = computed::TransformFunctionType;
 
     KRYS_NODISCARD constexpr bool IsTranslateFunctionType(Type type) noexcept
     {
@@ -43,8 +43,8 @@ namespace krys::web::css
 
     /// @brief The type @p from and @p to blend into: @p to's if they're of the same type or @p from is the
     /// identity, else their shared primitive.
-    KRYS_NODISCARD Maybe<Type> BlendedFunctionType(const css::computed::TransformFunction *from,
-                                                   const css::computed::TransformFunction &to) noexcept
+    KRYS_NODISCARD Maybe<Type> BlendedFunctionType(const computed::TransformFunction *from,
+                                                   const computed::TransformFunction &to) noexcept
     {
       if (!from || from->GetType() == to.GetType())
       {
@@ -55,20 +55,20 @@ namespace krys::web::css
 
     /// @brief A scale factor blended: as other numbers when replacing, multiplied when added, and summed
     /// (less the identity's 1) when accumulated.
-    KRYS_NODISCARD css::computed::NumberOrPercentageResolvedToNumber<>
-      BlendScaleFunctionFactor(css::computed::NumberOrPercentageResolvedToNumber<> from,
-                               css::computed::NumberOrPercentageResolvedToNumber<> to,
+    KRYS_NODISCARD computed::NumberOrPercentageResolvedToNumber<>
+      BlendScaleFunctionFactor(computed::NumberOrPercentageResolvedToNumber<> from,
+                               computed::NumberOrPercentageResolvedToNumber<> to,
                                const BlendingContext &context) noexcept
     {
       switch (context.CompositeOperation)
       {
-        case CompositeOperation::Replace: return css::Blend(from, to, context);
+        case CompositeOperation::Replace: return Blend(from, to, context);
         case CompositeOperation::Add:
           krys_debug_assert(context.Progress == 1);
-          return css::computed::NumberOrPercentageResolvedToNumber<> {from.Value.Value * to.Value.Value};
+          return computed::NumberOrPercentageResolvedToNumber<> {from.Value.Value * to.Value.Value};
         case CompositeOperation::Accumulate:
           krys_debug_assert(context.Progress == 1);
-          return css::computed::NumberOrPercentageResolvedToNumber<> {from.Value.Value + to.Value.Value - 1};
+          return computed::NumberOrPercentageResolvedToNumber<> {from.Value.Value + to.Value.Value - 1};
       }
       krys_unreachable();
     }
@@ -82,13 +82,13 @@ namespace krys::web::css
       return to;
     }
 
-    KRYS_NODISCARD css::computed::MatrixFunction ToMatrixFunction(const TransformationMatrix &matrix) noexcept
+    KRYS_NODISCARD computed::MatrixFunction ToMatrixFunction(const TransformationMatrix &matrix) noexcept
     {
       return {matrix.A(), matrix.B(), matrix.C(), matrix.D(), matrix.E(), matrix.F()};
     }
 
     /// @brief The axis of @p rotation as a unit vector, or zero without one.
-    KRYS_NODISCARD Point3F UnitRotationAxis(const css::computed::RotateFunction &rotation) noexcept
+    KRYS_NODISCARD Point3F UnitRotationAxis(const computed::RotateFunction &rotation) noexcept
     {
       if (const double length = std::hypot(rotation.X.Value, rotation.Y.Value, rotation.Z.Value))
       {
@@ -100,18 +100,18 @@ namespace krys::web::css
 
     /// @brief Rotations blend by angle about a common axis; with different axes and both angles non-zero, as
     /// matrices, the result being converted back to an axis and angle.
-    KRYS_NODISCARD css::computed::TransformFunction
-      BlendRotateFunctions(const css::computed::RotateFunction *from, const css::computed::RotateFunction &to,
-                           Type type, const BlendingContext &context) noexcept
+    KRYS_NODISCARD computed::TransformFunction BlendRotateFunctions(const computed::RotateFunction *from,
+                                                                    const computed::RotateFunction &to,
+                                                                    Type type,
+                                                                    const BlendingContext &context) noexcept
     {
-      const auto fromAngle = from ? from->Angle : css::computed::Angle<> {0};
+      const auto fromAngle = from ? from->Angle : computed::Angle<> {0};
       const auto fromAxis = from ? UnitRotationAxis(*from) : Point3F(0, 0, 1);
       const auto toAxis = UnitRotationAxis(to);
       if (fromAngle.IsZero() || to.Angle.IsZero() || fromAxis == toAxis)
       {
         const auto axis = fromAngle.IsZero() && !to.Angle.IsZero() ? toAxis : fromAxis;
-        return {css::computed::RotateFunction {axis.X(), axis.Y(), axis.Z(),
-                                               css::Blend(fromAngle, to.Angle, context)},
+        return {computed::RotateFunction {axis.X(), axis.Y(), axis.Z(), Blend(fromAngle, to.Angle, context)},
                 type};
       }
 
@@ -130,31 +130,31 @@ namespace krys::web::css
       const double length = std::hypot(q.x, q.y, q.z);
       if (length <= 0.00001)
       {
-        return {css::computed::RotateFunction {0, 0, 1, 0}, Type::Rotate3D};
+        return {computed::RotateFunction {0, 0, 1, 0}, Type::Rotate3D};
       }
       return {
-        css::computed::RotateFunction {q.x / length, q.y / length, q.z / length, rad2deg(std::acos(q.w) * 2)},
+        computed::RotateFunction {q.x / length, q.y / length, q.z / length, rad2deg(std::acos(q.w) * 2)},
         Type::Rotate3D};
     }
 
     /// @brief The distance @p perspective blends with, clamped to 1px as when drawn; null for none.
     KRYS_NODISCARD Maybe<float>
-      BlendedPerspectiveDistance(const css::computed::PerspectiveFunction &perspective) noexcept
+      BlendedPerspectiveDistance(const computed::PerspectiveFunction &perspective) noexcept
     {
       return krys::SwitchOn(
-        perspective.Distance, [](const css::keywords::None &) -> Maybe<float> { return null; },
-        [](const css::computed::Perspective::Length &length) -> Maybe<float>
+        perspective.Distance, [](const keywords::None &) -> Maybe<float> { return null; },
+        [](const computed::Perspective::Length &length) -> Maybe<float>
         { return std::max(1.0f, length.UnresolvedValue()); });
     }
 
     /// @brief Perspectives blend through their inverses, as the matrices blending would; no perspective is
     /// an inverse of zero.
-    KRYS_NODISCARD css::computed::PerspectiveFunction
-      BlendPerspectiveFunctions(const css::computed::PerspectiveFunction *from,
-                                const css::computed::PerspectiveFunction *to,
+    KRYS_NODISCARD computed::PerspectiveFunction
+      BlendPerspectiveFunctions(const computed::PerspectiveFunction *from,
+                                const computed::PerspectiveFunction *to,
                                 const BlendingContext &context) noexcept
     {
-      const auto inverse = [](const css::computed::PerspectiveFunction *perspective)
+      const auto inverse = [](const computed::PerspectiveFunction *perspective)
       {
         const auto distance = perspective ? BlendedPerspectiveDistance(*perspective) : null;
         return distance ? 1.0 / *distance : 0.0;
@@ -162,15 +162,15 @@ namespace krys::web::css
       const double blended = web::Blend(inverse(from), inverse(to), context);
       if (blended > 0 && std::isnormal(blended))
       {
-        return {css::computed::Perspective::Length {static_cast<float>(1 / blended)}};
+        return {computed::Perspective::Length {static_cast<float>(1 / blended)}};
       }
-      return {css::keywords::None {}};
+      return {keywords::None {}};
     }
   }
 
-  css::computed::TransformFunction BlendTransformFunctions(const css::computed::TransformFunction *from,
-                                                           const css::computed::TransformFunction &to,
-                                                           const BlendingContext &context) noexcept
+  computed::TransformFunction BlendTransformFunctions(const computed::TransformFunction *from,
+                                                      const computed::TransformFunction &to,
+                                                      const BlendingContext &context) noexcept
   {
     const auto type = BlendedFunctionType(from, to);
     if (!type)
@@ -184,157 +184,148 @@ namespace krys::web::css
     };
     return krys::SwitchOn(
       to.GetFunction(),
-      [&](const css::computed::TranslateFunction &function) -> css::computed::TransformFunction
+      [&](const computed::TranslateFunction &function) -> computed::TransformFunction
       {
         const auto *start = fromAs(function);
-        return {css::computed::TranslateFunction {
-                  css::Blend(start ? start->X : css::computed::TranslateLengthPercentage {0_css_px},
-                             function.X, context),
-                  css::Blend(start ? start->Y : css::computed::TranslateLengthPercentage {0_css_px},
-                             function.Y, context),
-                  css::Blend(start ? start->Z : css::computed::Length<> {0_css_px}, function.Z, context)},
-                *type};
+        return {
+          computed::TranslateFunction {
+            Blend(start ? start->X : computed::TranslateLengthPercentage {0_css_px}, function.X, context),
+            Blend(start ? start->Y : computed::TranslateLengthPercentage {0_css_px}, function.Y, context),
+            Blend(start ? start->Z : computed::Length<> {0_css_px}, function.Z, context)},
+          *type};
       },
-      [&](const css::computed::ScaleFunction &function) -> css::computed::TransformFunction
+      [&](const computed::ScaleFunction &function) -> computed::TransformFunction
       {
-        const auto start = fromAs(function) ? *fromAs(function) : css::computed::ScaleFunction {};
-        return {css::computed::ScaleFunction {BlendScaleFunctionFactor(start.X, function.X, context),
-                                              BlendScaleFunctionFactor(start.Y, function.Y, context),
-                                              BlendScaleFunctionFactor(start.Z, function.Z, context)},
+        const auto start = fromAs(function) ? *fromAs(function) : computed::ScaleFunction {};
+        return {computed::ScaleFunction {BlendScaleFunctionFactor(start.X, function.X, context),
+                                         BlendScaleFunctionFactor(start.Y, function.Y, context),
+                                         BlendScaleFunctionFactor(start.Z, function.Z, context)},
                 *type};
       },
-      [&](const css::computed::RotateFunction &function) -> css::computed::TransformFunction
+      [&](const computed::RotateFunction &function) -> computed::TransformFunction
       { return BlendRotateFunctions(fromAs(function), function, *type, context); },
-      [&](const css::computed::SkewFunction &function) -> css::computed::TransformFunction
+      [&](const computed::SkewFunction &function) -> computed::TransformFunction
       {
-        const auto start = fromAs(function) ? *fromAs(function) : css::computed::SkewFunction {};
-        return {css::computed::SkewFunction {css::Blend(start.AngleX, function.AngleX, context),
-                                             css::Blend(start.AngleY, function.AngleY, context)},
+        const auto start = fromAs(function) ? *fromAs(function) : computed::SkewFunction {};
+        return {computed::SkewFunction {Blend(start.AngleX, function.AngleX, context),
+                                        Blend(start.AngleY, function.AngleY, context)},
                 *type};
       },
-      [&](const css::computed::MatrixFunction &function) -> css::computed::TransformFunction
+      [&](const computed::MatrixFunction &function) -> computed::TransformFunction
       {
         const auto start = fromAs(function) ? fromAs(function)->Matrix() : TransformationMatrix();
-        return css::computed::TransformFunction(
+        return computed::TransformFunction(
           ToMatrixFunction(BlendFunctionMatrices(start, function.Matrix(), context)));
       },
-      [&](const css::computed::Matrix3DFunction &function) -> css::computed::TransformFunction
+      [&](const computed::Matrix3DFunction &function) -> computed::TransformFunction
       {
         const auto start = fromAs(function) ? fromAs(function)->Matrix() : TransformationMatrix();
-        return css::computed::TransformFunction(
-          css::computed::Matrix3DFunction(BlendFunctionMatrices(start, function.Matrix(), context)));
+        return computed::TransformFunction(
+          computed::Matrix3DFunction(BlendFunctionMatrices(start, function.Matrix(), context)));
       },
-      [&](const css::computed::PerspectiveFunction &function) -> css::computed::TransformFunction
+      [&](const computed::PerspectiveFunction &function) -> computed::TransformFunction
       {
-        return css::computed::TransformFunction(
-          BlendPerspectiveFunctions(fromAs(function), &function, context));
+        return computed::TransformFunction(BlendPerspectiveFunctions(fromAs(function), &function, context));
       });
   }
 
-  css::computed::TransformFunction
-    BlendTransformFunctionToIdentity(const css::computed::TransformFunction &from,
-                                     const BlendingContext &context) noexcept
+  computed::TransformFunction BlendTransformFunctionToIdentity(const computed::TransformFunction &from,
+                                                               const BlendingContext &context) noexcept
   {
     const auto type = from.GetType();
     return krys::SwitchOn(
       from.GetFunction(),
-      [&](const css::computed::TranslateFunction &function) -> css::computed::TransformFunction
+      [&](const computed::TranslateFunction &function) -> computed::TransformFunction
       {
-        return {css::computed::TranslateFunction {
-                  css::Blend(function.X, css::computed::TranslateLengthPercentage {0_css_px}, context),
-                  css::Blend(function.Y, css::computed::TranslateLengthPercentage {0_css_px}, context),
-                  css::Blend(function.Z, css::computed::Length<> {0_css_px}, context)},
+        return {computed::TranslateFunction {
+                  Blend(function.X, computed::TranslateLengthPercentage {0_css_px}, context),
+                  Blend(function.Y, computed::TranslateLengthPercentage {0_css_px}, context),
+                  Blend(function.Z, computed::Length<> {0_css_px}, context)},
                 type};
       },
-      [&](const css::computed::ScaleFunction &function) -> css::computed::TransformFunction
+      [&](const computed::ScaleFunction &function) -> computed::TransformFunction
       {
-        return {css::computed::ScaleFunction {BlendScaleFunctionFactor(function.X, 1.0, context),
-                                              BlendScaleFunctionFactor(function.Y, 1.0, context),
-                                              BlendScaleFunctionFactor(function.Z, 1.0, context)},
+        return {computed::ScaleFunction {BlendScaleFunctionFactor(function.X, 1.0, context),
+                                         BlendScaleFunctionFactor(function.Y, 1.0, context),
+                                         BlendScaleFunctionFactor(function.Z, 1.0, context)},
                 type};
       },
-      [&](const css::computed::RotateFunction &function) -> css::computed::TransformFunction
+      [&](const computed::RotateFunction &function) -> computed::TransformFunction
       {
         // Accumulating onto the identity leaves the rotation as it is.
         if (context.CompositeOperation == CompositeOperation::Accumulate)
         {
           return {function, type};
         }
-        return {
-          css::computed::RotateFunction {function.X, function.Y, function.Z,
-                                         function.Angle.Value - function.Angle.Value * context.Progress},
-          type};
+        return {computed::RotateFunction {function.X, function.Y, function.Z,
+                                          function.Angle.Value - function.Angle.Value * context.Progress},
+                type};
       },
-      [&](const css::computed::SkewFunction &function) -> css::computed::TransformFunction
+      [&](const computed::SkewFunction &function) -> computed::TransformFunction
       {
-        return {
-          css::computed::SkewFunction {css::Blend(function.AngleX, css::computed::Angle<> {0.0}, context),
-                                       css::Blend(function.AngleY, css::computed::Angle<> {0.0}, context)},
-          type};
+        return {computed::SkewFunction {Blend(function.AngleX, computed::Angle<> {0.0}, context),
+                                        Blend(function.AngleY, computed::Angle<> {0.0}, context)},
+                type};
       },
-      [&](const css::computed::MatrixFunction &function) -> css::computed::TransformFunction
+      [&](const computed::MatrixFunction &function) -> computed::TransformFunction
       {
-        return css::computed::TransformFunction(
+        return computed::TransformFunction(
           ToMatrixFunction(BlendFunctionMatrices(function.Matrix(), {}, context)));
       },
-      [&](const css::computed::Matrix3DFunction &function) -> css::computed::TransformFunction
+      [&](const computed::Matrix3DFunction &function) -> computed::TransformFunction
       {
-        return css::computed::TransformFunction(
-          css::computed::Matrix3DFunction(BlendFunctionMatrices(function.Matrix(), {}, context)));
+        return computed::TransformFunction(
+          computed::Matrix3DFunction(BlendFunctionMatrices(function.Matrix(), {}, context)));
       },
-      [&](const css::computed::PerspectiveFunction &function) -> css::computed::TransformFunction
-      { return css::computed::TransformFunction(BlendPerspectiveFunctions(&function, nullptr, context)); });
+      [&](const computed::PerspectiveFunction &function) -> computed::TransformFunction
+      { return computed::TransformFunction(BlendPerspectiveFunctions(&function, nullptr, context)); });
   }
 }
 
 namespace krys::web::css::computed
 {
-  css::computed::TransformFunction::TransformFunction(css::computed::TranslateFunction function,
-                                                      Type type) noexcept
+  computed::TransformFunction::TransformFunction(computed::TranslateFunction function, Type type) noexcept
       : _function(krys::move(function)), _type(type)
   {
     krys_assert(css::IsTranslateFunctionType(type));
   }
 
-  css::computed::TransformFunction::TransformFunction(css::computed::ScaleFunction function,
-                                                      Type type) noexcept
+  computed::TransformFunction::TransformFunction(computed::ScaleFunction function, Type type) noexcept
       : _function(function), _type(type)
   {
     krys_assert(css::IsScaleFunctionType(type));
   }
 
-  css::computed::TransformFunction::TransformFunction(css::computed::RotateFunction function,
-                                                      Type type) noexcept
+  computed::TransformFunction::TransformFunction(computed::RotateFunction function, Type type) noexcept
       : _function(function), _type(type)
   {
     krys_assert(css::IsRotateFunctionType(type));
   }
 
-  css::computed::TransformFunction::TransformFunction(css::computed::SkewFunction function,
-                                                      Type type) noexcept
+  computed::TransformFunction::TransformFunction(computed::SkewFunction function, Type type) noexcept
       : _function(function), _type(type)
   {
     krys_assert(css::IsSkewFunctionType(type));
   }
 
-  css::computed::TransformFunction::TransformFunction(css::computed::MatrixFunction function) noexcept
+  computed::TransformFunction::TransformFunction(computed::MatrixFunction function) noexcept
       : _function(function), _type(Type::Matrix)
   {
   }
 
-  css::computed::TransformFunction::TransformFunction(css::computed::Matrix3DFunction function) noexcept
+  computed::TransformFunction::TransformFunction(computed::Matrix3DFunction function) noexcept
       : _function(krys::move(function)), _type(Type::Matrix3D)
   {
   }
 
-  css::computed::TransformFunction::TransformFunction(css::computed::PerspectiveFunction function) noexcept
+  computed::TransformFunction::TransformFunction(computed::PerspectiveFunction function) noexcept
       : _function(function), _type(Type::Perspective)
   {
   }
 
-  css::computed::TransformFunctionType css::computed::TransformFunction::PrimitiveType() const noexcept
+  computed::TransformFunctionType computed::TransformFunction::PrimitiveType() const noexcept
   {
-    if (const auto *translate = GetIf<css::computed::TranslateFunction>())
+    if (const auto *translate = GetIf<computed::TranslateFunction>())
     {
       return translate->Z.IsZero() ? Type::Translate : Type::Translate3D;
     }
@@ -349,7 +340,7 @@ namespace krys::web::css::computed
     return _type;
   }
 
-  bool css::computed::TransformFunction::Is3DOperation() const noexcept
+  bool computed::TransformFunction::Is3DOperation() const noexcept
   {
     switch (_type)
     {
@@ -366,67 +357,66 @@ namespace krys::web::css::computed
     }
   }
 
-  bool css::computed::TransformFunction::IsIdentity() const noexcept
+  bool computed::TransformFunction::IsIdentity() const noexcept
   {
     return krys::SwitchOn(
-      _function, [](const css::computed::TranslateFunction &function)
+      _function, [](const computed::TranslateFunction &function)
       { return function.X.IsKnownZero() && function.Y.IsKnownZero() && function.Z.IsZero(); },
-      [](const css::computed::ScaleFunction &function)
+      [](const computed::ScaleFunction &function)
       { return function.X == 1 && function.Y == 1 && function.Z == 1; },
-      [](const css::computed::RotateFunction &function) { return function.Angle.IsZero(); },
-      [](const css::computed::SkewFunction &function)
+      [](const computed::RotateFunction &function) { return function.Angle.IsZero(); },
+      [](const computed::SkewFunction &function)
       { return function.AngleX.IsZero() && function.AngleY.IsZero(); },
-      [](const css::computed::MatrixFunction &function)
+      [](const computed::MatrixFunction &function)
       {
         return function.A == 1 && function.B == 0 && function.C == 0 && function.D == 1 && function.E == 0
                && function.F == 0;
       },
-      [](const css::computed::Matrix3DFunction &function) { return function.Matrix().IsIdentity(); },
-      [](const css::computed::PerspectiveFunction &function) { return function.Distance.IsNone(); });
+      [](const computed::Matrix3DFunction &function) { return function.Matrix().IsIdentity(); },
+      [](const computed::PerspectiveFunction &function) { return function.Distance.IsNone(); });
   }
 
-  bool css::computed::TransformFunction::IsAffectedByTransformOrigin() const noexcept
+  bool computed::TransformFunction::IsAffectedByTransformOrigin() const noexcept
   {
-    return !GetIf<css::computed::TranslateFunction>() && !IsIdentity();
+    return !GetIf<computed::TranslateFunction>() && !IsIdentity();
   }
 
-  bool css::computed::TransformFunction::IsRepresentableIn2D() const noexcept
+  bool computed::TransformFunction::IsRepresentableIn2D() const noexcept
   {
     return krys::SwitchOn(
-      _function, [](const css::computed::TranslateFunction &function) { return function.Z.IsZero(); },
-      [](const css::computed::ScaleFunction &function) { return function.Z == 1; },
-      [](const css::computed::RotateFunction &function)
+      _function, [](const computed::TranslateFunction &function) { return function.Z.IsZero(); },
+      [](const computed::ScaleFunction &function) { return function.Z == 1; },
+      [](const computed::RotateFunction &function)
       { return (function.X.IsZero() && function.Y.IsZero()) || function.Angle.IsZero(); },
-      [](const css::computed::SkewFunction &) { return true; },
-      [](const css::computed::MatrixFunction &) { return true; },
-      [](const css::computed::Matrix3DFunction &function) { return function.Matrix().IsAffine(); },
-      [](const css::computed::PerspectiveFunction &) { return false; });
+      [](const computed::SkewFunction &) { return true; },
+      [](const computed::MatrixFunction &) { return true; }, [](const computed::Matrix3DFunction &function)
+      { return function.Matrix().IsAffine(); }, [](const computed::PerspectiveFunction &) { return false; });
   }
 
-  css::computed::TransformFunctionSizeDependencies
-    css::computed::TransformFunction::ComputeSizeDependencies() const noexcept
+  computed::TransformFunctionSizeDependencies
+    computed::TransformFunction::ComputeSizeDependencies() const noexcept
   {
-    if (const auto *translate = GetIf<css::computed::TranslateFunction>())
+    if (const auto *translate = GetIf<computed::TranslateFunction>())
     {
       return {.IsWidthDependent = translate->X.IsPercent(), .IsHeightDependent = translate->Y.IsPercent()};
     }
     return {};
   }
 
-  void css::computed::TransformFunction::Apply(TransformationMatrix &matrix,
-                                               const SizeF &borderBoxSize) const noexcept
+  void computed::TransformFunction::Apply(TransformationMatrix &matrix,
+                                          const SizeF &borderBoxSize) const noexcept
   {
     krys::SwitchOn(
       _function,
-      [&](const css::computed::TranslateFunction &function)
+      [&](const computed::TranslateFunction &function)
       {
-        matrix.Translate3d(css::Evaluate<float>(function.X, borderBoxSize.Width(), css::ZoomNeeded {}),
-                           css::Evaluate<float>(function.Y, borderBoxSize.Height(), css::ZoomNeeded {}),
-                           css::Evaluate<float>(function.Z, css::ZoomNeeded {}));
+        matrix.Translate3d(css::Evaluate<float>(function.X, borderBoxSize.Width(), ZoomNeeded {}),
+                           css::Evaluate<float>(function.Y, borderBoxSize.Height(), ZoomNeeded {}),
+                           css::Evaluate<float>(function.Z, ZoomNeeded {}));
       },
-      [&](const css::computed::ScaleFunction &function)
+      [&](const computed::ScaleFunction &function)
       { matrix.Scale3d(function.X.Value.Value, function.Y.Value.Value, function.Z.Value.Value); },
-      [&](const css::computed::RotateFunction &function)
+      [&](const computed::RotateFunction &function)
       {
         if (_type == Type::Rotate)
         {
@@ -437,56 +427,55 @@ namespace krys::web::css::computed
           matrix.Rotate3d(function.X.Value, function.Y.Value, function.Z.Value, function.Angle.Value);
         }
       },
-      [&](const css::computed::SkewFunction &function)
+      [&](const computed::SkewFunction &function)
       { matrix.Skew(function.AngleX.Value, function.AngleY.Value); },
-      [&](const css::computed::MatrixFunction &function) { matrix.Multiply(function.Matrix()); },
-      [&](const css::computed::Matrix3DFunction &function) { matrix.Multiply(function.Matrix()); },
-      [&](const css::computed::PerspectiveFunction &function)
+      [&](const computed::MatrixFunction &function) { matrix.Multiply(function.Matrix()); },
+      [&](const computed::Matrix3DFunction &function) { matrix.Multiply(function.Matrix()); },
+      [&](const computed::PerspectiveFunction &function)
       {
         if (const auto distance = function.Distance.TryValue())
         {
-          matrix.ApplyPerspective(std::max(1.0f, css::Evaluate<float>(*distance, css::ZoomNeeded {})));
+          matrix.ApplyPerspective(std::max(1.0f, css::Evaluate<float>(*distance, ZoomNeeded {})));
         }
       });
   }
 
-  TransformOperation css::computed::TransformFunction::ToPlatform(const SizeF &borderBoxSize) const noexcept
+  TransformOperation computed::TransformFunction::ToPlatform(const SizeF &borderBoxSize) const noexcept
   {
     return krys::SwitchOn(
       _function,
-      [&](const css::computed::TranslateFunction &function) -> TransformOperation
+      [&](const computed::TranslateFunction &function) -> TransformOperation
       {
-        return {
-          TranslateOperation {css::Evaluate<float>(function.X, borderBoxSize.Width(), css::ZoomNeeded {}),
-                              css::Evaluate<float>(function.Y, borderBoxSize.Height(), css::ZoomNeeded {}),
-                              css::Evaluate<float>(function.Z, css::ZoomNeeded {})},
-          _type};
+        return {TranslateOperation {css::Evaluate<float>(function.X, borderBoxSize.Width(), ZoomNeeded {}),
+                                    css::Evaluate<float>(function.Y, borderBoxSize.Height(), ZoomNeeded {}),
+                                    css::Evaluate<float>(function.Z, ZoomNeeded {})},
+                _type};
       },
-      [&](const css::computed::ScaleFunction &function) -> TransformOperation
+      [&](const computed::ScaleFunction &function) -> TransformOperation
       {
         return {ScaleOperation {function.X.Value.Value, function.Y.Value.Value, function.Z.Value.Value},
                 _type};
       },
-      [&](const css::computed::RotateFunction &function) -> TransformOperation
+      [&](const computed::RotateFunction &function) -> TransformOperation
       {
         return {RotateOperation {function.X.Value, function.Y.Value, function.Z.Value, function.Angle.Value},
                 _type};
       },
-      [&](const css::computed::SkewFunction &function) -> TransformOperation
+      [&](const computed::SkewFunction &function) -> TransformOperation
       { return {SkewOperation {function.AngleX.Value, function.AngleY.Value}, _type}; },
-      [](const css::computed::MatrixFunction &function) -> TransformOperation
+      [](const computed::MatrixFunction &function) -> TransformOperation
       {
         return TransformOperation(MatrixOperation {function.A.Value, function.B.Value, function.C.Value,
                                                    function.D.Value, function.E.Value, function.F.Value});
       },
-      [](const css::computed::Matrix3DFunction &function) -> TransformOperation
+      [](const computed::Matrix3DFunction &function) -> TransformOperation
       { return TransformOperation(function); },
-      [](const css::computed::PerspectiveFunction &function) -> TransformOperation
+      [](const computed::PerspectiveFunction &function) -> TransformOperation
       {
         return TransformOperation(PerspectiveOperation {krys::SwitchOn(
-          function.Distance, [](const css::keywords::None &) -> Maybe<float> { return null; },
-          [](const css::computed::Perspective::Length &length) -> Maybe<float>
-          { return css::Evaluate<float>(length, css::ZoomNeeded {}); })});
+          function.Distance, [](const keywords::None &) -> Maybe<float> { return null; },
+          [](const computed::Perspective::Length &length) -> Maybe<float>
+          { return css::Evaluate<float>(length, ZoomNeeded {}); })});
       });
   }
 }

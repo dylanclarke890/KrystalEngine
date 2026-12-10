@@ -34,7 +34,7 @@ namespace krys::web::css::computed
   float TextUnderlineOffset::Resolve(const RenderStyle &style, float autoValue) const noexcept
   {
     return krys::SwitchOn(
-      *this, [&](const css::keywords::Auto &) -> float { return autoValue; }, [&](const Fixed &fixed) -> float
+      *this, [&](const keywords::Auto &) -> float { return autoValue; }, [&](const Fixed &fixed) -> float
       { return css::Evaluate<float>(fixed, style.UsedZoomForLength()); }, [&](const Calc &calc) -> float
       { return css::Evaluate<float>(calc, style.ComputedFontSize(), style.UsedZoomForLength()); },
       [&](const Percentage &percentage) -> float
@@ -46,7 +46,7 @@ namespace krys::web::css::traits
 {
   bool Blend<computed::TextUnderlineOffset>::CanBlend(const computed::TextUnderlineOffset &a,
                                                       const computed::TextUnderlineOffset &b,
-                                                      const css::lerp::Context &context) noexcept
+                                                      const lerp::Context &context) noexcept
   {
     if (a.IsAuto() || b.IsAuto())
     {
@@ -59,7 +59,7 @@ namespace krys::web::css::traits
   computed::TextUnderlineOffset
     Blend<computed::TextUnderlineOffset>::operator()(const computed::TextUnderlineOffset &a,
                                                      const computed::TextUnderlineOffset &b,
-                                                     const css::lerp::Context &context) noexcept
+                                                     const lerp::Context &context) noexcept
   {
     return computed::TextUnderlineOffset {computed::TextUnderlineOffset::Fixed {
       web::Blend(a.Resolve(context.FromStyle), b.Resolve(context.ToStyle), context)}};

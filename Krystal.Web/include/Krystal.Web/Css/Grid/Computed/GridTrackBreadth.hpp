@@ -41,25 +41,24 @@ namespace krys::web::css::computed
   // FIXME: Make LengthPercentageOrKeyword support numeric types other than <length-percentage>, and then
   // replace GridTrackBreadth with it.
 
-  struct GridTrackBreadthLength
-      : css::computed::LengthPercentageOrKeyword<css::NonNegative, css::keywords::MinContent,
-                                                 css::keywords::MaxContent, css::keywords::Auto>
+  struct GridTrackBreadthLength : computed::LengthPercentageOrKeyword<NonNegative, keywords::MinContent,
+                                                                      keywords::MaxContent, keywords::Auto>
   {
     using Base::Base;
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsMinContent() const noexcept
     {
-      return HoldsAlternative<css::keywords::MinContent>();
+      return HoldsAlternative<keywords::MinContent>();
     }
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsMaxContent() const noexcept
     {
-      return HoldsAlternative<css::keywords::MaxContent>();
+      return HoldsAlternative<keywords::MaxContent>();
     }
 
     KRYS_NODISCARD KRYS_ALWAYS_INLINE bool IsAuto() const noexcept
     {
-      return HoldsAlternative<css::keywords::Auto>();
+      return HoldsAlternative<keywords::Auto>();
     }
   };
 
@@ -71,7 +70,7 @@ namespace krys::web::css::computed
     using Fixed = GridTrackBreadthLength::Fixed;
     using Percentage = GridTrackBreadthLength::Percentage;
     using Calc = GridTrackBreadthLength::Calc;
-    using Flex = css::computed::Flex<css::NonNegative>;
+    using Flex = computed::Flex<NonNegative>;
 
     GridTrackBreadth(Fixed fixed) noexcept
         : _length(fixed), _flex(0_css_fr), _type(GridTrackBreadthType::Length)
@@ -92,32 +91,32 @@ namespace krys::web::css::computed
     {
     }
 
-    GridTrackBreadth(css::keywords::MinContent keyword) noexcept
+    GridTrackBreadth(keywords::MinContent keyword) noexcept
         : _length(keyword), _flex(0_css_fr), _type(GridTrackBreadthType::Length)
     {
     }
 
-    GridTrackBreadth(css::keywords::MaxContent keyword) noexcept
+    GridTrackBreadth(keywords::MaxContent keyword) noexcept
         : _length(keyword), _flex(0_css_fr), _type(GridTrackBreadthType::Length)
     {
     }
 
-    GridTrackBreadth(css::keywords::Auto keyword) noexcept
+    GridTrackBreadth(keywords::Auto keyword) noexcept
         : _length(keyword), _flex(0_css_fr), _type(GridTrackBreadthType::Length)
     {
     }
 
-    GridTrackBreadth(css::UnitConstant<css::LengthUnit::Px> constant) noexcept
+    GridTrackBreadth(UnitConstant<LengthUnit::Px> constant) noexcept
         : _length(constant), _flex(0_css_fr), _type(GridTrackBreadthType::Length)
     {
     }
 
-    GridTrackBreadth(css::UnitConstant<css::PercentageUnit::Percentage> constant) noexcept
+    GridTrackBreadth(UnitConstant<PercentageUnit::Percentage> constant) noexcept
         : _length(constant), _flex(0_css_fr), _type(GridTrackBreadthType::Length)
     {
     }
 
-    GridTrackBreadth(css::UnitConstant<css::FlexUnit::Fr> constant) noexcept
+    GridTrackBreadth(UnitConstant<FlexUnit::Fr> constant) noexcept
         : _length(0_css_px), _flex(constant), _type(GridTrackBreadthType::Flex)
     {
     }

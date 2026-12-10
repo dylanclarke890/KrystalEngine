@@ -40,7 +40,7 @@ namespace krys::web::css::computed
 {
   /// @brief A `<length-percentage>` in the range @p R, or one of the keywords @p Ks. Properties derive from
   /// it, and can add names for their keywords.
-  template <css::NumericRange R, bool AllowsQuirk, css::specified::PrimitiveKeyword... Ks>
+  template <NumericRange R, bool AllowsQuirk, specified::PrimitiveKeyword... Ks>
   struct LengthPercentageOrKeywordBase
       : DimensionPercentageVariant<typename computed::LengthPercentage<R>::Dimension,
                                    typename computed::LengthPercentage<R>::Percentage,
@@ -76,7 +76,7 @@ namespace krys::web::css::computed
     /// @brief The value without its keywords, or null if it's one.
     KRYS_NODISCARD Maybe<LengthPercentage> TryLengthPercentage() const noexcept
     {
-      return this->SwitchOn([](const css::specified::PrimitiveKeyword auto &) -> Maybe<LengthPercentage>
+      return this->SwitchOn([](const specified::PrimitiveKeyword auto &) -> Maybe<LengthPercentage>
                             { return null; }, [](const auto &alternative) -> Maybe<LengthPercentage>
                             { return LengthPercentage {alternative}; });
     }
@@ -84,12 +84,12 @@ namespace krys::web::css::computed
     KRYS_NODISCARD bool operator==(const LengthPercentageOrKeywordBase &) const noexcept = default;
   };
 
-  template <css::NumericRange R, css::specified::PrimitiveKeyword... Ks>
+  template <NumericRange R, specified::PrimitiveKeyword... Ks>
   using LengthPercentageOrKeyword = LengthPercentageOrKeywordBase<R, false, Ks...>;
 
   namespace detail_length_percentage
   {
-    template <css::NumericRange R, bool AllowsQuirk, css::specified::PrimitiveKeyword... Ks>
+    template <NumericRange R, bool AllowsQuirk, specified::PrimitiveKeyword... Ks>
     std::true_type IsOrKeyword(const LengthPercentageOrKeywordBase<R, AllowsQuirk, Ks...> *);
 
     std::false_type IsOrKeyword(const void *);
@@ -98,12 +98,12 @@ namespace krys::web::css::computed
   /// @brief Types derived from `LengthPercentageOrKeyword`.
   template <typename T>
   concept LengthPercentageOrKeywordDerived =
-    css::VariantLike<T> && decltype(detail_length_percentage::IsOrKeyword(std::declval<const T *>()))::value;
+    VariantLike<T> && decltype(detail_length_percentage::IsOrKeyword(std::declval<const T *>()))::value;
 
   /// @brief A `<length-percentage>`, with keywords or without.
   template <typename T>
   concept LengthPercentageValue =
-    css::VariantLike<T> && (LengthPercentageNumeric<T> || LengthPercentageOrKeywordDerived<T>);
+    VariantLike<T> && (LengthPercentageNumeric<T> || LengthPercentageOrKeywordDerived<T>);
 }
 
 namespace krys::web::css::traits
@@ -124,7 +124,7 @@ namespace krys::web::css
   namespace detail_length_percentage
   {
     /// @brief @p value with percentages of what @p reference returns, which is only called if it's needed.
-    template <typename Result, css::computed::LengthPercentageValue T, typename F, typename TZoom,
+    template <typename Result, computed::LengthPercentageValue T, typename F, typename TZoom,
               typename FKeyword>
     KRYS_NODISCARD Result Evaluate(const T &value, const F &reference, TZoom zoom,
                                    const FKeyword &keywordResult) noexcept
@@ -135,12 +135,12 @@ namespace krys::web::css
         { return Result(PercentageOf(percentage.Value, static_cast<double>(reference()))); },
         [&](const typename T::Calc &calc) -> Result
         { return Result(calc.Evaluate(static_cast<double>(reference()), zoom)); },
-        [&](css::specified::PrimitiveKeyword auto) -> Result { return Result(keywordResult()); });
+        [&](specified::PrimitiveKeyword auto) -> Result { return Result(keywordResult()); });
     }
   }
 
   /// @brief Takes the length that percentages are of, or a function for it. It's the result for keywords.
-  template <css::computed::LengthPercentageValue T, typename Result>
+  template <computed::LengthPercentageValue T, typename Result>
   struct Evaluation<T, Result>
   {
     template <typename F, typename TZoom>
@@ -182,7 +182,7 @@ namespace krys::web::css
   constexpr EvaluationMinimumInvoker<Result> EvaluateMinimum {};
 
   /// @brief The same as `Evaluation`, but 0 for keywords.
-  template <css::computed::LengthPercentageValue T, typename Result>
+  template <computed::LengthPercentageValue T, typename Result>
   struct MinimumEvaluation<T, Result>
   {
     template <typename F, typename TZoom>

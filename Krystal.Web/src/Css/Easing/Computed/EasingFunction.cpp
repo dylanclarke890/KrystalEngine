@@ -57,38 +57,37 @@ namespace krys::web::css
   /// @brief The easing @p function gives, its numbers resolved by @p resolve, which takes the function of
   /// each kind and gives its timing function.
   template <typename Resolve>
-  KRYS_NODISCARD static css::computed::EasingFunction
-    EasingFunctionFor(const css::specified::EasingFunction &function, Resolve resolve) noexcept
+  KRYS_NODISCARD static computed::EasingFunction EasingFunctionFor(const specified::EasingFunction &function,
+                                                                   Resolve resolve) noexcept
   {
     return krys::SwitchOn(
-      function.Value, [](const css::keywords::Linear &) -> css::computed::EasingFunction
-      { return {TimingFunction {}}; }, [](const css::keywords::Ease &)
-      { return css::computed::EasingFunction::FromKeyword(css::computed::CubicBezierKeyword::Ease); },
-      [](const css::keywords::EaseIn &)
-      { return css::computed::EasingFunction::FromKeyword(css::computed::CubicBezierKeyword::EaseIn); },
-      [](const css::keywords::EaseOut &)
-      { return css::computed::EasingFunction::FromKeyword(css::computed::CubicBezierKeyword::EaseOut); },
-      [](const css::keywords::EaseInOut &)
-      { return css::computed::EasingFunction::FromKeyword(css::computed::CubicBezierKeyword::EaseInOut); },
-      [](const css::keywords::StepStart &) -> css::computed::EasingFunction
+      function.Value, [](const keywords::Linear &) -> computed::EasingFunction
+      { return {TimingFunction {}}; }, [](const keywords::Ease &)
+      { return computed::EasingFunction::FromKeyword(computed::CubicBezierKeyword::Ease); },
+      [](const keywords::EaseIn &)
+      { return computed::EasingFunction::FromKeyword(computed::CubicBezierKeyword::EaseIn); },
+      [](const keywords::EaseOut &)
+      { return computed::EasingFunction::FromKeyword(computed::CubicBezierKeyword::EaseOut); },
+      [](const keywords::EaseInOut &)
+      { return computed::EasingFunction::FromKeyword(computed::CubicBezierKeyword::EaseInOut); },
+      [](const keywords::StepStart &) -> computed::EasingFunction
       { return {StepsTimingFunction {1, StepPosition::Start}}; },
-      [](const css::keywords::StepEnd &) -> css::computed::EasingFunction
+      [](const keywords::StepEnd &) -> computed::EasingFunction
       { return {StepsTimingFunction {1, StepPosition::End}}; },
-      [&](const auto &parameters) -> css::computed::EasingFunction { return {resolve(parameters)}; });
+      [&](const auto &parameters) -> computed::EasingFunction { return {resolve(parameters)}; });
   }
 
-  TimingFunction CreateTimingFunctionDeprecated(const css::specified::EasingFunction &function) noexcept
+  TimingFunction CreateTimingFunctionDeprecated(const specified::EasingFunction &function) noexcept
   {
     return EasingFunctionFor(function, [](const auto &parameters)
                              { return CreateTimingFunctionDeprecated(parameters); })
       .Value;
   }
 
-  Maybe<TimingFunction> CreateTimingFunctionDeprecated(const css::Property &property) noexcept
+  Maybe<TimingFunction> CreateTimingFunctionDeprecated(const Property &property) noexcept
   {
     // A keyframe's animation-timing-function is a list, of which it uses the first.
-    const auto *functions =
-      property.TryGet<css::CommaSeparated<SmallList<css::specified::EasingFunction, 0>>>();
+    const auto *functions = property.TryGet<CommaSeparated<SmallList<specified::EasingFunction, 0>>>();
     return functions ? Maybe<TimingFunction> {CreateTimingFunctionDeprecated((*functions)[0])} : null;
   }
 
@@ -204,8 +203,7 @@ namespace krys::web::css
 namespace krys::web::css
 {
   KRYS_NODISCARD static computed::EasingFunction
-    CreateEasingFunction(const css::StyleBuilderState &state,
-                         const specified::EasingFunction &function) noexcept
+    CreateEasingFunction(const StyleBuilderState &state, const specified::EasingFunction &function) noexcept
   {
     return css::EasingFunctionFor(function, [&](const auto &parameters)
                                   { return CreateTimingFunction(state, parameters); });
@@ -216,7 +214,7 @@ namespace krys::web::css::traits
 {
   computed::EasingFunction
     ToComputed<computed::EasingFunction>::operator()(const specified::EasingFunction &value,
-                                                     const css::StyleBuilderState &state) noexcept
+                                                     const StyleBuilderState &state) noexcept
   {
     return CreateEasingFunction(state, value);
   }
