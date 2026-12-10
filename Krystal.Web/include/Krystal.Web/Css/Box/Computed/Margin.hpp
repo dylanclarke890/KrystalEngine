@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Css/Box/Specified/MarginEdge.hpp"
+#include "Krystal.Web/Css/Box/Specified/Margin.hpp"
 #include "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Coalescing.hpp"
 #include "Krystal.Web/Css/Values/Modifiers/Separated.hpp"

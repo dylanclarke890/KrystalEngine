@@ -32,7 +32,7 @@
 #include "Krystal.Colour/NamedColours.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
-#include "Krystal.Web/Css/Box/Specified/MarginEdge.hpp"
+#include "Krystal.Web/Css/Box/Specified/Margin.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/Color/ColorDescriptors.hpp"
 #include "Krystal.Web/Css/Color/ColorParsing.hpp"

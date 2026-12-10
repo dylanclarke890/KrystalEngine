@@ -3720,7 +3720,7 @@ PROPERTY_PARSER_HEADERS = [
     "Krystal.Web/Css/Borders/Specified/BoxShadow.hpp",
     "Krystal.Web/Css/Borders/Specified/CornerShapeValue.hpp",
     "Krystal.Web/Css/Borders/Specified/LineWidth.hpp",
-    "Krystal.Web/Css/Box/Specified/MarginEdge.hpp",
+    "Krystal.Web/Css/Box/Specified/Margin.hpp",
     "Krystal.Web/Css/Box/Specified/MarginTrim.hpp",
     "Krystal.Web/Css/Box/Specified/Padding.hpp",
     "Krystal.Web/Css/Break/BreakParsing.hpp",

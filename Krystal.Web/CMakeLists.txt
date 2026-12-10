@@ -597,7 +597,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Box/Computed/Margin.hpp
   include/Krystal.Web/Css/Box/Computed/MarginTrim.hpp
   include/Krystal.Web/Css/Box/Computed/Padding.hpp
-  include/Krystal.Web/Css/Box/Specified/MarginEdge.hpp
+  include/Krystal.Web/Css/Box/Specified/Margin.hpp
   include/Krystal.Web/Css/Box/Specified/MarginTrim.hpp
   include/Krystal.Web/Css/Break/BreakParsing.hpp
   include/Krystal.Web/Css/Break/Computed/BoxDecorationBreak.hpp
@@ -1601,7 +1601,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Borders/Specified/BorderImageWidth.cpp
   src/Css/Borders/Specified/BorderRadius.cpp
   src/Css/Borders/Specified/BoxShadow.cpp
-  src/Css/Box/Specified/MarginEdge.cpp
+  src/Css/Box/Specified/Margin.cpp
   src/Css/Box/Specified/MarginTrim.cpp
   src/Css/Contain/Specified/ContainerName.cpp
   src/Css/Content/Specified/Content.cpp
