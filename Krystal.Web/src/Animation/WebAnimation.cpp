@@ -28,11 +28,11 @@
 #include "Krystal.Web/Animation/AnimationEffect.hpp"
 #include "Krystal.Web/Animation/Events/AnimationPlaybackEvent.hpp"
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
-#include "Krystal.Web/Animation/StyleOriginatedAnimation.hpp"
 #include "Krystal.Web/Animation/Timelines/AnimationTimeline.hpp"
 #include "Krystal.Web/Animation/Timelines/DocumentTimeline.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollTimeline.hpp"
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
+#include "Krystal.Web/Css/Animations/StyleOriginatedAnimation.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
@@ -1984,7 +1984,7 @@ namespace krys::web
 
     // The existence of the animation is not prescribed by markup. That is, it is not a CSS animation with an
     // owning element, nor a CSS transition with an owning element.
-    auto *styleOriginatedAnimation = DynamicDowncast<StyleOriginatedAnimation>(this);
+    auto *styleOriginatedAnimation = DynamicDowncast<css::StyleOriginatedAnimation>(this);
     if (styleOriginatedAnimation && styleOriginatedAnimation->OwningElement())
     {
       return false;
@@ -2275,7 +2275,7 @@ namespace krys::web
     {
       return false;
     }
-    if (auto *animation = DynamicDowncast<StyleOriginatedAnimation>(this))
+    if (auto *animation = DynamicDowncast<css::StyleOriginatedAnimation>(this))
     {
       if (auto element = animation->OwningElement())
       {

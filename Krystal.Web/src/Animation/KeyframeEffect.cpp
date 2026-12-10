@@ -25,13 +25,12 @@
 
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
-#include "Krystal.Web/Animation/CSSAnimation.hpp"
-#include "Krystal.Web/Animation/CSSTransition.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/Animation/Timelines/ViewTimeline.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
 #include "Krystal.Web/Css/Animations/AnimationsParsing.hpp"
+#include "Krystal.Web/Css/Animations/CSSAnimation.hpp"
 #include "Krystal.Web/Css/Animations/KeyframeRule.hpp"
 #include "Krystal.Web/Css/Cascade/PropertyShorthand.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleProperties.hpp"
@@ -55,6 +54,7 @@
 #include "Krystal.Web/Css/Transforms/Computed/Rotate.hpp"
 #include "Krystal.Web/Css/Transforms/Computed/Transform.hpp"
 #include "Krystal.Web/Css/Transforms/TransformResolver.hpp"
+#include "Krystal.Web/Css/Transitions/CSSTransition.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSNumericFactory.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSUnitValue.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/Interpolation.hpp"
@@ -1056,7 +1056,8 @@ namespace krys::web
   {
     // https://drafts.csswg.org/web-animations-1/#dom-keyframeeffectreadonly-getkeyframes
 
-    if (RefPtr styleOriginatedAnimation = ShareRefPtr(DynamicDowncast<StyleOriginatedAnimation>(Animation())))
+    if (RefPtr styleOriginatedAnimation =
+          ShareRefPtr(DynamicDowncast<css::StyleOriginatedAnimation>(Animation())))
     {
       styleOriginatedAnimation->FlushPendingStyleChanges();
     }
@@ -1105,7 +1106,7 @@ namespace krys::web
 
     auto keyframeRules = [&]() -> List<Ref<css::KeyframeRule>>
     {
-      RefPtr cssAnimation = ShareRefPtr(DynamicDowncast<CSSAnimation>(Animation()));
+      RefPtr cssAnimation = ShareRefPtr(DynamicDowncast<css::CSSAnimation>(Animation()));
       if (!cssAnimation)
       {
         return {};
@@ -1130,7 +1131,7 @@ namespace krys::web
 
     auto matchingStyleRuleKeyframe = [&](const BlendingKeyframe &keyframe) -> css::KeyframeRule *
     {
-      auto *cssAnimation = DynamicDowncast<CSSAnimation>(Animation());
+      auto *cssAnimation = DynamicDowncast<css::CSSAnimation>(Animation());
       if (!cssAnimation)
       {
         return nullptr;
@@ -1240,7 +1241,7 @@ namespace krys::web
       }
       // For CSS transitions, all keyframes should return "linear" since the effect's global timing function
       // applies.
-      computedKeyframe.Easing = Animation() && Is<CSSTransition>(*Animation())
+      computedKeyframe.Easing = Animation() && Is<css::CSSTransition>(*Animation())
                                   ? DOMString(u8"linear")
                                   : css::CssText(*TimingFunctionForBlendingKeyframe(keyframe));
 
@@ -1352,7 +1353,7 @@ namespace krys::web
     auto retVal = SetKeyframesWithoutOverridingStyle(document, krys::move(keyframesInput));
     if (!retVal.HasException())
     {
-      if (RefPtr cssAnimation = ShareRefPtr(DynamicDowncast<CSSAnimation>(Animation())))
+      if (RefPtr cssAnimation = ShareRefPtr(DynamicDowncast<css::CSSAnimation>(Animation())))
       {
         cssAnimation->EffectKeyframesWereSetFromAPI();
       }
@@ -1678,7 +1679,7 @@ namespace krys::web
   {
     _needsForcedLayout = [&]()
     {
-      if (Animation() && Is<CSSTransition>(*Animation()))
+      if (Animation() && Is<css::CSSTransition>(*Animation()))
       {
         return false;
       }
@@ -1691,13 +1692,13 @@ namespace krys::web
     const RenderStyle *oldStyle, const RenderStyle &newStyle,
     const css::StyleResolutionContext &resolutionContext) noexcept
   {
-    krys_debug_assert(Animation() && Is<StyleOriginatedAnimation>(*Animation()));
+    krys_debug_assert(Animation() && Is<css::StyleOriginatedAnimation>(*Animation()));
 
-    if (Animation() && Is<CSSAnimation>(*Animation()))
+    if (Animation() && Is<css::CSSAnimation>(*Animation()))
     {
       ComputeCSSAnimationBlendingKeyframes(newStyle, resolutionContext);
     }
-    else if (Animation() && Is<CSSTransition>(*Animation()))
+    else if (Animation() && Is<css::CSSTransition>(*Animation()))
     {
       krys_debug_assert(oldStyle);
       ComputeCSSTransitionBlendingKeyframes(*oldStyle, newStyle);
@@ -1709,10 +1710,11 @@ namespace krys::web
   {
     krys_debug_assert(Document());
 
-    const auto &backingStyleAnimation = DynamicDowncast<CSSAnimation>(Animation())->BackingStyleAnimation();
+    const auto &backingStyleAnimation =
+      DynamicDowncast<css::CSSAnimation>(Animation())->BackingStyleAnimation();
 
-    // NOTE: A CSSAnimation is always constructed with a backing css::computed::Animation that has a valid,
-    // non-none, name.
+    // NOTE: A css::CSSAnimation is always constructed with a backing css::computed::Animation that has a
+    // valid, non-none, name.
     auto backingStyleAnimationName = backingStyleAnimation.GetName().TryKeyframesName();
     BlendingKeyframes blendingKeyframes(KeyframesIdentifier {backingStyleAnimationName->Name});
     if (_target)
@@ -1757,7 +1759,7 @@ namespace krys::web
       return;
     }
 
-    auto property = DynamicDowncast<CSSTransition>(Animation())->Property();
+    auto property = DynamicDowncast<css::CSSTransition>(Animation())->Property();
 
     auto toStyle = RenderStyle::ClonePtr(newStyle);
     if (_target)
@@ -2105,7 +2107,7 @@ namespace krys::web
     // If we're dealing with a CSS Animation and it specifies a default steps() or linear() timing function,
     // we need to check that any of the specified keyframes either does not have an explicit timing function
     // or specifies an explicit steps() or linear() timing function.
-    if (auto *cssAnimation = DynamicDowncast<CSSAnimation>(Animation()))
+    if (auto *cssAnimation = DynamicDowncast<css::CSSAnimation>(Animation()))
     {
       const auto &defaultTimingFunction = cssAnimation->BackingStyleAnimation().GetTimingFunction().Value;
       auto defaultTimingFunctionIsSteps = defaultTimingFunction.Is<StepsTimingFunction>();
@@ -2323,7 +2325,7 @@ namespace krys::web
   const TimingFunction *
     KeyframeEffect::TimingFunctionForBlendingKeyframe(const BlendingKeyframe &keyframe) const noexcept
   {
-    if (auto *styleOriginatedAnimation = DynamicDowncast<StyleOriginatedAnimation>(Animation()))
+    if (auto *styleOriginatedAnimation = DynamicDowncast<css::StyleOriginatedAnimation>(Animation()))
     {
       // If we're dealing with a CSS Animation, the timing function is specified either on the keyframe
       // itself.
@@ -2947,7 +2949,7 @@ namespace krys::web
                                       .Fill = Fill() == FillMode::Auto ? FillMode::None : Fill(),
                                       .Easing = TimingFunction()};
     // A CSS animation's `animation-timing-function` applies between keyframes, not to the iterations.
-    if (const auto *cssAnimation = DynamicDowncast<CSSAnimation>(Animation()))
+    if (const auto *cssAnimation = DynamicDowncast<css::CSSAnimation>(Animation()))
     {
       animation.KeyframeEasing = cssAnimation->BackingStyleAnimation().GetTimingFunction().Value;
     }
@@ -3148,7 +3150,7 @@ namespace krys::web
       // default timing function for its keyframes defined on its backing Animation object.
       if (!i)
       {
-        if (auto *cssAnimation = DynamicDowncast<CSSAnimation>(Animation()))
+        if (auto *cssAnimation = DynamicDowncast<css::CSSAnimation>(Animation()))
         {
           return progressUntilNextStepInInterval(
             0, intervalEndProgress, &cssAnimation->BackingStyleAnimation().GetTimingFunction().Value);
@@ -3164,7 +3166,7 @@ namespace krys::web
     // timing function unless we're dealing with a CSS Animation which might have the default timing function
     // for its keyframes defined on its backing Animation object.
     const auto &lastExplicitKeyframe = _blendingKeyframes[_blendingKeyframes.Size() - 1];
-    if (auto *cssAnimation = DynamicDowncast<CSSAnimation>(Animation()))
+    if (auto *cssAnimation = DynamicDowncast<css::CSSAnimation>(Animation()))
     {
       return progressUntilNextStepInInterval(
         lastExplicitKeyframe.Offset(), 1, &cssAnimation->BackingStyleAnimation().GetTimingFunction().Value);
@@ -3207,7 +3209,7 @@ namespace krys::web
     // while animating, so if we're dealing with one we must wait until the next iteration, if anything
     // listens for them.
     auto *document = Document();
-    if (timing.Phase == AnimationEffectPhase::Active && Animation() && Is<CSSAnimation>(*Animation())
+    if (timing.Phase == AnimationEffectPhase::Active && Animation() && Is<css::CSSAnimation>(*Animation())
         && document && document->HasAnimationIterationListener() && !TicksContinuouslyWhileActive())
     {
       if (auto iterationProgress = GetComputedTimingIgnoringPendingStyle().SimpleIterationProgress)
@@ -3232,7 +3234,8 @@ namespace krys::web
 
   krys::CompositeOperation KeyframeEffect::Composite() const noexcept
   {
-    if (RefPtr styleOriginatedAnimation = ShareRefPtr(DynamicDowncast<StyleOriginatedAnimation>(Animation())))
+    if (RefPtr styleOriginatedAnimation =
+          ShareRefPtr(DynamicDowncast<css::StyleOriginatedAnimation>(Animation())))
     {
       styleOriginatedAnimation->FlushPendingStyleChanges();
     }
@@ -3242,7 +3245,7 @@ namespace krys::web
   void KeyframeEffect::SetComposite(krys::CompositeOperation compositeOperation) noexcept
   {
     SetCompositeWithoutOverridingStyle(compositeOperation);
-    if (RefPtr cssAnimation = ShareRefPtr(DynamicDowncast<CSSAnimation>(Animation())))
+    if (RefPtr cssAnimation = ShareRefPtr(DynamicDowncast<css::CSSAnimation>(Animation())))
     {
       cssAnimation->EffectCompositeOperationWasSetFromAPI();
     }

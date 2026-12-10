@@ -23,15 +23,15 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Animation/Timelines/StyleOriginatedTimelinesController.hpp"
-#include "Krystal.Web/Animation/CSSAnimation.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/StyleOriginatedTimelinesController.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollTimeline.hpp"
 #include "Krystal.Web/Animation/Timelines/ViewTimeline.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
+#include "Krystal.Web/Css/Animations/CSSAnimation.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include <algorithm>
 
-namespace krys::web
+namespace krys::web::css
 {
   namespace
   {

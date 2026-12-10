@@ -1,13 +1,13 @@
-﻿#include "Krystal.Web/Animation/CSSTransition.hpp"
+﻿#include "Krystal.Web/Css/Transitions/CSSTransition.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Animation/AnimationTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
 #include "Krystal.Web/Animation/AnimationEffect.hpp"
-#include "Krystal.Web/Animation/Events/CSSTransitionEvent.hpp"
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/Timelines/DocumentTimeline.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
+#include "Krystal.Web/Css/Transitions/CSSTransitionEvent.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 
 namespace krys::web::tests
@@ -21,7 +21,8 @@ namespace krys::web::tests
     {
       using AnimationPageFixture::AnimationPageFixture;
 
-      KRYS_NODISCARD CSSTransition *RunningTransition(DOMStringView id, css::PropertyId property) noexcept
+      KRYS_NODISCARD css::CSSTransition *RunningTransition(DOMStringView id,
+                                                           css::PropertyId property) noexcept
       {
         auto *transitions = ById(id).RunningTransitionsByProperty(null);
         if (!transitions)

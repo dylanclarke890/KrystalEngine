@@ -24,15 +24,15 @@
  */
 
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
-#include "Krystal.Web/Animation/CSSAnimation.hpp"
-#include "Krystal.Web/Animation/CSSTransition.hpp"
 #include "Krystal.Web/Animation/Events/AnimationPlaybackEvent.hpp"
-#include "Krystal.Web/Animation/Events/CSSAnimationEvent.hpp"
-#include "Krystal.Web/Animation/Events/CSSTransitionEvent.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
+#include "Krystal.Web/Css/Animations/CSSAnimation.hpp"
+#include "Krystal.Web/Css/Animations/CSSAnimationEvent.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorParser.hpp"
 #include "Krystal.Web/Css/Selectors/SelectorParserContext.hpp"
+#include "Krystal.Web/Css/Transitions/CSSTransition.hpp"
+#include "Krystal.Web/Css/Transitions/CSSTransitionEvent.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
@@ -113,7 +113,8 @@ namespace krys::web
       return dom::TreeQueries::IsPreceding(a.Element, b.Element);
     }
 
-    KRYS_NODISCARD bool CompareCSSTransitions(const CSSTransition &a, const CSSTransition &b) noexcept
+    KRYS_NODISCARD bool CompareCSSTransitions(const css::CSSTransition &a,
+                                              const css::CSSTransition &b) noexcept
     {
       auto aOwningElement = a.OwningElement();
       auto bOwningElement = b.OwningElement();
@@ -141,7 +142,7 @@ namespace krys::web
       return a.TransitionProperty().View() < b.TransitionProperty().View();
     }
 
-    KRYS_NODISCARD bool CompareCSSAnimations(const CSSAnimation &a, const CSSAnimation &b) noexcept
+    KRYS_NODISCARD bool CompareCSSAnimations(const css::CSSAnimation &a, const css::CSSAnimation &b) noexcept
     {
       // https://drafts.csswg.org/css-animations-2/#animation-composite-order
       auto aOwningElement = a.OwningElement();
@@ -226,14 +227,14 @@ namespace krys::web
     // B and B == A. As such, this function should be called with std::stable_sort().
     krys_assert(&a != &b);
 
-    auto *aAsStyleOriginatedAnimation = DynamicDowncast<StyleOriginatedAnimation>(&a);
+    auto *aAsStyleOriginatedAnimation = DynamicDowncast<css::StyleOriginatedAnimation>(&a);
     bool aHasOwningElement = aAsStyleOriginatedAnimation && aAsStyleOriginatedAnimation->OwningElement();
-    auto *bAsStyleOriginatedAnimation = DynamicDowncast<StyleOriginatedAnimation>(&b);
+    auto *bAsStyleOriginatedAnimation = DynamicDowncast<css::StyleOriginatedAnimation>(&b);
     bool bHasOwningElement = bAsStyleOriginatedAnimation && bAsStyleOriginatedAnimation->OwningElement();
 
     // CSS Transitions sort first.
-    auto *aAsCSSTransition = aHasOwningElement ? DynamicDowncast<CSSTransition>(&a) : nullptr;
-    auto *bAsCSSTransition = bHasOwningElement ? DynamicDowncast<CSSTransition>(&b) : nullptr;
+    auto *aAsCSSTransition = aHasOwningElement ? DynamicDowncast<css::CSSTransition>(&a) : nullptr;
+    auto *bAsCSSTransition = bHasOwningElement ? DynamicDowncast<css::CSSTransition>(&b) : nullptr;
     if (aAsCSSTransition || bAsCSSTransition)
     {
       if (!!aAsCSSTransition == !!bAsCSSTransition)
@@ -244,8 +245,8 @@ namespace krys::web
     }
 
     // CSS Animations sort next.
-    auto *aAsCSSAnimation = aHasOwningElement ? DynamicDowncast<CSSAnimation>(&a) : nullptr;
-    auto *bAsCSSAnimation = bHasOwningElement ? DynamicDowncast<CSSAnimation>(&b) : nullptr;
+    auto *aAsCSSAnimation = aHasOwningElement ? DynamicDowncast<css::CSSAnimation>(&a) : nullptr;
+    auto *bAsCSSAnimation = bHasOwningElement ? DynamicDowncast<css::CSSAnimation>(&b) : nullptr;
     if (aAsCSSAnimation || bAsCSSAnimation)
     {
       if (!!aAsCSSAnimation == !!bAsCSSAnimation)
@@ -297,8 +298,8 @@ namespace krys::web
       // 2. Within events with equal scheduled event times, sort by their composite order.
 
       // CSS Transitions sort first.
-      bool aIsCSSTransition = a.Animation() && Is<CSSTransition>(*a.Animation());
-      bool bIsCSSTransition = b.Animation() && Is<CSSTransition>(*b.Animation());
+      bool aIsCSSTransition = a.Animation() && Is<css::CSSTransition>(*a.Animation());
+      bool bIsCSSTransition = b.Animation() && Is<css::CSSTransition>(*b.Animation());
       if (aIsCSSTransition || bIsCSSTransition)
       {
         if (aIsCSSTransition == bIsCSSTransition)
@@ -334,14 +335,14 @@ namespace krys::web
       return aAnimation->GlobalPosition() < bAnimation->GlobalPosition();
     }
 
-    // CSSTransitionEvent instances sort next.
-    if (auto sorted = CompareStyleOriginatedAnimationEvents<CSSTransitionEvent>(a, b))
+    // css::CSSTransitionEvent instances sort next.
+    if (auto sorted = CompareStyleOriginatedAnimationEvents<css::CSSTransitionEvent>(a, b))
     {
       return *sorted;
     }
 
-    // CSSAnimationEvent instances sort last.
-    if (auto sorted = CompareStyleOriginatedAnimationEvents<CSSAnimationEvent>(a, b))
+    // css::CSSAnimationEvent instances sort last.
+    if (auto sorted = CompareStyleOriginatedAnimationEvents<css::CSSAnimationEvent>(a, b))
     {
       return *sorted;
     }

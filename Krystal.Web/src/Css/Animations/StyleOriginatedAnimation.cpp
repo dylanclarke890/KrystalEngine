@@ -23,18 +23,18 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Animation/StyleOriginatedAnimation.hpp"
+#include "Krystal.Web/Css/Animations/StyleOriginatedAnimation.hpp"
 #include "Krystal.Web/Animation/AnimationEffect.hpp"
-#include "Krystal.Web/Animation/Events/StyleOriginatedAnimationEvent.hpp"
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/Timelines/DocumentTimeline.hpp"
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
+#include "Krystal.Web/Css/Animations/StyleOriginatedAnimationEvent.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 
-namespace krys::web
+namespace krys::web::css
 {
   StyleOriginatedAnimation::StyleOriginatedAnimation(const css::Styleable &styleable) noexcept
       : WebAnimation(styleable.Element.NodeDocument()), _owningElement(CreateWeakPtr(&styleable.Element)),

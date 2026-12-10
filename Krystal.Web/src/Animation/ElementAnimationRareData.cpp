@@ -24,11 +24,11 @@
  */
 
 #include "Krystal.Web/Animation/ElementAnimationRareData.hpp"
-#include "Krystal.Web/Animation/CSSAnimation.hpp"
-#include "Krystal.Web/Animation/CSSTransition.hpp"
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
+#include "Krystal.Web/Css/Animations/CSSAnimation.hpp"
+#include "Krystal.Web/Css/Transitions/CSSTransition.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
 namespace krys::web

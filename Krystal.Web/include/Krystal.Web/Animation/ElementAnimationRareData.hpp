@@ -31,16 +31,20 @@
 #include "Krystal.Web/Animation/Timelines/AnimationTimeline.hpp"
 #include "Krystal.Web/Animation/WebAnimationTypes.hpp"
 
-namespace krys::web
+namespace krys::web::css
 {
   class CSSAnimation;
   class CSSTransition;
+}
+
+namespace krys::web
+{
   class KeyframeEffectStack;
   class RenderStyle;
 
-  using CSSAnimationCollection = ListHashSet<Ref<CSSAnimation>>;
+  using CSSAnimationCollection = ListHashSet<Ref<css::CSSAnimation>>;
   using AnimatableCSSPropertyToTransitionMap =
-    HashMap<AnimatableCSSProperty, Ref<CSSTransition>, AnimatableCSSPropertyHash>;
+    HashMap<AnimatableCSSProperty, Ref<css::CSSTransition>, AnimatableCSSPropertyHash>;
 
   /// @brief The animation state of an element, or of one of its pseudo-elements.
   class ElementAnimationRareData

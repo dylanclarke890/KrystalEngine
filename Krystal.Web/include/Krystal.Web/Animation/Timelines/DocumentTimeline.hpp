@@ -31,10 +31,14 @@
 #include "Krystal.Web/Animation/Timelines/AnimationTimeline.hpp"
 #include "Krystal.Web/Animation/Timelines/DocumentTimelineOptions.hpp"
 
+namespace krys::web::css
+{
+  class CSSTransition;
+}
+
 namespace krys::web
 {
   class AnimationEventBase;
-  class CSSTransition;
   class Document;
 
   using AnimationEvents = List<Ref<AnimationEventBase>>;
@@ -78,7 +82,7 @@ namespace krys::web
 
     void RemoveAnimation(WebAnimation &animation) noexcept override;
 
-    void TransitionDidComplete(Ref<CSSTransition> &&transition) noexcept;
+    void TransitionDidComplete(Ref<css::CSSTransition> &&transition) noexcept;
 
     void AnimationAcceleratedRunningStateDidChange(WebAnimation &animation) noexcept;
 

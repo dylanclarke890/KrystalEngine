@@ -1,11 +1,11 @@
-﻿#include "Krystal.Web/Animation/Timelines/StyleOriginatedTimelinesController.hpp"
+﻿#include "Krystal.Web/Css/ScrollAnimations/StyleOriginatedTimelinesController.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Animation/AnimationTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
-#include "Krystal.Web/Animation/CSSAnimation.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollTimeline.hpp"
 #include "Krystal.Web/Animation/Timelines/ViewTimeline.hpp"
+#include "Krystal.Web/Css/Animations/CSSAnimation.hpp"
 
 namespace krys::web::tests
 {
@@ -28,11 +28,11 @@ namespace krys::web::tests
       return markup;
     }
 
-    KRYS_NODISCARD CSSAnimation &OnlyAnimation(Element &element) noexcept
+    KRYS_NODISCARD css::CSSAnimation &OnlyAnimation(Element &element) noexcept
     {
       auto animations = element.GetAnimations();
       REQUIRE(animations.size() == 1);
-      auto *cssAnimation = DynamicDowncast<CSSAnimation>(animations[0].get());
+      auto *cssAnimation = DynamicDowncast<css::CSSAnimation>(animations[0].get());
       REQUIRE(cssAnimation);
       return *cssAnimation;
     }

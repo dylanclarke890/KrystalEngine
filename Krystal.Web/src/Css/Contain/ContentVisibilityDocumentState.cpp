@@ -24,8 +24,8 @@
  */
 
 #include "Krystal.Web/Css/Contain/ContentVisibilityDocumentState.hpp"
-#include "Krystal.Web/Animation/StyleOriginatedAnimation.hpp"
 #include "Krystal.Web/Animation/Timelines/AnimationTimeline.hpp"
+#include "Krystal.Web/Css/Animations/StyleOriginatedAnimation.hpp"
 #include "Krystal.Web/Css/Contain/ContentVisibilityAutoStateChangeEvent.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
@@ -307,7 +307,8 @@ namespace krys::web::css
     }
     for (auto *animation : WebAnimation::Instances())
     {
-      RefPtr styleOriginatedAnimation = ShareRefPtr(DynamicDowncast<StyleOriginatedAnimation>(animation));
+      RefPtr styleOriginatedAnimation =
+        ShareRefPtr(DynamicDowncast<css::StyleOriginatedAnimation>(animation));
       if (!styleOriginatedAnimation)
       {
         continue;

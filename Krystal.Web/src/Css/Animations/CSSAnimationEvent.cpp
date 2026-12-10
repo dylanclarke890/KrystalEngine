@@ -23,9 +23,9 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Animation/Events/CSSAnimationEvent.hpp"
+#include "Krystal.Web/Css/Animations/CSSAnimationEvent.hpp"
 
-namespace krys::web
+namespace krys::web::css
 {
   CSSAnimationEvent::CSSAnimationEvent(DOMStringAtom type, WebAnimation *animation,
                                        Maybe<Seconds> scheduledTime, double elapsedTime,

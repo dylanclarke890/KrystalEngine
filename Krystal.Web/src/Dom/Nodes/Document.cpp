@@ -7,12 +7,11 @@
 #include "Krystal.Core/Utils/Tags.hpp"
 #include "Krystal.I18n/Locale.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
-#include "Krystal.Web/Animation/CSSAnimation.hpp"
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/Timelines/AnimationTimelinesController.hpp"
 #include "Krystal.Web/Animation/Timelines/DocumentTimeline.hpp"
-#include "Krystal.Web/Animation/Timelines/StyleOriginatedTimelinesController.hpp"
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
+#include "Krystal.Web/Css/Animations/CSSAnimation.hpp"
 #include "Krystal.Web/Css/Color/Specified/KeywordColor.hpp"
 #include "Krystal.Web/Css/ColorAdjust/ColorAdjustParsing.hpp"
 #include "Krystal.Web/Css/ColorAdjust/Computed/ColorScheme.hpp"
@@ -34,6 +33,7 @@
 #include "Krystal.Web/Css/Resolution/StyleScope.hpp"
 #include "Krystal.Web/Css/Resolution/StyleTreeResolver.hpp"
 #include "Krystal.Web/Css/Resolution/StyleUpdate.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/StyleOriginatedTimelinesController.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Values/Specified/Calc/RandomCachingKeyMap.hpp"
 #include "Krystal.Web/Dom/Collections/HTMLCollection.hpp"
@@ -5025,11 +5025,11 @@ namespace krys::web
     return *_timelinesController;
   }
 
-  StyleOriginatedTimelinesController &Document::EnsureStyleOriginatedTimelinesController() noexcept
+  css::StyleOriginatedTimelinesController &Document::EnsureStyleOriginatedTimelinesController() noexcept
   {
     if (!_styleOriginatedTimelinesController)
     {
-      _styleOriginatedTimelinesController = CreateUnique<StyleOriginatedTimelinesController>();
+      _styleOriginatedTimelinesController = CreateUnique<css::StyleOriginatedTimelinesController>();
     }
     return *_styleOriginatedTimelinesController;
   }
@@ -5070,7 +5070,7 @@ namespace krys::web
   {
     for (auto *animation : WebAnimation::Instances())
     {
-      auto *cssAnimation = DynamicDowncast<CSSAnimation>(animation);
+      auto *cssAnimation = DynamicDowncast<css::CSSAnimation>(animation);
       if (!cssAnimation || !cssAnimation->IsRelevant())
       {
         continue;

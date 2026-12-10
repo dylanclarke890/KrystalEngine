@@ -2,11 +2,11 @@
 
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web/Animation/Events/AnimationEventBase.hpp"
-#include "Krystal.Web/Animation/Events/CSSAnimationEvent.hpp"
-#include "Krystal.Web/Animation/Events/CSSTransitionEvent.hpp"
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
+#include "Krystal.Web/Css/Animations/CSSAnimationEvent.hpp"
 #include "Krystal.Web/Css/Resolution/StyleScope.hpp"
+#include "Krystal.Web/Css/Transitions/CSSTransitionEvent.hpp"
 #include "Krystal.Web/Dom/Events/EventListener.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 #include "Krystal.Web/Dom/Nodes/HTMLDocument.hpp"
@@ -94,13 +94,13 @@ namespace krys::web::tests
       auto type = event.Type().View();
       std::string record(type.begin(), type.end());
       auto *animationEventBase = DynamicDowncast<AnimationEventBase>(event);
-      if (auto *transitionEvent = DynamicDowncast<CSSTransitionEvent>(animationEventBase))
+      if (auto *transitionEvent = DynamicDowncast<css::CSSTransitionEvent>(animationEventBase))
       {
         const auto &property = transitionEvent->PropertyName();
         record += ' ';
         record.append(property.begin(), property.end());
       }
-      else if (auto *animationEvent = DynamicDowncast<CSSAnimationEvent>(animationEventBase))
+      else if (auto *animationEvent = DynamicDowncast<css::CSSAnimationEvent>(animationEventBase))
       {
         const auto &name = animationEvent->AnimationName();
         record += ' ';

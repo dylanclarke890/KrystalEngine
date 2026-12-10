@@ -25,9 +25,9 @@
 
 #pragma once
 
-#include "Krystal.Web/Animation/Events/StyleOriginatedAnimationEvent.hpp"
+#include "Krystal.Web/Css/Animations/StyleOriginatedAnimationEvent.hpp"
 
-namespace krys::web
+namespace krys::web::css
 {
   /// @see https://drafts.csswg.org/css-animations-1/#dictdef-animationeventinit
   struct CSSAnimationEventInit : public EventInit
@@ -70,4 +70,4 @@ namespace krys::web
   };
 }
 
-KRYS_SPECIALIZE_TYPE_TRAITS_ANIMATION_EVENT_BASE(krys::web::CSSAnimationEvent, IsCSSAnimationEvent())
+KRYS_SPECIALIZE_TYPE_TRAITS_ANIMATION_EVENT_BASE(krys::web::css::CSSAnimationEvent, IsCSSAnimationEvent())

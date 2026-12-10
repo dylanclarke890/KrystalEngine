@@ -46,6 +46,11 @@
 #include "Krystal.Web/Rendering/RenderPtr.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
+namespace krys::web::css
+{
+  class StyleOriginatedTimelinesController;
+}
+
 namespace krys::text
 {
   class ICodec;
@@ -249,7 +254,6 @@ namespace krys::web
   class SVGElement;
   class Selection;
   class ShadowRoot;
-  class StyleOriginatedTimelinesController;
   class StyleSheetList;
   class Text;
   class TreeWalker;
@@ -410,7 +414,7 @@ namespace krys::web
     mutable RefPtr<CachedResourceLoader> _cachedResourceLoader;
     mutable UniquePtr<css::DocumentFontLoader> _fontLoader;
     UniquePtr<AnimationTimelinesController> _timelinesController;
-    UniquePtr<StyleOriginatedTimelinesController> _styleOriginatedTimelinesController;
+    UniquePtr<css::StyleOriginatedTimelinesController> _styleOriginatedTimelinesController;
     RefPtr<DocumentTimeline> _timeline;
 
     WeakPtr<web::Frame> _frame;
@@ -2241,12 +2245,14 @@ namespace krys::web
 
     KRYS_NODISCARD AnimationTimelinesController &EnsureTimelinesController() noexcept;
 
-    KRYS_NODISCARD StyleOriginatedTimelinesController *GetStyleOriginatedTimelinesController() const noexcept
+    KRYS_NODISCARD css::StyleOriginatedTimelinesController *
+      GetStyleOriginatedTimelinesController() const noexcept
     {
       return _styleOriginatedTimelinesController.get();
     }
 
-    KRYS_NODISCARD StyleOriginatedTimelinesController &EnsureStyleOriginatedTimelinesController() noexcept;
+    KRYS_NODISCARD css::StyleOriginatedTimelinesController &
+      EnsureStyleOriginatedTimelinesController() noexcept;
 
     /// @see https://drafts.csswg.org/web-animations-1/#update-animations-and-send-events
     void UpdateAnimationsAndSendEvents() noexcept;

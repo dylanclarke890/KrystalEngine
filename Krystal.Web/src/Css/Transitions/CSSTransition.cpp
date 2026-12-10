@@ -23,16 +23,16 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Animation/CSSTransition.hpp"
+#include "Krystal.Web/Css/Transitions/CSSTransition.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Web/Animation/AnimationEffect.hpp"
-#include "Krystal.Web/Animation/Events/CSSTransitionEvent.hpp"
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/Resolution/StyleResolver.hpp"
+#include "Krystal.Web/Css/Transitions/CSSTransitionEvent.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle.hpp"
 
-namespace krys::web
+namespace krys::web::css
 {
   Ref<CSSTransition> CSSTransition::Create(const css::Styleable &owningElement,
                                            const AnimatableCSSProperty &property, Seconds generationTime,
