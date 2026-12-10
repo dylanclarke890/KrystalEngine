@@ -24,9 +24,9 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Animation/Events/CSSTransitionEvent.hpp"
+#include "Krystal.Web/Css/Transitions/CSSTransitionEvent.hpp"
 
-namespace krys::web
+namespace krys::web::css
 {
   CSSTransitionEvent::CSSTransitionEvent(DOMStringAtom type, WebAnimation *animation,
                                          Maybe<Seconds> scheduledTime, double elapsedTime,

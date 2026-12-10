@@ -26,10 +26,10 @@
 #pragma once
 
 #include "Krystal.Core/Memory/UniquePtr.hpp"
-#include "Krystal.Web/Animation/StyleOriginatedAnimation.hpp"
+#include "Krystal.Web/Css/Animations/StyleOriginatedAnimation.hpp"
 #include "Krystal.Web/Css/Transitions/Computed/Transition.hpp"
 
-namespace krys::web
+namespace krys::web::css
 {
   /// @brief A transition created by an element's `transition` properties when a property's value changes.
   /// @see https://drafts.csswg.org/css-transitions-2/#csstransition
@@ -113,4 +113,4 @@ namespace krys::web
   };
 }
 
-KRYS_SPECIALIZE_TYPE_TRAITS_WEB_ANIMATION(krys::web::CSSTransition, IsCSSTransition())
+KRYS_SPECIALIZE_TYPE_TRAITS_WEB_ANIMATION(krys::web::css::CSSTransition, IsCSSTransition())

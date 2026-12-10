@@ -36,14 +36,14 @@
 
 namespace krys::web
 {
-  class CSSAnimation;
   class ScrollTimeline;
   class WebAnimation;
+}
 
-  namespace css
-  {
-    struct SingleViewTimelineInset;
-  }
+namespace krys::web::css
+{
+  class CSSAnimation;
+  struct SingleViewTimelineInset;
 
   /// @brief A document's style-originated timelines: the named scroll and view timelines elements declare,
   /// and the CSS animations that name them.

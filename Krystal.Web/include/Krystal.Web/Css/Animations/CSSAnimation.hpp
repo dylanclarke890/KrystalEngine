@@ -27,12 +27,12 @@
 
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Enum.hpp"
-#include "Krystal.Web/Animation/StyleOriginatedAnimation.hpp"
 #include "Krystal.Web/Animation/Timing/OptionalEffectTiming.hpp"
 #include "Krystal.Web/Css/Animations/Computed/Animation.hpp"
+#include "Krystal.Web/Css/Animations/StyleOriginatedAnimation.hpp"
 #include "Krystal.Web/Css/Scoping/Computed/ScopedName.hpp"
 
-namespace krys::web
+namespace krys::web::css
 {
   /// @brief A CSS animation's property that stops following the style once it's changed through the Web
   /// Animations interfaces.
@@ -151,4 +151,4 @@ namespace krys::web
   };
 }
 
-KRYS_SPECIALIZE_TYPE_TRAITS_WEB_ANIMATION(krys::web::CSSAnimation, IsCSSAnimation())
+KRYS_SPECIALIZE_TYPE_TRAITS_WEB_ANIMATION(krys::web::css::CSSAnimation, IsCSSAnimation())

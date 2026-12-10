@@ -24,13 +24,13 @@
  */
 
 #include "Krystal.Web/Animation/Timelines/AnimationTimelinesController.hpp"
-#include "Krystal.Web/Animation/CSSTransition.hpp"
 #include "Krystal.Web/Animation/Events/AnimationEventBase.hpp"
 #include "Krystal.Web/Animation/Timelines/DocumentTimeline.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollTimeline.hpp"
-#include "Krystal.Web/Animation/Timelines/StyleOriginatedTimelinesController.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/StyleOriginatedTimelinesController.hpp"
+#include "Krystal.Web/Css/Transitions/CSSTransition.hpp"
 #include "Krystal.Web/Dom/Events/EventDispatcher.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
@@ -130,7 +130,7 @@ namespace krys::web
     krys_debug_assert(_updatedScrollTimelines.empty());
     List<Ref<AnimationTimeline>> timelinesToUpdate;
     List<Ref<WebAnimation>> animationsToRemove;
-    List<Ref<CSSTransition>> completedTransitions;
+    List<Ref<css::CSSTransition>> completedTransitions;
 
     for (auto &timeline : protectedTimelines)
     {
@@ -172,7 +172,7 @@ namespace krys::web
           animationsToRemove.push_back(animation);
         }
 
-        if (auto *transition = DynamicDowncast<CSSTransition>(animation.get()))
+        if (auto *transition = DynamicDowncast<css::CSSTransition>(animation.get()))
         {
           if (!transition->NeedsTick()
               && transition->PlayStateIgnoringPendingStyle() == WebAnimation::PlayState::Finished

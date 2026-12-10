@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Animation/CSSAnimation.hpp"
+﻿#include "Krystal.Web/Css/Animations/CSSAnimation.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Animation/AnimationTestUtils.hpp"
@@ -23,13 +23,13 @@ namespace krys::web::tests
       using AnimationPageFixture::AnimationPageFixture;
 
       /// @brief The CSS animations `#id`'s style created, in its `animation-name` order.
-      KRYS_NODISCARD List<Ref<CSSAnimation>> Animations(DOMStringView id) noexcept
+      KRYS_NODISCARD List<Ref<css::CSSAnimation>> Animations(DOMStringView id) noexcept
       {
         auto &animations = ById(id).AnimationsCreatedByMarkup(null);
         return {animations.begin(), animations.end()};
       }
 
-      KRYS_NODISCARD CSSAnimation &OnlyAnimation(DOMStringView id) noexcept
+      KRYS_NODISCARD css::CSSAnimation &OnlyAnimation(DOMStringView id) noexcept
       {
         auto &animations = ById(id).AnimationsCreatedByMarkup(null);
         REQUIRE(animations.size() == 1);

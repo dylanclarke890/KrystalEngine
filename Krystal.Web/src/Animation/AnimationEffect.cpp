@@ -24,11 +24,11 @@
  */
 
 #include "Krystal.Web/Animation/AnimationEffect.hpp"
-#include "Krystal.Web/Animation/CSSAnimation.hpp"
 #include "Krystal.Web/Animation/Timelines/AnimationTimeline.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollTimeline.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
+#include "Krystal.Web/Css/Animations/CSSAnimation.hpp"
 #include "Krystal.Web/Css/Easing/Computed/EasingFunction.hpp"
 #include "Krystal.Web/Css/Easing/EasingParsing.hpp"
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
@@ -54,7 +54,8 @@ namespace krys::web
 
   EffectTiming AnimationEffect::GetTiming() const noexcept
   {
-    if (RefPtr styleOriginatedAnimation = ShareRefPtr(DynamicDowncast<StyleOriginatedAnimation>(Animation())))
+    if (RefPtr styleOriginatedAnimation =
+          ShareRefPtr(DynamicDowncast<css::StyleOriginatedAnimation>(Animation())))
     {
       styleOriginatedAnimation->FlushPendingStyleChanges();
     }
@@ -107,7 +108,8 @@ namespace krys::web
 
   ComputedEffectTiming AnimationEffect::GetComputedTiming() noexcept
   {
-    if (RefPtr styleOriginatedAnimation = ShareRefPtr(DynamicDowncast<StyleOriginatedAnimation>(Animation())))
+    if (RefPtr styleOriginatedAnimation =
+          ShareRefPtr(DynamicDowncast<css::StyleOriginatedAnimation>(Animation())))
     {
       styleOriginatedAnimation->FlushPendingStyleChanges();
     }
@@ -165,7 +167,7 @@ namespace krys::web
     auto retVal = UpdateTimingWithoutOverridingStyle(document, timing);
     if (!retVal.HasException() && timing)
     {
-      if (RefPtr cssAnimation = ShareRefPtr(DynamicDowncast<CSSAnimation>(Animation())))
+      if (RefPtr cssAnimation = ShareRefPtr(DynamicDowncast<css::CSSAnimation>(Animation())))
       {
         cssAnimation->EffectTimingWasUpdatedFromAPI(*timing);
       }

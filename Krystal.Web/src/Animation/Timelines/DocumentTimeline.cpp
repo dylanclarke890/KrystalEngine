@@ -25,7 +25,6 @@
 
 #include "Krystal.Web/Animation/Timelines/DocumentTimeline.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
-#include "Krystal.Web/Animation/CSSTransition.hpp"
 #include "Krystal.Web/Animation/Events/AnimationEventBase.hpp"
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
@@ -34,6 +33,7 @@
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
 #include "Krystal.Web/Css/Properties/PropertyQueries.hpp"
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
+#include "Krystal.Web/Css/Transitions/CSSTransition.hpp"
 #include "Krystal.Web/Dom/Events/EventNames.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Trees/TreeQueries.hpp"
@@ -428,7 +428,7 @@ namespace krys::web
     }
   }
 
-  void DocumentTimeline::TransitionDidComplete(Ref<CSSTransition> &&transition) noexcept
+  void DocumentTimeline::TransitionDidComplete(Ref<css::CSSTransition> &&transition) noexcept
   {
     RemoveAnimation(*transition);
     if (RefPtr keyframeEffect = ShareRefPtr(transition->GetKeyframeEffect()))

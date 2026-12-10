@@ -23,12 +23,12 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Animation/Events/StyleOriginatedAnimationEvent.hpp"
+#include "Krystal.Web/Css/Animations/StyleOriginatedAnimationEvent.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
 #include "Krystal.Web/Dom/Nodes/Node.hpp"
 
-namespace krys::web
+namespace krys::web::css
 {
   StyleOriginatedAnimationEvent::StyleOriginatedAnimationEvent(
     DOMStringAtom type, WebAnimation *animation, Maybe<Seconds> scheduledTime, double elapsedTime,

@@ -1,8 +1,8 @@
 ﻿#include "Krystal.Web/Animation/Keyframes/BlendingKeyframes.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
-#include "Krystal.Web/Animation/CSSAnimation.hpp"
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Css/AnchorPosition/AnchorPositionEvaluator.hpp"
+#include "Krystal.Web/Css/Animations/CSSAnimation.hpp"
 #include "Krystal.Web/Css/Animations/KeyframeRule.hpp"
 #include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleProperties.hpp"
@@ -275,7 +275,7 @@ namespace krys::web
       {
         return true;
       }
-      if (auto *cssAnimation = DynamicDowncast<CSSAnimation>(effect.Animation()))
+      if (auto *cssAnimation = DynamicDowncast<css::CSSAnimation>(effect.Animation()))
       {
         // The default is the animation's keyframes' default timing function if it has one, and `ease`
         // otherwise.
@@ -317,7 +317,7 @@ namespace krys::web
       }
       // A CSS animation's keyframes replace by default (https://drafts.csswg.org/css-animations-2/#keyframes,
       // step 2).
-      if (effect.Animation() && Is<CSSAnimation>(*effect.Animation()))
+      if (effect.Animation() && Is<css::CSSAnimation>(*effect.Animation()))
       {
         blendingKeyframe.SetCompositeOperation(krys::CompositeOperation::Replace);
       }

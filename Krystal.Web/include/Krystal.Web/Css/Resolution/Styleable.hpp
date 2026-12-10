@@ -31,10 +31,14 @@
 #include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
 
+namespace krys::web::css
+{
+  class StyleOriginatedAnimation;
+}
+
 namespace krys::web
 {
   class RenderElement;
-  class StyleOriginatedAnimation;
   class WebAnimation;
 }
 
@@ -43,7 +47,7 @@ namespace krys::web::css
   enum class IsInDisplayNoneTree : bool;
   struct StyleResolutionContext;
 
-  using WeakStyleOriginatedAnimations = List<WeakPtr<StyleOriginatedAnimation>>;
+  using WeakStyleOriginatedAnimations = List<WeakPtr<css::StyleOriginatedAnimation>>;
 
   /// @brief An element, or one of its pseudo-elements: something that is styled.
   struct Styleable
@@ -180,11 +184,6 @@ namespace krys::web::css
     /// @brief Recomputes the keyframes that use container units, since the element's query container changed.
     void QueryContainerDidChange() const noexcept;
 
-    /// @brief Whether @p animations names an `@keyframes` rule that didn't exist when the CSS animations were
-    /// last updated.
-    KRYS_NODISCARD bool
-      AnimationListContainsNewlyValidAnimation(const css::computed::Animations &animations) const noexcept;
-
     void ElementWasRemoved() const noexcept;
 
     void WillChangeRenderer() const noexcept;
@@ -200,26 +199,6 @@ namespace krys::web::css
     void AnimationWasRemoved(WebAnimation &animation) const noexcept;
 
     void RemoveStyleOriginatedAnimationFromListsForOwningElement(WebAnimation &animation) const noexcept;
-
-    /// @brief Creates, updates and cancels the CSS animations of a style change event.
-    /// @see https://drafts.csswg.org/css-animations-1/#animations
-    void UpdateCSSAnimations(const RenderStyle *currentStyle, const RenderStyle &afterChangeStyle,
-                             const StyleResolutionContext &resolutionContext,
-                             WeakStyleOriginatedAnimations &newStyleOriginatedAnimations,
-                             IsInDisplayNoneTree isInDisplayNoneTree) const noexcept;
-
-    /// @brief Starts, reverses and cancels the CSS transitions of a style change event.
-    /// @see https://drafts.csswg.org/css-transitions-1/#starting
-    void UpdateCSSTransitions(const RenderStyle &currentStyle, const RenderStyle &newStyle,
-                              WeakStyleOriginatedAnimations &newStyleOriginatedAnimations) const noexcept;
-
-    /// @brief Gives the element's anonymous scroll timelines their source, and registers its named ones.
-    void UpdateCSSScrollTimelines(const RenderStyle *currentStyle,
-                                  const RenderStyle &afterChangeStyle) const noexcept;
-
-    /// @brief Gives the element's anonymous view timelines their subject, and registers its named ones.
-    void UpdateCSSViewTimelines(const RenderStyle *currentStyle,
-                                const RenderStyle &afterChangeStyle) const noexcept;
   };
 
   /// @brief A weak reference to a `Styleable`.

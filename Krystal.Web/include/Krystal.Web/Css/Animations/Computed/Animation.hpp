@@ -297,7 +297,7 @@ namespace krys::web::css::computed
       return IsRangeStartFilled() || IsRangeEndFilled();
     }
 
-    /// @brief Used for animation composite order sorting needed when backing a `CSSAnimation` object.
+    /// @brief Used for animation composite order sorting needed when backing a `css::CSSAnimation` object.
     /// https://drafts.csswg.org/css-animations-2/#animation-composite-order
     KRYS_NODISCARD uint64 SortingIdentity() const noexcept
     {

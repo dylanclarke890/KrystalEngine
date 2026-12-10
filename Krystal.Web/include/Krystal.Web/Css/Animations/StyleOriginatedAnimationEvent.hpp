@@ -29,7 +29,7 @@
 #include "Krystal.Web/Css/CSSOM/CSSOMString.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementIdentifier.hpp"
 
-namespace krys::web
+namespace krys::web::css
 {
   /// @brief An event about a CSS animation or a CSS transition, fired at its owning element.
   class StyleOriginatedAnimationEvent : public AnimationEventBase

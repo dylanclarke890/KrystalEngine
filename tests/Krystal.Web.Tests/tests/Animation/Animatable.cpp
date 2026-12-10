@@ -3,11 +3,11 @@
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Web.Tests/Animation/AnimationTestUtils.hpp"
 #include "Krystal.Web.Tests/Css/ValueTestUtils.hpp"
-#include "Krystal.Web/Animation/CSSAnimation.hpp"
 #include "Krystal.Web/Animation/KeyframeAnimationOptions.hpp"
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/Timelines/DocumentTimeline.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
+#include "Krystal.Web/Css/Animations/CSSAnimation.hpp"
 #include "Krystal.Web/Css/TypedOM/CSSNumericFactory.hpp"
 #include "Krystal.Web/Dom/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Dom/Types/DOMHighResTimeStamp.hpp"
@@ -122,7 +122,7 @@ namespace krys::web::tests
     // made.
     auto all = fixture.Document->GetAnimations();
     REQUIRE(all.size() == 3);
-    CHECK(Is<CSSAnimation>(*all[0]));
+    CHECK(Is<css::CSSAnimation>(*all[0]));
     CHECK(all[1] == first.get());
     CHECK(all[2] == second.get());
 

@@ -250,14 +250,16 @@ set(KRYSTAL_WEB_ACCESSIBILITY_SOURCES
 
 set(KRYSTAL_WEB_ANIMATION_HEADERS
   include/Krystal.Web/Animation/AnimationEffect.hpp
-  include/Krystal.Web/Animation/CSSAnimation.hpp
-  include/Krystal.Web/Animation/CSSTransition.hpp
+  include/Krystal.Web/Css/Animations/CSSAnimationUpdates.hpp
+  include/Krystal.Web/Css/Animations/CSSAnimation.hpp
+  include/Krystal.Web/Css/Transitions/CSSTransitionUpdates.hpp
+  include/Krystal.Web/Css/Transitions/CSSTransition.hpp
   include/Krystal.Web/Animation/ElementAnimationRareData.hpp
   include/Krystal.Web/Animation/Events/AnimationEventBase.hpp
   include/Krystal.Web/Animation/Events/AnimationPlaybackEvent.hpp
-  include/Krystal.Web/Animation/Events/CSSAnimationEvent.hpp
-  include/Krystal.Web/Animation/Events/CSSTransitionEvent.hpp
-  include/Krystal.Web/Animation/Events/StyleOriginatedAnimationEvent.hpp
+  include/Krystal.Web/Css/Animations/CSSAnimationEvent.hpp
+  include/Krystal.Web/Css/Transitions/CSSTransitionEvent.hpp
+  include/Krystal.Web/Css/Animations/StyleOriginatedAnimationEvent.hpp
   include/Krystal.Web/Animation/GetAnimationsOptions.hpp
   include/Krystal.Web/Animation/KeyframeAnimationOptions.hpp
   include/Krystal.Web/Animation/KeyframeEffect.hpp
@@ -267,7 +269,7 @@ set(KRYSTAL_WEB_ANIMATION_HEADERS
   include/Krystal.Web/Animation/Keyframes/CompositeOperationOrAuto.hpp
   include/Krystal.Web/Animation/Keyframes/KeyframeInput.hpp
   include/Krystal.Web/Animation/Keyframes/KeyframeInterpolation.hpp
-  include/Krystal.Web/Animation/StyleOriginatedAnimation.hpp
+  include/Krystal.Web/Css/Animations/StyleOriginatedAnimation.hpp
   include/Krystal.Web/Animation/Timelines/AnimationTimeline.hpp
   include/Krystal.Web/Animation/Timelines/AnimationTimelinesController.hpp
   include/Krystal.Web/Animation/Timelines/DocumentTimeline.hpp
@@ -275,7 +277,8 @@ set(KRYSTAL_WEB_ANIMATION_HEADERS
   include/Krystal.Web/Animation/Timelines/ScrollAxis.hpp
   include/Krystal.Web/Animation/Timelines/ScrollTimeline.hpp
   include/Krystal.Web/Animation/Timelines/ScrollTimelineOptions.hpp
-  include/Krystal.Web/Animation/Timelines/StyleOriginatedTimelinesController.hpp
+  include/Krystal.Web/Css/ScrollAnimations/CSSTimelineUpdates.hpp
+  include/Krystal.Web/Css/ScrollAnimations/StyleOriginatedTimelinesController.hpp
   include/Krystal.Web/Animation/Timelines/TimelineRangeOffset.hpp
   include/Krystal.Web/Animation/Timelines/TimelineRangeValue.hpp
   include/Krystal.Web/Animation/Timelines/ViewTimeline.hpp
@@ -295,24 +298,27 @@ set(KRYSTAL_WEB_ANIMATION_HEADERS
 
 set(KRYSTAL_WEB_ANIMATION_SOURCES
   src/Animation/AnimationEffect.cpp
-  src/Animation/CSSAnimation.cpp
-  src/Animation/CSSTransition.cpp
+  src/Css/Animations/CSSAnimationUpdates.cpp
+  src/Css/Animations/CSSAnimation.cpp
+  src/Css/Transitions/CSSTransitionUpdates.cpp
+  src/Css/Transitions/CSSTransition.cpp
   src/Animation/ElementAnimationRareData.cpp
   src/Animation/Events/AnimationEventBase.cpp
   src/Animation/Events/AnimationPlaybackEvent.cpp
-  src/Animation/Events/CSSAnimationEvent.cpp
-  src/Animation/Events/CSSTransitionEvent.cpp
-  src/Animation/Events/StyleOriginatedAnimationEvent.cpp
+  src/Css/Animations/CSSAnimationEvent.cpp
+  src/Css/Transitions/CSSTransitionEvent.cpp
+  src/Css/Animations/StyleOriginatedAnimationEvent.cpp
   src/Animation/KeyframeEffect.cpp
   src/Animation/KeyframeEffectStack.cpp
   src/Animation/Keyframes/BlendingKeyframes.cpp
   src/Animation/Keyframes/KeyframeInterpolation.cpp
-  src/Animation/StyleOriginatedAnimation.cpp
+  src/Css/Animations/StyleOriginatedAnimation.cpp
   src/Animation/Timelines/AnimationTimeline.cpp
   src/Animation/Timelines/AnimationTimelinesController.cpp
   src/Animation/Timelines/DocumentTimeline.cpp
   src/Animation/Timelines/ScrollTimeline.cpp
-  src/Animation/Timelines/StyleOriginatedTimelinesController.cpp
+  src/Css/ScrollAnimations/CSSTimelineUpdates.cpp
+  src/Css/ScrollAnimations/StyleOriginatedTimelinesController.cpp
   src/Animation/Timelines/TimelineRangeValue.cpp
   src/Animation/Timelines/ViewTimeline.cpp
   src/Animation/Timing/AnimationEffectTiming.cpp

@@ -33,6 +33,10 @@
 namespace krys::web
 {
   class Element;
+}
+
+namespace krys::web::css
+{
   class StyleOriginatedAnimationEvent;
 
   /// @brief An animation created by style: a CSS animation or a CSS transition, owned by the element whose
@@ -128,4 +132,5 @@ namespace krys::web
   };
 }
 
-KRYS_SPECIALIZE_TYPE_TRAITS_WEB_ANIMATION(krys::web::StyleOriginatedAnimation, IsStyleOriginatedAnimation())
+KRYS_SPECIALIZE_TYPE_TRAITS_WEB_ANIMATION(krys::web::css::StyleOriginatedAnimation,
+                                          IsStyleOriginatedAnimation())

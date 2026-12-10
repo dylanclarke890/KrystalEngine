@@ -28,9 +28,9 @@
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/Animation/Timelines/DocumentTimeline.hpp"
-#include "Krystal.Web/Animation/Timelines/StyleOriginatedTimelinesController.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionTryOrder.hpp"
 #include "Krystal.Web/Css/AnchorPosition/PositionTryRule.hpp"
+#include "Krystal.Web/Css/Animations/CSSAnimationUpdates.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilder.hpp"
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Cascade/StyleAdjuster.hpp"
@@ -38,6 +38,9 @@
 #include "Krystal.Web/Css/Resolution/Styleable.hpp"
 #include "Krystal.Web/Css/Resolution/StyleRelations.hpp"
 #include "Krystal.Web/Css/Resolution/StyleScope.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/CSSTimelineUpdates.hpp"
+#include "Krystal.Web/Css/ScrollAnimations/StyleOriginatedTimelinesController.hpp"
+#include "Krystal.Web/Css/Transitions/CSSTransitionUpdates.hpp"
 #include "Krystal.Web/Dom/Internals/Iterators/ComposedTreeIterator.hpp"
 #include "Krystal.Web/Dom/Nodes/Document.hpp"
 #include "Krystal.Web/Dom/Nodes/Element.hpp"
@@ -994,17 +997,17 @@ namespace krys::web::css
 
       if (oldStyle && (oldStyle->HasTransitions() || resolvedStyle.Style->HasTransitions()))
       {
-        styleable.UpdateCSSTransitions(*oldStyle, *resolvedStyle.Style, newStyleOriginatedAnimations);
+        UpdateCSSTransitions(styleable, *oldStyle, *resolvedStyle.Style, newStyleOriginatedAnimations);
       }
 
       if ((oldStyle && oldStyle->HasScrollTimelines()) || resolvedStyle.Style->HasScrollTimelines())
       {
-        styleable.UpdateCSSScrollTimelines(oldStyle, *resolvedStyle.Style);
+        UpdateCSSScrollTimelines(styleable, oldStyle, *resolvedStyle.Style);
       }
 
       if ((oldStyle && oldStyle->HasViewTimelines()) || resolvedStyle.Style->HasViewTimelines())
       {
-        styleable.UpdateCSSViewTimelines(oldStyle, *resolvedStyle.Style);
+        UpdateCSSViewTimelines(styleable, oldStyle, *resolvedStyle.Style);
       }
 
       if ((oldStyle && oldStyle->TimelineScope().Type != css::computed::NameScope::Type::None)
@@ -1022,8 +1025,8 @@ namespace krys::web::css
       // CSS Animations data is the same as during the previous style change event.
       if ((oldStyle && oldStyle->HasAnimations()) || resolvedStyle.Style->HasAnimations())
       {
-        styleable.UpdateCSSAnimations(oldStyle, *resolvedStyle.Style, resolutionContext,
-                                      newStyleOriginatedAnimations, isInDisplayNoneTree);
+        UpdateCSSAnimations(styleable, oldStyle, *resolvedStyle.Style, resolutionContext,
+                            newStyleOriginatedAnimations, isInDisplayNoneTree);
       }
     };
 
