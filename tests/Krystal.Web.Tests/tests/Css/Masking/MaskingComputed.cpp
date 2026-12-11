@@ -1,5 +1,7 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Css/BuilderTestUtils.hpp"
+#include "Krystal.Web.Tests/Css/ResolverTestUtils.hpp"
+#include "Krystal.Web/Css/CSSOM/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/Css/Masking/Computed/Clip.hpp"
 #include "Krystal.Web/Css/Masking/Computed/ClipPath.hpp"
 #include "Krystal.Web/Css/Masking/Computed/MaskBorder.hpp"
@@ -147,18 +149,18 @@ namespace krys::web::css::tests
     CHECK(layer.IsInitial());
     CHECK(layer.GetOrigin() == css::computed::FillBox::BorderBox);
     CHECK(layer.GetClip() == css::computed::FillBox::BorderBox);
-    CHECK(layer.GetComposite() == CompositeOperator::SourceOver);
+    CHECK(layer.GetComposite() == css::computed::MaskComposite::Add);
     CHECK(layer.GetMaskMode() == css::computed::MaskMode::MatchSource);
+    CHECK(layer.GetRepeat() == FillRepeat::Repeat);
+    CHECK(layer.GetSize() == css::computed::MaskLayer::InitialSize());
     CHECK(css::computed::MaskLayer::GetAttachment() == css::computed::FillAttachment::ScrollBackground);
     CHECK(css::computed::MaskLayer::GetBlendMode() == BlendMode::Normal);
 
-    layer.SetComposite(CompositeOperator::SourceIn);
+    layer.SetComposite(css::computed::MaskComposite::Intersect);
     layer.SetMaskMode(css::computed::MaskMode::Luminance);
-    CHECK(layer.GetComposite() == CompositeOperator::SourceIn);
+    CHECK(layer.GetComposite() == css::computed::MaskComposite::Intersect);
+    CHECK(layer.IsCompositeSet());
     CHECK(layer.GetMaskMode() == css::computed::MaskMode::Luminance);
-    // The last layer ignores its compositing operator.
-    CHECK(layer.CompositeForPainting(false) == CompositeOperator::SourceIn);
-    CHECK(layer.CompositeForPainting(true) == CompositeOperator::SourceOver);
 
     CHECK_FALSE(layer == css::computed::MaskLayer {});
     CHECK(css::computed::MaskLayer::Clone(layer) == layer);
@@ -166,5 +168,20 @@ namespace krys::web::css::tests
     css::computed::MaskLayers layers {css::computed::MaskLayer {}, css::computed::MaskLayer {}};
     layers.PrepareForUse();
     CHECK(layers[0].IsInitial());
+
+    // Each longhand serialises its keywords, and the lists coordinate with mask-image's.
+    ResolverFixture fixture {u8R"(<!DOCTYPE html><style>
+      #a { mask-image: linear-gradient(black, black), none, linear-gradient(red, red);
+           mask-composite: subtract, exclude; mask-mode: luminance; mask-clip: content-box, no-clip }
+    </style><div id=a></div>)"};
+    ComputedStyleExtractor extractor {&fixture.ById(u8"a")};
+    auto computed = [&](PropertyId property)
+    {
+      return ToNarrow(extractor.PropertyValueSerialisation(property));
+    };
+    CHECK(computed(PropertyId::MaskComposite) == "subtract, exclude, subtract");
+    CHECK(computed(PropertyId::MaskMode) == "luminance, luminance, luminance");
+    CHECK(computed(PropertyId::MaskClip) == "content-box, no-clip, content-box");
+    CHECK(computed(PropertyId::MaskOrigin) == "border-box, border-box, border-box");
   }
 }

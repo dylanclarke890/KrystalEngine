@@ -7033,15 +7033,14 @@ namespace krys::web
 
     // FIXME: The visually non-empty pixel count and the document's image load milestones (didLoadImage), once
     // there are those.
-    bool isNonEmpty = false;
-    RefPtr<StyleImage> styleImage = css::FindLayerUsedImage(Style().BackgroundLayers(), image, isNonEmpty);
+    RefPtr<StyleImage> styleImage = css::FindLayerImage(Style().BackgroundLayers(), image);
 
     if (!IsComposited())
     {
       return;
     }
 
-    if (Layer()->HasCompositedMask() && css::FindLayerUsedImage(Style().MaskLayers(), image, isNonEmpty))
+    if (Layer()->HasCompositedMask() && css::FindLayerImage(Style().MaskLayers(), image))
     {
       Layer()->ContentChanged(ContentChangeType::MaskImage);
     }

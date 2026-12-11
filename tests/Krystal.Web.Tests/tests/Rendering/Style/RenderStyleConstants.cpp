@@ -14,18 +14,6 @@ namespace krys::web::tests
       CHECK(AllPseudoElementTypes.contains(PseudoElementType::Marker));
     }
 
-    SECTION("Clip boxes")
-    {
-      CHECK(ClipMax(css::computed::FillBox::ContentBox, css::computed::FillBox::PaddingBox)
-            == css::computed::FillBox::PaddingBox);
-      CHECK(ClipMax(css::computed::FillBox::BorderBox, css::computed::FillBox::ContentBox)
-            == css::computed::FillBox::BorderBox);
-      CHECK(ClipMax(css::computed::FillBox::Text, css::computed::FillBox::ContentBox)
-            == css::computed::FillBox::ContentBox);
-      CHECK(ClipMax(css::computed::FillBox::Text, css::computed::FillBox::NoClip)
-            == css::computed::FillBox::NoClip);
-    }
-
     SECTION("Page breaks")
     {
       CHECK(AlwaysPageBreak(css::computed::BreakBetween::Page));

@@ -32,7 +32,6 @@
 
 #include "Krystal.Maths/CompositeOperation.hpp"
 #include "Krystal.Paint/BlendMode.hpp"
-#include "Krystal.Paint/CompositeOperator.hpp"
 #include "Krystal.Paint/StrokeStyle.hpp"
 #include "Krystal.Paint/WindRule.hpp"
 #include "Krystal.Text/TextDirection.hpp"
@@ -79,16 +78,6 @@ namespace krys
       {CompositeOperation::Replace, web::css::ValueId::Replace},
       {CompositeOperation::Add, web::css::ValueId::Add},
       {CompositeOperation::Accumulate, web::css::ValueId::Accumulate},
-    });
-  }
-
-  consteval auto EnumKeywords(CompositeOperator) noexcept
-  {
-    return web::css::KeywordTable<CompositeOperator>({
-      {CompositeOperator::SourceOver, web::css::ValueId::Add},
-      {CompositeOperator::SourceIn, web::css::ValueId::Intersect},
-      {CompositeOperator::SourceOut, web::css::ValueId::Subtract},
-      {CompositeOperator::Xor, web::css::ValueId::Exclude},
     });
   }
 

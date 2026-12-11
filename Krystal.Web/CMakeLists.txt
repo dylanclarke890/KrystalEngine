@@ -922,6 +922,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Masking/Computed/MaskBorderSlice.hpp
   include/Krystal.Web/Css/Masking/Computed/MaskBorderSource.hpp
   include/Krystal.Web/Css/Masking/Computed/MaskBorderWidth.hpp
+  include/Krystal.Web/Css/Masking/Computed/MaskComposite.hpp
   include/Krystal.Web/Css/Masking/Computed/MaskLayer.hpp
   include/Krystal.Web/Css/Masking/Computed/MaskLayers.hpp
   include/Krystal.Web/Css/Masking/Computed/MaskMode.hpp

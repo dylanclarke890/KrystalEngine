@@ -5427,7 +5427,7 @@
       "codegen-properties": {
         "coordinated-value-list-property": true,
         "coordinated-value-list-property-name-for-methods": "Composite",
-        "coordinated-value-list-property-item-type": "CompositeOperator",
+        "coordinated-value-list-property-item-type": "css::computed::MaskComposite",
         "render-style-storage-container": "opaque",
         "render-style-storage-path": ["_nonInheritedData", "MiscData", "Mask"],
         "parser-function": "Parse<CommaSeparated<SmallList<css::specified::MaskComposite, 0>>>"
