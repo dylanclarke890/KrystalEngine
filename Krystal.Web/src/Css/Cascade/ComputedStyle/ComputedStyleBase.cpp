@@ -177,7 +177,7 @@ namespace krys::web::css
   {
     auto deduplicate = [&]<typename T>(const DataRef<T> &data, const DataRef<T> &otherData)
     {
-      auto &properties = const_cast<DataRef<CustomPropertyData> &>(data->CustomProperties);
+      auto &properties = const_cast<DataRef<computed::CustomPropertyMap> &>(data->CustomProperties);
       auto &otherProperties = otherData->CustomProperties;
       if (properties.get() == otherProperties.get() || *properties != *otherProperties)
       {

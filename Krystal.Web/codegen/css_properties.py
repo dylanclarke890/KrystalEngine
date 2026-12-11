@@ -4842,10 +4842,10 @@ class GenerateComputedStyleStorage:
         ],
         "_nonInheritedData/RareData": [
             ExtraMember(
-                "DataRef<css::CustomPropertyData>",
+                "DataRef<css::computed::CustomPropertyMap>",
                 "CustomProperties",
-                "css::CustomPropertyData::Create()",
-                "Krystal.Web/Rendering/Style/StyleCustomPropertyData.hpp",
+                "css::computed::CustomPropertyMap::Create()",
+                "Krystal.Web/Css/Variables/Computed/CustomPropertyMap.hpp",
             ),
             ExtraMember(
                 "HashSet<CSSOMStringAtom>",
@@ -4883,10 +4883,10 @@ class GenerateComputedStyleStorage:
                 "Krystal.Web/Css/UI/Computed/Cursor.hpp",
             ),
             ExtraMember(
-                "DataRef<css::CustomPropertyData>",
+                "DataRef<css::computed::CustomPropertyMap>",
                 "CustomProperties",
-                "css::CustomPropertyData::Create()",
-                "Krystal.Web/Rendering/Style/StyleCustomPropertyData.hpp",
+                "css::computed::CustomPropertyMap::Create()",
+                "Krystal.Web/Css/Variables/Computed/CustomPropertyMap.hpp",
             ),
             ExtraMember("css::computed::TouchAction", "UsedTouchAction", "css::ComputedStyle::InitialTouchAction()"),
             ExtraMember(

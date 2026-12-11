@@ -1576,6 +1576,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Units/UnitTraits.hpp
   include/Krystal.Web/Css/Values/Units/UnitType.hpp
   include/Krystal.Web/Css/Variables/Computed/CustomProperty.hpp
+  include/Krystal.Web/Css/Variables/Computed/CustomPropertyMap.hpp
   include/Krystal.Web/Css/Variables/PendingSubstitution.hpp
   include/Krystal.Web/Css/Variables/Specified/CustomProperty.hpp
   include/Krystal.Web/Css/Variables/VariableData.hpp
@@ -2165,6 +2166,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/Values/Traits/ToLengthConversionData.cpp
   src/Css/Variables/Computed/CustomProperty.cpp
   src/Css/Variables/Computed/CustomPropertyBlending.cpp
+  src/Css/Variables/Computed/CustomPropertyMap.cpp
   src/Css/Variables/PendingSubstitution.cpp
   src/Css/Variables/Specified/CustomProperty.cpp
   src/Css/Variables/VariableData.cpp
@@ -3776,7 +3778,6 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
   include/Krystal.Web/Rendering/Style/StyleContentAlignmentData.hpp
   include/Krystal.Web/Rendering/Style/StyleCrossfadeImage.hpp
   include/Krystal.Web/Rendering/Style/StyleCursorImage.hpp
-  include/Krystal.Web/Rendering/Style/StyleCustomPropertyData.hpp
   include/Krystal.Web/Rendering/Style/StyleFilterData.hpp
   include/Krystal.Web/Rendering/Style/StyleFilterImage.hpp
   include/Krystal.Web/Rendering/Style/StyleFlexibleBoxData.hpp
@@ -4002,7 +4003,6 @@ set(KRYSTAL_WEB_RENDERING_SOURCES
   src/Rendering/Style/StyleContentAlignmentData.cpp
   src/Rendering/Style/StyleCrossfadeImage.cpp
   src/Rendering/Style/StyleCursorImage.cpp
-  src/Rendering/Style/StyleCustomPropertyData.cpp
   src/Rendering/Style/StyleFilterData.cpp
   src/Rendering/Style/StyleFilterImage.cpp
   src/Rendering/Style/StyleFlexibleBoxData.cpp

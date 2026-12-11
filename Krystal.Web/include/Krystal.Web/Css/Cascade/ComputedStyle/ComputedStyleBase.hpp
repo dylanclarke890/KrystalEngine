@@ -135,6 +135,11 @@ namespace krys
   class TransformationMatrix;
 }
 
+namespace krys::web::css::computed
+{
+  class CustomPropertyMap;
+}
+
 namespace krys::web
 {
   enum class LineBoxSizing : uint8;
@@ -379,7 +384,6 @@ namespace krys::web
   namespace css
   {
     class ChangedAnimatablePropertiesFunctions;
-    class CustomPropertyData;
     class CustomPropertyRegistry;
 
     struct FontFamiliesView;
@@ -587,9 +591,9 @@ namespace krys::web
 
       // MARK: - Custom properties
 
-      inline const CustomPropertyData &InheritedCustomProperties() const noexcept;
+      inline const computed::CustomPropertyMap &InheritedCustomProperties() const noexcept;
 
-      inline const CustomPropertyData &NonInheritedCustomProperties() const noexcept;
+      inline const computed::CustomPropertyMap &NonInheritedCustomProperties() const noexcept;
 
       KRYS_NODISCARD const computed::CustomProperty *
         CustomPropertyValue(const CSSOMStringAtom &) const noexcept;

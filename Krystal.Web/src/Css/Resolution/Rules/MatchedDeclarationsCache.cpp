@@ -130,8 +130,8 @@ namespace krys::web::css
     return EqualForLengthResolution(style, *RenderStyle);
   }
 
-  uint32 MatchedDeclarationsCache::ComputeHash(const MatchResult &matchResult,
-                                               const CustomPropertyData &inheritedCustomProperties) noexcept
+  uint32 MatchedDeclarationsCache::ComputeHash(
+    const MatchResult &matchResult, const computed::CustomPropertyMap &inheritedCustomProperties) noexcept
   {
     if (matchResult.IsCompletelyNonCacheable)
     {
@@ -155,7 +155,7 @@ namespace krys::web::css
   }
 
   auto MatchedDeclarationsCache::Find(uint32 hash, const MatchResult &matchResult,
-                                      const CustomPropertyData &inheritedCustomProperties,
+                                      const computed::CustomPropertyMap &inheritedCustomProperties,
                                       const RenderStyle &parentStyle) noexcept -> Maybe<Result>
   {
     if (!hash)

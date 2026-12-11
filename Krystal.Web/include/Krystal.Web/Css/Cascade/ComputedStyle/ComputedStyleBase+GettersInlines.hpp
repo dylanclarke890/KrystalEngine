@@ -261,12 +261,12 @@ namespace krys::web::css
 
   // MARK: - Custom properties
 
-  inline const CustomPropertyData &ComputedStyleBase::InheritedCustomProperties() const noexcept
+  inline const computed::CustomPropertyMap &ComputedStyleBase::InheritedCustomProperties() const noexcept
   {
     return *_rareInheritedData->CustomProperties;
   }
 
-  inline const CustomPropertyData &ComputedStyleBase::NonInheritedCustomProperties() const noexcept
+  inline const computed::CustomPropertyMap &ComputedStyleBase::NonInheritedCustomProperties() const noexcept
   {
     return *_nonInheritedData->RareData->CustomProperties;
   }

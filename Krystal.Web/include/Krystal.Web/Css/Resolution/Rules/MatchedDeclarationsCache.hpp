@@ -42,9 +42,13 @@ namespace krys::web
   class Element;
 }
 
+namespace krys::web::css::computed
+{
+  class CustomPropertyMap;
+}
+
 namespace krys::web::css
 {
-  class CustomPropertyData;
   class StyleResolver;
 
   /// @brief Caches the styles built from identical matched declarations, so an element whose declarations
@@ -83,11 +87,11 @@ namespace krys::web::css
     KRYS_NODISCARD static bool IsCacheable(const Element &, const RenderStyle &,
                                            const RenderStyle &parentStyle) noexcept;
 
-    KRYS_NODISCARD static uint32 ComputeHash(const MatchResult &,
-                                             const CustomPropertyData &inheritedCustomProperties) noexcept;
+    KRYS_NODISCARD static uint32
+      ComputeHash(const MatchResult &, const computed::CustomPropertyMap &inheritedCustomProperties) noexcept;
 
     KRYS_NODISCARD Maybe<Result> Find(uint32 hash, const MatchResult &,
-                                      const CustomPropertyData &inheritedCustomProperties,
+                                      const computed::CustomPropertyMap &inheritedCustomProperties,
                                       const RenderStyle &) noexcept;
 
     void Add(const RenderStyle &, const RenderStyle &parentStyle, uint32 hash, const MatchResult &) noexcept;

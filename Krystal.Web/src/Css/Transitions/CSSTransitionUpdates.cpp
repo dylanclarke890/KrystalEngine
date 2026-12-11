@@ -35,9 +35,9 @@
 #include "Krystal.Web/Css/Transitions/ChangedAnimatableProperties.hpp"
 #include "Krystal.Web/Css/Transitions/CSSTransition.hpp"
 #include "Krystal.Web/Css/Values/Interpolation/Interpolation.hpp"
+#include "Krystal.Web/Css/Variables/Computed/CustomPropertyMap.hpp"
 #include "Krystal.Web/Html/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/Style/StyleCustomPropertyData.hpp"
 
 namespace krys::web::css
 {
@@ -570,7 +570,7 @@ namespace krys::web::css
         }
       }
 
-      auto gatherAnimatableCustomProperties = [&](const CustomPropertyData &customPropertyData)
+      auto gatherAnimatableCustomProperties = [&](const computed::CustomPropertyMap &customPropertyData)
       {
         if (!customPropertyData.MayHaveAnimatableProperties())
         {
@@ -578,12 +578,11 @@ namespace krys::web::css
         }
 
         customPropertyData.ForEach(
-          [&](const auto &customPropertyAndValuePair)
+          [&](const CSSOMStringAtom &name, const computed::CustomProperty &value)
           {
-            const auto &[customProperty, customPropertyValue] = customPropertyAndValuePair;
-            if (customPropertyValue->IsAnimatable())
+            if (value.IsAnimatable())
             {
-              transitionCustomProperties.insert(customProperty);
+              transitionCustomProperties.insert(name);
             }
             return IterationStatus::Continue;
           });
