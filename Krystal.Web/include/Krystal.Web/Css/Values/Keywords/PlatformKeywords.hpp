@@ -211,7 +211,6 @@ namespace krys::web
     return css::KeywordTable<StyleWritingMode>({
       {StyleWritingMode::HorizontalTb, css::ValueId::HorizontalTb},
       {StyleWritingMode::SidewaysLr, css::ValueId::SidewaysLr},
-      {StyleWritingMode::HorizontalBt, css::ValueId::HorizontalBt},
       {StyleWritingMode::SidewaysRl, css::ValueId::SidewaysRl},
       {StyleWritingMode::VerticalLr, css::ValueId::VerticalLr},
       {StyleWritingMode::VerticalRl, css::ValueId::VerticalRl},

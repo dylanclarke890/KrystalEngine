@@ -281,7 +281,7 @@ namespace krys::web
 
     // Visual and layout overflow are in the coordinate space of the box.  This means that they aren't purely
     // physical directions. For horizontal-tb and vertical-lr they will match physical directions, but for
-    // horizontal-bt and vertical-rl, the top/bottom and left/right respectively are flipped when compared to
+    // vertical-rl, left/right are flipped when compared to
     // their physical counterparts.  For example minX is on the left in vertical-lr, but it is on the right in
     // vertical-rl.
     KRYS_NODISCARD LayoutRect FlippedClientBoxRect() const noexcept;

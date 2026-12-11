@@ -1299,10 +1299,6 @@
         {
           "value": "tb",
           "status": "deprecated"
-        },
-        {
-          "value": "horizontal-bt",
-          "status": "non-standard"
         }
       ],
       "codegen-properties": {
@@ -6022,11 +6018,7 @@
         "hidden",
         "clip",
         "scroll",
-        "auto",
-        {
-          "value": "overlay",
-          "status": "non-standard"
-        }
+        "auto"
       ],
       "codegen-properties": {
         "logical-property-group": {
@@ -6052,11 +6044,7 @@
         "hidden",
         "clip",
         "scroll",
-        "auto",
-        {
-          "value": "overlay",
-          "status": "non-standard"
-        }
+        "auto"
       ],
       "codegen-properties": {
         "logical-property-group": {
@@ -6880,11 +6868,7 @@
         "spell-out",
         "digits",
         "literal-punctuation",
-        "no-punctuation",
-        {
-          "value": "none",
-          "status": "non-standard"
-        }
+        "no-punctuation"
       ],
       "codegen-properties": {
         "render-style-storage-path": ["_rareInheritedData"],
@@ -10372,10 +10356,7 @@
           "status": "unimplemented",
           "url": "https://w3c.github.io/pointerevents/#the-touch-action-css-property"
         },
-        {
-          "value": "pinch-zoom",
-          "status": "non-standard"
-        }
+        "pinch-zoom"
       ],
       "codegen-properties": {
         "render-style-initial-constexpr": true,
@@ -10383,7 +10364,7 @@
         "render-style-storage-kind": "value",
         "parser-function": "Parse<css::specified::TouchAction>",
         "render-style-type": "css::computed::TouchAction",
-        "parser-function-comment": "Current spec grammar is 'auto | none | [ [ pan-x | pan-left | pan-right ] || [ pan-y | pan-up | pan-down ] ] | manipulation'"
+        "parser-function-comment": "Current spec grammar is 'auto | none | [ [ pan-x | pan-left | pan-right ] || [ pan-y | pan-up | pan-down ] || pinch-zoom ] | manipulation'"
       },
       "specification": {
         "module": "pointerevents",

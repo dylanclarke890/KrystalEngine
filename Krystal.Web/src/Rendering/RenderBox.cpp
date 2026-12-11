@@ -5139,8 +5139,8 @@ namespace krys::web
     LayoutOptionalOutsets allowance;
 
     // Overflow is in the block's coordinate space and thus is flipped
-    // for horizontal-bt and vertical-rl writing modes. This means we can
-    // treat horizontal-tb/bt as the same and vertical-lr/rl as the same.
+    // for vertical-rl writing modes. This means we can
+    // treat vertical-lr/rl as the same.
 
     auto writingMode = Style().GetWritingMode();
     if (writingMode.IsHorizontal())
@@ -5381,11 +5381,11 @@ namespace krys::web
   LayoutRect RenderBox::FlippedClientBoxRect() const noexcept
   {
     // Because of the special coordinate system used for overflow rectangles (not quite logical, not
-    // quite physical), we need to flip the block progression coordinate in vertical-rl and
-    // horizontal-bt writing modes. Apart from that, this method does the same as clientBoxRect().
+    // quite physical), we need to flip the block progression coordinate in vertical-rl
+    // writing modes. Apart from that, this method does the same as clientBoxRect().
 
     auto rect = PaddingBoxRectIncludingScrollbar();
-    // Flip block progression axis if writing mode is vertical-rl or horizontal-bt.
+    // Flip block progression axis if writing mode is vertical-rl.
     FlipForWritingMode(rect);
     if (HasNonVisibleOverflow())
     {

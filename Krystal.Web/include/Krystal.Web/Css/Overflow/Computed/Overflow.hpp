@@ -56,8 +56,6 @@ namespace krys::web::css::computed
       {Overflow::Clip, ValueId::Clip},
       {Overflow::Scroll, ValueId::Scroll},
       {Overflow::Auto, ValueId::Auto},
-      // Also accepted, but not how it's written out.
-      {Overflow::Auto, ValueId::Overlay},
     });
   }
 }

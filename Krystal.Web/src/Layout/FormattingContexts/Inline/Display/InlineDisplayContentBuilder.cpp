@@ -1643,9 +1643,6 @@ namespace krys::web::layout
     switch (writingMode.ComputedWritingMode())
     {
       case StyleWritingMode::HorizontalTb: return visualRect;
-      case StyleWritingMode::HorizontalBt:
-        visualRect.SetTop(containerLogicalRect.Height() - logicalRect.Bottom());
-        return visualRect;
       case StyleWritingMode::VerticalRl:
       case StyleWritingMode::SidewaysRl:
         visualRect.SetLeft(logicalRect.Top());
