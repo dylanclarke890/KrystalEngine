@@ -102,7 +102,7 @@ namespace krys::web::css::specified::calc
                                                                    const EvaluationOptions &options) noexcept
   {
     bool failure = false;
-    auto result = ExecuteOperation<Op::Op>(op->Children.Value,
+    auto result = ExecuteOperation<Op::Op>(op->Children,
                                            [&](const auto &child) -> double
                                            {
                                              if (auto value = Evaluate(child, options))
@@ -392,7 +392,8 @@ namespace krys::web::css::specified::calc
   Maybe<double> Evaluate(const IndirectNode<Op> &root, const EvaluationOptions &options) noexcept
   {
     return krys::apply([&](const auto &...x)
-                       { return ExecuteMathOperationAfterUnwrapping<Op>(Evaluate(x, options)...); }, *root);
+                       { return ExecuteMathOperationAfterUnwrapping<Op>(Evaluate(x, options)...); },
+                       root->Tie());
   }
 
   Maybe<double> EvaluateDouble(const Tree &tree, const EvaluationOptions &options) noexcept

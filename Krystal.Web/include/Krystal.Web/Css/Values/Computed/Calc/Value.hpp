@@ -79,10 +79,6 @@ namespace krys::web::css::computed::calc
       return _tree;
     }
 
-    KRYS_NODISCARD calc::Tree CopyTree() const noexcept;
-
-    KRYS_NODISCARD Child CopyRoot() const noexcept;
-
     KRYS_NODISCARD bool operator==(const Value &) const noexcept;
 
   private:

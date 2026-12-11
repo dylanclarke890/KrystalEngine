@@ -1656,7 +1656,7 @@ namespace krys::web::css::specified::calc
     Variant<std::monostate, NumberTag, PercentageTag, DimensionTag, FailureTag> result;
 
     double value = ExecuteMathOperation<Hypot>(
-      root.Children.Value,
+      root.Children,
       [&](const auto &child)
       {
         return krys::SwitchOn(
@@ -2000,7 +2000,7 @@ namespace krys::web::css::specified::calc
   static Op CopyAndSimplifyChildren(const IndirectNode<Op> &root,
                                     const SimplificationOptions &options) noexcept
   {
-    return krys::apply([&](const auto &...x) { return Op {CopyAndSimplify(x, options)...}; }, *root);
+    return krys::apply([&](const auto &...x) { return Op {CopyAndSimplify(x, options)...}; }, root->Tie());
   }
 
   static Anchor CopyAndSimplifyChildren(const IndirectNode<Anchor> &anchor,

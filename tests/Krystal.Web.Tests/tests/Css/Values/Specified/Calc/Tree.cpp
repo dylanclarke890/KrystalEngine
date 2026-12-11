@@ -136,12 +136,13 @@ namespace krys::web::css::specified::calc::tests
     CHECK(anchorCopy == anchor);
   }
 
-  TEST_CASE("Tree(destructuring)", "[CSS][Calc][Tree]")
+  TEST_CASE("Tree(Tie)", "[CSS][Calc][Tree]")
   {
     auto clamp = Clamp {.Min = Px(1.0), .Val = Px(2.0), .Max = keywords::None {}};
-    STATIC_CHECK(std::tuple_size_v<Clamp> == 3);
-    STATIC_CHECK(SameType<std::tuple_element_t<1, Clamp>, const Child &>);
-    const auto &[min, val, max] = clamp;
+    STATIC_CHECK(std::tuple_size_v<decltype(clamp.Tie())> == 3);
+    STATIC_CHECK(SameType<std::tuple_element_t<1, decltype(clamp.Tie())>, const Child &>);
+    const auto &[min, val, max] = clamp.Tie();
+    CHECK(&val == &clamp.Val);
     CHECK(krys::HoldsAlternative<Child>(min));
     CHECK(val == Px(2.0));
     CHECK(krys::HoldsAlternative<keywords::None>(max));

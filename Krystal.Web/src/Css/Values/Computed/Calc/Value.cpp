@@ -31,7 +31,7 @@
  */
 
 #include "Krystal.Web/Css/Values/Computed/Calc/Value.hpp"
-#include "Krystal.Web/Css/Values/Computed/Calc/TreeEvaluation.hpp"
+#include "Krystal.Web/Css/Values/Computed/Calc/Tree.hpp"
 #include "Krystal.Web/Css/Values/Units/NumericKind.hpp"
 #include "Krystal.Web/Css/Viewport/ZoomPrimitives.hpp"
 #include <algorithm>
@@ -70,17 +70,6 @@ namespace krys::web::css::computed::calc
       return 0;
     }
     return std::clamp(result, _range.Min, _range.Max);
-  }
-
-  calc::Tree Value::CopyTree() const noexcept
-  {
-    return _tree;
-  }
-
-  Child Value::CopyRoot() const noexcept
-  {
-    auto tree = CopyTree();
-    return {krys::move(tree.Root)};
   }
 
   bool Value::operator==(const Value &other) const noexcept

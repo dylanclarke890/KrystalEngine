@@ -1,8 +1,6 @@
 ﻿#include "Krystal.Web/Css/Values/Computed/Calc/Tree.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Maths/Extras.hpp"
-#include "Krystal.Web/Css/Values/Computed/Calc/TreeEvaluation.hpp"
-#include "Krystal.Web/Css/Values/Computed/Calc/TreeTraversal.hpp"
 #include "Krystal.Web/Css/Values/Computed/Calc/Value.hpp"
 #include "Krystal.Web/Css/Values/Units/NumericKind.hpp"
 #include "Krystal.Web/Css/Viewport/ZoomPrimitives.hpp"
@@ -41,18 +39,19 @@ namespace krys::web::css::computed::calc::tests
     CHECK(ComputeDepth(Tree {.Root = CreateChild(RoundUp {.A = CreateDimension(1.0), .B = null})}) == 2);
   }
 
-  TEST_CASE("Style calc Tree(ForAllChildren)", "[Style][Calc][Tree]")
+  TEST_CASE("Style calc Tree(Tie)", "[Style][Calc][Tree]")
   {
     auto random = Random {.FixedValue = {.BaseValue = 0.5},
                           .Min = CreateDimension(0.0),
                           .Max = CreateDimension(10.0),
                           .Step = null};
-    size_t children = 0;
-    size_t fixed = 0;
-    ForAllChildren(random, krys::CreateVisitor([&](const Random::Fixed &) { ++fixed; },
-                                               [&](const auto &) { ++children; }));
-    CHECK(fixed == 1);
-    CHECK(children == 3);
+    const auto &[fixed, min, max, step] = random.Tie();
+    CHECK(fixed.BaseValue == 0.5);
+    CHECK(&min == &random.Min);
+    CHECK(&max == &random.Max);
+    CHECK_FALSE(step);
+    // The fixed value and a missing step add no depth.
+    CHECK(ComputeDepth(Tree {.Root = CreateChild(krys::move(random))}) == 2);
   }
 
   TEST_CASE("Style calc Tree(copying)", "[Style][Calc][Tree]")
@@ -129,8 +128,7 @@ namespace krys::web::css::computed::calc::tests
                              Tree {.Root = CreateDimension(Limits<double>::quiet_NaN())});
     CHECK(nan->Evaluate(0.0, css::ZoomFactor {1.0f, 1.0f}) == 0.0);
 
-    auto copy = Value::Create(value->GetKind(), value->GetRange(), value->CopyTree());
+    auto copy = Value::Create(value->GetKind(), value->GetRange(), calc::Tree {value->GetTree()});
     CHECK(*copy == *value);
-    CHECK(value->CopyRoot() == value->GetTree().Root);
   }
 }

@@ -79,7 +79,7 @@ namespace krys::web::css::specified::calc
     };
 
     auto caller = Caller {functor};
-    krys::apply([&](const auto &...x) { (..., caller(x)); }, root);
+    krys::apply([&](const auto &...x) { (..., caller(x)); }, root.Tie());
   }
 
   template <typename F>
@@ -150,7 +150,7 @@ namespace krys::web::css::specified::calc
     };
 
     auto caller = Caller {functor};
-    krys::apply([&](const auto &...x) { (..., caller(x)); }, root);
+    krys::apply([&](const auto &...x) { (..., caller(x)); }, root.Tie());
   }
 
   template <typename F>

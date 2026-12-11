@@ -37,6 +37,7 @@
 #include "Krystal.Web/Css/Values/Specified/Calc/Operator.hpp"
 #include "Krystal.Web/Css/Values/Specified/Number.hpp"
 #include "Krystal.Web/Css/Values/Units/UnitType.hpp"
+#include <tuple>
 
 namespace krys::web::css
 {
@@ -323,54 +324,8 @@ namespace krys::web::css::specified::calc
     bool operator==(const ChildOrNone &) const noexcept = default;
   };
 
-  struct Children
-  {
-    using iterator = typename List<Child>::iterator;
-    using reverse_iterator = typename List<Child>::reverse_iterator;
-    using const_iterator = typename List<Child>::const_iterator;
-    using const_reverse_iterator = typename List<Child>::const_reverse_iterator;
-    using value_type = typename List<Child>::value_type;
-
-    List<Child> Value;
-
-    Children(const Children &) noexcept;
-
-    Children(Children &&) noexcept;
-
-    Children(List<Child> &&) noexcept;
-
-    Children &operator=(const Children &) noexcept;
-
-    Children &operator=(Children &&) noexcept;
-
-    Children &operator=(List<Child> &&) noexcept;
-
-    KRYS_NODISCARD iterator begin() noexcept;
-
-    KRYS_NODISCARD iterator end() noexcept;
-
-    KRYS_NODISCARD reverse_iterator rbegin() noexcept;
-
-    KRYS_NODISCARD reverse_iterator rend() noexcept;
-
-    KRYS_NODISCARD const_iterator begin() const noexcept;
-
-    KRYS_NODISCARD const_iterator end() const noexcept;
-
-    KRYS_NODISCARD const_reverse_iterator rbegin() const noexcept;
-
-    KRYS_NODISCARD const_reverse_iterator rend() const noexcept;
-
-    KRYS_NODISCARD bool empty() const noexcept;
-
-    KRYS_NODISCARD size_t size() const noexcept;
-
-    Child &operator[](size_t i) noexcept;
-
-    const Child &operator[](size_t i) const noexcept;
-
-    bool operator==(const Children &) const noexcept = default;
-  };
+  /// @brief The children of a node that takes any number of them, such as `min()`.
+  using Children = List<Child>;
 
   enum class Stage : bool
   {
@@ -397,6 +352,12 @@ namespace krys::web::css::specified::calc
 
     calc::Children Children;
 
+    /// @brief The node's children, in order, for `krys::apply`.
+    KRYS_NODISCARD auto Tie() const noexcept
+    {
+      return std::tie(Children);
+    }
+
     bool operator==(const Sum &) const noexcept = default;
   };
 
@@ -406,6 +367,12 @@ namespace krys::web::css::specified::calc
     using Computed = computed::calc::Product;
 
     calc::Children Children;
+
+    /// @brief The node's children, in order, for `krys::apply`.
+    KRYS_NODISCARD auto Tie() const noexcept
+    {
+      return std::tie(Children);
+    }
 
     bool operator==(const Product &) const noexcept = default;
   };
@@ -417,6 +384,12 @@ namespace krys::web::css::specified::calc
 
     Child A;
 
+    /// @brief The node's children, in order, for `krys::apply`.
+    KRYS_NODISCARD auto Tie() const noexcept
+    {
+      return std::tie(A);
+    }
+
     bool operator==(const Negate &) const noexcept = default;
   };
 
@@ -426,6 +399,12 @@ namespace krys::web::css::specified::calc
     using Computed = computed::calc::Invert;
 
     Child A;
+
+    /// @brief The node's children, in order, for `krys::apply`.
+    KRYS_NODISCARD auto Tie() const noexcept
+    {
+      return std::tie(A);
+    }
 
     bool operator==(const Invert &) const noexcept = default;
   };
@@ -449,6 +428,12 @@ namespace krys::web::css::specified::calc
 
     calc::Children Children;
 
+    /// @brief The node's children, in order, for `krys::apply`.
+    KRYS_NODISCARD auto Tie() const noexcept
+    {
+      return std::tie(Children);
+    }
+
     bool operator==(const Min &) const noexcept = default;
   };
 
@@ -467,6 +452,12 @@ namespace krys::web::css::specified::calc
     constexpr static auto Output = OutputTransform::None;
 
     calc::Children Children;
+
+    /// @brief The node's children, in order, for `krys::apply`.
+    KRYS_NODISCARD auto Tie() const noexcept
+    {
+      return std::tie(Children);
+    }
 
     bool operator==(const Max &) const noexcept = default;
   };
@@ -488,6 +479,12 @@ namespace krys::web::css::specified::calc
     ChildOrNone Min;
     Child Val;
     ChildOrNone Max;
+
+    /// @brief The node's children, in order, for `krys::apply`.
+    KRYS_NODISCARD auto Tie() const noexcept
+    {
+      return std::tie(Min, Val, Max);
+    }
 
     bool operator==(const Clamp &) const noexcept = default;
   };
@@ -518,6 +515,12 @@ namespace krys::web::css::specified::calc
     Child A;
     Maybe<Child> B;
 
+    /// @brief The node's children, in order, for `krys::apply`.
+    KRYS_NODISCARD auto Tie() const noexcept
+    {
+      return std::tie(A, B);
+    }
+
     bool operator==(const RoundNearest &) const noexcept = default;
   };
 
@@ -545,6 +548,12 @@ namespace krys::web::css::specified::calc
 
     Child A;
     Maybe<Child> B;
+
+    /// @brief The node's children, in order, for `krys::apply`.
+    KRYS_NODISCARD auto Tie() const noexcept
+    {
+      return std::tie(A, B);
+    }
 
     bool operator==(const RoundUp &) const noexcept = default;
   };
@@ -574,6 +583,12 @@ namespace krys::web::css::specified::calc
     Child A;
     Maybe<Child> B;
 
+    /// @brief The node's children, in order, for `krys::apply`.
+    KRYS_NODISCARD auto Tie() const noexcept
+    {
+      return std::tie(A, B);
+    }
+
     bool operator==(const RoundDown &) const noexcept = default;
   };
 
@@ -602,6 +617,12 @@ namespace krys::web::css::specified::calc
     Child A;
     Maybe<Child> B;
 
+    /// @brief The node's children, in order, for `krys::apply`.
+    KRYS_NODISCARD auto Tie() const noexcept
+    {
+      return std::tie(A, B);
+    }
+
     bool operator==(const RoundToZero &) const noexcept = default;
   };
 
@@ -622,6 +643,12 @@ namespace krys::web::css::specified::calc
 
     Child A;
     Child B;
+
+    /// @brief The node's children, in order, for `krys::apply`.
+    KRYS_NODISCARD auto Tie() const noexcept
+    {
+      return std::tie(A, B);
+    }
 
     bool operator==(const Mod &) const noexcept = default;
   };
@@ -644,6 +671,12 @@ namespace krys::web::css::specified::calc
     Child A;
     Child B;
 
+    /// @brief The node's children, in order, for `krys::apply`.
+    KRYS_NODISCARD auto Tie() const noexcept
+    {
+      return std::tie(A, B);
+    }
+
     bool operator==(const Rem &) const noexcept = default;
   };
 
@@ -663,6 +696,12 @@ namespace krys::web::css::specified::calc
 
     Child A;
 
+    /// @brief The node's children, in order, for `krys::apply`.
+    KRYS_NODISCARD auto Tie() const noexcept
+    {
+      return std::tie(A);
+    }
+
     bool operator==(const Sin &) const noexcept = default;
   };
 
@@ -680,6 +719,12 @@ namespace krys::web::css::specified::calc
     constexpr static auto Output = OutputTransform::NumberMadeConsistent;
 
     Child A;
+
+    /// @brief The node's children, in order, for `krys::apply`.
+    KRYS_NODISCARD auto Tie() const noexcept
+    {
+      return std::tie(A);
+    }
 
     bool operator==(const Cos &) const noexcept = default;
   };
@@ -699,6 +744,12 @@ namespace krys::web::css::specified::calc
 
     Child A;
 
+    /// @brief The node's children, in order, for `krys::apply`.
+    KRYS_NODISCARD auto Tie() const noexcept
+    {
+      return std::tie(A);
+    }
+
     bool operator==(const Tan &) const noexcept = default;
   };
 
@@ -716,6 +767,12 @@ namespace krys::web::css::specified::calc
     constexpr static auto Output = OutputTransform::AngleMadeConsistent;
 
     Child A;
+
+    /// @brief The node's children, in order, for `krys::apply`.
+    KRYS_NODISCARD auto Tie() const noexcept
+    {
+      return std::tie(A);
+    }
 
     bool operator==(const Asin &) const noexcept = default;
   };
@@ -735,6 +792,12 @@ namespace krys::web::css::specified::calc
 
     Child A;
 
+    /// @brief The node's children, in order, for `krys::apply`.
+    KRYS_NODISCARD auto Tie() const noexcept
+    {
+      return std::tie(A);
+    }
+
     bool operator==(const Acos &) const noexcept = default;
   };
 
@@ -752,6 +815,12 @@ namespace krys::web::css::specified::calc
     constexpr static auto Output = OutputTransform::AngleMadeConsistent;
 
     Child A;
+
+    /// @brief The node's children, in order, for `krys::apply`.
+    KRYS_NODISCARD auto Tie() const noexcept
+    {
+      return std::tie(A);
+    }
 
     bool operator==(const Atan &) const noexcept = default;
   };
@@ -772,6 +841,12 @@ namespace krys::web::css::specified::calc
 
     Child A;
     Child B;
+
+    /// @brief The node's children, in order, for `krys::apply`.
+    KRYS_NODISCARD auto Tie() const noexcept
+    {
+      return std::tie(A, B);
+    }
 
     bool operator==(const Atan2 &) const noexcept = default;
   };
@@ -794,6 +869,12 @@ namespace krys::web::css::specified::calc
     Child A;
     Child B;
 
+    /// @brief The node's children, in order, for `krys::apply`.
+    KRYS_NODISCARD auto Tie() const noexcept
+    {
+      return std::tie(A, B);
+    }
+
     bool operator==(const Pow &) const noexcept = default;
   };
 
@@ -811,6 +892,12 @@ namespace krys::web::css::specified::calc
     constexpr static auto Output = OutputTransform::NumberMadeConsistent;
 
     Child A;
+
+    /// @brief The node's children, in order, for `krys::apply`.
+    KRYS_NODISCARD auto Tie() const noexcept
+    {
+      return std::tie(A);
+    }
 
     bool operator==(const Sqrt &) const noexcept = default;
   };
@@ -830,6 +917,12 @@ namespace krys::web::css::specified::calc
     constexpr static auto Output = OutputTransform::None;
 
     calc::Children Children;
+
+    /// @brief The node's children, in order, for `krys::apply`.
+    KRYS_NODISCARD auto Tie() const noexcept
+    {
+      return std::tie(Children);
+    }
 
     bool operator==(const Hypot &) const noexcept = default;
   };
@@ -851,6 +944,12 @@ namespace krys::web::css::specified::calc
     Child A;
     Maybe<Child> B;
 
+    /// @brief The node's children, in order, for `krys::apply`.
+    KRYS_NODISCARD auto Tie() const noexcept
+    {
+      return std::tie(A, B);
+    }
+
     bool operator==(const Log &) const noexcept = default;
   };
 
@@ -868,6 +967,12 @@ namespace krys::web::css::specified::calc
     constexpr static auto Output = OutputTransform::NumberMadeConsistent;
 
     Child A;
+
+    /// @brief The node's children, in order, for `krys::apply`.
+    KRYS_NODISCARD auto Tie() const noexcept
+    {
+      return std::tie(A);
+    }
 
     bool operator==(const Exp &) const noexcept = default;
   };
@@ -888,6 +993,12 @@ namespace krys::web::css::specified::calc
 
     Child A;
 
+    /// @brief The node's children, in order, for `krys::apply`.
+    KRYS_NODISCARD auto Tie() const noexcept
+    {
+      return std::tie(A);
+    }
+
     bool operator==(const Abs &) const noexcept = default;
   };
 
@@ -905,6 +1016,12 @@ namespace krys::web::css::specified::calc
     constexpr static auto Output = OutputTransform::NumberMadeConsistent;
 
     Child A;
+
+    /// @brief The node's children, in order, for `krys::apply`.
+    KRYS_NODISCARD auto Tie() const noexcept
+    {
+      return std::tie(A);
+    }
 
     bool operator==(const Sign &) const noexcept = default;
   };
@@ -955,6 +1072,12 @@ namespace krys::web::css::specified::calc
     Child Max;
     Maybe<Child> Step;
 
+    /// @brief The node's children, in order, for `krys::apply`.
+    KRYS_NODISCARD auto Tie() const noexcept
+    {
+      return std::tie(Sharing, Min, Max, Step);
+    }
+
     bool operator==(const Random &) const noexcept = default;
   };
 
@@ -976,6 +1099,12 @@ namespace krys::web::css::specified::calc
     Child Value;
     Child Start;
     Child End;
+
+    /// @brief The node's children, in order, for `krys::apply`.
+    KRYS_NODISCARD auto Tie() const noexcept
+    {
+      return std::tie(Value, Start, End);
+    }
 
     bool operator==(const Progress &) const noexcept = default;
   };
@@ -1009,6 +1138,13 @@ namespace krys::web::css::specified::calc
     AnchorSide Side;
     Maybe<Child> Fallback;
 
+    // FIXME (webkit.org/b/280798): Give anchor() and anchor-size() their children here.
+    /// @brief The node's children, in order, for `krys::apply`: none yet.
+    KRYS_NODISCARD std::tuple<> Tie() const noexcept
+    {
+      return {};
+    }
+
     bool operator==(const Anchor &) const noexcept = default;
   };
 
@@ -1025,6 +1161,13 @@ namespace krys::web::css::specified::calc
     CSSOMStringAtom ElementName;                     // <anchor-element>
     Maybe<specified::AnchorSizeDimension> Dimension; // <anchor-size>
     Maybe<Child> Fallback;
+
+    // FIXME (webkit.org/b/280798): Give anchor() and anchor-size() their children here.
+    /// @brief The node's children, in order, for `krys::apply`: none yet.
+    KRYS_NODISCARD std::tuple<> Tie() const noexcept
+    {
+      return {};
+    }
 
     bool operator==(const AnchorSize &) const noexcept = default;
   };
@@ -1260,302 +1403,6 @@ namespace krys::web::css::specified::calc
   /// dependencies.
   void CollectDependencies(const Tree &tree, ComputedStyleDependencies &dependencies) noexcept;
 
-  // MARK: Tuple Conformance
-
-  // get<> overload (along with std::tuple_size and std::tuple_element below) to support destructuring of
-  // operation nodes.
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const Sum &root) noexcept
-  {
-    static_assert(I == 0);
-    return root.Children;
-  }
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const Product &root) noexcept
-  {
-    static_assert(I == 0);
-    return root.Children;
-  }
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const Negate &root) noexcept
-  {
-    static_assert(I == 0);
-    return root.A;
-  }
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const Invert &root) noexcept
-  {
-    static_assert(I == 0);
-    return root.A;
-  }
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const Min &root) noexcept
-  {
-    static_assert(I == 0);
-    return root.Children;
-  }
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const Max &root) noexcept
-  {
-    static_assert(I == 0);
-    return root.Children;
-  }
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const Clamp &root) noexcept
-  {
-    if constexpr (I == 0)
-    {
-      return root.Min;
-    }
-    else if constexpr (I == 1)
-    {
-      return root.Val;
-    }
-    else if constexpr (I == 2)
-    {
-      return root.Max;
-    }
-  }
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const RoundNearest &root) noexcept
-  {
-    if constexpr (I == 0)
-    {
-      return root.A;
-    }
-    else if constexpr (I == 1)
-    {
-      return root.B;
-    }
-  }
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const RoundUp &root) noexcept
-  {
-    if constexpr (I == 0)
-    {
-      return root.A;
-    }
-    else if constexpr (I == 1)
-    {
-      return root.B;
-    }
-  }
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const RoundDown &root) noexcept
-  {
-    if constexpr (I == 0)
-    {
-      return root.A;
-    }
-    else if constexpr (I == 1)
-    {
-      return root.B;
-    }
-  }
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const RoundToZero &root) noexcept
-  {
-    if constexpr (I == 0)
-    {
-      return root.A;
-    }
-    else if constexpr (I == 1)
-    {
-      return root.B;
-    }
-  }
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const Mod &root) noexcept
-  {
-    if constexpr (I == 0)
-    {
-      return root.A;
-    }
-    else if constexpr (I == 1)
-    {
-      return root.B;
-    }
-  }
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const Rem &root) noexcept
-  {
-    if constexpr (I == 0)
-    {
-      return root.A;
-    }
-    else if constexpr (I == 1)
-    {
-      return root.B;
-    }
-  }
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const Sin &root) noexcept
-  {
-    static_assert(I == 0);
-    return root.A;
-  }
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const Cos &root) noexcept
-  {
-    static_assert(I == 0);
-    return root.A;
-  }
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const Tan &root) noexcept
-  {
-    static_assert(I == 0);
-    return root.A;
-  }
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const Asin &root) noexcept
-  {
-    static_assert(I == 0);
-    return root.A;
-  }
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const Acos &root) noexcept
-  {
-    static_assert(I == 0);
-    return root.A;
-  }
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const Atan &root) noexcept
-  {
-    static_assert(I == 0);
-    return root.A;
-  }
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const Atan2 &root) noexcept
-  {
-    if constexpr (I == 0)
-    {
-      return root.A;
-    }
-    else if constexpr (I == 1)
-    {
-      return root.B;
-    }
-  }
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const Pow &root) noexcept
-  {
-    if constexpr (I == 0)
-    {
-      return root.A;
-    }
-    else if constexpr (I == 1)
-    {
-      return root.B;
-    }
-  }
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const Sqrt &root) noexcept
-  {
-    static_assert(I == 0);
-    return root.A;
-  }
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const Hypot &root) noexcept
-  {
-    static_assert(I == 0);
-    return root.Children;
-  }
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const Log &root) noexcept
-  {
-    if constexpr (I == 0)
-    {
-      return root.A;
-    }
-    else if constexpr (I == 1)
-    {
-      return root.B;
-    }
-  }
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const Exp &root) noexcept
-  {
-    static_assert(I == 0);
-    return root.A;
-  }
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const Abs &root) noexcept
-  {
-    static_assert(I == 0);
-    return root.A;
-  }
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const Sign &root) noexcept
-  {
-    static_assert(I == 0);
-    return root.A;
-  }
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const Random &root) noexcept
-  {
-    if constexpr (I == 0)
-    {
-      return root.Sharing;
-    }
-    else if constexpr (I == 1)
-    {
-      return root.Min;
-    }
-    else if constexpr (I == 2)
-    {
-      return root.Max;
-    }
-    else if constexpr (I == 3)
-    {
-      return root.Step;
-    }
-  }
-
-  template <size_t I>
-  KRYS_NODISCARD const auto &get(const Progress &root) noexcept
-  {
-    if constexpr (I == 0)
-    {
-      return root.Value;
-    }
-    else if constexpr (I == 1)
-    {
-      return root.Start;
-    }
-    else if constexpr (I == 2)
-    {
-      return root.End;
-    }
-  }
-
   // MARK: Child Definition
 
   template <typename T>
@@ -1574,98 +1421,6 @@ namespace krys::web::css::specified::calc
   {
   }
 
-  // MARK: Children Definition
-
-  inline Children::Children(const Children &other) noexcept : Value(other.Value)
-  {
-  }
-
-  inline Children &Children::operator=(const Children &other) noexcept
-  {
-    Value = other.Value;
-    return *this;
-  }
-
-  inline Children::Children(Children &&other) noexcept : Value(krys::move(other.Value))
-  {
-  }
-
-  inline Children::Children(List<Child> &&other) noexcept : Value(krys::move(other))
-  {
-  }
-
-  inline Children &Children::operator=(Children &&other) noexcept
-  {
-    Value = krys::move(other.Value);
-    return *this;
-  }
-
-  inline Children &Children::operator=(List<Child> &&other) noexcept
-  {
-    Value = krys::move(other);
-    return *this;
-  }
-
-  inline Children::iterator Children::begin() noexcept
-  {
-    return Value.begin();
-  }
-
-  inline Children::iterator Children::end() noexcept
-  {
-    return Value.end();
-  }
-
-  inline Children::reverse_iterator Children::rbegin() noexcept
-  {
-    return Value.rbegin();
-  }
-
-  inline Children::reverse_iterator Children::rend() noexcept
-  {
-    return Value.rend();
-  }
-
-  inline Children::const_iterator Children::begin() const noexcept
-  {
-    return Value.begin();
-  }
-
-  inline Children::const_iterator Children::end() const noexcept
-  {
-    return Value.end();
-  }
-
-  inline Children::const_reverse_iterator Children::rbegin() const noexcept
-  {
-    return Value.rbegin();
-  }
-
-  inline Children::const_reverse_iterator Children::rend() const noexcept
-  {
-    return Value.rend();
-  }
-
-  inline bool Children::empty() const noexcept
-  {
-    return Value.empty();
-  }
-
-  inline size_t Children::size() const noexcept
-  {
-    return Value.size();
-  }
-
-  inline Child &Children::operator[](size_t i) noexcept
-  {
-    return Value[i];
-  }
-
-  inline const Child &Children::operator[](size_t i) const noexcept
-  {
-    return Value[i];
-  }
-
   // AnchorSize
 
   inline AnchorSide::AnchorSide(ValueId valueId) noexcept : Value(valueId)
@@ -1679,56 +1434,4 @@ namespace krys::web::css::specified::calc
   // MARK: Size assertions
 
   static_assert(sizeof(Child) <= 24, "Child should stay small");
-}
-
-namespace std
-{
-#define KRYS_OP_TUPLE_LIKE_CONFORMANCE(Op, numberOfArguments)                                                \
-  template <>                                                                                                \
-  class tuple_size<krys::web::css::specified::calc::Op>                                                      \
-      : public std::integral_constant<size_t, numberOfArguments>                                             \
-  {                                                                                                          \
-  };                                                                                                         \
-  template <size_t I>                                                                                        \
-  class tuple_element<I, krys::web::css::specified::calc::Op>                                                \
-  {                                                                                                          \
-  public:                                                                                                    \
-    using type = decltype(krys::web::css::specified::calc::get<I>(                                           \
-      std::declval<krys::web::css::specified::calc::Op>()));                                                 \
-  }
-
-  KRYS_OP_TUPLE_LIKE_CONFORMANCE(Sum, 1);
-  KRYS_OP_TUPLE_LIKE_CONFORMANCE(Product, 1);
-  KRYS_OP_TUPLE_LIKE_CONFORMANCE(Negate, 1);
-  KRYS_OP_TUPLE_LIKE_CONFORMANCE(Invert, 1);
-  KRYS_OP_TUPLE_LIKE_CONFORMANCE(Min, 1);
-  KRYS_OP_TUPLE_LIKE_CONFORMANCE(Max, 1);
-  KRYS_OP_TUPLE_LIKE_CONFORMANCE(Clamp, 3);
-  KRYS_OP_TUPLE_LIKE_CONFORMANCE(RoundNearest, 2);
-  KRYS_OP_TUPLE_LIKE_CONFORMANCE(RoundUp, 2);
-  KRYS_OP_TUPLE_LIKE_CONFORMANCE(RoundDown, 2);
-  KRYS_OP_TUPLE_LIKE_CONFORMANCE(RoundToZero, 2);
-  KRYS_OP_TUPLE_LIKE_CONFORMANCE(Mod, 2);
-  KRYS_OP_TUPLE_LIKE_CONFORMANCE(Rem, 2);
-  KRYS_OP_TUPLE_LIKE_CONFORMANCE(Sin, 1);
-  KRYS_OP_TUPLE_LIKE_CONFORMANCE(Cos, 1);
-  KRYS_OP_TUPLE_LIKE_CONFORMANCE(Tan, 1);
-  KRYS_OP_TUPLE_LIKE_CONFORMANCE(Asin, 1);
-  KRYS_OP_TUPLE_LIKE_CONFORMANCE(Acos, 1);
-  KRYS_OP_TUPLE_LIKE_CONFORMANCE(Atan, 1);
-  KRYS_OP_TUPLE_LIKE_CONFORMANCE(Atan2, 2);
-  KRYS_OP_TUPLE_LIKE_CONFORMANCE(Pow, 2);
-  KRYS_OP_TUPLE_LIKE_CONFORMANCE(Sqrt, 1);
-  KRYS_OP_TUPLE_LIKE_CONFORMANCE(Hypot, 1);
-  KRYS_OP_TUPLE_LIKE_CONFORMANCE(Log, 2);
-  KRYS_OP_TUPLE_LIKE_CONFORMANCE(Exp, 1);
-  KRYS_OP_TUPLE_LIKE_CONFORMANCE(Abs, 1);
-  KRYS_OP_TUPLE_LIKE_CONFORMANCE(Sign, 1);
-  KRYS_OP_TUPLE_LIKE_CONFORMANCE(Progress, 3);
-  KRYS_OP_TUPLE_LIKE_CONFORMANCE(Random, 4);
-  // FIXME (webkit.org/b/280798): make Anchor and AnchorSize tuple-like
-  KRYS_OP_TUPLE_LIKE_CONFORMANCE(Anchor, 0);
-  KRYS_OP_TUPLE_LIKE_CONFORMANCE(AnchorSize, 0);
-
-#undef KRYS_OP_TUPLE_LIKE_CONFORMANCE
 }

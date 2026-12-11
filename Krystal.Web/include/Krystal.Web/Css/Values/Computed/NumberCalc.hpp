@@ -37,12 +37,12 @@ namespace krys::web::css
   KRYS_NODISCARD inline computed::calc::Child
     CopyCalculation(const Ref<computed::calc::Value> &value) noexcept
   {
-    return value->CopyRoot();
+    return value->GetTree().Root;
   }
 
   KRYS_NODISCARD inline computed::calc::Child CopyCalculation(const computed::Calc auto &value) noexcept
   {
-    return value.Calculation().CopyRoot();
+    return value.Calculation().GetTree().Root;
   }
 
   KRYS_NODISCARD inline computed::calc::Child CopyCalculation(const computed::Numeric auto &value) noexcept

@@ -1412,8 +1412,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/UI/Specified/UserSelect.hpp
   include/Krystal.Web/Css/Values/Computed/Calc/Tree.hpp
   include/Krystal.Web/Css/Values/Computed/Calc/TreeConversion.hpp
-  include/Krystal.Web/Css/Values/Computed/Calc/TreeEvaluation.hpp
-  include/Krystal.Web/Css/Values/Computed/Calc/TreeTraversal.hpp
   include/Krystal.Web/Css/Values/Computed/Calc/Value.hpp
   include/Krystal.Web/Css/Values/Computed/Concepts.hpp
   include/Krystal.Web/Css/Values/Computed/CoordinatedValueList.hpp
@@ -2089,7 +2087,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/Css/UI/Specified/Cursor.cpp
   src/Css/Values/Computed/Calc/Tree.cpp
   src/Css/Values/Computed/Calc/TreeConversion.cpp
-  src/Css/Values/Computed/Calc/TreeEvaluation.cpp
   src/Css/Values/Computed/Calc/Value.cpp
   src/Css/Values/Computed/LengthResolution.cpp
   src/Css/Values/Computed/NumberConversion.cpp

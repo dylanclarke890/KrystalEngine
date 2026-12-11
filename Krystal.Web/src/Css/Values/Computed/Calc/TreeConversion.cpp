@@ -262,7 +262,7 @@ namespace krys::web::css::computed::calc
   {
     using CalcOp = typename CalculationOp::Specified;
 
-    auto op = krys::apply([&](const auto &...x) { return CalcOp {ToSpecified(x, options)...}; }, *root);
+    auto op = krys::apply([&](const auto &...x) { return CalcOp {ToSpecified(x, options)...}; }, root->Tie());
 
     if (auto replacement = specified::calc::Simplify(op, options.Simplification))
     {
@@ -431,7 +431,7 @@ namespace krys::web::css::computed::calc
     using CalculationOp = typename Op::Computed;
 
     return CreateChild(
-      krys::apply([&](const auto &...x) { return CalculationOp {ToComputed(x, options)...}; }, *root));
+      krys::apply([&](const auto &...x) { return CalculationOp {ToComputed(x, options)...}; }, root->Tie()));
   }
 
   // MARK: - Exposed functions
