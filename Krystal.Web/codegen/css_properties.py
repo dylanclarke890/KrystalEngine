@@ -3983,7 +3983,6 @@ PROPERTY_PARSER_HEADERS = [
     "Krystal.Web/Css/Values/Specified/Number.hpp",
     "Krystal.Web/Css/Values/Specified/Position.hpp",
     "Krystal.Web/Css/Values/Specified/SharedNumbers.hpp",
-    "Krystal.Web/Css/Values/Specified/StringOrAuto.hpp",
     "Krystal.Web/Css/Values/Traits/Parse.hpp",
     "Krystal.Web/Css/Viewport/Specified/Zoom.hpp",
     "Krystal.Web/Css/WillChange/Specified/WillChange.hpp",

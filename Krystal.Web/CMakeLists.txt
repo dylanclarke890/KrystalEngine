@@ -1507,7 +1507,6 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Values/Specified/Position.hpp
   include/Krystal.Web/Css/Values/Specified/Ratio.hpp
   include/Krystal.Web/Css/Values/Specified/SharedNumbers.hpp
-  include/Krystal.Web/Css/Values/Specified/StringOrAuto.hpp
   include/Krystal.Web/Css/Values/Specified/UnevaluatedCalc.hpp
   include/Krystal.Web/Css/Values/Specified/Url.hpp
   include/Krystal.Web/Css/Values/Specified/UrlModifiers.hpp
