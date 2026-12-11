@@ -4,7 +4,8 @@
 
 namespace krys::web::css::tests
 {
-  TEST_CASE("CSSLayerStatementRule", "[CSS][CSSOM][CSSLayerStatementRule]")
+  TEST_CASE("CSSLayerStatementRule",
+            "[CSS][CSSOM][CSSLayerStatementRule][css-cascade-5:the-csslayerstatementrule-interface]")
   {
     auto sheet = SheetFromText(u8"@layer a, b.c; @layer d;");
 

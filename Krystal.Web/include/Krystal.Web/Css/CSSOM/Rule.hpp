@@ -627,8 +627,9 @@ namespace krys::web::css
     }
   };
 
-  /// @brief [`@layer`](https://drafts.csswg.org/css-cascade-5/#layering): a statement declaring layer names,
-  /// or a block of rules in one layer (anonymous if its name is empty).
+  /// @brief `@layer`: a statement declaring layer names, or a block of rules in one layer (anonymous if its
+  /// name is empty).
+  /// @see https://drafts.csswg.org/css-cascade-5/#at-layer
   class LayerRule final : public GroupRule
   {
   private:

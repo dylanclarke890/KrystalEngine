@@ -119,8 +119,9 @@ namespace krys::web::css
       _mediaQueries = krys::move(queries);
     }
 
-    /// @brief Fetches the sheet, unless the rule isn't in a document's sheet or would import itself.
-    /// @see https://drafts.csswg.org/css-cascade-5/#fetch-an-import
+    /// @brief Fetches the sheet, unless the rule isn't in a document's sheet, its supports() condition is
+    /// false, or it would import itself.
+    /// @see https://drafts.csswg.org/css-cascade-5/#conditional-import
     void RequestStyleSheet() noexcept;
 
     /// @brief The cached resource being loaded or loaded, or null if none was requested.

@@ -81,4 +81,23 @@ namespace krys::web::css::tests
     imported->Media()->AppendMedium(u8"screen");
     CHECK(RuleText(rule) == "@import url(\"file:///a.css\") print, screen;");
   }
+
+  TEST_CASE("CSSImportRule: an import whose supports() condition is false isn't fetched",
+            "[CSS][CSSOM][CSSImportRule][css-cascade-5:conditional-import]")
+  {
+    web::tests::LoaderFixture loader;
+    loader.Strategy.AddText(u8"file:///a.css", u8"b { }");
+    loader.Strategy.AddText(u8"file:///b.css", u8"b { }");
+    web::tests::PageInFrameFixture page {u8"<link rel=stylesheet href='file:///a.css'>"
+                                         u8"<style>@import 'file:///a.css' supports(foo: bar); @import "
+                                         u8"'file:///b.css' supports(foo: bar);</style>"};
+    web::tests::RunNetworkingTasks();
+
+    // The imports don't fetch, and have no style sheet even when the sheet is loaded through a link.
+    CHECK_FALSE(std::ranges::contains(loader.Strategy.Requests, utf8_string(u8"file:///b.css")));
+    REQUIRE(page.Document->StyleSheets().Length() == 2u);
+    auto &sheet = Downcast<CSSStyleSheet>(*page.Document->StyleSheets().Item(1));
+    CHECK_FALSE(RuleAt<CSSImportRule>(sheet, 0).GetStyleSheet());
+    CHECK_FALSE(RuleAt<CSSImportRule>(sheet, 1).GetStyleSheet());
+  }
 }

@@ -451,6 +451,9 @@ class StylePropertyCodeGenProperties:
         Schema.Entry("status", allowed_types=[str, dict]),
         Schema.Entry("url", allowed_types=[str]),
         Schema.Entry("internal-only", allowed_types=[bool], default_value=False),
+        # Whether the `all` shorthand resets it: every CSS property but direction and unicode-bidi, and none of the
+        # internal properties that hold what markup sets (https://drafts.csswg.org/css-cascade-5/#all-shorthand).
+        Schema.Entry("affected-by-all", allowed_types=[bool], default_value=True),
         Schema.Entry("color-property", allowed_types=[bool], default_value=False),
         Schema.Entry("disables-native-appearance", allowed_types=[bool], default_value=False),
         Schema.Entry("font-property", allowed_types=[bool], default_value=False),
@@ -575,6 +578,7 @@ class StylePropertyCodeGenProperties:
     url: str | None
 
     internal_only: bool
+    affected_by_all: bool
     color_property: bool
     disables_native_appearance: bool
     font_property: bool
@@ -4723,7 +4727,7 @@ class GeneratePropertyShorthandFunctions:
             for longhand in property.codegen_properties.longhands:
                 if longhand.name == "all":
                     targets = [
-                        p for p in self.style_properties.all_non_shorthands if p.name not in ("direction", "unicode-bidi")
+                        p for p in self.style_properties.all_non_shorthands if p.codegen_properties.affected_by_all
                     ]
                 else:
                     targets = [longhand]
@@ -4783,7 +4787,7 @@ class GeneratePropertyShorthandFunctions:
 
                 if longhand.name == "all":
                     for inner_property in self.style_properties.all_non_shorthands:
-                        if inner_property.name in ("direction", "unicode-bidi"):
+                        if not inner_property.codegen_properties.affected_by_all:
                             continue
 
                         longhand_to_shorthands.setdefault(inner_property, [])

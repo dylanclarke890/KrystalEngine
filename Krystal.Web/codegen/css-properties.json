@@ -391,6 +391,7 @@
       "initial": "ltr",
       "values": ["ltr", "rtl"],
       "codegen-properties": {
+        "affected-by-all": false,
         "style-builder-custom": "Value",
         "style-extractor-custom": true,
         "render-style-has-explicitly-set-storage-path": [
@@ -1309,6 +1310,7 @@
       "initial": "auto",
       "values": ["auto"],
       "codegen-properties": {
+        "affected-by-all": false,
         "internal-only": true,
         "font-description-name-for-methods": "SpecifiedLocale",
         "font-property": true,
@@ -7588,6 +7590,7 @@
         "plaintext"
       ],
       "codegen-properties": {
+        "affected-by-all": false,
         "render-style-storage-path": ["_nonInheritedFlags"],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
@@ -9440,6 +9443,7 @@
       "inherited": true,
       "initial": "none",
       "codegen-properties": {
+        "affected-by-all": false,
         "internal-only": true,
         "skip-style-builder": true,
         "render-style-name-for-methods": "TextDecorationLineInEffect",
@@ -9515,6 +9519,7 @@
       "initial": "none",
       "values": ["disc", "none"],
       "codegen-properties": {
+        "affected-by-all": false,
         "internal-only": true,
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "enum",
@@ -9724,6 +9729,7 @@
       "initial": "auto",
       "values": ["auto", "none", "element"],
       "codegen-properties": {
+        "affected-by-all": false,
         "internal-only": true,
         "render-style-storage-path": ["_nonInheritedData", "MiscData"],
         "render-style-storage-kind": "enum",
@@ -9738,6 +9744,7 @@
       "initial": "read-only",
       "values": ["read-only", "read-write", "read-write-plaintext-only"],
       "codegen-properties": {
+        "affected-by-all": false,
         "internal-only": true,
         "render-style-storage-path": ["_rareInheritedData"],
         "render-style-storage-kind": "enum",

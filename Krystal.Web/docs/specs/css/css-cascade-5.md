@@ -8,111 +8,129 @@ Statuses: `unreviewed`, `in review`, `reviewed (<date>)`, `n/a (<reason>)`, and 
 
 ## [Abstract](https://drafts.csswg.org/css-cascade-5/#abstract)
 
-Status: unreviewed
+Status: n/a (introductory)
 
 ## [Status of this document](https://drafts.csswg.org/css-cascade-5/#sotd)
 
-Status: unreviewed
+Status: n/a (introductory)
 
 ## [1. Introduction](https://drafts.csswg.org/css-cascade-5/#intro)
 
-Status: unreviewed
+Status: n/a (introductory)
 <!-- definitions: css-property -->
 
 ### [1.1. Module Interactions](https://drafts.csswg.org/css-cascade-5/#placement)
 
-Status: unreviewed
+Status: n/a (introductory)
 
 ## [2. Importing Style Sheets: the @import rule](https://drafts.csswg.org/css-cascade-5/#at-import)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Code: Parser::ConsumeImportRule; StyleSheetContents keeps imports before the other rules (with @layer statements before them); RuleSetBuilder::AddRulesFromSheetContents adds an imported sheet's rules in place of the rule.
 <!-- definitions: at-ruledef-import -->
 
 ### [2.1. Conditional @import Rules](https://drafts.csswg.org/css-cascade-5/#conditional-import)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Code: ImportRule::RequestStyleSheet doesn't fetch an import whose supports() is false; RuleSetBuilder skips the rules of one whose supports() or media queries are false. Media-false imports are still fetched, for when the media changes.
 <!-- definitions: import-conditions -->
 
 ### [2.2. Processing Stylesheet Imports](https://drafts.csswg.org/css-cascade-5/#import-processing)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Code: ImportRule::SetCSSStyleSheet gives each import its own StyleSheetContents, with the importing sheet's encoding (the request's charset); an imported sheet's rules join its importer's rule set, so its origin.
 
 ### [2.3. Content-Type of CSS Style Sheets](https://drafts.csswg.org/css-cascade-5/#content-type)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Code: CachedCSSStyleSheet::CanUseSheet (text/css or no type). Quirks mode's same-origin exception isn't implemented (DIFFERENCES.md).
 
 ## [3. Shorthand Properties](https://drafts.csswg.org/css-cascade-5/#shorthand)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Code: ParseShorthand in Css/Values/Parsing/PropertyParser.cpp gives every longhand the shorthand's CSS-wide keyword and importance; the generated shorthand parsers reset the omitted longhands, and PropertyShorthandFunctions lists them.
 <!-- definitions: shorthand-property longhand reset-only-sub-property -->
 
 ### [3.1. Property Aliasing](https://drafts.csswg.org/css-cascade-5/#aliasing)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Legacy name aliases and legacy shorthands are dropped: they're unknown properties (DIFFERENCES.md).
 <!-- definitions: legacy-name-alias legacy-shorthand -->
 
 ### [3.2. Resetting All Properties: the all property](https://drafts.csswg.org/css-cascade-5/#all-shorthand)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Code: css_properties.py builds all from every longhand whose affected-by-all isn't false: direction, unicode-bidi, and the internal properties that hold what markup sets (-internal-locale, -internal-user-modify, -internal-user-drag, -internal-text-security, -internal-text-decorations-in-effect).
 
 ## [4. Value Processing](https://drafts.csswg.org/css-cascade-5/#value-stages)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Mapped in docs/ARCHITECTURE.md (Style). StyleTreeResolver styles the composed tree (dom::ComposedTreeDescendants).
 
 ### [4.1. Declared Values](https://drafts.csswg.org/css-cascade-5/#declared)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Code: css::Property in the matched declaration blocks (MatchResult).
 <!-- definitions: declared-value -->
 
 #### [4.1.1. Value Aliasing](https://drafts.csswg.org/css-cascade-5/#value-aliasing)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Legacy value aliases are dropped with the other non-standard syntax (DIFFERENCES.md).
 <!-- definitions: css-legacy-value-alias -->
 
 ### [4.2. Cascaded Values](https://drafts.csswg.org/css-cascade-5/#cascaded)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Code: PropertyCascade.
 <!-- definitions: cascaded-value -->
 
 ### [4.3. Specified Values](https://drafts.csswg.org/css-cascade-5/#specified)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Code: StyleBuilder::ApplyProperty (defaulting); css::specified types.
 
-- [ ] [specified value](https://drafts.csswg.org/css-cascade-5/#specified-value) — The specified value is the value of a given property that the style sheet authors intended for that element. It is the result of putting the cascaded value through the defaulting processes, guaranteeing that a specified value exists for every property on every element.
+- [x] [specified value](https://drafts.csswg.org/css-cascade-5/#specified-value) — The specified value is the value of a given property that the style sheet authors intended for that element. It is the result of putting the cascaded value through the defaulting processes, guaranteeing that a specified value exists for every property on every element.
 
 ### [4.4. Computed Values](https://drafts.csswg.org/css-cascade-5/#computed)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Code: ToComputed into ComputedStyle (StyleBuilder).
 
-- [ ] [computed value](https://drafts.csswg.org/css-cascade-5/#computed-value) — The computed value is the result of resolving the specified value as defined in the “Computed Value” line of the property definition table, generally absolutizing it in preparation for inheritance.
+- [x] [computed value](https://drafts.csswg.org/css-cascade-5/#computed-value) — The computed value is the result of resolving the specified value as defined in the “Computed Value” line of the property definition table, generally absolutizing it in preparation for inheritance.
 
 ### [4.5. Used Values](https://drafts.csswg.org/css-cascade-5/#used)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Code: layout, with css::Evaluate for numeric values (docs/ARCHITECTURE.md).
 
-- [ ] [used value](https://drafts.csswg.org/css-cascade-5/#used-value) — The used value is the result of taking the computed value and completing any remaining calculations to make it the absolute theoretical value used in the formatting of the document.
+- [x] [used value](https://drafts.csswg.org/css-cascade-5/#used-value) — The used value is the result of taking the computed value and completing any remaining calculations to make it the absolute theoretical value used in the formatting of the document.
 
 #### [4.5.1. Applicable Properties](https://drafts.csswg.org/css-cascade-5/#applies-to)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Properties that don't apply are ignored by layout; their computed values still inherit.
 <!-- definitions: apply -->
 
 ### [4.6. Actual Values](https://drafts.csswg.org/css-cascade-5/#actual)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Code: layout and painting's pixel snapping.
 <!-- definitions: actual-value -->
 
 ### [4.7. Examples](https://drafts.csswg.org/css-cascade-5/#stages-examples)
 
-Status: unreviewed
+Status: n/a (examples)
 
 ### [4.8. Per-Fragment Value Processing](https://drafts.csswg.org/css-cascade-5/#fragments)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> ::first-line styles are separate pseudo-element styles that the extractor (getComputedStyle) doesn't read.
 
 ## [5. Filtering](https://drafts.csswg.org/css-cascade-5/#filtering)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Code: ScopeRuleSets (sheets that apply), RuleSetBuilder (conditional rules), ElementRuleCollector (matching, with scoping); the parser drops unknown properties and invalid values.
 
 ## [6. Cascading](https://drafts.csswg.org/css-cascade-5/#cascading)
 
@@ -245,126 +263,129 @@ Status: n/a (not implemented: FIXME in Css/Values/Keywords/GlobalKeyword.hpp)
 
 ## [8. Layer APIs](https://drafts.csswg.org/css-cascade-5/#layer-apis)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Code: CSSLayerBlockRule::Name and CSSLayerStatementRule::NameList.
 
 ### [8.1. The CSSLayerBlockRule interface](https://drafts.csswg.org/css-cascade-5/#the-csslayerblockrule-interface)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Code: CSSLayerBlockRule::Name.
 <!-- definitions: dom-csslayerblockrule-name -->
 
 ### [8.2. The CSSLayerStatementRule interface](https://drafts.csswg.org/css-cascade-5/#the-csslayerstatementrule-interface)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Code: CSSLayerStatementRule::NameList.
 <!-- definitions: dom-csslayerstatementrule-namelist -->
 
 ## [9. Changes](https://drafts.csswg.org/css-cascade-5/#changes)
 
-Status: unreviewed
+Status: n/a (non-normative)
 
 ### [9.1. Changes since the 13 Jan 2022 Candidate Recommendation Snapshot](https://drafts.csswg.org/css-cascade-5/#changes-2022-01)
 
-Status: unreviewed
+Status: n/a (non-normative)
 
 ### [9.2. Changes since the 15 Oct 2021 Working Draft](https://drafts.csswg.org/css-cascade-5/#changes-2021-10)
 
-Status: unreviewed
+Status: n/a (non-normative)
 
 ### [9.3. Changes since the 29 August 2021 Working Draft](https://drafts.csswg.org/css-cascade-5/#changes-2021-08)
 
-Status: unreviewed
+Status: n/a (non-normative)
 
 ### [9.4. Changes since the 8 June 2021 Working Draft](https://drafts.csswg.org/css-cascade-5/#changes-2021-06)
 
-Status: unreviewed
+Status: n/a (non-normative)
 
 ### [9.5. Changes since the 19 March 2021 Working Draft](https://drafts.csswg.org/css-cascade-5/#changes-2021-03)
 
-Status: unreviewed
+Status: n/a (non-normative)
 
 ### [9.6. Changes since the 19 January 2021 Working Draft](https://drafts.csswg.org/css-cascade-5/#changes-2021-01)
 
-Status: unreviewed
+Status: n/a (non-normative)
 
 ### [9.7. Additions Since Level 4](https://drafts.csswg.org/css-cascade-5/#additions-l4)
 
-Status: unreviewed
+Status: n/a (non-normative)
 
 ### [9.8. Additions Since Level 3](https://drafts.csswg.org/css-cascade-5/#additions-l3)
 
-Status: unreviewed
+Status: n/a (non-normative)
 
 ### [9.9. Additions Since Level 2](https://drafts.csswg.org/css-cascade-5/#changes-2)
 
-Status: unreviewed
+Status: n/a (non-normative)
 
 ## [Acknowledgments](https://drafts.csswg.org/css-cascade-5/#acknowledgments)
 
-Status: unreviewed
+Status: n/a (non-normative)
 
 ## [Privacy Considerations](https://drafts.csswg.org/css-cascade-5/#privacy)
 
-Status: unreviewed
+Status: n/a (non-normative)
 
 ## [Security Considerations](https://drafts.csswg.org/css-cascade-5/#security)
 
-Status: unreviewed
+Status: n/a (non-normative)
 
 ## [Conformance](https://drafts.csswg.org/css-cascade-5/#w3c-conformance)
 
-Status: unreviewed
+Status: n/a (non-normative)
 
 ### [Document conventions](https://drafts.csswg.org/css-cascade-5/#w3c-conventions)
 
-Status: unreviewed
+Status: n/a (non-normative)
 
 ### [Conformance classes](https://drafts.csswg.org/css-cascade-5/#w3c-conformance-classes)
 
-Status: unreviewed
+Status: n/a (non-normative)
 
 ### [Partial implementations](https://drafts.csswg.org/css-cascade-5/#w3c-partial)
 
-Status: unreviewed
+Status: n/a (non-normative)
 
 #### [Implementations of Unstable and Proprietary Features](https://drafts.csswg.org/css-cascade-5/#w3c-conform-future-proofing)
 
-Status: unreviewed
+Status: n/a (non-normative)
 
 ### [Non-experimental implementations](https://drafts.csswg.org/css-cascade-5/#w3c-testing)
 
-Status: unreviewed
+Status: n/a (non-normative)
 
 ## [Index](https://drafts.csswg.org/css-cascade-5/#index)
 
-Status: unreviewed
+Status: n/a (non-normative)
 
 ### [Terms defined by this specification](https://drafts.csswg.org/css-cascade-5/#index-defined-here)
 
-Status: unreviewed
+Status: n/a (non-normative)
 
 ### [Terms defined by reference](https://drafts.csswg.org/css-cascade-5/#index-defined-elsewhere)
 
-Status: unreviewed
+Status: n/a (non-normative)
 
 ## [References](https://drafts.csswg.org/css-cascade-5/#references)
 
-Status: unreviewed
+Status: n/a (non-normative)
 
 ### [Normative References](https://drafts.csswg.org/css-cascade-5/#normative)
 
-Status: unreviewed
+Status: n/a (non-normative)
 
 ### [Non-Normative References](https://drafts.csswg.org/css-cascade-5/#informative)
 
-Status: unreviewed
+Status: n/a (non-normative)
 
 ## [Property Index](https://drafts.csswg.org/css-cascade-5/#property-index)
 
-Status: unreviewed
+Status: n/a (non-normative)
 
 ## [IDL Index](https://drafts.csswg.org/css-cascade-5/#idl-index)
 
-Status: unreviewed
+Status: n/a (non-normative)
 
 ## [Issues Index](https://drafts.csswg.org/css-cascade-5/#issues-index)
 
-Status: unreviewed
+Status: n/a (non-normative)

@@ -101,10 +101,10 @@ namespace krys::web
       return false;
     }
 
-    // The type the response declared, not one sniffed from the content, must be CSS, missing or unknown.
+    // The type the response declared, not one sniffed from the content, must be CSS or missing.
+    // https://drafts.csswg.org/css-cascade-5/#content-type
     const auto mimeType = Response().MimeType();
-    return mimeType.empty() || text::IsASCIICaselessEqual(mimeType, u8"text/css")
-           || text::IsASCIICaselessEqual(mimeType, u8"application/x-unknown-content-type");
+    return mimeType.empty() || text::IsASCIICaselessEqual(mimeType, u8"text/css");
   }
 
 #pragma endregion

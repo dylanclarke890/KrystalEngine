@@ -4,7 +4,8 @@
 
 namespace krys::web::css::tests
 {
-  TEST_CASE("CSSLayerBlockRule", "[CSS][CSSOM][CSSLayerBlockRule]")
+  TEST_CASE("CSSLayerBlockRule",
+            "[CSS][CSSOM][CSSLayerBlockRule][css-cascade-5:the-csslayerblockrule-interface]")
   {
     auto sheet = SheetFromText(u8"@layer a.b { c { } } @layer { }");
 

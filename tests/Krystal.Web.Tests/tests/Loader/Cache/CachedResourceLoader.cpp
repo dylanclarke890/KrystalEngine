@@ -116,7 +116,7 @@ namespace krys::web::tests
   }
 
   TEST_CASE("CachedCSSStyleSheet: a response is a sheet only if its type is CSS or missing",
-            "[Loader][CachedResourceLoader]")
+            "[Loader][CachedResourceLoader][css-cascade-5:content-type]")
   {
     LoaderFixture loader;
     auto serve = [&](utf8_stringview url, utf8_stringview mimeType, bool nosniff)
@@ -132,6 +132,7 @@ namespace krys::web::tests
     serve(u8"https://example.com/nosniff.css", u8"text/css", true);
     serve(u8"https://example.com/upper.css", u8"TEXT/CSS", false);
     serve(u8"https://example.com/untyped.css", u8"", false);
+    serve(u8"https://example.com/unknown.css", u8"application/x-unknown-content-type", false);
 
     PaintFixture fixture(u8"<!DOCTYPE html>");
     auto isSheet = [&](utf8_stringview url)
@@ -148,6 +149,7 @@ namespace krys::web::tests
     CHECK(isSheet(u8"https://example.com/nosniff.css"));
     CHECK(isSheet(u8"https://example.com/upper.css"));
     CHECK(isSheet(u8"https://example.com/untyped.css"));
+    CHECK_FALSE(isSheet(u8"https://example.com/unknown.css"));
   }
 
   TEST_CASE("CachedResourceLoader: data URLs load without the host", "[Loader][CachedResourceLoader]")
