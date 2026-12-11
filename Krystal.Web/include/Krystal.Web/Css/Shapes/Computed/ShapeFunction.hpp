@@ -53,7 +53,7 @@ namespace krys::web::css::computed
   // <to-position> = to <position>
   struct ToPosition
   {
-    constexpr static computed::CommandAffinity Affinity = keywords::To {};
+    constexpr static computed::CommandAffinity Affinity = computed::CommandAffinity::To;
 
     computed::Position Offset;
 
@@ -65,7 +65,7 @@ namespace krys::web::css::computed
   // <by-coordinate-pair> = by <coordinate-pair>
   struct ByCoordinatePair
   {
-    constexpr static computed::CommandAffinity Affinity = keywords::By {};
+    constexpr static computed::CommandAffinity Affinity = computed::CommandAffinity::By;
 
     computed::CoordinatePair Offset;
 
@@ -79,7 +79,7 @@ namespace krys::web::css::computed
   struct RelativeControlPoint
   {
     using AnchorType = ControlPointAnchor;
-    constexpr static auto DefaultAnchor = AnchorType {keywords::Start {}};
+    constexpr static auto DefaultAnchor = AnchorType::Start;
 
     computed::CoordinatePair Offset;
     Maybe<AnchorType> Anchor;
@@ -105,7 +105,7 @@ namespace krys::web::css::computed
   struct AbsoluteControlPoint
   {
     using AnchorType = ControlPointAnchor;
-    constexpr static auto DefaultAnchor = AnchorType {keywords::Origin {}};
+    constexpr static auto DefaultAnchor = AnchorType::Origin;
 
     computed::Position Offset;
     Maybe<AnchorType> Anchor;
@@ -171,7 +171,7 @@ namespace krys::web::css::computed
 
     struct To
     {
-      constexpr static computed::CommandAffinity Affinity = keywords::To {};
+      constexpr static computed::CommandAffinity Affinity = computed::CommandAffinity::To;
 
       computed::TwoComponentPositionHorizontal Offset;
 
@@ -180,7 +180,7 @@ namespace krys::web::css::computed
 
     struct By
     {
-      constexpr static computed::CommandAffinity Affinity = keywords::By {};
+      constexpr static computed::CommandAffinity Affinity = computed::CommandAffinity::By;
 
       computed::LengthPercentage<> Offset;
 
@@ -207,7 +207,7 @@ namespace krys::web::css::computed
 
     struct To
     {
-      constexpr static computed::CommandAffinity Affinity = keywords::To {};
+      constexpr static computed::CommandAffinity Affinity = computed::CommandAffinity::To;
 
       computed::TwoComponentPositionVertical Offset;
 
@@ -216,7 +216,7 @@ namespace krys::web::css::computed
 
     struct By
     {
-      constexpr static computed::CommandAffinity Affinity = keywords::By {};
+      constexpr static computed::CommandAffinity Affinity = computed::CommandAffinity::By;
 
       computed::LengthPercentage<> Offset;
 
@@ -245,7 +245,7 @@ namespace krys::web::css::computed
 
     struct To
     {
-      constexpr static computed::CommandAffinity Affinity = keywords::To {};
+      constexpr static computed::CommandAffinity Affinity = computed::CommandAffinity::To;
 
       computed::Position Offset;
       computed::AbsoluteControlPoint ControlPoint1;
@@ -256,7 +256,7 @@ namespace krys::web::css::computed
 
     struct By
     {
-      constexpr static computed::CommandAffinity Affinity = keywords::By {};
+      constexpr static computed::CommandAffinity Affinity = computed::CommandAffinity::By;
 
       computed::CoordinatePair Offset;
       computed::RelativeControlPoint ControlPoint1;
@@ -318,7 +318,7 @@ namespace krys::web::css::computed
 
     struct To
     {
-      constexpr static computed::CommandAffinity Affinity = keywords::To {};
+      constexpr static computed::CommandAffinity Affinity = computed::CommandAffinity::To;
 
       computed::Position Offset;
       Maybe<computed::AbsoluteControlPoint> ControlPoint;
@@ -328,7 +328,7 @@ namespace krys::web::css::computed
 
     struct By
     {
-      constexpr static computed::CommandAffinity Affinity = keywords::By {};
+      constexpr static computed::CommandAffinity Affinity = computed::CommandAffinity::By;
 
       computed::CoordinatePair Offset;
       Maybe<computed::RelativeControlPoint> ControlPoint;

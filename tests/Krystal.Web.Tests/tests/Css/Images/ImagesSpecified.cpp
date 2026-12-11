@@ -74,40 +74,39 @@ namespace krys::web::css::tests
   TEST_CASE("Gradient(Serialise linear)", "[CSS][Images][Gradient]")
   {
     // `to bottom` and `180deg` are the default direction.
-    CHECK(SerialiseForTest(Linear(css::specified::VerticalSide {keywords::Bottom {}}))
-          == u8"linear-gradient(red, blue)");
+    CHECK(SerialiseForTest(Linear(css::specified::VerticalSide::Bottom)) == u8"linear-gradient(red, blue)");
     CHECK(SerialiseForTest(Linear(css::specified::Angle<> {180_css_deg})) == u8"linear-gradient(red, blue)");
     CHECK(SerialiseForTest(Linear(css::specified::Angle<> {90_css_deg}))
           == u8"linear-gradient(90deg, red, blue)");
-    CHECK(SerialiseForTest(Linear(css::specified::VerticalSide {keywords::Top {}}))
+    CHECK(SerialiseForTest(Linear(css::specified::VerticalSide::Top))
           == u8"linear-gradient(to top, red, blue)");
-    CHECK(SerialiseForTest(Linear(css::specified::HorizontalSide {keywords::Left {}}))
+    CHECK(SerialiseForTest(Linear(css::specified::HorizontalSide::Left))
           == u8"linear-gradient(to left, red, blue)");
     CHECK(SerialiseForTest(
             Linear(SpaceSeparated<std::tuple<css::specified::HorizontalSide, css::specified::VerticalSide>> {
-              keywords::Right {}, keywords::Top {}}))
+              css::specified::HorizontalSide::Right, css::specified::VerticalSide::Top}))
           == u8"linear-gradient(to right top, red, blue)");
 
     // The interpolation method is only written when it isn't the default.
     CHECK(SerialiseForTest(
-            Linear(css::specified::VerticalSide {keywords::Bottom {}},
+            Linear(css::specified::VerticalSide::Bottom,
                    Standard({ColourInterpolationMethod::SRGB {}, AlphaPremultiplication::Premultiplied})))
           == u8"linear-gradient(in srgb, red, blue)");
     CHECK(SerialiseForTest(Linear(css::specified::Angle<> {90_css_deg},
                                   Standard({ColourInterpolationMethod::HSL {HueInterpolationMethod::Longer},
                                             AlphaPremultiplication::Premultiplied})))
           == u8"linear-gradient(90deg in hsl longer hue, red, blue)");
-    CHECK(SerialiseForTest(Linear(css::specified::VerticalSide {keywords::Bottom {}}, Legacy()))
+    CHECK(SerialiseForTest(Linear(css::specified::VerticalSide::Bottom, Legacy()))
           == u8"linear-gradient(red, blue)");
     CHECK(SerialiseForTest(Linear(
-            css::specified::VerticalSide {keywords::Bottom {}},
+            css::specified::VerticalSide::Bottom,
             Method {.Method = {ColourInterpolationMethod::OKLab {}, AlphaPremultiplication::Premultiplied},
                     .DefaultMethod = Method::Default::SRGB}))
           == u8"linear-gradient(in oklab, red, blue)");
 
     // Stops: colour and position, colour only, and a position-only colour hint.
     CHECK(SerialiseForTest(Linear(
-            css::specified::VerticalSide {keywords::Bottom {}}, Standard(),
+            css::specified::VerticalSide::Bottom, Standard(),
             {css::specified::GradientLinearColorStop {.Color = ColorKeyword(ValueId::Red),
                                                       .Position = LP {10_css_percentage}},
              css::specified::GradientLinearColorStop {.Color = {}, .Position = LP {50_css_percentage}},
@@ -128,40 +127,34 @@ namespace krys::web::css::tests
     using Circle = css::specified::RadialGradient::Circle;
 
     // `farthest-corner` and a centred position are the defaults.
-    CHECK(SerialiseForTest(
-            Radial(Ellipse {.Size = css::specified::RadialGradient::Extent {keywords::FarthestCorner {}}}))
+    CHECK(SerialiseForTest(Radial(Ellipse {.Size = css::specified::RadialGradient::Extent::FarthestCorner}))
           == u8"radial-gradient(red, blue)");
-    CHECK(SerialiseForTest(
-            Radial(Ellipse {.Size = css::specified::RadialGradient::Extent {keywords::FarthestCorner {}},
-                            .Position = CentrePosition()}))
+    CHECK(SerialiseForTest(Radial(Ellipse {.Size = css::specified::RadialGradient::Extent::FarthestCorner,
+                                           .Position = CentrePosition()}))
           == u8"radial-gradient(red, blue)");
-    CHECK(SerialiseForTest(
-            Radial(Ellipse {.Size = css::specified::RadialGradient::Extent {keywords::ClosestSide {}}}))
+    CHECK(SerialiseForTest(Radial(Ellipse {.Size = css::specified::RadialGradient::Extent::ClosestSide}))
           == u8"radial-gradient(closest-side, red, blue)");
     CHECK(SerialiseForTest(Radial(Ellipse {
             .Size = Ellipse::SizeType {NLP {10_css_px}, NLP {20_css_percentage}}, .Position = LeftTop()}))
           == u8"radial-gradient(10px 20% at left top, red, blue)");
-    CHECK(
-      SerialiseForTest(Radial(Ellipse {
-        .Size = css::specified::RadialGradient::Extent {keywords::FarthestCorner {}}, .Position = LeftTop()}))
-      == u8"radial-gradient(at left top, red, blue)");
+    CHECK(SerialiseForTest(Radial(
+            Ellipse {.Size = css::specified::RadialGradient::Extent::FarthestCorner, .Position = LeftTop()}))
+          == u8"radial-gradient(at left top, red, blue)");
 
-    CHECK(SerialiseForTest(
-            Radial(Circle {.Size = css::specified::RadialGradient::Extent {keywords::FarthestCorner {}}}))
+    CHECK(SerialiseForTest(Radial(Circle {.Size = css::specified::RadialGradient::Extent::FarthestCorner}))
           == u8"radial-gradient(circle, red, blue)");
-    CHECK(
-      SerialiseForTest(Radial(Circle {
-        .Size = css::specified::RadialGradient::Extent {keywords::ClosestSide {}}, .Position = LeftTop()}))
-      == u8"radial-gradient(circle closest-side at left top, red, blue)");
+    CHECK(SerialiseForTest(Radial(
+            Circle {.Size = css::specified::RadialGradient::Extent::ClosestSide, .Position = LeftTop()}))
+          == u8"radial-gradient(circle closest-side at left top, red, blue)");
     CHECK(SerialiseForTest(Radial(Circle {.Size = Circle::Length {10_css_px}, .Position = CentrePosition()}))
           == u8"radial-gradient(10px, red, blue)");
 
     CHECK(SerialiseForTest(
-            Radial(Ellipse {.Size = css::specified::RadialGradient::Extent {keywords::FarthestCorner {}}},
+            Radial(Ellipse {.Size = css::specified::RadialGradient::Extent::FarthestCorner},
                    Standard({ColourInterpolationMethod::SRGB {}, AlphaPremultiplication::Premultiplied})))
           == u8"radial-gradient(in srgb, red, blue)");
     CHECK(SerialiseForTest(
-            Radial(Circle {.Size = css::specified::RadialGradient::Extent {keywords::FarthestCorner {}}},
+            Radial(Circle {.Size = css::specified::RadialGradient::Extent::FarthestCorner},
                    Standard({ColourInterpolationMethod::SRGB {}, AlphaPremultiplication::Premultiplied})))
           == u8"radial-gradient(circle in srgb, red, blue)");
   }
@@ -216,7 +209,7 @@ namespace krys::web::css::tests
   TEST_CASE("Gradient(Dependencies)", "[CSS][Images][Gradient]")
   {
     CHECK(CollectDependencies(Linear(css::specified::Angle<> {90_css_deg})).Properties.empty());
-    CHECK(CollectDependencies(Linear(css::specified::VerticalSide {keywords::Bottom {}}, Standard(),
+    CHECK(CollectDependencies(Linear(css::specified::VerticalSide::Bottom, Standard(),
                                      {css::specified::GradientLinearColorStop {
                                         .Color = ColorKeyword(ValueId::Red), .Position = LP {1_css_em}},
                                       css::specified::GradientLinearColorStop {

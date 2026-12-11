@@ -79,13 +79,16 @@ namespace krys::web::css
         { return Evaluate<float>(length, std::abs(dimensionSize), ZoomNeeded {}); },
         [&](const computed::Ellipse::Extent &extent) -> float
         {
-          return krys::SwitchOn(
-            extent, [&](keywords::ClosestSide) -> float
-            { return std::min(std::abs(centerValue), std::abs(dimensionSize - centerValue)); },
-            [&](keywords::FarthestSide) -> float
-            { return std::max(std::abs(centerValue), std::abs(dimensionSize - centerValue)); },
-            [&](keywords::ClosestCorner) -> float { return DistanceToClosestCorner(center, boxSize); },
-            [&](keywords::FarthestCorner) -> float { return DistanceToFarthestCorner(center, boxSize); });
+          switch (extent)
+          {
+            case computed::Ellipse::Extent::ClosestSide:
+              return std::min(std::abs(centerValue), std::abs(dimensionSize - centerValue));
+            case computed::Ellipse::Extent::FarthestSide:
+              return std::max(std::abs(centerValue), std::abs(dimensionSize - centerValue));
+            case computed::Ellipse::Extent::ClosestCorner:  return DistanceToClosestCorner(center, boxSize);
+            case computed::Ellipse::Extent::FarthestCorner: return DistanceToFarthestCorner(center, boxSize);
+          }
+          krys_unreachable();
         });
     };
 

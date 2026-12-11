@@ -913,27 +913,32 @@ namespace krys::web::css
       { return EndPointsFromAngle(static_cast<float>(angle.Value), size); },
       [&](const computed::HorizontalSide &horizontal) -> std::pair<PointF, PointF>
       {
-        return krys::SwitchOn(
-          horizontal,
-          [&](keywords::Left) -> std::pair<PointF, PointF> { return {{size.Width(), 0}, {0, 0}}; },
-          [&](keywords::Right) -> std::pair<PointF, PointF> { return {{0, 0}, {size.Width(), 0}}; });
+        switch (horizontal)
+        {
+          case computed::HorizontalSide::Left:  return {{size.Width(), 0}, {0, 0}};
+          case computed::HorizontalSide::Right: return {{0, 0}, {size.Width(), 0}};
+        }
+        krys_unreachable();
       },
       [&](const computed::VerticalSide &vertical) -> std::pair<PointF, PointF>
       {
-        return krys::SwitchOn(
-          vertical, [&](keywords::Top) -> std::pair<PointF, PointF> { return {{0, size.Height()}, {0, 0}}; },
-          [&](keywords::Bottom) -> std::pair<PointF, PointF> { return {{0, 0}, {0, size.Height()}}; });
+        switch (vertical)
+        {
+          case computed::VerticalSide::Top:    return {{0, size.Height()}, {0, 0}};
+          case computed::VerticalSide::Bottom: return {{0, 0}, {0, size.Height()}};
+        }
+        krys_unreachable();
       },
       [&](const SpaceSeparated<std::tuple<computed::HorizontalSide, computed::VerticalSide>> &pair)
         -> std::pair<PointF, PointF>
       {
         float rise = size.Width();
         float run = size.Height();
-        if (std::holds_alternative<keywords::Left>(get<0>(pair)))
+        if (get<0>(pair) == computed::HorizontalSide::Left)
         {
           run *= -1;
         }
-        if (std::holds_alternative<keywords::Bottom>(get<1>(pair)))
+        if (get<1>(pair) == computed::VerticalSide::Bottom)
         {
           rise *= -1;
         }
@@ -976,15 +981,18 @@ namespace krys::web::css
         { return {circleLength.ResolveZoom(ZoomNeeded {}), 1.0f}; },
         [&](const computed::RadialGradient::Extent &extent) -> std::pair<float, float>
         {
-          return krys::SwitchOn(
-            extent, [&](keywords::ClosestSide) -> std::pair<float, float>
-            { return {DistanceToClosestSide(centerPoint, size), 1.0f}; },
-            [&](keywords::FarthestSide) -> std::pair<float, float>
-            { return {DistanceToFarthestSide(centerPoint, size), 1.0f}; },
-            [&](keywords::ClosestCorner) -> std::pair<float, float>
-            { return {DistanceToClosestCorner(centerPoint, size), 1.0f}; },
-            [&](keywords::FarthestCorner) -> std::pair<float, float>
-            { return {DistanceToFarthestCorner(centerPoint, size), 1.0f}; });
+          switch (extent)
+          {
+            case computed::RadialGradient::Extent::ClosestSide:
+              return {DistanceToClosestSide(centerPoint, size), 1.0f};
+            case computed::RadialGradient::Extent::FarthestSide:
+              return {DistanceToFarthestSide(centerPoint, size), 1.0f};
+            case computed::RadialGradient::Extent::ClosestCorner:
+              return {DistanceToClosestCorner(centerPoint, size), 1.0f};
+            case computed::RadialGradient::Extent::FarthestCorner:
+              return {DistanceToFarthestCorner(centerPoint, size), 1.0f};
+          }
+          krys_unreachable();
         });
     };
 
@@ -1002,21 +1010,21 @@ namespace krys::web::css
         },
         [&](const computed::RadialGradient::Extent &extent) -> std::pair<float, float>
         {
-          return krys::SwitchOn(
-            extent,
-            [&](keywords::ClosestSide) -> std::pair<float, float>
+          switch (extent)
+          {
+            case computed::RadialGradient::Extent::ClosestSide:
             {
               float xDist = std::min(centerPoint.X(), size.Width() - centerPoint.X());
               float yDist = std::min(centerPoint.Y(), size.Height() - centerPoint.Y());
               return {xDist, xDist / yDist};
-            },
-            [&](keywords::FarthestSide) -> std::pair<float, float>
+            }
+            case computed::RadialGradient::Extent::FarthestSide:
             {
               float xDist = std::max(centerPoint.X(), size.Width() - centerPoint.X());
               float yDist = std::max(centerPoint.Y(), size.Height() - centerPoint.Y());
               return {xDist, xDist / yDist};
-            },
-            [&](keywords::ClosestCorner) -> std::pair<float, float>
+            }
+            case computed::RadialGradient::Extent::ClosestCorner:
             {
               auto [distance, corner] = FindDistanceToClosestCorner(centerPoint, size);
               // If <shape> is ellipse, the gradient-shape has the same ratio of width to height
@@ -1024,8 +1032,8 @@ namespace krys::web::css
               float xDist = std::min(centerPoint.X(), size.Width() - centerPoint.X());
               float yDist = std::min(centerPoint.Y(), size.Height() - centerPoint.Y());
               return {HorizontalEllipseRadius(corner - centerPoint, xDist / yDist), xDist / yDist};
-            },
-            [&](keywords::FarthestCorner) -> std::pair<float, float>
+            }
+            case computed::RadialGradient::Extent::FarthestCorner:
             {
               auto [distance, corner] = FindDistanceToFarthestCorner(centerPoint, size);
               // If <shape> is ellipse, the gradient-shape has the same ratio of width to height
@@ -1033,7 +1041,9 @@ namespace krys::web::css
               float xDist = std::max(centerPoint.X(), size.Width() - centerPoint.X());
               float yDist = std::max(centerPoint.Y(), size.Height() - centerPoint.Y());
               return {HorizontalEllipseRadius(corner - centerPoint, xDist / yDist), xDist / yDist};
-            });
+            }
+          }
+          krys_unreachable();
         });
     };
 

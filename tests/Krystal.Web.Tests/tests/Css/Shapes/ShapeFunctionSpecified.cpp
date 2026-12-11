@@ -23,8 +23,10 @@ namespace krys::web::css::tests
 
     css::specified::ArcCommand
       Arc(Variant<css::specified::ArcCommand::To, css::specified::ArcCommand::By> toBy,
-          css::specified::ArcCommand::SizeOfEllipse size, css::specified::ArcSweep sweep = keywords::Ccw {},
-          css::specified::ArcSize arcSize = keywords::Small {}, css::specified::Angle<> rotation = 0_css_deg)
+          css::specified::ArcCommand::SizeOfEllipse size,
+          css::specified::ArcSweep sweep = css::specified::ArcSweep::Ccw,
+          css::specified::ArcSize arcSize = css::specified::ArcSize::Small,
+          css::specified::Angle<> rotation = 0_css_deg)
     {
       return css::specified::ArcCommand {.ToBy = krys::move(toBy),
                                          .Size = krys::move(size),
@@ -82,9 +84,11 @@ namespace krys::web::css::tests
     CHECK(SerialiseForTest(css::specified::CurveCommand {css::specified::CurveCommand::To {
             .Offset = CentrePosition(),
             .ControlPoint1 =
-              css::specified::AbsoluteControlPoint {.Offset = ShapeLeftTop(), .Anchor = keywords::Start {}},
+              css::specified::AbsoluteControlPoint {.Offset = ShapeLeftTop(),
+                                                    .Anchor = css::specified::ControlPointAnchor::Start},
             .ControlPoint2 =
-              css::specified::AbsoluteControlPoint {.Offset = CentrePosition(), .Anchor = keywords::End {}}}})
+              css::specified::AbsoluteControlPoint {.Offset = CentrePosition(),
+                                                    .Anchor = css::specified::ControlPointAnchor::End}}})
           == u8"curve to center center with left top from start / center center from end");
     CHECK(SerialiseForTest(css::specified::CurveCommand {css::specified::CurveCommand::By {
             .Offset = Coordinates(LP {1_css_px}, LP {2_css_px}),
@@ -92,7 +96,7 @@ namespace krys::web::css::tests
               css::specified::RelativeControlPoint {.Offset = Coordinates(LP {3_css_px}, LP {4_css_px})},
             .ControlPoint2 =
               css::specified::RelativeControlPoint {.Offset = Coordinates(LP {5_css_px}, LP {6_css_px}),
-                                                    .Anchor = keywords::Origin {}}}})
+                                                    .Anchor = css::specified::ControlPointAnchor::Origin}}})
           == u8"curve by 1px 2px with 3px 4px / 5px 6px from origin");
 
     CHECK(SerialiseForTest(
@@ -106,7 +110,7 @@ namespace krys::web::css::tests
             .Offset = Coordinates(LP {1_css_px}, LP {2_css_px}),
             .ControlPoint =
               css::specified::RelativeControlPoint {.Offset = Coordinates(LP {3_css_px}, LP {4_css_px}),
-                                                    .Anchor = keywords::Start {}}}})
+                                                    .Anchor = css::specified::ControlPointAnchor::Start}}})
           == u8"smooth by 1px 2px with 3px 4px from start");
   }
 
@@ -123,10 +127,11 @@ namespace krys::web::css::tests
                                {LP {10_css_px}, LP {20_css_percentage}}))
           == u8"arc by 1px 2px of 10px 20%");
     CHECK(SerialiseForTest(Arc(css::specified::ArcCommand::To {CentrePosition()}, {LP {10_css_px}},
-                               keywords::Cw {}, keywords::Large {}, css::specified::Angle<> {45_css_deg}))
+                               css::specified::ArcSweep::Cw, css::specified::ArcSize::Large,
+                               css::specified::Angle<> {45_css_deg}))
           == u8"arc to center center of 10px cw large rotate 45deg");
     CHECK(SerialiseForTest(Arc(css::specified::ArcCommand::To {CentrePosition()}, {LP {10_css_px}},
-                               keywords::Ccw {}, keywords::Large {}))
+                               css::specified::ArcSweep::Ccw, css::specified::ArcSize::Large))
           == u8"arc to center center of 10px large");
   }
 
@@ -145,11 +150,9 @@ namespace krys::web::css::tests
           == u8"shape(from left top, line by 10px 0px, vline by 10px, hline to left, close)");
 
     // `nonzero` is the default, so it's omitted.
-    CHECK(SerialiseForTest(
-            MakeShape({css::specified::CloseCommand {}}, css::specified::FillRule {keywords::Nonzero {}}))
+    CHECK(SerialiseForTest(MakeShape({css::specified::CloseCommand {}}, css::specified::FillRule::Nonzero))
           == u8"shape(from left top, close)");
-    CHECK(SerialiseForTest(
-            MakeShape({css::specified::CloseCommand {}}, css::specified::FillRule {keywords::Evenodd {}}))
+    CHECK(SerialiseForTest(MakeShape({css::specified::CloseCommand {}}, css::specified::FillRule::Evenodd))
           == u8"shape(evenodd from left top, close)");
   }
 
@@ -157,7 +160,7 @@ namespace krys::web::css::tests
   {
     CHECK(MakeShape({css::specified::CloseCommand {}}) == MakeShape({css::specified::CloseCommand {}}));
     CHECK(MakeShape({css::specified::CloseCommand {}})
-          != MakeShape({css::specified::CloseCommand {}}, css::specified::FillRule {keywords::Nonzero {}}));
+          != MakeShape({css::specified::CloseCommand {}}, css::specified::FillRule::Nonzero));
     CHECK(MakeShape({css::specified::MoveCommand {css::specified::ToPosition {CentrePosition()}}})
           != MakeShape({css::specified::LineCommand {css::specified::ToPosition {CentrePosition()}}}));
     // `to` and `by` are different commands, even if they reach the same point.
@@ -167,7 +170,8 @@ namespace krys::web::css::tests
     CHECK(Arc(css::specified::ArcCommand::To {CentrePosition()}, {LP {10_css_px}})
           == Arc(css::specified::ArcCommand::To {CentrePosition()}, {LP {10_css_px}, LP {10_css_px}}));
     CHECK(Arc(css::specified::ArcCommand::To {CentrePosition()}, {LP {10_css_px}})
-          != Arc(css::specified::ArcCommand::To {CentrePosition()}, {LP {10_css_px}}, keywords::Cw {}));
+          != Arc(css::specified::ArcCommand::To {CentrePosition()}, {LP {10_css_px}},
+                 css::specified::ArcSweep::Cw));
   }
 
   TEST_CASE("ShapeFunction(Dependencies)", "[CSS][Shapes][ShapeFunction]")

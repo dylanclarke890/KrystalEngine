@@ -72,9 +72,8 @@ namespace krys::web::css
 
   WindRule WindRuleComputation<computed::Polygon>::operator()(const computed::Polygon &value) noexcept
   {
-    return (!value.FillRule || std::holds_alternative<keywords::Nonzero>(*value.FillRule))
-             ? WindRule::NonZero
-             : WindRule::EvenOdd;
+    return (!value.FillRule || *value.FillRule == computed::FillRule::Nonzero) ? WindRule::NonZero
+                                                                               : WindRule::EvenOdd;
   }
 }
 

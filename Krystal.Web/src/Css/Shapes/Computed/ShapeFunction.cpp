@@ -69,28 +69,33 @@ namespace krys::web::css
   {
     auto controlPointOffset = EvaluateControlPointOffset(controlPoint, boxSize);
 
-    auto DefaultAnchor = (std::holds_alternative<keywords::By>(affinity))
+    auto DefaultAnchor = affinity == computed::CommandAffinity::By
                            ? computed::RelativeControlPoint::DefaultAnchor
                            : computed::AbsoluteControlPoint::DefaultAnchor;
     auto controlPointAnchoring = EvaluateControlPointAnchoring(controlPoint, DefaultAnchor);
 
-    auto absoluteControlPoint = krys::SwitchOn(
-      controlPointAnchoring,
-      [&](keywords::Start)
+    auto absoluteControlPoint = [&]
+    {
+      switch (controlPointAnchoring)
       {
-        auto absoluteStartPoint = currentPosition;
-        return absoluteStartPoint + controlPointOffset;
-      },
-      [&](keywords::End)
-      {
-        auto absoluteEndPoint = (std::holds_alternative<keywords::By>(affinity))
-                                  ? currentPosition + ToSizeF(segmentOffset)
-                                  : segmentOffset;
-        return absoluteEndPoint + controlPointOffset;
-      },
-      [&](keywords::Origin) { return controlPointOffset; });
+        case computed::ControlPointAnchor::Start:
+        {
+          auto absoluteStartPoint = currentPosition;
+          return absoluteStartPoint + controlPointOffset;
+        }
+        case computed::ControlPointAnchor::End:
+        {
+          auto absoluteEndPoint = affinity == computed::CommandAffinity::By
+                                    ? currentPosition + ToSizeF(segmentOffset)
+                                    : segmentOffset;
+          return absoluteEndPoint + controlPointOffset;
+        }
+        case computed::ControlPointAnchor::Origin: return controlPointOffset;
+      }
+      krys_unreachable();
+    }();
 
-    if (std::holds_alternative<keywords::By>(affinity))
+    if (affinity == computed::CommandAffinity::By)
     {
       return absoluteControlPoint - ToSizeF(currentPosition);
     }
@@ -234,8 +239,8 @@ namespace krys::web::css
       return ArcToSegment {.Rx = radius.Width(),
                            .Ry = radius.Height(),
                            .Angle = static_cast<float>(arcCommand.Rotation.Value),
-                           .LargeArc = std::holds_alternative<keywords::Large>(arcCommand.ArcSize),
-                           .Sweep = std::holds_alternative<keywords::Cw>(arcCommand.ArcSweep),
+                           .LargeArc = arcCommand.ArcSize == computed::ArcSize::Large,
+                           .Sweep = arcCommand.ArcSweep == computed::ArcSweep::Cw,
                            .TargetPoint = Evaluate<PointF>(arcCommand.ToBy, _boxSize, ZoomNeeded {})};
     }
 
@@ -277,11 +282,11 @@ namespace krys::web::css
                                 {
                                   if (value.ControlPoint2)
                                   {
-                                    return std::holds_alternative<keywords::To>(value.Affinity)
+                                    return value.Affinity == computed::CommandAffinity::To
                                              ? SVGPathSegType::CurveToCubicAbs
                                              : SVGPathSegType::CurveToCubicRel;
                                   }
-                                  return std::holds_alternative<keywords::To>(value.Affinity)
+                                  return value.Affinity == computed::CommandAffinity::To
                                            ? SVGPathSegType::CurveToQuadraticAbs
                                            : SVGPathSegType::CurveToQuadraticRel;
                                 });
@@ -293,11 +298,11 @@ namespace krys::web::css
                                 {
                                   if (value.ControlPoint)
                                   {
-                                    return std::holds_alternative<keywords::To>(value.Affinity)
+                                    return value.Affinity == computed::CommandAffinity::To
                                              ? SVGPathSegType::CurveToCubicSmoothAbs
                                              : SVGPathSegType::CurveToCubicSmoothRel;
                                   }
-                                  return std::holds_alternative<keywords::To>(value.Affinity)
+                                  return value.Affinity == computed::CommandAffinity::To
                                            ? SVGPathSegType::CurveToQuadraticSmoothAbs
                                            : SVGPathSegType::CurveToQuadraticSmoothRel;
                                 });
@@ -529,9 +534,8 @@ namespace krys::web::css
       _commands.push_back(computed::ArcCommand {
         .ToBy = FromOffsetPoint(offsetPoint, mode),
         .Size = {computed::LengthPercentage<>::Dimension {r1}, computed::LengthPercentage<>::Dimension {r2}},
-        .ArcSweep = sweepFlag ? computed::ArcSweep {keywords::Cw {}} : computed::ArcSweep {keywords::Ccw {}},
-        .ArcSize =
-          largeArcFlag ? computed::ArcSize {keywords::Large {}} : computed::ArcSize {keywords::Small {}},
+        .ArcSweep = sweepFlag ? computed::ArcSweep::Cw : computed::ArcSweep::Ccw,
+        .ArcSize = largeArcFlag ? computed::ArcSize::Large : computed::ArcSize::Small,
         .Rotation = {angle},
       });
     }
@@ -585,9 +589,8 @@ namespace krys::web::css
 
   WindRule WindRuleComputation<computed::Shape>::operator()(const computed::Shape &value) noexcept
   {
-    return (!value.FillRule || std::holds_alternative<keywords::Nonzero>(*value.FillRule))
-             ? WindRule::NonZero
-             : WindRule::EvenOdd;
+    return (!value.FillRule || *value.FillRule == computed::FillRule::Nonzero) ? WindRule::NonZero
+                                                                               : WindRule::EvenOdd;
   }
 
   KRYS_NODISCARD bool CanBlendShapeWithPath(const computed::Shape &shape, const computed::Path &path) noexcept
@@ -682,10 +685,8 @@ namespace krys::web::css::traits
     return {
       .ToBy = css::Blend(a.ToBy, b.ToBy, context),
       .Size = css::Blend(a.Size, b.Size, context),
-      .ArcSweep =
-        css::BlendWithPreferredValue(a.ArcSweep, b.ArcSweep, computed::ArcSweep {keywords::Cw {}}, context),
-      .ArcSize =
-        css::BlendWithPreferredValue(a.ArcSize, b.ArcSize, computed::ArcSize {keywords::Large {}}, context),
+      .ArcSweep = css::BlendWithPreferredValue(a.ArcSweep, b.ArcSweep, computed::ArcSweep::Cw, context),
+      .ArcSize = css::BlendWithPreferredValue(a.ArcSize, b.ArcSize, computed::ArcSize::Large, context),
       .Rotation = css::Blend(a.Rotation, b.Rotation, context),
     };
   }

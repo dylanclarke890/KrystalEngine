@@ -163,7 +163,7 @@ namespace krys::web::css::traits
       },
       [&](const specified::VerticalSide &vertical)
       {
-        if (std::holds_alternative<keywords::Bottom>(vertical))
+        if (vertical == specified::VerticalSide::Bottom)
         {
           return;
         }
@@ -203,7 +203,7 @@ namespace krys::web::css::traits
       [&](const specified::RadialGradient::Ellipse::SizeType &size) { css::Serialise(builder, size); },
       [&](const specified::RadialGradient::Extent &extent)
       {
-        if (!std::holds_alternative<keywords::FarthestCorner>(extent))
+        if (extent != specified::RadialGradient::Extent::FarthestCorner)
         {
           css::Serialise(builder, extent);
         }
@@ -233,7 +233,7 @@ namespace krys::web::css::traits
       [&](const specified::RadialGradient::Circle::Length &length) { css::Serialise(builder, length); },
       [&](const specified::RadialGradient::Extent &extent)
       {
-        if (!std::holds_alternative<keywords::FarthestCorner>(extent))
+        if (extent != specified::RadialGradient::Extent::FarthestCorner)
         {
           builder.Append(u8"circle ");
           css::Serialise(builder, extent);
@@ -580,7 +580,7 @@ namespace krys::web::css::traits
     tokens = copy;
     return specified::LinearGradient {
       .ColourInterpolationMethod = computedColorInterpolationMethod,
-      .GradientLine = gradientLine.value_or(GradientLine {specified::VerticalSide {keywords::Bottom {}}}),
+      .GradientLine = gradientLine.value_or(GradientLine {specified::VerticalSide::Bottom}),
       .Stops = krys::move(*stops),
     };
   }
@@ -595,7 +595,7 @@ namespace krys::web::css::traits
     //   <color-stop-list>
     // )
 
-    const auto defaultExtent = specified::RadialGradient::Extent {keywords::FarthestCorner {}};
+    const auto defaultExtent = specified::RadialGradient::Extent::FarthestCorner;
 
     Maybe<ColourInterpolationMethod> colorInterpolationMethod;
 

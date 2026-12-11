@@ -119,9 +119,8 @@ namespace krys::web::css::parse_property
 
     tokens = copy;
     return specified::RayFunction {
-      .Parameters =
-        specified::Ray {krys::move(*angle), size.value_or(specified::RaySize {keywords::ClosestSide {}}),
-                        krys::move(contain), krys::move(position)}};
+      .Parameters = specified::Ray {krys::move(*angle), size.value_or(specified::RaySize::ClosestSide),
+                                    krys::move(contain), krys::move(position)}};
   }
 }
 

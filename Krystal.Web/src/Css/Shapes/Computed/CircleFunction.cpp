@@ -77,11 +77,14 @@ namespace krys::web::css
       },
       [&](const computed::Circle::Extent &extent) -> float
       {
-        return krys::SwitchOn(
-          extent, [&](keywords::ClosestSide) -> float { return DistanceToClosestSide(center, boxSize); },
-          [&](keywords::FarthestSide) -> float { return DistanceToFarthestSide(center, boxSize); },
-          [&](keywords::ClosestCorner) -> float { return DistanceToClosestCorner(center, boxSize); },
-          [&](keywords::FarthestCorner) -> float { return DistanceToFarthestCorner(center, boxSize); });
+        switch (extent)
+        {
+          case computed::Circle::Extent::ClosestSide:    return DistanceToClosestSide(center, boxSize);
+          case computed::Circle::Extent::FarthestSide:   return DistanceToFarthestSide(center, boxSize);
+          case computed::Circle::Extent::ClosestCorner:  return DistanceToClosestCorner(center, boxSize);
+          case computed::Circle::Extent::FarthestCorner: return DistanceToFarthestCorner(center, boxSize);
+        }
+        krys_unreachable();
       });
   }
 

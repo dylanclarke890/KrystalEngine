@@ -51,8 +51,8 @@ namespace krys::web::css::traits
 
     tokens = copy;
     // FIXME: The spec says that `farthest-corner` should be the default, but this does not match the tests.
-    return specified::Circle {.Radius = radius.value_or(specified::Circle::RadialSize {
-                                specified::Circle::Extent {keywords::ClosestSide {}}}),
-                              .Position = krys::move(position)};
+    return specified::Circle {
+      .Radius = radius.value_or(specified::Circle::RadialSize {specified::Circle::Extent::ClosestSide}),
+      .Position = krys::move(position)};
   }
 }

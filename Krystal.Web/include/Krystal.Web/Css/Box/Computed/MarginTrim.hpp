@@ -85,11 +85,13 @@ namespace krys::web::css::computed
       {
         return visitor(keywords::Block {});
       }
+
       if (_value->ContainsAll({MarginTrimSide::InlineStart, MarginTrimSide::InlineEnd})
           && !_value->ContainsAny({MarginTrimSide::BlockStart, MarginTrimSide::BlockEnd}))
       {
         return visitor(keywords::Inline {});
       }
+
       if (_value->ContainsAll({MarginTrimSide::BlockStart, MarginTrimSide::BlockEnd,
                                MarginTrimSide::InlineStart, MarginTrimSide::InlineEnd}))
       {

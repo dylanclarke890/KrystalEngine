@@ -200,7 +200,7 @@ namespace krys::web
     // The fill rule value passed here is not relevant for the `d` property.
     css::specified::SVGPathData pathData = css::specified::SVGPathData {css::specified::PathFunction {
       .Parameters = css::specified::Path {
-        .FillRule = css::specified::FillRule {css::keywords::Nonzero {}},
+        .FillRule = css::specified::FillRule::Nonzero,
         .Data = css::specified::Path::PathData {.ByteStream = _pathSegList->CurrentPathByteStream()}}}};
     style.SetSpecifiedProperty(property, pathData);
   }

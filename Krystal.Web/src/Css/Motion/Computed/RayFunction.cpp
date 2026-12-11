@@ -38,7 +38,7 @@ namespace krys::web::css::traits
 
     css::Serialise(builder, value.Angle, style);
 
-    if (!std::holds_alternative<keywords::ClosestSide>(value.Size))
+    if (value.Size != computed::RaySize::ClosestSide)
     {
       builder.Append(u8' ');
       css::Serialise(builder, value.Size, style);

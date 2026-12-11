@@ -223,27 +223,24 @@ namespace krys::web
     const auto &boundingBox = data.ContainingBlockBoundingRect.Rect();
     auto distances = DistanceOfPointToSidesOfRect(boundingBox, data.UsedStartingPosition);
 
-    return krys::SwitchOn(
-      ray.Size, [&](css::keywords::ClosestSide)
-      { return std::min({distances.Top(), distances.Bottom(), distances.Left(), distances.Right()}); },
-      [&](css::keywords::FarthestSide)
-      { return std::max({distances.Top(), distances.Bottom(), distances.Left(), distances.Right()}); },
-      [&](css::keywords::FarthestCorner)
-      {
+    switch (ray.Size)
+    {
+      case css::RaySize::ClosestSide:
+        return std::min({distances.Top(), distances.Bottom(), distances.Left(), distances.Right()});
+      case css::RaySize::FarthestSide:
+        return std::max({distances.Top(), distances.Bottom(), distances.Left(), distances.Right()});
+      case css::RaySize::FarthestCorner:
         return std::hypot(std::max(distances.Left(), distances.Right()),
                           std::max(distances.Top(), distances.Bottom()));
-      },
-      [&](css::keywords::ClosestCorner)
-      {
+      case css::RaySize::ClosestCorner:
         return std::hypot(std::min(distances.Left(), distances.Right()),
                           std::min(distances.Top(), distances.Bottom()));
-      },
-      [&](css::keywords::Sides)
-      {
+      case css::RaySize::Sides:
         return LengthOfRayIntersectionWithBoundingBox(
           boundingBox,
           std::pair<const PointF &, float> {data.UsedStartingPosition, static_cast<float>(ray.Angle.Value)});
-      });
+    }
+    krys_unreachable();
   }
 
   KRYS_NODISCARD static double LengthForRayContainPath(const RectF &elementRect,

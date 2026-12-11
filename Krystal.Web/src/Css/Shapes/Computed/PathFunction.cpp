@@ -97,9 +97,8 @@ namespace krys::web::css
 
   WindRule WindRuleComputation<computed::Path>::operator()(const computed::Path &value) noexcept
   {
-    return (!value.FillRule || std::holds_alternative<keywords::Nonzero>(*value.FillRule))
-             ? WindRule::NonZero
-             : WindRule::EvenOdd;
+    return (!value.FillRule || *value.FillRule == computed::FillRule::Nonzero) ? WindRule::NonZero
+                                                                               : WindRule::EvenOdd;
   }
 }
 

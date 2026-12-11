@@ -27,6 +27,8 @@
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Css/Borders/BorderRadiusSerialisation.hpp"
+#include "Krystal.Web/Css/Shapes/Generic/FillRule.hpp"
+#include "Krystal.Web/Css/Shapes/Generic/ShapeFunction.hpp"
 #include "Krystal.Web/Css/Values/Specified/NumberSerialisation.hpp"
 #include "Krystal.Web/Css/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/Css/Values/Traits/TupleLike.hpp"
@@ -68,7 +70,7 @@ namespace krys::web::css
     {
       // FIXME: The spec says that `farthest-corner` should be the default, but this does not match the tests.
       return krys::SwitchOn(
-        radius, [](const TExtent &extent) { return std::holds_alternative<keywords::ClosestSide>(extent); },
+        radius, [](const TExtent &extent) { return extent == TExtent::ClosestSide; },
         [](const auto &) { return false; });
     }
 
@@ -150,7 +152,7 @@ namespace krys::web::css::traits
 
       // FIXME: Add support the "round" clause.
 
-      if (value.FillRule && std::holds_alternative<keywords::Evenodd>(*value.FillRule))
+      if (value.FillRule == FillRule::Evenodd)
       {
         css::Serialise(builder, *value.FillRule);
         builder.Append(u8", ");
@@ -167,7 +169,7 @@ namespace krys::web::css::traits
     void operator()(StringBuilder &builder, const T &value, const TContext &...context) noexcept
     {
       // shape() = shape( <'fill-rule'>? from <coordinate-pair>, <shape-command>#)
-      if (value.FillRule && !std::holds_alternative<keywords::Nonzero>(*value.FillRule))
+      if (value.FillRule && *value.FillRule != FillRule::Nonzero)
       {
         css::Serialise(builder, *value.FillRule);
         builder.Append(u8" ");
@@ -201,12 +203,12 @@ namespace krys::web::css::traits
       {
         builder.Append(u8" of ");
         css::Serialise(builder, value.Size, context...);
-        if (!std::holds_alternative<keywords::Ccw>(value.ArcSweep))
+        if (value.ArcSweep != ArcSweep::Ccw)
         {
           builder.Append(u8" ");
           css::Serialise(builder, value.ArcSweep);
         }
-        if (!std::holds_alternative<keywords::Small>(value.ArcSize))
+        if (value.ArcSize != ArcSize::Small)
         {
           builder.Append(u8" ");
           css::Serialise(builder, value.ArcSize);
