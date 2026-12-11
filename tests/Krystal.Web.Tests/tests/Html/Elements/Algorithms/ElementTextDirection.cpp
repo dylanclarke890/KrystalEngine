@@ -356,4 +356,55 @@ namespace krys::web::html::tests
     document.UpdateStyleIfNeeded();
     CHECK(direction(p) == text::TextDirection::LTR);
   }
+
+  TEST_CASE("ElementTextDirection: dir is styled by the user agent style sheet",
+            "[DOM][ElementTextDirection][html:bidi-rendering]")
+  {
+    css::tests::ResolverFixture fixture {Markup({
+      u8"<style>.revert { direction: revert; unicode-bidi: revert; }</style>",
+      u8"<p id=rtl dir=rtl>abc</p>",
+      u8"<p id=revert class=revert dir=rtl>abc</p>",
+      u8"<p id=auto class=revert dir=auto>",
+      Shalom,
+      u8"</p>",
+      u8"<pre id=pre dir=auto></pre>",
+      u8"<bdo id=bdo dir=rtl></bdo>",
+      u8"<p id=plain>abc</p>",
+    })};
+    auto &document = *fixture.Document;
+    document.UpdateStyleIfNeeded();
+
+    auto style = [&](DOMStringView id) -> const auto &
+    {
+      auto *style = fixture.ById(id).GetRenderStyle();
+      REQUIRE(style);
+      return *style;
+    };
+    auto direction = [&](DOMStringView id)
+    {
+      return style(id).GetWritingMode().ComputedTextDirection();
+    };
+
+    CHECK(direction(u8"rtl") == text::TextDirection::RTL);
+    CHECK(style(u8"rtl").UnicodeBidi() == css::UnicodeBidi::Isolate);
+    CHECK(style(u8"plain").UnicodeBidi() == css::UnicodeBidi::Normal);
+    CHECK(style(u8"pre").UnicodeBidi() == css::UnicodeBidi::Plaintext);
+    CHECK(style(u8"bdo").UnicodeBidi() == css::UnicodeBidi::IsolateOverride);
+
+    // `revert` in an author style sheet rolls back to the user agent's rules, which keep dir's styles.
+    CHECK(direction(u8"revert") == text::TextDirection::RTL);
+    CHECK(style(u8"revert").UnicodeBidi() == css::UnicodeBidi::Isolate);
+    CHECK(direction(u8"auto") == text::TextDirection::RTL);
+
+    // Changing dir restyles the element.
+    auto &plain = fixture.ById(u8"plain");
+    REQUIRE_FALSE(plain.SetAttribute(u8"dir", u8"rtl").HasException());
+    document.UpdateStyleIfNeeded();
+    CHECK(direction(u8"plain") == text::TextDirection::RTL);
+    CHECK(style(u8"plain").UnicodeBidi() == css::UnicodeBidi::Isolate);
+    plain.RemoveAttribute(u8"dir");
+    document.UpdateStyleIfNeeded();
+    CHECK(direction(u8"plain") == text::TextDirection::LTR);
+    CHECK(style(u8"plain").UnicodeBidi() == css::UnicodeBidi::Normal);
+  }
 }

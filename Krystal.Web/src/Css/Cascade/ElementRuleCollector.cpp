@@ -35,7 +35,6 @@
 #include "Krystal.Web/Css/Conditional/ContainerQueryEvaluator.hpp"
 #include "Krystal.Web/Css/CSSOM/CSSStyleSheet.hpp"
 #include "Krystal.Web/Css/CSSOM/ImmutableStyleProperties.hpp"
-#include "Krystal.Web/Css/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/Css/CSSOM/Rule.hpp"
 #include "Krystal.Web/Css/CSSOM/StylePropertiesInlines.hpp"
 #include "Krystal.Web/Css/CSSOM/StyleSheetContents.hpp"
@@ -56,40 +55,13 @@
 #include "Krystal.Web/Dom/Nodes/StyledElement.hpp"
 #include "Krystal.Web/Dom/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Dom/Trees/SlotAlgorithms.hpp"
-#include "Krystal.Web/Html/Elements/Algorithms/ElementTextDirection.hpp"
 #include "Krystal.Web/Html/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Html/Elements/HTMLSlotElement.hpp"
 #include "Krystal.Web/Svg/Elements/SVGElement.hpp"
-#include "Krystal.Web/Text/WritingMode.hpp"
 #include <algorithm>
 
 namespace krys::web::css
 {
-  namespace
-  {
-    KRYS_NODISCARD const StyleProperties &LeftToRightDeclaration() noexcept
-    {
-      static auto &declaration = []() -> const StyleProperties &
-      {
-        auto properties = MutableStyleProperties::Create();
-        properties->SetProperty(PropertyId::Direction, ValueId::Ltr);
-        return *properties.release();
-      }();
-      return declaration;
-    }
-
-    KRYS_NODISCARD const StyleProperties &RightToLeftDeclaration() noexcept
-    {
-      static auto &declaration = []() -> const StyleProperties &
-      {
-        auto properties = MutableStyleProperties::Create();
-        properties->SetProperty(PropertyId::Direction, ValueId::Rtl);
-        return *properties.release();
-      }();
-      return declaration;
-    }
-  }
-
   struct MatchRequest
   {
     const css::RuleSet &RuleSet;
@@ -1054,16 +1026,6 @@ namespace krys::web::css
       // after all attributes, since their style depends on the values of multiple attributes.
       AddElementStyleProperties(styledElement->AdditionalPresentationalHintStyle(),
                                 RuleSet::CascadeLayerPriorityForPresentationalHints);
-
-      if (auto *htmlElement = DynamicDowncast<HTMLElement>(*styledElement))
-      {
-        if (auto textDirection = html::ComputeTextDirectionIfDirIsAuto(*htmlElement))
-        {
-          auto &properties =
-            *textDirection == text::TextDirection::LTR ? LeftToRightDeclaration() : RightToLeftDeclaration();
-          AddMatchedProperties({ShareRef(properties)}, DeclarationOrigin::Author);
-        }
-      }
     }
 
     if (matchAuthorAndUserStyles)

@@ -50,11 +50,9 @@ namespace krys::web::html::tests
     CHECK(Hints(u8"<span id=e align=right></span>") == "text-align: right;");
     CHECK(Hints(u8"<span id=e hidden></span>") == "display: none;");
     CHECK(Hints(u8"<span id=e hidden=until-found></span>") == "content-visibility: hidden;");
-    CHECK(Hints(u8"<span id=e dir=rtl></span>") == "direction: rtl; unicode-bidi: isolate;");
-    CHECK(Hints(u8"<bdo id=e dir=ltr></bdo>") == "direction: ltr;");
-    CHECK(Hints(u8"<span id=e dir=auto></span>") == "unicode-bidi: isolate;");
-    CHECK(Hints(u8"<pre id=e dir=auto></pre>") == "unicode-bidi: plaintext;");
-    CHECK(Hints(u8"<span id=e dir=sideways></span>").empty());
+    // dir is styled by the user agent style sheet, not by hints.
+    CHECK(Hints(u8"<span id=e dir=rtl></span>").empty());
+    CHECK(Hints(u8"<pre id=e dir=auto></pre>").empty());
     CHECK(Hints(u8"<span id=e draggable=true></span>") == "-internal-user-drag: element;");
     CHECK(Hints(u8"<span id=e draggable=false></span>") == "-internal-user-drag: none;");
     CHECK(Hints(u8"<span id=e contenteditable></span>")

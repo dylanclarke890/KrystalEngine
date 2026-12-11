@@ -760,19 +760,6 @@ namespace krys::web
 
   namespace
   {
-    KRYS_NODISCARD css::ValueId UnicodeBidiAttributeForDirAuto(const HTMLElement &element) noexcept
-    {
-      auto tagName = element.TagQualifiedName().TagName();
-      if (tagName == TagName::pre || tagName == TagName::textarea)
-      {
-        return css::ValueId::Plaintext;
-      }
-      return css::ValueId::Isolate;
-    }
-  }
-
-  namespace
-  {
     /// @brief What a popover algorithm returns once @p validity says the popover can't be shown or hidden.
     KRYS_NODISCARD ExceptionOr<void> InvalidPopoverResult(ExceptionOr<bool> validity,
                                                           bool throwExceptions) noexcept
@@ -1204,7 +1191,7 @@ namespace krys::web
     if (namespaceURI == null)
     {
       if (localName == u8"align" || localName == u8"contenteditable" || localName == u8"hidden"
-          || localName == u8"lang" || localName == u8"draggable" || localName == u8"dir")
+          || localName == u8"lang" || localName == u8"draggable")
       {
         return true;
       }
@@ -1302,30 +1289,6 @@ namespace krys::web
           break;
         }
         case html::DraggableAttributeState::Auto: break;
-      }
-    }
-    else if (localName == u8"dir")
-    {
-      switch (html::ParseTextDirectionState(value))
-      {
-        case html::TextDirectionState::Auto:
-        {
-          AddPropertyToPresentationalHintStyle(style, css::PropertyId::UnicodeBidi,
-                                               UnicodeBidiAttributeForDirAuto(*this));
-          break;
-        }
-        case html::TextDirectionState::LTR:
-        case html::TextDirectionState::RTL:
-        {
-          AddPropertyToPresentationalHintStyle(style, css::PropertyId::Direction, value);
-          auto tagName = TagQualifiedName().TagName();
-          if (tagName != TagName::bdi && tagName != TagName::bdo && tagName != TagName::output)
-          {
-            AddPropertyToPresentationalHintStyle(style, css::PropertyId::UnicodeBidi, css::ValueId::Isolate);
-          }
-          break;
-        }
-        case html::TextDirectionState::Undefined: break;
       }
     }
     else if (localName == u8"lang")
