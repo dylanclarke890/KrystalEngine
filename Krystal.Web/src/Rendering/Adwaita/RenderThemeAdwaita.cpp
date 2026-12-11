@@ -39,6 +39,8 @@
 
 namespace krys::web
 {
+  using namespace css::literals;
+
   using namespace adwaita;
   using css::ValueId;
 

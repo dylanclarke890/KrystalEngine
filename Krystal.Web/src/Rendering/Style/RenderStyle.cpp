@@ -373,20 +373,7 @@ namespace krys::web
 
   css::computed::Contain RenderStyle::UsedContain() const noexcept
   {
-    auto result = Contain();
-
-    switch (ContainerType())
-    {
-      case css::computed::ContainerType::Normal: break;
-      case css::computed::ContainerType::Size:
-        result.Add({css::computed::ContainValue::Style, css::computed::ContainValue::Size});
-        break;
-      case css::computed::ContainerType::InlineSize:
-        result.Add({css::computed::ContainValue::Style, css::computed::ContainValue::InlineSize});
-        break;
-    };
-
-    return result;
+    return css::computed::UsedContain(Contain(), ContainerType());
   }
 
   css::computed::UserSelect RenderStyle::UsedUserSelect() const noexcept

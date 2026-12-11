@@ -40,6 +40,11 @@ namespace krys::web::css
     MostInlineSize,
   };
 
+  consteval PositionTryOrder MaxEnumValue(PositionTryOrder) noexcept
+  {
+    return PositionTryOrder::MostInlineSize;
+  }
+
   consteval auto EnumKeywords(PositionTryOrder) noexcept
   {
     return KeywordTable<PositionTryOrder>({

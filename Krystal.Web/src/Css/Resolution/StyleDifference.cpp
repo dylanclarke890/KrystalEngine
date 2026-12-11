@@ -347,12 +347,16 @@ namespace krys::web::css
       return true;
     }
 
-    if (a.UsedContain().contains(computed::ContainValue::Size)
-          != b.UsedContain().contains(computed::ContainValue::Size)
-        || a.UsedContain().contains(computed::ContainValue::InlineSize)
-             != b.UsedContain().contains(computed::ContainValue::InlineSize)
-        || a.UsedContain().contains(computed::ContainValue::Layout)
-             != b.UsedContain().contains(computed::ContainValue::Layout))
+    auto usedContainA = computed::UsedContain(computed::Contain::FromRaw(a.Contain),
+                                              static_cast<computed::ContainerType>(a.ContainerType));
+    auto usedContainB = computed::UsedContain(computed::Contain::FromRaw(b.Contain),
+                                              static_cast<computed::ContainerType>(b.ContainerType));
+    if (usedContainA.contains(computed::ContainValue::Size)
+          != usedContainB.contains(computed::ContainValue::Size)
+        || usedContainA.contains(computed::ContainValue::InlineSize)
+             != usedContainB.contains(computed::ContainValue::InlineSize)
+        || usedContainA.contains(computed::ContainValue::Layout)
+             != usedContainB.contains(computed::ContainValue::Layout))
     {
       return true;
     }

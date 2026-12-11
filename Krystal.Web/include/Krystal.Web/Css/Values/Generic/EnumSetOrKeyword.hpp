@@ -43,6 +43,8 @@ namespace krys::web::css
     using Base = EnumSetOrKeyword;
     using Set = SpaceSeparated<EnumSet<TEnum>>;
     using Keyword = TKeyword;
+    /// @brief What `ToRaw` gives and `FromRaw` takes.
+    using RawType = typename EnumSet<TEnum>::StorageType;
     using value_type = TEnum;
 
   protected:

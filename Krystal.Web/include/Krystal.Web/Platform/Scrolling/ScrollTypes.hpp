@@ -51,6 +51,11 @@ namespace krys::web
     None,
   };
 
+  consteval OverscrollBehavior MaxEnumValue(OverscrollBehavior) noexcept
+  {
+    return OverscrollBehavior::None;
+  }
+
   enum class ScrollDirection : uint8
   {
     ScrollUp,
@@ -76,6 +81,11 @@ namespace krys::web
     Auto,
     None,
   };
+
+  consteval OverflowAnchor MaxEnumValue(OverflowAnchor) noexcept
+  {
+    return OverflowAnchor::None;
+  }
 
   enum class ScrollGranularity : uint8
   {

@@ -27,6 +27,21 @@
 #include "Krystal.Web/Css/Cascade/Builder/StyleBuilderState.hpp"
 #include "Krystal.Web/Css/Contain/Specified/Contain.hpp"
 
+namespace krys::web::css::computed
+{
+  Contain UsedContain(Contain contain, ContainerType containerType) noexcept
+  {
+    switch (containerType)
+    {
+      case ContainerType::Normal:     break;
+      // `size` and `inline-size` apply style containment, and size containment in their axes.
+      case ContainerType::Size:       contain.Add({ContainValue::Style, ContainValue::Size}); break;
+      case ContainerType::InlineSize: contain.Add({ContainValue::Style, ContainValue::InlineSize}); break;
+    }
+    return contain;
+  }
+}
+
 namespace krys::web::css::traits
 {
   computed::Contain ToComputed<computed::Contain>::operator()(const specified::Contain &value) noexcept

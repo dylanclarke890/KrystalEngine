@@ -4805,6 +4805,7 @@ class GenerateComputedStyleStorage:
         "_nonInheritedData/BoxData": "StyleBoxData",
         "_nonInheritedData/BackgroundData": "StyleBackgroundData",
         "_nonInheritedData/SurroundData": "StyleSurroundData",
+        "_nonInheritedData/RareData": "StyleRareNonInheritedData",
         "_svgStyle": "SVGRenderStyle",
         "_svgStyle/FillData": "StyleFillData",
         "_svgStyle/StrokeData": "StyleStrokeData",
@@ -4818,10 +4819,48 @@ class GenerateComputedStyleStorage:
     # either half.
     STORAGE_INHERITANCE_SPLIT = {"_svgStyle"}
 
-    # Members of a group that aren't properties, by node name: (type, name, initial value). These are values the
-    # style adjuster works out, which rendering reads with the properties.
+    # A member of a group that isn't a property. Without a header, the type's own is looked up; with bits, it's a
+    # bit-field.
+    class ExtraMember(NamedTuple):
+        type: str
+        name: str
+        initial: str
+        header: str | None = None
+        bits: int | None = None
+
+    # The members of groups that aren't properties, by storage path: values the style adjuster or the cascade works
+    # out, which rendering reads with the properties.
     STORAGE_EXTRA_MEMBERS = {
-        "_nonInheritedData/BoxData": [("css::computed::ZIndex", "UsedZIndex", "css::ComputedStyle::InitialUsedZIndex()")],
+        "_nonInheritedData/BoxData": [
+            ExtraMember("css::computed::ZIndex", "UsedZIndex", "css::ComputedStyle::InitialUsedZIndex()"),
+        ],
+        "_nonInheritedData/RareData": [
+            ExtraMember(
+                "DataRef<css::CustomPropertyData>",
+                "CustomProperties",
+                "css::CustomPropertyData::Create()",
+                "Krystal.Web/Rendering/Style/StyleCustomPropertyData.hpp",
+            ),
+            ExtraMember(
+                "HashSet<CSSOMStringAtom>",
+                "CustomPaintWatchedProperties",
+                "",
+                "Krystal.Core/Containers/HashSet.hpp",
+            ),
+            ExtraMember("css::computed::ScrollTimelines", "ScrollTimelines", ""),
+            ExtraMember("css::computed::ViewTimelines", "ViewTimelines", ""),
+            ExtraMember("CSSOMStringAtom", "PseudoElementNameArgument", "null", "Krystal.Web/Css/CSSOM/CSSOMString.hpp"),
+            ExtraMember("Maybe<size_t>", "UsedPositionOptionIndex", "null", "Krystal.Core/Types/Maybe.hpp"),
+            # Raw `EnumSet<BoxAxis>`.
+            ExtraMember("uint8", "AnchorFunctionScrollCompensatedAxes", "0", "Krystal.Core/Enum.hpp", 2),
+            # The used `transform-style` is flat because of a grouping property.
+            ExtraMember("bool", "TransformStyleForcedToFlat", "false", "Krystal.Core/Enum.hpp", 1),
+            ExtraMember("bool", "NativeAppearanceDisabled", "false", "Krystal.Core/Enum.hpp", 1),
+            ExtraMember("bool", "UsesAnchorFunctions", "false", "Krystal.Core/Enum.hpp", 1),
+            ExtraMember("bool", "UsesTreeCountingFunctions", "false", "Krystal.Core/Enum.hpp", 1),
+            ExtraMember("bool", "IsPopoverInvoker", "false", "Krystal.Core/Enum.hpp", 1),
+            ExtraMember("bool", "UseSVGZoomRulesForLength", "false", "Krystal.Core/Enum.hpp", 1),
+        ],
     }
 
     # The child nodes stored as an existing type rather than a generated struct, by node name: (type, initial
@@ -4844,7 +4883,33 @@ class GenerateComputedStyleStorage:
         "Inset": ("css::computed::InsetBox", None, "Krystal.Web/Css/Position/Computed/Inset.hpp"),
         "Margin": ("css::computed::MarginBox", None, "Krystal.Web/Css/Box/Computed/Margin.hpp"),
         "Padding": ("css::computed::PaddingBox", None, "Krystal.Web/Css/Box/Computed/Padding.hpp"),
+        "Counters": ("css::computed::Counters", "css::computed::Counters {}", None),
+        # A position isn't an aggregate.
+        "PerspectiveOrigin": (
+            "css::computed::PerspectiveOrigin",
+            "css::computed::PerspectiveOrigin {css::ComputedStyleProperties::InitialPerspectiveOriginX(), "
+            "css::ComputedStyleProperties::InitialPerspectiveOriginY()}",
+            None,
+        ),
+        "ScrollMargin": ("css::computed::ScrollMarginBox", None, "Krystal.Web/Css/ScrollSnap/Computed/ScrollMargin.hpp"),
+        "ScrollPadding": ("css::computed::ScrollPaddingBox", None, "Krystal.Web/Css/ScrollSnap/Computed/ScrollPadding.hpp"),
         # Still written by hand.
+        "BackdropFilter": (
+            "DataRef<StyleBackdropFilterData>",
+            "StyleBackdropFilterData::Create()",
+            "Krystal.Web/Rendering/Style/StyleBackdropFilterData.hpp",
+        ),
+        "Grid": ("DataRef<StyleGridData>", "StyleGridData::Create()", "Krystal.Web/Rendering/Style/StyleGridData.hpp"),
+        "GridItem": (
+            "DataRef<StyleGridItemData>",
+            "StyleGridItemData::Create()",
+            "Krystal.Web/Rendering/Style/StyleGridItemData.hpp",
+        ),
+        "MaskBorder": (
+            "DataRef<StyleMaskBorderData>",
+            "StyleMaskBorderData::Create()",
+            "Krystal.Web/Rendering/Style/StyleMaskBorderData.hpp",
+        ),
         "BorderImage": (
             "DataRef<StyleBorderImageData>",
             "StyleBorderImageData::Create()",
@@ -4857,6 +4922,9 @@ class GenerateComputedStyleStorage:
     # The headers of the types that aren't found by name: the computed primitives, and types from other modules.
     TYPE_HEADERS = {
         "WindRule": "Krystal.Paint/WindRule.hpp",
+        "krys::BlendMode": "Krystal.Paint/BlendMode.hpp",
+        "web::OverflowAnchor": "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp",
+        "web::OverscrollBehavior": "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp",
         "css::computed::Length": "Krystal.Web/Css/Values/Computed/Number.hpp",
         "css::computed::Number": "Krystal.Web/Css/Values/Computed/Number.hpp",
         "css::computed::Percentage": "Krystal.Web/Css/Values/Computed/Number.hpp",
@@ -4962,6 +5030,8 @@ class GenerateComputedStyleStorage:
         for directory, _, files in os.walk(css_dir):
             if os.path.basename(directory) == "Computed" and file_name in files:
                 matches.append(os.path.relpath(os.path.join(directory, file_name), self.INCLUDE_DIR).replace(os.sep, "/"))
+        if not matches:
+            matches = self._headers_defining(css_dir, type_name[len(prefix):].split("<")[0])
         if len(matches) != 1:
             raise Exception(f"Expected one header for '{type_name}' in Css/*/Computed/, found {matches}.")
 
@@ -4981,6 +5051,21 @@ class GenerateComputedStyleStorage:
         if len(inherited) != 1:
             raise Exception(f"Storage node '{child.name}' mixes inherited and non-inherited properties.")
         return inherited.pop()
+
+    # The Css/*/Computed/ headers that define (not just declare) `name` in css::computed, for types that share a
+    # header named after another.
+    def _headers_defining(self, css_dir: str, name: str):
+        definition = re.compile(rf"^\s*(?:using\s+{name}\s*=|(?:struct|class|enum class)\s+{name}\b(?!\s*;))", re.M)
+        matches = []
+        for directory, _, files in os.walk(css_dir):
+            if os.path.basename(directory) != "Computed":
+                continue
+            for file_name in files:
+                path = os.path.join(directory, file_name)
+                with open(path, encoding="utf-8-sig") as header:
+                    if definition.search(header.read()):
+                        matches.append(os.path.relpath(path, self.INCLUDE_DIR).replace(os.sep, "/"))
+        return matches
 
     def _child_type_name(self, node: RenderStyleStorageTreeNode, key: str | None = None):
         generated = key and self._generated_child_type(key, node)
@@ -5011,6 +5096,8 @@ class GenerateComputedStyleStorage:
             return f"uint8 {name} : EnumBitWidth<{codegen.render_style_type}>;"
         if codegen.render_style_storage_kind in ("value", "reference"):
             return f"{codegen.render_style_type} {name};"
+        if codegen.render_style_storage_kind == "raw":
+            return f"{codegen.render_style_type}::RawType {name};"
         raise Exception(f"{property.name}: storage kind '{codegen.render_style_storage_kind}' can't be generated yet.")
 
     @staticmethod
@@ -5019,13 +5106,19 @@ class GenerateComputedStyleStorage:
         initial = f"css::ComputedStyleProperties::{codegen.render_style_initial}()"
         if codegen.render_style_storage_kind == "enum":
             return f"ToUnderlying({initial})"
+        if codegen.render_style_storage_kind == "raw":
+            return f"{initial}.ToRaw()"
         return initial
 
     def _generate_header(self, node: RenderStyleStorageTreeNode, key: str, type_name: str, flags: list[str]):
         headers = ["Krystal.Core/Enum.hpp", "Krystal.Core/Memory/RefCounted.hpp"]
         # An existing type's header declares its members' types.
         types = {p.codegen_properties.render_style_type for p in node.properties}
-        types |= {type for type, _, _ in self.STORAGE_EXTRA_MEMBERS.get(key, [])}
+        for member in self.STORAGE_EXTRA_MEMBERS.get(key, []):
+            if member.header:
+                headers.append(member.header)
+            else:
+                types.add(member.type)
         for child in node.children.values():
             generated = self._generated_child_type(key, child)
             if generated:
@@ -5080,8 +5173,9 @@ class GenerateComputedStyleStorage:
                     extra_members = self.STORAGE_EXTRA_MEMBERS.get(key, [])
                     if extra_members:
                         writer.write("// Not properties.")
-                        for type, name, _ in extra_members:
-                            writer.write(f"{type} {name};")
+                        for member in extra_members:
+                            bits = f" : {member.bits}" if member.bits else ""
+                            writer.write(f"{member.type} {member.name}{bits};")
                         writer.newline()
 
                     writer.write(f"KRYS_NODISCARD static Ref<{type_name}> Create() noexcept;")
@@ -5132,7 +5226,7 @@ class GenerateComputedStyleStorage:
             flags
             + [p.codegen_properties.render_style_storage_name for p in node.properties]
             + [child.name for child in node.children.values()]
-            + [name for _, name, _ in extra_members]
+            + [member.name for member in extra_members]
         )
 
         with open(self.generation_context.output_cpp_path(self.source_path(type_name)), "w") as output_file:
@@ -5150,7 +5244,7 @@ class GenerateComputedStyleStorage:
                     f"{p.codegen_properties.render_style_storage_name}({self._member_initial_value(p)})"
                     for p in node.properties
                 ]
-                initialisers += [f"{name}({initial})" for _, name, initial in extra_members]
+                initialisers += [f"{member.name}({member.initial})" for member in extra_members]
 
                 def child_initialisers(from_default: bool):
                     result = []

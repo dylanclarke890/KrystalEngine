@@ -77,6 +77,8 @@
 
 namespace krys::web
 {
+  using namespace css::literals;
+
   using css::ValueId;
 
   RenderTheme::RenderTheme() noexcept = default;

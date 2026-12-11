@@ -39,6 +39,8 @@
 
 namespace krys::web
 {
+  using namespace css::literals;
+
   using css::GridTrackSizingDirection;
 
   GridTrackSizingAlgorithm::GridTrackSizingAlgorithm(const RenderGrid *renderGrid, Grid &grid) noexcept

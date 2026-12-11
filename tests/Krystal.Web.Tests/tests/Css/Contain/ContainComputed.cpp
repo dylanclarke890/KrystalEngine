@@ -83,4 +83,23 @@ namespace krys::web::css::tests
     CHECK(css::Blend(ContentVisibility::Visible, ContentVisibility::Auto, BlendingContext {0.6, true})
           == ContentVisibility::Auto);
   }
+
+  TEST_CASE("Used containment", "[Style][Values][Contain]")
+  {
+    using css::computed::ContainerType;
+    using css::computed::ContainValue;
+    css::computed::Contain paint {krys::EnumSet<ContainValue> {ContainValue::Paint}};
+    CHECK(css::computed::UsedContain(paint, ContainerType::Normal) == paint);
+
+    auto size = css::computed::UsedContain(paint, ContainerType::Size);
+    CHECK(size.contains(ContainValue::Paint));
+    CHECK(size.contains(ContainValue::Style));
+    CHECK(size.contains(ContainValue::Size));
+    CHECK_FALSE(size.contains(ContainValue::InlineSize));
+
+    auto inlineSize = css::computed::UsedContain(css::keywords::None {}, ContainerType::InlineSize);
+    CHECK(inlineSize.contains(ContainValue::InlineSize));
+    CHECK(inlineSize.contains(ContainValue::Style));
+    CHECK_FALSE(inlineSize.contains(ContainValue::Size));
+  }
 }
