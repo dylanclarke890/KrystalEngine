@@ -88,7 +88,7 @@ namespace krys::web::css::tests
       Reset(&ById(*document, u8"b"));
       CHECK(State->SiblingCount() == 4);
       CHECK(State->SiblingIndex() == 2);
-      CHECK(Style.UseTreeCountingFunctions());
+      CHECK(Style.UsesTreeCountingFunctions());
 
       Reset(&ById(*document, u8"a"));
       CHECK(State->SiblingIndex() == 1);
@@ -99,7 +99,7 @@ namespace krys::web::css::tests
       Reset(document->DocumentElement().get());
       CHECK(State->SiblingCount() == 1);
       CHECK(State->SiblingIndex() == 1);
-      CHECK_FALSE(Style.UseTreeCountingFunctions());
+      CHECK_FALSE(Style.UsesTreeCountingFunctions());
     }
 
     SECTION("SVG zoom rules")

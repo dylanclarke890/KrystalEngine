@@ -83,7 +83,7 @@ namespace krys::web::css
     {
       return false;
     }
-    if (style.UseTreeCountingFunctions())
+    if (style.UsesTreeCountingFunctions())
     {
       return false;
     }

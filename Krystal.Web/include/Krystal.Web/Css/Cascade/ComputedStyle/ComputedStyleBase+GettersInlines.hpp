@@ -71,20 +71,6 @@
 
 namespace krys::web::css
 {
-  // MARK: - ComputedStyleBase::NonInheritedFlags
-
-  inline bool
-    ComputedStyleBase::NonInheritedFlags::HasPseudoStyle(css::PseudoElementType pseudo) const noexcept
-  {
-    krys_debug_assert(css::AllPublicPseudoElementTypes.contains(pseudo));
-    return EnumSet<css::PseudoElementType>::FromRaw(PseudoBits).contains(pseudo);
-  }
-
-  inline bool ComputedStyleBase::NonInheritedFlags::HasAnyPublicPseudoStyles() const noexcept
-  {
-    return !!PseudoBits;
-  }
-
   // MARK: - Non-property getters
 
   inline bool ComputedStyleBase::UsesViewportUnits() const noexcept
@@ -97,9 +83,9 @@ namespace krys::web::css
     return _nonInheritedFlags.UsesContainerUnits;
   }
 
-  inline bool ComputedStyleBase::UseTreeCountingFunctions() const noexcept
+  inline bool ComputedStyleBase::UsesTreeCountingFunctions() const noexcept
   {
-    return _nonInheritedFlags.UseTreeCountingFunctions;
+    return _nonInheritedFlags.UsesTreeCountingFunctions;
   }
 
   inline bool ComputedStyleBase::IsLink() const noexcept
@@ -251,12 +237,13 @@ namespace krys::web::css
 
   inline bool ComputedStyleBase::HasPseudoStyle(css::PseudoElementType pseudo) const noexcept
   {
-    return _nonInheritedFlags.HasPseudoStyle(pseudo);
+    krys_debug_assert(css::AllPublicPseudoElementTypes.contains(pseudo));
+    return EnumSet<css::PseudoElementType>::FromRaw(_nonInheritedFlags.PseudoBits).contains(pseudo);
   }
 
   inline bool ComputedStyleBase::HasAnyPublicPseudoStyles() const noexcept
   {
-    return _nonInheritedFlags.HasAnyPublicPseudoStyles();
+    return _nonInheritedFlags.PseudoBits != 0;
   }
 
   // MARK: - Custom properties

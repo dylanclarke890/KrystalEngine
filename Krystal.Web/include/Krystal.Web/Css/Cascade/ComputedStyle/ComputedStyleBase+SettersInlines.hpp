@@ -1,99 +1,53 @@
-﻿/*
- * Copyright (C) 2000 Lars Knoll (knoll@kde.org)
- *           (C) 2000 Antti Koivisto (koivisto@kde.org)
- *           (C) 2000 Dirk Mueller (mueller@kde.org)
- * Copyright (C) 2003-2023 Apple Inc. All rights reserved.
- * Copyright (C) 2014-2021 Google Inc. All rights reserved.
- * Copyright (C) 2006 Graham Dennis (graham.dennis@gmail.com)
- * Copyright (C) 2025 Samuel Weinig <sam@webkit.org>
- *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Library General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Library General Public License for more details.
- *
- * You should have received a copy of the GNU Library General Public License
- * along with this library; see the file COPYING.LIB.  If not, write to
- * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301, USA.
- *
- */
-
-#pragma once
+﻿#pragma once
 
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleBase+GettersInlines.hpp"
 #include "Krystal.Web/Css/Pseudo/PseudoElementType.hpp"
 
-#define KRYS_SET_STYLE_PROPERTY_BASE(read, value, write)                                                     \
-  do                                                                                                         \
-  {                                                                                                          \
-    if (!CompareEqual(read, value))                                                                          \
-    {                                                                                                        \
-      write;                                                                                                 \
-    }                                                                                                        \
-  } while (0)
-#define KRYS_SET_STYLE_PROPERTY(read, write, value) KRYS_SET_STYLE_PROPERTY_BASE(read, value, write = value)
-#define KRYS_SET(group, variable, value)                                                                     \
-  KRYS_SET_STYLE_PROPERTY(group->variable, group.Access().variable, value)
-#define KRYS_SET_NESTED(group, parent, variable, value)                                                      \
-  KRYS_SET_STYLE_PROPERTY(group->parent->variable, group.Access().parent.Access().variable, value)
-#define KRYS_SET_DOUBLY_NESTED(group, grandparent, parent, variable, value)                                  \
-  KRYS_SET_STYLE_PROPERTY(group->grandparent->parent->variable,                                              \
-                          group.Access().grandparent.Access().parent.Access().variable, value)
-#define KRYS_SET_NESTED_STRUCT(group, parent, variable, value)                                               \
-  KRYS_SET_STYLE_PROPERTY(group->parent.variable, group.Access().parent.variable, value)
-#define KRYS_SET_STYLE_PROPERTY_PAIR(read, write, variable1, value1, variable2, value2)                      \
-  do                                                                                                         \
-  {                                                                                                          \
-    auto &readable = *read;                                                                                  \
-    if (!CompareEqual(readable.variable1, value1) || !CompareEqual(readable.variable2, value2))              \
-    {                                                                                                        \
-      auto &writable = write;                                                                                \
-      writable.variable1 = value1;                                                                           \
-      writable.variable2 = value2;                                                                           \
-    }                                                                                                        \
-  } while (0)
-#define KRYS_SET_NESTED_PAIR(group, parent, variable1, value1, variable2, value2)                            \
-  KRYS_SET_STYLE_PROPERTY_PAIR(group->parent, group.Access().parent.Access(), variable1, value1, variable2,  \
-                               value2)
-#define KRYS_SET_DOUBLY_NESTED_PAIR(group, grandparent, parent, variable1, value1, variable2, value2)        \
-  KRYS_SET_STYLE_PROPERTY_PAIR(group->grandparent->parent,                                                   \
-                               group.Access().grandparent.Access().parent.Access(), variable1, value1,       \
-                               variable2, value2)
-
 namespace krys::web::css
 {
+  /// @brief Whether a stored value equals one being set, where a flag stored in an integer bit-field is set
+  /// from a `bool`.
   template <typename T, typename U>
-  KRYS_NODISCARD inline bool CompareEqual(const T &a, const U &b) noexcept
+  KRYS_NODISCARD constexpr bool CompareEqual(const T &stored, const U &value) noexcept
   {
-    // Flags stored in integer bit-fields are set from `bool`s.
     if constexpr (SameType<U, bool> && !SameType<T, bool>)
     {
-      return static_cast<bool>(a) == b;
+      return static_cast<bool>(stored) == value;
     }
     else
     {
-      return a == b;
+      return stored == value;
     }
   }
 
-  // MARK: - ComputedStyleBase::NonInheritedFlags
+#pragma region Element state
 
-  inline void ComputedStyleBase::NonInheritedFlags::SetHasPseudoStyles(
-    EnumSet<css::PseudoElementType> pseudoElementSet) noexcept
+  inline void ComputedStyleBase::SetIsLink(bool isLink) noexcept
   {
-    krys_debug_assert(pseudoElementSet);
-    krys_debug_assert(pseudoElementSet.ContainsOnly(css::AllPublicPseudoElementTypes));
-    PseudoBits = pseudoElementSet.ToRaw();
+    _nonInheritedFlags.IsLink = isLink;
   }
 
-  // MARK: - Non-property setters
+  inline void ComputedStyleBase::SetEmptyState(bool emptyState) noexcept
+  {
+    _nonInheritedFlags.EmptyState = emptyState;
+  }
+
+  inline void ComputedStyleBase::SetFirstChildState() noexcept
+  {
+    _nonInheritedFlags.FirstChildState = true;
+  }
+
+  inline void ComputedStyleBase::SetLastChildState() noexcept
+  {
+    _nonInheritedFlags.LastChildState = true;
+  }
+
+#pragma endregion
+
+#pragma region What the style depends on
+
+  // Each of these is only ever turned on, by the cascade, so they're written without first reading them.
 
   inline void ComputedStyleBase::SetUsesViewportUnits() noexcept
   {
@@ -107,27 +61,7 @@ namespace krys::web::css
 
   inline void ComputedStyleBase::SetUsesTreeCountingFunctions() noexcept
   {
-    _nonInheritedFlags.UseTreeCountingFunctions = true;
-  }
-
-  inline void ComputedStyleBase::SetIsLink(bool IsLink) noexcept
-  {
-    _nonInheritedFlags.IsLink = IsLink;
-  }
-
-  inline void ComputedStyleBase::SetEmptyState(bool EmptyState) noexcept
-  {
-    _nonInheritedFlags.EmptyState = EmptyState;
-  }
-
-  inline void ComputedStyleBase::SetFirstChildState() noexcept
-  {
-    _nonInheritedFlags.FirstChildState = true;
-  }
-
-  inline void ComputedStyleBase::SetLastChildState() noexcept
-  {
-    _nonInheritedFlags.LastChildState = true;
+    _nonInheritedFlags.UsesTreeCountingFunctions = true;
   }
 
   inline void ComputedStyleBase::SetHasExplicitlyInheritedProperties() noexcept
@@ -140,148 +74,232 @@ namespace krys::web::css
     _nonInheritedFlags.DisallowsFastPathInheritance = true;
   }
 
-  inline void ComputedStyleBase::SetEffectiveInert(bool effectiveInert) noexcept
-  {
-    KRYS_SET(_rareInheritedData, EffectiveInert, effectiveInert);
-  }
-
-  inline void ComputedStyleBase::SetIsEffectivelyTransparent(bool effectivelyTransparent) noexcept
-  {
-    KRYS_SET(_rareInheritedData, EffectivelyTransparent, effectivelyTransparent);
-  }
-
-  inline void ComputedStyleBase::SetHasAttrContent() noexcept
-  {
-    KRYS_SET_NESTED(_nonInheritedData, MiscData, HasAttrContent, true);
-  }
-
-  inline void ComputedStyleBase::SetHasDisplayAffectedByAnimations() noexcept
-  {
-    KRYS_SET_NESTED(_nonInheritedData, MiscData, HasDisplayAffectedByAnimations, true);
-  }
-
-  inline void ComputedStyleBase::SetTransformStyleForcedToFlat(bool b) noexcept
-  {
-    KRYS_SET_NESTED(_nonInheritedData, RareData, TransformStyleForcedToFlat, static_cast<unsigned>(b));
-  }
+  // The rest are in shared groups, which are only copied to write a value they don't have yet.
 
   inline void ComputedStyleBase::SetUsesAnchorFunctions() noexcept
   {
-    KRYS_SET_NESTED(_nonInheritedData, RareData, UsesAnchorFunctions, true);
+    if (!_nonInheritedData->RareData->UsesAnchorFunctions)
+    {
+      _nonInheritedData.Access().RareData.Access().UsesAnchorFunctions = true;
+    }
   }
 
   inline void ComputedStyleBase::SetAnchorFunctionScrollCompensatedAxes(EnumSet<BoxAxis> axes) noexcept
   {
-    KRYS_SET_NESTED(_nonInheritedData, RareData, AnchorFunctionScrollCompensatedAxes, axes.ToRaw());
+    if (_nonInheritedData->RareData->AnchorFunctionScrollCompensatedAxes != axes.ToRaw())
+    {
+      _nonInheritedData.Access().RareData.Access().AnchorFunctionScrollCompensatedAxes = axes.ToRaw();
+    }
   }
 
-  inline void ComputedStyleBase::SetIsPopoverInvoker() noexcept
+  inline void ComputedStyleBase::SetHasDisplayAffectedByAnimations() noexcept
   {
-    KRYS_SET_NESTED(_nonInheritedData, RareData, IsPopoverInvoker, true);
+    if (!_nonInheritedData->MiscData->HasDisplayAffectedByAnimations)
+    {
+      _nonInheritedData.Access().MiscData.Access().HasDisplayAffectedByAnimations = true;
+    }
   }
 
-  inline void ComputedStyleBase::SetNativeAppearanceDisabled(bool value) noexcept
+  inline void ComputedStyleBase::SetHasAttrContent() noexcept
   {
-    KRYS_SET_NESTED(_nonInheritedData, RareData, NativeAppearanceDisabled, value);
+    if (!_nonInheritedData->MiscData->HasAttrContent)
+    {
+      _nonInheritedData.Access().MiscData.Access().HasAttrContent = true;
+    }
   }
 
-  inline void ComputedStyleBase::SetIsForceHidden() noexcept
+#pragma endregion
+
+#pragma region Used values
+
+  inline void ComputedStyleBase::SetEffectiveDisplay(computed::Display display) noexcept
   {
-    KRYS_SET(_rareInheritedData, IsForceHidden, true);
+    _nonInheritedFlags.EffectiveDisplay = ToUnderlying(display);
   }
 
-  inline void ComputedStyleBase::SetAutoRevealsWhenFound() noexcept
+  inline void ComputedStyleBase::SetUsedAppearance(computed::Appearance appearance) noexcept
   {
-    KRYS_SET(_rareInheritedData, AutoRevealsWhenFound, true);
-  }
-
-  inline void ComputedStyleBase::SetLineBoxSizing(web::LineBoxSizing value) noexcept
-  {
-    KRYS_SET(_rareInheritedData, LineBoxSizing, static_cast<unsigned>(value));
-  }
-
-  inline void ComputedStyleBase::SetInsideSubmitButton(bool value) noexcept
-  {
-    KRYS_SET(_rareInheritedData, InsideSubmitButton, value);
-  }
-
-  inline void ComputedStyleBase::SetUsedPositionOptionIndex(Maybe<size_t> index) noexcept
-  {
-    KRYS_SET_NESTED(_nonInheritedData, RareData, UsedPositionOptionIndex, index);
-  }
-
-  inline void ComputedStyleBase::SetEffectiveDisplay(computed::Display EffectiveDisplay) noexcept
-  {
-    _nonInheritedFlags.EffectiveDisplay = static_cast<unsigned>(EffectiveDisplay);
-  }
-
-  inline void ComputedStyleBase::SetUsedAppearance(computed::Appearance a) noexcept
-  {
-    KRYS_SET_NESTED(_nonInheritedData, MiscData, UsedAppearance, static_cast<unsigned>(a));
+    if (_nonInheritedData->MiscData->UsedAppearance != ToUnderlying(appearance))
+    {
+      _nonInheritedData.Access().MiscData.Access().UsedAppearance = ToUnderlying(appearance);
+    }
   }
 
   inline void
-    ComputedStyleBase::SetUsedContentVisibility(computed::ContentVisibility usedContentVisibility) noexcept
+    ComputedStyleBase::SetUsedContentVisibility(computed::ContentVisibility contentVisibility) noexcept
   {
-    KRYS_SET(_rareInheritedData, UsedContentVisibility, static_cast<unsigned>(usedContentVisibility));
+    if (_rareInheritedData->UsedContentVisibility != ToUnderlying(contentVisibility))
+    {
+      _rareInheritedData.Access().UsedContentVisibility = ToUnderlying(contentVisibility);
+    }
   }
 
   inline void ComputedStyleBase::SetUsedTouchAction(computed::TouchAction touchAction) noexcept
   {
-    KRYS_SET(_rareInheritedData, UsedTouchAction, touchAction);
+    if (_rareInheritedData->UsedTouchAction != touchAction)
+    {
+      _rareInheritedData.Access().UsedTouchAction = touchAction;
+    }
   }
 
-  inline void ComputedStyleBase::SetUsedZIndex(computed::ZIndex index) noexcept
+  inline void ComputedStyleBase::SetUsedZIndex(computed::ZIndex zIndex) noexcept
   {
-    KRYS_SET_NESTED(_nonInheritedData, BoxData, UsedZIndex, index);
+    if (_nonInheritedData->BoxData->UsedZIndex != zIndex)
+    {
+      _nonInheritedData.Access().BoxData.Access().UsedZIndex = zIndex;
+    }
   }
 
-  // MARK: - Pseudo element/style
-
-  inline void ComputedStyleBase::SetHasPseudoStyles(EnumSet<css::PseudoElementType> set) noexcept
+  inline void ComputedStyleBase::SetEffectiveInert(bool inert) noexcept
   {
-    _nonInheritedFlags.SetHasPseudoStyles(set);
+    if (_rareInheritedData->EffectiveInert != inert)
+    {
+      _rareInheritedData.Access().EffectiveInert = inert;
+    }
+  }
+
+  inline void ComputedStyleBase::SetIsEffectivelyTransparent(bool transparent) noexcept
+  {
+    if (_rareInheritedData->EffectivelyTransparent != transparent)
+    {
+      _rareInheritedData.Access().EffectivelyTransparent = transparent;
+    }
+  }
+
+  inline void ComputedStyleBase::SetIsForceHidden() noexcept
+  {
+    if (!_rareInheritedData->IsForceHidden)
+    {
+      _rareInheritedData.Access().IsForceHidden = true;
+    }
+  }
+
+  inline void ComputedStyleBase::SetAutoRevealsWhenFound() noexcept
+  {
+    if (!_rareInheritedData->AutoRevealsWhenFound)
+    {
+      _rareInheritedData.Access().AutoRevealsWhenFound = true;
+    }
+  }
+
+  inline void ComputedStyleBase::SetInsideSubmitButton(bool inside) noexcept
+  {
+    if (_rareInheritedData->InsideSubmitButton != inside)
+    {
+      _rareInheritedData.Access().InsideSubmitButton = inside;
+    }
+  }
+
+  inline void ComputedStyleBase::SetLineBoxSizing(web::LineBoxSizing sizing) noexcept
+  {
+    if (_rareInheritedData->LineBoxSizing != ToUnderlying(sizing))
+    {
+      _rareInheritedData.Access().LineBoxSizing = ToUnderlying(sizing);
+    }
+  }
+
+  inline void ComputedStyleBase::SetUsedPositionOptionIndex(Maybe<size_t> index) noexcept
+  {
+    if (_nonInheritedData->RareData->UsedPositionOptionIndex != index)
+    {
+      _nonInheritedData.Access().RareData.Access().UsedPositionOptionIndex = index;
+    }
+  }
+
+  inline void ComputedStyleBase::SetTransformStyleForcedToFlat(bool flat) noexcept
+  {
+    if (_nonInheritedData->RareData->TransformStyleForcedToFlat != flat)
+    {
+      _nonInheritedData.Access().RareData.Access().TransformStyleForcedToFlat = flat;
+    }
+  }
+
+  inline void ComputedStyleBase::SetNativeAppearanceDisabled(bool disabled) noexcept
+  {
+    if (_nonInheritedData->RareData->NativeAppearanceDisabled != disabled)
+    {
+      _nonInheritedData.Access().RareData.Access().NativeAppearanceDisabled = disabled;
+    }
+  }
+
+  inline void ComputedStyleBase::SetIsPopoverInvoker() noexcept
+  {
+    if (!_nonInheritedData->RareData->IsPopoverInvoker)
+    {
+      _nonInheritedData.Access().RareData.Access().IsPopoverInvoker = true;
+    }
+  }
+
+#pragma endregion
+
+#pragma region Pseudo-elements
+
+  inline void ComputedStyleBase::SetHasPseudoStyles(EnumSet<css::PseudoElementType> types) noexcept
+  {
+    krys_debug_assert(types);
+    krys_debug_assert(types.ContainsOnly(css::AllPublicPseudoElementTypes));
+    _nonInheritedFlags.PseudoBits = types.ToRaw();
   }
 
   inline void
     ComputedStyleBase::SetPseudoElementIdentifier(Maybe<PseudoElementIdentifier> identifier) noexcept
   {
-    if (identifier)
+    // The type is stored plus one, so that 0 is an element's style.
+    _nonInheritedFlags.PseudoElementType = identifier ? ToUnderlying(identifier->Type) + 1 : 0;
+    auto nameArgument = identifier ? krys::move(identifier->NameArgument) : CSSOMStringAtom {null};
+    if (_nonInheritedData->RareData->PseudoElementNameArgument != nameArgument)
     {
-      _nonInheritedFlags.PseudoElementType = ToUnderlying(identifier->Type) + 1;
-      KRYS_SET_NESTED(_nonInheritedData, RareData, PseudoElementNameArgument,
-                      krys::move(identifier->NameArgument));
-    }
-    else
-    {
-      _nonInheritedFlags.PseudoElementType = 0;
-      KRYS_SET_NESTED(_nonInheritedData, RareData, PseudoElementNameArgument, null);
+      _nonInheritedData.Access().RareData.Access().PseudoElementNameArgument = krys::move(nameArgument);
     }
   }
 
-  // MARK: - Zoom
+#pragma endregion
 
-  inline void ComputedStyleBase::SetDeviceScaleFactor(float value) noexcept
+#pragma region Zoom
+
+  inline void ComputedStyleBase::SetDeviceScaleFactor(float factor) noexcept
   {
-    KRYS_SET(_rareInheritedData, DeviceScaleFactor, value);
+    if (_rareInheritedData->DeviceScaleFactor != factor)
+    {
+      _rareInheritedData.Access().DeviceScaleFactor = factor;
+    }
   }
 
-  inline void ComputedStyleBase::SetUseSVGZoomRulesForLength(bool value) noexcept
+  inline void ComputedStyleBase::SetUseSVGZoomRulesForLength(bool use) noexcept
   {
-    KRYS_SET_NESTED(_nonInheritedData, RareData, UseSVGZoomRulesForLength, value);
+    if (_nonInheritedData->RareData->UseSVGZoomRulesForLength != use)
+    {
+      _nonInheritedData.Access().RareData.Access().UseSVGZoomRulesForLength = use;
+    }
   }
 
-  inline bool ComputedStyleBase::SetUsedZoom(float zoomLevel) noexcept
+  inline bool ComputedStyleBase::SetUsedZoom(float zoom) noexcept
   {
-    if (CompareEqual(_rareInheritedData->UsedZoom, zoomLevel))
+    if (_rareInheritedData->UsedZoom == zoom)
     {
       return false;
     }
-    _rareInheritedData.Access().UsedZoom = zoomLevel;
+    _rareInheritedData.Access().UsedZoom = zoom;
     return true;
   }
 
-  // MARK: - Aggregates
+#pragma endregion
+
+#pragma region Fonts
+
+  template <typename TUpdate>
+  void ComputedStyleBase::UpdateFontDescription(TUpdate update) noexcept
+  {
+    auto description = GetFontDescription();
+    update(description);
+    SetFontDescription(krys::move(description));
+  }
+
+#pragma endregion
+
+#pragma region Values of several properties
+
+  // The `Ensure` accessors return a value to change in place, copying the groups it's in if they're shared.
 
   inline computed::Animations &ComputedStyleBase::EnsureAnimations() noexcept
   {
@@ -298,103 +316,129 @@ namespace krys::web::css
     return _nonInheritedData.Access().BackgroundData.Access().Background.Access();
   }
 
+  inline void ComputedStyleBase::SetBackgroundLayers(computed::BackgroundLayers layers) noexcept
+  {
+    if (_nonInheritedData->BackgroundData->Background != layers)
+    {
+      _nonInheritedData.Access().BackgroundData.Access().Background = krys::move(layers);
+    }
+  }
+
   inline computed::MaskLayers &ComputedStyleBase::EnsureMaskLayers() noexcept
   {
     return _nonInheritedData.Access().MiscData.Access().Mask.Access();
   }
 
-  inline void ComputedStyleBase::SetBackgroundLayers(computed::BackgroundLayers layers) noexcept
-  {
-    KRYS_SET_NESTED(_nonInheritedData, BackgroundData, Background, krys::move(layers));
-  }
-
   inline void ComputedStyleBase::SetMaskLayers(computed::MaskLayers layers) noexcept
   {
-    KRYS_SET_NESTED(_nonInheritedData, MiscData, Mask, krys::move(layers));
+    if (_nonInheritedData->MiscData->Mask != layers)
+    {
+      _nonInheritedData.Access().MiscData.Access().Mask = krys::move(layers);
+    }
   }
 
-  inline void ComputedStyleBase::SetMaskBorder(computed::MaskBorder image) noexcept
+  inline void ComputedStyleBase::SetBorderTop(computed::BorderSide side) noexcept
   {
-    KRYS_SET_DOUBLY_NESTED(_nonInheritedData, RareData, MaskBorder, MaskBorder, krys::move(image));
+    if (_nonInheritedData->SurroundData->BorderTop != side)
+    {
+      _nonInheritedData.Access().SurroundData.Access().BorderTop = krys::move(side);
+    }
+  }
+
+  inline void ComputedStyleBase::SetBorderRight(computed::BorderSide side) noexcept
+  {
+    if (_nonInheritedData->SurroundData->BorderRight != side)
+    {
+      _nonInheritedData.Access().SurroundData.Access().BorderRight = krys::move(side);
+    }
+  }
+
+  inline void ComputedStyleBase::SetBorderBottom(computed::BorderSide side) noexcept
+  {
+    if (_nonInheritedData->SurroundData->BorderBottom != side)
+    {
+      _nonInheritedData.Access().SurroundData.Access().BorderBottom = krys::move(side);
+    }
+  }
+
+  inline void ComputedStyleBase::SetBorderLeft(computed::BorderSide side) noexcept
+  {
+    if (_nonInheritedData->SurroundData->BorderLeft != side)
+    {
+      _nonInheritedData.Access().SurroundData.Access().BorderLeft = krys::move(side);
+    }
+  }
+
+  inline void ComputedStyleBase::SetBorderRadius(computed::BorderRadiusValue radius) noexcept
+  {
+    const auto &radii = _nonInheritedData->SurroundData->BorderRadii;
+    if (radii.TopLeft() == radius && radii.TopRight() == radius && radii.BottomRight() == radius
+        && radii.BottomLeft() == radius)
+    {
+      return;
+    }
+    auto &writable = _nonInheritedData.Access().SurroundData.Access().BorderRadii;
+    writable.TopLeft() = radius;
+    writable.TopRight() = radius;
+    writable.BottomRight() = radius;
+    writable.BottomLeft() = krys::move(radius);
   }
 
   inline void ComputedStyleBase::SetBorderImage(computed::BorderImage image) noexcept
   {
-    KRYS_SET_DOUBLY_NESTED(_nonInheritedData, SurroundData, BorderImage, BorderImage, krys::move(image));
+    if (_nonInheritedData->SurroundData->BorderImage->BorderImage != image)
+    {
+      _nonInheritedData.Access().SurroundData.Access().BorderImage.Access().BorderImage = krys::move(image);
+    }
   }
 
-  inline void ComputedStyleBase::SetPerspectiveOrigin(computed::PerspectiveOrigin origin) noexcept
+  inline void ComputedStyleBase::SetMaskBorder(computed::MaskBorder maskBorder) noexcept
   {
-    KRYS_SET_NESTED(_nonInheritedData, RareData, PerspectiveOrigin, krys::move(origin));
-  }
-
-  inline void ComputedStyleBase::SetTransformOrigin(computed::TransformOrigin origin) noexcept
-  {
-    KRYS_SET_DOUBLY_NESTED(_nonInheritedData, MiscData, Transform, Origin, krys::move(origin));
+    if (_nonInheritedData->RareData->MaskBorder->MaskBorder != maskBorder)
+    {
+      _nonInheritedData.Access().RareData.Access().MaskBorder.Access().MaskBorder = krys::move(maskBorder);
+    }
   }
 
   inline void ComputedStyleBase::SetInsetBox(computed::InsetBox box) noexcept
   {
-    KRYS_SET_NESTED(_nonInheritedData, SurroundData, Inset, krys::move(box));
+    if (_nonInheritedData->SurroundData->Inset != box)
+    {
+      _nonInheritedData.Access().SurroundData.Access().Inset = krys::move(box);
+    }
   }
 
   inline void ComputedStyleBase::SetMarginBox(computed::MarginBox box) noexcept
   {
-    KRYS_SET_NESTED(_nonInheritedData, SurroundData, Margin, krys::move(box));
+    if (_nonInheritedData->SurroundData->Margin != box)
+    {
+      _nonInheritedData.Access().SurroundData.Access().Margin = krys::move(box);
+    }
   }
 
   inline void ComputedStyleBase::SetPaddingBox(computed::PaddingBox box) noexcept
   {
-    KRYS_SET_NESTED(_nonInheritedData, SurroundData, Padding, krys::move(box));
+    if (_nonInheritedData->SurroundData->Padding != box)
+    {
+      _nonInheritedData.Access().SurroundData.Access().Padding = krys::move(box);
+    }
   }
 
-  inline void ComputedStyleBase::SetBorderRadius(computed::BorderRadiusValue size) noexcept
+  inline void ComputedStyleBase::SetPerspectiveOrigin(computed::PerspectiveOrigin origin) noexcept
   {
-    KRYS_SET_NESTED(_nonInheritedData, SurroundData, BorderRadii.TopLeft(), size);
-    KRYS_SET_NESTED(_nonInheritedData, SurroundData, BorderRadii.TopRight(), size);
-    KRYS_SET_NESTED(_nonInheritedData, SurroundData, BorderRadii.BottomLeft(), size);
-    KRYS_SET_NESTED(_nonInheritedData, SurroundData, BorderRadii.BottomRight(), krys::move(size));
+    if (_nonInheritedData->RareData->PerspectiveOrigin != origin)
+    {
+      _nonInheritedData.Access().RareData.Access().PerspectiveOrigin = krys::move(origin);
+    }
   }
 
-  void ComputedStyleBase::SetBorderTop(computed::BorderSide value) noexcept
+  inline void ComputedStyleBase::SetTransformOrigin(computed::TransformOrigin origin) noexcept
   {
-    KRYS_SET_NESTED(_nonInheritedData, SurroundData, BorderTop, krys::move(value));
+    if (_nonInheritedData->MiscData->Transform->Origin != origin)
+    {
+      _nonInheritedData.Access().MiscData.Access().Transform.Access().Origin = krys::move(origin);
+    }
   }
 
-  void ComputedStyleBase::SetBorderRight(computed::BorderSide value) noexcept
-  {
-    KRYS_SET_NESTED(_nonInheritedData, SurroundData, BorderRight, krys::move(value));
-  }
-
-  void ComputedStyleBase::SetBorderBottom(computed::BorderSide value) noexcept
-  {
-    KRYS_SET_NESTED(_nonInheritedData, SurroundData, BorderBottom, krys::move(value));
-  }
-
-  void ComputedStyleBase::SetBorderLeft(computed::BorderSide value) noexcept
-  {
-    KRYS_SET_NESTED(_nonInheritedData, SurroundData, BorderLeft, krys::move(value));
-  }
-
-  template <typename TUpdate>
-  void ComputedStyleBase::UpdateFontDescription(TUpdate update) noexcept
-  {
-    auto description = GetFontDescription();
-    update(description);
-    SetFontDescription(krys::move(description));
-  }
-
-  // MARK: - Properties/descriptors that are not yet generated
-
-  // FIXME: Support descriptors
+#pragma endregion
 }
-
-#undef KRYS_SET
-#undef KRYS_SET_DOUBLY_NESTED
-#undef KRYS_SET_DOUBLY_NESTED_PAIR
-#undef KRYS_SET_NESTED
-#undef KRYS_SET_NESTED_PAIR
-#undef KRYS_SET_NESTED_STRUCT
-#undef KRYS_SET_STYLE_PROPERTY
-#undef KRYS_SET_STYLE_PROPERTY_BASE
-#undef KRYS_SET_STYLE_PROPERTY_PAIR

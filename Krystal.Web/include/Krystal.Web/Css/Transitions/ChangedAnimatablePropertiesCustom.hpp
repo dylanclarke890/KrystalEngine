@@ -37,7 +37,7 @@ namespace krys::web::css
   {
   public:
     static void ConservativelyCollectChangedAnimatablePropertiesForCursor(
-      const ComputedStyle::InheritedFlags &a, const ComputedStyle::InheritedFlags &b,
+      const ComputedStyleInheritedFlags &a, const ComputedStyleInheritedFlags &b,
       CSSPropertiesBitSet &changingProperties) noexcept
     {
       if (a.CursorType != b.CursorType)

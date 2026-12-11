@@ -55,6 +55,8 @@ namespace krys::web::css::computed
   //          : When Type=0 (None = 0, SpellingError = 1, GrammarError = 2)
   struct TextDecorationLine
   {
+    using RawType = uint8;
+
     enum class Type : uint8
     {
       SingleValue = 0,

@@ -4817,6 +4817,15 @@ class GenerateComputedStyleStorage:
         "_svgStyle/LayoutData": "StyleLayoutData",
     }
 
+    # The structs of the style itself, by storage path, with their type names: bit-fields copied with it.
+    GENERATED_FLAG_STRUCTS = {
+        "_nonInheritedFlags": "ComputedStyleNonInheritedFlags",
+        "_inheritedFlags": "ComputedStyleInheritedFlags",
+    }
+
+    # The properties stored by an extra member rather than one of their own.
+    CUSTOM_STORED_PROPERTIES = {"cursor", "direction", "text-orientation", "writing-mode"}
+
     # The groups whose children are each inherited or not, by storage path. These can compare, inherit and copy
     # either half.
     STORAGE_INHERITANCE_SPLIT = {"_svgStyle"}
@@ -4833,10 +4842,67 @@ class GenerateComputedStyleStorage:
         initial: str
         header: str | None = None
         bits: int | str | None = None
+        # Whether it's the state of the element rather than style, which copying the style of another leaves.
+        state: bool = False
 
     # The members of groups that aren't properties, by storage path: values the style adjuster or the cascade works
     # out, which rendering reads with the properties.
     STORAGE_EXTRA_MEMBERS = {
+        "_nonInheritedFlags": [
+            ExtraMember(
+                "uint8",
+                "OriginalDisplay",
+                "ToUnderlying(css::ComputedStyleProperties::InitialDisplay())",
+                None,
+                "EnumBitWidth<css::computed::Display>",
+            ),
+            ExtraMember("bool", "UsesViewportUnits", "false", None, 1),
+            ExtraMember("bool", "UsesContainerUnits", "false", None, 1),
+            ExtraMember("bool", "UsesTreeCountingFunctions", "false", None, 1),
+            # Explicitly inherits a property that isn't inherited.
+            ExtraMember("bool", "HasExplicitlyInheritedProperties", "false", None, 1),
+            ExtraMember("bool", "DisallowsFastPathInheritance", "false", None, 1),
+            ExtraMember("bool", "EmptyState", "false", None, 1, True),
+            ExtraMember("bool", "FirstChildState", "false", None, 1, True),
+            ExtraMember("bool", "LastChildState", "false", None, 1, True),
+            ExtraMember("bool", "IsLink", "false", None, 1, True),
+            # The pseudo-element type plus one, or 0 for none.
+            ExtraMember(
+                "uint8",
+                "PseudoElementType",
+                "0",
+                "Krystal.Web/Css/Pseudo/PseudoElementType.hpp",
+                "EnumBitWidth<css::PseudoElementType> + 1",
+                True,
+            ),
+            # Raw `EnumSet<css::PseudoElementType>`: the pseudo-elements that have styles.
+            ExtraMember(
+                "uint16",
+                "PseudoBits",
+                "0",
+                "Krystal.Web/Css/Pseudo/PseudoElementType.hpp",
+                "ToUnderlying(MaxEnumValue(css::PseudoElementType {})) + 1",
+                True,
+            ),
+        ],
+        "_inheritedFlags": [
+            # Stores `writing-mode`, `direction` and `text-orientation`.
+            ExtraMember(
+                "WritingMode",
+                "WritingMode",
+                "css::ComputedStyleProperties::InitialWritingMode(), css::ComputedStyleProperties::InitialDirection(), "
+                "css::ComputedStyleProperties::InitialTextOrientation()",
+                "Krystal.Web/Text/WritingMode.hpp",
+            ),
+            # The keyword of `cursor`, whose images are stored with the rare inherited data.
+            ExtraMember(
+                "uint8",
+                "CursorType",
+                "ToUnderlying(css::ComputedStyleProperties::InitialCursor().Predefined)",
+                "Krystal.Web/Css/UI/Computed/CursorType.hpp",
+                "EnumBitWidth<css::computed::CursorType>",
+            ),
+        ],
         "_nonInheritedData/BoxData": [
             ExtraMember("css::computed::ZIndex", "UsedZIndex", "css::ComputedStyle::InitialUsedZIndex()"),
         ],
@@ -4863,7 +4929,6 @@ class GenerateComputedStyleStorage:
             ExtraMember("bool", "TransformStyleForcedToFlat", "false", "Krystal.Core/Enum.hpp", 1),
             ExtraMember("bool", "NativeAppearanceDisabled", "false", "Krystal.Core/Enum.hpp", 1),
             ExtraMember("bool", "UsesAnchorFunctions", "false", "Krystal.Core/Enum.hpp", 1),
-            ExtraMember("bool", "UsesTreeCountingFunctions", "false", "Krystal.Core/Enum.hpp", 1),
             ExtraMember("bool", "IsPopoverInvoker", "false", "Krystal.Core/Enum.hpp", 1),
             ExtraMember("bool", "UseSVGZoomRulesForLength", "false", "Krystal.Core/Enum.hpp", 1),
         ],
@@ -5012,6 +5077,84 @@ class GenerateComputedStyleStorage:
             type_name = self.GENERATED_STORAGE_GROUPS[key]
             self._generate_header(node, key, type_name, flags)
             self._generate_source(node, key, type_name, flags)
+
+        root = self.properties_and_descriptors.render_style_storage_model
+        for key, type_name in self.GENERATED_FLAG_STRUCTS.items():
+            node = root.children.get(key)
+            if not node or node.kind != "struct" or node.children:
+                raise Exception(f"Storage node '{key}' isn't a struct of properties.")
+            self._generate_flags(node, key, type_name, self._explicitly_set_flags([key]))
+
+    # A struct of the style itself: the properties, the flags recording which were set explicitly, then the extras.
+    def _generate_flags(self, node: RenderStyleStorageTreeNode, key: str, type_name: str, flags: list[str]):
+        properties = [p for p in node.properties if p.name not in self.CUSTOM_STORED_PROPERTIES]
+        extra_members = self.STORAGE_EXTRA_MEMBERS.get(key, [])
+        non_inherited = key == "_nonInheritedFlags"
+
+        headers = ["Krystal.Core/Enum.hpp", "Krystal.Core/Numeric.hpp"]
+        headers += [member.header for member in extra_members if member.header]
+        headers += sorted({self._header_for_type(p.codegen_properties.render_style_type) for p in properties})
+        headers = list(dict.fromkeys(headers))
+
+        names = (
+            [p.codegen_properties.render_style_storage_name for p in properties]
+            + flags
+            + [member.name for member in extra_members]
+        )
+        style_names = names[: len(properties) + len(flags)] + [m.name for m in extra_members if not m.state]
+
+        with open(self.generation_context.output_hpp_path(self.header_path(type_name)), "w") as output_file:
+            writer = Writer(output_file)
+            writer.hpp_prelude(generator_name=GENERATOR_NAME, headers=headers)
+            with writer.namespace(namespace="krys::web"):
+                kind = "that aren't inherited" if non_inherited else "that are inherited"
+                writer.write(f"/// @brief The computed properties {kind} that fit in a few bits, stored in the style itself.")
+                writer.write(f"struct {type_name}")
+                writer.write("{")
+                with writer.indent():
+                    for property in properties:
+                        writer.write(self._member_declaration(property))
+                    for flag in flags:
+                        writer.write(f"bool {flag} : 1;")
+                    writer.newline()
+                    writer.write("// Not properties.")
+                    for member in extra_members:
+                        bits = f" : {member.bits}" if member.bits else ""
+                        writer.write(f"{member.type} {member.name}{bits};")
+                    writer.newline()
+                    writer.write("/// @brief Initial values, and no state.")
+                    writer.write(f"{type_name}() noexcept;")
+                    writer.newline()
+                    writer.write(f"KRYS_NODISCARD bool operator==(const {type_name} &) const noexcept = default;")
+                    if non_inherited:
+                        writer.newline()
+                        writer.write("/// @brief Copies the style of @p other, leaving the state of the element.")
+                        writer.write(f"void CopyNonInheritedFrom(const {type_name} &other) noexcept;")
+                writer.write("};")
+
+        with open(self.generation_context.output_cpp_path(self.source_path(type_name)), "w") as output_file:
+            writer = Writer(output_file)
+            writer.cpp_prelude(
+                generator_name=GENERATOR_NAME,
+                for_header=self.header_path(type_name),
+                headers=["Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+InitialInlines.hpp"],
+            )
+            with writer.namespace(namespace="krys::web"):
+                initialisers = [
+                    f"{p.codegen_properties.render_style_storage_name}({self._member_initial_value(p)})"
+                    for p in properties
+                ]
+                initialisers += [f"{flag}(false)" for flag in flags]
+                initialisers += [f"{member.name}({member.initial})" for member in extra_members]
+                writer.write(f"{type_name}::{type_name}() noexcept")
+                writer.write(f"    : {', '.join(initialisers)}")
+                writer.write("{")
+                writer.write("}")
+                if non_inherited:
+                    writer.newline()
+                    with writer.function_block(signature=f"void {type_name}::CopyNonInheritedFrom(const {type_name} &other) noexcept"):
+                        for name in style_names:
+                            writer.write(f"{name} = other.{name};")
 
     def _find_generated_nodes(self, node: RenderStyleStorageTreeNode, path: list[str]):
         found = {}

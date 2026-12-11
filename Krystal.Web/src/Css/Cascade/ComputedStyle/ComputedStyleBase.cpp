@@ -49,12 +49,6 @@
 
 namespace krys::web::css
 {
-  static_assert(PublicPseudoIDBits == css::AllPublicPseudoElementTypes.size());
-  static_assert(!(static_cast<unsigned>(computed::maxTextTransformValue) >> TextTransformBits));
-
-  // Value zero is used to indicate no pseudo-element.
-  static_assert(!((ToUnderlying(MaxEnumValue(css::PseudoElementType {})) + 1) >> PseudoElementTypeBits));
-
   ComputedStyleBase::~ComputedStyleBase() noexcept
   {
 #if KRYS_DEBUG
