@@ -30,6 +30,7 @@
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Animation/Timelines/ScrollAxis.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle+ConstructionInlines.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleInheritedData.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/SVGRenderStyle.hpp"
 #include "Krystal.Web/Css/Color/Specified/KeywordColor.hpp"
 #include "Krystal.Web/Css/CSSOM/Property.hpp"
@@ -46,7 +47,6 @@
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
 #include "Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp"
 #include "Krystal.Web/Rendering/Style/StyleImage.hpp"
-#include "Krystal.Web/Rendering/Style/StyleInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleSelfAlignmentData.hpp"
 #include "Krystal.Web/Rendering/TransformOperationData.hpp"
 #include <algorithm>

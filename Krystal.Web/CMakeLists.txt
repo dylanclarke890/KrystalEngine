@@ -100,6 +100,7 @@ set(KRYSTAL_WEB_GENERATED_HEADERS
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleSurroundData.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleRareNonInheritedData.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleRareInheritedData.hpp
+  ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleInheritedData.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/SVGRenderStyle.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleFillData.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleStrokeData.hpp
@@ -143,6 +144,7 @@ set(KRYSTAL_WEB_GENERATED_SOURCES
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/ComputedStyle/Storage/StyleSurroundData.cpp
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/ComputedStyle/Storage/StyleRareNonInheritedData.cpp
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/ComputedStyle/Storage/StyleRareInheritedData.cpp
+  ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/ComputedStyle/Storage/StyleInheritedData.cpp
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/ComputedStyle/Storage/SVGRenderStyle.cpp
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/ComputedStyle/Storage/StyleFillData.cpp
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/ComputedStyle/Storage/StyleStrokeData.cpp
@@ -3778,7 +3780,6 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
   include/Krystal.Web/Rendering/Style/StyleGridItemData.hpp
   include/Krystal.Web/Rendering/Style/StyleImage.hpp
   include/Krystal.Web/Rendering/Style/StyleImageSet.hpp
-  include/Krystal.Web/Rendering/Style/StyleInheritedData.hpp
   include/Krystal.Web/Rendering/Style/StyleInvalidImage.hpp
   include/Krystal.Web/Rendering/Style/StyleMaskBorderData.hpp
   include/Krystal.Web/Rendering/Style/StyleMiscNonInheritedData.hpp
@@ -4005,7 +4006,6 @@ set(KRYSTAL_WEB_RENDERING_SOURCES
   src/Rendering/Style/StyleGridData.cpp
   src/Rendering/Style/StyleGridItemData.cpp
   src/Rendering/Style/StyleImageSet.cpp
-  src/Rendering/Style/StyleInheritedData.cpp
   src/Rendering/Style/StyleInvalidImage.cpp
   src/Rendering/Style/StyleMaskBorderData.cpp
   src/Rendering/Style/StyleMiscNonInheritedData.cpp

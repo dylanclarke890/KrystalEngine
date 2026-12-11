@@ -4807,6 +4807,7 @@ class GenerateComputedStyleStorage:
         "_nonInheritedData/SurroundData": "StyleSurroundData",
         "_nonInheritedData/RareData": "StyleRareNonInheritedData",
         "_rareInheritedData": "StyleRareInheritedData",
+        "_inheritedData": "StyleInheritedData",
         "_svgStyle": "SVGRenderStyle",
         "_svgStyle/FillData": "StyleFillData",
         "_svgStyle/StrokeData": "StyleStrokeData",
@@ -4819,6 +4820,10 @@ class GenerateComputedStyleStorage:
     # The groups whose children are each inherited or not, by storage path. These can compare, inherit and copy
     # either half.
     STORAGE_INHERITANCE_SPLIT = {"_svgStyle"}
+
+    # The groups that can inherit their "fast-path-inherited" properties alone, by storage path: when a parent's
+    # other members are the same as a child's, the child copies just those.
+    STORAGE_FAST_PATH = {"_inheritedData"}
 
     # A member of a group that isn't a property. Without a header, the type's own is looked up; with bits, it's a
     # bit-field.
@@ -4949,6 +4954,7 @@ class GenerateComputedStyleStorage:
             "StyleBackdropFilterData::Create()",
             "Krystal.Web/Rendering/Style/StyleBackdropFilterData.hpp",
         ),
+        "FontData": ("DataRef<StyleFontData>", "StyleFontData::Create()", "Krystal.Web/Rendering/Style/StyleFontData.hpp"),
         "Grid": ("DataRef<StyleGridData>", "StyleGridData::Create()", "Krystal.Web/Rendering/Style/StyleGridData.hpp"),
         "GridItem": (
             "DataRef<StyleGridItemData>",
@@ -4973,6 +4979,7 @@ class GenerateComputedStyleStorage:
     TYPE_HEADERS = {
         "WindRule": "Krystal.Paint/WindRule.hpp",
         "krys::BlendMode": "Krystal.Paint/BlendMode.hpp",
+        "Colour": "Krystal.Colour/Colour.hpp",
         "LineCap": "Krystal.Paint/StrokeStyle.hpp",
         "LineJoin": "Krystal.Paint/StrokeStyle.hpp",
         "web::OverflowAnchor": "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp",
@@ -5236,6 +5243,17 @@ class GenerateComputedStyleStorage:
                     writer.newline()
                     writer.write(f"KRYS_NODISCARD bool operator==(const {type_name} &) const noexcept;")
 
+                    if key in self.STORAGE_FAST_PATH:
+                        writer.newline()
+                        writer.write("/// @brief Whether the properties inherited through the fast path are the same.")
+                        writer.write(f"KRYS_NODISCARD bool FastPathInheritedEqual(const {type_name} &) const noexcept;")
+                        writer.newline()
+                        writer.write("/// @brief Whether the members other than those are the same.")
+                        writer.write(f"KRYS_NODISCARD bool NonFastPathInheritedEqual(const {type_name} &) const noexcept;")
+                        writer.newline()
+                        writer.write("/// @brief Copies the properties inherited through the fast path from @p other.")
+                        writer.write(f"void FastPathInheritFrom(const {type_name} &other) noexcept;")
+
                     if key in self.STORAGE_INHERITANCE_SPLIT:
                         writer.newline()
                         writer.write("/// @brief Whether the inherited properties are the same.")
@@ -5350,6 +5368,20 @@ class GenerateComputedStyleStorage:
 
                 with writer.function_block(signature=f"bool {type_name}::operator==(const {type_name} &other) const noexcept"):
                     writer.write(f"return {' && '.join(f'{m} == other.{m}' for m in members)};")
+
+                if key in self.STORAGE_FAST_PATH:
+                    fast = [p.codegen_properties.render_style_storage_name for p in node.properties if p.codegen_properties.fast_path_inherited]
+                    rest = [m for m in members if m not in fast]
+                    writer.newline()
+                    with writer.function_block(signature=f"bool {type_name}::FastPathInheritedEqual(const {type_name} &other) const noexcept"):
+                        writer.write(f"return {' && '.join(f'{m} == other.{m}' for m in fast) or 'true'};")
+                    writer.newline()
+                    with writer.function_block(signature=f"bool {type_name}::NonFastPathInheritedEqual(const {type_name} &other) const noexcept"):
+                        writer.write(f"return {' && '.join(f'{m} == other.{m}' for m in rest) or 'true'};")
+                    writer.newline()
+                    with writer.function_block(signature=f"void {type_name}::FastPathInheritFrom(const {type_name} &other) noexcept"):
+                        for m in fast:
+                            writer.write(f"{m} = other.{m};")
 
                 if key in self.STORAGE_INHERITANCE_SPLIT:
                     inherited = [c.name for c in node.children.values() if self._child_is_inherited(c)]
