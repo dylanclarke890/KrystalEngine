@@ -32,6 +32,7 @@
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBackgroundData.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBoxData.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleMultiColData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleSurroundData.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleTransformData.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontFamily.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontFeatureSettings.hpp"
@@ -66,7 +67,6 @@
 #include "Krystal.Web/Rendering/Style/StyleNonInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleRareInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleRareNonInheritedData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleSurroundData.hpp"
 
 namespace krys::web::css
 {
@@ -383,7 +383,7 @@ namespace krys::web::css
 
   inline const computed::BorderImage &ComputedStyleBase::BorderImage() const noexcept
   {
-    return _nonInheritedData->SurroundData->Border.BorderImage->BorderImage;
+    return _nonInheritedData->SurroundData->BorderImage->BorderImage;
   }
 
   inline const computed::TransformOrigin &ComputedStyleBase::TransformOrigin() const noexcept
@@ -396,39 +396,44 @@ namespace krys::web::css
     return _nonInheritedData->RareData->PerspectiveOrigin;
   }
 
-  inline const BorderData &ComputedStyleBase::Border() const noexcept
-  {
-    return _nonInheritedData->SurroundData->Border;
-  }
-
   inline computed::LineWidthBox ComputedStyleBase::BorderWidth() const noexcept
   {
-    return Border().BorderWidth();
+    return {BorderTop().ComputedWidth(), BorderRight().ComputedWidth(), BorderBottom().ComputedWidth(),
+            BorderLeft().ComputedWidth()};
   }
 
   inline const computed::BorderRadius &ComputedStyleBase::BorderRadii() const noexcept
   {
-    return Border().Radii;
+    return _nonInheritedData->SurroundData->BorderRadii;
   }
 
-  inline const BorderValue &ComputedStyleBase::BorderBottom() const noexcept
+  inline bool ComputedStyleBase::BorderEqual(const ComputedStyleBase &other) const noexcept
   {
-    return Border().Bottom();
+    const auto &a = *_nonInheritedData->SurroundData;
+    const auto &b = *other._nonInheritedData->SurroundData;
+    return a.BorderTop == b.BorderTop && a.BorderRight == b.BorderRight && a.BorderBottom == b.BorderBottom
+           && a.BorderLeft == b.BorderLeft && a.BorderRadii == b.BorderRadii
+           && a.CornerShapes == b.CornerShapes && a.BorderImage == b.BorderImage;
   }
 
-  inline const BorderValue &ComputedStyleBase::BorderLeft() const noexcept
+  inline const computed::BorderSide &ComputedStyleBase::BorderBottom() const noexcept
   {
-    return Border().Left();
+    return _nonInheritedData->SurroundData->BorderBottom;
   }
 
-  inline const BorderValue &ComputedStyleBase::BorderRight() const noexcept
+  inline const computed::BorderSide &ComputedStyleBase::BorderLeft() const noexcept
   {
-    return Border().Right();
+    return _nonInheritedData->SurroundData->BorderLeft;
   }
 
-  inline const BorderValue &ComputedStyleBase::BorderTop() const noexcept
+  inline const computed::BorderSide &ComputedStyleBase::BorderRight() const noexcept
   {
-    return Border().Top();
+    return _nonInheritedData->SurroundData->BorderRight;
+  }
+
+  inline const computed::BorderSide &ComputedStyleBase::BorderTop() const noexcept
+  {
+    return _nonInheritedData->SurroundData->BorderTop;
   }
 
   // MARK: - Properties/descriptors that are not yet generated

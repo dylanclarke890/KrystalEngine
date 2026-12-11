@@ -23,11 +23,11 @@
 
 #pragma once
 
+#include "Krystal.Web/Css/Borders/Computed/BorderRadius.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Rendering/Painting/BorderEdge.hpp"
 #include "Krystal.Web/Rendering/RenderBoxModelObject.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/Style/BorderData.hpp"
 
 namespace krys::web
 {
@@ -49,7 +49,7 @@ namespace krys::web
   private:
     struct Sides
     {
-      Maybe<BorderData::RadiiType> Radii; // FIXME: Do we need this separately from the shape?
+      Maybe<css::computed::BorderRadius> Radii; // FIXME: Do we need this separately from the shape?
       const BorderEdges &Edges;
       bool HaveAllSolidEdges {true};
       bool OuterEdgeIsRectangular {true};

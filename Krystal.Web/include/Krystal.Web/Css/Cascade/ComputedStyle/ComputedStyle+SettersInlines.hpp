@@ -69,22 +69,22 @@ namespace krys::web::css
 
   inline void ComputedStyle::ResetBorderBottom() noexcept
   {
-    SetBorderBottom(BorderValue {});
+    SetBorderBottom(computed::BorderSide {});
   }
 
   inline void ComputedStyle::ResetBorderLeft() noexcept
   {
-    SetBorderLeft(BorderValue {});
+    SetBorderLeft(computed::BorderSide {});
   }
 
   inline void ComputedStyle::ResetBorderRight() noexcept
   {
-    SetBorderRight(BorderValue {});
+    SetBorderRight(computed::BorderSide {});
   }
 
   inline void ComputedStyle::ResetBorderTop() noexcept
   {
-    SetBorderTop(BorderValue {});
+    SetBorderTop(computed::BorderSide {});
   }
 
   inline void ComputedStyle::ResetMargin() noexcept

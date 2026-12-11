@@ -1973,7 +1973,7 @@ namespace krys::web
       // order but not paint order. This is necessary even when the current layer is not composited.
       bool changeAffectsClippingOfNonPaintOrderDescendants = !layer.IsStackingContext()
                                                              && layer.Renderer().HasNonVisibleOverflow()
-                                                             && oldStyle->Border() != newStyle.Border();
+                                                             && !oldStyle->BorderEqual(newStyle);
       if (changeAffectsClippingOfNonPaintOrderDescendants)
       {
         if (auto *parent = layer.PaintOrderParent())

@@ -154,8 +154,6 @@ namespace krys::web
   class StyleRareInheritedData;
   class ViewTimeline;
 
-  struct BorderData;
-  struct BorderValue;
   struct CSSPropertiesBitSet;
   struct CounterDirectiveLists;
   struct GridTrackList;
@@ -196,6 +194,7 @@ namespace krys::web
     struct BlockEllipsis;
     struct BlockStepSize;
     struct BorderImage;
+    struct BorderSide;
     struct BorderImageOutset;
     struct BorderImageRepeat;
     struct BorderImageSlice;
@@ -701,15 +700,16 @@ namespace krys::web
 
       inline computed::Transitions &EnsureTransitions() noexcept;
 
-      inline const BorderData &Border() const noexcept;
+      inline const computed::BorderSide &BorderBottom() const noexcept;
 
-      inline const BorderValue &BorderBottom() const noexcept;
+      inline const computed::BorderSide &BorderLeft() const noexcept;
 
-      inline const BorderValue &BorderLeft() const noexcept;
+      inline const computed::BorderSide &BorderRight() const noexcept;
 
-      inline const BorderValue &BorderRight() const noexcept;
+      inline const computed::BorderSide &BorderTop() const noexcept;
 
-      inline const BorderValue &BorderTop() const noexcept;
+      /// @brief Whether the borders are the same: their sides, radii, corner shapes and image.
+      KRYS_NODISCARD inline bool BorderEqual(const ComputedStyleBase &) const noexcept;
 
       inline const computed::Animations &Animations() const noexcept;
 
@@ -751,13 +751,13 @@ namespace krys::web
 
       inline void SetBorderRadius(computed::BorderRadiusValue) noexcept;
 
-      inline void SetBorderTop(BorderValue) noexcept;
+      inline void SetBorderTop(computed::BorderSide) noexcept;
 
-      inline void SetBorderRight(BorderValue) noexcept;
+      inline void SetBorderRight(computed::BorderSide) noexcept;
 
-      inline void SetBorderBottom(BorderValue) noexcept;
+      inline void SetBorderBottom(computed::BorderSide) noexcept;
 
-      inline void SetBorderLeft(BorderValue) noexcept;
+      inline void SetBorderLeft(computed::BorderSide) noexcept;
 
       inline void SetInsetBox(computed::InsetBox) noexcept;
 

@@ -32,7 +32,6 @@
 
 namespace krys::web
 {
-  struct BorderValue;
   class RenderTable;
   class RenderTableCell;
 
@@ -100,13 +99,15 @@ namespace krys::web
     /// @return The next column or column group.
     KRYS_NODISCARD RenderTableCol *NextColumn() const noexcept;
 
-    KRYS_NODISCARD const BorderValue &BorderAdjoiningCellStartBorder() const noexcept;
+    KRYS_NODISCARD const css::computed::BorderSide &BorderAdjoiningCellStartBorder() const noexcept;
 
-    KRYS_NODISCARD const BorderValue &BorderAdjoiningCellEndBorder() const noexcept;
+    KRYS_NODISCARD const css::computed::BorderSide &BorderAdjoiningCellEndBorder() const noexcept;
 
-    KRYS_NODISCARD const BorderValue &BorderAdjoiningCellBefore(const RenderTableCell &cell) const noexcept;
+    KRYS_NODISCARD const css::computed::BorderSide &
+      BorderAdjoiningCellBefore(const RenderTableCell &cell) const noexcept;
 
-    KRYS_NODISCARD const BorderValue &BorderAdjoiningCellAfter(const RenderTableCell &cell) const noexcept;
+    KRYS_NODISCARD const css::computed::BorderSide &
+      BorderAdjoiningCellAfter(const RenderTableCell &cell) const noexcept;
 
     KRYS_NODISCARD LayoutUnit OffsetLeft() const noexcept override;
 

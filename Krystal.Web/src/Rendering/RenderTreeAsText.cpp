@@ -280,7 +280,7 @@ namespace krys::web
           }
         };
 
-        const BorderValue *prevBorder = &renderElement->Style().BorderTop();
+        const css::computed::BorderSide *prevBorder = &renderElement->Style().BorderTop();
         printBorder(borderTop, renderElement->Style().BorderTopStyle(),
                     renderElement->Style().BorderTopColor());
 

@@ -886,16 +886,29 @@ namespace krys::web::css
     return a.Outline == b.Outline;
   }
 
-  static bool IsEquivalentForPainting(const BorderData &a, const BorderData &b,
-                                      bool currentColorDiffers) noexcept
+  static bool BorderContainsCurrentColor(const RenderStyle &style) noexcept
   {
-    if (&a == &b)
+    for (const auto *side :
+         {&style.BorderTop(), &style.BorderRight(), &style.BorderBottom(), &style.BorderLeft()})
+    {
+      if (side->IsVisible() && side->Color.ContainsCurrentColor())
+      {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  static bool BorderIsEquivalentForPainting(const RenderStyle &a, const RenderStyle &b,
+                                            bool currentColorDiffers) noexcept
+  {
+    if (a.NonInheritedData().SurroundData.get() == b.NonInheritedData().SurroundData.get())
     {
       krys_debug_assert(currentColorDiffers);
-      return !a.ContainsCurrentColor();
+      return !BorderContainsCurrentColor(a);
     }
 
-    if (a != b)
+    if (!a.BorderEqual(b))
     {
       return false;
     }
@@ -905,7 +918,7 @@ namespace krys::web::css
       return true;
     }
 
-    return !a.ContainsCurrentColor();
+    return !BorderContainsCurrentColor(a);
   }
 
   static bool ColorChangeRequiresRepaint(const computed::Color &a, const computed::Color &b,
@@ -1114,8 +1127,7 @@ namespace krys::web::css
       if (currentColorDiffers
           || a.NonInheritedData().SurroundData.get() != b.NonInheritedData().SurroundData.get())
       {
-        if (!IsEquivalentForPainting(a.NonInheritedData().SurroundData->Border,
-                                     b.NonInheritedData().SurroundData->Border, currentColorDiffers))
+        if (!BorderIsEquivalentForPainting(a, b, currentColorDiffers))
         {
           return true;
         }
@@ -1297,11 +1309,11 @@ namespace krys::web::css
     if (!colorDiffers
         && (&a.NonInheritedData() == &b.NonInheritedData()
             || a.NonInheritedData().SurroundData.get() == b.NonInheritedData().SurroundData.get()
-            || a.NonInheritedData().SurroundData->Border == b.NonInheritedData().SurroundData->Border))
+            || a.BorderEqual(b)))
     {
       return true;
     }
 
-    return IsEquivalentForPainting(a.Border(), b.Border(), colorDiffers);
+    return BorderIsEquivalentForPainting(a, b, colorDiffers);
   }
 }

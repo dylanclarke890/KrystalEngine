@@ -97,6 +97,7 @@ set(KRYSTAL_WEB_GENERATED_HEADERS
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleMultiColData.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBackgroundData.hpp
+  ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleSurroundData.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBoxData.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleTransformData.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties+GettersInlines.hpp
@@ -130,6 +131,7 @@ set(KRYSTAL_WEB_GENERATED_SOURCES
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/CSSOM/Extractor/ComputedStyleExtractorGenerated.cpp
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/ComputedStyle/Storage/StyleMultiColData.cpp
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/ComputedStyle/Storage/StyleBackgroundData.cpp
+  ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/ComputedStyle/Storage/StyleSurroundData.cpp
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/ComputedStyle/Storage/StyleBoxData.cpp
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/ComputedStyle/Storage/StyleTransformData.cpp
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Values/Interpolation/InterpolationWrapperMap.cpp
@@ -586,6 +588,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/Css/Borders/Computed/BorderImageSource.hpp
   include/Krystal.Web/Css/Borders/Computed/BorderImageWidth.hpp
   include/Krystal.Web/Css/Borders/Computed/BorderRadius.hpp
+  include/Krystal.Web/Css/Borders/Computed/BorderSide.hpp
   include/Krystal.Web/Css/Borders/Computed/BorderStyle.hpp
   include/Krystal.Web/Css/Borders/Computed/BoxShadow.hpp
   include/Krystal.Web/Css/Borders/Computed/CornerShapeValue.hpp
@@ -3730,8 +3733,6 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
   include/Krystal.Web/Rendering/Shapes/RectangleLayoutShape.hpp
   include/Krystal.Web/Rendering/Shapes/ShapeInterval.hpp
   include/Krystal.Web/Rendering/Shapes/ShapeOutsideInfo.hpp
-  include/Krystal.Web/Rendering/Style/BorderData.hpp
-  include/Krystal.Web/Rendering/Style/BorderValue.hpp
   include/Krystal.Web/Rendering/Style/CollapsedBorderValue.hpp
   include/Krystal.Web/Rendering/Style/CounterDirectives.hpp
   include/Krystal.Web/Rendering/Style/GridArea.hpp
@@ -3768,7 +3769,6 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
   include/Krystal.Web/Rendering/Style/StyleRareInheritedData.hpp
   include/Krystal.Web/Rendering/Style/StyleRareNonInheritedData.hpp
   include/Krystal.Web/Rendering/Style/StyleSelfAlignmentData.hpp
-  include/Krystal.Web/Rendering/Style/StyleSurroundData.hpp
   include/Krystal.Web/Rendering/Style/SVGRenderStyle.hpp
   include/Krystal.Web/Rendering/Style/SVGRenderStyleDefs.hpp
   include/Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGContainer.hpp
@@ -3969,8 +3969,6 @@ set(KRYSTAL_WEB_RENDERING_SOURCES
   src/Rendering/Shapes/PolygonLayoutShape.cpp
   src/Rendering/Shapes/RectangleLayoutShape.cpp
   src/Rendering/Shapes/ShapeOutsideInfo.cpp
-  src/Rendering/Style/BorderData.cpp
-  src/Rendering/Style/BorderValue.cpp
   src/Rendering/Style/CounterDirectives.cpp
   src/Rendering/Style/GridSpan.cpp
   src/Css/AnchorPosition/Computed/PositionTryOrder.cpp
@@ -4002,7 +4000,6 @@ set(KRYSTAL_WEB_RENDERING_SOURCES
   src/Rendering/Style/StyleRareInheritedData.cpp
   src/Rendering/Style/StyleRareNonInheritedData.cpp
   src/Rendering/Style/StyleSelfAlignmentData.cpp
-  src/Rendering/Style/StyleSurroundData.cpp
   src/Rendering/Style/SVGRenderStyle.cpp
   src/Rendering/Style/SVGRenderStyleDefs.cpp
   src/Rendering/SVG/Legacy/LegacyRenderSVGContainer.cpp

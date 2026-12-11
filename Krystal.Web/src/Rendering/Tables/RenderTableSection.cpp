@@ -1327,17 +1327,17 @@ namespace krys::web
     return result + 1;
   }
 
-  const BorderValue &RenderTableSection::BorderAdjoiningTableStart() const noexcept
+  const css::computed::BorderSide &RenderTableSection::BorderAdjoiningTableStart() const noexcept
   {
     return Style().BorderStart(Table()->GetWritingMode());
   }
 
-  const BorderValue &RenderTableSection::BorderAdjoiningTableEnd() const noexcept
+  const css::computed::BorderSide &RenderTableSection::BorderAdjoiningTableEnd() const noexcept
   {
     return Style().BorderEnd(Table()->GetWritingMode());
   }
 
-  const BorderValue &
+  const css::computed::BorderSide &
     RenderTableSection::BorderAdjoiningStartCell(KRYS_MAYBE_UNUSED const RenderTableCell &cell) const noexcept
   {
 #if KRYS_DEBUG
@@ -1346,7 +1346,7 @@ namespace krys::web
     return Style().BorderStart(Table()->GetWritingMode());
   }
 
-  const BorderValue &
+  const css::computed::BorderSide &
     RenderTableSection::BorderAdjoiningEndCell(KRYS_MAYBE_UNUSED const RenderTableCell &cell) const noexcept
   {
 #if KRYS_DEBUG
@@ -1443,7 +1443,7 @@ namespace krys::web
         return *border;
       }
     }
-    return CollapsedBorderValue(BorderValue(), Colour(), BorderPrecedence::Cell,
+    return CollapsedBorderValue(css::computed::BorderSide(), Colour(), BorderPrecedence::Cell,
                                 cell.Style().UsedZoomForLength());
   }
 

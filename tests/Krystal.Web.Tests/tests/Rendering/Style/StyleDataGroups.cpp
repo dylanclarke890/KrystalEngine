@@ -3,14 +3,13 @@
 #include "Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBoxData.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleMultiColData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleSurroundData.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleTransformData.hpp"
-#include "Krystal.Web/Rendering/Style/BorderData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleMiscNonInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleNonInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleRareInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleRareNonInheritedData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleSurroundData.hpp"
 #include "Krystal.Web/Rendering/Style/SVGRenderStyle.hpp"
 
 namespace krys::web::tests
@@ -35,6 +34,16 @@ namespace krys::web::tests
     auto transform = StyleTransformData::Create();
     CHECK(transform->Origin.X == ComputedStyle::InitialTransformOriginX());
     CHECK(transform->Origin.Z == ComputedStyle::InitialTransformOriginZ());
+
+    auto surround = StyleSurroundData::Create();
+    CHECK(surround->Margin->Top() == ComputedStyle::InitialMarginTop());
+    CHECK(surround->Inset->Left() == ComputedStyle::InitialLeft());
+    CHECK(surround->BorderRadii.BottomRight() == ComputedStyle::InitialBorderBottomRightRadius());
+    CHECK_FALSE(surround->HasExplicitlySetBorderTopLeftRadius);
+    // A border side's defaults are its properties' initial values.
+    CHECK(surround->BorderTop == css::computed::BorderSide {});
+    CHECK(surround->BorderTop.Width == ComputedStyle::InitialBorderTopWidth());
+    CHECK(surround->BorderImage->BorderImage.Source == ComputedStyle::InitialBorderImageSource());
 
     auto inherited = StyleInheritedData::Create();
     CHECK(inherited->Color == ComputedStyle::InitialColor());
@@ -100,40 +109,6 @@ namespace krys::web::tests
     CHECK(child->Color == Colour {Colour::white});
     // The line height isn't inherited through the fast path.
     CHECK_FALSE(child->NonFastPathInheritedEqual(*parent));
-  }
-
-  TEST_CASE("Border data", "[Rendering][Style]")
-  {
-    BorderData border;
-    CHECK_FALSE(border.HasBorder());
-    CHECK_FALSE(border.HasVisibleBorder());
-    CHECK_FALSE(border.HasBorderImage());
-    CHECK_FALSE(border.HasBorderRadius());
-    // A `none` border uses no width.
-    CHECK(border.BorderTopWidth() == css::computed::LineWidth {0_css_px});
-
-    border.Styles().SetTop(static_cast<uint8>(css::computed::BorderStyle::Solid));
-    CHECK(static_cast<css::computed::BorderStyle>(border.Styles().Top())
-          == css::computed::BorderStyle::Solid);
-    CHECK(static_cast<css::computed::BorderStyle>(border.Top().Style) == css::computed::BorderStyle::Solid);
-    CHECK(border.HasBorder());
-    CHECK(border.BorderTopWidth() == border.Top().Width);
-    CHECK(border.BorderWidth()->Top() == border.Top().Width);
-    CHECK(border.BorderBottomWidth() == css::computed::LineWidth {0_css_px});
-
-    border.Colors().SetLeft(css::computed::Color {Colour {Colour::black}});
-    CHECK(border.Left().Color == css::computed::Color {Colour {Colour::black}});
-    CHECK(std::as_const(border).Colors().Left() == css::computed::Color {Colour {Colour::black}});
-    // Only the visible top edge uses the current colour.
-    CHECK(border.ContainsCurrentColor());
-
-    border.TopLeftRadius() = css::computed::BorderRadiusValue {4_css_px, 4_css_px};
-    CHECK(border.HasBorderRadius());
-
-    auto copy = border;
-    CHECK(copy == border);
-    copy.Bottom().Style = static_cast<uint8>(css::computed::BorderStyle::Dashed);
-    CHECK_FALSE(copy == border);
   }
 
   TEST_CASE("SVG render style", "[Rendering][Style]")

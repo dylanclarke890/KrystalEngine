@@ -105,21 +105,21 @@ namespace krys::web
     KRYS_NODISCARD inline const css::computed::InsetEdge &LogicalBottom() const noexcept;
 
     // Logical Border (aggregate)
-    KRYS_NODISCARD const BorderValue &BorderBefore(const WritingMode) const noexcept;
+    KRYS_NODISCARD const css::computed::BorderSide &BorderBefore(const WritingMode) const noexcept;
 
-    KRYS_NODISCARD const BorderValue &BorderAfter(const WritingMode) const noexcept;
+    KRYS_NODISCARD const css::computed::BorderSide &BorderAfter(const WritingMode) const noexcept;
 
-    KRYS_NODISCARD const BorderValue &BorderStart(const WritingMode) const noexcept;
+    KRYS_NODISCARD const css::computed::BorderSide &BorderStart(const WritingMode) const noexcept;
 
-    KRYS_NODISCARD const BorderValue &BorderEnd(const WritingMode) const noexcept;
+    KRYS_NODISCARD const css::computed::BorderSide &BorderEnd(const WritingMode) const noexcept;
 
-    KRYS_NODISCARD inline const BorderValue &BorderBefore() const noexcept;
+    KRYS_NODISCARD inline const css::computed::BorderSide &BorderBefore() const noexcept;
 
-    KRYS_NODISCARD inline const BorderValue &BorderAfter() const noexcept;
+    KRYS_NODISCARD inline const css::computed::BorderSide &BorderAfter() const noexcept;
 
-    KRYS_NODISCARD inline const BorderValue &BorderStart() const noexcept;
+    KRYS_NODISCARD inline const css::computed::BorderSide &BorderStart() const noexcept;
 
-    KRYS_NODISCARD inline const BorderValue &BorderEnd() const noexcept;
+    KRYS_NODISCARD inline const css::computed::BorderSide &BorderEnd() const noexcept;
 
     // Logical Aspect Ratio
     KRYS_NODISCARD inline css::computed::Number<css::NonNegative> AspectRatioLogicalWidth() const noexcept;

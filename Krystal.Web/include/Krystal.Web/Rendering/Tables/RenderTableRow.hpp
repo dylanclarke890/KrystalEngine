@@ -32,7 +32,6 @@
 
 namespace krys::web
 {
-  struct BorderValue;
   class RenderTable;
   class RenderTableCell;
   class RenderTableSection;
@@ -92,13 +91,15 @@ namespace krys::web
       return _rowIndex;
     }
 
-    KRYS_NODISCARD const BorderValue &BorderAdjoiningTableStart() const noexcept;
+    KRYS_NODISCARD const css::computed::BorderSide &BorderAdjoiningTableStart() const noexcept;
 
-    KRYS_NODISCARD const BorderValue &BorderAdjoiningTableEnd() const noexcept;
+    KRYS_NODISCARD const css::computed::BorderSide &BorderAdjoiningTableEnd() const noexcept;
 
-    KRYS_NODISCARD const BorderValue &BorderAdjoiningStartCell(const RenderTableCell &cell) const noexcept;
+    KRYS_NODISCARD const css::computed::BorderSide &
+      BorderAdjoiningStartCell(const RenderTableCell &cell) const noexcept;
 
-    KRYS_NODISCARD const BorderValue &BorderAdjoiningEndCell(const RenderTableCell &cell) const noexcept;
+    KRYS_NODISCARD const css::computed::BorderSide &
+      BorderAdjoiningEndCell(const RenderTableCell &cell) const noexcept;
 
     void DidInsertTableCell(RenderTableCell &child, RenderObject *beforeChild) noexcept;
 

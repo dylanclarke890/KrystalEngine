@@ -2328,12 +2328,13 @@
         "accepts-quirky-color": true,
         "color-property": true,
         "disables-native-appearance": true,
+        "render-style-storage-name": "Color",
         "render-style-storage-path": [
           "_nonInheritedData",
           "SurroundData",
-          "Border.Colors()"
+          "BorderBottom"
         ],
-        "render-style-storage-container": "physical-group",
+        "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Color",
         "parser-function": "Parse<css::specified::Color>"
@@ -2359,7 +2360,7 @@
         "render-style-storage-path": [
           "_nonInheritedData",
           "SurroundData",
-          "Border.Radii"
+          "BorderRadii"
         ],
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
@@ -2387,7 +2388,7 @@
         "render-style-storage-path": [
           "_nonInheritedData",
           "SurroundData",
-          "Border.Radii"
+          "BorderRadii"
         ],
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
@@ -2420,12 +2421,13 @@
           "resolver": "bottom"
         },
         "disables-native-appearance": true,
+        "render-style-storage-name": "Style",
         "render-style-storage-path": [
           "_nonInheritedData",
           "SurroundData",
-          "Border.Styles()"
+          "BorderBottom"
         ],
-        "render-style-storage-container": "physical-group",
+        "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
         "render-style-type": "css::computed::BorderStyle",
         "specified-type": "css::specified::BorderStyle"
@@ -2453,7 +2455,7 @@
         "render-style-storage-path": [
           "_nonInheritedData",
           "SurroundData",
-          "Border.Edges.Bottom()"
+          "BorderBottom"
         ],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "value",
@@ -2557,7 +2559,7 @@
         "render-style-storage-path": [
           "_nonInheritedData",
           "SurroundData",
-          "Border.BorderImage",
+          "BorderImage",
           "BorderImage"
         ],
         "render-style-storage-container": "struct",
@@ -2581,7 +2583,7 @@
         "render-style-storage-path": [
           "_nonInheritedData",
           "SurroundData",
-          "Border.BorderImage",
+          "BorderImage",
           "BorderImage"
         ],
         "render-style-storage-container": "struct",
@@ -2604,7 +2606,7 @@
         "render-style-storage-path": [
           "_nonInheritedData",
           "SurroundData",
-          "Border.BorderImage",
+          "BorderImage",
           "BorderImage"
         ],
         "render-style-storage-container": "struct",
@@ -2629,7 +2631,7 @@
         "render-style-storage-path": [
           "_nonInheritedData",
           "SurroundData",
-          "Border.BorderImage",
+          "BorderImage",
           "BorderImage"
         ],
         "render-style-storage-container": "struct",
@@ -2653,7 +2655,7 @@
         "render-style-storage-path": [
           "_nonInheritedData",
           "SurroundData",
-          "Border.BorderImage",
+          "BorderImage",
           "BorderImage"
         ],
         "render-style-storage-container": "struct",
@@ -2897,12 +2899,13 @@
         "accepts-quirky-color": true,
         "color-property": true,
         "disables-native-appearance": true,
+        "render-style-storage-name": "Color",
         "render-style-storage-path": [
           "_nonInheritedData",
           "SurroundData",
-          "Border.Colors()"
+          "BorderLeft"
         ],
-        "render-style-storage-container": "physical-group",
+        "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Color",
         "parser-function": "Parse<css::specified::Color>"
@@ -2933,12 +2936,13 @@
           "resolver": "left"
         },
         "disables-native-appearance": true,
+        "render-style-storage-name": "Style",
         "render-style-storage-path": [
           "_nonInheritedData",
           "SurroundData",
-          "Border.Styles()"
+          "BorderLeft"
         ],
-        "render-style-storage-container": "physical-group",
+        "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
         "render-style-type": "css::computed::BorderStyle",
         "specified-type": "css::specified::BorderStyle"
@@ -2966,7 +2970,7 @@
         "render-style-storage-path": [
           "_nonInheritedData",
           "SurroundData",
-          "Border.Edges.Left()"
+          "BorderLeft"
         ],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "value",
@@ -3018,12 +3022,13 @@
         "accepts-quirky-color": true,
         "color-property": true,
         "disables-native-appearance": true,
+        "render-style-storage-name": "Color",
         "render-style-storage-path": [
           "_nonInheritedData",
           "SurroundData",
-          "Border.Colors()"
+          "BorderRight"
         ],
-        "render-style-storage-container": "physical-group",
+        "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Color",
         "parser-function": "Parse<css::specified::Color>"
@@ -3054,12 +3059,13 @@
           "resolver": "right"
         },
         "disables-native-appearance": true,
+        "render-style-storage-name": "Style",
         "render-style-storage-path": [
           "_nonInheritedData",
           "SurroundData",
-          "Border.Styles()"
+          "BorderRight"
         ],
-        "render-style-storage-container": "physical-group",
+        "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
         "render-style-type": "css::computed::BorderStyle",
         "specified-type": "css::specified::BorderStyle"
@@ -3087,7 +3093,7 @@
         "render-style-storage-path": [
           "_nonInheritedData",
           "SurroundData",
-          "Border.Edges.Right()"
+          "BorderRight"
         ],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "value",
@@ -3190,12 +3196,13 @@
         "accepts-quirky-color": true,
         "color-property": true,
         "disables-native-appearance": true,
+        "render-style-storage-name": "Color",
         "render-style-storage-path": [
           "_nonInheritedData",
           "SurroundData",
-          "Border.Colors()"
+          "BorderTop"
         ],
-        "render-style-storage-container": "physical-group",
+        "render-style-storage-container": "struct",
         "render-style-storage-kind": "reference",
         "render-style-type": "css::computed::Color",
         "parser-function": "Parse<css::specified::Color>"
@@ -3221,7 +3228,7 @@
         "render-style-storage-path": [
           "_nonInheritedData",
           "SurroundData",
-          "Border.Radii"
+          "BorderRadii"
         ],
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
@@ -3249,7 +3256,7 @@
         "render-style-storage-path": [
           "_nonInheritedData",
           "SurroundData",
-          "Border.Radii"
+          "BorderRadii"
         ],
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
@@ -3282,12 +3289,13 @@
           "resolver": "top"
         },
         "disables-native-appearance": true,
+        "render-style-storage-name": "Style",
         "render-style-storage-path": [
           "_nonInheritedData",
           "SurroundData",
-          "Border.Styles()"
+          "BorderTop"
         ],
-        "render-style-storage-container": "physical-group",
+        "render-style-storage-container": "struct",
         "render-style-storage-kind": "enum",
         "render-style-type": "css::computed::BorderStyle",
         "specified-type": "css::specified::BorderStyle"
@@ -3315,7 +3323,7 @@
         "render-style-storage-path": [
           "_nonInheritedData",
           "SurroundData",
-          "Border.Edges.Top()"
+          "BorderTop"
         ],
         "render-style-storage-container": "struct",
         "render-style-storage-kind": "value",
@@ -3689,7 +3697,7 @@
         "render-style-storage-path": [
           "_nonInheritedData",
           "SurroundData",
-          "Border.CornerShapes"
+          "CornerShapes"
         ],
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
@@ -3714,7 +3722,7 @@
         "render-style-storage-path": [
           "_nonInheritedData",
           "SurroundData",
-          "Border.CornerShapes"
+          "CornerShapes"
         ],
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
@@ -3739,7 +3747,7 @@
         "render-style-storage-path": [
           "_nonInheritedData",
           "SurroundData",
-          "Border.CornerShapes"
+          "CornerShapes"
         ],
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",
@@ -3764,7 +3772,7 @@
         "render-style-storage-path": [
           "_nonInheritedData",
           "SurroundData",
-          "Border.CornerShapes"
+          "CornerShapes"
         ],
         "render-style-storage-container": "physical-group",
         "render-style-storage-kind": "reference",

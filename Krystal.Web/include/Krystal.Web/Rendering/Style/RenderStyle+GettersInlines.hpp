@@ -71,22 +71,22 @@ namespace krys::web
 
   inline bool RenderStyle::BorderBottomIsTransparent() const noexcept
   {
-    return Border().Bottom().IsTransparent();
+    return BorderBottom().IsTransparent();
   }
 
   inline bool RenderStyle::BorderLeftIsTransparent() const noexcept
   {
-    return Border().Left().IsTransparent();
+    return BorderLeft().IsTransparent();
   }
 
   inline bool RenderStyle::BorderRightIsTransparent() const noexcept
   {
-    return Border().Right().IsTransparent();
+    return BorderRight().IsTransparent();
   }
 
   inline bool RenderStyle::BorderTopIsTransparent() const noexcept
   {
-    return Border().Top().IsTransparent();
+    return BorderTop().IsTransparent();
   }
 
   inline bool RenderStyle::ColumnRuleIsTransparent() const noexcept
@@ -378,12 +378,13 @@ namespace krys::web
 
   inline bool RenderStyle::HasBorder() const noexcept
   {
-    return Border().HasBorder();
+    return BorderTop().NonZero() || BorderRight().NonZero() || BorderBottom().NonZero()
+           || BorderLeft().NonZero();
   }
 
   inline bool RenderStyle::HasBorderImage() const noexcept
   {
-    return Border().HasBorderImage();
+    return !BorderImageSource().IsNone();
   }
 
   inline bool RenderStyle::HasBorderImageOutsets() const noexcept
@@ -393,7 +394,8 @@ namespace krys::web
 
   inline bool RenderStyle::HasBorderRadius() const noexcept
   {
-    return Border().HasBorderRadius();
+    return BorderRadii().AnyOf([](const auto &corner)
+                               { return !corner->Width().IsKnownZero() && !corner->Height().IsKnownZero(); });
   }
 
   inline bool RenderStyle::HasBoxShadow() const noexcept
@@ -577,7 +579,8 @@ namespace krys::web
 
   inline bool RenderStyle::HasVisibleBorder() const noexcept
   {
-    return Border().HasVisibleBorder();
+    return BorderTop().IsVisible() || BorderRight().IsVisible() || BorderBottom().IsVisible()
+           || BorderLeft().IsVisible();
   }
 
   inline bool RenderStyle::HasVisibleBorderDecoration() const noexcept
@@ -738,22 +741,22 @@ namespace krys::web
 
   // MARK: logical aggregate border values
 
-  inline const BorderValue &RenderStyle::BorderBefore() const noexcept
+  inline const css::computed::BorderSide &RenderStyle::BorderBefore() const noexcept
   {
     return BorderBefore(GetWritingMode());
   }
 
-  inline const BorderValue &RenderStyle::BorderAfter() const noexcept
+  inline const css::computed::BorderSide &RenderStyle::BorderAfter() const noexcept
   {
     return BorderAfter(GetWritingMode());
   }
 
-  inline const BorderValue &RenderStyle::BorderStart() const noexcept
+  inline const css::computed::BorderSide &RenderStyle::BorderStart() const noexcept
   {
     return BorderStart(GetWritingMode());
   }
 
-  inline const BorderValue &RenderStyle::BorderEnd() const noexcept
+  inline const css::computed::BorderSide &RenderStyle::BorderEnd() const noexcept
   {
     return BorderEnd(GetWritingMode());
   }

@@ -501,7 +501,7 @@ namespace krys::web
 
   // MARK: - Logical
 
-  const BorderValue &RenderStyle::BorderBefore(const WritingMode writingMode) const noexcept
+  const css::computed::BorderSide &RenderStyle::BorderBefore(const WritingMode writingMode) const noexcept
   {
     switch (writingMode.BlockDirection())
     {
@@ -514,7 +514,7 @@ namespace krys::web
     return BorderTop();
   }
 
-  const BorderValue &RenderStyle::BorderAfter(const WritingMode writingMode) const noexcept
+  const css::computed::BorderSide &RenderStyle::BorderAfter(const WritingMode writingMode) const noexcept
   {
     switch (writingMode.BlockDirection())
     {
@@ -527,7 +527,7 @@ namespace krys::web
     return BorderBottom();
   }
 
-  const BorderValue &RenderStyle::BorderStart(const WritingMode writingMode) const noexcept
+  const css::computed::BorderSide &RenderStyle::BorderStart(const WritingMode writingMode) const noexcept
   {
     if (writingMode.IsHorizontal())
     {
@@ -536,7 +536,7 @@ namespace krys::web
     return writingMode.IsInlineTopToBottom() ? BorderTop() : BorderBottom();
   }
 
-  const BorderValue &RenderStyle::BorderEnd(const WritingMode writingMode) const noexcept
+  const css::computed::BorderSide &RenderStyle::BorderEnd(const WritingMode writingMode) const noexcept
   {
     if (writingMode.IsHorizontal())
     {

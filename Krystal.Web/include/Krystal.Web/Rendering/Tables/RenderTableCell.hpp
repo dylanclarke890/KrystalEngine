@@ -36,7 +36,6 @@
 
 namespace krys::web
 {
-  struct BorderValue;
   enum class CollapsedBorderSide : uint8;
   class HTMLTableCellElement;
   class RenderTable;
@@ -223,13 +222,15 @@ namespace krys::web
     /// @brief The table's writing mode, which table layout always uses.
     KRYS_NODISCARD WritingMode TableWritingMode() const noexcept;
 
-    KRYS_NODISCARD const BorderValue &BorderAdjoiningTableStart() const noexcept;
+    KRYS_NODISCARD const css::computed::BorderSide &BorderAdjoiningTableStart() const noexcept;
 
-    KRYS_NODISCARD const BorderValue &BorderAdjoiningTableEnd() const noexcept;
+    KRYS_NODISCARD const css::computed::BorderSide &BorderAdjoiningTableEnd() const noexcept;
 
-    KRYS_NODISCARD const BorderValue &BorderAdjoiningCellBefore(const RenderTableCell &cell) const noexcept;
+    KRYS_NODISCARD const css::computed::BorderSide &
+      BorderAdjoiningCellBefore(const RenderTableCell &cell) const noexcept;
 
-    KRYS_NODISCARD const BorderValue &BorderAdjoiningCellAfter(const RenderTableCell &cell) const noexcept;
+    KRYS_NODISCARD const css::computed::BorderSide &
+      BorderAdjoiningCellAfter(const RenderTableCell &cell) const noexcept;
 
 #if KRYS_DEBUG
     KRYS_NODISCARD bool IsFirstOrLastCellInRow() const noexcept;

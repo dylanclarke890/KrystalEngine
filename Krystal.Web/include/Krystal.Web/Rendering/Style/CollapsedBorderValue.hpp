@@ -25,9 +25,10 @@
 #pragma once
 
 #include "Krystal.Core/Move.hpp"
+#include "Krystal.Web/Css/Borders/Computed/BorderSide.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberEvaluation.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
-#include "Krystal.Web/Rendering/Style/BorderValue.hpp"
+#include "Krystal.Web/Rendering/Style/RenderStyleConstants.hpp"
 
 namespace krys::web
 {
@@ -48,7 +49,7 @@ namespace krys::web
     {
     }
 
-    CollapsedBorderValue(const BorderValue &border, Colour color, BorderPrecedence precedence,
+    CollapsedBorderValue(const css::computed::BorderSide &border, Colour color, BorderPrecedence precedence,
                          css::ZoomFactor zoom) noexcept
         : _width(border.NonZero() ? css::Evaluate<LayoutUnit>(border.Width, zoom) : 0_lu),
           _color(krys::move(color)), _style(border.Style), _precedence(static_cast<uint8>(precedence)),

@@ -75,6 +75,33 @@ namespace krys::web::tests
     CHECK(style.HasAttrContent());
   }
 
+  TEST_CASE("RenderStyle: borders", "[Rendering][Style][RenderStyle]")
+  {
+    auto style = RenderStyle::Create();
+    CHECK_FALSE(style.HasBorder());
+    CHECK_FALSE(style.HasVisibleBorder());
+    CHECK_FALSE(style.HasBorderImage());
+    CHECK_FALSE(style.HasBorderRadius());
+    // A `none` border's width computes to 0, though its own width is kept.
+    CHECK(style.BorderTopWidth() == css::computed::LineWidth {0_css_px});
+    CHECK(style.BorderTop().Width == ComputedStyle::InitialBorderTopWidth());
+
+    auto other = RenderStyle::Clone(style);
+    CHECK(style.BorderEqual(other));
+
+    style.SetBorderTopStyle(css::computed::BorderStyle::Solid);
+    CHECK(style.HasBorder());
+    CHECK(style.HasVisibleBorder());
+    CHECK(style.BorderTopWidth() == style.BorderTop().Width);
+    CHECK(style.BorderWidth()->Top() == style.BorderTop().Width);
+    CHECK(style.BorderBottomWidth() == css::computed::LineWidth {0_css_px});
+    CHECK_FALSE(style.BorderEqual(other));
+
+    style.SetBorderTopLeftRadius(css::computed::BorderRadiusValue {4_css_px, 4_css_px});
+    CHECK(style.HasBorderRadius());
+    CHECK(style.BorderRadii().TopLeft() == css::computed::BorderRadiusValue {4_css_px, 4_css_px});
+  }
+
   TEST_CASE("RenderStyle: logical properties follow the writing mode", "[Rendering][Style][RenderStyle]")
   {
     auto style = RenderStyle::Create();

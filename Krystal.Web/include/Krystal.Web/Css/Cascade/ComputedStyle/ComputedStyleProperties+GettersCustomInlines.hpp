@@ -34,6 +34,7 @@
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBackgroundData.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBoxData.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleMultiColData.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleSurroundData.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleTransformData.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontFamily.hpp"
 #include "Krystal.Web/Css/Fonts/Computed/FontFeatureSettings.hpp"
@@ -71,7 +72,6 @@
 #include "Krystal.Web/Rendering/Style/StyleNonInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleRareInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleRareNonInheritedData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleSurroundData.hpp"
 #include "Krystal.Web/Rendering/Style/SVGRenderStyle.hpp"
 
 namespace krys::web::css
@@ -105,22 +105,22 @@ namespace krys::web::css
 
   inline computed::LineWidth ComputedStyleProperties::BorderBottomWidth() const noexcept
   {
-    return Border().BorderBottomWidth();
+    return BorderBottom().ComputedWidth();
   }
 
   inline computed::LineWidth ComputedStyleProperties::BorderLeftWidth() const noexcept
   {
-    return Border().BorderLeftWidth();
+    return BorderLeft().ComputedWidth();
   }
 
   inline computed::LineWidth ComputedStyleProperties::BorderRightWidth() const noexcept
   {
-    return Border().BorderRightWidth();
+    return BorderRight().ComputedWidth();
   }
 
   inline computed::LineWidth ComputedStyleProperties::BorderTopWidth() const noexcept
   {
-    return Border().BorderTopWidth();
+    return BorderTop().ComputedWidth();
   }
 
   inline computed::LineWidth ComputedStyleProperties::ColumnRuleWidth() const noexcept

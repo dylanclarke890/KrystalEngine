@@ -4804,6 +4804,7 @@ class GenerateComputedStyleStorage:
         "Transform": "StyleTransformData",
         "BoxData": "StyleBoxData",
         "BackgroundData": "StyleBackgroundData",
+        "SurroundData": "StyleSurroundData",
     }
 
     # Members of a group that aren't properties, by node name: (type, name, initial value). These are values the
@@ -4812,16 +4813,32 @@ class GenerateComputedStyleStorage:
         "BoxData": [("css::computed::ZIndex", "UsedZIndex", "css::ComputedStyle::InitialUsedZIndex()")],
     }
 
-    # The "struct" and "opaque" nodes stored as an existing type rather than a generated struct, by node name. A
-    # struct type's members are named and ordered as its properties' storage names; an opaque type gives its own
-    # initial value.
-    STORAGE_STRUCT_TYPES = {
-        "Origin": "css::computed::TransformOrigin",
-        "Background": "css::computed::BackgroundLayers",
-    }
-
-    STORAGE_OPAQUE_INITIAL_VALUES = {
-        "Background": "css::keywords::None {}",
+    # The child nodes stored as an existing type rather than a generated struct, by node name: (type, initial
+    # value, header). A struct type's members are named and ordered as its properties' storage names, and it starts
+    # from their initial values; a physical group starts from its first property's initial value (its sides start
+    # the same); other kinds give their own initial value. Without a header, the type's own is looked up.
+    STORAGE_NODE_TYPES = {
+        "Origin": ("css::computed::TransformOrigin", None, None),
+        "Background": ("css::computed::BackgroundLayers", "css::keywords::None {}", None),
+        "BorderTop": ("css::computed::BorderSide", None, None),
+        "BorderRight": ("css::computed::BorderSide", None, None),
+        "BorderBottom": ("css::computed::BorderSide", None, None),
+        "BorderLeft": ("css::computed::BorderSide", None, None),
+        "BorderRadii": ("css::computed::BorderRadius", None, None),
+        "CornerShapes": (
+            "RectCorners<css::computed::CornerShapeValue>",
+            None,
+            "Krystal.Web/Css/Borders/Computed/CornerShapeValue.hpp",
+        ),
+        "Inset": ("css::computed::InsetBox", None, "Krystal.Web/Css/Position/Computed/Inset.hpp"),
+        "Margin": ("css::computed::MarginBox", None, "Krystal.Web/Css/Box/Computed/Margin.hpp"),
+        "Padding": ("css::computed::PaddingBox", None, "Krystal.Web/Css/Box/Computed/Padding.hpp"),
+        # Still written by hand.
+        "BorderImage": (
+            "DataRef<StyleBorderImageData>",
+            "StyleBorderImageData::Create()",
+            "Krystal.Web/Rendering/Style/StyleBorderImageData.hpp",
+        ),
     }
 
     INCLUDE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "include")
@@ -4851,46 +4868,56 @@ class GenerateComputedStyleStorage:
         return f"Css/Cascade/ComputedStyle/Storage/{type_name}.cpp"
 
     def generate(self):
-        nodes = self._find_generated_nodes(self.properties_and_descriptors.render_style_storage_model)
+        nodes = self._find_generated_nodes(self.properties_and_descriptors.render_style_storage_model, [])
         missing = set(self.GENERATED_STORAGE_GROUPS) - set(nodes)
         if missing:
             raise Exception(f"No storage node named {sorted(missing)}.")
 
-        for name, node in nodes.items():
+        for name, (node, path) in nodes.items():
             self._check_node(node)
+            flags = self._explicitly_set_flags(path)
             type_name = self.GENERATED_STORAGE_GROUPS[name]
-            self._generate_header(node, type_name)
-            self._generate_source(node, type_name)
+            self._generate_header(node, type_name, flags)
+            self._generate_source(node, type_name, flags)
 
-    def _find_generated_nodes(self, node: RenderStyleStorageTreeNode) -> dict[str, RenderStyleStorageTreeNode]:
+    def _find_generated_nodes(self, node: RenderStyleStorageTreeNode, path: list[str]):
         found = {}
         for child in node.children.values():
+            child_path = path + [child.name]
             if child.name in self.GENERATED_STORAGE_GROUPS:
                 if child.name in found:
                     raise Exception(f"More than one storage node is named '{child.name}'.")
-                found[child.name] = child
-            found.update(self._find_generated_nodes(child))
+                found[child.name] = (child, child_path)
+            found.update(self._find_generated_nodes(child, child_path))
         return found
 
     def _check_node(self, node: RenderStyleStorageTreeNode):
         if node.kind != "data":
             raise Exception(f"Storage node '{node.name}' is a '{node.kind}', not 'data'.")
         for child in node.children.values():
-            if child.kind == "opaque" and child.name in self.STORAGE_OPAQUE_INITIAL_VALUES:
+            if child.name in self.STORAGE_NODE_TYPES:
+                _, initial, _ = self.STORAGE_NODE_TYPES[child.name]
+                if child.kind in ("opaque", "data") and initial is None:
+                    raise Exception(f"Storage node '{node.name}.{child.name}' needs an initial value.")
                 continue
             if child.kind != "struct":
                 raise Exception(f"Storage node '{node.name}': only 'struct' children can be generated, not '{child.kind}'.")
             if child.children:
                 raise Exception(f"Storage node '{node.name}.{child.name}': nested structs can't be generated yet.")
 
-        flagged = [
-            p.name
-            for p in self.properties_and_descriptors.style_properties.all
-            if p.codegen_properties.render_style_has_explicitly_set_storage_path
-            and node.name in p.codegen_properties.render_style_has_explicitly_set_storage_path
-        ]
-        if flagged:
-            raise Exception(f"Storage node '{node.name}' would hold the explicitly-set flags of {flagged}, which can't be generated yet.")
+    # The names of the flags recording that a property was set explicitly, which are stored in the node at `path`.
+    def _explicitly_set_flags(self, path: list[str]):
+        flags = []
+        for property in self.properties_and_descriptors.style_properties.all:
+            codegen = property.codegen_properties
+            flag_path = codegen.render_style_has_explicitly_set_storage_path
+            if not flag_path:
+                continue
+            if flag_path == path:
+                flags.append(codegen.render_style_has_explicitly_set_storage_name)
+            elif flag_path[: len(path)] == path:
+                raise Exception(f"{property.name}: explicitly-set flags can only be stored in the group itself.")
+        return flags
 
     # The header that declares a computed type, found by its name under include/.
     def _header_for_type(self, type_name: str) -> str:
@@ -4917,8 +4944,23 @@ class GenerateComputedStyleStorage:
         self._type_headers[type_name] = matches[0]
         return matches[0]
 
-    def _struct_type_name(self, node: RenderStyleStorageTreeNode):
-        return self.STORAGE_STRUCT_TYPES.get(node.name) or f"{node.name}Values"
+    def _child_type_name(self, node: RenderStyleStorageTreeNode):
+        if node.name in self.STORAGE_NODE_TYPES:
+            return self.STORAGE_NODE_TYPES[node.name][0]
+        return f"{node.name}Values"
+
+    def _child_initial_value(self, node: RenderStyleStorageTreeNode):
+        initial = self.STORAGE_NODE_TYPES.get(node.name, (None, None, None))[1]
+        if initial:
+            return initial
+        if node.kind in ("physical-group", "wrapped-physical-group"):
+            return f"{self._child_type_name(node)} {{{self._member_initial_value(node.properties[0])}}}"
+        # Designated, so that members in another order than the properties don't compile.
+        values = ", ".join(
+            f".{p.codegen_properties.render_style_storage_name} = {self._member_initial_value(p)}"
+            for p in node.properties
+        )
+        return f"{self._child_type_name(node)} {{{values}}}"
 
     @staticmethod
     def _member_declaration(property: StyleProperty):
@@ -4938,22 +4980,24 @@ class GenerateComputedStyleStorage:
             return f"ToUnderlying({initial})"
         return initial
 
-    def _all_properties(self, node: RenderStyleStorageTreeNode):
-        yield from node.properties
-        for child in node.children.values():
-            yield from child.properties
-
-    def _generate_header(self, node: RenderStyleStorageTreeNode, type_name: str):
+    def _generate_header(self, node: RenderStyleStorageTreeNode, type_name: str, flags: list[str]):
         headers = ["Krystal.Core/Enum.hpp", "Krystal.Core/Memory/RefCounted.hpp"]
-        # An existing struct type's header declares its members' types.
+        # An existing type's header declares its members' types.
         types = {p.codegen_properties.render_style_type for p in node.properties}
         types |= {type for type, _, _ in self.STORAGE_EXTRA_MEMBERS.get(node.name, [])}
         for child in node.children.values():
-            if child.name in self.STORAGE_STRUCT_TYPES:
-                types.add(self.STORAGE_STRUCT_TYPES[child.name])
+            if child.name in self.STORAGE_NODE_TYPES:
+                type, _, header = self.STORAGE_NODE_TYPES[child.name]
+                if header:
+                    headers.append(header)
+                else:
+                    types.add(type)
+                if child.kind == "data":
+                    headers.append("Krystal.Core/Memory/DataRef.hpp")
             else:
                 types |= {p.codegen_properties.render_style_type for p in child.properties}
         headers += sorted({self._header_for_type(t) for t in types})
+        headers = list(dict.fromkeys(headers))
 
         with open(self.generation_context.output_hpp_path(self.header_path(type_name)), "w") as output_file:
             writer = Writer(output_file)
@@ -4966,21 +5010,27 @@ class GenerateComputedStyleStorage:
                 writer.write("public:")
                 with writer.indent():
                     for child in node.children.values():
-                        if child.name in self.STORAGE_STRUCT_TYPES:
+                        if child.name in self.STORAGE_NODE_TYPES:
                             continue
-                        with writer.struct_block(name=self._struct_type_name(child)):
+                        with writer.struct_block(name=self._child_type_name(child)):
                             for property in child.properties:
                                 writer.write(self._member_declaration(property))
                             writer.newline()
                             writer.write(
-                                f"KRYS_NODISCARD bool operator==(const {self._struct_type_name(child)} &) const noexcept = default;"
+                                f"KRYS_NODISCARD bool operator==(const {self._child_type_name(child)} &) const noexcept = default;"
                             )
+                        writer.newline()
+
+                    if flags:
+                        writer.write("// Whether these properties were set explicitly, here to pack against the reference count.")
+                        for flag in flags:
+                            writer.write(f"bool {flag} : 1;")
                         writer.newline()
 
                     for property in node.properties:
                         writer.write(self._member_declaration(property))
                     for child in node.children.values():
-                        writer.write(f"{self._struct_type_name(child)} {child.name};")
+                        writer.write(f"{self._child_type_name(child)} {child.name};")
                     writer.newline()
 
                     extra_members = self.STORAGE_EXTRA_MEMBERS.get(node.name, [])
@@ -5003,10 +5053,11 @@ class GenerateComputedStyleStorage:
                     writer.write(f"{type_name}(const {type_name} &other) noexcept;")
                 writer.write("};")
 
-    def _generate_source(self, node: RenderStyleStorageTreeNode, type_name: str):
+    def _generate_source(self, node: RenderStyleStorageTreeNode, type_name: str, flags: list[str]):
         extra_members = self.STORAGE_EXTRA_MEMBERS.get(node.name, [])
         members = (
-            [p.codegen_properties.render_style_storage_name for p in node.properties]
+            flags
+            + [p.codegen_properties.render_style_storage_name for p in node.properties]
             + [child.name for child in node.children.values()]
             + [name for _, name, _ in extra_members]
         )
@@ -5020,17 +5071,12 @@ class GenerateComputedStyleStorage:
             )
 
             with writer.namespace(namespace="krys::web"):
-                initialisers = [f"{p.codegen_properties.render_style_storage_name}({self._member_initial_value(p)})" for p in node.properties]
-                for child in node.children.values():
-                    if child.kind == "opaque":
-                        initialisers.append(f"{child.name}({self.STORAGE_OPAQUE_INITIAL_VALUES[child.name]})")
-                        continue
-                    # Designated, so that members in another order than the properties don't compile.
-                    values = ", ".join(
-                        f".{p.codegen_properties.render_style_storage_name} = {self._member_initial_value(p)}"
-                        for p in child.properties
-                    )
-                    initialisers.append(f"{child.name}({{{values}}})")
+                initialisers = [f"{flag}(false)" for flag in flags]
+                initialisers += [
+                    f"{p.codegen_properties.render_style_storage_name}({self._member_initial_value(p)})"
+                    for p in node.properties
+                ]
+                initialisers += [f"{child.name}({self._child_initial_value(child)})" for child in node.children.values()]
                 initialisers += [f"{name}({initial})" for _, name, initial in extra_members]
                 writer.write(f"{type_name}::{type_name}() noexcept")
                 writer.write(f"    : {', '.join(initialisers)}")

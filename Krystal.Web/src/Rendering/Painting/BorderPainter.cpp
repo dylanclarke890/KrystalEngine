@@ -286,17 +286,17 @@ namespace krys::web
     bool outerEdgeIsRectangular = !shape.IsRounded() || shape.OuterShapeContains(_paintInfo.Rect);
     bool innerEdgeIsRectangular = shape.InnerShapeIsRectangular();
 
-    PaintSides(shape,
-               {
-                 style.HasBorderRadius() ? Maybe<BorderData::RadiiType>(style.BorderRadii()) : std::nullopt,
-                 edges,
-                 DecorationHasAllSolidEdges(edges),
-                 outerEdgeIsRectangular,
-                 innerEdgeIsRectangular,
-                 bleedAvoidance,
-                 closedEdges,
-                 appliedClipAlready,
-               });
+    PaintSides(shape, {
+                        style.HasBorderRadius() ? Maybe<css::computed::BorderRadius>(style.BorderRadii())
+                                                : std::nullopt,
+                        edges,
+                        DecorationHasAllSolidEdges(edges),
+                        outerEdgeIsRectangular,
+                        innerEdgeIsRectangular,
+                        bleedAvoidance,
+                        closedEdges,
+                        appliedClipAlready,
+                      });
   }
 
   void BorderPainter::PaintSides(const BorderShape &borderShape, const Sides &sides) const noexcept

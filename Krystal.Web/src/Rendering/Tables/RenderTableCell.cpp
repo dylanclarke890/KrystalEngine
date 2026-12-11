@@ -55,7 +55,7 @@ namespace krys::web
     constexpr uint32 MaxRowspan = 65'534;
 
     KRYS_NODISCARD CollapsedBorderValue MakeCollapsedBorder(const RenderElement &renderer,
-                                                            const BorderValue &border,
+                                                            const css::computed::BorderSide &border,
                                                             IncludeBorderColor includeColor,
                                                             css::PropertyId colorProperty,
                                                             BorderPrecedence precedence) noexcept
@@ -906,7 +906,8 @@ namespace krys::web
 
   CollapsedBorderValue RenderTableCell::EmptyBorder() const noexcept
   {
-    return CollapsedBorderValue(BorderValue(), Colour(), BorderPrecedence::Cell, Style().UsedZoomForLength());
+    return CollapsedBorderValue(css::computed::BorderSide(), Colour(), BorderPrecedence::Cell,
+                                Style().UsedZoomForLength());
   }
 
   void RenderTableCell::SetHasEmptyCollapsedBorder(CollapsedBorderSide side, bool empty) const noexcept
@@ -1824,21 +1825,21 @@ namespace krys::web
     return RenderBlock::HasLineIfEmpty();
   }
 
-  const BorderValue &
+  const css::computed::BorderSide &
     RenderTableCell::BorderAdjoiningCellAfter(KRYS_MAYBE_UNUSED const RenderTableCell &cell) const noexcept
   {
     krys_debug_assert(Table()->CellBefore(&cell) == this);
     return Style().BorderEnd(TableWritingMode());
   }
 
-  const BorderValue &
+  const css::computed::BorderSide &
     RenderTableCell::BorderAdjoiningCellBefore(KRYS_MAYBE_UNUSED const RenderTableCell &cell) const noexcept
   {
     krys_debug_assert(Table()->CellAfter(&cell) == this);
     return Style().BorderStart(TableWritingMode());
   }
 
-  const BorderValue &RenderTableCell::BorderAdjoiningTableEnd() const noexcept
+  const css::computed::BorderSide &RenderTableCell::BorderAdjoiningTableEnd() const noexcept
   {
 #if KRYS_DEBUG
     krys_debug_assert(IsFirstOrLastCellInRow());
@@ -1846,7 +1847,7 @@ namespace krys::web
     return Style().BorderEnd(TableWritingMode());
   }
 
-  const BorderValue &RenderTableCell::BorderAdjoiningTableStart() const noexcept
+  const css::computed::BorderSide &RenderTableCell::BorderAdjoiningTableStart() const noexcept
   {
 #if KRYS_DEBUG
     krys_debug_assert(IsFirstOrLastCellInRow());

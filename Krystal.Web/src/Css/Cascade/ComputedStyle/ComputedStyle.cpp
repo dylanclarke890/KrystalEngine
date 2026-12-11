@@ -217,7 +217,7 @@ namespace krys::web::css
 
   bool ComputedStyle::BorderAndBackgroundEqual(const ComputedStyle &other) const noexcept
   {
-    return Border() == other.Border() && BackgroundLayers() == other.BackgroundLayers()
+    return BorderEqual(other) && BackgroundLayers() == other.BackgroundLayers()
            && BackgroundColor() == other.BackgroundColor();
   }
 

@@ -138,16 +138,17 @@ namespace krys::web
     auto haveAllSolidEdges = BorderPainter::DecorationHasAllSolidEdges(edges);
 
     BorderPainter {renderer, _paintInfo}.PaintSides(
-      outlineShape, {
-                      hasBorderRadius ? Maybe<BorderData::RadiiType>(styleToUse.BorderRadii()) : std::nullopt,
-                      edges,
-                      haveAllSolidEdges,
-                      outlineShape.OuterShapeIsRectangular(),
-                      outlineShape.InnerShapeIsRectangular(),
-                      bleedAvoidance,
-                      closedEdges,
-                      appliedClipAlready,
-                    });
+      outlineShape,
+      {
+        hasBorderRadius ? Maybe<css::computed::BorderRadius>(styleToUse.BorderRadii()) : std::nullopt,
+        edges,
+        haveAllSolidEdges,
+        outlineShape.OuterShapeIsRectangular(),
+        outlineShape.InnerShapeIsRectangular(),
+        bleedAvoidance,
+        closedEdges,
+        appliedClipAlready,
+      });
   }
 
   void OutlinePainter::PaintOutline(const RenderInline &renderer,
