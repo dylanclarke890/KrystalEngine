@@ -593,7 +593,7 @@ namespace krys::web::css
     _cascadeLayerIdentifierForRulePosition.shrink_to_fit();
     _containerQueries.shrink_to_fit();
     _containerQueryIdentifierForRulePosition.shrink_to_fit();
-    _resolverMutatingRulesInLayers.shrink_to_fit();
+    _resolverMutatingRules.shrink_to_fit();
   }
 
   List<Ref<const ContainerRule>> RuleSet::ContainerQueryRules() const noexcept

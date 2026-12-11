@@ -193,7 +193,9 @@ namespace krys::web::css
     // This is a side vector to hold layer identifiers without bloating RuleData.
     List<CascadeLayerIdentifier> _cascadeLayerIdentifierForRulePosition;
 
-    List<ResolverMutatingRule> _resolverMutatingRulesInLayers;
+    /// @brief Every at-rule that changes the resolver, in document order, to add again in layer order when
+    /// a later build changes the layers.
+    List<ResolverMutatingRule> _resolverMutatingRules;
 
     List<ContainerQueryAndParent> _containerQueries;
     List<ContainerQueryIdentifier> _containerQueryIdentifierForRulePosition;

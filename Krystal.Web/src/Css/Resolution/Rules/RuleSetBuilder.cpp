@@ -313,11 +313,6 @@ namespace krys::web::css
 
     for (auto &rule : sheet.ImportRules())
     {
-      if (!rule->StyleSheet())
-      {
-        continue;
-      }
-
       if (!rule->SupportsMatches())
       {
         continue;
@@ -325,6 +320,8 @@ namespace krys::web::css
 
       if (_mediaQueryCollector.PushAndEvaluate(rule->MediaQueries()))
       {
+        // "The layer is added to the layer order even if the import fails to load the stylesheet, but is
+        // subject to any import conditions" https://drafts.csswg.org/css-cascade-5/#at-import
         auto &cascadeLayerName = rule->GetCascadeLayerName();
         if (cascadeLayerName)
         {
@@ -332,7 +329,10 @@ namespace krys::web::css
           PushCascadeLayer(*cascadeLayerName);
         }
 
-        AddRulesFromSheetContents(*rule->StyleSheet());
+        if (rule->StyleSheet())
+        {
+          AddRulesFromSheetContents(*rule->StyleSheet());
+        }
 
         if (cascadeLayerName)
         {
@@ -622,26 +622,26 @@ namespace krys::web::css
       return aPriority < bPriority;
     };
 
-    // The order may change so we need to reprocess resolver mutating rules from earlier stylesheets.
-    auto rulesToAdd = std::exchange(_ruleSet->_resolverMutatingRulesInLayers, {});
+    auto &storedRules = _ruleSet->_resolverMutatingRules;
+    auto firstNewIndex = storedRules.size();
     for (auto &rule : _collectedResolverMutatingRules)
     {
-      rulesToAdd.push_back(krys::move(rule));
+      storedRules.push_back(krys::move(rule));
     }
     _collectedResolverMutatingRules.clear();
 
-    if (!_cascadeLayerIdentifierMap.empty())
+    // At-rules in layers use the layer order (https://drafts.csswg.org/css-cascade-5/#layering), so with layers
+    // every rule is added again, earlier style sheets' too, as the later one wins.
+    bool hasLayers = !_ruleSet->_cascadeLayers.empty();
+    List<RuleSet::ResolverMutatingRule> rulesToAdd(
+      storedRules.begin() + static_cast<ptrdiff_t>(hasLayers ? 0 : firstNewIndex), storedRules.end());
+    if (hasLayers)
     {
       std::ranges::stable_sort(rulesToAdd, compareLayers);
     }
 
     for (auto &collectedRule : rulesToAdd)
     {
-      if (collectedRule.LayerIdentifier)
-      {
-        _ruleSet->_resolverMutatingRulesInLayers.push_back(collectedRule);
-      }
-
       auto &rule = *collectedRule.Rule;
       if (auto *styleRuleFontFace = DynamicDowncast<FontFaceRule>(rule))
       {

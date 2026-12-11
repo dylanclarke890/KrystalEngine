@@ -60,6 +60,7 @@
 #include "Krystal.Web/Css/Syntax/ParserContext.hpp"
 #include "Krystal.Web/Css/Values/Computed/NumberConversion.hpp"
 #include "Krystal.Web/Css/Values/Generic/DashedIdentifier.hpp"
+#include "Krystal.Web/Css/Values/Keywords/GlobalKeyword.hpp"
 #include "Krystal.Web/Css/Values/Keywords/KeywordLookup.hpp"
 #include "Krystal.Web/Css/Values/Parsing/Ident.hpp"
 #include "Krystal.Web/Css/Values/Parsing/NumberParsing.hpp"
@@ -656,6 +657,14 @@ namespace krys::web::css
       {
         auto &nameToken = tokens.Consume();
         if (nameToken.Type() != TokenType::Ident)
+        {
+          return null;
+        }
+
+        // "The CSS-wide keywords are reserved for future use, and cause the rule to be invalid at parse time
+        // if
+        // used as an <ident> in the <layer-name>." https://drafts.csswg.org/css-cascade-5/#layer-names
+        if (IsGlobalKeyword(nameToken.ValueId()))
         {
           return null;
         }

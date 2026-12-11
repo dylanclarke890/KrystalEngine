@@ -155,7 +155,7 @@ namespace krys::web::css::tests
     }
   }
 
-  TEST_CASE("Parser::ParseStyleSheet: rule order", "[CSS][Parser]")
+  TEST_CASE("Parser::ParseStyleSheet: rule order", "[CSS][Parser][css-cascade-5:layer-empty]")
   {
     SECTION("@charset is accepted first and dropped")
     {
@@ -184,6 +184,10 @@ namespace krys::web::css::tests
       CHECK(LayerText(names[0]) == "a");
       CHECK(LayerText(names[1]) == "b.c");
       CHECK(sheet->ImportRules().size() == 1);
+
+      // A @layer statement after an @import ends them.
+      auto late = ParseSheet(u8"@import \"a.css\"; @layer x; @import \"b.css\";");
+      CHECK(late->ImportRules().size() == 1);
     }
 
     SECTION("shouldIgnoreImportRules")
@@ -266,7 +270,8 @@ namespace krys::web::css::tests
     CHECK(ParseSheet(u8"@namespace \"a\" \"b\";")->IsEmpty());
   }
 
-  TEST_CASE("Parser::ParseStyleSheet: conditional group rules", "[CSS][Parser]")
+  TEST_CASE("Parser::ParseStyleSheet: conditional group rules",
+            "[CSS][Parser][css-cascade-5:layer-names][css-cascade-5:layer-block]")
   {
     SECTION("@media")
     {
@@ -312,6 +317,15 @@ namespace krys::web::css::tests
       CHECK(named.ChildRules().size() == 1);
       auto &anonymous = Downcast<LayerRule>(*sheet->RuleAt(1));
       CHECK(anonymous.Name().empty());
+
+      // Names are idents joined by periods without white space, and the CSS-wide keywords are reserved.
+      for (auto invalid : {u8"@layer a .b {}", u8"@layer a. b {}", u8"@layer a.initial {}",
+                           u8"@layer REVERT-LAYER;", u8"@layer a, inherit;", u8"@layer unset {}"})
+      {
+        CAPTURE(ToNarrow(invalid));
+        CHECK(ParseSheet(invalid)->RuleCount() == 0);
+      }
+      CHECK(ParseSheet(u8"@layer default {}")->RuleCount() == 1);
     }
 
     SECTION("@scope")

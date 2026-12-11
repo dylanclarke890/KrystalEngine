@@ -139,38 +139,45 @@ Status: reviewed (2026-12-11)
 
 ### [6.4. Cascade Layers](https://drafts.csswg.org/css-cascade-5/#layering)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Code: RuleSetBuilder gives each style rule its layer (RuleSet::CascadeLayerPriorityFor), which ElementRuleCollector's CompareRules and PropertyCascade sort by. At-rules that change the resolver (@keyframes, @font-face, @property, @counter-style, @position-try, @font-palette-values, @font-feature-values) are added in layer order by RuleSetBuilder::AddMutatingRulesToResolver, again for every build once there are layers.
 <!-- definitions: cascade-layers -->
 
 #### [6.4.1. Declaring Cascade Layers](https://drafts.csswg.org/css-cascade-5/#layer-declaration)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Code: RuleSetBuilder::AddRulesFromSheetContents (@import layer, also when its sheet isn't loaded, under its conditions) and AddChildRule (@layer block and statement).
 
 #### [6.4.2. Layer Naming and Nesting](https://drafts.csswg.org/css-cascade-5/#layer-names)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Code: ConsumeCascadeLayerName in Css/Syntax/Parser.cpp (rejects the CSS-wide keywords); RuleSetBuilder::PushCascadeLayer resolves nested names.
 <!-- definitions: layer-name -->
 
 ##### [6.4.2.1. Anonymous Layers](https://drafts.csswg.org/css-cascade-5/#unnamed-layers)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Code: RuleSetBuilder::PushCascadeLayer gives an anonymous segment a random 64-bit name.
 
 #### [6.4.3. Layer Ordering](https://drafts.csswg.org/css-cascade-5/#layer-ordering)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Code: RuleSetBuilder::UpdateCascadeLayerPriorities (first declaration order, nested layers below their parent's own rules, unlayered highest). Layers in false @media/@supports and conditional @import aren't declared; layers in @container and @scope always are.
 
 #### [6.4.4. Declaring Layers Inline: the @layer rule](https://drafts.csswg.org/css-cascade-5/#at-layer)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
 <!-- definitions: at-ruledef-layer -->
 
 ##### [6.4.4.1. Assigning Styles Inline: the @layer block at-rule](https://drafts.csswg.org/css-cascade-5/#layer-block)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Code: Parser::ConsumeLayerRule and RuleSetBuilder::AddChildRule.
 
 ##### [6.4.4.2. Declaring Without Styles: the @layer statement at-rule](https://drafts.csswg.org/css-cascade-5/#layer-empty)
 
-Status: unreviewed
+Status: reviewed (2026-12-11)
+> Code: Parser::ConsumeLayerRule and StyleSheetContents::LayerRulesBeforeImportRules; a @layer statement after @import ends the @import rules.
 
 ### [6.5. Precedence of Non-CSS Presentational Hints](https://drafts.csswg.org/css-cascade-5/#preshint)
 
