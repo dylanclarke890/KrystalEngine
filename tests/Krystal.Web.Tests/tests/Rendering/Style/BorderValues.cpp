@@ -1,9 +1,9 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web/Css/AnchorPosition/Computed/PositionTryOrder.hpp"
+#include "Krystal.Web/Css/UI/Computed/OutlineStyle.hpp"
 #include "Krystal.Web/Rendering/Style/BorderValue.hpp"
 #include "Krystal.Web/Rendering/Style/CollapsedBorderValue.hpp"
 #include "Krystal.Web/Rendering/Style/CounterDirectives.hpp"
-#include "Krystal.Web/Rendering/Style/OutlineValue.hpp"
 
 namespace krys::web::tests
 {
@@ -70,19 +70,8 @@ namespace krys::web::tests
     }
   }
 
-  TEST_CASE("Outline values", "[Rendering][Style]")
+  TEST_CASE("Outline styles as border styles", "[Rendering][Style]")
   {
-    OutlineValue initial;
-    CHECK(static_cast<css::computed::OutlineStyle>(initial.OutlineStyle)
-          == css::computed::OutlineStyle::None);
-    CHECK_FALSE(initial.NonZero());
-    CHECK_FALSE(initial.IsVisible());
-
-    OutlineValue outline;
-    outline.OutlineStyle = static_cast<uint8>(css::computed::OutlineStyle::Auto);
-    outline.OutlineColor = css::computed::Color {Colour {Colour::black}};
-    CHECK(outline.IsVisible());
-
     CHECK(ToBorderStyle(css::computed::OutlineStyle::Dashed) == css::computed::BorderStyle::Dashed);
     CHECK(ToBorderStyle(css::computed::OutlineStyle::None) == css::computed::BorderStyle::None);
     // `auto` has no border style.

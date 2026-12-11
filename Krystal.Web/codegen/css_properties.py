@@ -4803,6 +4803,7 @@ class GenerateComputedStyleStorage:
         "MultiCol": "StyleMultiColData",
         "Transform": "StyleTransformData",
         "BoxData": "StyleBoxData",
+        "BackgroundData": "StyleBackgroundData",
     }
 
     # Members of a group that aren't properties, by node name: (type, name, initial value). These are values the
@@ -4811,13 +4812,27 @@ class GenerateComputedStyleStorage:
         "BoxData": [("css::computed::ZIndex", "UsedZIndex", "css::ComputedStyle::InitialUsedZIndex()")],
     }
 
-    # The "struct" nodes stored as an existing type rather than a generated struct, by node name. The type's
-    # members are named and ordered as the node's properties' storage names.
+    # The "struct" and "opaque" nodes stored as an existing type rather than a generated struct, by node name. A
+    # struct type's members are named and ordered as its properties' storage names; an opaque type gives its own
+    # initial value.
     STORAGE_STRUCT_TYPES = {
         "Origin": "css::computed::TransformOrigin",
+        "Background": "css::computed::BackgroundLayers",
+    }
+
+    STORAGE_OPAQUE_INITIAL_VALUES = {
+        "Background": "css::keywords::None {}",
     }
 
     INCLUDE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "include")
+
+    # The headers of the computed primitives, which aren't named after their types.
+    PRIMITIVE_TYPE_HEADERS = {
+        "css::computed::Length": "Krystal.Web/Css/Values/Computed/Number.hpp",
+        "css::computed::Number": "Krystal.Web/Css/Values/Computed/Number.hpp",
+        "css::computed::Percentage": "Krystal.Web/Css/Values/Computed/Number.hpp",
+        "css::computed::LengthPercentage": "Krystal.Web/Css/Values/Computed/LengthPercentage.hpp",
+    }
 
     def __init__(self, generation_context: GenerationContext):
         self.generation_context = generation_context
@@ -4861,6 +4876,8 @@ class GenerateComputedStyleStorage:
         if node.kind != "data":
             raise Exception(f"Storage node '{node.name}' is a '{node.kind}', not 'data'.")
         for child in node.children.values():
+            if child.kind == "opaque" and child.name in self.STORAGE_OPAQUE_INITIAL_VALUES:
+                continue
             if child.kind != "struct":
                 raise Exception(f"Storage node '{node.name}': only 'struct' children can be generated, not '{child.kind}'.")
             if child.children:
@@ -4880,10 +4897,14 @@ class GenerateComputedStyleStorage:
         if type_name in self._type_headers:
             return self._type_headers[type_name]
 
+        primitive = self.PRIMITIVE_TYPE_HEADERS.get(type_name.split("<")[0])
+        if primitive:
+            return primitive
+
         prefix = "css::computed::"
         if not type_name.startswith(prefix):
             raise Exception(f"Can't find the header for '{type_name}': only css::computed types are looked up.")
-        file_name = type_name[len(prefix):] + ".hpp"
+        file_name = type_name[len(prefix):].split("<")[0] + ".hpp"
 
         matches = []
         css_dir = os.path.join(self.INCLUDE_DIR, "Krystal.Web", "Css")
@@ -5001,6 +5022,9 @@ class GenerateComputedStyleStorage:
             with writer.namespace(namespace="krys::web"):
                 initialisers = [f"{p.codegen_properties.render_style_storage_name}({self._member_initial_value(p)})" for p in node.properties]
                 for child in node.children.values():
+                    if child.kind == "opaque":
+                        initialisers.append(f"{child.name}({self.STORAGE_OPAQUE_INITIAL_VALUES[child.name]})")
+                        continue
                     # Designated, so that members in another order than the properties don't compile.
                     values = ", ".join(
                         f".{p.codegen_properties.render_style_storage_name} = {self._member_initial_value(p)}"

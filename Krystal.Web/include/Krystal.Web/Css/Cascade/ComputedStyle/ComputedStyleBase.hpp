@@ -159,7 +159,6 @@ namespace krys::web
   struct CSSPropertiesBitSet;
   struct CounterDirectiveLists;
   struct GridTrackList;
-  struct OutlineValue;
   struct TransformOperationData;
 
   template <typename>
@@ -711,8 +710,6 @@ namespace krys::web
       inline const BorderValue &BorderRight() const noexcept;
 
       inline const BorderValue &BorderTop() const noexcept;
-
-      inline const OutlineValue &Outline() const noexcept;
 
       inline const computed::Animations &Animations() const noexcept;
 

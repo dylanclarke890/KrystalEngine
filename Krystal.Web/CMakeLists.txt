@@ -96,6 +96,7 @@ set(KRYSTAL_WEB_GENERATED_HEADERS
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/Builder/StyleBuilderLonghandTraits.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleMultiColData.hpp
+  ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBackgroundData.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBoxData.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleTransformData.hpp
   ${KRYSTAL_WEB_HEADER_OUTPUT_DIR}/Krystal.Web/Css/Cascade/ComputedStyle/ComputedStyleProperties+GettersInlines.hpp
@@ -128,6 +129,7 @@ set(KRYSTAL_WEB_GENERATED_SOURCES
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Transitions/ChangedAnimatablePropertiesGenerated.cpp
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/CSSOM/Extractor/ComputedStyleExtractorGenerated.cpp
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/ComputedStyle/Storage/StyleMultiColData.cpp
+  ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/ComputedStyle/Storage/StyleBackgroundData.cpp
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/ComputedStyle/Storage/StyleBoxData.cpp
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Cascade/ComputedStyle/Storage/StyleTransformData.cpp
   ${KRYSTAL_WEB_SOURCES_OUTPUT_DIR}/Css/Values/Interpolation/InterpolationWrapperMap.cpp
@@ -3735,14 +3737,12 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
   include/Krystal.Web/Rendering/Style/GridArea.hpp
   include/Krystal.Web/Rendering/Style/GridSpan.hpp
   include/Krystal.Web/Rendering/Style/LineBoxSizing.hpp
-  include/Krystal.Web/Rendering/Style/OutlineValue.hpp
   include/Krystal.Web/Rendering/Style/RenderStyle+ContainmentInlines.hpp
   include/Krystal.Web/Rendering/Style/RenderStyle+GettersInlines.hpp
   include/Krystal.Web/Rendering/Style/RenderStyle+SettersInlines.hpp
   include/Krystal.Web/Rendering/Style/RenderStyle.hpp
   include/Krystal.Web/Rendering/Style/RenderStyleConstants.hpp
   include/Krystal.Web/Rendering/Style/StyleBackdropFilterData.hpp
-  include/Krystal.Web/Rendering/Style/StyleBackgroundData.hpp
   include/Krystal.Web/Rendering/Style/StyleBorderImageData.hpp
   include/Krystal.Web/Rendering/Style/StyleCachedImage.hpp
   include/Krystal.Web/Rendering/Style/StyleContentAlignmentData.hpp
@@ -3973,13 +3973,11 @@ set(KRYSTAL_WEB_RENDERING_SOURCES
   src/Rendering/Style/BorderValue.cpp
   src/Rendering/Style/CounterDirectives.cpp
   src/Rendering/Style/GridSpan.cpp
-  src/Rendering/Style/OutlineValue.cpp
   src/Css/AnchorPosition/Computed/PositionTryOrder.cpp
   src/Css/AnchorPosition/Computed/PositionVisibility.cpp
   src/Rendering/Style/RenderStyle.cpp
   src/Rendering/Style/RenderStyleConstants.cpp
   src/Rendering/Style/StyleBackdropFilterData.cpp
-  src/Rendering/Style/StyleBackgroundData.cpp
   src/Rendering/Style/StyleBorderImageData.cpp
   src/Rendering/Style/StyleCachedImage.cpp
   src/Rendering/Style/StyleContentAlignmentData.cpp

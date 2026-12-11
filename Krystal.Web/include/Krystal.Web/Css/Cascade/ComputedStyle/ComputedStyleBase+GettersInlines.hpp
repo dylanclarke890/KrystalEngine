@@ -29,6 +29,7 @@
 #include "Krystal.Web/Animation/Timelines/ViewTimeline.hpp"
 #include "Krystal.Web/Css/Backgrounds/FillLayers.hpp"
 #include "Krystal.Web/Css/Borders/Computed/BorderImage.hpp"
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBackgroundData.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBoxData.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleMultiColData.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleTransformData.hpp"
@@ -53,7 +54,6 @@
 #include "Krystal.Web/Css/Text/Computed/TextTransform.hpp"
 #include "Krystal.Web/Css/TextDecoration/Computed/TextDecorationLine.hpp"
 #include "Krystal.Web/Rendering/Style/StyleBackdropFilterData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleBackgroundData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleBorderImageData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleFilterData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleFlexibleBoxData.hpp"
@@ -394,11 +394,6 @@ namespace krys::web::css
   inline const computed::PerspectiveOrigin &ComputedStyleBase::PerspectiveOrigin() const noexcept
   {
     return _nonInheritedData->RareData->PerspectiveOrigin;
-  }
-
-  inline const OutlineValue &ComputedStyleBase::Outline() const noexcept
-  {
-    return _nonInheritedData->BackgroundData->Outline;
   }
 
   inline const BorderData &ComputedStyleBase::Border() const noexcept

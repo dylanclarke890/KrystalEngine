@@ -846,13 +846,25 @@ namespace krys::web::css
     return true;
   }
 
+  static bool OutlineIsVisible(const StyleBackgroundData::OutlineValues &outline) noexcept
+  {
+    if (!outline.OutlineWidth
+        || static_cast<computed::OutlineStyle>(outline.OutlineStyle) == computed::OutlineStyle::None)
+    {
+      return false;
+    }
+    const auto &color = outline.OutlineColor;
+    return !(color.IsResolvedColor() && color.GetResolvedColor().IsValid()
+             && !color.GetResolvedColor().IsVisible());
+  }
+
   static bool IsEquivalentForPainting(const StyleBackgroundData &a, const StyleBackgroundData &b,
                                       bool currentColorDiffers) noexcept
   {
     if (&a == &b)
     {
       krys_debug_assert(currentColorDiffers);
-      return !a.ContainsCurrentColor();
+      return !a.BackgroundColor.ContainsCurrentColor() && !a.Outline.OutlineColor.ContainsCurrentColor();
     }
 
     if (a.Background != b.Background || a.BackgroundColor != b.BackgroundColor)
@@ -863,7 +875,7 @@ namespace krys::web::css
     {
       return false;
     }
-    if (!a.Outline.IsVisible() && !b.Outline.IsVisible())
+    if (!OutlineIsVisible(a.Outline) && !OutlineIsVisible(b.Outline))
     {
       return true;
     }

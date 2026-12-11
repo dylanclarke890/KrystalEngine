@@ -26,8 +26,8 @@
 
 #include "Krystal.Web/Rendering/Style/StyleNonInheritedData.hpp"
 
+#include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBackgroundData.hpp"
 #include "Krystal.Web/Css/Cascade/ComputedStyle/Storage/StyleBoxData.hpp"
-#include "Krystal.Web/Rendering/Style/StyleBackgroundData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleMiscNonInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleRareNonInheritedData.hpp"
 #include "Krystal.Web/Rendering/Style/StyleSurroundData.hpp"
